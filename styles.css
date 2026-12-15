@@ -158,7 +158,14 @@ input.field-input,
 textarea.field-input,
 input.red-input,
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-textarea {
+textarea,
+#maxHpDisplay,
+#seriouslyWoundedDisplay,
+#deathSaveDisplay,
+#currentHumDisplay,
+#maxHumDisplay,
+#totalHlDisplay,
+#initiativeDisplay {
 border: none !important;
 box-shadow: none !important;
 }
