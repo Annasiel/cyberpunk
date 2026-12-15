@@ -1070,6 +1070,50 @@
         </div>
       </section>
 
+      <!-- DYNAMIC EXEC TEAMWORK SECTION -->
+      <section class="red-box hidden" id="execSection">
+        <div class="section-bar">
+          <div class="section-bar-title">
+            <span>EXEC // TEAMWORK &amp; CORPORATE TEAM MEMBERS</span>
+          </div>
+          <div class="section-bar-meta">
+            <span class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black tracking-wider">
+              TEAMWORK: <span id="execTeamworkDisplay" class="text-[#ffcccc]">0</span> &bull; MAX TEAM: <span id="execMaxMembersDisplay" class="text-[#ffcccc]">0</span>
+            </span>
+            <button type="button" onclick="addExecTeamMember()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black no-print">+ ADD TEAM MEMBER</button>
+          </div>
+        </div>
+        <div class="p-3 bg-white space-y-3">
+          <div class="border-[1.5px] border-netred-border bg-netred-subpanel p-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div id="execPerksSummary" class="font-bold text-netred-ink"></div>
+            <span id="execMemberCountBadge" class="bg-netred-crimson text-white px-2 py-0.5 text-[10px] font-black uppercase">0 / 0 MEMBERS</span>
+          </div>
+          <div id="execTeamMembersContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start"></div>
+        </div>
+      </section>
+
+      <!-- DYNAMIC NOMAD MOTO & VEHICLES SECTION -->
+      <section class="red-box hidden" id="nomadSection">
+        <div class="section-bar">
+          <div class="section-bar-title">
+            <span>NOMAD // MOTO &amp; FAMILY MOTORPOOL</span>
+          </div>
+          <div class="section-bar-meta">
+            <span class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black tracking-wider">
+              MOTO: <span id="nomadMotoDisplay" class="text-[#ffcccc]">0</span> &bull; UPGRADES/VEHICLES: <span id="nomadMaxAllocDisplay" class="text-[#ffcccc]">0</span>
+            </span>
+            <button type="button" onclick="addNomadVehicle()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black no-print">+ ADD VEHICLE</button>
+          </div>
+        </div>
+        <div class="p-3 bg-white space-y-3">
+          <div class="border-[1.5px] border-netred-border bg-netred-subpanel p-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div id="nomadPerksSummary" class="font-bold text-netred-ink"></div>
+            <span id="nomadAllocCountBadge" class="bg-netred-crimson text-white px-2 py-0.5 text-[10px] font-black uppercase">0 / 0 ALLOCATED</span>
+          </div>
+          <div id="nomadVehiclesContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start"></div>
+        </div>
+      </section>
+
       <!-- CRITICAL INJURIES & LIFEPATH / NOTES GRID -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
         <section class="lg:col-span-6 red-box flex flex-col">
@@ -1556,6 +1600,99 @@
       description: '1 Hardware-only Cyberdeck Option Slot (auto-created by Ex-Disk neuralware).'
     };
 
+    const EXEC_TEAM_ROLES = {
+      'Company Bodyguard': {
+        coverJobs: 'Escort, Personal Trainer',
+        trueJob: 'To protect the Exec in dangerous situations.',
+        statRows: [
+          { INT: 3, REF: 7, DEX: 7, TECH: 4, COOL: 7, WILL: 6, MOVE: 4, BODY: 8, EMP: 4 },
+          { INT: 5, REF: 8, DEX: 6, TECH: 2, COOL: 7, WILL: 8, MOVE: 4, BODY: 8, EMP: 2 },
+          { INT: 4, REF: 8, DEX: 5, TECH: 3, COOL: 7, WILL: 8, MOVE: 6, BODY: 6, EMP: 3 },
+          { INT: 4, REF: 7, DEX: 8, TECH: 4, COOL: 7, WILL: 7, MOVE: 4, BODY: 7, EMP: 2 },
+          { INT: 3, REF: 8, DEX: 5, TECH: 2, COOL: 8, WILL: 7, MOVE: 4, BODY: 6, EMP: 7 },
+          { INT: 5, REF: 7, DEX: 7, TECH: 2, COOL: 7, WILL: 6, MOVE: 5, BODY: 7, EMP: 4 }
+        ],
+        defaultSp: 11,
+        skillsPlus2: 'Concentration, Conversation, Education, First Aid, Human Perception, Language (Streetslang), Local Expert (Your Home), Persuasion, Stealth',
+        skillsPlus4: 'Athletics, Evasion, Interrogation, Perception, Resist Torture/Drugs, Tactics',
+        skillsPlus6: 'Handgun, Brawling',
+        cyberware: 'Enhanced Antibodies, Subdermal Armor (SP11), Cyberaudio Suite, Internal Agent, Homing Tracer',
+        defaultGear: 'Agent, Light Armorjack (SP 11), Very Heavy Pistol, Basic VH Pistol Ammo x50'
+      },
+      'Company Covert Operative': {
+        coverJobs: 'Personal Assistant, Stylist',
+        trueJob: 'Keeping the Exec from getting their hands dirty.',
+        statRows: [
+          { INT: 4, REF: 8, DEX: 5, TECH: 4, COOL: 6, WILL: 8, MOVE: 5, BODY: 7, EMP: 3 },
+          { INT: 3, REF: 8, DEX: 6, TECH: 2, COOL: 8, WILL: 6, MOVE: 6, BODY: 6, EMP: 5 },
+          { INT: 6, REF: 7, DEX: 5, TECH: 5, COOL: 7, WILL: 6, MOVE: 3, BODY: 7, EMP: 4 },
+          { INT: 5, REF: 6, DEX: 5, TECH: 3, COOL: 6, WILL: 8, MOVE: 7, BODY: 6, EMP: 4 },
+          { INT: 3, REF: 8, DEX: 4, TECH: 4, COOL: 8, WILL: 7, MOVE: 4, BODY: 8, EMP: 4 },
+          { INT: 5, REF: 8, DEX: 3, TECH: 7, COOL: 7, WILL: 8, MOVE: 3, BODY: 6, EMP: 3 }
+        ],
+        defaultSp: 11,
+        skillsPlus2: 'Athletics, Brawling, Concentration, Conversation, Education, First Aid, Language (Streetslang), Local Expert (Your Home), Perception, Persuasion',
+        skillsPlus4: 'Bribery, Bureaucracy, Business, Evasion, Human Perception, Pick Lock, Streetwise, Trading, Wardrobe & Style',
+        skillsPlus6: 'Handgun, Stealth',
+        cyberware: 'Cybereyes with paired Low Light/Infrared/UV, Color Shift, Cyberarm with Grapple Hand, Popup Ranged Weapon (Very Heavy Pistol), Realskinn™ Covering',
+        defaultGear: 'Agent, Light Armorjack (SP 11), Very Heavy Pistol, Basic VH Pistol Ammo x50'
+      },
+      'Company Driver': {
+        coverJobs: 'Valet, Personal Driver',
+        trueJob: "Drives, pilots, and maintains the Team's vehicles.",
+        statRows: [
+          { INT: 5, REF: 8, DEX: 6, TECH: 4, COOL: 6, WILL: 5, MOVE: 6, BODY: 5, EMP: 5 },
+          { INT: 5, REF: 7, DEX: 7, TECH: 5, COOL: 5, WILL: 7, MOVE: 4, BODY: 7, EMP: 3 },
+          { INT: 6, REF: 8, DEX: 8, TECH: 4, COOL: 7, WILL: 4, MOVE: 5, BODY: 6, EMP: 2 },
+          { INT: 8, REF: 7, DEX: 4, TECH: 5, COOL: 4, WILL: 7, MOVE: 5, BODY: 6, EMP: 4 },
+          { INT: 7, REF: 8, DEX: 3, TECH: 5, COOL: 7, WILL: 6, MOVE: 4, BODY: 6, EMP: 4 },
+          { INT: 6, REF: 8, DEX: 6, TECH: 6, COOL: 8, WILL: 5, MOVE: 3, BODY: 5, EMP: 3 }
+        ],
+        defaultSp: 11,
+        skillsPlus2: 'Athletics, Concentration, Conversation, Education, First Aid, Human Perception, Language (Streetslang), Local Expert (Your Home), Perception, Persuasion',
+        skillsPlus4: 'Brawling, Endurance, Evasion, Land Vehicle Tech, Pilot Air Vehicle, Pilot Sea Vehicle, Sea Vehicle Tech, Stealth, Tracking',
+        skillsPlus6: 'Drive Land Vehicle, Handgun',
+        cyberware: 'Radar/Sonar Implant, Cyberaudio Suite, Internal Agent, Homing Tracer, Radar Detector',
+        defaultGear: 'Light Armorjack (SP11), Very Heavy Pistol, Compact Groundcar with Seating Upgrade, Basic VH Pistol Ammo x50'
+      },
+      'Company Netrunner': {
+        coverJobs: 'I.T. Engineer, Research Specialist',
+        trueJob: 'Netrunning and information gathering.',
+        statRows: [
+          { INT: 6, REF: 7, DEX: 8, TECH: 7, COOL: 5, WILL: 4, MOVE: 5, BODY: 5, EMP: 3 },
+          { INT: 7, REF: 8, DEX: 4, TECH: 6, COOL: 8, WILL: 3, MOVE: 4, BODY: 6, EMP: 4 },
+          { INT: 5, REF: 6, DEX: 8, TECH: 8, COOL: 6, WILL: 6, MOVE: 4, BODY: 4, EMP: 3 },
+          { INT: 7, REF: 8, DEX: 5, TECH: 6, COOL: 4, WILL: 4, MOVE: 6, BODY: 5, EMP: 5 },
+          { INT: 5, REF: 8, DEX: 8, TECH: 5, COOL: 5, WILL: 3, MOVE: 6, BODY: 4, EMP: 6 },
+          { INT: 8, REF: 7, DEX: 6, TECH: 6, COOL: 4, WILL: 7, MOVE: 4, BODY: 4, EMP: 4 }
+        ],
+        defaultSp: 11,
+        skillsPlus2: 'Interface (Netrunner Role Ability), Athletics, Brawling, Concentration, Conversation, Evasion, First Aid, Human Perception, Language (Streetslang), Local Expert (Your Home), Perception, Persuasion',
+        skillsPlus4: 'Basic Tech, Cryptography, Cybertech, Education, Electronics/Security Tech (x2), Forgery, Library Search, Handgun, Stealth',
+        skillsPlus6: '—',
+        cyberware: 'Neural Link, Chipware Socket, Pain Editor, Interface Plugs, Cybereyes with Virtuality',
+        defaultGear: 'Agent, Light Armorjack (SP11), Cyberdeck (7 slots: Sword, Sword, Killer, Worm, Worm, Armor), Very Heavy Pistol, Basic VH Pistol Ammo x50'
+      },
+      'Company Technician': {
+        coverJobs: 'I.T. Engineer, Intern',
+        trueJob: "Repairs Team's gear and weapons.",
+        statRows: [
+          { INT: 8, REF: 8, DEX: 5, TECH: 7, COOL: 3, WILL: 4, MOVE: 4, BODY: 5, EMP: 6 },
+          { INT: 8, REF: 7, DEX: 6, TECH: 8, COOL: 3, WILL: 5, MOVE: 5, BODY: 4, EMP: 4 },
+          { INT: 8, REF: 6, DEX: 5, TECH: 8, COOL: 4, WILL: 3, MOVE: 3, BODY: 7, EMP: 6 },
+          { INT: 8, REF: 8, DEX: 5, TECH: 7, COOL: 4, WILL: 4, MOVE: 4, BODY: 5, EMP: 5 },
+          { INT: 7, REF: 7, DEX: 3, TECH: 7, COOL: 5, WILL: 3, MOVE: 6, BODY: 6, EMP: 3 },
+          { INT: 7, REF: 8, DEX: 5, TECH: 8, COOL: 6, WILL: 3, MOVE: 3, BODY: 5, EMP: 5 }
+        ],
+        defaultSp: 11,
+        skillsPlus2: 'Athletics, Brawling, Concentration, Conversation, Evasion, First Aid, Human Perception, Language (Streetslang), Local Expert (Your Home), Perception, Persuasion, Stealth',
+        skillsPlus4: 'Education, Handgun, Weaponstech (x2)',
+        skillsPlus6: 'Basic Tech, Cybertech, Electronics/Security Tech (x2)',
+        cyberware: 'Tool Hand, Cyberaudio Suite, Internal Agent, Bug Detector, Audio Recorder',
+        defaultGear: 'Light Armorjack (SP11), Very Heavy Pistol, Basic VH Pistol Ammo x50'
+      }
+    };
+
     const FOUNDATION_REQUIRED_CATEGORIES = new Set(['cyberaudio', 'eye', 'arm', 'hand', 'neural', 'leg']);
 
     const CATEGORY_MAX_SLOTS = {
@@ -1861,6 +1998,8 @@
         customDrugs: [],
         cyberdecks: [],
         netrunnerStorage: [],
+        execTeamMembers: [],
+        nomadVehicles: [],
         cybergear: [],
         gear: [],
         injuries: [],
@@ -2951,6 +3090,8 @@
       renderCybergear();
       renderGear();
       renderInjuries();
+      renderExecSection();
+      renderNomadSection();
       enforceSkillChipSocketCap();
       renderSkillChips();
       recalculateAll();
@@ -3014,6 +3155,8 @@
             customDrugs: Array.isArray(incoming.customDrugs) ? incoming.customDrugs : [],
             cyberdecks: Array.isArray(incoming.cyberdecks) ? incoming.cyberdecks : [],
             netrunnerStorage: Array.isArray(incoming.netrunnerStorage) ? incoming.netrunnerStorage : [],
+            execTeamMembers: Array.isArray(incoming.execTeamMembers) ? incoming.execTeamMembers : [],
+            nomadVehicles: Array.isArray(incoming.nomadVehicles) ? incoming.nomadVehicles : [],
             cybergear: Array.isArray(incoming.cybergear) ? incoming.cybergear : [],
             gear: Array.isArray(incoming.gear) ? incoming.gear : [],
             injuries: Array.isArray(incoming.injuries) ? incoming.injuries : [],
@@ -3256,6 +3399,8 @@
           customDrugs: Array.isArray(incoming.customDrugs) ? incoming.customDrugs : [],
           cyberdecks: Array.isArray(incoming.cyberdecks) ? incoming.cyberdecks : [],
           netrunnerStorage: Array.isArray(incoming.netrunnerStorage) ? incoming.netrunnerStorage : [],
+          execTeamMembers: Array.isArray(incoming.execTeamMembers) ? incoming.execTeamMembers : [],
+          nomadVehicles: Array.isArray(incoming.nomadVehicles) ? incoming.nomadVehicles : [],
           cybergear: Array.isArray(incoming.cybergear) ? incoming.cybergear : [],
           gear: Array.isArray(incoming.gear) ? incoming.gear : [],
           injuries: Array.isArray(incoming.injuries) ? incoming.injuries : [],
@@ -4098,6 +4243,8 @@
       if (headerTag) headerTag.textContent = activeRoles.length > 0 ? activeRoles.map(r => `${r.role.toUpperCase()} ${r.rank || 0}`).join(' / ') : 'NO ROLE SELECTED';
 
       renderNetrunnerSection();
+      renderExecSection();
+      renderNomadSection();
     }
 
     function updateSoloCa(key, val) {
@@ -7826,6 +7973,667 @@
       toDeck.installedIds = [...toInstalledIds, itemId];
       renderNetrunnerSection();
     }
+
+    // =========================================================================
+    // EXEC TEAMWORK & TEAM MEMBERS
+    // =========================================================================
+    const EXEC_STAT_KEYS = ['INT', 'REF', 'DEX', 'TECH', 'COOL', 'WILL', 'MOVE', 'BODY', 'EMP'];
+
+    function computeExecMemberDerivedHp(stats) {
+      const body = Math.max(0, Number(stats?.BODY) || 0);
+      const will = Math.max(0, Number(stats?.WILL) || 0);
+      const maxHp = 10 + (5 * Math.ceil((body + will) / 2));
+      const seriouslyWounded = Math.ceil(maxHp / 2);
+      const deathSave = body;
+      return { maxHp, seriouslyWounded, deathSave };
+    }
+
+    function normalizeExecTeamRoleName(job) {
+      if (EXEC_TEAM_ROLES[job]) return job;
+      const legacyMap = {
+        'Bodyguard': 'Company Bodyguard',
+        'Covert Operative': 'Company Covert Operative',
+        'Driver': 'Company Driver',
+        'Netrunner': 'Company Netrunner',
+        'Technician': 'Company Technician',
+        'Company Lawyer / Bureaucrat': 'Company Covert Operative'
+      };
+      return legacyMap[job] || 'Company Bodyguard';
+    }
+
+    function getExecTeamworkRules(rank) {
+      if (rank <= 0) {
+        return { maxMembers: 0, loyaltyBase: 0, housing: 'None', traumaTeam: 'None' };
+      }
+      const maxMembers = rank >= 9 ? 3 : (rank >= 5 ? 2 : 1);
+      const loyaltyBase = rank >= 10 ? 6 : (rank >= 7 ? 5 : (rank >= 3 ? 4 : 3));
+      const housing = rank >= 8
+        ? 'Luxury Corporate Conapt / Beaverville House'
+        : (rank >= 6
+            ? 'Upscale Corporate Conapt'
+            : (rank >= 2 ? 'Standard Corporate Conapt' : 'Cargo Container / Cube Hotel'));
+      const traumaTeam = rank >= 7
+        ? 'Trauma Team Executive Coverage'
+        : (rank >= 4 ? 'Trauma Team Silver Coverage' : 'None');
+      return { maxMembers, loyaltyBase, housing, traumaTeam };
+    }
+
+    function renderExecSection() {
+      const sec = document.getElementById('execSection');
+      const execRank = getHighestRoleRank('Exec');
+      if (!sec) return;
+      sec.classList.toggle('hidden', execRank <= 0);
+      if (execRank <= 0) return;
+
+      const rules = getExecTeamworkRules(execRank);
+      const members = Array.isArray(state.execTeamMembers) ? state.execTeamMembers : [];
+
+      const twDisplay = document.getElementById('execTeamworkDisplay');
+      const maxDisplay = document.getElementById('execMaxMembersDisplay');
+      const countBadge = document.getElementById('execMemberCountBadge');
+      const perksEl = document.getElementById('execPerksSummary');
+      const container = document.getElementById('execTeamMembersContainer');
+
+      if (twDisplay) twDisplay.textContent = String(execRank);
+      if (maxDisplay) maxDisplay.textContent = String(rules.maxMembers);
+      if (countBadge) {
+        countBadge.textContent = `${members.length} / ${rules.maxMembers} MEMBER${rules.maxMembers === 1 ? '' : 'S'}`;
+      }
+      if (perksEl) {
+        perksEl.innerHTML = `<span class="text-netred-crimson uppercase">CORPORATE PERKS:</span> ${escapeHtml(rules.housing)} &bull; <span class="text-netred-crimson uppercase">MEDICAL:</span> ${escapeHtml(rules.traumaTeam)} &bull; <span class="text-netred-crimson uppercase">BASE LOYALTY:</span> ${rules.loyaltyBase}`;
+      }
+
+      if (!container) return;
+      container.innerHTML = '';
+
+      if (members.length === 0) {
+        container.innerHTML = `<div class="lg:col-span-2 py-4 text-center text-xs text-netred-muted italic border border-dashed border-gray-300">No corporate team members assigned yet. Teamwork Rank ${execRank} allows up to ${rules.maxMembers} team member${rules.maxMembers === 1 ? '' : 's'}. Click + ADD TEAM MEMBER above.</div>`;
+        return;
+      }
+
+      members.forEach((m, idx) => {
+        const normalizedJob = normalizeExecTeamRoleName(m.job);
+        m.job = normalizedJob;
+        const preset = EXEC_TEAM_ROLES[normalizedJob];
+        const rollIdx = Math.max(0, Math.min(5, (Number(m.statRoll) || 1) - 1));
+        const defaultStats = preset.statRows[rollIdx];
+        if (!m.stats || typeof m.stats !== 'object') {
+          m.stats = { ...defaultStats };
+        }
+        const derived = computeExecMemberDerivedHp(m.stats);
+        const maxHpVal = Number(m.maxHp) || derived.maxHp;
+        const currHpVal = m.currHp !== undefined ? Number(m.currHp) : maxHpVal;
+        const spVal = m.sp !== undefined ? Number(m.sp) : preset.defaultSp;
+
+        const card = document.createElement('div');
+        card.className = 'dark-box bg-netred-subpanel flex flex-col text-xs';
+
+        const jobOptions = Object.keys(EXEC_TEAM_ROLES).map(j =>
+          `<option value="${escapeHtml(j)}" ${normalizedJob === j ? 'selected' : ''}>${escapeHtml(j)}</option>`
+        ).join('');
+
+        const rollOptions = [1, 2, 3, 4, 5, 6].map(r =>
+          `<option value="${r}" ${(rollIdx + 1) === r ? 'selected' : ''}>Roll ${r}</option>`
+        ).join('');
+
+        const statCellsHtml = EXEC_STAT_KEYS.map(st => `
+          <div class="min-w-0">
+            <label class="block text-[8px] font-black uppercase text-netred-ink">${st}</label>
+            <input type="number" min="1" max="10" value="${Number(m.stats[st]) || 0}" oninput="updateExecTeamMemberStat(${idx}, '${st}', this.value)" class="field-input w-full text-center font-bold py-0.5 px-0 text-[11px]" />
+          </div>
+        `).join('');
+
+        card.innerHTML = `
+          <div class="sub-section-bar">
+            <span class="truncate">TEAM MEMBER #${idx + 1} // ${escapeHtml(normalizedJob.toUpperCase())}</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="sub-section-badge">LOYALTY: ${Number(m.loyalty) ?? rules.loyaltyBase}</span>
+              <button type="button" onclick="removeExecTeamMember(${idx})" class="inline-flex items-center justify-center w-4 h-4 rounded-sm bg-netred-crimson text-white text-[11px] font-bold leading-none hover:bg-black no-print" title="Dismiss Team Member">×</button>
+            </div>
+          </div>
+          <div class="p-2.5 space-y-2">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <div class="sm:col-span-4">
+                <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">NAME / HANDLE</label>
+                <input type="text" value="${escapeHtml(m.name || '')}" placeholder="e.g., Vance" oninput="updateExecTeamMember(${idx}, 'name', this.value)" class="field-input w-full font-bold" />
+              </div>
+              <div class="sm:col-span-5">
+                <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">TEAM ROLE</label>
+                <select onchange="updateExecTeamMember(${idx}, 'job', this.value)" class="field-input w-full font-bold">${jobOptions}</select>
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">COVER JOB</label>
+                <input type="text" value="${escapeHtml(m.coverJob ?? preset.coverJobs)}" oninput="updateExecTeamMember(${idx}, 'coverJob', this.value)" class="field-input w-full text-[11px]" />
+              </div>
+            </div>
+
+            <div class="border border-gray-300 bg-white px-2 py-1 text-[10px]">
+              <strong class="text-netred-crimson uppercase">TRUE JOB:</strong> <span class="text-netred-ink font-bold">${escapeHtml(preset.trueJob)}</span>
+            </div>
+
+            <div class="border border-gray-300 bg-white p-1.5 space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <span class="text-[9px] font-black uppercase text-netred-crimson">ATTRIBUTES (D6 TABLE ROW)</span>
+                <div class="flex items-center gap-1 no-print">
+                  <select onchange="applyExecTeamMemberStatRoll(${idx}, this.value)" class="field-input py-0.5 px-1 text-[10px] font-bold w-24">${rollOptions}</select>
+                  <button type="button" onclick="rollExecTeamMemberStats(${idx})" class="btn-dark py-0.5 px-1.5 text-[9px]">ROLL 1D6</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-5 sm:grid-cols-9 gap-1 text-center">
+                ${statCellsHtml}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5 text-center bg-white border border-gray-300 p-1.5">
+              <div>
+                <label class="block text-[8px] font-black uppercase text-netred-crimson">CURR HP</label>
+                <input type="number" min="0" value="${currHpVal}" oninput="updateExecTeamMember(${idx}, 'currHp', this.value)" class="red-input w-full text-center font-black text-netred-crimson py-0.5 px-0.5" />
+              </div>
+              <div>
+                <label class="block text-[8px] font-black uppercase text-netred-muted">MAX HP</label>
+                <input type="number" min="1" value="${maxHpVal}" oninput="updateExecTeamMember(${idx}, 'maxHp', this.value)" class="field-input w-full text-center font-bold py-0.5 px-0.5" />
+              </div>
+              <div>
+                <label class="block text-[8px] font-black uppercase text-netred-muted">SER. WND</label>
+                <div class="bg-netred-subpanel py-0.5 font-black text-netred-ink text-[11px]">${derived.seriouslyWounded}</div>
+              </div>
+              <div>
+                <label class="block text-[8px] font-black uppercase text-netred-muted">DEATH SAVE</label>
+                <div class="bg-netred-subpanel py-0.5 font-black text-netred-ink text-[11px]">${derived.deathSave}</div>
+              </div>
+              <div class="col-span-3 sm:col-span-1">
+                <label class="block text-[8px] font-black uppercase text-netred-muted">ARMOR SP</label>
+                <input type="number" min="0" value="${spVal}" oninput="updateExecTeamMember(${idx}, 'sp', this.value)" class="field-input w-full text-center font-bold py-0.5 px-0.5" />
+              </div>
+            </div>
+
+            <div class="border border-gray-300 bg-white p-1.5 space-y-1 text-[10px]">
+              <div>
+                <label class="font-black uppercase text-netred-crimson">SKILLS AT +6:</label>
+                <input type="text" value="${escapeHtml(m.skillsPlus6 ?? preset.skillsPlus6)}" oninput="updateExecTeamMember(${idx}, 'skillsPlus6', this.value)" class="field-input w-full text-[10px] py-0.5 mt-0.5" />
+              </div>
+              <div>
+                <label class="font-black uppercase text-netred-ink">SKILLS AT +4:</label>
+                <input type="text" value="${escapeHtml(m.skillsPlus4 ?? preset.skillsPlus4)}" oninput="updateExecTeamMember(${idx}, 'skillsPlus4', this.value)" class="field-input w-full text-[10px] py-0.5 mt-0.5" />
+              </div>
+              <div>
+                <label class="font-black uppercase text-netred-muted">SKILLS AT +2:</label>
+                <input type="text" value="${escapeHtml(m.skillsPlus2 ?? preset.skillsPlus2)}" oninput="updateExecTeamMember(${idx}, 'skillsPlus2', this.value)" class="field-input w-full text-[10px] py-0.5 mt-0.5" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">CYBERWARE</label>
+              <input type="text" value="${escapeHtml(m.cyberware ?? preset.cyberware)}" oninput="updateExecTeamMember(${idx}, 'cyberware', this.value)" class="field-input w-full text-[11px]" />
+            </div>
+
+            <div>
+              <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">GEAR &amp; WEAPONS</label>
+              <input type="text" value="${escapeHtml(m.gear ?? preset.defaultGear)}" oninput="updateExecTeamMember(${idx}, 'gear', this.value)" class="field-input w-full text-[11px]" />
+            </div>
+
+            <div class="grid grid-cols-12 gap-2 items-center">
+              <div class="col-span-4">
+                <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">LOYALTY (0-10)</label>
+                <input type="number" min="0" max="10" value="${Number(m.loyalty) ?? rules.loyaltyBase}" oninput="updateExecTeamMember(${idx}, 'loyalty', this.value)" class="field-input w-full text-center font-bold" />
+              </div>
+              <div class="col-span-8">
+                <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">NOTES / CURRENT ASSIGNMENT</label>
+                <input type="text" value="${escapeHtml(m.notes || '')}" placeholder="Orders, loyalty modifiers, injuries..." oninput="updateExecTeamMember(${idx}, 'notes', this.value)" class="field-input w-full text-[11px] bg-white" />
+              </div>
+            </div>
+          </div>
+        `;
+
+        container.appendChild(card);
+        enhanceAllSelects(card);
+      });
+    }
+
+    function addExecTeamMember() {
+      const execRank = getHighestRoleRank('Exec');
+      if (execRank <= 0) return;
+      const rules = getExecTeamworkRules(execRank);
+      if (!Array.isArray(state.execTeamMembers)) state.execTeamMembers = [];
+
+      if (state.execTeamMembers.length >= rules.maxMembers) {
+        showToast(`TEAMWORK RANK ${execRank} ALLOWS MAX ${rules.maxMembers} TEAM MEMBER${rules.maxMembers === 1 ? '' : 'S'}`);
+      }
+
+      const defaultJob = 'Company Bodyguard';
+      const preset = EXEC_TEAM_ROLES[defaultJob];
+      const roll = Math.floor(Math.random() * 6) + 1;
+      const rolledStats = { ...preset.statRows[roll - 1] };
+      const derived = computeExecMemberDerivedHp(rolledStats);
+
+      state.execTeamMembers.push({
+        name: '',
+        job: defaultJob,
+        coverJob: preset.coverJobs,
+        statRoll: roll,
+        stats: rolledStats,
+        currHp: derived.maxHp,
+        maxHp: derived.maxHp,
+        sp: preset.defaultSp,
+        loyalty: rules.loyaltyBase,
+        skillsPlus2: preset.skillsPlus2,
+        skillsPlus4: preset.skillsPlus4,
+        skillsPlus6: preset.skillsPlus6,
+        cyberware: preset.cyberware,
+        gear: preset.defaultGear,
+        notes: ''
+      });
+      renderExecSection();
+      showToast(`ROLLED ${roll} ON COMPANY BODYGUARD STAT TABLE`);
+    }
+
+    function applyExecTeamMemberStatRoll(idx, rollVal) {
+      const member = state.execTeamMembers?.[idx];
+      if (!member) return;
+      const roll = Math.max(1, Math.min(6, Number(rollVal) || 1));
+      const preset = EXEC_TEAM_ROLES[normalizeExecTeamRoleName(member.job)];
+      if (!preset) return;
+      member.statRoll = roll;
+      member.stats = { ...preset.statRows[roll - 1] };
+      const derived = computeExecMemberDerivedHp(member.stats);
+      member.maxHp = derived.maxHp;
+      member.currHp = derived.maxHp;
+      renderExecSection();
+    }
+
+    function rollExecTeamMemberStats(idx) {
+      const roll = Math.floor(Math.random() * 6) + 1;
+      applyExecTeamMemberStatRoll(idx, roll);
+      showToast(`ROLLED ${roll} ON TEAM MEMBER STAT TABLE`);
+    }
+
+    function updateExecTeamMemberStat(idx, statKey, val) {
+      const member = state.execTeamMembers?.[idx];
+      if (!member || !member.stats) return;
+      member.stats[statKey] = Math.max(1, Math.min(10, Number(val) || 1));
+      if (statKey === 'BODY' || statKey === 'WILL') {
+        const derived = computeExecMemberDerivedHp(member.stats);
+        member.maxHp = derived.maxHp;
+        if ((Number(member.currHp) || 0) > derived.maxHp) {
+          member.currHp = derived.maxHp;
+        }
+        renderExecSection();
+      }
+    }
+
+    function removeExecTeamMember(idx) {
+      if (!Array.isArray(state.execTeamMembers)) return;
+      state.execTeamMembers.splice(idx, 1);
+      renderExecSection();
+    }
+
+    function updateExecTeamMember(idx, field, val) {
+      const member = state.execTeamMembers?.[idx];
+      if (!member) return;
+
+      if (field === 'job') {
+        const normalized = normalizeExecTeamRoleName(val);
+        member.job = normalized;
+        const preset = EXEC_TEAM_ROLES[normalized];
+        if (preset) {
+          const roll = Math.max(1, Math.min(6, Number(member.statRoll) || 1));
+          member.coverJob = preset.coverJobs;
+          member.stats = { ...preset.statRows[roll - 1] };
+          const derived = computeExecMemberDerivedHp(member.stats);
+          member.currHp = derived.maxHp;
+          member.maxHp = derived.maxHp;
+          member.sp = preset.defaultSp;
+          member.skillsPlus2 = preset.skillsPlus2;
+          member.skillsPlus4 = preset.skillsPlus4;
+          member.skillsPlus6 = preset.skillsPlus6;
+          member.cyberware = preset.cyberware;
+          member.gear = preset.defaultGear;
+        }
+        renderExecSection();
+        return;
+      }
+
+      if (['currHp', 'maxHp', 'sp', 'loyalty'].includes(field)) {
+        member[field] = Math.max(0, Number(val) || 0);
+        if (field === 'loyalty') {
+          renderExecSection();
+        }
+      } else {
+        member[field] = val;
+      }
+    }
+
+    window.addExecTeamMember = addExecTeamMember;
+    window.removeExecTeamMember = removeExecTeamMember;
+    window.updateExecTeamMember = updateExecTeamMember;
+    window.applyExecTeamMemberStatRoll = applyExecTeamMemberStatRoll;
+    window.rollExecTeamMemberStats = rollExecTeamMemberStats;
+    window.updateExecTeamMemberStat = updateExecTeamMemberStat;
+
+    // =========================================================================
+    // NOMAD MOTO & VEHICLES
+    // =========================================================================
+    const NOMAD_VEHICLE_PRESETS = {
+      'Compact Groundcar': { category: 'Land', sdp: 50, seats: 4, speedCombat: 20, speedNarrative: '100 MPH / 161 KPH', minMoto: 1 },
+      'Roadbike': { category: 'Land', sdp: 35, seats: 2, speedCombat: 20, speedNarrative: '100 MPH / 161 KPH', minMoto: 1 },
+      'Gyrocopter': { category: 'Air', sdp: 35, seats: 2, speedCombat: 20, speedNarrative: '100 MPH / 161 KPH', minMoto: 1 },
+      'Jetski': { category: 'Sea', sdp: 35, seats: 2, speedCombat: 20, speedNarrative: '60 MPH / 97 KPH', minMoto: 1 },
+      'High Performance Groundcar': { category: 'Land', sdp: 50, seats: 4, speedCombat: 40, speedNarrative: '200 MPH / 322 KPH', minMoto: 5 },
+      'Superbike': { category: 'Land', sdp: 35, seats: 2, speedCombat: 40, speedNarrative: '200 MPH / 322 KPH', minMoto: 5 },
+      'Helicopter': { category: 'Air', sdp: 60, seats: 4, speedCombat: 40, speedNarrative: '200 MPH / 322 KPH', minMoto: 5 },
+      'Speedboat': { category: 'Sea', sdp: 50, seats: 6, speedCombat: 30, speedNarrative: '80 MPH / 129 KPH', minMoto: 5 },
+      'Aerozep': { category: 'Air', sdp: 100, seats: 12, speedCombat: 20, speedNarrative: '100 MPH / 161 KPH', minMoto: 7 },
+      'AV-4': { category: 'Air', sdp: 100, seats: 6, speedCombat: 40, speedNarrative: '200 MPH / 322 KPH', minMoto: 7 },
+      'Cabin Cruiser': { category: 'Sea', sdp: 60, seats: 8, speedCombat: 20, speedNarrative: '60 MPH / 97 KPH', minMoto: 7 },
+      'Yacht': { category: 'Sea', sdp: 100, seats: 12, speedCombat: 20, speedNarrative: '60 MPH / 97 KPH', minMoto: 10 },
+      'AV-9 Super Aerodyne': { category: 'Air', sdp: 100, seats: 6, speedCombat: 60, speedNarrative: '300 MPH / 483 KPH', minMoto: 10 },
+      'Custom Vehicle': { category: 'Land', sdp: 50, seats: 4, speedCombat: 20, speedNarrative: '100 MPH / 161 KPH', minMoto: 1 }
+    };
+
+    const NOMAD_UPGRADE_CATALOG = [
+      { id: 'armored_chassis', name: 'Armored Chassis (SP 13)', minMoto: 1, effect: 'Vehicle gains SP 13 (stacks with Heavy Chassis).' },
+      { id: 'bulletproof_glass', name: 'Bulletproof Glass', minMoto: 1, effect: 'All glass windows are treated as Thin Steel Cover (15 HP).' },
+      { id: 'communications_center', name: 'Communications Center', minMoto: 1, effect: 'Encrypted comms, radio scanner, and long-range transceiver.' },
+      { id: 'combat_plow', name: 'Combat Plow', minMoto: 1, effect: 'Vehicle takes no damage from ramming; pedestrians take +2d6 damage.' },
+      { id: 'enhanced_interface_plugs', name: 'Enhanced Interface Plugs', minMoto: 1, effect: 'Drive hands-free via Interface Plugs without taking an Action.' },
+      { id: 'heavy_chassis', name: 'Heavy Chassis (+20 SDP)', minMoto: 1, effect: 'Increases SDP by +20 and allows towing heavy trailers.' },
+      { id: 'housing_capacity', name: 'Housing Capacity', minMoto: 1, effect: 'Converts interior into mobile living quarters for up to 4 people.' },
+      { id: 'nos', name: 'NOS (Nitrous Oxide)', minMoto: 1, effect: '2 charges/day: Move at double Speed for 1 Round.' },
+      { id: 'onboard_machine_gun', name: 'Onboard Machine Gun', minMoto: 1, effect: 'Pintle-mounted Assault Rifle (5d6 dmg, Autofire 4).' },
+      { id: 'seating_upgrade', name: 'Seating Upgrade (+2 Seats)', minMoto: 1, effect: 'Adds 2 additional passenger seats.' },
+      { id: 'smuggling_compartment', name: 'Smuggling Compartment', minMoto: 1, effect: 'Concealed cargo hold (DV17 Conceal/Reveal Object to spot).' },
+      { id: 'vehicle_heavy_weapon_mount', name: 'Vehicle Heavy Weapon Mount', minMoto: 5, effect: 'Swivel mount for Rocket Launcher, Grenade Launcher, or Helix.' },
+      { id: 'deployable_shielding', name: 'Deployable Shielding', minMoto: 5, effect: 'Action: Deploy Thick Steel Cover (30 HP) around vehicle.' },
+      { id: 'hover_upgrade', name: 'Hover Upgrade', minMoto: 7, effect: 'Land vehicle can hover over water and difficult terrain.' },
+      { id: 'security_upgrade', name: 'Security Upgrade (DV29)', minMoto: 7, effect: 'Biometric locks, alarm, and anti-theft shock grid (DV29 Electronics/Security Tech).' },
+      { id: 'av_flight_upgrade', name: 'AV-4 / Aerodyne Propulsion', minMoto: 10, effect: 'Grants full vertical takeoff and flight capability.' }
+    ];
+
+    function getNomadMotoRules(rank) {
+      if (rank <= 0) {
+        return { totalPoints: 0, tierLabel: 'None', driveBonus: 0 };
+      }
+      const tierLabel = rank >= 10
+        ? 'Rank 10 Tier (All Vehicles & Upgrades)'
+        : (rank >= 7
+            ? 'Rank 7+ Tier (AV-4, Aerozep, Cabin Cruiser)'
+            : (rank >= 5
+                ? 'Rank 5+ Tier (High Perf, Superbike, Helicopter, Speedboat)'
+                : 'Rank 1–4 Tier (Compact, Roadbike, Gyrocopter, Jetski)'));
+      return {
+        totalPoints: rank,
+        tierLabel,
+        driveBonus: rank
+      };
+    }
+
+    function renderNomadSection() {
+      const sec = document.getElementById('nomadSection');
+      const nomadRank = getHighestRoleRank('Nomad');
+      if (!sec) return;
+      sec.classList.toggle('hidden', nomadRank <= 0);
+      if (nomadRank <= 0) return;
+
+      const rules = getNomadMotoRules(nomadRank);
+      const vehicles = Array.isArray(state.nomadVehicles) ? state.nomadVehicles : [];
+
+      const totalAllocated = vehicles.reduce((sum, v) => {
+        const upgCount = Array.isArray(v.upgrades) ? v.upgrades.length : 0;
+        const vehCost = v.isPersonalPurchase ? 0 : 1;
+        return sum + vehCost + upgCount;
+      }, 0);
+
+      const motoDisplay = document.getElementById('nomadMotoDisplay');
+      const maxAllocDisplay = document.getElementById('nomadMaxAllocDisplay');
+      const allocBadge = document.getElementById('nomadAllocCountBadge');
+      const perksEl = document.getElementById('nomadPerksSummary');
+      const container = document.getElementById('nomadVehiclesContainer');
+
+      if (motoDisplay) motoDisplay.textContent = String(nomadRank);
+      if (maxAllocDisplay) maxAllocDisplay.textContent = String(rules.totalPoints);
+      if (allocBadge) {
+        allocBadge.textContent = `${totalAllocated} / ${rules.totalPoints} MOTO PTS`;
+      }
+      if (perksEl) {
+        perksEl.innerHTML = `<span class="text-netred-crimson uppercase">MOTO BONUS:</span> +${rules.driveBonus} Drive Land / Pilot Air / Pilot Sea &bull; <span class="text-netred-crimson uppercase">ACCESS TIER:</span> ${escapeHtml(rules.tierLabel)}`;
+      }
+
+      if (!container) return;
+      container.innerHTML = '';
+
+      if (vehicles.length === 0) {
+        container.innerHTML = `<div class="lg:col-span-2 py-4 text-center text-xs text-netred-muted italic border border-dashed border-gray-300">No Nomad family vehicles assigned. Moto Rank ${nomadRank} grants ${rules.totalPoints} Moto point${rules.totalPoints === 1 ? '' : 's'} for vehicles &amp; upgrades. Click + ADD VEHICLE above.</div>`;
+        return;
+      }
+
+      vehicles.forEach((v, idx) => {
+        const modelKey = NOMAD_VEHICLE_PRESETS[v.model] ? v.model : 'Compact Groundcar';
+        v.model = modelKey;
+        const preset = NOMAD_VEHICLE_PRESETS[modelKey];
+        const maxSdp = Number(v.maxSdp) || preset.sdp;
+        const currSdp = v.currSdp !== undefined ? Number(v.currSdp) : maxSdp;
+        const spVal = Number(v.sp) || 0;
+        const seatsVal = Number(v.seats) || preset.seats;
+        const speedCombatVal = Number(v.speedCombat) || preset.speedCombat;
+        const speedNarrativeVal = v.speedNarrative ?? preset.speedNarrative;
+        const upgrades = Array.isArray(v.upgrades) ? v.upgrades : [];
+
+        const card = document.createElement('div');
+        card.className = 'dark-box bg-netred-subpanel flex flex-col text-xs';
+
+        const modelOptions = Object.keys(NOMAD_VEHICLE_PRESETS).map(mName => {
+          const p = NOMAD_VEHICLE_PRESETS[mName];
+          const lockTag = p.minMoto > nomadRank ? ` [Req Moto ${p.minMoto}]` : '';
+          return `<option value="${escapeHtml(mName)}" ${modelKey === mName ? 'selected' : ''}>${escapeHtml(mName)} (${p.category})${lockTag}</option>`;
+        }).join('');
+
+        const upgradeOptions = NOMAD_UPGRADE_CATALOG.map(u => {
+          const lockTag = u.minMoto > nomadRank ? ` [Req Moto ${u.minMoto}]` : '';
+          return `<option value="${escapeHtml(u.id)}">${escapeHtml(u.name)}${lockTag}</option>`;
+        }).join('');
+
+        const installedUpgradesHtml = upgrades.length === 0
+          ? `<div class="text-[10px] text-netred-muted italic py-1">No vehicle upgrades installed.</div>`
+          : upgrades.map((uId, uIdx) => {
+              const uDef = NOMAD_UPGRADE_CATALOG.find(u => u.id === uId);
+              const uName = uDef ? uDef.name : uId;
+              const uEffect = uDef ? uDef.effect : '';
+              return `
+                <div class="bg-netred-subpanel border border-gray-300 px-2 py-1 flex items-start justify-between gap-2">
+                  <div class="min-w-0 flex-1">
+                    <div class="font-black text-[10px] text-netred-crimson uppercase">${escapeHtml(uName)}</div>
+                    ${uEffect ? `<div class="text-[10px] text-netred-ink leading-tight">${escapeHtml(uEffect)}</div>` : ''}
+                  </div>
+                  <button type="button" onclick="removeNomadVehicleUpgrade(${idx}, ${uIdx})" class="btn-remove-x shrink-0 no-print" title="Remove Upgrade">×</button>
+                </div>
+              `;
+            }).join('');
+
+        card.innerHTML = `
+          <div class="sub-section-bar">
+            <span class="truncate">VEHICLE #${idx + 1} // ${escapeHtml((v.name || modelKey).toUpperCase())}</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="sub-section-badge">${escapeHtml((v.category || preset.category).toUpperCase())}</span>
+              <button type="button" onclick="removeNomadVehicle(${idx})" class="inline-flex items-center justify-center w-4 h-4 rounded-sm bg-netred-crimson text-white text-[11px] font-bold leading-none hover:bg-black no-print" title="Remove Vehicle">×</button>
+            </div>
+          </div>
+          <div class="p-2.5 space-y-2">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <div class="sm:col-span-5">
+                <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">VEHICLE CALLSIGN / NAME</label>
+                <input type="text" value="${escapeHtml(v.name || '')}" placeholder="e.g., Rusty Mule" oninput="updateNomadVehicle(${idx}, 'name', this.value)" class="field-input w-full font-bold" />
+              </div>
+              <div class="sm:col-span-7">
+                <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">CHASSIS / MODEL</label>
+                <select onchange="updateNomadVehicle(${idx}, 'model', this.value)" class="field-input w-full font-bold">${modelOptions}</select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5 text-center bg-white border border-gray-300 p-1.5">
+              <div>
+                <label class="block text-[8px] font-black uppercase text-netred-crimson">CURR SDP</label>
+                <input type="number" min="0" value="${currSdp}" oninput="updateNomadVehicle(${idx}, 'currSdp', this.value)" class="red-input w-full text-center font-black text-netred-crimson py-0.5 px-0.5" />
+              </div>
+              <div>
+                <label class="block text-[8px] font-black uppercase text-netred-muted">MAX SDP</label>
+                <input type="number" min="1" value="${maxSdp}" oninput="updateNomadVehicle(${idx}, 'maxSdp', this.value)" class="field-input w-full text-center font-bold py-0.5 px-0.5" />
+              </div>
+              <div>
+                <label class="block text-[8px] font-black uppercase text-netred-muted">ARMOR SP</label>
+                <input type="number" min="0" value="${spVal}" oninput="updateNomadVehicle(${idx}, 'sp', this.value)" class="field-input w-full text-center font-bold py-0.5 px-0.5" />
+              </div>
+              <div>
+                <label class="block text-[8px] font-black uppercase text-netred-muted">SEATS</label>
+                <input type="number" min="1" value="${seatsVal}" oninput="updateNomadVehicle(${idx}, 'seats', this.value)" class="field-input w-full text-center font-bold py-0.5 px-0.5" />
+              </div>
+              <div class="col-span-3 sm:col-span-1">
+                <label class="block text-[8px] font-black uppercase text-netred-muted">MOVE (COMBAT)</label>
+                <input type="number" min="1" value="${speedCombatVal}" oninput="updateNomadVehicle(${idx}, 'speedCombat', this.value)" class="field-input w-full text-center font-bold py-0.5 px-0.5" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+              <div class="sm:col-span-6">
+                <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">TOP NARRATIVE SPEED</label>
+                <input type="text" value="${escapeHtml(speedNarrativeVal)}" oninput="updateNomadVehicle(${idx}, 'speedNarrative', this.value)" class="field-input w-full text-[11px]" />
+              </div>
+              <div class="sm:col-span-6 pt-3">
+                <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink cursor-pointer">
+                  <input type="checkbox" ${v.isPersonalPurchase ? 'checked' : ''} onchange="updateNomadVehicle(${idx}, 'isPersonalPurchase', this.checked)" class="accent-[#b20000]" />
+                  <span>BOUGHT WITH EB (0 MOTO PTS)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="border border-gray-300 bg-white p-2 space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <span class="text-[9px] font-black uppercase text-netred-crimson">INSTALLED UPGRADES (${upgrades.length})</span>
+                <div class="flex items-center gap-1 flex-1 sm:flex-initial justify-end no-print">
+                  <select id="nomadUpgSel_${idx}" class="field-input py-0.5 px-1 text-[10px] font-bold flex-1 sm:w-44">${upgradeOptions}</select>
+                  <button type="button" onclick="addNomadVehicleUpgrade(${idx})" class="btn-dark py-0.5 px-2 text-[9px] shrink-0">+ ADD</button>
+                </div>
+              </div>
+              <div class="space-y-1">
+                ${installedUpgradesHtml}
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">WEAPONS, CARGO &amp; NOTES</label>
+              <input type="text" value="${escapeHtml(v.notes || '')}" placeholder="Mounted weapons, trunk cargo, damage notes..." oninput="updateNomadVehicle(${idx}, 'notes', this.value)" class="field-input w-full text-[11px] bg-white" />
+            </div>
+          </div>
+        `;
+
+        container.appendChild(card);
+        enhanceAllSelects(card);
+      });
+    }
+
+    function addNomadVehicle() {
+      const nomadRank = getHighestRoleRank('Nomad');
+      if (nomadRank <= 0) return;
+      if (!Array.isArray(state.nomadVehicles)) state.nomadVehicles = [];
+
+      const defaultModel = 'Compact Groundcar';
+      const preset = NOMAD_VEHICLE_PRESETS[defaultModel];
+      state.nomadVehicles.push({
+        name: '',
+        model: defaultModel,
+        category: preset.category,
+        currSdp: preset.sdp,
+        maxSdp: preset.sdp,
+        sp: 0,
+        seats: preset.seats,
+        speedCombat: preset.speedCombat,
+        speedNarrative: preset.speedNarrative,
+        isPersonalPurchase: false,
+        upgrades: [],
+        notes: ''
+      });
+      renderNomadSection();
+    }
+
+    function removeNomadVehicle(idx) {
+      if (!Array.isArray(state.nomadVehicles)) return;
+      state.nomadVehicles.splice(idx, 1);
+      renderNomadSection();
+    }
+
+    function updateNomadVehicle(idx, field, val) {
+      const vehicle = state.nomadVehicles?.[idx];
+      if (!vehicle) return;
+
+      if (field === 'model') {
+        const preset = NOMAD_VEHICLE_PRESETS[val];
+        vehicle.model = val;
+        if (preset) {
+          vehicle.category = preset.category;
+          vehicle.currSdp = preset.sdp;
+          vehicle.maxSdp = preset.sdp;
+          vehicle.seats = preset.seats;
+          vehicle.speedCombat = preset.speedCombat;
+          vehicle.speedNarrative = preset.speedNarrative;
+        }
+        renderNomadSection();
+        return;
+      }
+
+      if (field === 'isPersonalPurchase') {
+        vehicle.isPersonalPurchase = Boolean(val);
+        renderNomadSection();
+        return;
+      }
+
+      if (['currSdp', 'maxSdp', 'sp', 'seats', 'speedCombat'].includes(field)) {
+        vehicle[field] = Math.max(0, Number(val) || 0);
+      } else {
+        vehicle[field] = val;
+      }
+    }
+
+    function addNomadVehicleUpgrade(idx) {
+      const vehicle = state.nomadVehicles?.[idx];
+      if (!vehicle) return;
+      const sel = document.getElementById(`nomadUpgSel_${idx}`);
+      const upgId = sel?.value;
+      if (!upgId) return;
+      if (!Array.isArray(vehicle.upgrades)) vehicle.upgrades = [];
+      vehicle.upgrades.push(upgId);
+
+      if (upgId === 'heavy_chassis') {
+        vehicle.maxSdp = (Number(vehicle.maxSdp) || 0) + 20;
+        vehicle.currSdp = (Number(vehicle.currSdp) || 0) + 20;
+      } else if (upgId === 'seating_upgrade') {
+        vehicle.seats = (Number(vehicle.seats) || 0) + 2;
+      } else if (upgId === 'armored_chassis' && (Number(vehicle.sp) || 0) < 13) {
+        vehicle.sp = 13;
+      }
+
+      renderNomadSection();
+    }
+
+    function removeNomadVehicleUpgrade(vehIdx, upgIdx) {
+      const vehicle = state.nomadVehicles?.[vehIdx];
+      if (!vehicle || !Array.isArray(vehicle.upgrades)) return;
+      const removedId = vehicle.upgrades[upgIdx];
+      vehicle.upgrades.splice(upgIdx, 1);
+
+      if (removedId === 'heavy_chassis') {
+        vehicle.maxSdp = Math.max(1, (Number(vehicle.maxSdp) || 20) - 20);
+        vehicle.currSdp = Math.min(vehicle.currSdp, vehicle.maxSdp);
+      } else if (removedId === 'seating_upgrade') {
+        vehicle.seats = Math.max(1, (Number(vehicle.seats) || 2) - 2);
+      }
+
+      renderNomadSection();
+    }
+
+    window.addNomadVehicle = addNomadVehicle;
+    window.removeNomadVehicle = removeNomadVehicle;
+    window.updateNomadVehicle = updateNomadVehicle;
+    window.addNomadVehicleUpgrade = addNomadVehicleUpgrade;
+    window.removeNomadVehicleUpgrade = removeNomadVehicleUpgrade;
 
     window.openCustomCyberwareModal = openCustomCyberwareModal;
     window.closeCustomCyberwareModal = closeCustomCyberwareModal;
