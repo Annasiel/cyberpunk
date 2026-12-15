@@ -1919,7 +1919,10 @@
       'Audiovox': { skills: { acting: 2 }, maxPerCharacter: 1 },
       'Chameleon Skin': { subskills: { stealth_naked: 2 }, maxPerCharacter: 1 },
       'Toxin Binders': { skills: { resist_torture_drugs: 2 }, maxPerCharacter: 1 },
-      'Cyberliver': { subskills: { resist_torture_drugs_alcohol: 6 }, maxPerCharacter: 1 }
+      'Cyberliver': { subskills: { resist_torture_drugs_alcohol: 6 }, maxPerCharacter: 1 },
+      'Kerenzikov': { initiativeBonus: 2 },
+      'Sandevistan': { initiativeBonus: 3 },
+      'Raven Mc MicroWaldo': { surgeryBonus: 1 }
     };
 
     function createBlankState() {
@@ -2789,8 +2792,8 @@
       const soloRank = getHighestRoleRank('Solo');
       const soloCa = state.identity.soloCombatAwareness || {};
       const soloThreatBonus = soloRank > 0 ? (Number(soloCa.threatDetection) || 0) : 0;
-      const soloPrecisionBonus = soloRank > 0 ? Math.floor((Number(soloCa.precisionAttack) || 0) / 3) : 0;
       const soloInitBonus = soloRank > 0 ? (Number(soloCa.initiativeReaction) || 0) : 0;
+      const soloPrecisionBonus = soloRank > 0 ? Math.floor((Number(soloCa.precisionAttack) || 0) / 3) : 0;
 
       const initEl = document.getElementById('initiativeDisplay');
       if (initEl) {
@@ -2802,11 +2805,14 @@
           if (!val) return;
           const customMatch = (Array.isArray(state.customCyberware) ? state.customCyberware : [])
             .find(c => c.name === val);
-          if (customMatch && typeof customMatch.initiativeBonus === 'number') {
-            if (customMatch.initiativeBonus > speedwareInit) {
-              speedwareInit = customMatch.initiativeBonus;
-              speedwareName = customMatch.name;
-            }
+          const baseEff = customMatch?.baselineName ? CYBERWARE_EFFECTS[customMatch.baselineName] : null;
+          const initVal = typeof customMatch?.initiativeBonus === 'number'
+            ? customMatch.initiativeBonus
+            : (typeof baseEff?.initiativeBonus === 'number' ? baseEff.initiativeBonus : 0);
+
+          if (initVal > speedwareInit) {
+            speedwareInit = initVal;
+            speedwareName = customMatch ? customMatch.name : val;
           } else if (val === 'Sandevistan' && speedwareInit < 3) {
             speedwareInit = 3;
             speedwareName = 'Sandevistan';
@@ -4351,7 +4357,6 @@
         return;
       }
 
-      // Neuralware package items (Interface Plugs + 2x Chipware Socket)
       if (neuralBlock) {
         const neuralCont = neuralBlock.querySelector('.cyberware-dropdown-container');
         const existingNeuralPkg = Array.from(neuralCont.querySelectorAll('.cw-row[data-package-source="neuroport"]'));
@@ -4363,7 +4368,6 @@
         }
       }
 
-      // Fashionware package item (Biomonitor)
       const fashionBlock = document.querySelector('.cyberware-block[data-category="fashionware"]');
       if (fashionBlock) {
         const fashionCont = fashionBlock.querySelector('.cyberware-dropdown-container');
@@ -4376,7 +4380,6 @@
         }
       }
 
-      // Cybereye HUD package items (Chyron & Virtuality) -> placed in MonoVision if active, else Right Eye
       const monoBlock = document.querySelector('.cyberware-block[data-dyn-key="monovision-visor"]');
       const rightEyeBlock = document.querySelector('.cyberware-block[data-category="eye"][data-side="right"]');
       const targetEyeBlock = monoBlock || rightEyeBlock;
@@ -4659,7 +4662,6 @@
         }
       });
 
-      // Sync trailing empty rows first (arms/hands depend on each other, so sync hands before arms)
       const allBlocks = Array.from(document.querySelectorAll('.cyberware-block'));
       allBlocks.filter(b => b.dataset.category !== 'arm').forEach(b => syncBlockTrailingEmptyRow(b, totalChipSockets));
       allBlocks.filter(b => b.dataset.category === 'arm').forEach(b => syncBlockTrailingEmptyRow(b, totalChipSockets));
@@ -4826,8 +4828,8 @@
         if (eff.ignoreWoundPenalty) ignoreWoundPenalty = true;
         if (eff.armorPenalty) armorPenalty = Math.min(armorPenalty, eff.armorPenalty);
 
-        if (eff.attributeOverrides) {
-          Object.entries(eff.attributeOverrides).forEach(([st, ov]) => {
+        if (eff.attributes) {
+          Object.entries(eff.attributes).forEach(([st, ov]) => {
             attrOverrides[st] = Math.max(attrOverrides[st] || 0, ov);
           });
         }
@@ -4890,6 +4892,21 @@
       Object.entries(allDefsByName).forEach(([customName, cDef]) => {
         const count = installedCounts[customName] || 0;
         if (count <= 0) return;
+
+        if (typeof cDef.armorPenalty === 'number') {
+          armorPenalty = Math.min(armorPenalty, cDef.armorPenalty);
+        }
+        if (cDef.ignoreWoundPenalty) {
+          ignoreWoundPenalty = true;
+        }
+        if (typeof cDef.surgeryBonus === 'number') {
+          surgeryBonus += cDef.surgeryBonus * count;
+        }
+        if (cDef.attributeOverrides) {
+          Object.entries(cDef.attributeOverrides).forEach(([st, ov]) => {
+            attrOverrides[st] = Math.max(attrOverrides[st] || 0, ov);
+          });
+        }
         if (cDef.attributes) {
           Object.entries(cDef.attributes).forEach(([st, bonus]) => {
             attrBonuses[st] = (attrBonuses[st] || 0) + (bonus * count);
@@ -5839,6 +5856,16 @@
       const cat = document.getElementById('customCwCategory')?.value || 'internal';
       const baseName = document.getElementById('customCwBaseline')?.value || '';
       const def = findCyberwareItemDef(baseName, cat);
+      const statList = document.getElementById('customCwStatBonusesList');
+      const skillList = document.getElementById('customCwSkillBonusesList');
+      const specialWrap = document.getElementById('customCwSpecialWrap');
+      const specialFields = document.getElementById('customCwSpecialFields');
+
+      if (statList) statList.innerHTML = '';
+      if (skillList) skillList.innerHTML = '';
+      if (specialFields) specialFields.innerHTML = '';
+      if (specialWrap) specialWrap.classList.add('hidden');
+
       if (!def) return;
 
       const hlEl = document.getElementById('customCwHl');
@@ -5854,6 +5881,76 @@
       if (slotsEl) slotsEl.value = String(isFound ? (Number(def.optionSlots) || 0) : (Number(def.slotsUsed) || 1));
       if (notesEl) notesEl.value = def.notes || '';
       updateCustomCwSlotMode();
+
+      const eff = CYBERWARE_EFFECTS[baseName];
+      if (!eff) return;
+
+      if (eff.attributes) {
+        Object.entries(eff.attributes).forEach(([st, bonus]) => {
+          addCustomCwStatBonusRow(st, bonus);
+        });
+      }
+      if (eff.skills) {
+        Object.entries(eff.skills).forEach(([skId, bonus]) => {
+          addCustomCwSkillBonusRow(skId, bonus);
+        });
+      }
+
+      const specials = [];
+      if (eff.attributeOverrides) {
+        Object.entries(eff.attributeOverrides).forEach(([st, val]) => {
+          specials.push(`
+            <div>
+              <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">SET ${st} TO</label>
+              <input type="number" min="1" max="20" value="${val}" data-cw-special="override_${st}" class="field-input text-center font-bold py-0.5 text-[11px]" />
+            </div>
+          `);
+        });
+      }
+      if (typeof eff.initiativeBonus === 'number') {
+        specials.push(`
+          <div>
+            <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">INITIATIVE BONUS</label>
+            <input type="number" value="${eff.initiativeBonus}" data-cw-special="initiativeBonus" class="field-input text-center font-bold py-0.5 text-[11px]" />
+          </div>
+        `);
+      }
+      if (typeof eff.armorPenalty === 'number') {
+        specials.push(`
+          <div>
+            <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">ARMOR PENALTY</label>
+            <input type="number" max="0" value="${eff.armorPenalty}" data-cw-special="armorPenalty" class="field-input text-center font-bold py-0.5 text-[11px]" />
+          </div>
+        `);
+      }
+      if (typeof eff.surgeryBonus === 'number') {
+        specials.push(`
+          <div>
+            <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">SURGERY BONUS</label>
+            <input type="number" value="${eff.surgeryBonus}" data-cw-special="surgeryBonus" class="field-input text-center font-bold py-0.5 text-[11px]" />
+          </div>
+        `);
+      }
+      if (eff.ignoreWoundPenalty) {
+        specials.push(`
+          <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink pt-3 cursor-pointer">
+            <input type="checkbox" checked data-cw-special="ignoreWoundPenalty" class="accent-[#b20000]" />
+            <span>IGNORE WOUND PENALTIES</span>
+          </label>
+        `);
+      }
+      if (eff.requiresPaired) {
+        specials.push(`
+          <div class="text-[10px] font-bold text-netred-crimson pt-2">
+            Inherits Paired Requirement &amp; Subskill Mechanics from ${escapeHtml(baseName)}.
+          </div>
+        `);
+      }
+
+      if (specials.length > 0 && specialWrap && specialFields) {
+        specialFields.innerHTML = specials.join('');
+        specialWrap.classList.remove('hidden');
+      }
     }
 
     function addCustomCwStatBonusRow(stat = 'BODY', val = 1) {
@@ -5913,6 +6010,62 @@
         if (k && v !== 0) skills[k] = (skills[k] || 0) + v;
       });
 
+      const attributeOverrides = {};
+      let initiativeBonus;
+      let armorPenalty;
+      let surgeryBonus;
+      let ignoreWoundPenalty = false;
+
+      document.querySelectorAll('#customCwSpecialFields [data-cw-special]').forEach(inp => {
+        const key = inp.dataset.cwSpecial;
+        if (key.startsWith('override_')) {
+          const st = key.replace('override_', '');
+          const val = Number(inp.value) || 0;
+          if (val > 0) attributeOverrides[st] = val;
+        } else if (key === 'initiativeBonus') {
+          initiativeBonus = Number(inp.value) || 0;
+        } else if (key === 'armorPenalty') {
+          armorPenalty = Math.min(0, Number(inp.value) || 0);
+        } else if (key === 'surgeryBonus') {
+          surgeryBonus = Number(inp.value) || 0;
+        } else if (key === 'ignoreWoundPenalty') {
+          ignoreWoundPenalty = Boolean(inp.checked);
+        }
+      });
+
+      const baseEff = baselineName ? CYBERWARE_EFFECTS[baselineName] : null;
+      if (baseEff) {
+        const effCopy = {
+          ...baseEff,
+          attributes: Object.keys(attributes).length ? attributes : undefined,
+          skills: Object.keys(skills).length ? skills : undefined,
+          attributeOverrides: Object.keys(attributeOverrides).length ? attributeOverrides : baseEff.attributeOverrides,
+          initiativeBonus: initiativeBonus !== undefined ? initiativeBonus : baseEff.initiativeBonus,
+          armorPenalty: armorPenalty !== undefined ? armorPenalty : baseEff.armorPenalty,
+          surgeryBonus: surgeryBonus !== undefined ? surgeryBonus : baseEff.surgeryBonus,
+          ignoreWoundPenalty: ignoreWoundPenalty || Boolean(baseEff.ignoreWoundPenalty)
+        };
+        CYBERWARE_EFFECTS[name] = effCopy;
+      } else if (
+        Object.keys(attributes).length ||
+        Object.keys(skills).length ||
+        Object.keys(attributeOverrides).length ||
+        initiativeBonus !== undefined ||
+        armorPenalty !== undefined ||
+        surgeryBonus !== undefined ||
+        ignoreWoundPenalty
+      ) {
+        CYBERWARE_EFFECTS[name] = {
+          attributes: Object.keys(attributes).length ? attributes : undefined,
+          skills: Object.keys(skills).length ? skills : undefined,
+          attributeOverrides: Object.keys(attributeOverrides).length ? attributeOverrides : undefined,
+          initiativeBonus,
+          armorPenalty,
+          surgeryBonus,
+          ignoreWoundPenalty
+        };
+      }
+
       if (!Array.isArray(state.customCyberware)) state.customCyberware = [];
       const existingIdx = state.customCyberware.findIndex(c => c.name.toLowerCase() === name.toLowerCase());
       const itemObj = {
@@ -5925,7 +6078,12 @@
         slotsUsed: isFoundation ? 0 : slotNum,
         optionSlots: isFoundation ? slotNum : undefined,
         attributes: Object.keys(attributes).length ? attributes : undefined,
-        skills: Object.keys(skills).length ? skills : undefined
+        skills: Object.keys(skills).length ? skills : undefined,
+        attributeOverrides: Object.keys(attributeOverrides).length ? attributeOverrides : undefined,
+        initiativeBonus,
+        armorPenalty,
+        surgeryBonus,
+        ignoreWoundPenalty: ignoreWoundPenalty || undefined
       };
 
       if (existingIdx !== -1) {
@@ -5993,6 +6151,18 @@
     function applyCustomDrugBaseline() {
       const baseId = document.getElementById('customDrugBaseline')?.value || '';
       const def = DRUG_CATALOG.find(d => d.id === baseId);
+      const priStatsList = document.getElementById('customDrugPrimaryStatsList');
+      const priSkillsList = document.getElementById('customDrugPrimarySkillsList');
+      const addStatsList = document.getElementById('customDrugAddictedStatsList');
+      const addSkillsList = document.getElementById('customDrugAddictedSkillsList');
+      const specialWrap = document.getElementById('customDrugSpecialWrap');
+      const specialFields = document.getElementById('customDrugSpecialFields');
+
+      [priStatsList, priSkillsList, addStatsList, addSkillsList, specialFields].forEach(el => {
+        if (el) el.innerHTML = '';
+      });
+      if (specialWrap) specialWrap.classList.add('hidden');
+
       if (!def) return;
 
       const costEl = document.getElementById('customDrugCost');
@@ -6004,16 +6174,113 @@
       if (dvEl) dvEl.value = def.dv !== null && def.dv !== undefined ? String(def.dv) : '';
       if (priDescEl) priDescEl.value = def.primarySummary || '';
       if (secDescEl) secDescEl.value = def.secondarySummary || '';
+
+      const p = def.primary || {};
+      const a = def.addicted || {};
+
+      if (p.stats) {
+        Object.entries(p.stats).forEach(([st, val]) => {
+          addCustomDrugBonusRow('customDrugPrimaryStatsList', 'stat', val, st);
+        });
+      }
+      if (p.skills) {
+        Object.entries(p.skills).forEach(([skId, val]) => {
+          addCustomDrugBonusRow('customDrugPrimarySkillsList', 'skill', val, skId);
+        });
+      }
+      if (a.statsAlways) {
+        Object.entries(a.statsAlways).forEach(([st, val]) => {
+          addCustomDrugBonusRow('customDrugAddictedStatsList', 'stat', val, st);
+        });
+      }
+      if (a.statsWhenNotHigh) {
+        Object.entries(a.statsWhenNotHigh).forEach(([st, val]) => {
+          addCustomDrugBonusRow('customDrugAddictedStatsList', 'stat', val, st);
+        });
+      }
+      if (a.skillsAlways) {
+        Object.entries(a.skillsAlways).forEach(([skId, val]) => {
+          addCustomDrugBonusRow('customDrugAddictedSkillsList', 'skill', val, skId);
+        });
+      }
+      if (a.skillsWhenNotHigh) {
+        Object.entries(a.skillsWhenNotHigh).forEach(([skId, val]) => {
+          addCustomDrugBonusRow('customDrugAddictedSkillsList', 'skill', val, skId);
+        });
+      }
+
+      const specials = [];
+      if (typeof p.initiative === 'number') {
+        specials.push(`
+          <div>
+            <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">INITIATIVE MOD (WHEN ON)</label>
+            <input type="number" value="${p.initiative}" data-drug-special="primary_initiative" class="field-input text-center font-bold py-0.5 text-[11px]" />
+          </div>
+        `);
+      }
+      if (typeof a.initiativeWhenNotHigh === 'number') {
+        specials.push(`
+          <div>
+            <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">INITIATIVE MOD (WITHDRAWAL)</label>
+            <input type="number" value="${a.initiativeWhenNotHigh}" data-drug-special="addicted_initiative" class="field-input text-center font-bold py-0.5 text-[11px]" />
+          </div>
+        `);
+      }
+      if (typeof a.deathSavePenalty === 'number') {
+        specials.push(`
+          <div>
+            <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">DEATH SAVE PENALTY (ADDICTED)</label>
+            <input type="number" min="0" value="${a.deathSavePenalty}" data-drug-special="addicted_deathSavePenalty" class="field-input text-center font-bold py-0.5 text-[11px]" />
+          </div>
+        `);
+      }
+      if (p.ignoreSeriouslyWounded) {
+        specials.push(`
+          <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink pt-2 cursor-pointer">
+            <input type="checkbox" checked data-drug-special="primary_ignoreSeriouslyWounded" class="accent-[#b20000]" />
+            <span>IGNORE SERIOUSLY WOUNDED PENALTY</span>
+          </label>
+        `);
+      }
+      if (p.halveWoundPenalties) {
+        specials.push(`
+          <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink pt-2 cursor-pointer">
+            <input type="checkbox" checked data-drug-special="primary_halveWoundPenalties" class="accent-[#b20000]" />
+            <span>HALVE WOUND PENALTIES</span>
+          </label>
+        `);
+      }
+      if (p.noWillHp) {
+        specials.push(`
+          <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink pt-2 cursor-pointer">
+            <input type="checkbox" checked data-drug-special="primary_noWillHp" class="accent-[#b20000]" />
+            <span>WILL BONUS DOES NOT ADD HP</span>
+          </label>
+        `);
+      }
+      if (p.minMoveRef1) {
+        specials.push(`
+          <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink pt-2 cursor-pointer">
+            <input type="checkbox" checked data-drug-special="primary_minMoveRef1" class="accent-[#b20000]" />
+            <span>MIN MOVE &amp; REF 1</span>
+          </label>
+        `);
+      }
+
+      if (specials.length > 0 && specialWrap && specialFields) {
+        specialFields.innerHTML = specials.join('');
+        specialWrap.classList.remove('hidden');
+      }
     }
 
-    function addCustomDrugBonusRow(containerId, kind, defaultVal = 2) {
+    function addCustomDrugBonusRow(containerId, kind, defaultVal = 2, selectedKey = null) {
       const list = document.getElementById(containerId);
       if (!list) return;
       const row = document.createElement('div');
       row.className = 'flex items-center gap-1.5';
       const optionsHtml = kind === 'stat'
-        ? STAT_KEYS.map(s => `<option value="${s}">${s}</option>`).join('')
-        : getAllSkillsCatalog().filter(s => !s.isSubskill).map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+        ? STAT_KEYS.map(s => `<option value="${s}" ${s === selectedKey ? 'selected' : ''}>${s}</option>`).join('')
+        : getAllSkillsCatalog().filter(s => !s.isSubskill).map(s => `<option value="${s.id}" ${s.id === selectedKey ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('');
 
       row.innerHTML = `
         <select class="drug-mod-key field-input flex-1 py-0.5 text-[11px]">${optionsHtml}</select>
@@ -6053,6 +6320,38 @@
       const baseId = document.getElementById('customDrugBaseline')?.value || '';
       const baseDef = DRUG_CATALOG.find(d => d.id === baseId);
 
+      const primaryObj = {
+        ...(baseDef?.primary || {}),
+        stats: priStats,
+        skills: priSkills
+      };
+      const addictedObj = {
+        ...(baseDef?.addicted || {}),
+        statsAlways: undefined,
+        skillsAlways: undefined,
+        statsWhenNotHigh: addStats,
+        skillsWhenNotHigh: addSkills
+      };
+
+      document.querySelectorAll('#customDrugSpecialFields [data-drug-special]').forEach(inp => {
+        const key = inp.dataset.drugSpecial;
+        if (key === 'primary_initiative') {
+          primaryObj.initiative = Number(inp.value) || 0;
+        } else if (key === 'addicted_initiative') {
+          addictedObj.initiativeWhenNotHigh = Number(inp.value) || 0;
+        } else if (key === 'addicted_deathSavePenalty') {
+          addictedObj.deathSavePenalty = Math.max(0, Number(inp.value) || 0);
+        } else if (key === 'primary_ignoreSeriouslyWounded') {
+          primaryObj.ignoreSeriouslyWounded = Boolean(inp.checked);
+        } else if (key === 'primary_halveWoundPenalties') {
+          primaryObj.halveWoundPenalties = Boolean(inp.checked);
+        } else if (key === 'primary_noWillHp') {
+          primaryObj.noWillHp = Boolean(inp.checked);
+        } else if (key === 'primary_minMoveRef1') {
+          primaryObj.minMoveRef1 = Boolean(inp.checked);
+        }
+      });
+
       const newDrug = {
         id: `custom_drug_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         name,
@@ -6061,16 +6360,8 @@
         dv,
         primarySummary,
         secondarySummary,
-        primary: {
-          ...(baseDef?.primary || {}),
-          stats: priStats,
-          skills: priSkills
-        },
-        addicted: {
-          ...(baseDef?.addicted || {}),
-          statsWhenNotHigh: addStats,
-          skillsWhenNotHigh: addSkills
-        }
+        primary: primaryObj,
+        addicted: addictedObj
       };
 
       if (!Array.isArray(state.customDrugs)) state.customDrugs = [];
