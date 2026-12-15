@@ -170,6 +170,38 @@ border: none !important;
 box-shadow: none !important;
 }
 
+.btn-remove-x {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+width: 20px;
+height: 20px;
+padding: 0 !important;
+border: 1px solid #cbd5e1 !important;
+border-radius: 3px;
+background-color: transparent;
+color: #64748b;
+font-size: 13px;
+font-weight: 700;
+line-height: 1;
+cursor: pointer;
+transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-remove-x:hover:not(:disabled) {
+background-color: #b20000;
+border-color: #b20000 !important;
+color: #ffffff;
+}
+
+.btn-remove-x:disabled {
+width: auto;
+padding: 2px 5px !important;
+font-size: 9px;
+opacity: 0.65;
+cursor: default;
+}
+
 .btn-red {
 background-color: #b20000;
 color: #ffffff;
