@@ -811,20 +811,13 @@
                 </div>
 
                 <div class="space-y-3">
-                  <div class="dark-box bg-netred-subpanel flex flex-col cyberware-block" data-category="chipware">
-                    <div class="sub-section-bar">
-                      <span>CHIPWARE</span>
-                      <span class="cw-slot-counter sub-section-badge">0/0 SOCKETS</span>
-                    </div>
-                    <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
-                  </div>
-
                   <div class="dark-box bg-netred-subpanel flex flex-col" id="skillChipsBlock">
                     <div class="sub-section-bar">
-                      <span>SKILL CHIPS</span>
+                      <span>CHIPWARE &amp; SKILL CHIPS</span>
                       <div class="flex items-center gap-1.5">
                         <span id="skillChipSocketCounter" class="sub-section-badge">0/0 SOCKETS</span>
-                        <button type="button" onclick="addSkillChip()" class="bg-netred-crimson text-white px-1.5 py-0.5 text-[10px] font-black uppercase hover:bg-black no-print">+ CHIP</button>
+                        <button type="button" onclick="addSkillChip('chipware')" class="bg-netred-border text-white px-1.5 py-0.5 text-[10px] font-black uppercase hover:bg-black no-print">+ CHIPWARE</button>
+                        <button type="button" onclick="addSkillChip('skill')" class="bg-netred-crimson text-white px-1.5 py-0.5 text-[10px] font-black uppercase hover:bg-black no-print">+ SKILL CHIP</button>
                       </div>
                     </div>
                     <div id="skillChipsList" class="p-2 space-y-1.5"></div>
@@ -2596,7 +2589,7 @@
         }
       });
 
-      const installedSkillChips = (state.skillChips || []).filter(c => c.installed);
+      const installedSkillChips = (state.skillChips || []).filter(c => c.installed && (c.chipType || 'skill') === 'skill');
 
       return {
         maxHp,
@@ -2980,6 +2973,7 @@
       if (state.cyberwareSlots && ((Array.isArray(state.cyberwareSlots) && state.cyberwareSlots.length > 0) || (state.cyberwareSlots.blocks && state.cyberwareSlots.blocks.length > 0))) {
         restoreCyberwareState(state.cyberwareSlots);
       }
+      migrateLegacyChipwareBlockToUnified();
       renderDrugs();
       renderCybergear();
       renderGear();
@@ -2989,32 +2983,22 @@
       recalculateAll();
     }
 
-    function saveSheetJson() {
-      state.cyberwareSlots = serializeCyberwareState();
-      const payload = {
-        format: 'cyberpunk-red-character-sheet',
-        version: 1,
-        exportedAt: new Date().toISOString(),
-        data: state
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const safeName = (state.identity.handle || 'edgerunner').toLowerCase().replace(/[^a-z0-9_-]+/g, '_');
-      a.href = url;
-      a.download = `${safeName}_cpred.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showToast('CHARACTER JSON EXPORTED');
-    }
-
-    function triggerJsonLoad() {
-      const inp = document.getElementById('jsonFileInput');
-      if (inp) {
-        inp.value = '';
-        inp.click();
+    function migrateLegacyChipwareBlockToUnified() {
+      if (!Array.isArray(state.skillChips)) state.skillChips = [];
+      const blocksData = Array.isArray(state.cyberwareSlots)
+        ? state.cyberwareSlots
+        : (Array.isArray(state.cyberwareSlots?.blocks) ? state.cyberwareSlots.blocks : []);
+      const legacyChipBlock = blocksData.find(b => b.category === 'chipware');
+      if (legacyChipBlock && Array.isArray(legacyChipBlock.rows) && legacyChipBlock.rows.length > 0) {
+        legacyChipBlock.rows.forEach(r => {
+          if (!r || !r.name) return;
+          state.skillChips.push({
+            chipType: 'chipware',
+            chipName: r.name,
+            installed: true
+          });
+        });
+        legacyChipBlock.rows = [];
       }
     }
 
@@ -4787,6 +4771,22 @@
         });
       });
 
+      (Array.isArray(state.skillChips) ? state.skillChips : []).forEach(chip => {
+        if (!chip || !chip.installed || chip.chipType !== 'chipware' || !chip.chipName) return;
+        const def = findCyberwareItemDef(chip.chipName, 'chipware');
+        if (def) {
+          const hlVal = Number(def.col1);
+          const humVal = Number(def.col2);
+          if (!Number.isNaN(hlVal)) totalHl += Math.max(0, hlVal);
+          if (!Number.isNaN(humVal)) maxHumReduction += Math.max(0, humVal);
+          const effKey = def.baselineName || chip.chipName;
+          installedCounts[effKey] = (installedCounts[effKey] || 0) + 1;
+          if (def.category === 'chipware' && (def.attributes || def.skills)) {
+            allDefsByName[chip.chipName] = def;
+          }
+        }
+      });
+
       (Array.isArray(state.cybergear) ? state.cybergear : []).forEach(entry => {
         if (!entry || !entry.equipped) return;
         const gearDef = CYBERGEAR_CATALOG.find(c => c.id === entry.itemId);
@@ -4990,7 +4990,7 @@
       refreshAllCyberwareBlocks();
     }
 
-    // Skill Chips
+    // Unified Chipware & Skill Chips
     function getTotalChipwareSockets() {
       let sockets = 0;
       document.querySelectorAll('.cyberware-block[data-category="neural"] .cw-select').forEach(sel => {
@@ -5001,16 +5001,22 @@
       return sockets;
     }
 
+    function getAllChipwareCatalogItems() {
+      const base = [];
+      (CYBERWARE_DATA.chipware || []).forEach(g => {
+        (g.items || []).forEach(it => base.push(it));
+      });
+      const custom = (Array.isArray(state.customCyberware) ? state.customCyberware : [])
+        .filter(c => c.category === 'chipware');
+      return [...base, ...custom];
+    }
+
     function enforceSkillChipSocketCap() {
       const maxSockets = getTotalChipwareSockets();
-      const cwUsed = Array.from(document.querySelectorAll('.cyberware-block[data-category="chipware"] .cw-select'))
-        .filter(sel => sel.value).length;
-      const availableForChips = Math.max(0, maxSockets - cwUsed);
-
       let installedCount = 0;
       (state.skillChips || []).forEach(chip => {
         if (chip.installed) {
-          if (installedCount >= availableForChips) {
+          if (installedCount >= maxSockets) {
             chip.installed = false;
           } else {
             installedCount += 1;
@@ -5019,10 +5025,15 @@
       });
     }
 
-    function addSkillChip() {
+    function addSkillChip(chipType = 'skill') {
       if (!Array.isArray(state.skillChips)) state.skillChips = [];
-      const firstSkill = SKILL_DEFINITIONS[0]?.id || 'perception';
-      state.skillChips.push({ skillId: firstSkill, installed: false });
+      if (chipType === 'chipware') {
+        const firstChipware = getAllChipwareCatalogItems()[0]?.name || 'Chemical Analyzer';
+        state.skillChips.push({ chipType: 'chipware', chipName: firstChipware, installed: false });
+      } else {
+        const firstSkill = SKILL_DEFINITIONS[0]?.id || 'perception';
+        state.skillChips.push({ chipType: 'skill', skillId: firstSkill, installed: false });
+      }
       enforceSkillChipSocketCap();
       renderSkillChips();
       recalculateAll();
@@ -5039,6 +5050,9 @@
       if (!chip) return;
       if (field === 'skillId') {
         chip.skillId = val;
+      } else if (field === 'chipName') {
+        chip.chipName = val;
+        renderSkillChips();
       } else if (field === 'installed') {
         chip.installed = Boolean(val);
         enforceSkillChipSocketCap();
@@ -5053,35 +5067,57 @@
       if (!list) return;
 
       const maxSockets = getTotalChipwareSockets();
-      const cwUsed = Array.from(document.querySelectorAll('.cyberware-block[data-category="chipware"] .cw-select'))
-        .filter(sel => sel.value).length;
-      const chipInstalled = (state.skillChips || []).filter(c => c.installed).length;
+      const totalInstalled = (state.skillChips || []).filter(c => c.installed).length;
       if (counter) {
-        counter.textContent = `${cwUsed + chipInstalled}/${maxSockets} SOCKETS`;
+        counter.textContent = `${totalInstalled}/${maxSockets} SOCKETS`;
       }
 
       list.innerHTML = '';
       const chips = Array.isArray(state.skillChips) ? state.skillChips : [];
       if (chips.length === 0) {
-        list.innerHTML = `<div class="text-[11px] text-netred-muted italic text-center py-2">No skill chips owned. Click + CHIP to add one.</div>`;
+        list.innerHTML = `<div class="text-[11px] text-netred-muted italic text-center py-2">No chipware or skill chips owned. Click + CHIPWARE or + SKILL CHIP to add one.</div>`;
         return;
       }
 
       const allSkills = getAllSkillsCatalog().filter(s => !s.isSubskill);
+      const allChipware = getAllChipwareCatalogItems();
+
       chips.forEach((chip, idx) => {
+        const isChipware = (chip.chipType || 'skill') === 'chipware';
+        const card = document.createElement('div');
+        card.className = 'bg-white border border-gray-300 p-1.5 space-y-1 text-xs';
+
         const row = document.createElement('div');
-        row.className = 'flex items-center gap-1.5 text-xs bg-white border border-gray-300 p-1.5';
+        row.className = 'flex items-center gap-1.5';
+
+        const tag = document.createElement('span');
+        tag.className = isChipware
+          ? 'bg-netred-border text-white px-1.5 py-0.5 text-[9px] font-black uppercase shrink-0'
+          : 'bg-netred-crimson text-white px-1.5 py-0.5 text-[9px] font-black uppercase shrink-0';
+        tag.textContent = isChipware ? 'CHIP' : 'SKILL';
 
         const sel = document.createElement('select');
         sel.className = 'field-input flex-1 py-0.5 text-[11px]';
-        allSkills.forEach(sk => {
-          const opt = document.createElement('option');
-          opt.value = sk.id;
-          opt.textContent = `${sk.name} (${sk.stat})`;
-          if (chip.skillId === sk.id) opt.selected = true;
-          sel.appendChild(opt);
-        });
-        sel.onchange = () => updateSkillChip(idx, 'skillId', sel.value);
+
+        if (isChipware) {
+          allChipware.forEach(cw => {
+            const opt = document.createElement('option');
+            opt.value = cw.name;
+            opt.textContent = `${cw.name} (HL ${cw.col1 ?? 0} / HUM ${cw.col2 ?? 0})`;
+            if (chip.chipName === cw.name) opt.selected = true;
+            sel.appendChild(opt);
+          });
+          sel.onchange = () => updateSkillChip(idx, 'chipName', sel.value);
+        } else {
+          allSkills.forEach(sk => {
+            const opt = document.createElement('option');
+            opt.value = sk.id;
+            opt.textContent = `${sk.name} (${sk.stat})`;
+            if (chip.skillId === sk.id) opt.selected = true;
+            sel.appendChild(opt);
+          });
+          sel.onchange = () => updateSkillChip(idx, 'skillId', sel.value);
+        }
 
         const instLbl = document.createElement('label');
         instLbl.className = 'flex items-center gap-1 text-[10px] font-black uppercase shrink-0 cursor-pointer';
@@ -5099,10 +5135,23 @@
         rmBtn.textContent = '×';
         rmBtn.onclick = () => removeSkillChip(idx);
 
+        row.appendChild(tag);
         row.appendChild(sel);
         row.appendChild(instLbl);
         row.appendChild(rmBtn);
-        list.appendChild(row);
+        card.appendChild(row);
+
+        if (isChipware) {
+          const cwDef = findCyberwareItemDef(chip.chipName, 'chipware');
+          if (cwDef && cwDef.notes) {
+            const noteLine = document.createElement('div');
+            noteLine.className = 'text-[10px] text-netred-muted pl-1';
+            noteLine.textContent = cwDef.notes;
+            card.appendChild(noteLine);
+          }
+        }
+
+        list.appendChild(card);
         enhanceSelect(sel);
       });
     }
@@ -5890,6 +5939,9 @@
         populateCyberwareSelectOptions(sel, category, cur);
         syncCustomSelect(sel);
       });
+      if (category === 'chipware') {
+        renderSkillChips();
+      }
       refreshAllCyberwareBlocks();
       recalculateAll();
       closeCustomCyberwareModal();
