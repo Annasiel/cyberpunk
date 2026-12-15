@@ -3071,6 +3071,9 @@
     let pendingDeleteCloudId = null;
     let pendingDeleteResetTimer = null;
     let activeCloudRealtimeChannel = null;
+    let activeCloudPollTimer = null;
+    let isRealtimeSubscribed = false;
+    let isCheckingLiveUpdate = false;
     let autosaveDebounceTimer = null;
     let isApplyingRemoteCloudUpdate = false;
     let isAutosavingCloud = false;
@@ -3107,16 +3110,83 @@
       }, 1200);
     }
 
+    function stopActiveCloudPolling() {
+      if (activeCloudPollTimer) {
+        clearInterval(activeCloudPollTimer);
+        activeCloudPollTimer = null;
+      }
+    }
+
+    async function checkActiveCloudSheetForUpdates() {
+      if (!activeCloudSheetId || String(activeCloudSheetId).startsWith('local_')) return;
+      if (!sbClient || isAutosavingCloud || isApplyingRemoteCloudUpdate || isCheckingLiveUpdate) return;
+      if (isActiveSheetOwnedByCurrentUser() && autosaveDebounceTimer) return;
+
+      isCheckingLiveUpdate = true;
+      const cfg = getSavedSupabaseConfig();
+      try {
+        const { data: meta, error: metaErr } = await sbClient
+          .from(cfg.table)
+          .select('id, updated_at')
+          .eq('id', activeCloudSheetId)
+          .maybeSingle();
+
+        if (metaErr) return;
+        if (!meta) {
+          const deletedId = activeCloudSheetId;
+          activeCloudSheetId = null;
+          activeCloudSheetUserId = null;
+          activeCloudSheetUpdatedAt = null;
+          subscribeToActiveCloudSheet(null);
+          updateSupabaseUiStatus();
+          if (deletedId) showToast('LINKED CLOUD SHEET WAS DELETED');
+          return;
+        }
+
+        if (meta.updated_at && meta.updated_at !== activeCloudSheetUpdatedAt) {
+          const { data: fullRow, error: rowErr } = await sbClient
+            .from(cfg.table)
+            .select('id, user_id, handle, sheet_data, updated_at')
+            .eq('id', activeCloudSheetId)
+            .single();
+
+          if (!rowErr && fullRow && fullRow.sheet_data && !isAutosavingCloud) {
+            applyIncomingCloudSheetRow(fullRow, true);
+          }
+        }
+      } catch (_err) {
+        // Ignore transient network errors during background polling
+      } finally {
+        isCheckingLiveUpdate = false;
+      }
+    }
+
+    function startActiveCloudPolling(intervalMs = 4000) {
+      stopActiveCloudPolling();
+      if (!sbClient || !activeCloudSheetId || String(activeCloudSheetId).startsWith('local_')) return;
+      activeCloudPollTimer = setInterval(() => {
+        if (document.visibilityState === 'hidden') return;
+        checkActiveCloudSheetForUpdates();
+      }, intervalMs);
+    }
+
     function subscribeToActiveCloudSheet(sheetId) {
+      isRealtimeSubscribed = false;
+      stopActiveCloudPolling();
       if (activeCloudRealtimeChannel && sbClient) {
         sbClient.removeChannel(activeCloudRealtimeChannel);
         activeCloudRealtimeChannel = null;
       }
-      if (!sbClient || !sheetId || String(sheetId).startsWith('local_')) return;
+      if (!sbClient || !sheetId || String(sheetId).startsWith('local_')) {
+        updateCloudSheetBanner();
+        return;
+      }
+
+      startActiveCloudPolling(4000);
 
       const cfg = getSavedSupabaseConfig();
       activeCloudRealtimeChannel = sbClient
-        .channel(`sheet_live_${sheetId}`)
+        .channel(`sheet_live_${sheetId}_${Date.now()}`)
         .on(
           'postgres_changes',
           {
@@ -3156,6 +3226,12 @@
         )
         .subscribe((status) => {
           if (status === 'SUBSCRIBED') {
+            isRealtimeSubscribed = true;
+            startActiveCloudPolling(12000);
+            updateCloudSheetBanner();
+          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+            isRealtimeSubscribed = false;
+            startActiveCloudPolling(3500);
             updateCloudSheetBanner();
           }
         });
@@ -3266,7 +3342,9 @@
 
       if (activeCloudSheetId) {
         const shortId = String(activeCloudSheetId).slice(0, 8);
-        const liveDot = activeCloudRealtimeChannel ? ' • LIVE SYNC' : '';
+        const liveDot = isRealtimeSubscribed
+          ? ' • LIVE SYNC'
+          : (activeCloudPollTimer ? ' • LIVE POLLING' : '');
         const modeTag = String(activeCloudSheetId).startsWith('local_')
           ? 'BROWSER FALLBACK • AUTOSAVE ON'
           : (isActiveSheetOwnedByCurrentUser()
@@ -6842,6 +6920,15 @@
       initCategorizedCyberware(true);
       syncFormFromState();
       initSupabaseClient();
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          checkActiveCloudSheetForUpdates();
+        }
+      });
+      window.addEventListener('focus', () => {
+        checkActiveCloudSheetForUpdates();
+      });
 
       const canvasEl = document.querySelector('.blueprint-canvas');
       if (canvasEl) {
