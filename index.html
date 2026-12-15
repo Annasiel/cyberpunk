@@ -31,486 +31,7 @@
       }
     };
   </script>
-  <style>
-    :root {
-      --bg-color: #f0f0f0;
-      --sheet-bg: #ffffff;
-      --border-color: #b20000;
-      --text-color: #000000;
-      --header-accent: #b20000;
-    }
-
-    * {
-      box-sizing: border-box;
-      border-radius: 0px !important;
-    }
-
-    body {
-      background-color: #333333;
-      color: var(--text-color);
-      font-family: 'Courier New', Courier, monospace;
-      margin: 0;
-      padding: 20px;
-    }
-
-    .blueprint-canvas {
-      background-color: #dfe3e8;
-      background-image:
-        linear-gradient(to right, rgba(178, 0, 0, 0.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(178, 0, 0, 0.05) 1px, transparent 1px);
-      background-size: 20px 20px;
-      border: 6px solid var(--border-color);
-      box-shadow: 10px 10px 0px rgba(0, 0, 0, 0.5);
-    }
-
-    .red-box {
-      background-color: #ffffff;
-      border: 2px solid var(--border-color);
-    }
-
-    .dark-box {
-      background-color: #ffffff;
-      border: 1.5px solid #111111;
-      box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.25);
-    }
-
-    .section-bar {
-      background-color: var(--border-color);
-      color: #ffffff;
-      font-weight: 900;
-      font-size: 12px;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      padding: 6px 10px;
-      min-height: 32px;
-      border-bottom: 2px solid #111111;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .section-bar-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .section-bar.collapsible-bar {
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .section-bar.collapsible-bar:hover {
-      background-color: #960000;
-    }
-
-    .section-collapse-icon {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 14px;
-      font-size: 10px;
-      font-weight: 900;
-      transition: transform 0.12s ease;
-    }
-
-    .red-box.is-collapsed > .section-bar {
-      border-bottom: none;
-    }
-
-    .red-box.is-collapsed .section-collapse-icon {
-      transform: rotate(-90deg);
-    }
-
-    .section-bar-meta {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-left: auto;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-    }
-
-    .sub-section-bar {
-      background-color: #111111;
-      color: #ffffff;
-      font-weight: 900;
-      font-size: 11px;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      padding: 5px 10px;
-      min-height: 28px;
-      border-bottom: 2px solid var(--border-color);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .sub-section-bar-meta {
-      font-size: 10px;
-      font-weight: 900;
-      letter-spacing: 0.03em;
-      color: #ffcccc;
-      white-space: nowrap;
-    }
-
-    .sub-section-badge {
-      background-color: var(--border-color);
-      color: #ffffff;
-      padding: 1px 6px;
-      font-size: 10px;
-      font-weight: 900;
-      letter-spacing: 0.03em;
-      white-space: nowrap;
-    }
-
-    .field-input,
-    .red-input {
-      background-color: #ffffff;
-      border: 1.5px solid #111111;
-      border-radius: 0;
-      color: var(--text-color);
-      font-family: 'Courier New', Courier, monospace;
-      font-size: 12px;
-      font-weight: bold;
-      padding: 5px 7px;
-      width: 100%;
-      outline: none;
-    }
-
-    .field-input::placeholder,
-    .red-input::placeholder,
-    textarea::placeholder {
-      color: #888888;
-      font-weight: normal;
-    }
-
-    .field-input:focus,
-    .red-input:focus {
-      background-color: #fff4f4;
-      border-color: var(--border-color);
-      box-shadow: none;
-    }
-
-    select.field-input,
-    select.red-input {
-      appearance: none;
-      -webkit-appearance: none;
-      -moz-appearance: none;
-      background-color: #ffffff;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23b20000' d='M1 3h10L6 9.5z'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 8px center;
-      background-size: 10px 10px;
-      padding-right: 24px;
-      cursor: pointer;
-    }
-
-    .cp-select-wrap {
-      position: relative;
-      width: 100%;
-    }
-
-    .cp-select-btn {
-      width: 100%;
-      border: 1.5px solid #111111;
-      border-radius: 0;
-      font-family: 'Courier New', Courier, monospace;
-      padding: 4px 22px 4px 6px;
-      background-color: #ffffff;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23b20000' d='M1 3h10L6 9.5z'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 6px center;
-      background-size: 10px 10px;
-      color: var(--text-color);
-      font-size: 11px;
-      font-weight: bold;
-      text-align: left;
-      display: block;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .cp-select-btn:hover:not(:disabled) {
-      background-color: #fff5f5;
-      border-color: var(--border-color);
-    }
-
-    .cp-select-wrap.open .cp-select-btn {
-      background-color: #fff4f4;
-      border-color: var(--border-color);
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23000000' d='M1 9h10L6 2.5z'/%3E%3C/svg%3E");
-    }
-
-    .cp-select-btn:disabled {
-      background-color: #eeeeee;
-      color: #777777;
-      border-color: #888888;
-      cursor: not-allowed;
-      opacity: 1;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23777777' d='M1 3h10L6 9.5z'/%3E%3C/svg%3E");
-    }
-
-    .cp-select-menu {
-      position: fixed;
-      z-index: 9999;
-      background: #ffffff;
-      border: 2px solid var(--border-color);
-      box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.45);
-      max-height: 240px;
-      overflow-y: auto;
-      display: none;
-    }
-
-    .cp-select-menu.open {
-      display: block;
-    }
-
-    .cp-select-group-label {
-      padding: 4px 8px;
-      font-family: 'Courier New', Courier, monospace;
-      font-size: 9px;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      background: #f2e8e8;
-      color: #8a0000;
-      border-top: 1px solid #d4b8b8;
-      border-bottom: 1px solid var(--border-color);
-      border-left: 4px solid var(--border-color);
-      position: sticky;
-      top: 0;
-      z-index: 1;
-    }
-
-    .cp-select-item {
-      padding: 5px 8px;
-      font-family: 'Courier New', Courier, monospace;
-      font-size: 11px;
-      font-weight: bold;
-      color: #000000;
-      background: #ffffff;
-      border-bottom: 1px solid #ead0d0;
-      cursor: pointer;
-      white-space: normal;
-      line-height: 1.3;
-    }
-
-    .cp-select-item:last-child {
-      border-bottom: none;
-    }
-
-    .cp-select-item:hover:not(.disabled) {
-      background: #fff0f0;
-      color: var(--border-color);
-    }
-
-    .cp-select-item.selected {
-      background: var(--border-color);
-      color: #ffffff;
-    }
-
-    .cp-select-item.disabled {
-      color: #888888;
-      background-color: #eeeeee;
-      font-style: italic;
-      cursor: not-allowed;
-    }
-
-    .breakdown-popover {
-      position: fixed;
-      z-index: 9998;
-      background: #ffffff;
-      border: 2px solid var(--border-color);
-      box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.45);
-      padding: 8px 10px;
-      min-width: 210px;
-      max-width: 290px;
-      font-family: 'Courier New', Courier, monospace;
-      font-size: 11px;
-      color: #000000;
-    }
-
-    .btn-red {
-      background-color: var(--border-color);
-      color: #ffffff;
-      border: 1.5px solid var(--border-color);
-      font-family: 'Courier New', Courier, monospace;
-      font-size: 11px;
-      font-weight: bold;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      padding: 5px 9px;
-      cursor: pointer;
-    }
-
-    .btn-red:hover:not(:disabled) {
-      background-color: #8a0000;
-    }
-
-    .btn-outline {
-      background-color: #ffffff;
-      color: var(--text-color);
-      border: 1.5px solid #111111;
-      font-family: 'Courier New', Courier, monospace;
-      font-size: 11px;
-      font-weight: bold;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      padding: 5px 9px;
-      cursor: pointer;
-    }
-
-    .btn-outline:hover:not(:disabled) {
-      background-color: #111111;
-      color: #ffffff;
-    }
-
-    .btn-dark {
-      background-color: #111111;
-      color: #ffffff;
-      border: 1.5px solid #111111;
-      font-family: 'Courier New', Courier, monospace;
-      font-size: 11px;
-      font-weight: bold;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      padding: 5px 9px;
-      cursor: pointer;
-    }
-
-    .btn-dark:hover:not(:disabled) {
-      background-color: #333333;
-    }
-
-    input[type=number]::-webkit-inner-spin-button,
-    input[type=number]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-
-    input[type=number] {
-      -moz-appearance: textfield;
-    }
-
-    .skills-masonry {
-      column-count: 1;
-      column-gap: 0.75rem;
-    }
-
-    @media (min-width: 768px) {
-      .skills-masonry {
-        column-count: 2;
-      }
-    }
-
-    @media (min-width: 1280px) {
-      .skills-masonry {
-        column-count: 3;
-      }
-    }
-
-    .skill-group {
-      break-inside: avoid;
-      page-break-inside: avoid;
-      -webkit-column-break-inside: avoid;
-      margin-bottom: 0.75rem;
-      display: inline-block;
-      width: 100%;
-    }
-
-    .cw-select option:disabled,
-    .cw-select option.option-insufficient-slots {
-      color: #888888;
-      background-color: #e5e7eb;
-      font-style: italic;
-    }
-
-    @media (max-width: 640px) {
-      body {
-        padding: 6px;
-      }
-      .blueprint-canvas {
-        padding: 10px;
-        border-width: 4px;
-        box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.5);
-      }
-      .field-input,
-      .red-input {
-        font-size: 14px;
-        padding: 7px 8px;
-      }
-      .cp-select-btn {
-        font-size: 13px;
-        padding: 8px 26px 8px 8px;
-        min-height: 36px;
-      }
-      .cp-select-item {
-        font-size: 13px;
-        padding: 9px 10px;
-      }
-      .cp-select-group-label {
-        font-size: 10px;
-        padding: 6px 10px;
-      }
-      .cw-row .cp-select-wrap {
-        flex: 1 1 100%;
-        width: 100%;
-        max-width: 100%;
-        min-width: 100%;
-        margin-bottom: 3px;
-      }
-      .cw-row .cp-select-btn {
-        white-space: normal;
-        line-height: 1.25;
-        min-height: 38px;
-        padding: 7px 26px 7px 8px;
-        font-size: 13px;
-      }
-      .cw-row .cw-col1,
-      .cw-row .cw-col2 {
-        width: 3rem;
-        flex: 0 0 3rem;
-        padding: 6px 2px;
-        font-size: 13px;
-      }
-      .cw-row .cw-notes {
-        flex: 1 1 0%;
-        min-width: 0;
-        padding: 6px 8px;
-        font-size: 13px;
-      }
-      .cw-row .cw-remove-btn,
-      .cw-row .cw-shield-btn {
-        padding: 6px 8px;
-        min-height: 32px;
-        flex-shrink: 0;
-      }
-    }
-
-    @media print {
-      body {
-        background: #ffffff !important;
-        padding: 0 !important;
-      }
-      .blueprint-canvas {
-        border: 3px solid #b20000 !important;
-        box-shadow: none !important;
-        background-image: none !important;
-        background-color: #ffffff !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="min-h-screen">
 
@@ -926,6 +447,7 @@
             <button type="button" id="sbSignUpBtn" onclick="signUpSupabase()" class="btn-dark py-1.5 px-3 text-[10px]">CREATE ACCOUNT</button>
           </div>
         </div>
+
         <div class="flex justify-end pt-1 border-t border-gray-300">
           <button type="button" onclick="closeSupabaseConfigModal()" class="btn-outline">CLOSE</button>
         </div>
@@ -3665,10 +3187,10 @@
         if (connBadge) connBadge.textContent = 'OFFLINE';
       } else if (supabaseSchemaWarning) {
         if (pill) {
-          pill.textContent = 'SCHEMA SETUP REQ';
+          pill.textContent = 'DATABASE ERROR';
           pill.className = 'bg-[#fff4f4] border border-netred-crimson px-1.5 py-0.5 text-[9px] font-black uppercase text-netred-crimson';
         }
-        if (connBadge) connBadge.textContent = 'SETUP REQ';
+        if (connBadge) connBadge.textContent = 'DB ERROR';
       } else if (currentSupabaseUser) {
         const shortEmail = String(currentSupabaseUser.email || 'SIGNED IN');
         if (pill) {
@@ -3780,25 +3302,6 @@
       currentSupabaseUser = null;
       updateSupabaseUiStatus();
       showToast('SIGNED OUT OF SUPABASE');
-    }
-
-    function copySupabaseSql() {
-      const pre = document.getElementById('sbSqlSnippet');
-      if (!pre) return;
-      const text = pre.textContent || '';
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('SUPABASE SQL COPIED TO CLIPBOARD');
-      } catch (e) {
-        showToast('SELECT SQL TEXT MANUALLY TO COPY');
-      }
-      ta.remove();
     }
 
     function getLocalFallbackSheets() {
@@ -3933,10 +3436,7 @@
           supabaseSchemaWarning = true;
           updateSupabaseUiStatus();
           saveLocalFallbackSheet(forceNewCopy);
-          openSupabaseConfigModal();
-          const sqlDetails = document.getElementById('sbSqlDetails');
-          if (sqlDetails) sqlDetails.open = true;
-          showToast('DB SCHEMA NEEDS STEP 3 SQL — SAVED TO BROWSER FALLBACK');
+          showToast('CLOUD PERMISSION ERROR — SAVED TO BROWSER FALLBACK');
         } else {
           console.error('Supabase save error:', err);
           showToast(`CLOUD SAVE FAILED: ${(msg || 'ERROR').toUpperCase()}`);
@@ -4053,13 +3553,6 @@
           updateSupabaseUiStatus();
           cachedCloudSheets = localRows;
           renderSupabaseSheetsList();
-          const notice = document.createElement('div');
-          notice.className = 'mb-2 py-2 px-2.5 border border-netred-crimson bg-[#fff4f4] text-netred-crimson font-bold text-[11px] flex items-center justify-between gap-2';
-          notice.innerHTML = `
-            <span>RUN STEP 3 SQL IN SUPABASE TO LINK USER_ID ACCOUNTS.</span>
-            <button type="button" onclick="closeSupabaseLoadModal(); openSupabaseConfigModal(); document.getElementById('sbSqlDetails').open = true;" class="btn-red py-0.5 px-2 text-[9px] shrink-0">VIEW SQL</button>
-          `;
-          container.prepend(notice);
         } else {
           console.error('Supabase fetch error:', err);
           container.innerHTML = `<div class="py-4 px-3 border border-netred-crimson bg-[#fff4f4] text-netred-crimson font-bold text-center">Failed to load sheets: ${escapeHtml(msg || 'Verify RLS policies.')}</div>`;
@@ -4256,7 +3749,6 @@
     window.signInSupabase = signInSupabase;
     window.signUpSupabase = signUpSupabase;
     window.signOutSupabase = signOutSupabase;
-    window.copySupabaseSql = copySupabaseSql;
     window.fetchSupabaseSheets = fetchSupabaseSheets;
     window.renderSupabaseSheetsList = renderSupabaseSheetsList;
     window.loadSheetFromSupabase = loadSheetFromSupabase;
@@ -4861,6 +4353,64 @@
           }
         });
       });
+
+      syncNeuroportPackageRows();
+    }
+
+    function syncNeuroportPackageRows() {
+      const neuralBlock = document.querySelector('.cyberware-block[data-category="neural"]');
+      const hasNeuroport = neuralBlock && Array.from(neuralBlock.querySelectorAll('.cw-select'))
+        .some(sel => sel.value === 'Neuroport' || sel.value === 'Neuroport (CC)');
+
+      if (!hasNeuroport) {
+        document.querySelectorAll('.cw-row[data-package-source="neuroport"]').forEach(r => r.remove());
+        return;
+      }
+
+      // Neuralware package items (Interface Plugs + 2x Chipware Socket)
+      if (neuralBlock) {
+        const neuralCont = neuralBlock.querySelector('.cyberware-dropdown-container');
+        const existingNeuralPkg = Array.from(neuralCont.querySelectorAll('.cw-row[data-package-source="neuroport"]'));
+        if (existingNeuralPkg.length === 0) {
+          NEUROPORT_PACKAGE.filter(p => p.category === 'neural').forEach(p => {
+            const added = addCyberwareRowToBlock(neuralBlock, p.name, true, '0', '0', 'Included with Neuroport (0 slots)');
+            if (added) added.dataset.packageSource = 'neuroport';
+          });
+        }
+      }
+
+      // Fashionware package item (Biomonitor)
+      const fashionBlock = document.querySelector('.cyberware-block[data-category="fashionware"]');
+      if (fashionBlock) {
+        const fashionCont = fashionBlock.querySelector('.cyberware-dropdown-container');
+        const existingFashionPkg = Array.from(fashionCont.querySelectorAll('.cw-row[data-package-source="neuroport"]'));
+        if (existingFashionPkg.length === 0) {
+          NEUROPORT_PACKAGE.filter(p => p.category === 'fashionware').forEach(p => {
+            const added = addCyberwareRowToBlock(fashionBlock, p.name, true, '0', '0', 'Included with Neuroport (0 slots)');
+            if (added) added.dataset.packageSource = 'neuroport';
+          });
+        }
+      }
+
+      // Cybereye HUD package items (Chyron & Virtuality) -> placed in MonoVision if active, else Right Eye
+      const monoBlock = document.querySelector('.cyberware-block[data-dyn-key="monovision-visor"]');
+      const rightEyeBlock = document.querySelector('.cyberware-block[data-category="eye"][data-side="right"]');
+      const targetEyeBlock = monoBlock || rightEyeBlock;
+      const otherEyeBlock = monoBlock ? rightEyeBlock : null;
+
+      if (otherEyeBlock) {
+        otherEyeBlock.querySelectorAll('.cw-row[data-package-source="neuroport"]').forEach(r => r.remove());
+      }
+      if (targetEyeBlock) {
+        const eyeCont = targetEyeBlock.querySelector('.cyberware-dropdown-container');
+        const existingEyePkg = Array.from(eyeCont.querySelectorAll('.cw-row[data-package-source="neuroport"]'));
+        if (existingEyePkg.length === 0) {
+          NEUROPORT_PACKAGE.filter(p => p.category === 'eye').forEach(p => {
+            const added = addCyberwareRowToBlock(targetEyeBlock, p.name, true, '0', '0', 'Included with Neuroport (0 slots)');
+            if (added) added.dataset.packageSource = 'neuroport';
+          });
+        }
+      }
     }
 
     function isFoundationwareDef(def, category) {
@@ -4973,9 +4523,6 @@
           if (isFoundationwareDef(removedDef, category)) {
             container.querySelectorAll('.cw-row[data-preinstalled="true"]').forEach(pr => pr.remove());
           }
-          if (container.children.length === 0) {
-            addCyberwareRowToBlock(block, '', false);
-          }
           syncBorgwareDynamicSections();
           refreshAllCyberwareBlocks();
           enforceSkillChipSocketCap();
@@ -5003,16 +4550,10 @@
           def.preinstalled.forEach(preItem => {
             if (typeof preItem === 'string') {
               addCyberwareRowToBlock(block, preItem, true);
-            } else if (preItem && typeof preItem === 'object' && preItem.category === category) {
-              addCyberwareRowToBlock(block, preItem.name, true);
             }
           });
         }
 
-        const allRows = Array.from(container.querySelectorAll('.cw-row'));
-        if (allRows[allRows.length - 1] === row && sel.value) {
-          addCyberwareRowToBlock(block, '', false);
-        }
         syncBorgwareDynamicSections();
         refreshAllCyberwareBlocks();
         enforceSkillChipSocketCap();
@@ -5080,6 +4621,52 @@
       }
     }
 
+    function blockCanAddAnotherSlot(cat, stats, totalChipSockets) {
+      if (cat === 'chipware') {
+        return totalChipSockets - stats.usedSlots > 0;
+      }
+      if (cat === 'linear-frame') {
+        return true;
+      }
+      if (CATEGORY_MAX_SLOTS[cat]) {
+        return stats.remainingSlots > 0;
+      }
+      if (FOUNDATION_REQUIRED_CATEGORIES.has(cat)) {
+        if (!stats.hasFoundation) return true;
+        return stats.remainingSlots > 0;
+      }
+      return true;
+    }
+
+    function syncBlockTrailingEmptyRow(block, totalChipSockets) {
+      const container = block.querySelector('.cyberware-dropdown-container');
+      if (!container) return;
+      const cat = block.dataset.category;
+      const stats = getBlockSlotStats(block);
+      const canAdd = blockCanAddAnotherSlot(cat, stats, totalChipSockets);
+
+      const emptyRows = Array.from(container.querySelectorAll('.cw-row'))
+        .filter(r => r.dataset.preinstalled !== 'true' && !(r.querySelector('.cw-select')?.value));
+
+      if (canAdd) {
+        if (emptyRows.length === 0) {
+          addCyberwareRowToBlock(block, '', false);
+        } else if (emptyRows.length > 1) {
+          emptyRows.slice(1).forEach(r => r.remove());
+        }
+      } else {
+        const allRows = Array.from(container.querySelectorAll('.cw-row'));
+        const hasFilledRow = allRows.some(r => r.querySelector('.cw-select')?.value);
+        if (hasFilledRow) {
+          emptyRows.forEach(r => r.remove());
+        } else if (emptyRows.length === 0) {
+          addCyberwareRowToBlock(block, '', false);
+        } else if (emptyRows.length > 1) {
+          emptyRows.slice(1).forEach(r => r.remove());
+        }
+      }
+    }
+
     function refreshAllCyberwareBlocks() {
       let totalChipSockets = 0;
       document.querySelectorAll('.cyberware-block[data-category="neural"] .cw-select').forEach(sel => {
@@ -5088,7 +4675,12 @@
         }
       });
 
-      document.querySelectorAll('.cyberware-block').forEach(block => {
+      // Sync trailing empty rows first (arms/hands depend on each other, so sync hands before arms)
+      const allBlocks = Array.from(document.querySelectorAll('.cyberware-block'));
+      allBlocks.filter(b => b.dataset.category !== 'arm').forEach(b => syncBlockTrailingEmptyRow(b, totalChipSockets));
+      allBlocks.filter(b => b.dataset.category === 'arm').forEach(b => syncBlockTrailingEmptyRow(b, totalChipSockets));
+
+      allBlocks.forEach(block => {
         const cat = block.dataset.category;
         const badge = block.querySelector('.cw-slot-counter');
         const rows = Array.from(block.querySelectorAll('.cw-row'));
@@ -5338,6 +4930,7 @@
           rows.push({
             name: val,
             preinstalled: r.dataset.preinstalled === 'true',
+            packageSource: r.dataset.packageSource || null,
             col1: r.querySelector('.cw-col1')?.value || '',
             col2: r.querySelector('.cw-col2')?.value || '',
             notes: r.querySelector('.cw-notes')?.value || ''
@@ -5369,7 +4962,8 @@
         container.innerHTML = '';
         (bData.rows || []).forEach(r => {
           if (r.name) {
-            addCyberwareRowToBlock(block, r.name, Boolean(r.preinstalled), r.col1, r.col2, r.notes);
+            const added = addCyberwareRowToBlock(block, r.name, Boolean(r.preinstalled), r.col1, r.col2, r.notes);
+            if (added && r.packageSource) added.dataset.packageSource = r.packageSource;
           }
         });
         addCyberwareRowToBlock(block, '', false);
@@ -5385,12 +4979,14 @@
         container.innerHTML = '';
         (bData.rows || []).forEach(r => {
           if (r.name) {
-            addCyberwareRowToBlock(block, r.name, Boolean(r.preinstalled), r.col1, r.col2, r.notes);
+            const added = addCyberwareRowToBlock(block, r.name, Boolean(r.preinstalled), r.col1, r.col2, r.notes);
+            if (added && r.packageSource) added.dataset.packageSource = r.packageSource;
           }
         });
         addCyberwareRowToBlock(block, '', false);
       });
 
+      syncNeuroportPackageRows();
       refreshAllCyberwareBlocks();
     }
 
@@ -6121,6 +5717,579 @@
         enhanceSelect(sel);
       });
     }
+
+    // =========================================================================
+    // CUSTOM CYBERWARE, DRUGS, SKILLS & NETRUNNER MODALS
+    // =========================================================================
+    function openCustomCyberwareModal() {
+      const nameEl = document.getElementById('customCwName');
+      const catEl = document.getElementById('customCwCategory');
+      const hlEl = document.getElementById('customCwHl');
+      const humEl = document.getElementById('customCwMaxHum');
+      const slotsEl = document.getElementById('customCwSlots');
+      const foundEl = document.getElementById('customCwIsFoundation');
+      const notesEl = document.getElementById('customCwNotes');
+      const statList = document.getElementById('customCwStatBonusesList');
+      const skillList = document.getElementById('customCwSkillBonusesList');
+
+      if (nameEl) nameEl.value = '';
+      if (catEl) catEl.value = 'internal';
+      if (hlEl) hlEl.value = '0';
+      if (humEl) humEl.value = '2';
+      if (slotsEl) slotsEl.value = '1';
+      if (foundEl) foundEl.checked = false;
+      if (notesEl) notesEl.value = '';
+      if (statList) statList.innerHTML = '';
+      if (skillList) skillList.innerHTML = '';
+
+      onCustomCwCategoryChange();
+      document.getElementById('customCyberwareModal')?.classList.remove('hidden');
+    }
+
+    function closeCustomCyberwareModal() {
+      document.getElementById('customCyberwareModal')?.classList.add('hidden');
+    }
+
+    function onCustomCwCategoryChange() {
+      const cat = document.getElementById('customCwCategory')?.value || 'internal';
+      const baseSel = document.getElementById('customCwBaseline');
+      const foundWrap = document.getElementById('customCwFoundationWrap');
+      const specialWrap = document.getElementById('customCwSpecialWrap');
+      const specialFields = document.getElementById('customCwSpecialFields');
+
+      if (foundWrap) {
+        foundWrap.classList.toggle('hidden', !FOUNDATION_REQUIRED_CATEGORIES.has(cat));
+      }
+      if (specialWrap) specialWrap.classList.add('hidden');
+      if (specialFields) specialFields.innerHTML = '';
+
+      if (baseSel) {
+        baseSel.innerHTML = `<option value="">— None (Build From Scratch) —</option>`;
+        (CYBERWARE_DATA[cat] || []).forEach(g => {
+          (g.items || []).forEach(it => {
+            const opt = document.createElement('option');
+            opt.value = it.name;
+            opt.textContent = `${it.name} (${g.group})`;
+            baseSel.appendChild(opt);
+          });
+        });
+      }
+      updateCustomCwSlotMode();
+    }
+
+    function updateCustomCwSlotMode() {
+      const cat = document.getElementById('customCwCategory')?.value || 'internal';
+      const isFound = FOUNDATION_REQUIRED_CATEGORIES.has(cat) && Boolean(document.getElementById('customCwIsFoundation')?.checked);
+      const slotsLabel = document.querySelector('label[for="customCwSlots"]');
+      if (slotsLabel) {
+        slotsLabel.textContent = isFound ? 'OPTION SLOTS GRANTED' : 'SLOTS USED';
+      }
+    }
+
+    function applyCustomCwBaseline() {
+      const cat = document.getElementById('customCwCategory')?.value || 'internal';
+      const baseName = document.getElementById('customCwBaseline')?.value || '';
+      const def = findCyberwareItemDef(baseName, cat);
+      if (!def) return;
+
+      const hlEl = document.getElementById('customCwHl');
+      const humEl = document.getElementById('customCwMaxHum');
+      const slotsEl = document.getElementById('customCwSlots');
+      const foundEl = document.getElementById('customCwIsFoundation');
+      const notesEl = document.getElementById('customCwNotes');
+
+      if (hlEl) hlEl.value = String(Number(def.col1) || 0);
+      if (humEl) humEl.value = String(Number(def.col2) || 0);
+      const isFound = isFoundationwareDef(def, cat);
+      if (foundEl) foundEl.checked = isFound;
+      if (slotsEl) slotsEl.value = String(isFound ? (Number(def.optionSlots) || 0) : (Number(def.slotsUsed) || 1));
+      if (notesEl) notesEl.value = def.notes || '';
+      updateCustomCwSlotMode();
+    }
+
+    function addCustomCwStatBonusRow(stat = 'BODY', val = 1) {
+      const list = document.getElementById('customCwStatBonusesList');
+      if (!list) return;
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-1.5';
+      const opts = STAT_KEYS.map(s => `<option value="${s}" ${s === stat ? 'selected' : ''}>${s}</option>`).join('');
+      row.innerHTML = `
+        <select class="cw-custom-stat-key field-input flex-1 py-0.5 text-[11px]">${opts}</select>
+        <input type="number" value="${val}" class="cw-custom-stat-val field-input w-16 text-center font-bold py-0.5 text-[11px]" />
+        <button type="button" onclick="this.parentElement.remove()" class="btn-outline py-0.5 px-1.5 text-[10px]">×</button>
+      `;
+      list.appendChild(row);
+    }
+
+    function addCustomCwSkillBonusRow(skillId = 'perception', val = 2) {
+      const list = document.getElementById('customCwSkillBonusesList');
+      if (!list) return;
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-1.5';
+      const allSkills = getAllSkillsCatalog().filter(s => !s.isSubskill);
+      const opts = allSkills.map(s => `<option value="${s.id}" ${s.id === skillId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('');
+      row.innerHTML = `
+        <select class="cw-custom-skill-key field-input flex-1 py-0.5 text-[11px]">${opts}</select>
+        <input type="number" value="${val}" class="cw-custom-skill-val field-input w-16 text-center font-bold py-0.5 text-[11px]" />
+        <button type="button" onclick="this.parentElement.remove()" class="btn-outline py-0.5 px-1.5 text-[10px]">×</button>
+      `;
+      list.appendChild(row);
+    }
+
+    function saveCustomCyberware() {
+      const name = String(document.getElementById('customCwName')?.value || '').trim();
+      if (!name) {
+        showToast('ENTER CYBERWARE NAME');
+        return;
+      }
+      const category = document.getElementById('customCwCategory')?.value || 'internal';
+      const baselineName = document.getElementById('customCwBaseline')?.value || '';
+      const hl = Math.max(0, Number(document.getElementById('customCwHl')?.value) || 0);
+      const maxHum = Math.max(0, Number(document.getElementById('customCwMaxHum')?.value) || 0);
+      const slotNum = Math.max(0, Number(document.getElementById('customCwSlots')?.value) || 0);
+      const isFoundation = FOUNDATION_REQUIRED_CATEGORIES.has(category) && Boolean(document.getElementById('customCwIsFoundation')?.checked);
+      const notes = String(document.getElementById('customCwNotes')?.value || '').trim();
+
+      const attributes = {};
+      document.querySelectorAll('#customCwStatBonusesList > div').forEach(row => {
+        const k = row.querySelector('.cw-custom-stat-key')?.value;
+        const v = Number(row.querySelector('.cw-custom-stat-val')?.value) || 0;
+        if (k && v !== 0) attributes[k] = (attributes[k] || 0) + v;
+      });
+
+      const skills = {};
+      document.querySelectorAll('#customCwSkillBonusesList > div').forEach(row => {
+        const k = row.querySelector('.cw-custom-skill-key')?.value;
+        const v = Number(row.querySelector('.cw-custom-skill-val')?.value) || 0;
+        if (k && v !== 0) skills[k] = (skills[k] || 0) + v;
+      });
+
+      if (!Array.isArray(state.customCyberware)) state.customCyberware = [];
+      const existingIdx = state.customCyberware.findIndex(c => c.name.toLowerCase() === name.toLowerCase());
+      const itemObj = {
+        name,
+        category,
+        baselineName: baselineName || undefined,
+        col1: String(hl),
+        col2: String(maxHum),
+        notes: notes || (isFoundation ? `${slotNum} option slots` : `${slotNum} Slot${slotNum === 1 ? '' : 's'}`),
+        slotsUsed: isFoundation ? 0 : slotNum,
+        optionSlots: isFoundation ? slotNum : undefined,
+        attributes: Object.keys(attributes).length ? attributes : undefined,
+        skills: Object.keys(skills).length ? skills : undefined
+      };
+
+      if (existingIdx !== -1) {
+        state.customCyberware[existingIdx] = itemObj;
+      } else {
+        state.customCyberware.push(itemObj);
+      }
+
+      document.querySelectorAll(`.cyberware-block[data-category="${category}"] .cw-select`).forEach(sel => {
+        const cur = sel.value;
+        populateCyberwareSelectOptions(sel, category, cur);
+        syncCustomSelect(sel);
+      });
+      refreshAllCyberwareBlocks();
+      recalculateAll();
+      closeCustomCyberwareModal();
+      showToast(`SAVED CUSTOM CYBERWARE: ${name.toUpperCase()}`);
+    }
+
+    // Custom Street Drug Modal
+    function openCustomDrugModal() {
+      const nameEl = document.getElementById('customDrugName');
+      const costEl = document.getElementById('customDrugCost');
+      const dvEl = document.getElementById('customDrugDv');
+      const baseSel = document.getElementById('customDrugBaseline');
+      const priDescEl = document.getElementById('customDrugPrimaryDesc');
+      const secDescEl = document.getElementById('customDrugSecondaryDesc');
+
+      if (nameEl) nameEl.value = '';
+      if (costEl) costEl.value = '50eb';
+      if (dvEl) dvEl.value = '15';
+      if (priDescEl) priDescEl.value = '';
+      if (secDescEl) secDescEl.value = '';
+
+      ['customDrugPrimaryStatsList', 'customDrugPrimarySkillsList', 'customDrugAddictedStatsList', 'customDrugAddictedSkillsList']
+        .forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = '';
+        });
+
+      document.getElementById('customDrugSpecialWrap')?.classList.add('hidden');
+      const specFields = document.getElementById('customDrugSpecialFields');
+      if (specFields) specFields.innerHTML = '';
+
+      if (baseSel) {
+        baseSel.innerHTML = `<option value="">— None (Build From Scratch) —</option>`;
+        DRUG_CATALOG.forEach(d => {
+          const opt = document.createElement('option');
+          opt.value = d.id;
+          opt.textContent = `${d.name} (${d.cost})`;
+          baseSel.appendChild(opt);
+        });
+      }
+
+      document.getElementById('customDrugModal')?.classList.remove('hidden');
+    }
+
+    function closeCustomDrugModal() {
+      document.getElementById('customDrugModal')?.classList.add('hidden');
+    }
+
+    function applyCustomDrugBaseline() {
+      const baseId = document.getElementById('customDrugBaseline')?.value || '';
+      const def = DRUG_CATALOG.find(d => d.id === baseId);
+      if (!def) return;
+
+      const costEl = document.getElementById('customDrugCost');
+      const dvEl = document.getElementById('customDrugDv');
+      const priDescEl = document.getElementById('customDrugPrimaryDesc');
+      const secDescEl = document.getElementById('customDrugSecondaryDesc');
+
+      if (costEl) costEl.value = def.cost || '50eb';
+      if (dvEl) dvEl.value = def.dv !== null && def.dv !== undefined ? String(def.dv) : '';
+      if (priDescEl) priDescEl.value = def.primarySummary || '';
+      if (secDescEl) secDescEl.value = def.secondarySummary || '';
+    }
+
+    function addCustomDrugBonusRow(containerId, kind, defaultVal = 2) {
+      const list = document.getElementById(containerId);
+      if (!list) return;
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-1.5';
+      const optionsHtml = kind === 'stat'
+        ? STAT_KEYS.map(s => `<option value="${s}">${s}</option>`).join('')
+        : getAllSkillsCatalog().filter(s => !s.isSubskill).map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+
+      row.innerHTML = `
+        <select class="drug-mod-key field-input flex-1 py-0.5 text-[11px]">${optionsHtml}</select>
+        <input type="number" value="${defaultVal}" class="drug-mod-val field-input w-16 text-center font-bold py-0.5 text-[11px]" />
+        <button type="button" onclick="this.parentElement.remove()" class="btn-outline py-0.5 px-1.5 text-[10px]">×</button>
+      `;
+      list.appendChild(row);
+    }
+
+    function saveCustomDrug() {
+      const name = String(document.getElementById('customDrugName')?.value || '').trim();
+      if (!name) {
+        showToast('ENTER DRUG NAME');
+        return;
+      }
+      const cost = String(document.getElementById('customDrugCost')?.value || '50eb').trim();
+      const rawDv = String(document.getElementById('customDrugDv')?.value || '').trim();
+      const dv = rawDv === '' ? null : (Number(rawDv) || 15);
+      const primarySummary = String(document.getElementById('customDrugPrimaryDesc')?.value || '').trim() || 'Custom drug primary effect.';
+      const secondarySummary = String(document.getElementById('customDrugSecondaryDesc')?.value || '').trim() || (dv ? `DV${dv}: Addicted.` : 'Non-addictive.');
+
+      const collectMods = (listId) => {
+        const map = {};
+        document.querySelectorAll(`#${listId} > div`).forEach(row => {
+          const k = row.querySelector('.drug-mod-key')?.value;
+          const v = Number(row.querySelector('.drug-mod-val')?.value) || 0;
+          if (k && v !== 0) map[k] = (map[k] || 0) + v;
+        });
+        return map;
+      };
+
+      const priStats = collectMods('customDrugPrimaryStatsList');
+      const priSkills = collectMods('customDrugPrimarySkillsList');
+      const addStats = collectMods('customDrugAddictedStatsList');
+      const addSkills = collectMods('customDrugAddictedSkillsList');
+
+      const baseId = document.getElementById('customDrugBaseline')?.value || '';
+      const baseDef = DRUG_CATALOG.find(d => d.id === baseId);
+
+      const newDrug = {
+        id: `custom_drug_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name,
+        source: 'Custom',
+        cost,
+        dv,
+        primarySummary,
+        secondarySummary,
+        primary: {
+          ...(baseDef?.primary || {}),
+          stats: priStats,
+          skills: priSkills
+        },
+        addicted: {
+          ...(baseDef?.addicted || {}),
+          statsWhenNotHigh: addStats,
+          skillsWhenNotHigh: addSkills
+        }
+      };
+
+      if (!Array.isArray(state.customDrugs)) state.customDrugs = [];
+      state.customDrugs.push(newDrug);
+      if (!Array.isArray(state.drugs)) state.drugs = [];
+      state.drugs.push({ drugId: newDrug.id, on: false, addicted: false });
+
+      renderDrugs();
+      recalculateAll();
+      closeCustomDrugModal();
+      showToast(`SAVED CUSTOM DRUG: ${name.toUpperCase()}`);
+    }
+
+    // Custom Skill Modal
+    function openCustomSkillModal() {
+      const nameEl = document.getElementById('customSkillName');
+      const subChk = document.getElementById('customSkillIsSubskill');
+      const parentSel = document.getElementById('customSkillParentId');
+      const bonusEl = document.getElementById('customSkillBonus');
+      const x2Chk = document.getElementById('customSkillX2');
+
+      if (nameEl) nameEl.value = '';
+      if (subChk) subChk.checked = false;
+      if (bonusEl) bonusEl.value = '0';
+      if (x2Chk) x2Chk.checked = false;
+
+      if (parentSel) {
+        parentSel.innerHTML = '';
+        getAllSkillsCatalog().filter(s => !s.isSubskill).forEach(sk => {
+          const opt = document.createElement('option');
+          opt.value = sk.id;
+          opt.textContent = `${sk.name} (${sk.stat})`;
+          parentSel.appendChild(opt);
+        });
+      }
+
+      onCustomSkillSubskillToggle();
+      document.getElementById('customSkillModal')?.classList.remove('hidden');
+    }
+
+    function closeCustomSkillModal() {
+      document.getElementById('customSkillModal')?.classList.add('hidden');
+    }
+
+    function onCustomSkillSubskillToggle() {
+      const isSub = Boolean(document.getElementById('customSkillIsSubskill')?.checked);
+      document.getElementById('customSkillParentWrap')?.classList.toggle('hidden', !isSub);
+      document.getElementById('customSkillStandaloneFields')?.classList.toggle('hidden', isSub);
+    }
+
+    function saveCustomSkill() {
+      const name = String(document.getElementById('customSkillName')?.value || '').trim();
+      if (!name) {
+        showToast('ENTER SKILL NAME');
+        return;
+      }
+      const isSubskill = Boolean(document.getElementById('customSkillIsSubskill')?.checked);
+      if (!Array.isArray(state.customSkills)) state.customSkills = [];
+
+      if (isSubskill) {
+        const parentId = document.getElementById('customSkillParentId')?.value || 'perception';
+        const parentDef = getAllSkillsCatalog().find(s => s.id === parentId) || SKILL_DEFINITIONS[0];
+        const subskillBonus = Number(document.getElementById('customSkillBonus')?.value) || 0;
+        state.customSkills.push({
+          id: `custom_sub_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          parentId: parentDef.id,
+          name,
+          stat: parentDef.stat,
+          category: parentDef.category,
+          x2: false,
+          isSubskill: true,
+          subskillBonus,
+          sourceTag: 'CUSTOM'
+        });
+      } else {
+        const category = document.getElementById('customSkillCategory')?.value || 'Education Skills';
+        const stat = document.getElementById('customSkillStat')?.value || 'INT';
+        const x2 = Boolean(document.getElementById('customSkillX2')?.checked);
+        const newId = `custom_sk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        state.customSkills.push({
+          id: newId,
+          name,
+          stat,
+          category,
+          x2,
+          isSubskill: false
+        });
+        state.skills[newId] = 0;
+      }
+
+      renderSkills();
+      renderSkillChips();
+      recalculateAll();
+      closeCustomSkillModal();
+      showToast(`ADDED CUSTOM SKILL: ${name.toUpperCase()}`);
+    }
+
+    // Netrunner Deck & Program/Hardware Modal Helpers
+    function addCyberdeck() {
+      if (!Array.isArray(state.cyberdecks)) state.cyberdecks = [];
+      state.cyberdecks.push({ modelId: 'standard', customSlots: 7, installedIds: [] });
+      renderNetrunnerSection();
+    }
+
+    function removeCyberdeck(idx) {
+      state.cyberdecks.splice(idx, 1);
+      renderNetrunnerSection();
+    }
+
+    function addNetrunnerStorageItem() {
+      const sel = document.getElementById('nrModalCatalogSel');
+      if (sel) {
+        sel.innerHTML = '';
+        NETRUNNER_PROGRAM_CATALOG.forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = item.id;
+          opt.textContent = item.id === 'custom_item'
+            ? item.name
+            : `${item.name} [${item.category} • ${item.slots} slot${item.slots === 1 ? '' : 's'}]`;
+          sel.appendChild(opt);
+        });
+      }
+      onNetrunnerModalCatalogChange();
+      document.getElementById('netrunnerItemModal')?.classList.remove('hidden');
+    }
+
+    function closeNetrunnerItemModal() {
+      document.getElementById('netrunnerItemModal')?.classList.add('hidden');
+    }
+
+    function onNetrunnerModalCatalogChange() {
+      const id = document.getElementById('nrModalCatalogSel')?.value || 'erasers';
+      const item = NETRUNNER_PROGRAM_CATALOG.find(i => i.id === id) || NETRUNNER_PROGRAM_CATALOG[0];
+      const isCustom = id === 'custom_item';
+
+      document.getElementById('nrModalPreviewBox')?.classList.toggle('hidden', isCustom);
+      document.getElementById('nrModalCustomFields')?.classList.toggle('hidden', !isCustom);
+
+      if (!isCustom) {
+        const clsEl = document.getElementById('nrModalPreviewClass');
+        const stEl = document.getElementById('nrModalPreviewStats');
+        const effEl = document.getElementById('nrModalPreviewEffect');
+        if (clsEl) clsEl.textContent = `${item.category.toUpperCase()} • ${item.slots} SLOT${item.slots === 1 ? '' : 'S'}`;
+        if (stEl) {
+          stEl.textContent = item.category === 'Black ICE'
+            ? `PER ${item.per || 0} / SPD ${item.spd || 0} / ATK ${item.atk || 0} / DEF ${item.def || 0} / REZ ${item.rez || 0}`
+            : `ATK ${item.atk || 0} / DEF ${item.def || 0} / REZ ${item.rez || 0}`;
+        }
+        if (effEl) effEl.textContent = item.effect || '';
+      } else {
+        onNetrunnerModalCustomClassChange();
+      }
+    }
+
+    function onNetrunnerModalCustomClassChange() {
+      const cls = document.getElementById('nrModalCustomClass')?.value || 'Booster';
+      const isBlackIce = cls === 'Black ICE';
+      document.getElementById('nrModalCustomPerWrap')?.classList.toggle('hidden', !isBlackIce);
+      document.getElementById('nrModalCustomSpdWrap')?.classList.toggle('hidden', !isBlackIce);
+    }
+
+    function confirmAddNetrunnerStorageItem() {
+      const id = document.getElementById('nrModalCatalogSel')?.value || 'erasers';
+      if (!Array.isArray(state.netrunnerStorage)) state.netrunnerStorage = [];
+
+      if (id === 'custom_item') {
+        const name = String(document.getElementById('nrModalCustomName')?.value || '').trim();
+        if (!name) {
+          showToast('ENTER PROGRAM OR HARDWARE NAME');
+          return;
+        }
+        const category = document.getElementById('nrModalCustomClass')?.value || 'Booster';
+        state.netrunnerStorage.push({
+          id: `nr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          name,
+          category,
+          slots: Math.max(0, Number(document.getElementById('nrModalCustomSlots')?.value) || 1),
+          per: Math.max(0, Number(document.getElementById('nrModalCustomPer')?.value) || 0),
+          spd: Math.max(0, Number(document.getElementById('nrModalCustomSpd')?.value) || 0),
+          atk: Math.max(0, Number(document.getElementById('nrModalCustomAtk')?.value) || 0),
+          def: Math.max(0, Number(document.getElementById('nrModalCustomDef')?.value) || 0),
+          rez: Math.max(0, Number(document.getElementById('nrModalCustomRez')?.value) || 0),
+          effect: String(document.getElementById('nrModalCustomEffect')?.value || '').trim()
+        });
+      } else {
+        const base = NETRUNNER_PROGRAM_CATALOG.find(i => i.id === id);
+        if (!base) return;
+        state.netrunnerStorage.push({
+          ...base,
+          id: `nr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`
+        });
+      }
+
+      closeNetrunnerItemModal();
+      renderNetrunnerSection();
+      showToast('ADDED TO CYBERDECK STORAGE');
+    }
+
+    function removeNetrunnerStorageItem(storageIdx) {
+      const removed = state.netrunnerStorage[storageIdx];
+      state.netrunnerStorage.splice(storageIdx, 1);
+      if (removed) {
+        (state.cyberdecks || []).forEach(deck => {
+          if (Array.isArray(deck.installedIds)) {
+            deck.installedIds = deck.installedIds.filter(id => id !== removed.id);
+          }
+        });
+      }
+      renderNetrunnerSection();
+    }
+
+    function installNetrunnerItemToDeck(deckIdx, storageIdx) {
+      const deck = state.cyberdecks?.[deckIdx];
+      const item = state.netrunnerStorage?.[storageIdx];
+      if (!deck || !item) return;
+
+      const model = CYBERDECK_MODELS.find(m => m.id === deck.modelId) || CYBERDECK_MODELS[0];
+      const maxSlots = deck.modelId === 'custom' ? Math.max(1, Number(deck.customSlots) || 7) : model.slots;
+      const installedIds = Array.isArray(deck.installedIds) ? deck.installedIds : [];
+      if (installedIds.includes(item.id)) {
+        showToast('ITEM ALREADY INSTALLED IN THIS DECK');
+        return;
+      }
+      const usedSlots = installedIds
+        .map(id => state.netrunnerStorage.find(s => s.id === id))
+        .filter(Boolean)
+        .reduce((sum, it) => sum + (Number(it.slots) || 1), 0);
+
+      if (usedSlots + (Number(item.slots) || 1) > maxSlots) {
+        showToast('NOT ENOUGH CYBERDECK SLOTS');
+        return;
+      }
+
+      deck.installedIds = [...installedIds, item.id];
+      renderNetrunnerSection();
+    }
+
+    function uninstallNetrunnerItemFromDeck(deckIdx, itemId) {
+      const deck = state.cyberdecks?.[deckIdx];
+      if (!deck || !Array.isArray(deck.installedIds)) return;
+      deck.installedIds = deck.installedIds.filter(id => id !== itemId);
+      renderNetrunnerSection();
+    }
+
+    window.openCustomCyberwareModal = openCustomCyberwareModal;
+    window.closeCustomCyberwareModal = closeCustomCyberwareModal;
+    window.onCustomCwCategoryChange = onCustomCwCategoryChange;
+    window.updateCustomCwSlotMode = updateCustomCwSlotMode;
+    window.applyCustomCwBaseline = applyCustomCwBaseline;
+    window.addCustomCwStatBonusRow = addCustomCwStatBonusRow;
+    window.addCustomCwSkillBonusRow = addCustomCwSkillBonusRow;
+    window.saveCustomCyberware = saveCustomCyberware;
+    window.openCustomDrugModal = openCustomDrugModal;
+    window.closeCustomDrugModal = closeCustomDrugModal;
+    window.applyCustomDrugBaseline = applyCustomDrugBaseline;
+    window.addCustomDrugBonusRow = addCustomDrugBonusRow;
+    window.saveCustomDrug = saveCustomDrug;
+    window.openCustomSkillModal = openCustomSkillModal;
+    window.closeCustomSkillModal = closeCustomSkillModal;
+    window.onCustomSkillSubskillToggle = onCustomSkillSubskillToggle;
+    window.saveCustomSkill = saveCustomSkill;
+    window.addCyberdeck = addCyberdeck;
+    window.removeCyberdeck = removeCyberdeck;
+    window.addNetrunnerStorageItem = addNetrunnerStorageItem;
+    window.closeNetrunnerItemModal = closeNetrunnerItemModal;
+    window.onNetrunnerModalCatalogChange = onNetrunnerModalCatalogChange;
+    window.onNetrunnerModalCustomClassChange = onNetrunnerModalCustomClassChange;
+    window.confirmAddNetrunnerStorageItem = confirmAddNetrunnerStorageItem;
+    window.removeNetrunnerStorageItem = removeNetrunnerStorageItem;
+    window.installNetrunnerItemToDeck = installNetrunnerItemToDeck;
+    window.uninstallNetrunnerItemFromDeck = uninstallNetrunnerItemFromDeck;
 
     // =========================================================================
     // INITIALIZATION
