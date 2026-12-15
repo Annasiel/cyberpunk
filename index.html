@@ -507,20 +507,20 @@
 
           <div class="border-[1.5px] border-netred-border bg-[#f5f5f5] p-2 space-y-2 text-xs">
             <div class="space-y-1.5">
-              <div class="flex items-center justify-between border-b border-netred-border pb-1">
-                <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-1.5 border-b border-netred-border pb-1">
+                <div class="flex flex-wrap items-center gap-1.5">
                   <span class="font-black text-netred-ink uppercase text-[11px]">ROLES &amp; ROLE ABILITIES</span>
                   <span id="multiclassWarning" class="hidden text-[10px] font-black uppercase text-netred-crimson border border-netred-crimson px-1.5 py-0.2 bg-white">
                     RANK 4 REQUIRED BEFORE NEXT ROLE
                   </span>
                 </div>
-                <button type="button" onclick="addRoleSlot()" class="btn-dark py-0.5 px-2 text-[10px] no-print">+ ROLE</button>
+                <button type="button" onclick="addRoleSlot()" class="btn-dark py-0.5 px-2 text-[10px] shrink-0 no-print">+ ROLE</button>
               </div>
               <div id="rolesList" class="space-y-1.5"></div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-3 pt-1.5 border-t border-netred-border">
-              <div id="rolesSummaryLine" class="text-[11px] font-black text-netred-crimson uppercase truncate max-w-full sm:max-w-[55%]">
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-netred-border">
+              <div id="rolesSummaryLine" class="text-[11px] font-black text-netred-crimson uppercase break-words w-full sm:w-auto sm:flex-1">
                 NO ROLE SELECTED
               </div>
               <div class="flex flex-wrap items-center gap-3">
@@ -554,10 +554,9 @@
               <button type="button" id="sbLoadBtn" onclick="openSupabaseLoadModal()" class="btn-outline py-1 px-2 text-[10px]">CLOUD LOAD</button>
               <button type="button" id="sbDeleteActiveBtn" onclick="requestDeleteActiveCloudSheet()" class="btn-outline py-1 px-2 text-[10px] text-netred-crimson border-netred-crimson hidden" title="Delete currently linked cloud sheet">DELETE</button>
             </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-300 pb-2">
-          <input id="sbSearchInput" type="text" placeholder="Filter by Handle or Role..." oninput="renderSupabaseSheetsList()" class="field-input flex-1 min-w-[180px] py-1" />
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="fetchSupabaseSheets()" class="btn-outline py-1 px-2 text-[10px]">REFRESH</button>
+            <div id="sbCurrentSheetBanner" class="text-[10px] font-bold text-netred-muted truncate">
+              LOCAL SHEET (NOT LINKED TO CLOUD ID)
+            </div>
           </div>
         </div>
       </div>
@@ -3747,10 +3746,10 @@
       roles.forEach((slot, idx) => {
         const abilityName = ROLE_ABILITIES[slot.role] || '—';
         const row = document.createElement('div');
-        row.className = 'flex flex-wrap sm:flex-nowrap items-center gap-1.5';
+        row.className = 'role-slot-row flex flex-wrap sm:flex-nowrap items-center gap-1.5';
 
         const sel = document.createElement('select');
-        sel.className = 'field-input flex-1 min-w-[130px] py-1 text-xs font-bold';
+        sel.className = 'field-input w-full sm:flex-1 sm:min-w-[130px] py-1 text-xs font-bold';
         const emptyOpt = document.createElement('option');
         emptyOpt.value = '';
         emptyOpt.textContent = '— Select Role —';
@@ -3770,7 +3769,7 @@
         abilityBadge.textContent = abilityName;
 
         const rankWrap = document.createElement('label');
-        rankWrap.className = 'flex items-center gap-1 text-[10px] font-black uppercase shrink-0';
+        rankWrap.className = 'flex items-center gap-1 text-[10px] font-black uppercase shrink-0 ml-auto sm:ml-0';
         rankWrap.innerHTML = `<span>RANK:</span>`;
         const rankInp = document.createElement('input');
         rankInp.type = 'number';
