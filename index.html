@@ -31,7 +31,7 @@
       }
     };
   </script>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunksheet/styles.css" />
 </head>
 <body class="min-h-screen">
 
@@ -536,15 +536,14 @@
         </div>
       </div>
 
-      <div class="lg:col-span-5 red-box flex flex-col justify-between no-print">
+      <div class="lg:col-span-5 red-box flex flex-col lg:self-start no-print">
         <div class="sub-section-bar">
           <span>SHEET CONTROLS</span>
           <span class="sub-section-bar-meta">SUPABASE CLOUD</span>
         </div>
-        <div class="p-3 flex-1 flex flex-col justify-between space-y-2">
-          <div class="border-[1.5px] border-netred-border bg-[#f5f5f5] p-2 space-y-1.5 flex-1 flex flex-col justify-center">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] font-black uppercase tracking-wider text-netred-ink">SUPABASE CLOUD</span>
+        <div class="p-3 space-y-2">
+          <div class="border-[1.5px] border-netred-border bg-[#f5f5f5] p-2.5 space-y-2">
+            <div class="flex items-center justify-start gap-2">
               <span id="sbStatusPill" class="bg-white border border-netred-border px-1.5 py-0.5 text-[9px] font-black uppercase text-netred-muted">CONNECTING...</span>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
@@ -1519,12 +1518,12 @@
         {
           group: 'Chipware',
           items: [
-            { name: 'Chemical Analyzer', col1: '0', col2: '0', notes: '1 Socket. Lick substances to identify them.', slotsUsed: 1 },
-            { name: 'Memory Chip', col1: '0', col2: '0', notes: '1 Socket. Stores Data.', slotsUsed: 1 },
-            { name: 'Olfactory Boost', col1: '0', col2: '0', notes: '1 Socket. Sense of Smell is boosted.', slotsUsed: 1 },
+            { name: 'Chemical Analyzer', col1: '3', col2: '2', notes: '1 Socket. Tests substances to identify exact chemical composition.', slotsUsed: 1 },
+            { name: 'Memory Chip', col1: '0', col2: '0', notes: '1 Socket. Stores data.', slotsUsed: 1 },
+            { name: 'Olfactory Boost', col1: '7', col2: '2', notes: '1 Socket. Sense of smell is boosted; can track scents.', slotsUsed: 1 },
             { name: 'Pain Editor', col1: '14', col2: '2', notes: '1 Socket. Ignore Wound state penalties.', slotsUsed: 1 },
             { name: 'PoserChip', col1: '14', col2: '2', notes: '1 Socket. Gain +4 to Acting when impersonating.', slotsUsed: 1 },
-            { name: 'Tactile Boost', col1: '7', col2: '2', notes: '1 Socket. Boosts sense of touch. Detect within 20m.', slotsUsed: 1 },
+            { name: 'Tactile Boost', col1: '7', col2: '2', notes: '1 Socket. Boosts sense of touch; detect motion through surfaces within 20m.', slotsUsed: 1 },
             { name: 'Explicit Memory Stim', col1: '3', col2: '2', notes: '1 Socket. Gain +2 Concentration.', slotsUsed: 1 }
           ]
         }
@@ -1994,6 +1993,16 @@
           if (customMatch?.subskills) {
             Object.keys(customMatch.subskills).forEach(skId => activeCustomSubskillIds.add(skId));
           }
+        });
+      }
+
+      if (Array.isArray(state?.skillChips)) {
+        state.skillChips.forEach(chip => {
+          if (!chip || !chip.installed || chip.chipType !== 'chipware' || !chip.chipName) return;
+          const customMatch = (Array.isArray(state?.customCyberware) ? state.customCyberware : [])
+            .find(c => c.name === chip.chipName);
+          const effName = customMatch?.baselineName || chip.chipName;
+          installedCwCounts[effName] = (installedCwCounts[effName] || 0) + 1;
         });
       }
 
@@ -2852,7 +2861,7 @@
         if (!baseEl) return;
         const statVal = d.effectiveStats[sk.stat] || 0;
         const hasSkillChip = (d.installedSkillChips || []).some(c => c.skillId === lookupId);
-        const effLvl = hasSkillChip ? Math.max(rawLvl, Math.min(7, rawLvl + 3)) : rawLvl;
+        const effLvl = hasSkillChip ? Math.max(rawLvl, 3) : rawLvl;
         const cwBonus = d.cwSkillBonuses[lookupId] || 0;
         const cwSubBonus = sk.isSubskill ? (d.cwSubskillBonuses?.[sk.id] || 0) : 0;
         const injSubBonus = sk.isSubskill ? (d.injuryEffects?.subskillMods?.[sk.id] || 0) : 0;
@@ -2865,7 +2874,7 @@
 
         const breakdownParts = [`${sk.stat}: ${statVal}`];
         if (hasSkillChip) {
-          breakdownParts.push(`Skill Chip: ${effLvl} (LVL ${rawLvl} +3, max 7)`);
+          breakdownParts.push(`Skill Chip: ${effLvl} (sets LVL to 3 unless higher; base ${rawLvl})`);
         } else {
           breakdownParts.push(`LVL: ${rawLvl}${sk.isSubskill ? ' (Inherited)' : ''}`);
         }
@@ -2925,7 +2934,7 @@
         const statVal = skDef ? (d.effectiveStats[skDef.stat] || 0) : 0;
         const rawLvl = skDef ? (Number(state.skills[skDef.id]) || 0) : 0;
         const hasSkillChip = skDef && (d.installedSkillChips || []).some(c => c.skillId === skDef.id);
-        const effLvl = hasSkillChip ? Math.max(rawLvl, Math.min(7, rawLvl + 3)) : rawLvl;
+        const effLvl = hasSkillChip ? Math.max(rawLvl, 3) : rawLvl;
         const cwBonus = skDef ? (d.cwSkillBonuses[skDef.id] || 0) : 0;
         const drugBonus = skDef ? (d.drugEffects?.skillMods?.[skDef.id] || 0) : 0;
         const weapMod = Number(w.mod) || 0;
@@ -4774,18 +4783,25 @@
       });
 
       (Array.isArray(state.skillChips) ? state.skillChips : []).forEach(chip => {
-        if (!chip || !chip.installed || chip.chipType !== 'chipware' || !chip.chipName) return;
-        const def = findCyberwareItemDef(chip.chipName, 'chipware');
-        if (def) {
-          const hlVal = Number(def.col1);
-          const humVal = Number(def.col2);
-          if (!Number.isNaN(hlVal)) totalHl += Math.max(0, hlVal);
-          if (!Number.isNaN(humVal)) maxHumReduction += Math.max(0, humVal);
-          const effKey = def.baselineName || chip.chipName;
-          installedCounts[effKey] = (installedCounts[effKey] || 0) + 1;
-          if (def.category === 'chipware' && (def.attributes || def.skills)) {
-            allDefsByName[chip.chipName] = def;
+        if (!chip || !chip.installed) return;
+        const cType = chip.chipType || 'skill';
+        if (cType === 'chipware' && chip.chipName) {
+          const def = findCyberwareItemDef(chip.chipName, 'chipware');
+          if (def) {
+            const hlVal = Number(def.col1);
+            const humVal = Number(def.col2);
+            if (!Number.isNaN(hlVal)) totalHl += Math.max(0, hlVal);
+            if (!Number.isNaN(humVal)) maxHumReduction += Math.max(0, humVal);
+            const effKey = def.baselineName || chip.chipName;
+            installedCounts[effKey] = (installedCounts[effKey] || 0) + 1;
+            if (def.category === 'chipware' && (def.attributes || def.skills)) {
+              allDefsByName[chip.chipName] = def;
+            }
           }
+        } else if (cType === 'skill') {
+          const skDef = getAllSkillsCatalog().find(s => s.id === chip.skillId);
+          totalHl += skDef?.x2 ? 7 : 3;
+          maxHumReduction += 2;
         }
       });
 
@@ -4828,8 +4844,8 @@
         if (eff.ignoreWoundPenalty) ignoreWoundPenalty = true;
         if (eff.armorPenalty) armorPenalty = Math.min(armorPenalty, eff.armorPenalty);
 
-        if (eff.attributes) {
-          Object.entries(eff.attributes).forEach(([st, ov]) => {
+        if (eff.attributeOverrides) {
+          Object.entries(eff.attributeOverrides).forEach(([st, ov]) => {
             attrOverrides[st] = Math.max(attrOverrides[st] || 0, ov);
           });
         }
@@ -5067,6 +5083,7 @@
       if (!chip) return;
       if (field === 'skillId') {
         chip.skillId = val;
+        renderSkillChips();
       } else if (field === 'chipName') {
         chip.chipName = val;
         renderSkillChips();
@@ -5075,6 +5092,7 @@
         enforceSkillChipSocketCap();
         renderSkillChips();
       }
+      renderSkills();
       recalculateAll();
     }
 
@@ -5127,9 +5145,10 @@
           sel.onchange = () => updateSkillChip(idx, 'chipName', sel.value);
         } else {
           allSkills.forEach(sk => {
+            const skHl = sk.x2 ? 7 : 3;
             const opt = document.createElement('option');
             opt.value = sk.id;
-            opt.textContent = `${sk.name} (${sk.stat})`;
+            opt.textContent = `${sk.name} (${sk.stat}${sk.x2 ? ', x2' : ''} • HL ${skHl} / HUM 2)`;
             if (chip.skillId === sk.id) opt.selected = true;
             sel.appendChild(opt);
           });
@@ -5166,6 +5185,13 @@
             noteLine.textContent = cwDef.notes;
             card.appendChild(noteLine);
           }
+        } else {
+          const skDef = allSkills.find(s => s.id === chip.skillId);
+          const skHl = skDef?.x2 ? 7 : 3;
+          const noteLine = document.createElement('div');
+          noteLine.className = 'text-[10px] text-netred-muted pl-1';
+          noteLine.textContent = `1 Socket. Sets ${skDef?.name || 'Skill'} Level to 3 while slotted (unless higher). HL ${skHl} / Max HUM -2.`;
+          card.appendChild(noteLine);
         }
 
         list.appendChild(card);
