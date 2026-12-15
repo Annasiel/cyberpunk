@@ -211,7 +211,6 @@
       cursor: pointer;
     }
 
-    /* Custom Cyberpunk RED Dropdown Menu (matches Visualizer) */
     .cp-select-wrap {
       position: relative;
       width: 100%;
@@ -374,10 +373,6 @@
       color: #ffffff;
     }
 
-    .btn-outline:hover:not(:disabled) {
-      background-color: #ececec;
-    }
-
     .btn-dark {
       background-color: #111111;
       color: #ffffff;
@@ -431,7 +426,6 @@
       width: 100%;
     }
 
-    /* Categorized Cyberware Grid & Slot Controls */
     .cw-select option:disabled,
     .cw-select option.option-insufficient-slots {
       color: #888888;
@@ -523,7 +517,7 @@
   <!-- Hidden file input for loading saved JSON character files -->
   <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" onchange="handleJsonLoad(event)" />
 
-  <!-- Custom Status Notification Banner (replaces alert/confirm) -->
+  <!-- Custom Status Notification Banner -->
   <div id="statusToast" class="fixed bottom-4 right-4 z-50 hidden bg-white border-2 border-netred-crimson px-4 py-2.5 shadow-[4px_4px_0px_rgba(0,0,0,0.5)] text-xs font-bold uppercase tracking-wider text-netred-ink">
     <span id="statusToastMsg"></span>
   </div>
@@ -626,7 +620,6 @@
           <textarea id="customCwNotes" rows="2" placeholder="Describe mechanical effects, slot rules, or special abilities..." class="field-input resize-y"></textarea>
         </div>
 
-        <!-- Custom Stat & Skill Bonuses (matches Custom Drug Modifier layout) -->
         <div class="border border-gray-300 bg-netred-subpanel p-2 space-y-1.5">
           <div class="flex items-center justify-between flex-wrap gap-1">
             <span class="text-[10px] font-black uppercase text-netred-crimson">STAT &amp; SKILL BONUSES</span>
@@ -655,7 +648,7 @@
         <span>CREATE &amp; SAVE</span>
       </div>
       <div class="p-4 space-y-3 text-xs">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div class="sm:col-span-1">
             <label for="customDrugName" class="block text-[10px] font-black uppercase text-netred-ink mb-1">DRUG NAME *</label>
             <input id="customDrugName" type="text" placeholder="e.g., Kick" class="field-input" />
@@ -692,7 +685,6 @@
           <textarea id="customDrugSecondaryDesc" rows="2" placeholder="Addiction penalties, humanity loss, or withdrawal rules..." class="field-input resize-y"></textarea>
         </div>
 
-        <!-- Primary Stat & Skill Bonuses (When On) -->
         <div class="border border-gray-300 bg-netred-subpanel p-2 space-y-1.5">
           <div class="flex items-center justify-between flex-wrap gap-1">
             <span class="text-[10px] font-black uppercase text-netred-crimson">STAT &amp; SKILL BONUSES (WHEN ON)</span>
@@ -705,7 +697,6 @@
           <div id="customDrugPrimarySkillsList" class="space-y-1"></div>
         </div>
 
-        <!-- Addiction Stat & Skill Modifiers (When Addicted & Not High) -->
         <div class="border border-gray-300 bg-netred-subpanel p-2 space-y-1.5">
           <div class="flex items-center justify-between flex-wrap gap-1">
             <span class="text-[10px] font-black uppercase text-netred-ink">WITHDRAWAL MODIFIERS (ADDICTED &amp; NOT ON)</span>
@@ -901,7 +892,6 @@
           <span id="sbConfigConnBadge" class="bg-netred-crimson text-white px-2 py-0.5 text-[9px] font-black uppercase">CONNECTED</span>
         </div>
 
-        <!-- Logged-In Account Panel -->
         <div id="sbAuthLoggedInBox" class="hidden border border-netred-crimson bg-[#fff5f5] p-3 space-y-2">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <div>
@@ -916,7 +906,6 @@
           </p>
         </div>
 
-        <!-- Sign In / Sign Up Form -->
         <div id="sbAuthFormBox" class="border border-gray-300 bg-white p-3 space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="text-[10px] font-black uppercase text-netred-ink">2. SIGN IN OR CREATE ACCOUNT</span>
@@ -938,7 +927,6 @@
           </div>
         </div>
 
-        <!-- Collapsible SQL Schema Reference for user_id Ownership -->
         <details id="sbSqlDetails" class="border border-gray-300 bg-netred-subpanel p-2">
           <summary class="cursor-pointer text-[10px] font-black uppercase text-netred-ink select-none">
             3. SUPABASE SQL SETUP (ACCOUNT-BASED USER_ID RLS)
@@ -1024,9 +1012,8 @@ CREATE POLICY "Authenticated delete own character_sheets"
   <!-- Outer Blueprint Container -->
   <div class="blueprint-canvas max-w-[1360px] mx-auto p-3.5 sm:p-4 space-y-3.5">
 
-    <!-- TOP HEADER: Two-Box Split Header matching Visualizer Reference -->
+    <!-- TOP HEADER: Two-Box Split Header -->
     <header class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-      <!-- Left Box: Handle, Role, Role Ability, Summary Strip -->
       <div class="lg:col-span-7 red-box flex flex-col justify-between">
         <div class="sub-section-bar">
           <span>CYBERPUNK RED // CHARACTER SHEET</span>
@@ -1044,9 +1031,7 @@ CREATE POLICY "Authenticated delete own character_sheets"
             />
           </div>
 
-          <!-- Summary Strip -->
           <div class="border-[1.5px] border-netred-border bg-[#f5f5f5] p-2 space-y-2 text-xs">
-            <!-- Roles & Role Abilities Container -->
             <div class="space-y-1.5">
               <div class="flex items-center justify-between border-b border-netred-border pb-1">
                 <div class="flex items-center gap-2">
@@ -1057,12 +1042,9 @@ CREATE POLICY "Authenticated delete own character_sheets"
                 </div>
                 <button type="button" onclick="addRoleSlot()" class="btn-dark py-0.5 px-2 text-[10px] no-print">+ ROLE</button>
               </div>
-              <div id="rolesList" class="space-y-1.5">
-                <!-- Rendered by JS -->
-              </div>
+              <div id="rolesList" class="space-y-1.5"></div>
             </div>
 
-            <!-- IP & Eurodollars Row -->
             <div class="flex flex-wrap items-center justify-between gap-3 pt-1.5 border-t border-netred-border">
               <div id="rolesSummaryLine" class="text-[11px] font-black text-netred-crimson uppercase truncate max-w-full sm:max-w-[55%]">
                 NO ROLE SELECTED
@@ -1082,22 +1064,13 @@ CREATE POLICY "Authenticated delete own character_sheets"
         </div>
       </div>
 
-      <!-- Right Box: Sheet Controls & Active Modifiers Strip -->
       <div class="lg:col-span-5 red-box flex flex-col justify-between no-print">
         <div class="sub-section-bar">
           <span>SHEET CONTROLS</span>
-          <span class="sub-section-bar-meta">CLOUD / JSON / PRINT</span>
+          <span class="sub-section-bar-meta">SUPABASE CLOUD</span>
         </div>
         <div class="p-3 flex-1 flex flex-col justify-between space-y-2">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" onclick="saveSheetJson()" class="btn-outline">SAVE JSON</button>
-            <button type="button" onclick="triggerJsonLoad()" class="btn-outline">LOAD JSON</button>
-            <button type="button" onclick="window.print()" class="btn-outline">PRINT SHEET</button>
-            <button type="button" onclick="openConfirmModal()" class="btn-red">CLEAR SHEET</button>
-          </div>
-
-          <!-- Supabase Online Cloud Sync Bar -->
-          <div class="border-[1.5px] border-netred-border bg-[#f5f5f5] p-2 space-y-1.5">
+          <div class="border-[1.5px] border-netred-border bg-[#f5f5f5] p-2 space-y-1.5 flex-1 flex flex-col justify-center">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[10px] font-black uppercase tracking-wider text-netred-ink">SUPABASE CLOUD</span>
               <span id="sbStatusPill" class="bg-white border border-netred-border px-1.5 py-0.5 text-[9px] font-black uppercase text-netred-muted">CONNECTING...</span>
@@ -1117,7 +1090,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
       </div>
     </header>
 
-    <!-- Crimson Divider Bar (matches header-main border-bottom: 4px solid #b20000) -->
     <div class="border-b-[4px] border-netred-crimson"></div>
 
     <!-- ATTRIBUTES -->
@@ -1133,14 +1105,9 @@ CREATE POLICY "Authenticated delete own character_sheets"
         </div>
       </div>
       <div class="p-3 space-y-3">
-        <!-- 10 Official ATTRIBUTES Grid -->
-        <div id="statsGrid" class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-2">
-          <!-- Rendered by JS -->
-        </div>
+        <div id="statsGrid" class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-2"></div>
 
-        <!-- Hit Points, Humanity, Current Luck & Initiative Row -->
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-1">
-          <!-- Hit Points Box -->
           <div class="md:col-span-4 dark-box p-2.5 bg-netred-subpanel grid grid-cols-2 sm:grid-cols-4 gap-2 items-end text-center">
             <div class="flex flex-col justify-between h-full">
               <div class="text-[10px] font-bold uppercase text-netred-muted leading-tight">CURRENT HP</div>
@@ -1160,7 +1127,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
             </div>
           </div>
 
-          <!-- Humanity Box -->
           <div class="md:col-span-4 dark-box p-2.5 bg-netred-subpanel grid grid-cols-2 sm:grid-cols-4 gap-2 items-end text-center">
             <div class="flex flex-col justify-between h-full">
               <div class="text-[10px] font-bold uppercase text-netred-muted leading-tight">CURRENT HUM</div>
@@ -1180,7 +1146,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
             </div>
           </div>
 
-          <!-- Current Luck Box -->
           <div class="md:col-span-2 dark-box p-2.5 bg-netred-subpanel flex flex-col justify-between items-center text-center">
             <div class="text-[10px] font-bold uppercase text-netred-muted leading-tight">CURRENT LUCK</div>
             <div class="flex items-center justify-center gap-1 mt-1.5 w-full">
@@ -1189,14 +1154,12 @@ CREATE POLICY "Authenticated delete own character_sheets"
             </div>
           </div>
 
-          <!-- Initiative Box -->
           <div class="md:col-span-2 dark-box p-2.5 bg-netred-subpanel flex flex-col justify-between items-center text-center">
             <div class="text-[10px] font-bold uppercase text-netred-muted leading-tight">INITIATIVE</div>
             <button type="button" id="initiativeDisplay" class="border-[1.5px] border-netred-crimson bg-white w-full h-[32px] flex items-center justify-center text-sm font-black mt-1.5 text-netred-crimson cursor-pointer hover:bg-[#fff4f4]" title="Click to view Initiative breakdown">0</button>
           </div>
         </div>
 
-        <!-- Wound, Armor & Humanity Loss Summary Bar -->
         <div class="border-[1.5px] border-netred-border bg-netred-subpanel px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
           <div class="flex flex-wrap items-center gap-4 font-black uppercase">
             <span>WOUND PENALTY: <strong id="summaryWoundPen" class="text-netred-crimson">0</strong></span>
@@ -1212,14 +1175,12 @@ CREATE POLICY "Authenticated delete own character_sheets"
 
     <!-- ARMOR & WEAPONS GRID -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-      <!-- ARMOR PANEL -->
       <section class="lg:col-span-5 red-box flex flex-col">
         <div class="section-bar">
           <div class="section-bar-title">
             <span>ARMOR</span>
           </div>
-          <div class="section-bar-meta">
-          </div>
+          <div class="section-bar-meta"></div>
         </div>
         <div class="p-3 space-y-2.5 flex-1">
           <div class="overflow-x-auto">
@@ -1234,7 +1195,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
                 </tr>
               </thead>
               <tbody class="divide-y divide-gray-300">
-                <!-- Head Armor -->
                 <tr>
                   <td class="py-2 pr-2 font-bold uppercase">HEAD</td>
                   <td class="py-2 px-1">
@@ -1250,7 +1210,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
                     <input id="armorHeadPenalty" type="number" value="0" oninput="updateArmor('head', 'penalty', this.value)" class="field-input text-center font-bold" />
                   </td>
                 </tr>
-                <!-- Body Armor -->
                 <tr>
                   <td class="py-2 pr-2 font-bold uppercase">BODY</td>
                   <td class="py-2 px-1">
@@ -1266,7 +1225,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
                     <input id="armorBodyPenalty" type="number" value="0" oninput="updateArmor('body', 'penalty', this.value)" class="field-input text-center font-bold" />
                   </td>
                 </tr>
-                <!-- Shield -->
                 <tr>
                   <td class="py-2 pr-2 font-bold uppercase">SHIELD</td>
                   <td class="py-2 px-1">
@@ -1278,9 +1236,7 @@ CREATE POLICY "Authenticated delete own character_sheets"
                   <td class="py-2 px-1">
                     <input id="armorShieldCurrSp" type="number" min="0" value="0" oninput="updateArmor('shield', 'currSp', this.value)" class="field-input text-center font-bold text-netred-crimson" />
                   </td>
-                  <td class="py-2 pl-1 text-center text-[11px] text-netred-muted">
-                    —
-                  </td>
+                  <td class="py-2 pl-1 text-center text-[11px] text-netred-muted">—</td>
                 </tr>
               </tbody>
             </table>
@@ -1296,7 +1252,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
         </div>
       </section>
 
-      <!-- WEAPONS PANEL -->
       <section class="lg:col-span-7 red-box flex flex-col">
         <div class="section-bar">
           <div class="section-bar-title">
@@ -1321,16 +1276,14 @@ CREATE POLICY "Authenticated delete own character_sheets"
                   <th class="py-1.5 px-1 text-center w-8 no-print"></th>
                 </tr>
               </thead>
-              <tbody id="weaponsBody" class="divide-y divide-gray-300">
-                <!-- Rendered by JS -->
-              </tbody>
+              <tbody id="weaponsBody" class="divide-y divide-gray-300"></tbody>
             </table>
           </div>
         </div>
       </section>
     </div>
 
-    <!-- SKILLS SECTION (Masonry Multi-Column Layout without empty gaps) -->
+    <!-- SKILLS SECTION -->
     <section class="red-box">
       <div class="section-bar">
         <div class="section-bar-title">
@@ -1345,15 +1298,12 @@ CREATE POLICY "Authenticated delete own character_sheets"
       </div>
 
       <div class="p-3 bg-white">
-        <div id="skillsContainer" class="skills-masonry">
-          <!-- Rendered by JS -->
-        </div>
+        <div id="skillsContainer" class="skills-masonry"></div>
       </div>
     </section>
 
     <!-- CYBERWARE & GEAR GRID -->
     <div class="space-y-3">
-      <!-- CATEGORIZED CYBERWARE SECTION (Official Anatomical Diagram + Right Sidebar Layout) -->
       <section class="red-box" id="cyberwareSection">
         <div class="section-bar">
           <div class="section-bar-title">
@@ -1366,10 +1316,7 @@ CREATE POLICY "Authenticated delete own character_sheets"
         <div class="p-3 bg-white space-y-3">
           <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
 
-            <!-- LEFT / CENTER: ANATOMICAL CYBERWARE DIAGRAM -->
             <div class="xl:col-span-8 space-y-3 xl:pr-3 xl:border-r-2 xl:border-netred-border">
-
-              <!-- Top Head/Neural Zone: Left Stack (Cyberaudio Suite + Neural Link) & Right Stack (Chipware + Skill Chips) -->
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
                 <div class="space-y-3">
                   <div class="dark-box bg-netred-subpanel flex flex-col cyberware-block" data-category="cyberaudio">
@@ -1380,7 +1327,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
                     <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
                   </div>
 
-                  <!-- Dynamic Sensor Array directly beneath Cyberaudio Suite -->
                   <div id="sensorArrayHost" class="space-y-3 empty:hidden"></div>
 
                   <div class="dark-box bg-netred-subpanel flex flex-col cyberware-block" data-category="neural">
@@ -1401,7 +1347,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
                     <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
                   </div>
 
-                  <!-- Dedicated Skill Chips Card (Unlimited Owned, Toggle Install within Chipware Socket Cap) -->
                   <div class="dark-box bg-netred-subpanel flex flex-col" id="skillChipsBlock">
                     <div class="sub-section-bar">
                       <span>SKILL CHIPS</span>
@@ -1410,16 +1355,12 @@ CREATE POLICY "Authenticated delete own character_sheets"
                         <button type="button" onclick="addSkillChip()" class="bg-netred-crimson text-white px-1.5 py-0.5 text-[10px] font-black uppercase hover:bg-black no-print">+ CHIP</button>
                       </div>
                     </div>
-                    <div id="skillChipsList" class="p-2 space-y-1.5">
-                      <!-- Rendered by JS -->
-                    </div>
+                    <div id="skillChipsList" class="p-2 space-y-1.5"></div>
                   </div>
                 </div>
               </div>
 
-              <!-- Upper Flanking Pair: Right Eye & Left Eye -->
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
-                <!-- Right Eye -->
                 <div class="dark-box bg-netred-subpanel flex flex-col cyberware-block" data-category="eye" data-side="right">
                   <div class="sub-section-bar">
                     <span>RIGHT EYE</span>
@@ -1428,7 +1369,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
                   <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
                 </div>
 
-                <!-- Left Eye -->
                 <div class="dark-box bg-netred-subpanel flex flex-col cyberware-block" data-category="eye" data-side="left">
                   <div class="sub-section-bar">
                     <span>LEFT EYE</span>
@@ -1438,15 +1378,10 @@ CREATE POLICY "Authenticated delete own character_sheets"
                 </div>
               </div>
 
-              <!-- Full-Width Kiroshi MonoVision Block directly beneath Left & Right Eye -->
               <div id="monovisionVisorHost" class="empty:hidden"></div>
-
-              <!-- Dynamic MultiOptic Mount Extra Eyes directly beneath Base Eyes -->
               <div id="multiOpticHost" class="space-y-3 empty:hidden"></div>
 
-              <!-- Middle Flanking Pair: Right Arm & Left Arm -->
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
-                <!-- Right Arm -->
                 <div class="dark-box bg-netred-subpanel flex flex-col cyberware-block" data-category="arm" data-side="right">
                   <div class="sub-section-bar">
                     <span>RIGHT ARM</span>
@@ -1455,7 +1390,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
                   <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
                 </div>
 
-                <!-- Left Arm -->
                 <div class="dark-box bg-netred-subpanel flex flex-col cyberware-block" data-category="arm" data-side="left">
                   <div class="sub-section-bar">
                     <span>LEFT ARM</span>
@@ -1465,9 +1399,7 @@ CREATE POLICY "Authenticated delete own character_sheets"
                 </div>
               </div>
 
-              <!-- Lower-Mid Flanking Pair: Right Hand & Left Hand -->
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
-                <!-- Right Hand -->
                 <div class="dark-box bg-netred-subpanel flex flex-col cyberware-block" data-category="hand" data-side="right">
                   <div class="sub-section-bar">
                     <span>RIGHT HAND</span>
@@ -1476,7 +1408,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
                   <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
                 </div>
 
-                <!-- Left Hand -->
                 <div class="dark-box bg-netred-subpanel flex flex-col cyberware-block" data-category="hand" data-side="left">
                   <div class="sub-section-bar">
                     <span>LEFT HAND</span>
@@ -1486,10 +1417,8 @@ CREATE POLICY "Authenticated delete own character_sheets"
                 </div>
               </div>
 
-              <!-- Dynamic Extra Arms & Extra Hands directly below Right/Left Hand -->
               <div id="extraLimbsHost" class="space-y-3 empty:hidden"></div>
 
-              <!-- Bottom Flanking Pair: Right Leg & Left Leg -->
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
                 <div class="dark-box bg-netred-subpanel flex flex-col cyberware-block" data-category="leg" data-side="right">
                   <div class="sub-section-bar">
@@ -1507,11 +1436,9 @@ CREATE POLICY "Authenticated delete own character_sheets"
                 </div>
               </div>
 
-              <!-- Dynamic Borgware-spawned Extra Cyberware Sections -->
               <div id="borgwareDynamicSections" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start empty:hidden"></div>
             </div>
 
-            <!-- RIGHT SIDEBAR STACK: Internal, External, Fashionware, Borgware -->
             <div class="xl:col-span-4 flex flex-col space-y-3">
               <div class="dark-box bg-netred-subpanel flex flex-col cyberware-block" data-category="internal">
                 <div class="sub-section-bar">
@@ -1547,7 +1474,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
             </div>
 
           </div>
-
         </div>
       </section>
 
@@ -1563,9 +1489,7 @@ CREATE POLICY "Authenticated delete own character_sheets"
           </div>
         </div>
         <div class="p-3 space-y-2">
-          <div id="drugsList" class="space-y-2">
-            <!-- Rendered by JS -->
-          </div>
+          <div id="drugsList" class="space-y-2"></div>
         </div>
       </section>
 
@@ -1581,7 +1505,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
           </div>
         </div>
         <div class="p-3 flex-1 flex flex-col justify-between space-y-3">
-          <!-- Cyberware-Mimicking Gear, External Frames & Cyberchairs Subsection -->
           <div class="dark-box bg-netred-subpanel flex flex-col">
             <div class="sub-section-bar">
               <span>CYBERWARE-MIMICKING GEAR, EXTERNAL FRAMES &amp; CYBERCHAIRS</span>
@@ -1590,12 +1513,9 @@ CREATE POLICY "Authenticated delete own character_sheets"
                 <button type="button" onclick="addCybergearEntry()" class="bg-netred-crimson text-white px-1.5 py-0.5 text-[10px] font-black uppercase hover:bg-black no-print">+ ADD</button>
               </div>
             </div>
-            <div id="cybergearList" class="p-2 space-y-2">
-              <!-- Rendered by JS -->
-            </div>
+            <div id="cybergearList" class="p-2 space-y-2"></div>
           </div>
 
-          <!-- Standard Equipment Table -->
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
@@ -1606,15 +1526,13 @@ CREATE POLICY "Authenticated delete own character_sheets"
                   <th class="py-1.5 px-1 text-center w-8 no-print"></th>
                 </tr>
               </thead>
-              <tbody id="gearBody" class="divide-y divide-gray-300">
-                <!-- Rendered by JS -->
-              </tbody>
+              <tbody id="gearBody" class="divide-y divide-gray-300"></tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- DYNAMIC NETRUNNER SECTION (Visible when Netrunner role is selected) -->
+      <!-- DYNAMIC NETRUNNER SECTION -->
       <section class="red-box hidden" id="netrunnerSection">
         <div class="section-bar">
           <div class="section-bar-title">
@@ -1629,12 +1547,7 @@ CREATE POLICY "Authenticated delete own character_sheets"
         </div>
         <div class="p-3 bg-white">
           <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-            <!-- LEFT: CYBERDECK SUBSECTIONS (Cyberware Subsection Style) -->
-            <div class="xl:col-span-7 space-y-3 xl:pr-3 xl:border-r-2 xl:border-netred-border" id="cyberdecksContainer">
-              <!-- Rendered by JS -->
-            </div>
-
-            <!-- RIGHT: PROGRAM & HARDWARE STORAGE (Drag Source) -->
+            <div class="xl:col-span-7 space-y-3 xl:pr-3 xl:border-r-2 xl:border-netred-border" id="cyberdecksContainer"></div>
             <div class="xl:col-span-5">
               <div class="dark-box bg-netred-subpanel flex flex-col">
                 <div class="sub-section-bar">
@@ -1647,9 +1560,7 @@ CREATE POLICY "Authenticated delete own character_sheets"
                 <div class="px-2 py-1 bg-white border-b border-gray-300 text-[10px] font-bold uppercase text-netred-muted">
                   DRAG ITEMS ONTO A CYBERDECK ON THE LEFT TO INSTALL
                 </div>
-                <div id="netrunnerStorageContainer" class="p-2 space-y-1.5">
-                  <!-- Rendered by JS -->
-                </div>
+                <div id="netrunnerStorageContainer" class="p-2 space-y-1.5"></div>
               </div>
             </div>
           </div>
@@ -1658,7 +1569,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
 
       <!-- CRITICAL INJURIES & LIFEPATH / NOTES GRID -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-        <!-- CRITICAL INJURIES PANEL -->
         <section class="lg:col-span-6 red-box flex flex-col">
           <div class="section-bar">
             <div class="section-bar-title">
@@ -1669,13 +1579,10 @@ CREATE POLICY "Authenticated delete own character_sheets"
             </div>
           </div>
           <div class="p-3 space-y-2 flex-1">
-            <div id="injuriesList" class="space-y-2">
-              <!-- Rendered by JS -->
-            </div>
+            <div id="injuriesList" class="space-y-2"></div>
           </div>
         </section>
 
-        <!-- LIFEPATH & GENERAL NOTES PANEL -->
         <section class="lg:col-span-6 red-box flex flex-col">
           <div class="section-bar">
             <div class="section-bar-title">
@@ -1700,7 +1607,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
   </div>
 
   <script>
-    // Official Cyberpunk RED Role to Role Ability mapping
     const ROLE_ABILITIES = {
       '': '—',
       'Rockerboy': 'Charismatic Impact',
@@ -1715,10 +1621,8 @@ CREATE POLICY "Authenticated delete own character_sheets"
       'Nomad': 'Moto'
     };
 
-    // Official Cyberpunk RED 10 STATS
     const STAT_KEYS = ['INT', 'REF', 'DEX', 'TECH', 'COOL', 'WILL', 'LUCK', 'MOVE', 'BODY', 'EMP'];
 
-    // Official Cyberpunk RED Core Rulebook Skill List
     const SKILL_CATEGORIES = [
       'Awareness Skills',
       'Body Skills',
@@ -1732,14 +1636,12 @@ CREATE POLICY "Authenticated delete own character_sheets"
     ];
 
     const SKILL_DEFINITIONS = [
-      // Awareness Skills
       { id: 'concentration', name: 'Concentration', stat: 'WILL', category: 'Awareness Skills', x2: false },
       { id: 'conceal_reveal_object', name: 'Conceal/Reveal Object', stat: 'INT', category: 'Awareness Skills', x2: false },
       { id: 'lip_reading', name: 'Lip Reading', stat: 'INT', category: 'Awareness Skills', x2: false },
       { id: 'perception', name: 'Perception', stat: 'INT', category: 'Awareness Skills', x2: false },
       { id: 'tracking', name: 'Tracking', stat: 'INT', category: 'Awareness Skills', x2: false },
 
-      // Body Skills
       { id: 'athletics', name: 'Athletics', stat: 'DEX', category: 'Body Skills', x2: false },
       { id: 'contortionist', name: 'Contortionist', stat: 'DEX', category: 'Body Skills', x2: false },
       { id: 'dance', name: 'Dance', stat: 'DEX', category: 'Body Skills', x2: false },
@@ -1747,13 +1649,11 @@ CREATE POLICY "Authenticated delete own character_sheets"
       { id: 'resist_torture_drugs', name: 'Resist Torture/Drugs', stat: 'WILL', category: 'Body Skills', x2: false },
       { id: 'stealth', name: 'Stealth', stat: 'DEX', category: 'Body Skills', x2: false },
 
-      // Control Skills
       { id: 'drive_land_vehicle', name: 'Drive Land Vehicle', stat: 'REF', category: 'Control Skills', x2: false },
       { id: 'pilot_air_vehicle', name: 'Pilot Air Vehicle', stat: 'REF', category: 'Control Skills', x2: true },
       { id: 'pilot_sea_vehicle', name: 'Pilot Sea Vehicle', stat: 'REF', category: 'Control Skills', x2: false },
       { id: 'riding', name: 'Riding', stat: 'REF', category: 'Control Skills', x2: false },
 
-      // Education Skills
       { id: 'accounting', name: 'Accounting', stat: 'INT', category: 'Education Skills', x2: false },
       { id: 'animal_handling', name: 'Animal Handling', stat: 'INT', category: 'Education Skills', x2: false },
       { id: 'bureaucracy', name: 'Bureaucracy', stat: 'INT', category: 'Education Skills', x2: false },
@@ -1772,24 +1672,20 @@ CREATE POLICY "Authenticated delete own character_sheets"
       { id: 'tactics', name: 'Tactics', stat: 'INT', category: 'Education Skills', x2: false },
       { id: 'wilderness_survival', name: 'Wilderness Survival', stat: 'INT', category: 'Education Skills', x2: false },
 
-      // Fighting Skills
       { id: 'brawling', name: 'Brawling', stat: 'DEX', category: 'Fighting Skills', x2: false },
       { id: 'evasion', name: 'Evasion', stat: 'DEX', category: 'Fighting Skills', x2: false },
       { id: 'martial_arts', name: 'Martial Arts', stat: 'DEX', category: 'Fighting Skills', x2: true },
       { id: 'melee_weapon', name: 'Melee Weapon', stat: 'DEX', category: 'Fighting Skills', x2: false },
 
-      // Performance Skills
       { id: 'acting', name: 'Acting', stat: 'COOL', category: 'Performance Skills', x2: false },
       { id: 'play_instrument', name: 'Play Instrument', stat: 'TECH', category: 'Performance Skills', x2: false },
 
-      // Ranged Weapon Skills
       { id: 'archery', name: 'Archery', stat: 'REF', category: 'Ranged Weapon Skills', x2: false },
       { id: 'autofire', name: 'Autofire', stat: 'REF', category: 'Ranged Weapon Skills', x2: true },
       { id: 'handgun', name: 'Handgun', stat: 'REF', category: 'Ranged Weapon Skills', x2: false },
       { id: 'heavy_weapons', name: 'Heavy Weapons', stat: 'REF', category: 'Ranged Weapon Skills', x2: true },
       { id: 'shoulder_arms', name: 'Shoulder Arms', stat: 'REF', category: 'Ranged Weapon Skills', x2: false },
 
-      // Social Skills
       { id: 'bribery', name: 'Bribery', stat: 'COOL', category: 'Social Skills', x2: false },
       { id: 'conversation', name: 'Conversation', stat: 'EMP', category: 'Social Skills', x2: false },
       { id: 'human_perception', name: 'Human Perception', stat: 'EMP', category: 'Social Skills', x2: false },
@@ -1800,7 +1696,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
       { id: 'trading', name: 'Trading', stat: 'COOL', category: 'Social Skills', x2: false },
       { id: 'wardrobe_style', name: 'Wardrobe & Style', stat: 'COOL', category: 'Social Skills', x2: false },
 
-      // Technique Skills
       { id: 'air_vehicle_tech', name: 'Air Vehicle Tech', stat: 'TECH', category: 'Technique Skills', x2: false },
       { id: 'basic_tech', name: 'Basic Tech', stat: 'TECH', category: 'Technique Skills', x2: false },
       { id: 'cybertech', name: 'Cybertech', stat: 'TECH', category: 'Technique Skills', x2: false },
@@ -1838,7 +1733,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
       'martial_arts'
     ];
 
-    // Cyberpunk RED Cyberdecks, Programs & Hardware Catalog
     const CYBERDECK_MODELS = [
       { id: 'standard', name: 'Standard Cyberdeck (7 Slots)', slots: 7, description: '7 Option Slots for Programs & Hardware.' },
       { id: 'poor', name: 'Poor Quality Cyberdeck (5 Slots)', slots: 5, description: '5 Option Slots for Programs & Hardware.' },
@@ -1848,16 +1742,13 @@ CREATE POLICY "Authenticated delete own character_sheets"
     ];
 
     const NETRUNNER_PROGRAM_CATALOG = [
-      // Booster Programs
       { id: 'erasers', name: 'Eraser', category: 'Booster', slots: 1, atk: 0, def: 0, rez: 7, effect: '+2 to Cloak Checks while Rezzed.' },
       { id: 'see_ya', name: 'See Ya', category: 'Booster', slots: 1, atk: 0, def: 0, rez: 7, effect: '+2 to Pathfinder Checks while Rezzed.' },
       { id: 'speedy_gonzalvez', name: 'Speedy Gonzalvez', category: 'Booster', slots: 1, atk: 0, def: 0, rez: 7, effect: '+2 to Speed while Rezzed.' },
       { id: 'worm', name: 'Worm', category: 'Booster', slots: 1, atk: 0, def: 0, rez: 7, effect: '+2 to Backdoor Checks while Rezzed.' },
-      // Defender Programs
       { id: 'armor_prog', name: 'Armor', category: 'Defender', slots: 1, atk: 0, def: 0, rez: 7, effect: 'Lowers all brain damage received by 4 while Rezzed (1 copy max, 1 use/Netrun).' },
       { id: 'flak', name: 'Flak', category: 'Defender', slots: 1, atk: 0, def: 0, rez: 7, effect: 'Reduces ATK of all non-Black ICE Attacker programs against you to 0 until Derezzed.' },
       { id: 'shield_prog', name: 'Shield', category: 'Defender', slots: 1, atk: 0, def: 0, rez: 7, effect: 'Stops first successful non-Black ICE Program attack against your brain, then Derezzes.' },
-      // Attacker Programs
       { id: 'banhammer', name: 'Banhammer', category: 'Attacker', slots: 1, atk: 1, def: 0, rez: 0, effect: '3d6 REZ dmg vs Non-Black ICE; 2d6 REZ dmg vs Black ICE.' },
       { id: 'deckkrash', name: 'DeckKRASH', category: 'Attacker', slots: 1, atk: 0, def: 0, rez: 0, effect: 'Forcibly Logs Out enemy Netrunner (unsafe Jack Out).' },
       { id: 'hellbolt', name: 'Hellbolt', category: 'Attacker', slots: 1, atk: 2, def: 0, rez: 0, effect: '2d6 direct brain damage to enemy Netrunner & sets gear on fire.' },
@@ -1866,7 +1757,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
       { id: 'superglue', name: 'Superglue', category: 'Attacker', slots: 1, atk: 2, def: 0, rez: 0, effect: 'Target Netrunner cannot progress deeper in Architecture for 1d6 rounds.' },
       { id: 'sword', name: 'Sword', category: 'Attacker', slots: 1, atk: 1, def: 0, rez: 0, effect: '3d6 REZ dmg vs Black ICE; 2d6 REZ dmg vs Non-Black ICE.' },
       { id: 'vrizzbolt', name: 'Vrizzbolt', category: 'Attacker', slots: 1, atk: 1, def: 0, rez: 0, effect: '1d6 direct brain damage & reduces target NET Actions by 1 next turn.' },
-      // Black ICE (Core Rulebook pp. 205-207: PER / SPD / ATK / DEF / REZ)
       { id: 'asp', name: 'Asp (Black ICE)', category: 'Black ICE', slots: 2, per: 4, spd: 6, atk: 2, def: 2, rez: 15, effect: 'Destroys a single Program installed on enemy Cyberdeck at random.' },
       { id: 'giant', name: 'Giant (Black ICE)', category: 'Black ICE', slots: 2, per: 2, spd: 2, atk: 8, def: 4, rez: 25, effect: '3d6 direct brain damage + forcibly Logs Out target.' },
       { id: 'hellhound', name: 'Hellhound (Black ICE)', category: 'Black ICE', slots: 2, per: 6, spd: 6, atk: 6, def: 2, rez: 20, effect: '2d6 direct brain damage + sets target clothing/gear on fire.' },
@@ -1879,7 +1769,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
       { id: 'dragon', name: 'Dragon (Black ICE)', category: 'Black ICE', slots: 2, per: 6, spd: 4, atk: 6, def: 6, rez: 30, effect: '6d6 REZ damage to a Program (excess damage is not transferred).' },
       { id: 'killer', name: 'Killer (Black ICE)', category: 'Black ICE', slots: 2, per: 4, spd: 8, atk: 6, def: 2, rez: 20, effect: '4d6 REZ damage to a Program (destroys at 0 REZ).' },
       { id: 'sabertooth', name: 'Sabertooth (Black ICE)', category: 'Black ICE', slots: 2, per: 8, spd: 6, atk: 6, def: 2, rez: 25, effect: '6d6 REZ damage to a Program (destroys at 0 REZ).' },
-      // Hardware
       { id: 'backup_drive', name: 'Backup Drive', category: 'Hardware', slots: 2, atk: 0, def: 0, rez: 0, effect: 'Destroyed Programs can be reinstalled after 1 hour safely.' },
       { id: 'dna_lock', name: 'DNA Lock', category: 'Hardware', slots: 2, atk: 0, def: 0, rez: 0, effect: 'Biometric lock (DV17 Electronics/Security Tech to bypass).' },
       { id: 'hardened_circuitry', name: 'Hardened Circuitry', category: 'Hardware', slots: 1, atk: 0, def: 0, rez: 0, effect: 'Cyberdeck cannot be destroyed or damaged by EMP effects.' },
@@ -2318,9 +2207,7 @@ CREATE POLICY "Authenticated delete own character_sheets"
       fashionware: 7
     };
 
-    // Cyberware-Mimicking Gear, External Frames & Cyberchairs Catalog (Core Rulebook, Black Chrome, Interface RED Vol. 2)
     const CYBERGEAR_CATALOG = [
-      // Gloves & Exoskeletons
       {
         id: 'battleglove',
         name: 'Battleglove (Single Hand/Forearm)',
@@ -2379,7 +2266,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
         optionSlots: 0,
         summary: 'External exoskeleton worn under clothing: increases BODY by +2 up to a maximum of 10 (does not increase HP; requires 10m to don/doff; incompatible with Subdermal Armor/Skinweave).'
       },
-      // External Linear Frames
       {
         id: 'external_linear_frame_sigma',
         name: 'External Linear Frame Sigma',
@@ -2400,7 +2286,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
         setBody: 14,
         summary: 'Heavy powered exoskeleton harness: increases BODY to 14 while worn (does not increase HP; requires 2 sets of Interface Plugs; cannot be concealed).'
       },
-      // Eyewear & Audio Gear
       {
         id: 'smart_glasses',
         name: 'Smart Glasses',
@@ -2434,7 +2319,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
         slotUnit: 'SLOTS',
         summary: '2 Cyberaudio Option Slots (wearable earpieces; functions as a Cyberaudio Suite without surgery).'
       },
-      // Cyberchairs (Interface RED Vol. 2 / Core)
       {
         id: 'mercurius_cyberchair',
         name: 'Mercurius Cyberchair',
@@ -2488,441 +2372,60 @@ CREATE POLICY "Authenticated delete own character_sheets"
     ]);
 
     const CRITICAL_INJURIES_CATALOG = [
-      {
-        id: 'broken_arm',
-        name: 'Broken Arm',
-        location: 'Body',
-        effect: 'The Broken Arm cannot be used. You drop any items in that hand immediately.',
-        quickFix: 'Paramedic DV13',
-        treatment: 'Paramedic DV15 or Surgery DV13',
-        mods: {}
-      },
-      {
-        id: 'broken_jaw',
-        name: 'Broken Jaw',
-        location: 'Head',
-        effect: '-4 to all Actions involving speech.',
-        quickFix: 'Paramedic DV13',
-        treatment: 'Paramedic/Surgery DV13',
-        mods: {}
-      },
-      {
-        id: 'broken_leg',
-        name: 'Broken Leg',
-        location: 'Body',
-        effect: '-4 to MOVE (minimum 1).',
-        quickFix: 'Paramedic DV13',
-        treatment: 'Paramedic DV15 or Surgery DV13',
-        mods: { stats: { MOVE: -4 } }
-      },
-      {
-        id: 'broken_ribs',
-        name: 'Broken Ribs',
-        location: 'Body',
-        effect: 'At the end of every Turn where you move further than 4m/yds on foot, re-suffer this Critical Injury\'s Bonus Damage directly to HP.',
-        quickFix: 'Paramedic DV13',
-        treatment: 'Paramedic DV15 or Surgery DV13',
-        mods: {}
-      },
-      {
-        id: 'collapsed_lung',
-        name: 'Collapsed Lung',
-        location: 'Body',
-        effect: '-2 to MOVE (minimum 1).',
-        quickFix: 'Paramedic DV15',
-        treatment: 'Surgery DV15',
-        mods: { stats: { MOVE: -2 } }
-      },
-      {
-        id: 'concussion',
-        name: 'Concussion',
-        location: 'Head',
-        effect: '-2 to all Actions.',
-        quickFix: 'First Aid or Paramedic DV13',
-        treatment: 'Quick Fix removes Injury Effect permanently',
-        mods: { allActions: -2 }
-      },
-      {
-        id: 'cracked_skull',
-        name: 'Cracked Skull',
-        location: 'Head',
-        effect: 'Aimed Shots to your Head multiply the damage that gets through your SP by 3 instead of 2.',
-        quickFix: 'Paramedic DV15',
-        treatment: 'Paramedic/Surgery DV15',
-        mods: {}
-      },
-      {
-        id: 'crushed_fingers',
-        name: 'Crushed Fingers',
-        location: 'Body',
-        effect: '-4 to all Actions involving that hand.',
-        quickFix: 'Paramedic DV13',
-        treatment: 'Surgery DV15',
-        mods: {}
-      },
-      {
-        id: 'damaged_ear',
-        name: 'Damaged Ear',
-        location: 'Head',
-        effect: 'Whenever you move further than 4m/yds on foot in a Turn, you cannot take a Move Action on your next Turn. Additionally, -2 to Perception Checks involving hearing.',
-        quickFix: 'Paramedic DV13',
-        treatment: 'Surgery DV13',
-        mods: { subskills: { perception_hearing: -2 } }
-      },
-      {
-        id: 'damaged_eye',
-        name: 'Damaged Eye',
-        location: 'Head',
-        effect: '-2 to Ranged Attacks & Perception Checks involving vision.',
-        quickFix: 'Paramedic DV15',
-        treatment: 'Surgery DV13',
-        mods: {}
-      },
-      {
-        id: 'dismembered_arm',
-        name: 'Dismembered Arm',
-        location: 'Body',
-        effect: 'The Dismembered Arm is gone. You drop any items in that hand immediately. Base Death Save Penalty is increased by +1.',
-        quickFix: 'N/A',
-        treatment: 'Surgery DV17',
-        mods: { deathSavePenalty: 1 }
-      },
-      {
-        id: 'dismembered_hand',
-        name: 'Dismembered Hand',
-        location: 'Body',
-        effect: 'The Dismembered Hand is gone. You drop any items in that hand immediately. Base Death Save Penalty is increased by +1.',
-        quickFix: 'N/A',
-        treatment: 'Surgery DV17',
-        mods: { deathSavePenalty: 1 }
-      },
-      {
-        id: 'dismembered_leg',
-        name: 'Dismembered Leg',
-        location: 'Body',
-        effect: 'The Dismembered Leg is gone. -6 to MOVE (minimum 1). You cannot dodge attacks. Base Death Save Penalty is increased by +1.',
-        quickFix: 'N/A',
-        treatment: 'Surgery DV17',
-        mods: { stats: { MOVE: -6 }, deathSavePenalty: 1 }
-      },
-      {
-        id: 'foreign_object',
-        name: 'Foreign Object',
-        location: 'Body / Head',
-        effect: 'At the end of every Turn where you move further than 4m/yds on foot, re-suffer this Critical Injury\'s Bonus Damage directly to HP.',
-        quickFix: 'First Aid or Paramedic DV13',
-        treatment: 'Quick Fix removes Injury Effect permanently',
-        mods: {}
-      },
-      {
-        id: 'lost_ear',
-        name: 'Lost Ear',
-        location: 'Head',
-        effect: 'Whenever you move further than 4m/yds on foot in a Turn, you cannot take a Move Action on your next Turn. -4 to Perception Checks involving hearing. Base Death Save Penalty +1.',
-        quickFix: 'N/A',
-        treatment: 'Surgery DV17',
-        mods: { deathSavePenalty: 1, subskills: { perception_hearing: -4 } }
-      },
-      {
-        id: 'lost_eye',
-        name: 'Lost Eye',
-        location: 'Head',
-        effect: '-4 to Ranged Attacks & Perception Checks involving vision. Base Death Save Penalty is increased by +1.',
-        quickFix: 'N/A',
-        treatment: 'Surgery DV17',
-        mods: { deathSavePenalty: 1 }
-      },
-      {
-        id: 'spinal_injury',
-        name: 'Spinal Injury',
-        location: 'Body',
-        effect: 'Next Turn, you cannot take an Action, but you can still take a Move Action.',
-        quickFix: 'Paramedic DV15',
-        treatment: 'Surgery DV15',
-        mods: {}
-      },
-      {
-        id: 'torn_muscle',
-        name: 'Torn Muscle',
-        location: 'Body',
-        effect: '-2 to Melee Attacks.',
-        quickFix: 'First Aid or Paramedic DV13',
-        treatment: 'Quick Fix removes Injury Effect permanently',
-        mods: {}
-      },
-      {
-        id: 'whiplash',
-        name: 'Whiplash',
-        location: 'Head',
-        effect: 'Base Death Save Penalty is increased by +1.',
-        quickFix: 'First Aid or Paramedic DV13',
-        treatment: 'Quick Fix removes Injury Effect permanently',
-        mods: { deathSavePenalty: 1 }
-      }
+      { id: 'broken_arm', name: 'Broken Arm', location: 'Body', effect: 'The Broken Arm cannot be used. You drop any items in that hand immediately.', quickFix: 'Paramedic DV13', treatment: 'Paramedic DV15 or Surgery DV13', mods: {} },
+      { id: 'broken_jaw', name: 'Broken Jaw', location: 'Head', effect: '-4 to all Actions involving speech.', quickFix: 'Paramedic DV13', treatment: 'Paramedic/Surgery DV13', mods: {} },
+      { id: 'broken_leg', name: 'Broken Leg', location: 'Body', effect: '-4 to MOVE (minimum 1).', quickFix: 'Paramedic DV13', treatment: 'Paramedic DV15 or Surgery DV13', mods: { stats: { MOVE: -4 } } },
+      { id: 'broken_ribs', name: 'Broken Ribs', location: 'Body', effect: 'At the end of every Turn where you move further than 4m/yds on foot, re-suffer this Critical Injury\'s Bonus Damage directly to HP.', quickFix: 'Paramedic DV13', treatment: 'Paramedic DV15 or Surgery DV13', mods: {} },
+      { id: 'collapsed_lung', name: 'Collapsed Lung', location: 'Body', effect: '-2 to MOVE (minimum 1).', quickFix: 'Paramedic DV15', treatment: 'Surgery DV15', mods: { stats: { MOVE: -2 } } },
+      { id: 'concussion', name: 'Concussion', location: 'Head', effect: '-2 to all Actions.', quickFix: 'First Aid or Paramedic DV13', treatment: 'Quick Fix removes Injury Effect permanently', mods: { allActions: -2 } },
+      { id: 'cracked_skull', name: 'Cracked Skull', location: 'Head', effect: 'Aimed Shots to your Head multiply the damage that gets through your SP by 3 instead of 2.', quickFix: 'Paramedic DV15', treatment: 'Paramedic/Surgery DV15', mods: {} },
+      { id: 'crushed_fingers', name: 'Crushed Fingers', location: 'Body', effect: '-4 to all Actions involving that hand.', quickFix: 'Paramedic DV13', treatment: 'Surgery DV15', mods: {} },
+      { id: 'damaged_ear', name: 'Damaged Ear', location: 'Head', effect: 'Whenever you move further than 4m/yds on foot in a Turn, you cannot take a Move Action on your next Turn. Additionally, -2 to Perception Checks involving hearing.', quickFix: 'Paramedic DV13', treatment: 'Surgery DV13', mods: { subskills: { perception_hearing: -2 } } },
+      { id: 'damaged_eye', name: 'Damaged Eye', location: 'Head', effect: '-2 to Ranged Attacks & Perception Checks involving vision.', quickFix: 'Paramedic DV15', treatment: 'Surgery DV13', mods: {} },
+      { id: 'dismembered_arm', name: 'Dismembered Arm', location: 'Body', effect: 'The Dismembered Arm is gone. You drop any items in that hand immediately. Base Death Save Penalty is increased by +1.', quickFix: 'N/A', treatment: 'Surgery DV17', mods: { deathSavePenalty: 1 } },
+      { id: 'dismembered_hand', name: 'Dismembered Hand', location: 'Body', effect: 'The Dismembered Hand is gone. You drop any items in that hand immediately. Base Death Save Penalty is increased by +1.', quickFix: 'N/A', treatment: 'Surgery DV17', mods: { deathSavePenalty: 1 } },
+      { id: 'dismembered_leg', name: 'Dismembered Leg', location: 'Body', effect: 'The Dismembered Leg is gone. -6 to MOVE (minimum 1). You cannot dodge attacks. Base Death Save Penalty is increased by +1.', quickFix: 'N/A', treatment: 'Surgery DV17', mods: { stats: { MOVE: -6 }, deathSavePenalty: 1 } },
+      { id: 'foreign_object', name: 'Foreign Object', location: 'Body / Head', effect: 'At the end of every Turn where you move further than 4m/yds on foot, re-suffer this Critical Injury\'s Bonus Damage directly to HP.', quickFix: 'First Aid or Paramedic DV13', treatment: 'Quick Fix removes Injury Effect permanently', mods: {} },
+      { id: 'lost_ear', name: 'Lost Ear', location: 'Head', effect: 'Whenever you move further than 4m/yds on foot in a Turn, you cannot take a Move Action on your next Turn. -4 to Perception Checks involving hearing. Base Death Save Penalty +1.', quickFix: 'N/A', treatment: 'Surgery DV17', mods: { deathSavePenalty: 1, subskills: { perception_hearing: -4 } } },
+      { id: 'lost_eye', name: 'Lost Eye', location: 'Head', effect: '-4 to Ranged Attacks & Perception Checks involving vision. Base Death Save Penalty is increased by +1.', quickFix: 'N/A', treatment: 'Surgery DV17', mods: { deathSavePenalty: 1 } },
+      { id: 'spinal_injury', name: 'Spinal Injury', location: 'Body', effect: 'Next Turn, you cannot take an Action, but you can still take a Move Action.', quickFix: 'Paramedic DV15', treatment: 'Surgery DV15', mods: {} },
+      { id: 'torn_muscle', name: 'Torn Muscle', location: 'Body', effect: '-2 to Melee Attacks.', quickFix: 'First Aid or Paramedic DV13', treatment: 'Quick Fix removes Injury Effect permanently', mods: {} },
+      { id: 'whiplash', name: 'Whiplash', location: 'Head', effect: 'Base Death Save Penalty is increased by +1.', quickFix: 'First Aid or Paramedic DV13', treatment: 'Quick Fix removes Injury Effect permanently', mods: { deathSavePenalty: 1 } }
     ];
 
     const DRUG_CATALOG = [
-      {
-        id: 'black_lace',
-        name: 'Black Lace',
-        source: 'Core Rulebook',
-        cost: '50eb',
-        dv: 17,
-        primarySummary: '24h: 2d6 HL (refunded if DV17 resisted); ignore Seriously Wounded penalties.',
-        secondarySummary: 'DV17: 2d6 HL permanent; Addicted (-2 REF when not high).',
-        primary: { ignoreSeriouslyWounded: true },
-        addicted: { statsWhenNotHigh: { REF: -2 } }
-      },
-      {
-        id: 'blue_glass',
-        name: 'Blue Glass',
-        source: 'Core Rulebook',
-        cost: '20eb',
-        dv: 15,
-        primarySummary: '4h: Periodically "flash out" (lose Turn Action). Reversed if addicted (immune to flashing out).',
-        secondarySummary: 'DV15: Addicted (flash out ~1/hr unless high on Blue Glass).',
-        primary: {},
-        addicted: {}
-      },
-      {
-        id: 'boost',
-        name: 'Boost',
-        source: 'Core Rulebook',
-        cost: '50eb',
-        dv: 17,
-        primarySummary: '24h: +2 INT (can exceed 8).',
-        secondarySummary: 'DV17: Addicted (-2 INT permanently while addicted).',
-        primary: { stats: { INT: 2 } },
-        addicted: { statsAlways: { INT: -2 } }
-      },
-      {
-        id: 'smash',
-        name: 'Smash',
-        source: 'Core Rulebook',
-        cost: '10eb',
-        dv: 15,
-        primarySummary: '4h: +2 Acting, Contortionist, Conversation, Dance, Human Perception, Persuasion.',
-        secondarySummary: 'DV15: Addicted (-2 to all 6 listed skills + intense cravings).',
-        primary: {
-          skills: { acting: 2, contortionist: 2, conversation: 2, dance: 2, human_perception: 2, persuasion: 2 }
-        },
-        addicted: {
-          skillsAlways: { acting: -2, contortionist: -2, conversation: -2, dance: -2, human_perception: -2, persuasion: -2 }
-        }
-      },
-      {
-        id: 'synthcoke',
-        name: 'Synthcoke',
-        source: 'Core Rulebook',
-        cost: '20eb',
-        dv: 15,
-        primarySummary: '4h: +1 REF (can exceed 8); bouts of paranoia.',
-        secondarySummary: 'DV15: Addicted (-2 REF unless currently high).',
-        primary: { stats: { REF: 1 } },
-        addicted: { statsWhenNotHigh: { REF: -2 } }
-      },
-      {
-        id: 'berserker',
-        name: 'Berserker',
-        source: "Hornet's Pharmacy",
-        cost: '100eb',
-        dv: 17,
-        primarySummary: '10m: No Crit Bonus Damage; halve Seriously/Mortally Wounded & Facedown penalties; hyper-aggressive.',
-        secondarySummary: 'DV17: 2 HL; Addicted (+1 Base Death Save Penalty).',
-        primary: { halveWoundPenalties: true },
-        addicted: { deathSavePenalty: 1 }
-      },
-      {
-        id: 'prime_time',
-        name: 'Prime Time',
-        source: "Hornet's Pharmacy",
-        cost: '50eb',
-        dv: 17,
-        primarySummary: '4h: 4d6 temp HL (min 0 HUM); +2 COOL & +2 WILL (no HP gain).',
-        secondarySummary: 'DV17: 1 HL; Addicted (-2 COOL unless currently high).',
-        primary: { stats: { COOL: 2, WILL: 2 }, noWillHp: true },
-        addicted: { statsWhenNotHigh: { COOL: -2 } }
-      },
-      {
-        id: 'sixgun',
-        name: 'Sixgun',
-        source: "Hornet's Pharmacy",
-        cost: '100eb',
-        dv: 17,
-        primarySummary: '4h: -2 MOVE & -2 REF (min 1); +2 Speed Jacked In; Safe Jack Out; 1 HL for +1 NET Action/turn.',
-        secondarySummary: 'DV17: Addicted (-2 Speed while Jacked In unless currently high).',
-        primary: { stats: { MOVE: -2, REF: -2 }, minMoveRef1: true },
-        addicted: {}
-      },
-      {
-        id: 'timewarp',
-        name: 'Timewarp',
-        source: "Hornet's Pharmacy",
-        cost: '100eb',
-        dv: 17,
-        primarySummary: '1m: +3 to Initiative rolls (or +3 to current Initiative mid-combat).',
-        secondarySummary: 'DV17: Addicted (-2 Initiative unless currently high).',
-        primary: { initiative: 3 },
-        addicted: { initiativeWhenNotHigh: -2 }
-      },
-      {
-        id: 'emerald_city',
-        name: 'Emerald City',
-        source: 'Interface RED Vol. 2',
-        cost: '100eb',
-        dv: 15,
-        primarySummary: '8h: Ignore Seriously Wounded penalties; periodic hallucinations (may confuse friend/foe).',
-        secondarySummary: 'DV15: Addicted (occasional hallucinations).',
-        primary: { ignoreSeriouslyWounded: true },
-        addicted: {}
-      },
-      {
-        id: 'piranha_smash',
-        name: 'Piranha Smash',
-        source: 'Black Chrome+ / IR4',
-        cost: '10eb',
-        dv: 9,
-        primarySummary: '4h: +2 Acting, Contortionist, Conversation, Dance, Human Perception, Persuasion (lime-flavored).',
-        secondarySummary: 'DV9: Addicted (-2 to all 6 listed skills).',
-        primary: {
-          skills: { acting: 2, contortionist: 2, conversation: 2, dance: 2, human_perception: 2, persuasion: 2 }
-        },
-        addicted: {
-          skillsAlways: { acting: -2, contortionist: -2, conversation: -2, dance: -2, human_perception: -2, persuasion: -2 }
-        }
-      },
-      {
-        id: 'immunoblockers',
-        name: 'Immunoblockers',
-        source: 'Edgerunners Mission Kit',
-        cost: '100eb',
-        dv: null,
-        primarySummary: '1 Month: Immediately restores 2d6 HUM (up to Max HUM).',
-        secondarySummary: 'RT&D Check on wear-off: Fail loses restored HUM & requires doubled doses.',
-        primary: {},
-        addicted: {}
-      },
-      {
-        id: 'red_lace',
-        name: 'Red Lace',
-        source: 'Interface RED Vol. 5',
-        cost: '110eb',
-        dv: 13,
-        primarySummary: '24h: Ignore Seriously Wounded penalties; 1d6 HL if not already addicted to Black Lace.',
-        secondarySummary: 'DV13: Addicted (-2 DEX when not high + severe impulse-control loss).',
-        primary: { ignoreSeriouslyWounded: true },
-        addicted: { statsWhenNotHigh: { DEX: -2 } }
-      },
-      {
-        id: 'white_lace',
-        name: 'White Lace',
-        source: 'Interface RED Vol. 5',
-        cost: '20eb',
-        dv: null,
-        primarySummary: 'Counter-agent: Temporarily suppresses REF & DEX withdrawal penalties from Black/Red Lace.',
-        secondarySummary: 'Non-addictive counter-agent.',
-        primary: { suppressLaceWithdrawal: true },
-        addicted: {}
-      },
-      {
-        id: 'mindfire',
-        name: 'Mindfire',
-        source: 'Interface RED Vol. 5',
-        cost: '50eb',
-        dv: null,
-        primarySummary: 'Specialized chemical agent (Interface RED Vol. 5).',
-        secondarySummary: 'Non-addictive.',
-        primary: {},
-        addicted: {}
-      },
-      {
-        id: 'mortalis',
-        name: 'Mortalis',
-        source: 'Interface RED Vol. 5',
-        cost: '250eb',
-        dv: null,
-        primarySummary: 'Specialized chemical agent (Interface RED Vol. 5).',
-        secondarySummary: 'Non-addictive.',
-        primary: {},
-        addicted: {}
-      },
-      {
-        id: 'rime',
-        name: 'Rime',
-        source: 'Interface RED Vol. 5',
-        cost: '60eb',
-        dv: null,
-        primarySummary: 'Weaponized neurotoxin inducing seizures (-2 REF, -2 DEX, -2 MOVE while active).',
-        secondarySummary: 'Combat/interrogation toxin (Non-addictive).',
-        primary: { stats: { REF: -2, DEX: -2, MOVE: -2 } },
-        addicted: {}
-      },
-      {
-        id: 'terrifier',
-        name: 'Terrifier',
-        source: 'Interface RED Vol. 5',
-        cost: '40eb',
-        dv: null,
-        primarySummary: 'Weaponized hallucinogen inducing prolonged terror (-2 COOL, -2 WILL while active).',
-        secondarySummary: 'Combat/interrogation toxin (Non-addictive).',
-        primary: { stats: { COOL: -2, WILL: -2 } },
-        addicted: {}
-      }
+      { id: 'black_lace', name: 'Black Lace', source: 'Core Rulebook', cost: '50eb', dv: 17, primarySummary: '24h: 2d6 HL (refunded if DV17 resisted); ignore Seriously Wounded penalties.', secondarySummary: 'DV17: 2d6 HL permanent; Addicted (-2 REF when not high).', primary: { ignoreSeriouslyWounded: true }, addicted: { statsWhenNotHigh: { REF: -2 } } },
+      { id: 'blue_glass', name: 'Blue Glass', source: 'Core Rulebook', cost: '20eb', dv: 15, primarySummary: '4h: Periodically "flash out" (lose Turn Action). Reversed if addicted (immune to flashing out).', secondarySummary: 'DV15: Addicted (flash out ~1/hr unless high on Blue Glass).', primary: {}, addicted: {} },
+      { id: 'boost', name: 'Boost', source: 'Core Rulebook', cost: '50eb', dv: 17, primarySummary: '24h: +2 INT (can exceed 8).', secondarySummary: 'DV17: Addicted (-2 INT permanently while addicted).', primary: { stats: { INT: 2 } }, addicted: { statsAlways: { INT: -2 } } },
+      { id: 'smash', name: 'Smash', source: 'Core Rulebook', cost: '10eb', dv: 15, primarySummary: '4h: +2 Acting, Contortionist, Conversation, Dance, Human Perception, Persuasion.', secondarySummary: 'DV15: Addicted (-2 to all 6 listed skills + intense cravings).', primary: { skills: { acting: 2, contortionist: 2, conversation: 2, dance: 2, human_perception: 2, persuasion: 2 } }, addicted: { skillsAlways: { acting: -2, contortionist: -2, conversation: -2, dance: -2, human_perception: -2, persuasion: -2 } } },
+      { id: 'synthcoke', name: 'Synthcoke', source: 'Core Rulebook', cost: '20eb', dv: 15, primarySummary: '4h: +1 REF (can exceed 8); bouts of paranoia.', secondarySummary: 'DV15: Addicted (-2 REF unless currently high).', primary: { stats: { REF: 1 } }, addicted: { statsWhenNotHigh: { REF: -2 } } },
+      { id: 'berserker', name: 'Berserker', source: "Hornet's Pharmacy", cost: '100eb', dv: 17, primarySummary: '10m: No Crit Bonus Damage; halve Seriously/Mortally Wounded & Facedown penalties; hyper-aggressive.', secondarySummary: 'DV17: 2 HL; Addicted (+1 Base Death Save Penalty).', primary: { halveWoundPenalties: true }, addicted: { deathSavePenalty: 1 } },
+      { id: 'prime_time', name: 'Prime Time', source: "Hornet's Pharmacy", cost: '50eb', dv: 17, primarySummary: '4h: 4d6 temp HL (min 0 HUM); +2 COOL & +2 WILL (no HP gain).', secondarySummary: 'DV17: 1 HL; Addicted (-2 COOL unless currently high).', primary: { stats: { COOL: 2, WILL: 2 }, noWillHp: true }, addicted: { statsWhenNotHigh: { COOL: -2 } } },
+      { id: 'sixgun', name: 'Sixgun', source: "Hornet's Pharmacy", cost: '100eb', dv: 17, primarySummary: '4h: -2 MOVE & -2 REF (min 1); +2 Speed Jacked In; Safe Jack Out; 1 HL for +1 NET Action/turn.', secondarySummary: 'DV17: Addicted (-2 Speed while Jacked In unless currently high).', primary: { stats: { MOVE: -2, REF: -2 }, minMoveRef1: true }, addicted: {} },
+      { id: 'timewarp', name: 'Timewarp', source: "Hornet's Pharmacy", cost: '100eb', dv: 17, primarySummary: '1m: +3 to Initiative rolls (or +3 to current Initiative mid-combat).', secondarySummary: 'DV17: Addicted (-2 Initiative unless currently high).', primary: { initiative: 3 }, addicted: { initiativeWhenNotHigh: -2 } },
+      { id: 'emerald_city', name: 'Emerald City', source: 'Interface RED Vol. 2', cost: '100eb', dv: 15, primarySummary: '8h: Ignore Seriously Wounded penalties; periodic hallucinations (may confuse friend/foe).', secondarySummary: 'DV15: Addicted (occasional hallucinations).', primary: { ignoreSeriouslyWounded: true }, addicted: {} },
+      { id: 'piranha_smash', name: 'Piranha Smash', source: 'Black Chrome+ / IR4', cost: '10eb', dv: 9, primarySummary: '4h: +2 Acting, Contortionist, Conversation, Dance, Human Perception, Persuasion (lime-flavored).', secondarySummary: 'DV9: Addicted (-2 to all 6 listed skills).', primary: { skills: { acting: 2, contortionist: 2, conversation: 2, dance: 2, human_perception: 2, persuasion: 2 } }, addicted: { skillsAlways: { acting: -2, contortionist: -2, conversation: -2, dance: -2, human_perception: -2, persuasion: -2 } } },
+      { id: 'immunoblockers', name: 'Immunoblockers', source: 'Edgerunners Mission Kit', cost: '100eb', dv: null, primarySummary: '1 Month: Immediately restores 2d6 HUM (up to Max HUM).', secondarySummary: 'RT&D Check on wear-off: Fail loses restored HUM & requires doubled doses.', primary: {}, addicted: {} },
+      { id: 'red_lace', name: 'Red Lace', source: 'Interface RED Vol. 5', cost: '110eb', dv: 13, primarySummary: '24h: Ignore Seriously Wounded penalties; 1d6 HL if not already addicted to Black Lace.', secondarySummary: 'DV13: Addicted (-2 DEX when not high + severe impulse-control loss).', primary: { ignoreSeriouslyWounded: true }, addicted: { statsWhenNotHigh: { DEX: -2 } } },
+      { id: 'white_lace', name: 'White Lace', source: 'Interface RED Vol. 5', cost: '20eb', dv: null, primarySummary: 'Counter-agent: Temporarily suppresses REF & DEX withdrawal penalties from Black/Red Lace.', secondarySummary: 'Non-addictive counter-agent.', primary: { suppressLaceWithdrawal: true }, addicted: {} },
+      { id: 'mindfire', name: 'Mindfire', source: 'Interface RED Vol. 5', cost: '50eb', dv: null, primarySummary: 'Specialized chemical agent (Interface RED Vol. 5).', secondarySummary: 'Non-addictive.', primary: {}, addicted: {} },
+      { id: 'mortalis', name: 'Mortalis', source: 'Interface RED Vol. 5', cost: '250eb', dv: null, primarySummary: 'Specialized chemical agent (Interface RED Vol. 5).', secondarySummary: 'Non-addictive.', primary: {}, addicted: {} },
+      { id: 'rime', name: 'Rime', source: 'Interface RED Vol. 5', cost: '60eb', dv: null, primarySummary: 'Weaponized neurotoxin inducing seizures (-2 REF, -2 DEX, -2 MOVE while active).', secondarySummary: 'Combat/interrogation toxin (Non-addictive).', primary: { stats: { REF: -2, DEX: -2, MOVE: -2 } }, addicted: {} },
+      { id: 'terrifier', name: 'Terrifier', source: 'Interface RED Vol. 5', cost: '40eb', dv: null, primarySummary: 'Weaponized hallucinogen inducing prolonged terror (-2 COOL, -2 WILL while active).', secondarySummary: 'Combat/interrogation toxin (Non-addictive).', primary: { stats: { COOL: -2, WILL: -2 } }, addicted: {} }
     ];
 
     const CYBERWARE_EFFECTS = {
-      'Superchrome®': {
-        skills: { wardrobe_style: 2 },
-        maxPerCharacter: 1
-      },
-      'Light Tattoo': {
-        setBonus: {
-          key: 'LIGHT_TATTOO_SET',
-          threshold: 3,
-          skills: { wardrobe_style: 2 }
-        }
-      },
-      'Turn-On-Show-Offs': {
-        setBonus: {
-          key: 'LIGHT_TATTOO_SET',
-          threshold: 3,
-          skills: { wardrobe_style: 2 }
-        }
-      },
-      'Amplified Hearing': {
-        subskills: { perception_hearing: 2 },
-        maxPerCharacter: 1
-      },
-      'Voice Stress Analyzer': {
-        skills: { human_perception: 2, interrogation: 2 },
-        maxPerCharacter: 1
-      },
-      'Image Enhance': {
-        requiresPaired: true,
-        skills: { perception: 2, lip_reading: 2, conceal_reveal_object: 2 },
-        maxPerCharacter: 2
-      },
-      'VIC Jammer': {
-        requiresPaired: true,
-        subskills: { stealth_digital_optics: 2 },
-        maxPerCharacter: 2
-      },
-      'Extra-Jointed Cyberlimb': {
-        skills: { contortionist: 2 },
-        maxCap: { contortionist: 8 }
-      },
-      'Extra-Jointed Cyberlimb Upgrade': {
-        skills: { contortionist: 2 },
-        maxCap: { contortionist: 8 }
-      },
-      'Medscanner': {
-        skills: { first_aid: 2, paramedic: 2 },
-        maxPerCharacter: 1
-      },
-      'Techscanner': {
-        skills: Object.fromEntries(TECH_SKILL_IDS.map(id => [id, 2])),
-        maxPerCharacter: 1
-      },
+      'Superchrome®': { skills: { wardrobe_style: 2 }, maxPerCharacter: 1 },
+      'Light Tattoo': { setBonus: { key: 'LIGHT_TATTOO_SET', threshold: 3, skills: { wardrobe_style: 2 } } },
+      'Turn-On-Show-Offs': { setBonus: { key: 'LIGHT_TATTOO_SET', threshold: 3, skills: { wardrobe_style: 2 } } },
+      'Amplified Hearing': { subskills: { perception_hearing: 2 }, maxPerCharacter: 1 },
+      'Voice Stress Analyzer': { skills: { human_perception: 2, interrogation: 2 }, maxPerCharacter: 1 },
+      'Image Enhance': { requiresPaired: true, skills: { perception: 2, lip_reading: 2, conceal_reveal_object: 2 }, maxPerCharacter: 2 },
+      'VIC Jammer': { requiresPaired: true, subskills: { stealth_digital_optics: 2 }, maxPerCharacter: 2 },
+      'Extra-Jointed Cyberlimb': { skills: { contortionist: 2 }, maxCap: { contortionist: 8 } },
+      'Extra-Jointed Cyberlimb Upgrade': { skills: { contortionist: 2 }, maxCap: { contortionist: 8 } },
+      'Medscanner': { skills: { first_aid: 2, paramedic: 2 }, maxPerCharacter: 1 },
+      'Techscanner': { skills: Object.fromEntries(TECH_SKILL_IDS.map(id => [id, 2])), maxPerCharacter: 1 },
       'Rocklin Augmentics Quick Digits': {
         requiresPaired: true,
         skills: {
@@ -2934,65 +2437,24 @@ CREATE POLICY "Authenticated delete own character_sheets"
           pick_lock: 1,
           pick_pocket: 1
         },
-        subskills: {
-          contortionist_hands: 1
-        },
+        subskills: { contortionist_hands: 1 },
         maxPerCharacter: 2
       },
-      'Pain Editor': {
-        ignoreWoundPenalty: true
-      },
-      'PoserChip': {
-        subskills: { acting_impersonation: 4 },
-        maxPerCharacter: 1
-      },
-      'Explicit Memory Stim': {
-        skills: { concentration: 2 },
-        maxPerCharacter: 1
-      },
-      'Grafted Muscle/Bone Lace': {
-        attributes: { BODY: 2 },
-        maxCap: { BODY: 10 }
-      },
-      'Implanted Linear Frame Sigma': {
-        attributeOverrides: { BODY: 12 }
-      },
-      'Implanted Linear Frame Beta': {
-        attributeOverrides: { BODY: 14 }
-      },
-      'Implanted Linear Frame Vermilion': {
-        attributeOverrides: { BODY: 14 },
-        skills: { athletics: 2 },
-        maxPerCharacter: 1
-      },
-      'Implanted Linear Frame Omega': {
-        attributeOverrides: { BODY: 16 }
-      },
-      'Heavy Subdermal Plating': {
-        armorPenalty: -2
-      },
-      'Dragoon Plating': {
-        armorPenalty: -2
-      },
-      'Dragoon Plating, MG': {
-        armorPenalty: -3
-      },
-      'Audiovox': {
-        skills: { acting: 2 },
-        maxPerCharacter: 1
-      },
-      'Chameleon Skin': {
-        subskills: { stealth_naked: 2 },
-        maxPerCharacter: 1
-      },
-      'Toxin Binders': {
-        skills: { resist_torture_drugs: 2 },
-        maxPerCharacter: 1
-      },
-      'Cyberliver': {
-        subskills: { resist_torture_drugs_alcohol: 6 },
-        maxPerCharacter: 1
-      }
+      'Pain Editor': { ignoreWoundPenalty: true },
+      'PoserChip': { subskills: { acting_impersonation: 4 }, maxPerCharacter: 1 },
+      'Explicit Memory Stim': { skills: { concentration: 2 }, maxPerCharacter: 1 },
+      'Grafted Muscle/Bone Lace': { attributes: { BODY: 2 }, maxCap: { BODY: 10 } },
+      'Implanted Linear Frame Sigma': { attributeOverrides: { BODY: 12 } },
+      'Implanted Linear Frame Beta': { attributeOverrides: { BODY: 14 } },
+      'Implanted Linear Frame Vermilion': { attributeOverrides: { BODY: 14 }, skills: { athletics: 2 }, maxPerCharacter: 1 },
+      'Implanted Linear Frame Omega': { attributeOverrides: { BODY: 16 } },
+      'Heavy Subdermal Plating': { armorPenalty: -2 },
+      'Dragoon Plating': { armorPenalty: -2 },
+      'Dragoon Plating, MG': { armorPenalty: -3 },
+      'Audiovox': { skills: { acting: 2 }, maxPerCharacter: 1 },
+      'Chameleon Skin': { subskills: { stealth_naked: 2 }, maxPerCharacter: 1 },
+      'Toxin Binders': { skills: { resist_torture_drugs: 2 }, maxPerCharacter: 1 },
+      'Cyberliver': { subskills: { resist_torture_drugs_alcohol: 6 }, maxPerCharacter: 1 }
     };
 
     function createBlankState() {
@@ -3006,17 +2468,8 @@ CREATE POLICY "Authenticated delete own character_sheets"
         identity: {
           handle: '',
           roles: [{ role: '', rank: 0 }],
-          techSpecialties: {
-            field: 0,
-            upgrade: 0,
-            fabrication: 0,
-            invention: 0
-          },
-          medtechSpecialties: {
-            surgery: 0,
-            pharmaceuticals: 0,
-            cryosystem: 0
-          },
+          techSpecialties: { field: 0, upgrade: 0, fabrication: 0, invention: 0 },
+          medtechSpecialties: { surgery: 0, pharmaceuticals: 0, cryosystem: 0 },
           soloCombatAwareness: {
             threatDetection: 0,
             precisionAttack: 0,
@@ -3051,10 +2504,7 @@ CREATE POLICY "Authenticated delete own character_sheets"
         cybergear: [],
         gear: [],
         injuries: [],
-        notes: {
-          lifepath: '',
-          general: ''
-        }
+        notes: { lifepath: '', general: '' }
       };
     }
 
@@ -3079,7 +2529,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
         });
       }
 
-      // Also count equipped Cyberware-Mimicking Gear installed options
       if (Array.isArray(state?.cybergear)) {
         state.cybergear.forEach(entry => {
           if (!entry || !entry.equipped) return;
@@ -3204,8 +2653,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
 
     let state = createBlankState();
     let draggedNetrunnerStorageIdx = null;
-
-    // Custom Cyberpunk RED Select Enhancement
     let activeOpenCpMenu = null;
     let activeBreakdownAnchor = null;
 
@@ -3411,7 +2858,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
       });
     }
 
-    // Toast & Modal Controls
     let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById('statusToast');
@@ -3443,7 +2889,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
       showToast('SHEET RESET TO DEFAULTS');
     }
 
-    // Derived Rules Calculation
     function getAllDrugsCatalog() {
       const customs = Array.isArray(state.customDrugs) ? state.customDrugs : [];
       return [...DRUG_CATALOG, ...customs];
@@ -3704,7 +3149,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
       };
     }
 
-    // Identity & Role Management
     function updateIdentityField(field, value) {
       if (field === 'ip' || field === 'eb') {
         state.identity[field] = Math.max(0, Number(value) || 0);
@@ -3854,10 +3298,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
         banner.style.backgroundColor = '#b20000';
         banner.style.color = '#ffffff';
         banner.style.borderColor = '#b20000';
-      } else if (d.woundState === 'LIGHTLY WOUNDED') {
-        banner.style.backgroundColor = '#111111';
-        banner.style.color = '#ffffff';
-        banner.style.borderColor = '#111111';
       } else {
         banner.style.backgroundColor = '#111111';
         banner.style.color = '#ffffff';
@@ -3929,6 +3369,7 @@ CREATE POLICY "Authenticated delete own character_sheets"
           });
         }
       }
+
       const allSkills = getAllSkillsCatalog();
       allSkills.forEach(sk => {
         const lookupId = sk.isSubskill ? sk.parentId : sk.id;
@@ -3957,34 +3398,18 @@ CREATE POLICY "Authenticated delete own character_sheets"
         } else {
           breakdownParts.push(`LVL: ${rawLvl}${sk.isSubskill ? ' (Inherited)' : ''}`);
         }
-        const cwSources = d.cwSkillSources?.[lookupId] || [];
-        cwSources.forEach(src => {
-          breakdownParts.push(`${src.name}: +${src.bonus}`);
-        });
+        (d.cwSkillSources?.[lookupId] || []).forEach(src => breakdownParts.push(`${src.name}: +${src.bonus}`));
         if (sk.isSubskill) {
           if (customSubBonus !== 0) {
             breakdownParts.push(`Subskill Mod: ${customSubBonus >= 0 ? '+' : ''}${customSubBonus}`);
           }
-          (d.cwSubskillSources?.[sk.id] || []).forEach(src => {
-            breakdownParts.push(`${src.name}: ${src.bonus >= 0 ? '+' : ''}${src.bonus}`);
-          });
-          (d.injuryEffects?.subskillSources?.[sk.id] || []).forEach(src => {
-            breakdownParts.push(`${src.name}: ${src.bonus >= 0 ? '+' : ''}${src.bonus}`);
-          });
+          (d.cwSubskillSources?.[sk.id] || []).forEach(src => breakdownParts.push(`${src.name}: ${src.bonus >= 0 ? '+' : ''}${src.bonus}`));
+          (d.injuryEffects?.subskillSources?.[sk.id] || []).forEach(src => breakdownParts.push(`${src.name}: ${src.bonus >= 0 ? '+' : ''}${src.bonus}`));
         }
-        const drugSources = d.drugEffects?.skillSources?.[lookupId] || [];
-        drugSources.forEach(src => {
-          breakdownParts.push(`${src.name}: ${src.bonus >= 0 ? '+' : ''}${src.bonus}`);
-        });
-        if (fieldBonus > 0) {
-          breakdownParts.push(`Maker (Field): +${fieldBonus}`);
-        }
-        if (soloSkillBonus > 0) {
-          breakdownParts.push(`Combat Awareness (Threat): +${soloSkillBonus}`);
-        }
-        if (d.woundPenalty !== 0) {
-          breakdownParts.push(`Wound Penalty: ${d.woundPenalty}`);
-        }
+        (d.drugEffects?.skillSources?.[lookupId] || []).forEach(src => breakdownParts.push(`${src.name}: ${src.bonus >= 0 ? '+' : ''}${src.bonus}`));
+        if (fieldBonus > 0) breakdownParts.push(`Maker (Field): +${fieldBonus}`);
+        if (soloSkillBonus > 0) breakdownParts.push(`Combat Awareness (Threat): +${soloSkillBonus}`);
+        if (d.woundPenalty !== 0) breakdownParts.push(`Wound Penalty: ${d.woundPenalty}`);
         baseEl.dataset.breakdownTitle = `${sk.name} (${totalBase})`;
         baseEl.dataset.breakdownLines = JSON.stringify(breakdownParts);
 
@@ -4011,8 +3436,7 @@ CREATE POLICY "Authenticated delete own character_sheets"
         const medRank = getHighestRoleRank('Medtech');
         const surgeryRank = medRank > 0 ? ((Number(state.identity.medtechSpecialties?.surgery) || 0) * 2) : 0;
         const surgeryBonus = Number(d.surgeryBonus) || 0;
-        const surgeryTotal = (d.effectiveStats.TECH || 0) + surgeryRank + surgeryBonus + d.woundPenalty;
-        surgeryEl.textContent = surgeryTotal;
+        surgeryEl.textContent = (d.effectiveStats.TECH || 0) + surgeryRank + surgeryBonus + d.woundPenalty;
       }
 
       const medTechEl = document.getElementById('medtechMedicalTechBaseDisplay');
@@ -4020,8 +3444,7 @@ CREATE POLICY "Authenticated delete own character_sheets"
         const medRank = getHighestRoleRank('Medtech');
         const pharmaRank = medRank > 0 ? (Number(state.identity.medtechSpecialties?.pharmaceuticals) || 0) : 0;
         const cryoRank = medRank > 0 ? (Number(state.identity.medtechSpecialties?.cryosystem) || 0) : 0;
-        const medTechTotal = (d.effectiveStats.TECH || 0) + pharmaRank + cryoRank + d.woundPenalty;
-        medTechEl.textContent = medTechTotal;
+        medTechEl.textContent = (d.effectiveStats.TECH || 0) + pharmaRank + cryoRank + d.woundPenalty;
       }
 
       (state.weapons || []).forEach((w, idx) => {
@@ -4141,18 +3564,9 @@ CREATE POLICY "Authenticated delete own character_sheets"
               roles: Array.isArray(incoming.identity?.roles) && incoming.identity.roles.length > 0
                 ? incoming.identity.roles
                 : fresh.identity.roles,
-              techSpecialties: {
-                ...fresh.identity.techSpecialties,
-                ...(incoming.identity?.techSpecialties || {})
-              },
-              medtechSpecialties: {
-                ...fresh.identity.medtechSpecialties,
-                ...(incoming.identity?.medtechSpecialties || {})
-              },
-              soloCombatAwareness: {
-                ...fresh.identity.soloCombatAwareness,
-                ...(incoming.identity?.soloCombatAwareness || {})
-              }
+              techSpecialties: { ...fresh.identity.techSpecialties, ...(incoming.identity?.techSpecialties || {}) },
+              medtechSpecialties: { ...fresh.identity.medtechSpecialties, ...(incoming.identity?.medtechSpecialties || {}) },
+              soloCombatAwareness: { ...fresh.identity.soloCombatAwareness, ...(incoming.identity?.soloCombatAwareness || {}) }
             },
             stats: { ...fresh.stats, ...(incoming.stats || {}) },
             armor: {
@@ -4176,39 +3590,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
             injuries: Array.isArray(incoming.injuries) ? incoming.injuries : [],
             notes: { ...fresh.notes, ...(incoming.notes || {}) }
           };
-          // Migrate legacy paired smart glove IDs to single glove IDs
-          if (Array.isArray(state.cybergear)) {
-            const legacyMap = {
-              cyberdude_smart_gloves: 'cyberdude_smart_glove',
-              mechaman_smart_gloves: 'mechaman_smart_glove',
-              xtra_dex_smart_gloves: 'xtra_dex_smart_glove'
-            };
-            state.cybergear.forEach(entry => {
-              if (entry && legacyMap[entry.itemId]) {
-                entry.itemId = legacyMap[entry.itemId];
-              }
-            });
-          }
-          // Migrate legacy deck-embedded items into storage + installedIds if present
-          if (Array.isArray(state.cyberdecks)) {
-            state.cyberdecks.forEach(deck => {
-              if (!Array.isArray(deck.installedIds)) deck.installedIds = [];
-              if (Array.isArray(deck.items) && deck.items.length > 0) {
-                deck.items.forEach(oldIt => {
-                  const uid = oldIt.id || `nr_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-                  state.netrunnerStorage.push({ ...oldIt, id: uid });
-                  deck.installedIds.push(uid);
-                });
-                delete deck.items;
-              }
-            });
-          }
-          if (incoming.skills?.language !== undefined && incoming.skills?.language_streetslang === undefined) {
-            state.skills.language_streetslang = incoming.skills.language;
-          }
-          if (incoming.skills?.local_expert !== undefined && incoming.skills?.local_expert_home === undefined) {
-            state.skills.local_expert_home = incoming.skills.local_expert;
-          }
           activeCloudSheetId = null;
           activeCloudSheetUserId = null;
           activeCloudSheetUpdatedAt = null;
@@ -4225,7 +3606,7 @@ CREATE POLICY "Authenticated delete own character_sheets"
     }
 
     // =========================================================================
-    // SUPABASE CLOUD INTEGRATION (EMAIL/PASSWORD AUTH + USER_ID RLS)
+    // SUPABASE CLOUD INTEGRATION
     // =========================================================================
     const SUPABASE_CONFIG = Object.freeze({
       projectId: 'uqunjccerypqfycyctjr',
@@ -4688,10 +4069,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
       }, 4000);
     }
 
-    function closeSupabaseLoadModal() {
-      document.getElementById('supabaseLoadModal')?.classList.add('hidden');
-    }
-
     async function fetchSupabaseSheets() {
       const container = document.getElementById('sbSheetsListContainer');
       if (!sbClient || !container) return;
@@ -4752,7 +4129,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
                String(row.role || '').toLowerCase().includes(query);
       });
 
-      // Sort current user's sheets to the top
       filtered.sort((a, b) => {
         const aMine = currentSupabaseUser && a.user_id === currentSupabaseUser.id ? 1 : 0;
         const bMine = currentSupabaseUser && b.user_id === currentSupabaseUser.id ? 1 : 0;
@@ -4881,18 +4257,9 @@ CREATE POLICY "Authenticated delete own character_sheets"
             roles: Array.isArray(incoming.identity?.roles) && incoming.identity.roles.length > 0
               ? incoming.identity.roles
               : fresh.identity.roles,
-            techSpecialties: {
-              ...fresh.identity.techSpecialties,
-              ...(incoming.identity?.techSpecialties || {})
-            },
-            medtechSpecialties: {
-              ...fresh.identity.medtechSpecialties,
-              ...(incoming.identity?.medtechSpecialties || {})
-            },
-            soloCombatAwareness: {
-              ...fresh.identity.soloCombatAwareness,
-              ...(incoming.identity?.soloCombatAwareness || {})
-            }
+            techSpecialties: { ...fresh.identity.techSpecialties, ...(incoming.identity?.techSpecialties || {}) },
+            medtechSpecialties: { ...fresh.identity.medtechSpecialties, ...(incoming.identity?.medtechSpecialties || {}) },
+            soloCombatAwareness: { ...fresh.identity.soloCombatAwareness, ...(incoming.identity?.soloCombatAwareness || {}) }
           },
           stats: { ...fresh.stats, ...(incoming.stats || {}) },
           armor: {
@@ -4959,7 +4326,7 @@ CREATE POLICY "Authenticated delete own character_sheets"
     }
 
     // =========================================================================
-    // RENDERING & INTERACTION CONTROLLERS (ROLES, STATS, ARMOR, WEAPONS, SKILLS)
+    // ROLES, STATS, WEAPONS, SKILLS, CYBERWARE, DRUGS, GEAR, NETRUNNER, INJURIES
     // =========================================================================
     function renderRoles() {
       const list = document.getElementById('rolesList');
@@ -5031,7 +4398,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
         enhanceSelect(sel);
       });
 
-      // Role-specific specialty panels (Solo Combat Awareness, Tech Maker, Medtech Medicine)
       const soloRank = getHighestRoleRank('Solo');
       if (soloRank > 0) {
         const ca = state.identity.soloCombatAwareness || {};
@@ -5255,7 +4621,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
       state.notes[field] = val;
     }
 
-    // Weapons
     function addWeapon() {
       if (!Array.isArray(state.weapons)) state.weapons = [];
       state.weapons.push({ name: '', skillId: 'handgun', dmg: '2d6', rof: 2, magCurr: 12, magMax: 12, mod: 0 });
@@ -5319,7 +4684,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
       enhanceAllSelects(tbody);
     }
 
-    // Skills
     function updateSkillLevel(skillId, val) {
       state.skills[skillId] = Math.max(0, Math.min(10, Number(val) || 0));
       recalculateAll();
@@ -5372,7 +4736,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
           });
           listEl.appendChild(row);
 
-          // Render any subskills nested beneath this parent skill
           const subskills = allSkills.filter(sub => sub.isSubskill && sub.parentId === sk.id);
           subskills.forEach(sub => {
             const subRow = document.createElement('div');
@@ -5402,9 +4765,7 @@ CREATE POLICY "Authenticated delete own character_sheets"
       });
     }
 
-    // =========================================================================
-    // CYBERWARE ENGINE & SKILL CHIPS
-    // =========================================================================
+    // Cyberware Engine & Skill Chips
     function findCyberwareItemDef(name, category = null) {
       if (!name) return null;
       const custom = (Array.isArray(state.customCyberware) ? state.customCyberware : []).find(c => c.name === name);
@@ -5422,6 +4783,12 @@ CREATE POLICY "Authenticated delete own character_sheets"
     }
 
     function initCategorizedCyberware(clearAll = false) {
+      if (clearAll) {
+        ['sensorArrayHost', 'monovisionVisorHost', 'multiOpticHost', 'extraLimbsHost', 'borgwareDynamicSections'].forEach(hostId => {
+          const host = document.getElementById(hostId);
+          if (host) host.innerHTML = '';
+        });
+      }
       document.querySelectorAll('.cyberware-block').forEach(block => {
         const container = block.querySelector('.cyberware-dropdown-container');
         if (!container) return;
@@ -5432,7 +4799,182 @@ CREATE POLICY "Authenticated delete own character_sheets"
           addCyberwareRowToBlock(block, '', false);
         }
       });
+      syncBorgwareDynamicSections();
       refreshAllCyberwareBlocks();
+    }
+
+    function createDynamicCyberwareBlock(dynKey, category, titleText, extraProps = {}) {
+      const block = document.createElement('div');
+      block.className = 'dark-box bg-netred-subpanel flex flex-col cyberware-block';
+      block.dataset.category = category;
+      block.dataset.dynKey = dynKey;
+      if (extraProps.side) block.dataset.side = extraProps.side;
+      if (extraProps.fixedFoundationSlots !== undefined) {
+        block.dataset.fixedFoundationSlots = String(extraProps.fixedFoundationSlots);
+      }
+
+      const initialBadge = extraProps.fixedFoundationSlots !== undefined
+        ? `0/${extraProps.fixedFoundationSlots} SLOTS`
+        : 'NO FOUNDATION';
+
+      block.innerHTML = `
+        <div class="sub-section-bar">
+          <span>${escapeHtml(titleText)}</span>
+          <span class="cw-slot-counter sub-section-badge">${initialBadge}</span>
+        </div>
+        <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
+      `;
+      addCyberwareRowToBlock(block, '', false);
+      return block;
+    }
+
+    function syncBorgwareDynamicSections() {
+      const installedBorgware = [];
+      document.querySelectorAll('.cyberware-block[data-category="linear-frame"] .cw-select').forEach(sel => {
+        if (sel.value) installedBorgware.push(sel.value);
+      });
+
+      const hasSensorArray = installedBorgware.includes('Sensor Array');
+      const hasMonoVision = installedBorgware.includes('Kiroshi MonoVision');
+      const hasMultiOptic = installedBorgware.includes('MultiOptic Mount');
+      const hasShoulderMount = installedBorgware.includes('Artificial Shoulder Mount');
+
+      const sensorHost = document.getElementById('sensorArrayHost');
+      if (sensorHost) {
+        const existing = sensorHost.querySelector('[data-dyn-key="sensor-array"]');
+        if (hasSensorArray && !existing) {
+          sensorHost.appendChild(
+            createDynamicCyberwareBlock('sensor-array', 'cyberaudio', 'SENSOR ARRAY (CYBERAUDIO OPTIONS)', { fixedFoundationSlots: 5 })
+          );
+        } else if (!hasSensorArray && existing) {
+          existing.remove();
+        }
+      }
+
+      const monoHost = document.getElementById('monovisionVisorHost');
+      if (monoHost) {
+        const existing = monoHost.querySelector('[data-dyn-key="monovision-visor"]');
+        if (hasMonoVision && !existing) {
+          monoHost.appendChild(
+            createDynamicCyberwareBlock('monovision-visor', 'eye', 'KIROSHI MONOVISION (PAIRED OPTIC SLOTS)', { fixedFoundationSlots: 3 })
+          );
+        } else if (!hasMonoVision && existing) {
+          existing.remove();
+        }
+      }
+
+      const multiHost = document.getElementById('multiOpticHost');
+      if (multiHost) {
+        if (hasMultiOptic && multiHost.children.length === 0) {
+          const grid = document.createElement('div');
+          grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-3 items-start';
+          for (let i = 1; i <= 5; i++) {
+            grid.appendChild(
+              createDynamicCyberwareBlock(`multioptic-eye-${i}`, 'eye', `MULTIOPTIC EYE #${i}`, { side: `multioptic-${i}` })
+            );
+          }
+          multiHost.appendChild(grid);
+        } else if (!hasMultiOptic && multiHost.children.length > 0) {
+          multiHost.innerHTML = '';
+        }
+      }
+
+      const limbsHost = document.getElementById('extraLimbsHost');
+      if (limbsHost) {
+        if (hasShoulderMount && limbsHost.children.length === 0) {
+          const armsRow = document.createElement('div');
+          armsRow.className = 'grid grid-cols-1 md:grid-cols-2 gap-3 items-start';
+          armsRow.appendChild(createDynamicCyberwareBlock('extra-arm-right', 'arm', 'EXTRA RIGHT ARM (SHOULDER MOUNT)', { side: 'extra-right' }));
+          armsRow.appendChild(createDynamicCyberwareBlock('extra-arm-left', 'arm', 'EXTRA LEFT ARM (SHOULDER MOUNT)', { side: 'extra-left' }));
+
+          const handsRow = document.createElement('div');
+          handsRow.className = 'grid grid-cols-1 md:grid-cols-2 gap-3 items-start';
+          handsRow.appendChild(createDynamicCyberwareBlock('extra-hand-right', 'hand', 'EXTRA RIGHT HAND', { side: 'extra-right' }));
+          handsRow.appendChild(createDynamicCyberwareBlock('extra-hand-left', 'hand', 'EXTRA LEFT HAND', { side: 'extra-left' }));
+
+          limbsHost.appendChild(armsRow);
+          limbsHost.appendChild(handsRow);
+        } else if (!hasShoulderMount && limbsHost.children.length > 0) {
+          limbsHost.innerHTML = '';
+        }
+      }
+
+      ['right', 'left'].forEach(side => {
+        const eyeBlock = document.querySelector(`.cyberware-block[data-category="eye"][data-side="${side}"]`);
+        if (!eyeBlock) return;
+        eyeBlock.classList.toggle('opacity-50', hasMonoVision);
+        eyeBlock.querySelectorAll('.cw-select, .cw-col1, .cw-col2, .cw-notes, .cw-remove-btn').forEach(el => {
+          if (hasMonoVision) {
+            el.disabled = true;
+          } else if (!el.closest('.cw-row[data-preinstalled="true"]')) {
+            el.disabled = false;
+          }
+        });
+      });
+    }
+
+    function isFoundationwareDef(def, category) {
+      if (!def || !FOUNDATION_REQUIRED_CATEGORIES.has(category)) return false;
+      return typeof def.optionSlots === 'number' && def.optionSlots >= 0 && !(Number(def.slotsUsed) > 0);
+    }
+
+    function getBlockSlotStats(block) {
+      const cat = block.dataset.category;
+      const fixedSlotsAttr = block.dataset.fixedFoundationSlots;
+      const hasFixedFoundation = fixedSlotsAttr !== undefined && fixedSlotsAttr !== '';
+      const rows = Array.from(block.querySelectorAll('.cw-row'));
+      let foundationDef = null;
+      let foundationSlots = hasFixedFoundation ? (Number(fixedSlotsAttr) || 0) : 0;
+      let usedSlots = 0;
+
+      rows.forEach(r => {
+        const val = r.querySelector('.cw-select')?.value;
+        if (!val) return;
+        const def = findCyberwareItemDef(val, cat);
+        if (!def) return;
+        const isLockedPre = r.dataset.preinstalled === 'true';
+
+        if (isFoundationwareDef(def, cat)) {
+          if (!hasFixedFoundation && !foundationDef) {
+            foundationDef = def;
+            foundationSlots = Number(def.optionSlots) || 0;
+          }
+        } else if (!isLockedPre) {
+          usedSlots += Number(def.slotsUsed) || 0;
+        }
+      });
+
+      if (cat === 'arm') {
+        const side = block.dataset.side;
+        const handBlock = side
+          ? document.querySelector(`.cyberware-block[data-category="hand"][data-side="${side}"]`)
+          : null;
+        if (handBlock) {
+          handBlock.querySelectorAll('.cw-row').forEach(hr => {
+            const hVal = hr.querySelector('.cw-select')?.value;
+            if (!hVal) return;
+            const hDef = findCyberwareItemDef(hVal, 'hand');
+            if (hDef && Number(hDef.armSlotsUsed) > 0) {
+              usedSlots += Number(hDef.armSlotsUsed) || 0;
+            }
+          });
+        }
+      }
+
+      const maxSlots = FOUNDATION_REQUIRED_CATEGORIES.has(cat)
+        ? foundationSlots
+        : (CATEGORY_MAX_SLOTS[cat] || Infinity);
+
+      return {
+        cat,
+        hasFoundation: hasFixedFoundation || Boolean(foundationDef),
+        hasFixedFoundation,
+        foundationDef,
+        foundationSlots,
+        maxSlots,
+        usedSlots,
+        remainingSlots: maxSlots === Infinity ? Infinity : Math.max(0, maxSlots - usedSlots)
+      };
     }
 
     function addCyberwareRowToBlock(block, selectedName = '', isLockedPreinstalled = false, customCol1 = null, customCol2 = null, customNotes = null) {
@@ -5475,27 +5017,53 @@ CREATE POLICY "Authenticated delete own character_sheets"
         rmBtn.title = 'Included with Foundationware';
       } else {
         rmBtn.onclick = () => {
+          const removedVal = sel.value;
+          const removedDef = findCyberwareItemDef(removedVal, category);
           row.remove();
+          if (isFoundationwareDef(removedDef, category)) {
+            container.querySelectorAll('.cw-row[data-preinstalled="true"]').forEach(pr => pr.remove());
+          }
           if (container.children.length === 0) {
             addCyberwareRowToBlock(block, '', false);
           }
+          syncBorgwareDynamicSections();
           refreshAllCyberwareBlocks();
+          enforceSkillChipSocketCap();
+          renderSkillChips();
           renderSkills();
           recalculateAll();
         };
       }
 
       sel.onchange = () => {
+        const prevVal = row.dataset.selectedValue || '';
+        const prevDef = findCyberwareItemDef(prevVal, category);
         const def = findCyberwareItemDef(sel.value, category);
+
+        if (isFoundationwareDef(prevDef, category) && prevVal !== sel.value) {
+          container.querySelectorAll('.cw-row[data-preinstalled="true"]').forEach(pr => pr.remove());
+        }
+
+        row.dataset.selectedValue = sel.value || '';
         col1Inp.value = def ? String(def.col1 ?? '0') : '';
         col2Inp.value = def ? String(def.col2 ?? '0') : '';
         notesInp.value = def ? String(def.notes ?? '') : '';
 
-        // Auto-spawn a fresh blank slot if the last row in this block was just filled
+        if (def && isFoundationwareDef(def, category) && Array.isArray(def.preinstalled) && prevVal !== sel.value) {
+          def.preinstalled.forEach(preItem => {
+            if (typeof preItem === 'string') {
+              addCyberwareRowToBlock(block, preItem, true);
+            } else if (preItem && typeof preItem === 'object' && preItem.category === category) {
+              addCyberwareRowToBlock(block, preItem.name, true);
+            }
+          });
+        }
+
         const allRows = Array.from(container.querySelectorAll('.cw-row'));
         if (allRows[allRows.length - 1] === row && sel.value) {
           addCyberwareRowToBlock(block, '', false);
         }
+        syncBorgwareDynamicSections();
         refreshAllCyberwareBlocks();
         enforceSkillChipSocketCap();
         renderSkillChips();
@@ -5514,6 +5082,7 @@ CREATE POLICY "Authenticated delete own character_sheets"
       container.appendChild(row);
 
       if (selectedName) {
+        row.dataset.selectedValue = selectedName;
         const def = findCyberwareItemDef(selectedName, category);
         col1Inp.value = customCol1 !== null ? customCol1 : (def ? String(def.col1 ?? '0') : '');
         col2Inp.value = customCol2 !== null ? customCol2 : (def ? String(def.col2 ?? '0') : '');
@@ -5563,40 +5132,79 @@ CREATE POLICY "Authenticated delete own character_sheets"
 
     function refreshAllCyberwareBlocks() {
       let totalChipSockets = 0;
+      document.querySelectorAll('.cyberware-block[data-category="neural"] .cw-select').forEach(sel => {
+        if (sel.value === 'Chipware Socket' || sel.value === 'Budget Chipware Socket') {
+          totalChipSockets += 1;
+        }
+      });
+
       document.querySelectorAll('.cyberware-block').forEach(block => {
         const cat = block.dataset.category;
         const badge = block.querySelector('.cw-slot-counter');
         const rows = Array.from(block.querySelectorAll('.cw-row'));
-        let foundationSlots = 0;
-        let usedSlots = 0;
-        let hasFoundation = false;
+        const stats = getBlockSlotStats(block);
 
         rows.forEach(r => {
-          const val = r.querySelector('.cw-select')?.value;
-          if (!val) return;
-          const def = findCyberwareItemDef(val, cat);
-          if (!def) return;
-          if (val === 'Chipware Socket' || val === 'Budget Chipware Socket') {
-            totalChipSockets += 1;
-          }
-          if (typeof def.optionSlots === 'number' && def.optionSlots >= 0 && !def.slotsUsed) {
-            hasFoundation = true;
-            foundationSlots += def.optionSlots;
-          } else {
-            usedSlots += Number(def.slotsUsed) || 0;
-          }
+          if (r.dataset.preinstalled === 'true') return;
+          const sel = r.querySelector('.cw-select');
+          if (!sel) return;
+          const rowVal = sel.value || '';
+          const rowDef = findCyberwareItemDef(rowVal, cat);
+          const rowIsFoundation = isFoundationwareDef(rowDef, cat);
+          const rowCost = rowIsFoundation ? 0 : (Number(rowDef?.slotsUsed) || 0);
+          const availableForRow = stats.maxSlots === Infinity
+            ? Infinity
+            : (stats.remainingSlots + rowCost);
+
+          Array.from(sel.querySelectorAll('option')).forEach(opt => {
+            if (!opt.value) {
+              opt.disabled = false;
+              opt.classList.remove('option-insufficient-slots');
+              return;
+            }
+            if (opt.value === rowVal) {
+              opt.disabled = false;
+              opt.classList.remove('option-insufficient-slots');
+              return;
+            }
+
+            const optDef = findCyberwareItemDef(opt.value, cat);
+            const optIsFoundation = isFoundationwareDef(optDef, cat);
+            let shouldDisable = false;
+
+            if (FOUNDATION_REQUIRED_CATEGORIES.has(cat)) {
+              if (optIsFoundation) {
+                shouldDisable = stats.hasFixedFoundation || (stats.hasFoundation && !rowIsFoundation);
+              } else {
+                const needed = Number(optDef?.slotsUsed) || 0;
+                shouldDisable = !stats.hasFoundation || needed > availableForRow;
+              }
+            } else if (cat === 'chipware') {
+              const needed = Number(optDef?.slotsUsed) || 1;
+              const chipAvail = Math.max(0, totalChipSockets - stats.usedSlots + rowCost);
+              shouldDisable = needed > chipAvail;
+            } else if (CATEGORY_MAX_SLOTS[cat]) {
+              const needed = Number(optDef?.slotsUsed) || 0;
+              shouldDisable = needed > availableForRow;
+            }
+
+            opt.disabled = shouldDisable;
+            opt.classList.toggle('option-insufficient-slots', shouldDisable);
+          });
+
+          syncCustomSelect(sel);
         });
 
         if (!badge) return;
         if (cat === 'chipware') {
-          badge.textContent = `${usedSlots}/${totalChipSockets} SOCKETS`;
+          badge.textContent = `${stats.usedSlots}/${totalChipSockets} SOCKETS`;
         } else if (cat === 'linear-frame') {
           const count = rows.filter(r => r.querySelector('.cw-select')?.value).length;
           badge.textContent = `${count} INSTALLED`;
         } else if (CATEGORY_MAX_SLOTS[cat]) {
-          badge.textContent = `${usedSlots}/${CATEGORY_MAX_SLOTS[cat]} SLOTS`;
+          badge.textContent = `${stats.usedSlots}/${CATEGORY_MAX_SLOTS[cat]} SLOTS`;
         } else if (FOUNDATION_REQUIRED_CATEGORIES.has(cat)) {
-          badge.textContent = hasFoundation ? `${usedSlots}/${foundationSlots} SLOTS` : 'NO FOUNDATION';
+          badge.textContent = stats.hasFoundation ? `${stats.usedSlots}/${stats.foundationSlots} SLOTS` : 'NO FOUNDATION';
         }
       });
     }
@@ -5618,7 +5226,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
       const allDefsByName = {};
 
       document.querySelectorAll('.cyberware-block').forEach(block => {
-        const cat = block.dataset.category;
         block.querySelectorAll('.cw-row').forEach(row => {
           const val = row.querySelector('.cw-select')?.value;
           if (!val) return;
@@ -5638,7 +5245,6 @@ CREATE POLICY "Authenticated delete own character_sheets"
         });
       });
 
-      // Include equipped Cyberware-Mimicking Gear & Cyberchairs
       (Array.isArray(state.cybergear) ? state.cybergear : []).forEach(entry => {
         if (!entry || !entry.equipped) return;
         const gearDef = CYBERGEAR_CATALOG.find(c => c.id === entry.itemId);
@@ -5657,95 +5263,105 @@ CREATE POLICY "Authenticated delete own character_sheets"
         });
       });
 
-      const addSkillBonus = (skId, label, val) => {
-        if (!val) return;
-        skillBonuses[skId] = (skillBonuses[skId] || 0) + val;
-        if (!skillSources[skId]) skillSources[skId] = [];
-        skillSources[skId].push({ name: label, bonus: val });
-      };
+      const monoBlock = document.querySelector('.cyberware-block[data-dyn-key="monovision-visor"]');
+      if (monoBlock) {
+        monoBlock.querySelectorAll('.cw-select').forEach(sel => {
+          const optName = sel.value;
+          if (!optName) return;
+          const customMatch = (Array.isArray(state.customCyberware) ? state.customCyberware : []).find(c => c.name === optName);
+          const effKey = customMatch?.baselineName || optName;
+          installedCounts[effKey] = (installedCounts[effKey] || 0) + 1;
+        });
+      }
 
-      const addSubskillBonus = (subId, label, val) => {
-        if (!val) return;
-        subskillBonuses[subId] = (subskillBonuses[subId] || 0) + val;
-        if (!subskillSources[subId]) subskillSources[subId] = [];
-        subskillSources[subId].push({ name: label, bonus: val });
-      };
+      const setGroupCounts = {};
+      Object.entries(installedCounts).forEach(([effKey, count]) => {
+        const eff = CYBERWARE_EFFECTS[effKey];
+        if (!eff || count <= 0) return;
 
-      // Evaluate built-in CYBERWARE_EFFECTS
-      Object.entries(installedCounts).forEach(([name, count]) => {
-        const eff = CYBERWARE_EFFECTS[name];
-        if (!eff) return;
-        if (eff.requiresPaired && count < 2) return;
-
-        const effectiveStacks = eff.requiresPaired
-          ? Math.floor(count / 2)
-          : (eff.maxPerCharacter ? Math.min(count, eff.maxPerCharacter) : count);
+        const appliedCount = eff.maxPerCharacter ? Math.min(count, eff.maxPerCharacter) : count;
 
         if (eff.ignoreWoundPenalty) ignoreWoundPenalty = true;
-        if (typeof eff.armorPenalty === 'number') {
-          armorPenalty = Math.min(armorPenalty, eff.armorPenalty);
-        }
+        if (eff.armorPenalty) armorPenalty = Math.min(armorPenalty, eff.armorPenalty);
+
         if (eff.attributeOverrides) {
-          Object.entries(eff.attributeOverrides).forEach(([st, val]) => {
-            attrOverrides[st] = Math.max(attrOverrides[st] || 0, val);
+          Object.entries(eff.attributeOverrides).forEach(([st, ov]) => {
+            attrOverrides[st] = Math.max(attrOverrides[st] || 0, ov);
           });
         }
+
         if (eff.attributes) {
-          Object.entries(eff.attributes).forEach(([st, val]) => {
-            const totalAdd = val * effectiveStacks;
-            const current = attrBonuses[st] || 0;
-            attrBonuses[st] = current + totalAdd;
+          Object.entries(eff.attributes).forEach(([st, bonus]) => {
+            const rawTotal = (attrBonuses[st] || 0) + (bonus * appliedCount);
+            attrBonuses[st] = eff.maxCap && eff.maxCap[st] !== undefined
+              ? Math.min(rawTotal, Math.max(0, eff.maxCap[st] - (Number(state.stats[st]) || 0)))
+              : rawTotal;
           });
         }
+
         if (eff.skills) {
-          Object.entries(eff.skills).forEach(([skId, val]) => {
-            let addVal = val * effectiveStacks;
-            if (eff.maxCap && eff.maxCap[skId]) {
-              addVal = Math.min(addVal, eff.maxCap[skId]);
-            }
-            addSkillBonus(skId, name, addVal);
-          });
+          const activeCount = eff.requiresPaired ? Math.floor(count / 2) : appliedCount;
+          if (activeCount > 0) {
+            Object.entries(eff.skills).forEach(([skId, bonus]) => {
+              let addVal = bonus * activeCount;
+              if (eff.maxCap && eff.maxCap[skId] !== undefined) {
+                const baseLvl = Number(state.skills[skId]) || 0;
+                const statBase = Number(state.stats[SKILL_DEFINITIONS.find(s => s.id === skId)?.stat]) || 0;
+                const currentTotal = statBase + baseLvl + (skillBonuses[skId] || 0);
+                addVal = Math.max(0, Math.min(addVal, eff.maxCap[skId] - currentTotal));
+              }
+              if (addVal > 0) {
+                skillBonuses[skId] = (skillBonuses[skId] || 0) + addVal;
+                if (!skillSources[skId]) skillSources[skId] = [];
+                skillSources[skId].push({ name: effKey, bonus: addVal });
+              }
+            });
+          }
         }
+
         if (eff.subskills) {
-          Object.entries(eff.subskills).forEach(([subId, val]) => {
-            addSubskillBonus(subId, name, val * effectiveStacks);
-          });
+          const activeSubCount = eff.requiresPaired ? Math.floor(count / 2) : appliedCount;
+          if (activeSubCount > 0) {
+            Object.entries(eff.subskills).forEach(([subId, bonus]) => {
+              const addVal = bonus * activeSubCount;
+              subskillBonuses[subId] = (subskillBonuses[subId] || 0) + addVal;
+              if (!subskillSources[subId]) subskillSources[subId] = [];
+              subskillSources[subId].push({ name: effKey, bonus: addVal });
+            });
+          }
+        }
+
+        if (eff.setBonus) {
+          const sbKey = eff.setBonus.key;
+          setGroupCounts[sbKey] = (setGroupCounts[sbKey] || 0) + count;
+          if (setGroupCounts[sbKey] >= eff.setBonus.threshold && !setGroupCounts[`${sbKey}_APPLIED`]) {
+            setGroupCounts[`${sbKey}_APPLIED`] = true;
+            Object.entries(eff.setBonus.skills || {}).forEach(([skId, bonus]) => {
+              skillBonuses[skId] = (skillBonuses[skId] || 0) + bonus;
+              if (!skillSources[skId]) skillSources[skId] = [];
+              skillSources[skId].push({ name: `${effKey} (x3 Set)`, bonus });
+            });
+          }
         }
       });
 
-      // Light Tattoo / Turn-On-Show-Offs set bonus (3+ total grants +2 Wardrobe & Style)
-      const tattooCount = (installedCounts['Light Tattoo'] || 0) + (installedCounts['Turn-On-Show-Offs'] || 0);
-      if (tattooCount >= 3) {
-        addSkillBonus('wardrobe_style', 'Light Tattoos (3+)', 2);
-      }
-
-      // Custom cyberware direct stat/skill bonuses
-      Object.values(allDefsByName).forEach(cDef => {
+      Object.entries(allDefsByName).forEach(([customName, cDef]) => {
+        const count = installedCounts[customName] || 0;
+        if (count <= 0) return;
         if (cDef.attributes) {
-          Object.entries(cDef.attributes).forEach(([st, val]) => {
-            attrBonuses[st] = (attrBonuses[st] || 0) + (Number(val) || 0);
+          Object.entries(cDef.attributes).forEach(([st, bonus]) => {
+            attrBonuses[st] = (attrBonuses[st] || 0) + (bonus * count);
           });
         }
         if (cDef.skills) {
-          Object.entries(cDef.skills).forEach(([skId, val]) => {
-            if (KNOWN_SUBSKILL_DEFINITIONS.some(k => k.id === skId)) {
-              addSubskillBonus(skId, cDef.name, Number(val) || 0);
-            } else {
-              addSkillBonus(skId, cDef.name, Number(val) || 0);
-            }
+          Object.entries(cDef.skills).forEach(([skId, bonus]) => {
+            const addVal = bonus * count;
+            skillBonuses[skId] = (skillBonuses[skId] || 0) + addVal;
+            if (!skillSources[skId]) skillSources[skId] = [];
+            skillSources[skId].push({ name: customName, bonus: addVal });
           });
         }
       });
-
-      // Cap Grafted Muscle/Bone Lace BODY bonus at 10 total BODY
-      if (attrBonuses.BODY && !attrOverrides.BODY) {
-        const baseB = Number(state.stats.BODY) || 0;
-        if (baseB < 10) {
-          attrBonuses.BODY = Math.min(attrBonuses.BODY, 10 - baseB);
-        } else {
-          attrBonuses.BODY = 0;
-        }
-      }
 
       return {
         attrBonuses,
@@ -5781,6 +5397,7 @@ CREATE POLICY "Authenticated delete own character_sheets"
           index: idx,
           category: block.dataset.category,
           side: block.dataset.side || null,
+          dynKey: block.dataset.dynKey || null,
           rows
         });
       });
@@ -5792,10 +5409,10 @@ CREATE POLICY "Authenticated delete own character_sheets"
       const blocksData = Array.isArray(savedSlots)
         ? savedSlots
         : (Array.isArray(savedSlots?.blocks) ? savedSlots.blocks : []);
-      const domBlocks = Array.from(document.querySelectorAll('.cyberware-block'));
 
-      blocksData.forEach((bData, idx) => {
-        const block = domBlocks[idx];
+      const staticBlocks = Array.from(document.querySelectorAll('.cyberware-block:not([data-dyn-key])'));
+      blocksData.filter(b => !b.dynKey).forEach((bData, idx) => {
+        const block = staticBlocks[idx];
         if (!block) return;
         const container = block.querySelector('.cyberware-dropdown-container');
         if (!container) return;
@@ -5807,38 +5424,50 @@ CREATE POLICY "Authenticated delete own character_sheets"
         });
         addCyberwareRowToBlock(block, '', false);
       });
+
+      syncBorgwareDynamicSections();
+
+      blocksData.filter(b => b.dynKey).forEach(bData => {
+        const block = document.querySelector(`.cyberware-block[data-dyn-key="${bData.dynKey}"]`);
+        if (!block) return;
+        const container = block.querySelector('.cyberware-dropdown-container');
+        if (!container) return;
+        container.innerHTML = '';
+        (bData.rows || []).forEach(r => {
+          if (r.name) {
+            addCyberwareRowToBlock(block, r.name, Boolean(r.preinstalled), r.col1, r.col2, r.notes);
+          }
+        });
+        addCyberwareRowToBlock(block, '', false);
+      });
+
       refreshAllCyberwareBlocks();
     }
 
     // Skill Chips
-    function getAvailableChipSockets() {
+    function getTotalChipwareSockets() {
       let sockets = 0;
-      let usedByChipware = 0;
-      document.querySelectorAll('.cyberware-block[data-category="neural"] .cw-select, .cyberware-block[data-category="chipware"] .cw-select').forEach(sel => {
-        const val = sel.value;
-        if (!val) return;
-        if (val === 'Chipware Socket' || val === 'Budget Chipware Socket') {
+      document.querySelectorAll('.cyberware-block[data-category="neural"] .cw-select').forEach(sel => {
+        if (sel.value === 'Chipware Socket' || sel.value === 'Budget Chipware Socket') {
           sockets += 1;
         }
       });
-      document.querySelectorAll('.cyberware-block[data-category="chipware"] .cw-select').forEach(sel => {
-        const val = sel.value;
-        if (!val) return;
-        const def = findCyberwareItemDef(val, 'chipware');
-        usedByChipware += Number(def?.slotsUsed) || 1;
-      });
-      return Math.max(0, sockets - usedByChipware);
+      return sockets;
     }
 
     function enforceSkillChipSocketCap() {
-      const cap = getAvailableChipSockets();
-      let activeCount = 0;
+      const maxSockets = getTotalChipwareSockets();
+      const cwUsed = Array.from(document.querySelectorAll('.cyberware-block[data-category="chipware"] .cw-select'))
+        .filter(sel => sel.value).length;
+      const availableForChips = Math.max(0, maxSockets - cwUsed);
+
+      let installedCount = 0;
       (state.skillChips || []).forEach(chip => {
         if (chip.installed) {
-          if (activeCount < cap) {
-            activeCount += 1;
-          } else {
+          if (installedCount >= availableForChips) {
             chip.installed = false;
+          } else {
+            installedCount += 1;
           }
         }
       });
@@ -5846,8 +5475,11 @@ CREATE POLICY "Authenticated delete own character_sheets"
 
     function addSkillChip() {
       if (!Array.isArray(state.skillChips)) state.skillChips = [];
-      state.skillChips.push({ skillId: 'language_streetslang', installed: false });
+      const firstSkill = SKILL_DEFINITIONS[0]?.id || 'perception';
+      state.skillChips.push({ skillId: firstSkill, installed: false });
+      enforceSkillChipSocketCap();
       renderSkillChips();
+      recalculateAll();
     }
 
     function removeSkillChip(idx) {
@@ -5856,29 +5488,17 @@ CREATE POLICY "Authenticated delete own character_sheets"
       recalculateAll();
     }
 
-    function toggleSkillChipInstalled(idx) {
+    function updateSkillChip(idx, field, val) {
       const chip = state.skillChips[idx];
       if (!chip) return;
-      if (!chip.installed) {
-        const cap = getAvailableChipSockets();
-        const installedCount = state.skillChips.filter(c => c.installed).length;
-        if (installedCount >= cap) {
-          showToast('NO FREE CHIPWARE SOCKETS AVAILABLE');
-          return;
-        }
-        chip.installed = true;
-      } else {
-        chip.installed = false;
+      if (field === 'skillId') {
+        chip.skillId = val;
+      } else if (field === 'installed') {
+        chip.installed = Boolean(val);
+        enforceSkillChipSocketCap();
+        renderSkillChips();
       }
-      renderSkillChips();
       recalculateAll();
-    }
-
-    function updateSkillChipSkill(idx, skillId) {
-      if (state.skillChips[idx]) {
-        state.skillChips[idx].skillId = skillId;
-        recalculateAll();
-      }
     }
 
     function renderSkillChips() {
@@ -5886,59 +5506,66 @@ CREATE POLICY "Authenticated delete own character_sheets"
       const counter = document.getElementById('skillChipSocketCounter');
       if (!list) return;
 
-      const cap = getAvailableChipSockets();
-      const chips = Array.isArray(state.skillChips) ? state.skillChips : [];
-      const installedCount = chips.filter(c => c.installed).length;
-      if (counter) counter.textContent = `${installedCount}/${cap} SOCKETS`;
+      const maxSockets = getTotalChipwareSockets();
+      const cwUsed = Array.from(document.querySelectorAll('.cyberware-block[data-category="chipware"] .cw-select'))
+        .filter(sel => sel.value).length;
+      const chipInstalled = (state.skillChips || []).filter(c => c.installed).length;
+      if (counter) {
+        counter.textContent = `${cwUsed + chipInstalled}/${maxSockets} SOCKETS`;
+      }
 
       list.innerHTML = '';
+      const chips = Array.isArray(state.skillChips) ? state.skillChips : [];
       if (chips.length === 0) {
-        list.innerHTML = `<div class="text-[11px] text-netred-muted italic py-1 text-center">No Skill Chips owned. Click + CHIP to add.</div>`;
+        list.innerHTML = `<div class="text-[11px] text-netred-muted italic text-center py-2">No skill chips owned. Click + CHIP to add one.</div>`;
         return;
       }
 
-      const eligibleSkills = getAllSkillsCatalog().filter(s => !s.x2 && !s.isSubskill);
+      const allSkills = getAllSkillsCatalog().filter(s => !s.isSubskill);
       chips.forEach((chip, idx) => {
         const row = document.createElement('div');
-        row.className = 'flex items-center gap-1';
+        row.className = 'flex items-center gap-1.5 text-xs bg-white border border-gray-300 p-1.5';
 
         const sel = document.createElement('select');
-        sel.className = 'field-input flex-1 py-1 text-[11px]';
-        eligibleSkills.forEach(sk => {
+        sel.className = 'field-input flex-1 py-0.5 text-[11px]';
+        allSkills.forEach(sk => {
           const opt = document.createElement('option');
           opt.value = sk.id;
           opt.textContent = `${sk.name} (${sk.stat})`;
           if (chip.skillId === sk.id) opt.selected = true;
           sel.appendChild(opt);
         });
-        sel.onchange = () => updateSkillChipSkill(idx, sel.value);
+        sel.onchange = () => updateSkillChip(idx, 'skillId', sel.value);
 
-        const toggleBtn = document.createElement('button');
-        toggleBtn.type = 'button';
-        toggleBtn.className = chip.installed ? 'btn-red py-1 px-2 text-[9px]' : 'btn-outline py-1 px-2 text-[9px]';
-        toggleBtn.textContent = chip.installed ? 'SLOTTED' : 'SLOT';
-        toggleBtn.onclick = () => toggleSkillChipInstalled(idx);
+        const instLbl = document.createElement('label');
+        instLbl.className = 'flex items-center gap-1 text-[10px] font-black uppercase shrink-0 cursor-pointer';
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.checked = Boolean(chip.installed);
+        chk.className = 'accent-[#b20000]';
+        chk.onchange = () => updateSkillChip(idx, 'installed', chk.checked);
+        instLbl.appendChild(chk);
+        instLbl.appendChild(document.createTextNode('SLOT'));
 
         const rmBtn = document.createElement('button');
         rmBtn.type = 'button';
-        rmBtn.className = 'btn-outline py-1 px-1.5 text-[10px] no-print';
+        rmBtn.className = 'btn-outline py-0.5 px-1.5 text-[10px] no-print';
         rmBtn.textContent = '×';
         rmBtn.onclick = () => removeSkillChip(idx);
 
         row.appendChild(sel);
-        row.appendChild(toggleBtn);
+        row.appendChild(instLbl);
         row.appendChild(rmBtn);
         list.appendChild(row);
         enhanceSelect(sel);
       });
     }
 
-    // =========================================================================
-    // STREET DRUGS, CYBER-GEAR, STANDARD GEAR & CRITICAL INJURIES
-    // =========================================================================
+    // Street Drugs
     function addDrugEntry() {
       if (!Array.isArray(state.drugs)) state.drugs = [];
-      state.drugs.push({ drugId: 'synthcoke', on: false, addicted: false });
+      const firstId = getAllDrugsCatalog()[0]?.id || 'smash';
+      state.drugs.push({ drugId: firstId, on: false, addicted: false });
       renderDrugs();
       recalculateAll();
     }
@@ -5950,30 +5577,35 @@ CREATE POLICY "Authenticated delete own character_sheets"
     }
 
     function updateDrugEntry(idx, field, val) {
-      if (!state.drugs[idx]) return;
-      state.drugs[idx][field] = val;
-      renderDrugs();
+      const entry = state.drugs[idx];
+      if (!entry) return;
+      if (field === 'drugId') {
+        entry.drugId = val;
+        renderDrugs();
+      } else {
+        entry[field] = Boolean(val);
+      }
       recalculateAll();
     }
 
     function renderDrugs() {
       const list = document.getElementById('drugsList');
       if (!list) return;
+      list.innerHTML = '';
       const entries = Array.isArray(state.drugs) ? state.drugs : [];
       if (entries.length === 0) {
-        list.innerHTML = `<div class="text-xs text-netred-muted italic py-2 text-center">No street drugs or addictions tracked. Click + ADD DRUG to track active doses or addictions.</div>`;
+        list.innerHTML = `<div class="text-xs text-netred-muted italic text-center py-3">No street drugs tracked. Click + ADD DRUG to add a dose or addiction.</div>`;
         return;
       }
 
       const catalog = getAllDrugsCatalog();
-      list.innerHTML = '';
       entries.forEach((entry, idx) => {
         const def = catalog.find(d => d.id === entry.drugId) || catalog[0];
         const card = document.createElement('div');
-        card.className = 'dark-box bg-netred-subpanel p-2 flex flex-col gap-1.5 text-xs';
+        card.className = 'dark-box p-2.5 bg-netred-subpanel space-y-1.5 text-xs';
 
         const topRow = document.createElement('div');
-        topRow.className = 'flex flex-wrap items-center gap-2';
+        topRow.className = 'flex flex-wrap items-center justify-between gap-2';
 
         const sel = document.createElement('select');
         sel.className = 'field-input flex-1 min-w-[160px] py-1 text-xs font-bold';
@@ -5981,91 +5613,120 @@ CREATE POLICY "Authenticated delete own character_sheets"
           const opt = document.createElement('option');
           opt.value = d.id;
           opt.textContent = `${d.name} (${d.cost}${d.dv ? ` • DV${d.dv}` : ''})`;
-          if (d.id === entry.drugId) opt.selected = true;
+          if (entry.drugId === d.id) opt.selected = true;
           sel.appendChild(opt);
         });
         sel.onchange = () => updateDrugEntry(idx, 'drugId', sel.value);
 
-        const onBtn = document.createElement('button');
-        onBtn.type = 'button';
-        onBtn.className = entry.on ? 'btn-red py-1 px-2.5 text-[10px]' : 'btn-outline py-1 px-2.5 text-[10px]';
-        onBtn.textContent = entry.on ? 'ON DRUG: ACTIVE' : 'ON DRUG: OFF';
-        onBtn.onclick = () => updateDrugEntry(idx, 'on', !entry.on);
+        const toggles = document.createElement('div');
+        toggles.className = 'flex items-center gap-3 shrink-0';
 
-        const addBtn = document.createElement('button');
-        addBtn.type = 'button';
-        addBtn.className = entry.addicted ? 'btn-dark py-1 px-2.5 text-[10px]' : 'btn-outline py-1 px-2.5 text-[10px]';
-        addBtn.textContent = entry.addicted ? 'ADDICTED: YES' : 'ADDICTED: NO';
-        addBtn.onclick = () => updateDrugEntry(idx, 'addicted', !entry.addicted);
+        const onLbl = document.createElement('label');
+        onLbl.className = 'flex items-center gap-1 text-[10px] font-black uppercase cursor-pointer text-netred-crimson';
+        const onChk = document.createElement('input');
+        onChk.type = 'checkbox';
+        onChk.checked = Boolean(entry.on);
+        onChk.className = 'accent-[#b20000]';
+        onChk.onchange = () => updateDrugEntry(idx, 'on', onChk.checked);
+        onLbl.appendChild(onChk);
+        onLbl.appendChild(document.createTextNode('ON (HIGH)'));
+
+        const addLbl = document.createElement('label');
+        addLbl.className = 'flex items-center gap-1 text-[10px] font-black uppercase cursor-pointer text-netred-ink';
+        const addChk = document.createElement('input');
+        addChk.type = 'checkbox';
+        addChk.checked = Boolean(entry.addicted);
+        addChk.className = 'accent-[#111111]';
+        addChk.onchange = () => updateDrugEntry(idx, 'addicted', addChk.checked);
+        addLbl.appendChild(addChk);
+        addLbl.appendChild(document.createTextNode('ADDICTED'));
 
         const rmBtn = document.createElement('button');
         rmBtn.type = 'button';
-        rmBtn.className = 'btn-outline py-1 px-2 text-[10px] no-print';
+        rmBtn.className = 'btn-outline py-0.5 px-2 text-[10px] no-print';
         rmBtn.textContent = '×';
         rmBtn.onclick = () => removeDrugEntry(idx);
 
+        toggles.appendChild(onLbl);
+        toggles.appendChild(addLbl);
+        toggles.appendChild(rmBtn);
+
         topRow.appendChild(sel);
-        topRow.appendChild(onBtn);
-        topRow.appendChild(addBtn);
-        topRow.appendChild(rmBtn);
-
-        const desc = document.createElement('div');
-        desc.className = 'text-[11px] text-netred-ink space-y-0.5 bg-white border border-gray-300 p-1.5';
-        desc.innerHTML = `
-          <div><strong class="text-netred-crimson uppercase">Primary:</strong> ${escapeHtml(def.primarySummary || '')}</div>
-          <div><strong class="uppercase">Secondary:</strong> ${escapeHtml(def.secondarySummary || '')}</div>
-        `;
-
+        topRow.appendChild(toggles);
         card.appendChild(topRow);
-        card.appendChild(desc);
+
+        const descDiv = document.createElement('div');
+        descDiv.className = 'text-[11px] text-netred-ink bg-white border border-gray-300 p-2 space-y-0.5';
+        descDiv.innerHTML = `
+          <div><strong class="text-netred-crimson uppercase">PRIMARY:</strong> ${escapeHtml(def?.primarySummary || '')}</div>
+          <div><strong class="text-netred-ink uppercase">SECONDARY:</strong> ${escapeHtml(def?.secondarySummary || '')}</div>
+        `;
+        card.appendChild(descDiv);
+
         list.appendChild(card);
         enhanceSelect(sel);
       });
     }
 
+    // Cybergear & Standard Gear
     function addCybergearEntry() {
       if (!Array.isArray(state.cybergear)) state.cybergear = [];
-      state.cybergear.push({ itemId: 'battleglove', equipped: true, options: [], secondaryOptions: [] });
+      const firstDef = CYBERGEAR_CATALOG[0];
+      state.cybergear.push({
+        itemId: firstDef.id,
+        equipped: true,
+        options: Array.isArray(firstDef.preinstalledOptions) ? [...firstDef.preinstalledOptions] : [],
+        secondaryOptions: []
+      });
       renderCybergear();
-      renderSkills();
       recalculateAll();
     }
 
     function removeCybergearEntry(idx) {
       state.cybergear.splice(idx, 1);
       renderCybergear();
+      recalculateAll();
+    }
+
+    function updateCybergearEntry(idx, field, val) {
+      const entry = state.cybergear[idx];
+      if (!entry) return;
+      if (field === 'itemId') {
+        entry.itemId = val;
+        const def = CYBERGEAR_CATALOG.find(c => c.id === val);
+        entry.options = Array.isArray(def?.preinstalledOptions) ? [...def.preinstalledOptions] : [];
+        entry.secondaryOptions = [];
+        renderCybergear();
+      } else if (field === 'equipped') {
+        entry.equipped = Boolean(val);
+      }
       renderSkills();
       recalculateAll();
     }
 
-    function updateCybergearItem(idx, newItemId) {
-      const def = CYBERGEAR_CATALOG.find(c => c.id === newItemId);
-      state.cybergear[idx] = {
-        itemId: newItemId,
-        equipped: true,
-        options: Array.isArray(def?.preinstalledOptions) ? [...def.preinstalledOptions] : [],
-        secondaryOptions: []
-      };
-      renderCybergear();
-      renderSkills();
-      recalculateAll();
+    function getAllowedOptionsForCybergear(def, category) {
+      const items = [];
+      (CYBERWARE_DATA[category] || []).forEach(g => {
+        if (def.excludeCoverings && g.group === 'Coverings') return;
+        (g.items || []).forEach(it => {
+          if (isFoundationwareDef(it, category)) return;
+          if (category === 'eye' && Array.isArray(def.allowedEyeOptions) && !def.allowedEyeOptions.includes(it.name)) {
+            return;
+          }
+          if (category === 'eye' && def.slotUnit === 'SLOT' && (Number(it.slotsUsed) || 1) > 1) {
+            return;
+          }
+          items.push(it);
+        });
+      });
+      return items;
     }
 
-    function toggleCybergearEquipped(idx) {
-      if (!state.cybergear[idx]) return;
-      state.cybergear[idx].equipped = !state.cybergear[idx].equipped;
-      renderCybergear();
-      renderSkills();
-      recalculateAll();
-    }
-
-    function updateCybergearOptionSlot(entryIdx, slotIdx, val, isSecondary = false) {
+    function updateCybergearOption(entryIdx, listKey, slotIdx, val) {
       const entry = state.cybergear[entryIdx];
       if (!entry) return;
-      const key = isSecondary ? 'secondaryOptions' : 'options';
-      if (!Array.isArray(entry[key])) entry[key] = [];
-      entry[key][slotIdx] = val;
-      renderCybergear();
+      if (!Array.isArray(entry[listKey])) entry[listKey] = [];
+      entry[listKey][slotIdx] = val;
       renderSkills();
       recalculateAll();
     }
@@ -6076,132 +5737,122 @@ CREATE POLICY "Authenticated delete own character_sheets"
       if (!list) return;
 
       const entries = Array.isArray(state.cybergear) ? state.cybergear : [];
-      const eqCount = entries.filter(e => e && e.equipped).length;
-      if (badge) badge.textContent = `${eqCount} EQUIPPED`;
+      const equippedCount = entries.filter(e => e && e.equipped).length;
+      if (badge) badge.textContent = `${equippedCount} EQUIPPED`;
 
+      list.innerHTML = '';
       if (entries.length === 0) {
-        list.innerHTML = `<div class="text-[11px] text-netred-muted italic py-1.5 text-center">No Battlegloves, Smart Glasses/Ears, External Frames, or Cyberchairs added.</div>`;
+        list.innerHTML = `<div class="text-[11px] text-netred-muted italic text-center py-2">No cyberware-mimicking gear, external frames, or cyberchairs added.</div>`;
         return;
       }
 
-      list.innerHTML = '';
       entries.forEach((entry, idx) => {
         const def = CYBERGEAR_CATALOG.find(c => c.id === entry.itemId) || CYBERGEAR_CATALOG[0];
         const card = document.createElement('div');
-        card.className = 'border border-netred-border bg-white p-2 space-y-2 text-xs';
+        card.className = 'bg-white border border-netred-border p-2 space-y-1.5 text-xs';
 
-        const headerRow = document.createElement('div');
-        headerRow.className = 'flex flex-wrap items-center gap-2';
+        const top = document.createElement('div');
+        top.className = 'flex flex-wrap items-center justify-between gap-2';
 
         const sel = document.createElement('select');
         sel.className = 'field-input flex-1 min-w-[180px] py-1 text-xs font-bold';
-        const groups = [...new Set(CYBERGEAR_CATALOG.map(c => c.group))];
-        groups.forEach(gName => {
-          const og = document.createElement('optgroup');
-          og.label = gName;
-          CYBERGEAR_CATALOG.filter(c => c.group === gName).forEach(it => {
-            const opt = document.createElement('option');
-            opt.value = it.id;
-            opt.textContent = `${it.name} (${it.cost})`;
-            if (it.id === entry.itemId) opt.selected = true;
-            og.appendChild(opt);
-          });
-          sel.appendChild(og);
+        CYBERGEAR_CATALOG.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.id;
+          opt.textContent = `${c.name} [${c.group} • ${c.cost}]`;
+          if (entry.itemId === c.id) opt.selected = true;
+          sel.appendChild(opt);
         });
-        sel.onchange = () => updateCybergearItem(idx, sel.value);
+        sel.onchange = () => updateCybergearEntry(idx, 'itemId', sel.value);
 
-        const eqBtn = document.createElement('button');
-        eqBtn.type = 'button';
-        eqBtn.className = entry.equipped ? 'btn-red py-1 px-2.5 text-[10px]' : 'btn-outline py-1 px-2.5 text-[10px]';
-        eqBtn.textContent = entry.equipped ? 'EQUIPPED' : 'UNEQUIPPED';
-        eqBtn.onclick = () => toggleCybergearEquipped(idx);
+        const rightControls = document.createElement('div');
+        rightControls.className = 'flex items-center gap-2 shrink-0';
+
+        const eqLbl = document.createElement('label');
+        eqLbl.className = 'flex items-center gap-1 text-[10px] font-black uppercase cursor-pointer text-netred-crimson';
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.checked = Boolean(entry.equipped);
+        chk.className = 'accent-[#b20000]';
+        chk.onchange = () => updateCybergearEntry(idx, 'equipped', chk.checked);
+        eqLbl.appendChild(chk);
+        eqLbl.appendChild(document.createTextNode('EQUIPPED'));
 
         const rmBtn = document.createElement('button');
         rmBtn.type = 'button';
-        rmBtn.className = 'btn-outline py-1 px-2 text-[10px] no-print';
+        rmBtn.className = 'btn-outline py-0.5 px-2 text-[10px] no-print';
         rmBtn.textContent = '×';
         rmBtn.onclick = () => removeCybergearEntry(idx);
 
-        headerRow.appendChild(sel);
-        headerRow.appendChild(eqBtn);
-        headerRow.appendChild(rmBtn);
-        card.appendChild(headerRow);
+        rightControls.appendChild(eqLbl);
+        rightControls.appendChild(rmBtn);
+        top.appendChild(sel);
+        top.appendChild(rightControls);
+        card.appendChild(top);
 
-        const summary = document.createElement('div');
-        summary.className = 'text-[11px] text-netred-muted leading-snug';
-        summary.textContent = def.summary || '';
-        card.appendChild(summary);
+        const sumDiv = document.createElement('div');
+        sumDiv.className = 'text-[11px] text-netred-muted leading-snug';
+        sumDiv.textContent = def.summary || '';
+        card.appendChild(sumDiv);
 
-        // Primary option slots
-        if (def.optionCategory && def.optionSlots > 0) {
-          const slotsGrid = document.createElement('div');
-          slotsGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1 border-t border-gray-200';
-          const preList = Array.isArray(def.preinstalledOptions) ? def.preinstalledOptions : [];
+        if (def.optionCategory && Number(def.optionSlots) > 0) {
+          const allowed = getAllowedOptionsForCybergear(def, def.optionCategory);
+          const optBox = document.createElement('div');
+          optBox.className = 'border-t border-gray-200 pt-1.5 space-y-1';
+          optBox.innerHTML = `<div class="text-[9px] font-black uppercase text-netred-crimson">INSTALLED ${def.optionCategory.toUpperCase()} OPTIONS (${def.optionSlots} ${def.slotUnit || 'SLOTS'})</div>`;
+          const optsArr = Array.isArray(entry.options) ? entry.options : [];
+          const preArr = Array.isArray(def.preinstalledOptions) ? def.preinstalledOptions : [];
 
           for (let s = 0; s < def.optionSlots; s++) {
-            const isPre = s < preList.length;
-            const currentVal = isPre ? preList[s] : (entry.options?.[s] || '');
-            const slotSel = document.createElement('select');
-            slotSel.className = 'field-input py-1 text-[11px]';
-            if (isPre) slotSel.disabled = true;
-
-            const emptyOpt = document.createElement('option');
-            emptyOpt.value = '';
-            emptyOpt.textContent = `— Slot ${s + 1} (${def.slotUnit || 'SLOT'}) —`;
-            slotSel.appendChild(emptyOpt);
-
-            const catGroups = CYBERWARE_DATA[def.optionCategory] || [];
-            catGroups.forEach(cg => {
-              if (cg.group === 'Foundationware') return;
-              if (def.excludeCoverings && cg.group === 'Coverings') return;
-              (cg.items || []).forEach(optItem => {
-                if (def.allowedEyeOptions && !def.allowedEyeOptions.includes(optItem.name)) return;
-                const opt = document.createElement('option');
-                opt.value = optItem.name;
-                opt.textContent = isPre ? `${optItem.name} [PREINSTALLED]` : optItem.name;
-                if (currentVal === optItem.name) opt.selected = true;
-                slotSel.appendChild(opt);
-              });
+            const isPre = s < preArr.length;
+            const curVal = isPre ? preArr[s] : (optsArr[s] || '');
+            const oSel = document.createElement('select');
+            oSel.className = 'field-input py-0.5 text-[11px]';
+            oSel.disabled = isPre;
+            const bOpt = document.createElement('option');
+            bOpt.value = '';
+            bOpt.textContent = '— Empty Option Slot —';
+            oSel.appendChild(bOpt);
+            allowed.forEach(it => {
+              const opt = document.createElement('option');
+              opt.value = it.name;
+              opt.textContent = `${it.name} (${it.slotsUsed || 1} slot)`;
+              if (opt.value === curVal) opt.selected = true;
+              oSel.appendChild(opt);
             });
-
-            if (!isPre) {
-              slotSel.onchange = () => updateCybergearOptionSlot(idx, s, slotSel.value, false);
-            }
-            slotsGrid.appendChild(slotSel);
-            enhanceSelect(slotSel);
+            oSel.onchange = () => updateCybergearOption(idx, 'options', s, oSel.value);
+            optBox.appendChild(oSel);
+            enhanceSelect(oSel);
           }
-          card.appendChild(slotsGrid);
+          card.appendChild(optBox);
         }
 
-        // Secondary Cyberfinger slots (e.g. Dynalar Xtra-Dex Smart Glove)
-        if (def.secondaryOptionCategory && def.secondaryOptionSlots > 0) {
-          const secGrid = document.createElement('div');
-          secGrid.className = 'grid grid-cols-1 sm:grid-cols-3 gap-1.5 pt-1 border-t border-dashed border-gray-300';
+        if (def.secondaryOptionCategory && Number(def.secondaryOptionSlots) > 0) {
+          const allowedSec = getAllowedOptionsForCybergear(def, def.secondaryOptionCategory);
+          const secBox = document.createElement('div');
+          secBox.className = 'border-t border-gray-200 pt-1.5 space-y-1';
+          secBox.innerHTML = `<div class="text-[9px] font-black uppercase text-netred-ink">INSTALLED ${def.secondaryOptionCategory.toUpperCase()} OPTIONS (${def.secondaryOptionSlots} ${def.secondarySlotUnit || 'SLOTS'})</div>`;
+          const secArr = Array.isArray(entry.secondaryOptions) ? entry.secondaryOptions : [];
           for (let s = 0; s < def.secondaryOptionSlots; s++) {
-            const currentVal = entry.secondaryOptions?.[s] || '';
-            const slotSel = document.createElement('select');
-            slotSel.className = 'field-input py-1 text-[11px]';
-            const emptyOpt = document.createElement('option');
-            emptyOpt.value = '';
-            emptyOpt.textContent = `— Finger ${s + 1} —`;
-            slotSel.appendChild(emptyOpt);
-
-            const catGroups = CYBERWARE_DATA[def.secondaryOptionCategory] || [];
-            catGroups.forEach(cg => {
-              if (cg.group !== 'Cyberfingers') return;
-              (cg.items || []).forEach(optItem => {
-                const opt = document.createElement('option');
-                opt.value = optItem.name;
-                opt.textContent = optItem.name;
-                if (currentVal === optItem.name) opt.selected = true;
-                slotSel.appendChild(opt);
-              });
+            const curVal = secArr[s] || '';
+            const oSel = document.createElement('select');
+            oSel.className = 'field-input py-0.5 text-[11px]';
+            const bOpt = document.createElement('option');
+            bOpt.value = '';
+            bOpt.textContent = '— Empty Finger Slot —';
+            oSel.appendChild(bOpt);
+            allowedSec.forEach(it => {
+              const opt = document.createElement('option');
+              opt.value = it.name;
+              opt.textContent = `${it.name} (${it.slotsUsed || 1} finger)`;
+              if (opt.value === curVal) opt.selected = true;
+              oSel.appendChild(opt);
             });
-            slotSel.onchange = () => updateCybergearOptionSlot(idx, s, slotSel.value, true);
-            secGrid.appendChild(slotSel);
-            enhanceSelect(slotSel);
+            oSel.onchange = () => updateCybergearOption(idx, 'secondaryOptions', s, oSel.value);
+            secBox.appendChild(oSel);
+            enhanceSelect(oSel);
           }
-          card.appendChild(secGrid);
+          card.appendChild(secBox);
         }
 
         list.appendChild(card);
@@ -6221,761 +5872,304 @@ CREATE POLICY "Authenticated delete own character_sheets"
     }
 
     function updateGear(idx, field, val) {
-      if (!state.gear[idx]) return;
-      state.gear[idx][field] = field === 'qty' ? Math.max(0, Number(val) || 0) : val;
+      const g = state.gear[idx];
+      if (!g) return;
+      if (field === 'qty') {
+        g.qty = Math.max(0, Number(val) || 0);
+      } else {
+        g.notes = val;
+      }
     }
 
     function renderGear() {
       const tbody = document.getElementById('gearBody');
       if (!tbody) return;
-      const items = Array.isArray(state.gear) ? state.gear : [];
-      if (items.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" class="py-3 text-center text-netred-muted italic">No standard gear listed. Click + ADD GEAR to add items.</td></tr>`;
+      tbody.innerHTML = '';
+      const gearList = Array.isArray(state.gear) ? state.gear : [];
+      if (gearList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-netred-muted italic">No gear logged. Click + ADD GEAR to add items.</td></tr>`;
         return;
       }
-      tbody.innerHTML = items.map((g, idx) => `
-        <tr>
-          <td class="py-1 pr-1"><input type="text" value="${escapeHtml(g.name)}" placeholder="Item name..." oninput="updateGear(${idx}, 'name', this.value)" class="field-input" /></td>
-          <td class="py-1 px-1"><input type="number" min="0" value="${Number(g.qty) || 0}" oninput="updateGear(${idx}, 'qty', this.value)" class="field-input text-center font-bold" /></td>
-          <td class="py-1 px-1"><input type="text" value="${escapeHtml(g.notes)}" placeholder="Notes..." oninput="updateGear(${idx}, 'notes', this.value)" class="field-input" /></td>
-          <td class="py-1 pl-1 text-center no-print"><button type="button" onclick="removeGear(${idx})" class="btn-outline py-0.5 px-1.5 text-[10px]">×</button></td>
-        </tr>
-      `).join('');
+
+      gearList.forEach((g, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-1.5 pr-1"><input type="text" value="${escapeHtml(g.name)}" placeholder="Item Name..." oninput="state.gear[${idx}].name = this.value" class="field-input" /></td>
+          <td class="py-1.5 px-1"><input type="number" min="0" value="${Number(g.qty) || 0}" oninput="updateGear(${idx}, 'qty', this.value)" class="field-input text-center font-bold" /></td>
+          <td class="py-1.5 px-1"><input type="text" value="${escapeHtml(g.notes)}" placeholder="Notes..." oninput="updateGear(${idx}, 'notes', this.value)" class="field-input" /></td>
+          <td class="py-1.5 pl-1 text-center no-print"><button type="button" onclick="removeGear(${idx})" class="btn-outline py-0.5 px-1.5 text-[10px]">×</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Netrunner Cyberdecks & Storage
+    function renderNetrunnerSection() {
+      const sec = document.getElementById('netrunnerSection');
+      const netRank = getHighestRoleRank('Netrunner');
+      if (!sec) return;
+      sec.classList.toggle('hidden', netRank <= 0);
+      if (netRank <= 0) return;
+
+      const ifaceEl = document.getElementById('netrunnerInterfaceDisplay');
+      const actEl = document.getElementById('netrunnerActionsDisplay');
+      const netActions = netRank >= 7 ? 4 : (netRank >= 4 ? 3 : 2);
+      if (ifaceEl) ifaceEl.textContent = String(netRank);
+      if (actEl) actEl.textContent = String(netActions);
+
+      const decksContainer = document.getElementById('cyberdecksContainer');
+      const storageContainer = document.getElementById('netrunnerStorageContainer');
+      const storageBadge = document.getElementById('netrunnerStorageCount');
+      if (!decksContainer || !storageContainer) return;
+
+      const storage = Array.isArray(state.netrunnerStorage) ? state.netrunnerStorage : [];
+      if (storageBadge) storageBadge.textContent = `${storage.length} ITEM${storage.length === 1 ? '' : 'S'}`;
+
+      storageContainer.innerHTML = '';
+      if (storage.length === 0) {
+        storageContainer.innerHTML = `<div class="text-[11px] text-netred-muted italic text-center py-3">Storage is empty. Click + ADD ITEM to add Programs, Black ICE, or Hardware.</div>`;
+      } else {
+        storage.forEach((item, sIdx) => {
+          const card = document.createElement('div');
+          card.className = 'bg-white border border-netred-border p-2 flex items-start justify-between gap-2 text-xs cursor-grab active:cursor-grabbing';
+          card.draggable = true;
+          card.ondragstart = (e) => {
+            draggedNetrunnerStorageIdx = sIdx;
+            if (e.dataTransfer) {
+              e.dataTransfer.setData('text/plain', String(sIdx));
+              e.dataTransfer.effectAllowed = 'copyMove';
+            }
+          };
+
+          const statLine = item.category === 'Black ICE'
+            ? `PER ${item.per || 0} / SPD ${item.spd || 0} / ATK ${item.atk || 0} / DEF ${item.def || 0} / REZ ${item.rez || 0}`
+            : `ATK ${item.atk || 0} / DEF ${item.def || 0} / REZ ${item.rez || 0}`;
+
+          card.innerHTML = `
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-black text-netred-ink">${escapeHtml(item.name)}</span>
+                <span class="bg-netred-border text-white px-1.5 py-0.2 text-[9px] font-black uppercase">${escapeHtml(item.category)}</span>
+                <span class="text-[10px] font-black text-netred-crimson">${Number(item.slots) || 1} SLOT${(Number(item.slots) || 1) === 1 ? '' : 'S'}</span>
+              </div>
+              <div class="text-[10px] font-bold text-netred-muted">${escapeHtml(statLine)}</div>
+              <div class="text-[11px] text-netred-ink leading-snug">${escapeHtml(item.effect || '')}</div>
+            </div>
+            <button type="button" onclick="removeNetrunnerStorageItem(${sIdx})" class="btn-outline py-0.5 px-1.5 text-[10px] no-print shrink-0">×</button>
+          `;
+          storageContainer.appendChild(card);
+        });
+      }
+
+      decksContainer.innerHTML = '';
+      const decks = Array.isArray(state.cyberdecks) ? state.cyberdecks : [];
+      if (decks.length === 0) {
+        decksContainer.innerHTML = `<div class="dark-box p-4 text-center text-xs text-netred-muted italic">No Cyberdecks equipped. Click + ADD CYBERDECK above.</div>`;
+        return;
+      }
+
+      decks.forEach((deck, dIdx) => {
+        const model = CYBERDECK_MODELS.find(m => m.id === deck.modelId) || CYBERDECK_MODELS[0];
+        const maxSlots = deck.modelId === 'custom' ? Math.max(1, Number(deck.customSlots) || 7) : model.slots;
+        const installedIds = Array.isArray(deck.installedIds) ? deck.installedIds : [];
+        const installedItems = installedIds
+          .map(id => storage.find(s => s.id === id))
+          .filter(Boolean);
+        const usedSlots = installedItems.reduce((sum, it) => sum + (Number(it.slots) || 1), 0);
+
+        const deckBox = document.createElement('div');
+        deckBox.className = 'dark-box bg-netred-subpanel flex flex-col';
+        deckBox.ondragover = (e) => {
+          e.preventDefault();
+          deckBox.classList.add('ring-2', 'ring-[#b20000]');
+        };
+        deckBox.ondragleave = () => {
+          deckBox.classList.remove('ring-2', 'ring-[#b20000]');
+        };
+        deckBox.ondrop = (e) => {
+          e.preventDefault();
+          deckBox.classList.remove('ring-2', 'ring-[#b20000]');
+          const idx = draggedNetrunnerStorageIdx !== null
+            ? draggedNetrunnerStorageIdx
+            : Number(e.dataTransfer?.getData('text/plain'));
+          draggedNetrunnerStorageIdx = null;
+          if (!Number.isNaN(idx)) installNetrunnerItemToDeck(dIdx, idx);
+        };
+
+        const header = document.createElement('div');
+        header.className = 'sub-section-bar';
+        header.innerHTML = `
+          <span>CYBERDECK #${dIdx + 1}</span>
+          <div class="flex items-center gap-1.5">
+            <span class="sub-section-badge">${usedSlots}/${maxSlots} SLOTS</span>
+            <button type="button" onclick="removeCyberdeck(${dIdx})" class="bg-netred-crimson text-white px-1.5 py-0.2 text-[10px] font-black uppercase hover:bg-black no-print">×</button>
+          </div>
+        `;
+        deckBox.appendChild(header);
+
+        const body = document.createElement('div');
+        body.className = 'p-2.5 space-y-2 text-xs';
+
+        const ctrlRow = document.createElement('div');
+        ctrlRow.className = 'flex flex-wrap items-center gap-2';
+        const mSel = document.createElement('select');
+        mSel.className = 'field-input flex-1 min-w-[180px] py-1 text-xs font-bold';
+        CYBERDECK_MODELS.forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m.id;
+          opt.textContent = m.name;
+          if (deck.modelId === m.id) opt.selected = true;
+          mSel.appendChild(opt);
+        });
+        mSel.onchange = () => {
+          deck.modelId = mSel.value;
+          renderNetrunnerSection();
+        };
+        ctrlRow.appendChild(mSel);
+
+        if (deck.modelId === 'custom') {
+          const cLbl = document.createElement('label');
+          cLbl.className = 'flex items-center gap-1 text-[10px] font-black uppercase';
+          cLbl.innerHTML = `<span>SLOTS:</span>`;
+          const cInp = document.createElement('input');
+          cInp.type = 'number';
+          cInp.min = '1';
+          cInp.max = '20';
+          cInp.value = String(maxSlots);
+          cInp.className = 'red-input w-14 text-center py-0.5 px-1 font-bold';
+          cInp.oninput = () => {
+            deck.customSlots = Math.max(1, Number(cInp.value) || 1);
+            renderNetrunnerSection();
+          };
+          cLbl.appendChild(cInp);
+          ctrlRow.appendChild(cLbl);
+        }
+
+        body.appendChild(ctrlRow);
+        enhanceSelect(mSel);
+
+        if (model.description) {
+          const desc = document.createElement('div');
+          desc.className = 'text-[10px] text-netred-muted font-bold';
+          desc.textContent = model.description;
+          body.appendChild(desc);
+        }
+
+        const instWrap = document.createElement('div');
+        instWrap.className = 'space-y-1 border-t border-gray-300 pt-1.5';
+        if (installedItems.length === 0) {
+          instWrap.innerHTML = `<div class="text-[11px] text-netred-muted italic py-2 text-center border border-dashed border-gray-400 bg-white">Drop Programs, Black ICE, or Hardware here (${Math.max(0, maxSlots - usedSlots)} slots free)</div>`;
+        } else {
+          installedItems.forEach(it => {
+            const row = document.createElement('div');
+            row.className = 'bg-white border border-gray-300 px-2 py-1 flex items-center justify-between gap-2 text-[11px]';
+            row.innerHTML = `
+              <div class="min-w-0 flex-1">
+                <span class="font-black text-netred-ink">${escapeHtml(it.name)}</span>
+                <span class="text-[9px] font-bold uppercase text-netred-crimson ml-1">[${escapeHtml(it.category)} • ${Number(it.slots) || 1}s]</span>
+              </div>
+              <button type="button" onclick="uninstallNetrunnerItemFromDeck(${dIdx}, '${escapeHtml(it.id)}')" class="btn-outline py-0 px-1.5 text-[10px] no-print">UNINSTALL</button>
+            `;
+            instWrap.appendChild(row);
+          });
+        }
+        body.appendChild(instWrap);
+        deckBox.appendChild(body);
+        decksContainer.appendChild(deckBox);
+      });
     }
 
     // Critical Injuries
     function addInjury() {
       if (!Array.isArray(state.injuries)) state.injuries = [];
-      state.injuries.push({ injuryId: 'broken_ribs', quickFixed: false });
+      state.injuries.push({ injuryId: CRITICAL_INJURIES_CATALOG[0].id, quickFixed: false });
       renderInjuries();
-      renderSkills();
       recalculateAll();
     }
 
     function removeInjury(idx) {
       state.injuries.splice(idx, 1);
       renderInjuries();
-      renderSkills();
       recalculateAll();
     }
 
     function updateInjury(idx, field, val) {
-      if (!state.injuries[idx]) return;
-      state.injuries[idx][field] = val;
-      renderInjuries();
-      renderSkills();
+      const entry = state.injuries[idx];
+      if (!entry) return;
+      if (field === 'injuryId') {
+        entry.injuryId = val;
+        renderInjuries();
+      } else if (field === 'quickFixed') {
+        entry.quickFixed = Boolean(val);
+      }
       recalculateAll();
     }
 
     function renderInjuries() {
       const list = document.getElementById('injuriesList');
       if (!list) return;
-      const injuries = Array.isArray(state.injuries) ? state.injuries : [];
-      if (injuries.length === 0) {
-        list.innerHTML = `<div class="text-xs text-netred-muted italic py-3 text-center">No active Critical Injuries. Click + ADD INJURY if suffered in combat.</div>`;
+      list.innerHTML = '';
+      const entries = Array.isArray(state.injuries) ? state.injuries : [];
+      if (entries.length === 0) {
+        list.innerHTML = `<div class="text-xs text-netred-muted italic text-center py-4">No Critical Injuries suffered.</div>`;
         return;
       }
-      list.innerHTML = '';
-      injuries.forEach((entry, idx) => {
+
+      entries.forEach((entry, idx) => {
         const def = CRITICAL_INJURIES_CATALOG.find(i => i.id === entry.injuryId) || CRITICAL_INJURIES_CATALOG[0];
         const card = document.createElement('div');
-        card.className = 'dark-box bg-netred-subpanel p-2 space-y-1.5 text-xs';
+        card.className = 'dark-box p-2.5 bg-netred-subpanel space-y-1.5 text-xs';
 
         const top = document.createElement('div');
-        top.className = 'flex flex-wrap items-center gap-1.5';
+        top.className = 'flex flex-wrap items-center justify-between gap-2';
 
         const sel = document.createElement('select');
-        sel.className = 'field-input flex-1 min-w-[150px] py-1 text-xs font-bold';
+        sel.className = 'field-input flex-1 min-w-[160px] py-1 text-xs font-bold';
         CRITICAL_INJURIES_CATALOG.forEach(inj => {
           const opt = document.createElement('option');
           opt.value = inj.id;
           opt.textContent = `${inj.name} (${inj.location})`;
-          if (inj.id === entry.injuryId) opt.selected = true;
+          if (entry.injuryId === inj.id) opt.selected = true;
           sel.appendChild(opt);
         });
         sel.onchange = () => updateInjury(idx, 'injuryId', sel.value);
 
-        const qfBtn = document.createElement('button');
-        qfBtn.type = 'button';
-        qfBtn.className = entry.quickFixed ? 'btn-dark py-1 px-2 text-[9px]' : 'btn-outline py-1 px-2 text-[9px]';
-        qfBtn.textContent = entry.quickFixed ? 'QUICK FIXED' : 'QUICK FIX';
-        qfBtn.onclick = () => updateInjury(idx, 'quickFixed', !entry.quickFixed);
+        const right = document.createElement('div');
+        right.className = 'flex items-center gap-2 shrink-0';
+
+        const qfLbl = document.createElement('label');
+        qfLbl.className = 'flex items-center gap-1 text-[10px] font-black uppercase cursor-pointer';
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.checked = Boolean(entry.quickFixed);
+        chk.className = 'accent-[#b20000]';
+        chk.onchange = () => updateInjury(idx, 'quickFixed', chk.checked);
+        qfLbl.appendChild(chk);
+        qfLbl.appendChild(document.createTextNode('QUICK FIXED'));
 
         const rmBtn = document.createElement('button');
         rmBtn.type = 'button';
-        rmBtn.className = 'btn-outline py-1 px-1.5 text-[10px] no-print';
+        rmBtn.className = 'btn-outline py-0.5 px-2 text-[10px] no-print';
         rmBtn.textContent = '×';
         rmBtn.onclick = () => removeInjury(idx);
 
+        right.appendChild(qfLbl);
+        right.appendChild(rmBtn);
         top.appendChild(sel);
-        top.appendChild(qfBtn);
-        top.appendChild(rmBtn);
+        top.appendChild(right);
+        card.appendChild(top);
 
         const info = document.createElement('div');
-        info.className = 'bg-white border border-gray-300 p-1.5 text-[11px] space-y-0.5';
+        info.className = 'text-[11px] bg-white border border-gray-300 p-2 space-y-0.5 text-netred-ink';
         info.innerHTML = `
-          <div class="${entry.quickFixed ? 'line-through text-netred-muted' : 'text-netred-ink'}"><strong>Effect:</strong> ${escapeHtml(def.effect)}</div>
-          <div class="text-[10px] text-netred-muted"><strong>Quick Fix:</strong> ${escapeHtml(def.quickFix)} &bull; <strong>Treatment:</strong> ${escapeHtml(def.treatment)}</div>
+          <div><strong class="text-netred-crimson uppercase">EFFECT:</strong> ${escapeHtml(def.effect)}</div>
+          <div class="text-[10px] text-netred-muted"><strong>QUICK FIX:</strong> ${escapeHtml(def.quickFix)} &bull; <strong>TREATMENT:</strong> ${escapeHtml(def.treatment)}</div>
         `;
-
-        card.appendChild(top);
         card.appendChild(info);
+
         list.appendChild(card);
         enhanceSelect(sel);
       });
-    }
-
-    // =========================================================================
-    // NETRUNNER SECTION (CYBERDECKS, PROGRAMS & HARDWARE)
-    // =========================================================================
-    function renderNetrunnerSection() {
-      const sec = document.getElementById('netrunnerSection');
-      if (!sec) return;
-      const interfaceRank = getHighestRoleRank('Netrunner');
-      if (interfaceRank <= 0) {
-        sec.classList.add('hidden');
-        return;
-      }
-      sec.classList.remove('hidden');
-
-      const intDisplay = document.getElementById('netrunnerInterfaceDisplay');
-      const actDisplay = document.getElementById('netrunnerActionsDisplay');
-      const netActions = interfaceRank >= 10 ? 5 : (interfaceRank >= 7 ? 4 : (interfaceRank >= 4 ? 3 : 2));
-      if (intDisplay) intDisplay.textContent = String(interfaceRank);
-      if (actDisplay) actDisplay.textContent = String(netActions);
-
-      const decksContainer = document.getElementById('cyberdecksContainer');
-      const storageContainer = document.getElementById('netrunnerStorageContainer');
-      const storageCount = document.getElementById('netrunnerStorageCount');
-      if (!decksContainer || !storageContainer) return;
-
-      const decks = Array.isArray(state.cyberdecks) ? state.cyberdecks : [];
-      const storage = Array.isArray(state.netrunnerStorage) ? state.netrunnerStorage : [];
-
-      if (storageCount) storageCount.textContent = `${storage.length} ITEMS`;
-
-      if (decks.length === 0) {
-        decksContainer.innerHTML = `<div class="dark-box bg-netred-subpanel p-4 text-center text-xs text-netred-muted italic">No Cyberdeck equipped. Click + ADD CYBERDECK above to configure your deck.</div>`;
-      } else {
-        decksContainer.innerHTML = '';
-        decks.forEach((deck, dIdx) => {
-          const model = CYBERDECK_MODELS.find(m => m.id === deck.modelId) || CYBERDECK_MODELS[0];
-          const maxSlots = deck.modelId === 'custom' ? (Number(deck.customSlots) || 7) : model.slots;
-          const installedIds = Array.isArray(deck.installedIds) ? deck.installedIds : [];
-          const installedItems = installedIds.map(id => storage.find(it => it.id === id)).filter(Boolean);
-          const usedSlots = installedItems.reduce((sum, it) => sum + (Number(it.slots) || 1), 0);
-
-          const deckCard = document.createElement('div');
-          deckCard.className = 'dark-box bg-netred-subpanel flex flex-col';
-          deckCard.ondragover = (e) => { e.preventDefault(); deckCard.classList.add('ring-2', 'ring-netred-crimson'); };
-          deckCard.ondragleave = () => deckCard.classList.remove('ring-2', 'ring-netred-crimson');
-          deckCard.ondrop = (e) => {
-            e.preventDefault();
-            deckCard.classList.remove('ring-2', 'ring-netred-crimson');
-            if (draggedNetrunnerStorageIdx !== null) {
-              installNetrunnerItemToDeck(dIdx, draggedNetrunnerStorageIdx);
-              draggedNetrunnerStorageIdx = null;
-            }
-          };
-
-          const header = document.createElement('div');
-          header.className = 'sub-section-bar';
-          header.innerHTML = `
-            <span>CYBERDECK #${dIdx + 1}</span>
-            <div class="flex items-center gap-1.5">
-              <span class="sub-section-badge">${usedSlots}/${maxSlots} SLOTS</span>
-              <button type="button" onclick="removeCyberdeck(${dIdx})" class="bg-netred-crimson text-white px-1.5 py-0.5 text-[10px] font-black uppercase no-print">×</button>
-            </div>
-          `;
-          deckCard.appendChild(header);
-
-          const body = document.createElement('div');
-          body.className = 'p-2 space-y-2 text-xs';
-
-          const modelSel = document.createElement('select');
-          modelSel.className = 'field-input py-1 text-xs font-bold';
-          CYBERDECK_MODELS.forEach(m => {
-            const opt = document.createElement('option');
-            opt.value = m.id;
-            opt.textContent = m.name;
-            if (m.id === deck.modelId) opt.selected = true;
-            modelSel.appendChild(opt);
-          });
-          modelSel.onchange = () => {
-            deck.modelId = modelSel.value;
-            renderNetrunnerSection();
-          };
-          body.appendChild(modelSel);
-          enhanceSelect(modelSel);
-
-          const instList = document.createElement('div');
-          instList.className = 'space-y-1';
-          if (installedItems.length === 0) {
-            instList.innerHTML = `<div class="border border-dashed border-gray-400 bg-white p-2 text-center text-[11px] text-netred-muted italic">Drag Programs or Hardware here to install</div>`;
-          } else {
-            installedItems.forEach(it => {
-              const row = document.createElement('div');
-              row.className = 'bg-white border border-netred-border p-1.5 flex items-center justify-between gap-2 text-[11px]';
-              row.innerHTML = `
-                <div class="min-w-0 flex-1">
-                  <div class="font-black text-netred-ink">${escapeHtml(it.name)} <span class="text-netred-crimson">[${escapeHtml(it.category)} • ${it.slots}S]</span></div>
-                  <div class="text-[10px] text-netred-muted truncate">${escapeHtml(it.effect || '')}</div>
-                </div>
-                <button type="button" onclick="uninstallNetrunnerItemFromDeck(${dIdx}, '${escapeHtml(it.id)}')" class="btn-outline py-0.5 px-1.5 text-[9px] shrink-0">UNINSTALL</button>
-              `;
-              instList.appendChild(row);
-            });
-          }
-          body.appendChild(instList);
-          deckCard.appendChild(body);
-          decksContainer.appendChild(deckCard);
-        });
-      }
-
-      // Render Storage
-      storageContainer.innerHTML = '';
-      if (storage.length === 0) {
-        storageContainer.innerHTML = `<div class="text-center text-[11px] text-netred-muted italic py-3">Storage empty. Click + ADD ITEM to acquire Programs or Hardware.</div>`;
-      } else {
-        storage.forEach((it, sIdx) => {
-          const itemEl = document.createElement('div');
-          itemEl.draggable = true;
-          itemEl.className = 'bg-white border border-netred-border p-2 flex items-start justify-between gap-2 text-[11px] cursor-grab';
-          itemEl.ondragstart = () => { draggedNetrunnerStorageIdx = sIdx; };
-          itemEl.innerHTML = `
-            <div class="min-w-0 flex-1">
-              <div class="font-black text-netred-ink">${escapeHtml(it.name)} <span class="text-netred-crimson">(${escapeHtml(it.category)} • ${it.slots}S)</span></div>
-              <div class="text-[10px] text-netred-muted">${escapeHtml(it.effect || '')}</div>
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              ${decks.length > 0 ? `<button type="button" onclick="installNetrunnerItemToDeck(0, ${sIdx})" class="btn-dark py-0.5 px-1.5 text-[9px]">INSTALL</button>` : ''}
-              <button type="button" onclick="removeNetrunnerStorageItem(${sIdx})" class="btn-outline py-0.5 px-1.5 text-[9px]">×</button>
-            </div>
-          `;
-          storageContainer.appendChild(itemEl);
-        });
-      }
-    }
-
-    function addCyberdeck() {
-      if (!Array.isArray(state.cyberdecks)) state.cyberdecks = [];
-      state.cyberdecks.push({ modelId: 'standard', customSlots: 7, installedIds: [] });
-      renderNetrunnerSection();
-    }
-
-    function removeCyberdeck(idx) {
-      state.cyberdecks.splice(idx, 1);
-      renderNetrunnerSection();
-    }
-
-    function installNetrunnerItemToDeck(deckIdx, storageIdx) {
-      const deck = state.cyberdecks[deckIdx];
-      const item = state.netrunnerStorage[storageIdx];
-      if (!deck || !item) return;
-      if (!Array.isArray(deck.installedIds)) deck.installedIds = [];
-      if (deck.installedIds.includes(item.id)) {
-        showToast('ITEM ALREADY INSTALLED IN THIS DECK');
-        return;
-      }
-      const model = CYBERDECK_MODELS.find(m => m.id === deck.modelId) || CYBERDECK_MODELS[0];
-      const maxSlots = deck.modelId === 'custom' ? (Number(deck.customSlots) || 7) : model.slots;
-      const usedSlots = deck.installedIds
-        .map(id => state.netrunnerStorage.find(s => s.id === id))
-        .filter(Boolean)
-        .reduce((sum, s) => sum + (Number(s.slots) || 1), 0);
-
-      if (usedSlots + (Number(item.slots) || 1) > maxSlots) {
-        showToast('NOT ENOUGH CYBERDECK SLOTS');
-        return;
-      }
-      deck.installedIds.push(item.id);
-      renderNetrunnerSection();
-    }
-
-    function uninstallNetrunnerItemFromDeck(deckIdx, itemId) {
-      const deck = state.cyberdecks[deckIdx];
-      if (!deck || !Array.isArray(deck.installedIds)) return;
-      deck.installedIds = deck.installedIds.filter(id => id !== itemId);
-      renderNetrunnerSection();
-    }
-
-    function removeNetrunnerStorageItem(idx) {
-      const item = state.netrunnerStorage[idx];
-      if (item) {
-        (state.cyberdecks || []).forEach(d => {
-          if (Array.isArray(d.installedIds)) {
-            d.installedIds = d.installedIds.filter(id => id !== item.id);
-          }
-        });
-      }
-      state.netrunnerStorage.splice(idx, 1);
-      renderNetrunnerSection();
-    }
-
-    function addNetrunnerStorageItem() {
-      const modal = document.getElementById('netrunnerItemModal');
-      const sel = document.getElementById('nrModalCatalogSel');
-      if (!modal || !sel) return;
-      sel.innerHTML = '';
-      NETRUNNER_PROGRAM_CATALOG.forEach(p => {
-        const opt = document.createElement('option');
-        opt.value = p.id;
-        opt.textContent = `${p.name} [${p.category} • ${p.slots} Slot${p.slots === 1 ? '' : 's'}]`;
-        sel.appendChild(opt);
-      });
-      onNetrunnerModalCatalogChange();
-      modal.classList.remove('hidden');
-    }
-
-    function closeNetrunnerItemModal() {
-      document.getElementById('netrunnerItemModal')?.classList.add('hidden');
-    }
-
-    function onNetrunnerModalCatalogChange() {
-      const sel = document.getElementById('nrModalCatalogSel');
-      const customWrap = document.getElementById('nrModalCustomFields');
-      const prevClass = document.getElementById('nrModalPreviewClass');
-      const prevStats = document.getElementById('nrModalPreviewStats');
-      const prevEffect = document.getElementById('nrModalPreviewEffect');
-      const def = NETRUNNER_PROGRAM_CATALOG.find(p => p.id === sel?.value) || NETRUNNER_PROGRAM_CATALOG[0];
-
-      if (def.id === 'custom_item') {
-        customWrap?.classList.remove('hidden');
-      } else {
-        customWrap?.classList.add('hidden');
-      }
-
-      if (prevClass) prevClass.textContent = `${def.category.toUpperCase()} • ${def.slots} SLOT${def.slots === 1 ? '' : 'S'}`;
-      if (prevStats) {
-        prevStats.textContent = def.category === 'Black ICE'
-          ? `PER ${def.per || 0} / SPD ${def.spd || 0} / ATK ${def.atk || 0} / DEF ${def.def || 0} / REZ ${def.rez || 0}`
-          : `ATK ${def.atk || 0} / DEF ${def.def || 0} / REZ ${def.rez || 0}`;
-      }
-      if (prevEffect) prevEffect.textContent = def.effect || 'Custom program or hardware.';
-    }
-
-    function onNetrunnerModalCustomClassChange() {
-      const cls = document.getElementById('nrModalCustomClass')?.value;
-      const isIce = cls === 'Black ICE';
-      document.getElementById('nrModalCustomPerWrap')?.classList.toggle('hidden', !isIce);
-      document.getElementById('nrModalCustomSpdWrap')?.classList.toggle('hidden', !isIce);
-    }
-
-    function confirmAddNetrunnerStorageItem() {
-      const selId = document.getElementById('nrModalCatalogSel')?.value;
-      const def = NETRUNNER_PROGRAM_CATALOG.find(p => p.id === selId) || NETRUNNER_PROGRAM_CATALOG[0];
-      if (!Array.isArray(state.netrunnerStorage)) state.netrunnerStorage = [];
-
-      const uid = `nr_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-      if (def.id === 'custom_item') {
-        const name = String(document.getElementById('nrModalCustomName')?.value || '').trim();
-        if (!name) {
-          showToast('ENTER CUSTOM PROGRAM/HARDWARE NAME');
-          return;
-        }
-        state.netrunnerStorage.push({
-          id: uid,
-          name,
-          category: document.getElementById('nrModalCustomClass')?.value || 'Booster',
-          slots: Math.max(0, Number(document.getElementById('nrModalCustomSlots')?.value) || 1),
-          per: Number(document.getElementById('nrModalCustomPer')?.value) || 0,
-          spd: Number(document.getElementById('nrModalCustomSpd')?.value) || 0,
-          atk: Number(document.getElementById('nrModalCustomAtk')?.value) || 0,
-          def: Number(document.getElementById('nrModalCustomDef')?.value) || 0,
-          rez: Number(document.getElementById('nrModalCustomRez')?.value) || 0,
-          effect: String(document.getElementById('nrModalCustomEffect')?.value || '').trim()
-        });
-      } else {
-        state.netrunnerStorage.push({ ...def, id: uid });
-      }
-      closeNetrunnerItemModal();
-      renderNetrunnerSection();
-      showToast('ADDED TO NETRUNNER STORAGE');
-    }
-
-    // =========================================================================
-    // CUSTOM MODALS (CYBERWARE, DRUGS, SKILLS)
-    // =========================================================================
-    function openCustomCyberwareModal() {
-      document.getElementById('customCwName').value = '';
-      document.getElementById('customCwHl').value = '7';
-      document.getElementById('customCwMaxHum').value = '2';
-      document.getElementById('customCwSlots').value = '1';
-      document.getElementById('customCwNotes').value = '';
-      document.getElementById('customCwIsFoundation').checked = false;
-      document.getElementById('customCwStatBonusesList').innerHTML = '';
-      document.getElementById('customCwSkillBonusesList').innerHTML = '';
-      onCustomCwCategoryChange();
-      document.getElementById('customCyberwareModal')?.classList.remove('hidden');
-    }
-
-    function closeCustomCyberwareModal() {
-      document.getElementById('customCyberwareModal')?.classList.add('hidden');
-    }
-
-    function onCustomCwCategoryChange() {
-      const cat = document.getElementById('customCwCategory')?.value;
-      const baseSel = document.getElementById('customCwBaseline');
-      const fWrap = document.getElementById('customCwFoundationWrap');
-      if (fWrap) {
-        fWrap.classList.toggle('hidden', !FOUNDATION_REQUIRED_CATEGORIES.has(cat));
-      }
-      if (!baseSel) return;
-      baseSel.innerHTML = `<option value="">— None (Build From Scratch) —</option>`;
-      (CYBERWARE_DATA[cat] || []).forEach(g => {
-        (g.items || []).forEach(it => {
-          const opt = document.createElement('option');
-          opt.value = it.name;
-          opt.textContent = it.name;
-          baseSel.appendChild(opt);
-        });
-      });
-    }
-
-    function updateCustomCwSlotMode() {
-      // Visual label toggle only
-    }
-
-    function applyCustomCwBaseline() {
-      const cat = document.getElementById('customCwCategory')?.value;
-      const baseName = document.getElementById('customCwBaseline')?.value;
-      if (!baseName) return;
-      const def = findCyberwareItemDef(baseName, cat);
-      if (!def) return;
-      document.getElementById('customCwHl').value = def.col1 || '0';
-      document.getElementById('customCwMaxHum').value = def.col2 || '0';
-      document.getElementById('customCwNotes').value = def.notes || '';
-      const isF = typeof def.optionSlots === 'number' && !def.slotsUsed;
-      document.getElementById('customCwIsFoundation').checked = isF;
-      document.getElementById('customCwSlots').value = isF ? String(def.optionSlots) : String(def.slotsUsed || 1);
-
-      document.getElementById('customCwStatBonusesList').innerHTML = '';
-      document.getElementById('customCwSkillBonusesList').innerHTML = '';
-      const eff = CYBERWARE_EFFECTS[baseName];
-      if (eff?.attributes) {
-        Object.entries(eff.attributes).forEach(([st, v]) => addCustomCwStatBonusRow(st, v));
-      }
-      if (eff?.skills) {
-        Object.entries(eff.skills).forEach(([skId, v]) => addCustomCwSkillBonusRow(skId, v));
-      }
-      if (eff?.subskills) {
-        Object.entries(eff.subskills).forEach(([subId, v]) => addCustomCwSkillBonusRow(subId, v));
-      }
-    }
-
-    function addCustomCwStatBonusRow(statKey = 'REF', value = 1) {
-      const list = document.getElementById('customCwStatBonusesList');
-      if (!list) return;
-      const row = document.createElement('div');
-      row.className = 'custom-cw-stat-row flex items-center gap-1.5';
-      const sel = document.createElement('select');
-      sel.className = 'custom-cw-stat-key field-input flex-1 py-1 text-xs';
-      STAT_KEYS.forEach(s => {
-        const opt = document.createElement('option');
-        opt.value = s;
-        opt.textContent = s;
-        if (s === statKey) opt.selected = true;
-        sel.appendChild(opt);
-      });
-      const valInp = document.createElement('input');
-      valInp.type = 'number';
-      valInp.value = String(value);
-      valInp.className = 'custom-cw-stat-val field-input w-16 text-center font-bold py-1 text-xs';
-      const rm = document.createElement('button');
-      rm.type = 'button';
-      rm.className = 'btn-outline py-1 px-2 text-[10px]';
-      rm.textContent = '×';
-      rm.onclick = () => row.remove();
-      row.appendChild(sel);
-      row.appendChild(valInp);
-      row.appendChild(rm);
-      list.appendChild(row);
-    }
-
-    function addCustomCwSkillBonusRow(skillId = 'perception', value = 2) {
-      const list = document.getElementById('customCwSkillBonusesList');
-      if (!list) return;
-      const row = document.createElement('div');
-      row.className = 'custom-cw-skill-row flex items-center gap-1.5';
-      const sel = document.createElement('select');
-      sel.className = 'custom-cw-skill-key field-input flex-1 py-1 text-xs';
-      const catalog = [...getAllSkillsCatalog(), ...KNOWN_SUBSKILL_DEFINITIONS];
-      const seen = new Set();
-      catalog.forEach(sk => {
-        if (seen.has(sk.id)) return;
-        seen.add(sk.id);
-        const opt = document.createElement('option');
-        opt.value = sk.id;
-        opt.textContent = `${sk.name} (${sk.stat})`;
-        if (sk.id === skillId) opt.selected = true;
-        sel.appendChild(opt);
-      });
-      const valInp = document.createElement('input');
-      valInp.type = 'number';
-      valInp.value = String(value);
-      valInp.className = 'custom-cw-skill-val field-input w-16 text-center font-bold py-1 text-xs';
-      const rm = document.createElement('button');
-      rm.type = 'button';
-      rm.className = 'btn-outline py-1 px-2 text-[10px]';
-      rm.textContent = '×';
-      rm.onclick = () => row.remove();
-      row.appendChild(sel);
-      row.appendChild(valInp);
-      row.appendChild(rm);
-      list.appendChild(row);
-    }
-
-    function saveCustomCyberware() {
-      const name = String(document.getElementById('customCwName')?.value || '').trim();
-      if (!name) {
-        showToast('ENTER CYBERWARE NAME');
-        return;
-      }
-      const category = document.getElementById('customCwCategory')?.value || 'internal';
-      const baselineName = document.getElementById('customCwBaseline')?.value || '';
-      const hl = String(Number(document.getElementById('customCwHl')?.value) || 0);
-      const maxHum = String(Number(document.getElementById('customCwMaxHum')?.value) || 0);
-      const slots = Math.max(0, Number(document.getElementById('customCwSlots')?.value) || 0);
-      const isFoundation = Boolean(document.getElementById('customCwIsFoundation')?.checked);
-      const notes = String(document.getElementById('customCwNotes')?.value || '').trim();
-
-      const attributes = {};
-      document.querySelectorAll('#customCwStatBonusesList .custom-cw-stat-row').forEach(r => {
-        const k = r.querySelector('.custom-cw-stat-key')?.value;
-        const v = Number(r.querySelector('.custom-cw-stat-val')?.value) || 0;
-        if (k && v) attributes[k] = (attributes[k] || 0) + v;
-      });
-
-      const skills = {};
-      document.querySelectorAll('#customCwSkillBonusesList .custom-cw-skill-row').forEach(r => {
-        const k = r.querySelector('.custom-cw-skill-key')?.value;
-        const v = Number(r.querySelector('.custom-cw-skill-val')?.value) || 0;
-        if (k && v) skills[k] = (skills[k] || 0) + v;
-      });
-
-      if (!Array.isArray(state.customCyberware)) state.customCyberware = [];
-      state.customCyberware.push({
-        name,
-        category,
-        baselineName: baselineName || undefined,
-        col1: hl,
-        col2: maxHum,
-        notes,
-        optionSlots: isFoundation ? slots : undefined,
-        slotsUsed: isFoundation ? 0 : slots,
-        attributes: Object.keys(attributes).length ? attributes : undefined,
-        skills: Object.keys(skills).length ? skills : undefined
-      });
-
-      // Refresh all select dropdowns for that category
-      document.querySelectorAll(`.cyberware-block[data-category="${category}"] .cw-select`).forEach(sel => {
-        const prev = sel.value;
-        populateCyberwareSelectOptions(sel, category, prev);
-        syncCustomSelect(sel);
-      });
-
-      closeCustomCyberwareModal();
-      showToast(`SAVED CUSTOM CYBERWARE: ${name.toUpperCase()}`);
-    }
-
-    function openCustomDrugModal() {
-      document.getElementById('customDrugName').value = '';
-      document.getElementById('customDrugCost').value = '50eb';
-      document.getElementById('customDrugDv').value = '15';
-      document.getElementById('customDrugPrimaryDesc').value = '';
-      document.getElementById('customDrugSecondaryDesc').value = '';
-      document.getElementById('customDrugPrimaryStatsList').innerHTML = '';
-      document.getElementById('customDrugPrimarySkillsList').innerHTML = '';
-      document.getElementById('customDrugAddictedStatsList').innerHTML = '';
-      document.getElementById('customDrugAddictedSkillsList').innerHTML = '';
-      const baseSel = document.getElementById('customDrugBaseline');
-      if (baseSel) {
-        baseSel.innerHTML = `<option value="">— None (Build From Scratch) —</option>`;
-        DRUG_CATALOG.forEach(d => {
-          const opt = document.createElement('option');
-          opt.value = d.id;
-          opt.textContent = d.name;
-          baseSel.appendChild(opt);
-        });
-      }
-      document.getElementById('customDrugModal')?.classList.remove('hidden');
-    }
-
-    function closeCustomDrugModal() {
-      document.getElementById('customDrugModal')?.classList.add('hidden');
-    }
-
-    function applyCustomDrugBaseline() {
-      const id = document.getElementById('customDrugBaseline')?.value;
-      const def = DRUG_CATALOG.find(d => d.id === id);
-      if (!def) return;
-      document.getElementById('customDrugCost').value = def.cost || '50eb';
-      document.getElementById('customDrugDv').value = def.dv !== null ? String(def.dv) : '';
-      document.getElementById('customDrugPrimaryDesc').value = def.primarySummary || '';
-      document.getElementById('customDrugSecondaryDesc').value = def.secondarySummary || '';
-    }
-
-    function addCustomDrugBonusRow(listId, type, defaultVal = 2) {
-      const list = document.getElementById(listId);
-      if (!list) return;
-      const row = document.createElement('div');
-      row.className = 'custom-drug-mod-row flex items-center gap-1.5';
-      row.dataset.modType = type;
-
-      const sel = document.createElement('select');
-      sel.className = 'custom-drug-mod-key field-input flex-1 py-1 text-xs';
-      if (type === 'stat') {
-        STAT_KEYS.forEach(s => {
-          const opt = document.createElement('option');
-          opt.value = s;
-          opt.textContent = s;
-          sel.appendChild(opt);
-        });
-      } else {
-        getAllSkillsCatalog().filter(s => !s.isSubskill).forEach(sk => {
-          const opt = document.createElement('option');
-          opt.value = sk.id;
-          opt.textContent = `${sk.name} (${sk.stat})`;
-          sel.appendChild(opt);
-        });
-      }
-
-      const valInp = document.createElement('input');
-      valInp.type = 'number';
-      valInp.value = String(defaultVal);
-      valInp.className = 'custom-drug-mod-val field-input w-16 text-center font-bold py-1 text-xs';
-
-      const rm = document.createElement('button');
-      rm.type = 'button';
-      rm.className = 'btn-outline py-1 px-2 text-[10px]';
-      rm.textContent = '×';
-      rm.onclick = () => row.remove();
-
-      row.appendChild(sel);
-      row.appendChild(valInp);
-      row.appendChild(rm);
-      list.appendChild(row);
-    }
-
-    function saveCustomDrug() {
-      const name = String(document.getElementById('customDrugName')?.value || '').trim();
-      if (!name) {
-        showToast('ENTER DRUG NAME');
-        return;
-      }
-      const cost = String(document.getElementById('customDrugCost')?.value || '50eb').trim();
-      const dvRaw = document.getElementById('customDrugDv')?.value;
-      const dv = dvRaw === '' ? null : (Number(dvRaw) || 15);
-      const primarySummary = String(document.getElementById('customDrugPrimaryDesc')?.value || '').trim();
-      const secondarySummary = String(document.getElementById('customDrugSecondaryDesc')?.value || '').trim();
-
-      const readMods = (listId) => {
-        const res = {};
-        document.querySelectorAll(`#${listId} .custom-drug-mod-row`).forEach(r => {
-          const k = r.querySelector('.custom-drug-mod-key')?.value;
-          const v = Number(r.querySelector('.custom-drug-mod-val')?.value) || 0;
-          if (k && v) res[k] = (res[k] || 0) + v;
-        });
-        return res;
-      };
-
-      const pStats = readMods('customDrugPrimaryStatsList');
-      const pSkills = readMods('customDrugPrimarySkillsList');
-      const aStats = readMods('customDrugAddictedStatsList');
-      const aSkills = readMods('customDrugAddictedSkillsList');
-
-      if (!Array.isArray(state.customDrugs)) state.customDrugs = [];
-      const newDrug = {
-        id: `custom_drug_${Date.now()}`,
-        name,
-        source: 'Custom',
-        cost,
-        dv,
-        primarySummary: primarySummary || 'Custom drug primary effect.',
-        secondarySummary: secondarySummary || (dv ? `DV${dv}: Custom addiction penalty.` : 'Non-addictive.'),
-        primary: {
-          stats: Object.keys(pStats).length ? pStats : undefined,
-          skills: Object.keys(pSkills).length ? pSkills : undefined
-        },
-        addicted: {
-          statsWhenNotHigh: Object.keys(aStats).length ? aStats : undefined,
-          skillsWhenNotHigh: Object.keys(aSkills).length ? aSkills : undefined
-        }
-      };
-      state.customDrugs.push(newDrug);
-      if (!Array.isArray(state.drugs)) state.drugs = [];
-      state.drugs.push({ drugId: newDrug.id, on: false, addicted: false });
-      closeCustomDrugModal();
-      renderDrugs();
-      showToast(`SAVED CUSTOM DRUG: ${name.toUpperCase()}`);
-    }
-
-    function openCustomSkillModal() {
-      document.getElementById('customSkillName').value = '';
-      document.getElementById('customSkillIsSubskill').checked = false;
-      document.getElementById('customSkillBonus').value = '0';
-      document.getElementById('customSkillX2').checked = false;
-      const parentSel = document.getElementById('customSkillParentId');
-      if (parentSel) {
-        parentSel.innerHTML = '';
-        SKILL_DEFINITIONS.forEach(sk => {
-          const opt = document.createElement('option');
-          opt.value = sk.id;
-          opt.textContent = `${sk.name} (${sk.stat})`;
-          parentSel.appendChild(opt);
-        });
-      }
-      onCustomSkillSubskillToggle();
-      document.getElementById('customSkillModal')?.classList.remove('hidden');
-    }
-
-    function closeCustomSkillModal() {
-      document.getElementById('customSkillModal')?.classList.add('hidden');
-    }
-
-    function onCustomSkillSubskillToggle() {
-      const isSub = Boolean(document.getElementById('customSkillIsSubskill')?.checked);
-      document.getElementById('customSkillParentWrap')?.classList.toggle('hidden', !isSub);
-      document.getElementById('customSkillStandaloneFields')?.classList.toggle('hidden', isSub);
-    }
-
-    function saveCustomSkill() {
-      const name = String(document.getElementById('customSkillName')?.value || '').trim();
-      if (!name) {
-        showToast('ENTER SKILL NAME');
-        return;
-      }
-      const isSub = Boolean(document.getElementById('customSkillIsSubskill')?.checked);
-      if (!Array.isArray(state.customSkills)) state.customSkills = [];
-
-      if (isSub) {
-        const parentId = document.getElementById('customSkillParentId')?.value || 'perception';
-        const parentDef = SKILL_DEFINITIONS.find(s => s.id === parentId) || SKILL_DEFINITIONS[0];
-        const subskillBonus = Number(document.getElementById('customSkillBonus')?.value) || 0;
-        state.customSkills.push({
-          id: `custom_sub_${Date.now()}`,
-          parentId: parentDef.id,
-          name,
-          stat: parentDef.stat,
-          category: parentDef.category,
-          x2: false,
-          isSubskill: true,
-          subskillBonus,
-          sourceTag: 'CUSTOM'
-        });
-      } else {
-        const id = `custom_skill_${Date.now()}`;
-        const category = document.getElementById('customSkillCategory')?.value || 'Education Skills';
-        const stat = document.getElementById('customSkillStat')?.value || 'INT';
-        const x2 = Boolean(document.getElementById('customSkillX2')?.checked);
-        state.customSkills.push({ id, name, stat, category, x2 });
-        state.skills[id] = 0;
-      }
-
-      closeCustomSkillModal();
-      renderSkills();
-      recalculateAll();
-      showToast(`ADDED CUSTOM SKILL: ${name.toUpperCase()}`);
     }
 
     // =========================================================================
