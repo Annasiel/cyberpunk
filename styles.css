@@ -120,17 +120,18 @@ white-space: nowrap;
 
 .field-input {
 background-color: #ffffff;
-border: none;
+border: 1.5px solid #111111;
 color: #000000;
 font-family: "Courier New", Courier, monospace;
 font-size: 12px;
 padding: 3px 6px;
 width: 100%;
 outline: none;
-transition: background-color 0.12s ease;
+transition: border-color 0.12s ease, background-color 0.12s ease;
 }
 
 .field-input:focus {
+border-color: #b20000;
 background-color: #fffafa;
 }
 
@@ -142,7 +143,7 @@ cursor: not-allowed;
 
 .red-input {
 background-color: #ffffff;
-border: none;
+border: 1.5px solid #b20000;
 color: #000000;
 font-family: "Courier New", Courier, monospace;
 font-size: 12px;
@@ -154,11 +155,16 @@ outline: none;
 background-color: #fff4f4;
 }
 
+input[type="text"].field-input,
+input[type="email"].field-input,
+input[type="password"].field-input,
+textarea.field-input,
 input[type="text"],
 input[type="email"],
 input[type="password"],
 textarea {
 border: none !important;
+box-shadow: none !important;
 }
 
 .btn-red {
