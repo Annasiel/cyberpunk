@@ -926,56 +926,6 @@
             <button type="button" id="sbSignUpBtn" onclick="signUpSupabase()" class="btn-dark py-1.5 px-3 text-[10px]">CREATE ACCOUNT</button>
           </div>
         </div>
-
-        <details id="sbSqlDetails" class="border border-gray-300 bg-netred-subpanel p-2">
-          <summary class="cursor-pointer text-[10px] font-black uppercase text-netred-ink select-none">
-            3. SUPABASE SQL SETUP (ACCOUNT-BASED USER_ID RLS)
-          </summary>
-          <div class="mt-2 space-y-1.5">
-            <pre id="sbSqlSnippet" class="bg-white border border-netred-border p-2 text-[10px] overflow-x-auto select-all leading-tight">-- 1. Add user_id column linked to Supabase Auth users
-ALTER TABLE public.character_sheets
-  ADD COLUMN IF NOT EXISTS user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE DEFAULT auth.uid();
-
-CREATE INDEX IF NOT EXISTS idx_character_sheets_user_id ON public.character_sheets (user_id);
-
--- 2. Grant table privileges to anon & authenticated roles
-GRANT USAGE ON SCHEMA public TO anon, authenticated;
-GRANT SELECT ON TABLE public.character_sheets TO anon;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.character_sheets TO authenticated;
-
--- 3. Replace token policies with Account (auth.uid()) RLS policies
-ALTER TABLE public.character_sheets ENABLE ROW LEVEL SECURITY;
-
-DROP POLICY IF EXISTS "Public read access" ON public.character_sheets;
-DROP POLICY IF EXISTS "Insert access" ON public.character_sheets;
-DROP POLICY IF EXISTS "Update access with owner token" ON public.character_sheets;
-DROP POLICY IF EXISTS "Public read character_sheets" ON public.character_sheets;
-DROP POLICY IF EXISTS "Public insert character_sheets" ON public.character_sheets;
-DROP POLICY IF EXISTS "Owner update character_sheets" ON public.character_sheets;
-
--- Anyone can view shared sheets
-CREATE POLICY "Public read character_sheets"
-  ON public.character_sheets FOR SELECT TO anon, authenticated USING (true);
-
--- Logged-in users can create sheets owned by their user_id
-CREATE POLICY "Authenticated insert own character_sheets"
-  ON public.character_sheets FOR INSERT TO authenticated
-  WITH CHECK (auth.uid() = user_id);
-
--- Logged-in users can update only their own sheets
-CREATE POLICY "Authenticated update own character_sheets"
-  ON public.character_sheets FOR UPDATE TO authenticated
-  USING (auth.uid() = user_id)
-  WITH CHECK (auth.uid() = user_id);
-
--- Logged-in users can delete only their own sheets
-CREATE POLICY "Authenticated delete own character_sheets"
-  ON public.character_sheets FOR DELETE TO authenticated
-  USING (auth.uid() = user_id);</pre>
-            <button type="button" onclick="copySupabaseSql()" class="btn-outline py-1 px-2 text-[10px]">COPY SQL</button>
-          </div>
-        </details>
-
         <div class="flex justify-end pt-1 border-t border-gray-300">
           <button type="button" onclick="closeSupabaseConfigModal()" class="btn-outline">CLOSE</button>
         </div>
