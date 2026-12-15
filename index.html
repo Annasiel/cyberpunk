@@ -32,6 +32,15 @@
     };
   </script>
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunksheet/styles.css" />
+  <style>
+    .field-input,
+    .red-input,
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    textarea {
+      border: none !important;
+      box-shadow: none !important;
+    }
+  </style>
 </head>
 <body class="min-h-screen">
 
@@ -3744,7 +3753,6 @@
 
       list.innerHTML = '';
       roles.forEach((slot, idx) => {
-        const abilityName = ROLE_ABILITIES[slot.role] || '—';
         const row = document.createElement('div');
         row.className = 'role-slot-row flex flex-wrap sm:flex-nowrap items-center gap-1.5';
 
@@ -3764,10 +3772,6 @@
         });
         sel.onchange = () => updateRoleSlot(idx, 'role', sel.value);
 
-        const abilityBadge = document.createElement('span');
-        abilityBadge.className = 'border border-netred-border bg-white px-2 py-1 text-[10px] font-black uppercase text-netred-crimson whitespace-nowrap';
-        abilityBadge.textContent = abilityName;
-
         const rankWrap = document.createElement('label');
         rankWrap.className = 'flex items-center gap-1 text-[10px] font-black uppercase shrink-0 ml-auto sm:ml-0';
         rankWrap.innerHTML = `<span>RANK:</span>`;
@@ -3781,7 +3785,6 @@
         rankWrap.appendChild(rankInp);
 
         row.appendChild(sel);
-        row.appendChild(abilityBadge);
         row.appendChild(rankWrap);
 
         if (roles.length > 1) {
