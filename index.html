@@ -36,7 +36,14 @@
     .field-input,
     .red-input,
     input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-    textarea {
+    textarea,
+    #maxHpDisplay,
+    #seriouslyWoundedDisplay,
+    #deathSaveDisplay,
+    #currentHumDisplay,
+    #maxHumDisplay,
+    #totalHlDisplay,
+    #initiativeDisplay {
       border: none !important;
       box-shadow: none !important;
     }
@@ -596,30 +603,30 @@
             </div>
             <div class="flex flex-col justify-between h-full">
               <div class="text-[10px] font-bold uppercase text-netred-muted leading-tight">MAX HP</div>
-              <div id="maxHpDisplay" class="border-[1.5px] border-netred-border bg-white h-[32px] flex items-center justify-center text-sm font-bold mt-1.5">0</div>
+              <div id="maxHpDisplay" class="bg-white h-[32px] flex items-center justify-center text-sm font-bold mt-1.5">0</div>
             </div>
             <div class="flex flex-col justify-between h-full">
               <div class="text-[10px] font-bold uppercase text-netred-muted leading-tight">SERIOUSLY WOUNDED</div>
-              <div id="seriouslyWoundedDisplay" class="border-[1.5px] border-netred-border bg-white h-[32px] flex items-center justify-center text-sm font-bold mt-1.5">0</div>
+              <div id="seriouslyWoundedDisplay" class="bg-white h-[32px] flex items-center justify-center text-sm font-bold mt-1.5">0</div>
             </div>
             <div class="flex flex-col justify-between h-full">
               <div class="text-[10px] font-bold uppercase text-netred-muted leading-tight">DEATH SAVE</div>
-              <div id="deathSaveDisplay" class="border-[1.5px] border-netred-border bg-white h-[32px] flex items-center justify-center text-sm font-bold mt-1.5">0</div>
+              <div id="deathSaveDisplay" class="bg-white h-[32px] flex items-center justify-center text-sm font-bold mt-1.5">0</div>
             </div>
           </div>
 
           <div class="md:col-span-4 dark-box p-2.5 bg-netred-subpanel grid grid-cols-2 sm:grid-cols-4 gap-2 items-end text-center">
             <div class="flex flex-col justify-between h-full">
               <div class="text-[10px] font-bold uppercase text-netred-muted leading-tight">CURRENT HUM</div>
-              <div id="currentHumDisplay" class="border-[1.5px] border-netred-crimson bg-white h-[32px] flex items-center justify-center text-sm font-bold mt-1.5 text-netred-crimson">0</div>
+              <div id="currentHumDisplay" class="bg-white h-[32px] flex items-center justify-center text-sm font-bold mt-1.5 text-netred-crimson">0</div>
             </div>
             <div class="flex flex-col justify-between h-full">
               <div class="text-[10px] font-bold uppercase text-netred-muted leading-tight">MAX HUM</div>
-              <div id="maxHumDisplay" class="border-[1.5px] border-netred-border bg-white h-[32px] flex items-center justify-center text-sm font-bold mt-1.5">0</div>
+              <div id="maxHumDisplay" class="bg-white h-[32px] flex items-center justify-center text-sm font-bold mt-1.5">0</div>
             </div>
             <div class="flex flex-col justify-between h-full">
               <div class="text-[10px] font-bold uppercase text-netred-muted leading-tight">TOTAL HL</div>
-              <div id="totalHlDisplay" class="border-[1.5px] border-netred-border bg-white h-[32px] flex items-center justify-center text-sm font-bold mt-1.5">0</div>
+              <div id="totalHlDisplay" class="bg-white h-[32px] flex items-center justify-center text-sm font-bold mt-1.5">0</div>
             </div>
             <div class="flex flex-col justify-between h-full">
               <div class="text-[10px] font-bold uppercase text-netred-muted leading-tight">TRAUMA / THERAPY</div>
@@ -637,7 +644,7 @@
 
           <div class="md:col-span-2 dark-box p-2.5 bg-netred-subpanel flex flex-col justify-between items-center text-center">
             <div class="text-[10px] font-bold uppercase text-netred-muted leading-tight">INITIATIVE</div>
-            <button type="button" id="initiativeDisplay" class="border-[1.5px] border-netred-crimson bg-white w-full h-[32px] flex items-center justify-center text-sm font-black mt-1.5 text-netred-crimson cursor-pointer hover:bg-[#fff4f4]" title="Click to view Initiative breakdown">0</button>
+            <button type="button" id="initiativeDisplay" class="bg-white w-full h-[32px] flex items-center justify-center text-sm font-black mt-1.5 text-netred-crimson cursor-pointer hover:bg-[#fff4f4]" title="Click to view Initiative breakdown">0</button>
           </div>
         </div>
 
@@ -3063,9 +3070,150 @@
     let supabaseSchemaWarning = false;
     let pendingDeleteCloudId = null;
     let pendingDeleteResetTimer = null;
+    let activeCloudRealtimeChannel = null;
+    let autosaveDebounceTimer = null;
+    let isApplyingRemoteCloudUpdate = false;
+    let isAutosavingCloud = false;
 
     function getSavedSupabaseConfig() {
       return SUPABASE_CONFIG;
+    }
+
+    function getLocalFallbackSheets() {
+      try {
+        const raw = localStorage.getItem(LOCAL_CLOUD_FALLBACK_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_e) {
+        return [];
+      }
+    }
+
+    function scheduleCloudAutosave() {
+      if (isApplyingRemoteCloudUpdate) return;
+      if (!activeCloudSheetId || !isActiveSheetOwnedByCurrentUser()) return;
+      if (!String(activeCloudSheetId).startsWith('local_') && (!sbClient || !currentSupabaseUser)) return;
+
+      clearTimeout(autosaveDebounceTimer);
+      const banner = document.getElementById('sbCurrentSheetBanner');
+      if (banner) {
+        const shortId = String(activeCloudSheetId).slice(0, 8);
+        banner.textContent = `LINKED: ${shortId}... [UNSAVED CHANGES — AUTOSAVING...]`;
+      }
+
+      autosaveDebounceTimer = setTimeout(() => {
+        if (!activeCloudSheetId || !isActiveSheetOwnedByCurrentUser()) return;
+        saveToSupabase(false, true);
+      }, 1200);
+    }
+
+    function subscribeToActiveCloudSheet(sheetId) {
+      if (activeCloudRealtimeChannel && sbClient) {
+        sbClient.removeChannel(activeCloudRealtimeChannel);
+        activeCloudRealtimeChannel = null;
+      }
+      if (!sbClient || !sheetId || String(sheetId).startsWith('local_')) return;
+
+      const cfg = getSavedSupabaseConfig();
+      activeCloudRealtimeChannel = sbClient
+        .channel(`sheet_live_${sheetId}`)
+        .on(
+          'postgres_changes',
+          {
+            event: 'UPDATE',
+            schema: 'public',
+            table: cfg.table,
+            filter: `id=eq.${sheetId}`
+          },
+          (payload) => {
+            const newRow = payload?.new;
+            if (!newRow || !newRow.sheet_data) return;
+            if (isAutosavingCloud) return;
+            if (newRow.updated_at && activeCloudSheetUpdatedAt && newRow.updated_at === activeCloudSheetUpdatedAt) {
+              return;
+            }
+            applyIncomingCloudSheetRow(newRow, true);
+          }
+        )
+        .on(
+          'postgres_changes',
+          {
+            event: 'DELETE',
+            schema: 'public',
+            table: cfg.table,
+            filter: `id=eq.${sheetId}`
+          },
+          () => {
+            if (activeCloudSheetId === sheetId) {
+              activeCloudSheetId = null;
+              activeCloudSheetUserId = null;
+              activeCloudSheetUpdatedAt = null;
+              subscribeToActiveCloudSheet(null);
+              updateSupabaseUiStatus();
+              showToast('LINKED CLOUD SHEET WAS DELETED');
+            }
+          }
+        )
+        .subscribe((status) => {
+          if (status === 'SUBSCRIBED') {
+            updateCloudSheetBanner();
+          }
+        });
+    }
+
+    function applyIncomingCloudSheetRow(data, isLiveSync = false) {
+      const incoming = data?.sheet_data || {};
+      const fresh = createBlankState();
+      isApplyingRemoteCloudUpdate = true;
+      try {
+        state = {
+          ...fresh,
+          ...incoming,
+          identity: {
+            ...fresh.identity,
+            ...(incoming.identity || {}),
+            roles: Array.isArray(incoming.identity?.roles) && incoming.identity.roles.length > 0
+              ? incoming.identity.roles
+              : fresh.identity.roles,
+            techSpecialties: { ...fresh.identity.techSpecialties, ...(incoming.identity?.techSpecialties || {}) },
+            medtechSpecialties: { ...fresh.identity.medtechSpecialties, ...(incoming.identity?.medtechSpecialties || {}) },
+            soloCombatAwareness: { ...fresh.identity.soloCombatAwareness, ...(incoming.identity?.soloCombatAwareness || {}) }
+          },
+          stats: { ...fresh.stats, ...(incoming.stats || {}) },
+          armor: {
+            head: { ...fresh.armor.head, ...(incoming.armor?.head || {}) },
+            body: { ...fresh.armor.body, ...(incoming.armor?.body || {}) },
+            shield: { ...fresh.armor.shield, ...(incoming.armor?.shield || {}) }
+          },
+          skills: { ...fresh.skills, ...(incoming.skills || {}) },
+          weapons: Array.isArray(incoming.weapons) ? incoming.weapons : [],
+          cyberware: Array.isArray(incoming.cyberware) ? incoming.cyberware : [],
+          customCyberware: Array.isArray(incoming.customCyberware) ? incoming.customCyberware : [],
+          cyberwareSlots: incoming.cyberwareSlots || [],
+          skillChips: Array.isArray(incoming.skillChips) ? incoming.skillChips : [],
+          customSkills: Array.isArray(incoming.customSkills) ? incoming.customSkills : [],
+          drugs: Array.isArray(incoming.drugs) ? incoming.drugs : [],
+          customDrugs: Array.isArray(incoming.customDrugs) ? incoming.customDrugs : [],
+          cyberdecks: Array.isArray(incoming.cyberdecks) ? incoming.cyberdecks : [],
+          netrunnerStorage: Array.isArray(incoming.netrunnerStorage) ? incoming.netrunnerStorage : [],
+          cybergear: Array.isArray(incoming.cybergear) ? incoming.cybergear : [],
+          gear: Array.isArray(incoming.gear) ? incoming.gear : [],
+          injuries: Array.isArray(incoming.injuries) ? incoming.injuries : [],
+          notes: { ...fresh.notes, ...(incoming.notes || {}) }
+        };
+
+        activeCloudSheetId = data.id;
+        activeCloudSheetUserId = data.user_id || null;
+        activeCloudSheetUpdatedAt = data.updated_at || null;
+        updateSupabaseUiStatus();
+        initCategorizedCyberware(true);
+        syncFormFromState();
+        if (isLiveSync) {
+          showToast(`LIVE UPDATE RECEIVED: ${(data.handle || 'EDGERUNNER').toUpperCase()}`);
+        }
+      } finally {
+        isApplyingRemoteCloudUpdate = false;
+      }
     }
 
     async function initSupabaseClient() {
@@ -3118,11 +3266,12 @@
 
       if (activeCloudSheetId) {
         const shortId = String(activeCloudSheetId).slice(0, 8);
+        const liveDot = activeCloudRealtimeChannel ? ' • LIVE SYNC' : '';
         const modeTag = String(activeCloudSheetId).startsWith('local_')
-          ? 'BROWSER FALLBACK'
+          ? 'BROWSER FALLBACK • AUTOSAVE ON'
           : (isActiveSheetOwnedByCurrentUser()
-              ? 'YOUR CLOUD SHEET'
-              : (currentSupabaseUser ? 'SHARED SHEET (SAVE COPY TO EDIT)' : 'SIGN IN TO EDIT'));
+              ? `AUTOSAVE ON${liveDot}`
+              : (currentSupabaseUser ? `READ-ONLY SHARED${liveDot}` : `READ-ONLY${liveDot}`));
         text = `LINKED: ${shortId}... [${modeTag}]`;
       }
 
@@ -3267,20 +3416,11 @@
       }
       currentSupabaseUser = null;
       updateSupabaseUiStatus();
+      closeSupabaseConfigModal();
       showToast('SIGNED OUT OF SUPABASE');
     }
 
-    function getLocalFallbackSheets() {
-      try {
-        const raw = localStorage.getItem(LOCAL_CLOUD_FALLBACK_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveLocalFallbackSheet(forceNewCopy = false) {
+    function saveLocalFallbackSheet(forceNewCopy = false, isAutosave = false) {
       state.cyberwareSlots = serializeCyberwareState();
       const handle = (state.identity?.handle || '').trim() || 'Edgerunner';
       const activeRoles = (state.identity?.roles || [])
@@ -3315,10 +3455,13 @@
       activeCloudSheetUserId = null;
       activeCloudSheetUpdatedAt = nowIso;
       updateSupabaseUiStatus();
-      showToast(`SAVED TO BROWSER FALLBACK: ${handle.toUpperCase()}`);
+      if (!isAutosave) {
+        showToast(`SAVED TO BROWSER FALLBACK: ${handle.toUpperCase()}`);
+      }
     }
 
-    async function saveToSupabase(forceNewCopy = false) {
+    async function saveToSupabase(forceNewCopy = false, isAutosave = false) {
+      clearTimeout(autosaveDebounceTimer);
       state.cyberwareSlots = serializeCyberwareState();
       const handle = (state.identity?.handle || '').trim() || 'Edgerunner';
       const activeRoles = (state.identity?.roles || [])
@@ -3327,21 +3470,26 @@
       const roleSummary = activeRoles.length > 0 ? activeRoles.join(' / ') : 'Solo';
 
       if (!sbClient) {
-        saveLocalFallbackSheet(forceNewCopy);
+        saveLocalFallbackSheet(forceNewCopy, isAutosave);
         return;
       }
 
       if (!currentSupabaseUser) {
-        openSupabaseConfigModal();
-        showToast('SIGN IN TO SAVE TO CLOUD');
+        if (!isAutosave) {
+          openSupabaseConfigModal();
+          showToast('SIGN IN TO SAVE TO CLOUD');
+        }
         return;
       }
 
       const cfg = getSavedSupabaseConfig();
       const saveBtn = document.getElementById('sbSaveBtn');
       const saveNewBtn = document.getElementById('sbSaveNewBtn');
-      if (saveBtn) saveBtn.disabled = true;
-      if (saveNewBtn) saveNewBtn.disabled = true;
+      if (!isAutosave) {
+        if (saveBtn) saveBtn.disabled = true;
+        if (saveNewBtn) saveNewBtn.disabled = true;
+      }
+      isAutosavingCloud = true;
 
       try {
         const canUpdateExisting = Boolean(
@@ -3368,6 +3516,7 @@
           if (error) throw error;
           savedRow = data;
         } else {
+          if (isAutosave) return;
           const { data, error } = await sbClient
             .from(cfg.table)
             .insert({
@@ -3384,32 +3533,45 @@
         }
 
         if (savedRow) {
+          const isNewLink = activeCloudSheetId !== savedRow.id;
           activeCloudSheetId = savedRow.id;
           activeCloudSheetUserId = savedRow.user_id || currentSupabaseUser.id;
           activeCloudSheetUpdatedAt = savedRow.updated_at || new Date().toISOString();
+          if (isNewLink) {
+            subscribeToActiveCloudSheet(savedRow.id);
+          }
         }
         supabaseSchemaWarning = false;
         updateSupabaseUiStatus();
         if (!document.getElementById('supabaseLoadModal')?.classList.contains('hidden')) {
           await fetchSupabaseSheets();
         }
-        showToast(canUpdateExisting
-          ? `CLOUD UPDATED: ${handle.toUpperCase()}`
-          : `SAVED NEW CLOUD SHEET: ${handle.toUpperCase()}`);
+        if (!isAutosave) {
+          showToast(canUpdateExisting
+            ? `CLOUD UPDATED: ${handle.toUpperCase()}`
+            : `SAVED NEW CLOUD SHEET: ${handle.toUpperCase()}`);
+        }
       } catch (err) {
         const msg = String(err?.message || '');
         if (err?.code === '42501' || err?.code === '42703' || msg.includes('user_id')) {
           supabaseSchemaWarning = true;
           updateSupabaseUiStatus();
-          saveLocalFallbackSheet(forceNewCopy);
-          showToast('CLOUD PERMISSION ERROR — SAVED TO BROWSER FALLBACK');
+          if (!isAutosave) {
+            saveLocalFallbackSheet(forceNewCopy, false);
+            showToast('CLOUD PERMISSION ERROR — SAVED TO BROWSER FALLBACK');
+          }
         } else {
           console.error('Supabase save error:', err);
-          showToast(`CLOUD SAVE FAILED: ${(msg || 'ERROR').toUpperCase()}`);
+          if (!isAutosave) {
+            showToast(`CLOUD SAVE FAILED: ${(msg || 'ERROR').toUpperCase()}`);
+          }
         }
       } finally {
-        if (saveBtn) saveBtn.disabled = false;
-        if (saveNewBtn) saveNewBtn.disabled = false;
+        isAutosavingCloud = false;
+        if (!isAutosave) {
+          if (saveBtn) saveBtn.disabled = false;
+          if (saveNewBtn) saveNewBtn.disabled = false;
+        }
       }
     }
 
@@ -3608,6 +3770,7 @@
           activeCloudSheetId = null;
           activeCloudSheetUserId = null;
           activeCloudSheetUpdatedAt = null;
+          subscribeToActiveCloudSheet(null);
           updateSupabaseUiStatus();
         }
         cachedCloudSheets = cachedCloudSheets.filter(item => item.id !== sheetId);
@@ -3626,6 +3789,7 @@
         activeCloudSheetId = null;
         activeCloudSheetUserId = null;
         activeCloudSheetUpdatedAt = null;
+        subscribeToActiveCloudSheet(null);
         updateSupabaseUiStatus();
       }
       cachedCloudSheets = cachedCloudSheets.filter(item => item.id !== sheetId);
@@ -3655,50 +3819,9 @@
           data = res.data;
         }
 
-        const incoming = data?.sheet_data || {};
-        const fresh = createBlankState();
-        state = {
-          ...fresh,
-          ...incoming,
-          identity: {
-            ...fresh.identity,
-            ...(incoming.identity || {}),
-            roles: Array.isArray(incoming.identity?.roles) && incoming.identity.roles.length > 0
-              ? incoming.identity.roles
-              : fresh.identity.roles,
-            techSpecialties: { ...fresh.identity.techSpecialties, ...(incoming.identity?.techSpecialties || {}) },
-            medtechSpecialties: { ...fresh.identity.medtechSpecialties, ...(incoming.identity?.medtechSpecialties || {}) },
-            soloCombatAwareness: { ...fresh.identity.soloCombatAwareness, ...(incoming.identity?.soloCombatAwareness || {}) }
-          },
-          stats: { ...fresh.stats, ...(incoming.stats || {}) },
-          armor: {
-            head: { ...fresh.armor.head, ...(incoming.armor?.head || {}) },
-            body: { ...fresh.armor.body, ...(incoming.armor?.body || {}) },
-            shield: { ...fresh.armor.shield, ...(incoming.armor?.shield || {}) }
-          },
-          skills: { ...fresh.skills, ...(incoming.skills || {}) },
-          weapons: Array.isArray(incoming.weapons) ? incoming.weapons : [],
-          cyberware: Array.isArray(incoming.cyberware) ? incoming.cyberware : [],
-          customCyberware: Array.isArray(incoming.customCyberware) ? incoming.customCyberware : [],
-          cyberwareSlots: incoming.cyberwareSlots || [],
-          skillChips: Array.isArray(incoming.skillChips) ? incoming.skillChips : [],
-          customSkills: Array.isArray(incoming.customSkills) ? incoming.customSkills : [],
-          drugs: Array.isArray(incoming.drugs) ? incoming.drugs : [],
-          customDrugs: Array.isArray(incoming.customDrugs) ? incoming.customDrugs : [],
-          cyberdecks: Array.isArray(incoming.cyberdecks) ? incoming.cyberdecks : [],
-          netrunnerStorage: Array.isArray(incoming.netrunnerStorage) ? incoming.netrunnerStorage : [],
-          cybergear: Array.isArray(incoming.cybergear) ? incoming.cybergear : [],
-          gear: Array.isArray(incoming.gear) ? incoming.gear : [],
-          injuries: Array.isArray(incoming.injuries) ? incoming.injuries : [],
-          notes: { ...fresh.notes, ...(incoming.notes || {}) }
-        };
-
-        activeCloudSheetId = data.id;
-        activeCloudSheetUserId = data.user_id || null;
-        activeCloudSheetUpdatedAt = data.updated_at || null;
-        updateSupabaseUiStatus();
-        initCategorizedCyberware(true);
-        syncFormFromState();
+        clearTimeout(autosaveDebounceTimer);
+        applyIncomingCloudSheetRow(data, false);
+        subscribeToActiveCloudSheet(data.id);
         closeSupabaseLoadModal();
         showToast(`LOADED SHEET: ${(data.handle || 'EDGERUNNER').toUpperCase()}`);
       } catch (err) {
@@ -6719,6 +6842,26 @@
       initCategorizedCyberware(true);
       syncFormFromState();
       initSupabaseClient();
+
+      const canvasEl = document.querySelector('.blueprint-canvas');
+      if (canvasEl) {
+        canvasEl.addEventListener('input', (e) => {
+          if (e.target && e.target.matches('input, textarea, select')) {
+            scheduleCloudAutosave();
+          }
+        });
+        canvasEl.addEventListener('change', (e) => {
+          if (e.target && e.target.matches('input, textarea, select')) {
+            scheduleCloudAutosave();
+          }
+        });
+        canvasEl.addEventListener('click', (e) => {
+          const btn = e.target?.closest('button');
+          if (!btn) return;
+          if (btn.closest('header') || btn.closest('.section-bar') || btn.dataset.breakdownTrigger === 'true') return;
+          scheduleCloudAutosave();
+        });
+      }
     });
   </script>
 </body>
