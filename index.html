@@ -143,14 +143,16 @@
 
         <div class="border border-gray-300 bg-netred-subpanel p-2 space-y-1.5">
           <div class="flex items-center justify-between flex-wrap gap-1">
-            <span class="text-[10px] font-black uppercase text-netred-crimson">STAT &amp; SKILL BONUSES</span>
+            <span class="text-[10px] font-black uppercase text-netred-crimson">STAT, SKILL &amp; SUBSKILL BONUSES</span>
             <div class="flex items-center gap-1">
               <button type="button" onclick="addCustomCwStatBonusRow()" class="btn-dark py-0.5 px-2 text-[9px]">+ STAT</button>
               <button type="button" onclick="addCustomCwSkillBonusRow()" class="btn-dark py-0.5 px-2 text-[9px]">+ SKILL</button>
+              <button type="button" onclick="addCustomCwSubskillBonusRow()" class="btn-dark py-0.5 px-2 text-[9px]">+ SUBSKILL</button>
             </div>
           </div>
           <div id="customCwStatBonusesList" class="space-y-1"></div>
           <div id="customCwSkillBonusesList" class="space-y-1"></div>
+          <div id="customCwSubskillBonusesList" class="space-y-1"></div>
         </div>
 
         <div class="flex justify-end gap-2 pt-2 border-t border-gray-300">
@@ -549,13 +551,13 @@
             <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" id="sbAccountBtn" onclick="openSupabaseConfigModal()" class="btn-dark py-1 px-2 text-[10px]">SIGN IN</button>
               <button type="button" id="sbSaveBtn" onclick="saveToSupabase(false)" class="btn-red py-1 px-2 text-[10px]">CLOUD SAVE</button>
-              <button type="button" id="sbSaveNewBtn" onclick="saveToSupabase(true)" class="btn-outline py-1 px-2 text-[10px]" title="Save a separate copy in Supabase">SAVE COPY</button>
               <button type="button" id="sbLoadBtn" onclick="openSupabaseLoadModal()" class="btn-outline py-1 px-2 text-[10px]">CLOUD LOAD</button>
               <button type="button" id="sbDeleteActiveBtn" onclick="requestDeleteActiveCloudSheet()" class="btn-outline py-1 px-2 text-[10px] text-netred-crimson border-netred-crimson hidden" title="Delete currently linked cloud sheet">DELETE</button>
             </div>
-            <div id="sbCurrentSheetBanner" class="text-[10px] font-bold uppercase text-netred-muted truncate">
-              LOCAL SHEET (NOT LINKED TO CLOUD ID)
-            </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-300 pb-2">
+          <input id="sbSearchInput" type="text" placeholder="Filter by Handle or Role..." oninput="renderSupabaseSheetsList()" class="field-input flex-1 min-w-[180px] py-1" />
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="fetchSupabaseSheets()" class="btn-outline py-1 px-2 text-[10px]">REFRESH</button>
           </div>
         </div>
       </div>
@@ -1979,30 +1981,27 @@
       const customs = Array.isArray(state?.customSkills) ? state.customSkills : [];
       const installedCwCounts = {};
       const activeCustomSubskillIds = new Set();
+      const registerInstalledName = (val) => {
+        if (!val) return;
+        const customMatch = (Array.isArray(state?.customCyberware) ? state.customCyberware : [])
+          .find(c => c.name === val);
+        const effName = customMatch?.baselineName || val;
+        installedCwCounts[effName] = (installedCwCounts[effName] || 0) + 1;
+        if (customMatch?.subskills) {
+          Object.keys(customMatch.subskills).forEach(subId => activeCustomSubskillIds.add(subId));
+        }
+      };
+
       if (typeof document !== 'undefined') {
         document.querySelectorAll('.cyberware-block .cw-select').forEach(sel => {
-          const val = sel.value;
-          if (!val) return;
-          const customMatch = (Array.isArray(state?.customCyberware) ? state.customCyberware : [])
-            .find(c => c.name === val);
-          const effName = customMatch?.baselineName || val;
-          installedCwCounts[effName] = (installedCwCounts[effName] || 0) + 1;
-          if (customMatch?.skills) {
-            Object.keys(customMatch.skills).forEach(skId => activeCustomSubskillIds.add(skId));
-          }
-          if (customMatch?.subskills) {
-            Object.keys(customMatch.subskills).forEach(skId => activeCustomSubskillIds.add(skId));
-          }
+          registerInstalledName(sel.value);
         });
       }
 
       if (Array.isArray(state?.skillChips)) {
         state.skillChips.forEach(chip => {
           if (!chip || !chip.installed || chip.chipType !== 'chipware' || !chip.chipName) return;
-          const customMatch = (Array.isArray(state?.customCyberware) ? state.customCyberware : [])
-            .find(c => c.name === chip.chipName);
-          const effName = customMatch?.baselineName || chip.chipName;
-          installedCwCounts[effName] = (installedCwCounts[effName] || 0) + 1;
+          registerInstalledName(chip.chipName);
         });
       }
 
@@ -2018,11 +2017,8 @@
               .find(c => c.name === optName);
             const effName = customMatch?.baselineName || optName;
             installedCwCounts[effName] = (installedCwCounts[effName] || 0) + optWeight;
-            if (customMatch?.skills) {
-              Object.keys(customMatch.skills).forEach(skId => activeCustomSubskillIds.add(skId));
-            }
             if (customMatch?.subskills) {
-              Object.keys(customMatch.subskills).forEach(skId => activeCustomSubskillIds.add(skId));
+              Object.keys(customMatch.subskills).forEach(subId => activeCustomSubskillIds.add(subId));
             }
           });
         });
@@ -2045,85 +2041,48 @@
       }
 
       const conditionalSubskills = [];
-      if ((installedCwCounts['Rocklin Augmentics Quick Digits'] || 0) >= 2 || activeCustomSubskillIds.has('contortionist_hands')) {
+      const addConditionalSubskill = (subDef, sourceTagOverride = null) => {
+        if (customs.some(c => c.id === subDef.id)) return;
         conditionalSubskills.push({
-          id: 'contortionist_hands',
-          parentId: 'contortionist',
-          name: 'Contortionist (Hands)',
-          stat: 'DEX',
-          category: 'Body Skills',
-          x2: false,
-          isSubskill: true,
-          sourceTag: 'CYBERWARE'
+          ...subDef,
+          sourceTag: sourceTagOverride || subDef.sourceTag
         });
+      };
+
+      if ((installedCwCounts['Rocklin Augmentics Quick Digits'] || 0) >= 2 || activeCustomSubskillIds.has('contortionist_hands')) {
+        addConditionalSubskill(KNOWN_SUBSKILL_DEFINITIONS.find(s => s.id === 'contortionist_hands'));
       }
 
       const hasHearingCw = (installedCwCounts['Amplified Hearing'] || 0) >= 1 || activeCustomSubskillIds.has('perception_hearing');
       const hasHearingInjury = activeInjuries.includes('damaged_ear') || activeInjuries.includes('lost_ear');
       if (hasHearingCw || hasHearingInjury) {
-        conditionalSubskills.push({
-          id: 'perception_hearing',
-          parentId: 'perception',
-          name: 'Perception (Hearing)',
-          stat: 'INT',
-          category: 'Awareness Skills',
-          x2: false,
-          isSubskill: true,
-          sourceTag: hasHearingCw && hasHearingInjury ? 'CW / INJURY' : (hasHearingCw ? 'CYBERWARE' : 'INJURY')
-        });
+        addConditionalSubskill(
+          KNOWN_SUBSKILL_DEFINITIONS.find(s => s.id === 'perception_hearing'),
+          hasHearingCw && hasHearingInjury ? 'CW / INJURY' : (hasHearingCw ? 'CYBERWARE' : 'INJURY')
+        );
       }
 
       if ((installedCwCounts['PoserChip'] || 0) >= 1 || activeCustomSubskillIds.has('acting_impersonation')) {
-        conditionalSubskills.push({
-          id: 'acting_impersonation',
-          parentId: 'acting',
-          name: 'Acting (Impersonation)',
-          stat: 'COOL',
-          category: 'Performance Skills',
-          x2: false,
-          isSubskill: true,
-          sourceTag: 'CYBERWARE'
-        });
+        addConditionalSubskill(KNOWN_SUBSKILL_DEFINITIONS.find(s => s.id === 'acting_impersonation'));
       }
 
       if ((installedCwCounts['Cyberliver'] || 0) >= 1 || activeCustomSubskillIds.has('resist_torture_drugs_alcohol')) {
-        conditionalSubskills.push({
-          id: 'resist_torture_drugs_alcohol',
-          parentId: 'resist_torture_drugs',
-          name: 'Resist Torture/Drugs (Alcohol)',
-          stat: 'WILL',
-          category: 'Body Skills',
-          x2: false,
-          isSubskill: true,
-          sourceTag: 'CYBERWARE'
-        });
+        addConditionalSubskill(KNOWN_SUBSKILL_DEFINITIONS.find(s => s.id === 'resist_torture_drugs_alcohol'));
       }
 
       if ((installedCwCounts['Chameleon Skin'] || 0) >= 1 || activeCustomSubskillIds.has('stealth_naked')) {
-        conditionalSubskills.push({
-          id: 'stealth_naked',
-          parentId: 'stealth',
-          name: 'Stealth (Naked)',
-          stat: 'DEX',
-          category: 'Body Skills',
-          x2: false,
-          isSubskill: true,
-          sourceTag: 'CYBERWARE'
-        });
+        addConditionalSubskill(KNOWN_SUBSKILL_DEFINITIONS.find(s => s.id === 'stealth_naked'));
       }
 
       if ((installedCwCounts['VIC Jammer'] || 0) >= 2 || activeCustomSubskillIds.has('stealth_digital_optics')) {
-        conditionalSubskills.push({
-          id: 'stealth_digital_optics',
-          parentId: 'stealth',
-          name: 'Stealth (vs Digital Optics)',
-          stat: 'DEX',
-          category: 'Body Skills',
-          x2: false,
-          isSubskill: true,
-          sourceTag: 'CYBERWARE'
-        });
+        addConditionalSubskill(KNOWN_SUBSKILL_DEFINITIONS.find(s => s.id === 'stealth_digital_optics'));
       }
+
+      activeCustomSubskillIds.forEach(subId => {
+        if (conditionalSubskills.some(s => s.id === subId)) return;
+        const knownSub = KNOWN_SUBSKILL_DEFINITIONS.find(s => s.id === subId);
+        if (knownSub) addConditionalSubskill(knownSub);
+      });
 
       return [...SKILL_DEFINITIONS, ...dynamicCwSkills, ...conditionalSubskills, ...customs];
     }
@@ -4794,7 +4753,7 @@
             if (!Number.isNaN(humVal)) maxHumReduction += Math.max(0, humVal);
             const effKey = def.baselineName || chip.chipName;
             installedCounts[effKey] = (installedCounts[effKey] || 0) + 1;
-            if (def.category === 'chipware' && (def.attributes || def.skills)) {
+            if (def.category === 'chipware' && (def.attributes || def.skills || def.subskills)) {
               allDefsByName[chip.chipName] = def;
             }
           }
@@ -4934,6 +4893,14 @@
             skillBonuses[skId] = (skillBonuses[skId] || 0) + addVal;
             if (!skillSources[skId]) skillSources[skId] = [];
             skillSources[skId].push({ name: customName, bonus: addVal });
+          });
+        }
+        if (cDef.subskills) {
+          Object.entries(cDef.subskills).forEach(([subId, bonus]) => {
+            const addVal = bonus * count;
+            subskillBonuses[subId] = (subskillBonuses[subId] || 0) + addVal;
+            if (!subskillSources[subId]) subskillSources[subId] = [];
+            subskillSources[subId].push({ name: customName, bonus: addVal });
           });
         }
       });
@@ -5823,6 +5790,7 @@
       const notesEl = document.getElementById('customCwNotes');
       const statList = document.getElementById('customCwStatBonusesList');
       const skillList = document.getElementById('customCwSkillBonusesList');
+      const subskillList = document.getElementById('customCwSubskillBonusesList');
 
       if (nameEl) nameEl.value = '';
       if (catEl) catEl.value = 'internal';
@@ -5833,6 +5801,7 @@
       if (notesEl) notesEl.value = '';
       if (statList) statList.innerHTML = '';
       if (skillList) skillList.innerHTML = '';
+      if (subskillList) subskillList.innerHTML = '';
 
       onCustomCwCategoryChange();
       document.getElementById('customCyberwareModal')?.classList.remove('hidden');
@@ -5884,11 +5853,13 @@
       const def = findCyberwareItemDef(baseName, cat);
       const statList = document.getElementById('customCwStatBonusesList');
       const skillList = document.getElementById('customCwSkillBonusesList');
+      const subskillList = document.getElementById('customCwSubskillBonusesList');
       const specialWrap = document.getElementById('customCwSpecialWrap');
       const specialFields = document.getElementById('customCwSpecialFields');
 
       if (statList) statList.innerHTML = '';
       if (skillList) skillList.innerHTML = '';
+      if (subskillList) subskillList.innerHTML = '';
       if (specialFields) specialFields.innerHTML = '';
       if (specialWrap) specialWrap.classList.add('hidden');
 
@@ -5919,6 +5890,11 @@
       if (eff.skills) {
         Object.entries(eff.skills).forEach(([skId, bonus]) => {
           addCustomCwSkillBonusRow(skId, bonus);
+        });
+      }
+      if (eff.subskills) {
+        Object.entries(eff.subskills).forEach(([subId, bonus]) => {
+          addCustomCwSubskillBonusRow(subId, bonus);
         });
       }
 
@@ -6008,6 +5984,30 @@
       list.appendChild(row);
     }
 
+    function getAllSubskillOptionsForModal() {
+      const customSubs = (Array.isArray(state?.customSkills) ? state.customSkills : []).filter(s => s.isSubskill);
+      const merged = [...KNOWN_SUBSKILL_DEFINITIONS];
+      customSubs.forEach(cs => {
+        if (!merged.some(m => m.id === cs.id)) merged.push(cs);
+      });
+      return merged;
+    }
+
+    function addCustomCwSubskillBonusRow(subskillId = 'perception_hearing', val = 2) {
+      const list = document.getElementById('customCwSubskillBonusesList');
+      if (!list) return;
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-1.5';
+      const allSubs = getAllSubskillOptionsForModal();
+      const opts = allSubs.map(s => `<option value="${s.id}" ${s.id === subskillId ? 'selected' : ''}>${escapeHtml(s.name)} [Subskill]</option>`).join('');
+      row.innerHTML = `
+        <select class="cw-custom-subskill-key field-input flex-1 py-0.5 text-[11px]">${opts}</select>
+        <input type="number" value="${val}" class="cw-custom-subskill-val field-input w-16 text-center font-bold py-0.5 text-[11px]" />
+        <button type="button" onclick="this.parentElement.remove()" class="btn-outline py-0.5 px-1.5 text-[10px]">×</button>
+      `;
+      list.appendChild(row);
+    }
+
     function saveCustomCyberware() {
       const name = String(document.getElementById('customCwName')?.value || '').trim();
       if (!name) {
@@ -6036,6 +6036,13 @@
         if (k && v !== 0) skills[k] = (skills[k] || 0) + v;
       });
 
+      const subskills = {};
+      document.querySelectorAll('#customCwSubskillBonusesList > div').forEach(row => {
+        const k = row.querySelector('.cw-custom-subskill-key')?.value;
+        const v = Number(row.querySelector('.cw-custom-subskill-val')?.value) || 0;
+        if (k && v !== 0) subskills[k] = (subskills[k] || 0) + v;
+      });
+
       const attributeOverrides = {};
       let initiativeBonus;
       let armorPenalty;
@@ -6060,11 +6067,16 @@
       });
 
       const baseEff = baselineName ? CYBERWARE_EFFECTS[baselineName] : null;
+      const mergedSubskills = Object.keys(subskills).length
+        ? subskills
+        : (baseEff?.subskills ? { ...baseEff.subskills } : undefined);
+
       if (baseEff) {
         const effCopy = {
           ...baseEff,
           attributes: Object.keys(attributes).length ? attributes : undefined,
           skills: Object.keys(skills).length ? skills : undefined,
+          subskills: mergedSubskills,
           attributeOverrides: Object.keys(attributeOverrides).length ? attributeOverrides : baseEff.attributeOverrides,
           initiativeBonus: initiativeBonus !== undefined ? initiativeBonus : baseEff.initiativeBonus,
           armorPenalty: armorPenalty !== undefined ? armorPenalty : baseEff.armorPenalty,
@@ -6075,6 +6087,7 @@
       } else if (
         Object.keys(attributes).length ||
         Object.keys(skills).length ||
+        mergedSubskills ||
         Object.keys(attributeOverrides).length ||
         initiativeBonus !== undefined ||
         armorPenalty !== undefined ||
@@ -6084,6 +6097,7 @@
         CYBERWARE_EFFECTS[name] = {
           attributes: Object.keys(attributes).length ? attributes : undefined,
           skills: Object.keys(skills).length ? skills : undefined,
+          subskills: mergedSubskills,
           attributeOverrides: Object.keys(attributeOverrides).length ? attributeOverrides : undefined,
           initiativeBonus,
           armorPenalty,
@@ -6105,6 +6119,7 @@
         optionSlots: isFoundation ? slotNum : undefined,
         attributes: Object.keys(attributes).length ? attributes : undefined,
         skills: Object.keys(skills).length ? skills : undefined,
+        subskills: mergedSubskills,
         attributeOverrides: Object.keys(attributeOverrides).length ? attributeOverrides : undefined,
         initiativeBonus,
         armorPenalty,
@@ -6127,6 +6142,7 @@
         renderSkillChips();
       }
       refreshAllCyberwareBlocks();
+      renderSkills();
       recalculateAll();
       closeCustomCyberwareModal();
       showToast(`SAVED CUSTOM CYBERWARE: ${name.toUpperCase()}`);
@@ -6639,6 +6655,7 @@
     window.applyCustomCwBaseline = applyCustomCwBaseline;
     window.addCustomCwStatBonusRow = addCustomCwStatBonusRow;
     window.addCustomCwSkillBonusRow = addCustomCwSkillBonusRow;
+    window.addCustomCwSubskillBonusRow = addCustomCwSubskillBonusRow;
     window.saveCustomCyberware = saveCustomCyberware;
     window.openCustomDrugModal = openCustomDrugModal;
     window.closeCustomDrugModal = closeCustomDrugModal;
@@ -6663,7 +6680,40 @@
     // =========================================================================
     // INITIALIZATION
     // =========================================================================
+    function initCollapsibleSections() {
+      document.querySelectorAll('.red-box > .section-bar').forEach(bar => {
+        const sectionBox = bar.parentElement;
+        if (!sectionBox) return;
+
+        // Skip modal dialog headers
+        if (sectionBox.closest('.fixed')) return;
+
+        const titleWrap = bar.querySelector('.section-bar-title');
+        if (!titleWrap || bar.dataset.collapsibleInit === 'true') return;
+        bar.dataset.collapsibleInit = 'true';
+
+        bar.classList.add('collapsible-bar');
+        const icon = document.createElement('span');
+        icon.className = 'section-collapse-icon';
+        icon.textContent = '▼';
+        titleWrap.insertBefore(icon, titleWrap.firstChild);
+
+        bar.addEventListener('click', (e) => {
+          // Do not toggle when clicking interactive buttons/inputs inside the header bar
+          if (e.target.closest('button, input, select, a, label')) return;
+
+          const isCollapsed = sectionBox.classList.toggle('is-collapsed');
+          Array.from(sectionBox.children).forEach(child => {
+            if (child !== bar) {
+              child.classList.toggle('hidden', isCollapsed);
+            }
+          });
+        });
+      });
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
+      initCollapsibleSections();
       initCategorizedCyberware(true);
       syncFormFromState();
       initSupabaseClient();
