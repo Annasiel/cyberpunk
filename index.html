@@ -47,6 +47,35 @@
       border: none !important;
       box-shadow: none !important;
     }
+    .btn-remove-x {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      padding: 0 !important;
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 3px;
+      background-color: transparent;
+      color: #64748b;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-remove-x:hover:not(:disabled) {
+      background-color: #b20000;
+      border-color: #b20000 !important;
+      color: #ffffff;
+    }
+    .btn-remove-x:disabled {
+      width: auto;
+      padding: 2px 5px !important;
+      font-size: 9px;
+      opacity: 0.65;
+      cursor: default;
+    }
   </style>
 </head>
 <body class="min-h-screen">
@@ -1198,6 +1227,7 @@
       { id: 'contortionist_hands', parentId: 'contortionist', name: 'Contortionist (Hands)', stat: 'DEX', category: 'Body Skills', x2: false, isSubskill: true, sourceTag: 'CYBERWARE' },
       { id: 'perception_hearing', parentId: 'perception', name: 'Perception (Hearing)', stat: 'INT', category: 'Awareness Skills', x2: false, isSubskill: true, sourceTag: 'CYBERWARE' },
       { id: 'acting_impersonation', parentId: 'acting', name: 'Acting (Impersonation)', stat: 'COOL', category: 'Performance Skills', x2: false, isSubskill: true, sourceTag: 'CYBERWARE' },
+      { id: 'play_instrument_singing', parentId: 'play_instrument', name: 'Play Instrument (Singing)', stat: 'TECH', category: 'Performance Skills', x2: false, isSubskill: true, sourceTag: 'CYBERWARE' },
       { id: 'resist_torture_drugs_alcohol', parentId: 'resist_torture_drugs', name: 'Resist Torture/Drugs (Alcohol)', stat: 'WILL', category: 'Body Skills', x2: false, isSubskill: true, sourceTag: 'CYBERWARE' },
       { id: 'stealth_naked', parentId: 'stealth', name: 'Stealth (Naked)', stat: 'DEX', category: 'Body Skills', x2: false, isSubskill: true, sourceTag: 'CYBERWARE' },
       { id: 'stealth_digital_optics', parentId: 'stealth', name: 'Stealth (vs Digital Optics)', stat: 'DEX', category: 'Body Skills', x2: false, isSubskill: true, sourceTag: 'CYBERWARE' }
@@ -1932,7 +1962,7 @@
       'Heavy Subdermal Plating': { armorPenalty: -2 },
       'Dragoon Plating': { armorPenalty: -2 },
       'Dragoon Plating, MG': { armorPenalty: -3 },
-      'Audiovox': { skills: { acting: 2 }, maxPerCharacter: 1 },
+      'Audiovox': { skills: { play_instrument: 2 }, maxPerCharacter: 1 },
       'Chameleon Skin': { subskills: { stealth_naked: 2 }, maxPerCharacter: 1 },
       'Toxin Binders': { skills: { resist_torture_drugs: 2 }, maxPerCharacter: 1 },
       'Cyberliver': { subskills: { resist_torture_drugs_alcohol: 6 }, maxPerCharacter: 1 },
@@ -2079,6 +2109,10 @@
 
       if ((installedCwCounts['PoserChip'] || 0) >= 1 || activeCustomSubskillIds.has('acting_impersonation')) {
         addConditionalSubskill(KNOWN_SUBSKILL_DEFINITIONS.find(s => s.id === 'acting_impersonation'));
+      }
+
+      if ((installedCwCounts['Audiovox'] || 0) >= 1 || activeCustomSubskillIds.has('play_instrument_singing')) {
+        addConditionalSubskill(KNOWN_SUBSKILL_DEFINITIONS.find(s => s.id === 'play_instrument_singing'));
       }
 
       if ((installedCwCounts['Cyberliver'] || 0) >= 1 || activeCustomSubskillIds.has('resist_torture_drugs_alcohol')) {
@@ -3991,7 +4025,7 @@
         if (roles.length > 1) {
           const rmBtn = document.createElement('button');
           rmBtn.type = 'button';
-          rmBtn.className = 'btn-outline py-0.5 px-2 text-[10px] no-print';
+          rmBtn.className = 'btn-remove-x no-print';
           rmBtn.textContent = '×';
           rmBtn.onclick = () => removeRoleSlot(idx);
           row.appendChild(rmBtn);
@@ -4148,15 +4182,13 @@
         card.className = 'dark-box p-2 bg-netred-subpanel flex flex-col items-center text-center';
         card.innerHTML = `
           <div class="text-[11px] font-black uppercase tracking-wider text-netred-ink">${stat}</div>
-          <div class="grid grid-cols-2 gap-1 w-full mt-1.5 items-center">
-            <div>
-              <div class="text-[8px] font-bold uppercase text-netred-muted">BASE</div>
-              <input type="number" min="0" max="10" value="${Number(state.stats[stat]) || 0}" oninput="updateBaseStat('${stat}', this.value)" class="field-input text-center font-bold py-1 px-0.5 text-xs" />
-            </div>
-            <div>
-              <div class="text-[8px] font-bold uppercase text-netred-crimson">CURR</div>
-              <div id="statEff_${stat}" class="border-[1.5px] border-netred-crimson bg-white py-1 text-xs font-black text-netred-crimson">0</div>
-            </div>
+          <div class="w-full mt-1">
+            <div class="text-[8px] font-black uppercase tracking-wider text-netred-crimson mb-0.5">CURR</div>
+            <div id="statEff_${stat}" class="w-full border-[1.5px] border-netred-crimson bg-[#fff4f4] py-2 text-lg font-black text-netred-crimson leading-none flex items-center justify-center">0</div>
+          </div>
+          <div class="w-full mt-1.5 flex items-center justify-start gap-1">
+            <span class="text-[8px] font-black uppercase text-netred-muted">BASE</span>
+            <input type="number" min="0" max="10" value="${Number(state.stats[stat]) || 0}" oninput="updateBaseStat('${stat}', this.value)" class="field-input w-10 text-center font-bold py-0.5 px-0.5 text-[11px]" />
           </div>
         `;
         grid.appendChild(card);
@@ -4280,7 +4312,7 @@
           </td>
           <td class="py-1.5 px-1"><input type="number" value="${Number(w.mod) || 0}" oninput="updateWeapon(${idx}, 'mod', this.value)" class="field-input text-center font-bold" /></td>
           <td class="py-1.5 px-1 text-center"><span id="weaponAtk_${idx}" class="inline-block border border-netred-crimson bg-[#fff4f4] px-2 py-1 font-black text-netred-crimson">+0</span></td>
-          <td class="py-1.5 pl-1 text-center no-print"><button type="button" onclick="removeWeapon(${idx})" class="btn-outline py-0.5 px-1.5 text-[10px]">×</button></td>
+          <td class="py-1.5 pl-1 text-center no-print"><button type="button" onclick="removeWeapon(${idx})" class="btn-remove-x">×</button></td>
         `;
         tbody.appendChild(tr);
       });
@@ -4571,6 +4603,52 @@
       }
     }
 
+    function syncArmPairedHands(armBlock, armVal, prevArmVal = '') {
+      if (!armBlock || armBlock.dataset.category !== 'arm') return;
+      const side = armBlock.dataset.side;
+      if (!side) return;
+      const handBlock = document.querySelector(`.cyberware-block[data-category="hand"][data-side="${side}"]`);
+      if (!handBlock) return;
+      const handCont = handBlock.querySelector('.cyberware-dropdown-container');
+      if (!handCont) return;
+
+      const armDef = findCyberwareItemDef(armVal, 'arm');
+      const prevDef = findCyberwareItemDef(prevArmVal, 'arm');
+      const disablesHand = Boolean(armDef?.disablesPairedHand);
+
+      handBlock.classList.toggle('opacity-50', disablesHand);
+      if (disablesHand) {
+        handCont.querySelectorAll('.cw-row').forEach(r => {
+          if (r.dataset.packageSource === 'cyberarm-free-hand' || r.querySelector('.cw-select')?.value) {
+            r.remove();
+          }
+        });
+        addCyberwareRowToBlock(handBlock, '', false);
+        handCont.querySelectorAll('.cw-select, .cw-col1, .cw-col2, .cw-notes, .cw-remove-btn').forEach(el => {
+          el.disabled = true;
+        });
+        return;
+      }
+
+      handCont.querySelectorAll('.cw-select, .cw-col1, .cw-col2, .cw-notes, .cw-remove-btn').forEach(el => {
+        if (!el.closest('.cw-row[data-preinstalled="true"]')) {
+          el.disabled = false;
+        }
+      });
+
+      if (armDef?.grantsFreeHand) {
+        const hasAnyHand = Array.from(handCont.querySelectorAll('.cw-select')).some(s => Boolean(s.value));
+        if (!hasAnyHand) {
+          const emptyRow = Array.from(handCont.querySelectorAll('.cw-row')).find(r => !r.querySelector('.cw-select')?.value);
+          if (emptyRow) emptyRow.remove();
+          const added = addCyberwareRowToBlock(handBlock, 'Cyberhand', false, '0', '0', 'Included free with Cyberarm (0 HL / 0 HUM)');
+          if (added) added.dataset.packageSource = 'cyberarm-free-hand';
+        }
+      } else if (prevDef?.grantsFreeHand && !armDef?.grantsFreeHand) {
+        handCont.querySelectorAll('.cw-row[data-package-source="cyberarm-free-hand"]').forEach(r => r.remove());
+      }
+    }
+
     function isFoundationwareDef(def, category) {
       if (!def || !FOUNDATION_REQUIRED_CATEGORIES.has(category)) return false;
       return typeof def.optionSlots === 'number' && def.optionSlots >= 0 && !(Number(def.slotsUsed) > 0);
@@ -4641,8 +4719,11 @@
       const category = block.dataset.category;
 
       const row = document.createElement('div');
-      row.className = 'cw-row flex flex-wrap sm:flex-nowrap items-center gap-1';
+      row.className = 'cw-row flex flex-col gap-1 bg-white border border-gray-300 p-1.5';
       if (isLockedPreinstalled) row.dataset.preinstalled = 'true';
+
+      const topLine = document.createElement('div');
+      topLine.className = 'flex items-center gap-1 w-full';
 
       const sel = document.createElement('select');
       sel.className = 'cw-select field-input flex-1 min-w-0 py-1 text-[11px]';
@@ -4652,23 +4733,23 @@
       const col1Inp = document.createElement('input');
       col1Inp.type = 'text';
       col1Inp.placeholder = 'HL';
-      col1Inp.className = 'cw-col1 field-input w-10 text-center font-bold py-1 px-0.5 text-[11px]';
+      col1Inp.className = 'cw-col1 field-input w-10 text-center font-bold py-1 px-0.5 text-[11px] shrink-0';
       col1Inp.title = 'Humanity Loss';
 
       const col2Inp = document.createElement('input');
       col2Inp.type = 'text';
       col2Inp.placeholder = 'HUM';
-      col2Inp.className = 'cw-col2 field-input w-10 text-center font-bold py-1 px-0.5 text-[11px]';
+      col2Inp.className = 'cw-col2 field-input w-10 text-center font-bold py-1 px-0.5 text-[11px] shrink-0';
       col2Inp.title = 'Max Humanity Reduction';
 
       const notesInp = document.createElement('input');
       notesInp.type = 'text';
       notesInp.placeholder = 'Notes / Effect...';
-      notesInp.className = 'cw-notes field-input flex-1 min-w-[80px] py-1 px-1.5 text-[11px]';
+      notesInp.className = 'cw-notes field-input w-full py-1 px-1.5 text-[11px] bg-[#f8f8f8] text-netred-muted';
 
       const rmBtn = document.createElement('button');
       rmBtn.type = 'button';
-      rmBtn.className = 'cw-remove-btn btn-outline py-0.5 px-1.5 text-[10px] no-print';
+      rmBtn.className = 'cw-remove-btn btn-remove-x shrink-0 no-print';
       rmBtn.textContent = isLockedPreinstalled ? 'INC' : '×';
       if (isLockedPreinstalled) {
         rmBtn.disabled = true;
@@ -4680,6 +4761,9 @@
           row.remove();
           if (isFoundationwareDef(removedDef, category)) {
             container.querySelectorAll('.cw-row[data-preinstalled="true"]').forEach(pr => pr.remove());
+            if (category === 'arm') {
+              syncArmPairedHands(block, '', removedVal);
+            }
           }
           syncBorgwareDynamicSections();
           refreshAllCyberwareBlocks();
@@ -4699,6 +4783,15 @@
           container.querySelectorAll('.cw-row[data-preinstalled="true"]').forEach(pr => pr.remove());
         }
 
+        if (category === 'hand' && sel.value && row.dataset.packageSource !== 'cyberarm-free-hand') {
+          container.querySelectorAll('.cw-row[data-package-source="cyberarm-free-hand"]').forEach(fr => {
+            if (fr !== row) fr.remove();
+          });
+        }
+        if (row.dataset.packageSource === 'cyberarm-free-hand' && sel.value !== 'Cyberhand') {
+          delete row.dataset.packageSource;
+        }
+
         row.dataset.selectedValue = sel.value || '';
         col1Inp.value = def ? String(def.col1 ?? '0') : '';
         col2Inp.value = def ? String(def.col2 ?? '0') : '';
@@ -4712,6 +4805,10 @@
           });
         }
 
+        if (category === 'arm') {
+          syncArmPairedHands(block, sel.value || '', prevVal);
+        }
+
         syncBorgwareDynamicSections();
         refreshAllCyberwareBlocks();
         enforceSkillChipSocketCap();
@@ -4723,11 +4820,13 @@
       col1Inp.oninput = () => recalculateAll();
       col2Inp.oninput = () => recalculateAll();
 
-      row.appendChild(sel);
-      row.appendChild(col1Inp);
-      row.appendChild(col2Inp);
+      topLine.appendChild(sel);
+      topLine.appendChild(col1Inp);
+      topLine.appendChild(col2Inp);
+      topLine.appendChild(rmBtn);
+
+      row.appendChild(topLine);
       row.appendChild(notesInp);
-      row.appendChild(rmBtn);
       container.appendChild(row);
 
       if (selectedName) {
@@ -4949,11 +5048,13 @@
         const cType = chip.chipType || 'skill';
         if (cType === 'chipware' && chip.chipName) {
           const def = findCyberwareItemDef(chip.chipName, 'chipware');
+          const defaultHl = def ? (Number(def.col1) || 0) : 0;
+          const defaultHum = def ? (Number(def.col2) || 0) : 0;
+          const hlVal = chip.hl !== undefined && chip.hl !== '' ? Number(chip.hl) : defaultHl;
+          const humVal = chip.hum !== undefined && chip.hum !== '' ? Number(chip.hum) : defaultHum;
+          if (!Number.isNaN(hlVal)) totalHl += Math.max(0, hlVal);
+          if (!Number.isNaN(humVal)) maxHumReduction += Math.max(0, humVal);
           if (def) {
-            const hlVal = Number(def.col1);
-            const humVal = Number(def.col2);
-            if (!Number.isNaN(hlVal)) totalHl += Math.max(0, hlVal);
-            if (!Number.isNaN(humVal)) maxHumReduction += Math.max(0, humVal);
             const effKey = def.baselineName || chip.chipName;
             installedCounts[effKey] = (installedCounts[effKey] || 0) + 1;
             if (def.category === 'chipware' && (def.attributes || def.skills || def.subskills)) {
@@ -4962,8 +5063,12 @@
           }
         } else if (cType === 'skill') {
           const skDef = getAllSkillsCatalog().find(s => s.id === chip.skillId);
-          totalHl += skDef?.x2 ? 7 : 3;
-          maxHumReduction += 2;
+          const defaultHl = skDef?.x2 ? 7 : 3;
+          const defaultHum = 2;
+          const hlVal = chip.hl !== undefined && chip.hl !== '' ? Number(chip.hl) : defaultHl;
+          const humVal = chip.hum !== undefined && chip.hum !== '' ? Number(chip.hum) : defaultHum;
+          if (!Number.isNaN(hlVal)) totalHl += Math.max(0, hlVal);
+          if (!Number.isNaN(humVal)) maxHumReduction += Math.max(0, humVal);
         }
       });
 
@@ -5231,11 +5336,25 @@
     function addSkillChip(chipType = 'skill') {
       if (!Array.isArray(state.skillChips)) state.skillChips = [];
       if (chipType === 'chipware') {
-        const firstChipware = getAllChipwareCatalogItems()[0]?.name || 'Chemical Analyzer';
-        state.skillChips.push({ chipType: 'chipware', chipName: firstChipware, installed: false });
+        const firstDef = getAllChipwareCatalogItems()[0];
+        const firstChipware = firstDef?.name || 'Chemical Analyzer';
+        state.skillChips.push({
+          chipType: 'chipware',
+          chipName: firstChipware,
+          hl: firstDef ? String(firstDef.col1 ?? 0) : '0',
+          hum: firstDef ? String(firstDef.col2 ?? 0) : '0',
+          installed: false
+        });
       } else {
-        const firstSkill = SKILL_DEFINITIONS[0]?.id || 'perception';
-        state.skillChips.push({ chipType: 'skill', skillId: firstSkill, installed: false });
+        const firstDef = SKILL_DEFINITIONS[0];
+        const firstSkill = firstDef?.id || 'perception';
+        state.skillChips.push({
+          chipType: 'skill',
+          skillId: firstSkill,
+          hl: firstDef?.x2 ? '7' : '3',
+          hum: '2',
+          installed: false
+        });
       }
       enforceSkillChipSocketCap();
       renderSkillChips();
@@ -5253,10 +5372,20 @@
       if (!chip) return;
       if (field === 'skillId') {
         chip.skillId = val;
+        const skDef = getAllSkillsCatalog().find(s => s.id === val);
+        chip.hl = skDef?.x2 ? '7' : '3';
+        chip.hum = '2';
         renderSkillChips();
       } else if (field === 'chipName') {
         chip.chipName = val;
+        const cwDef = findCyberwareItemDef(val, 'chipware');
+        chip.hl = cwDef ? String(cwDef.col1 ?? 0) : '0';
+        chip.hum = cwDef ? String(cwDef.col2 ?? 0) : '0';
         renderSkillChips();
+      } else if (field === 'hl') {
+        chip.hl = val;
+      } else if (field === 'hum') {
+        chip.hum = val;
       } else if (field === 'installed') {
         chip.installed = Boolean(val);
         enforceSkillChipSocketCap();
@@ -5293,7 +5422,7 @@
         card.className = 'bg-white border border-gray-300 p-1.5 space-y-1 text-xs';
 
         const row = document.createElement('div');
-        row.className = 'flex items-center gap-1.5';
+        row.className = 'flex flex-wrap sm:flex-nowrap items-center gap-1';
 
         const tag = document.createElement('span');
         tag.className = isChipware
@@ -5302,28 +5431,55 @@
         tag.textContent = isChipware ? 'CHIP' : 'SKILL';
 
         const sel = document.createElement('select');
-        sel.className = 'field-input flex-1 py-0.5 text-[11px]';
+        sel.className = 'field-input flex-1 min-w-0 py-0.5 text-[11px]';
+
+        let defaultHl = '0';
+        let defaultHum = '0';
 
         if (isChipware) {
+          const cwDef = findCyberwareItemDef(chip.chipName, 'chipware');
+          defaultHl = cwDef ? String(cwDef.col1 ?? 0) : '0';
+          defaultHum = cwDef ? String(cwDef.col2 ?? 0) : '0';
           allChipware.forEach(cw => {
             const opt = document.createElement('option');
             opt.value = cw.name;
-            opt.textContent = `${cw.name} (HL ${cw.col1 ?? 0} / HUM ${cw.col2 ?? 0})`;
+            opt.textContent = cw.name;
             if (chip.chipName === cw.name) opt.selected = true;
             sel.appendChild(opt);
           });
           sel.onchange = () => updateSkillChip(idx, 'chipName', sel.value);
         } else {
+          const skDef = allSkills.find(s => s.id === chip.skillId);
+          defaultHl = skDef?.x2 ? '7' : '3';
+          defaultHum = '2';
           allSkills.forEach(sk => {
-            const skHl = sk.x2 ? 7 : 3;
             const opt = document.createElement('option');
             opt.value = sk.id;
-            opt.textContent = `${sk.name} (${sk.stat}${sk.x2 ? ', x2' : ''} • HL ${skHl} / HUM 2)`;
+            opt.textContent = `${sk.name} (${sk.stat}${sk.x2 ? ', x2' : ''})`;
             if (chip.skillId === sk.id) opt.selected = true;
             sel.appendChild(opt);
           });
           sel.onchange = () => updateSkillChip(idx, 'skillId', sel.value);
         }
+
+        if (chip.hl === undefined) chip.hl = defaultHl;
+        if (chip.hum === undefined) chip.hum = defaultHum;
+
+        const hlInp = document.createElement('input');
+        hlInp.type = 'text';
+        hlInp.placeholder = 'HL';
+        hlInp.value = String(chip.hl ?? '');
+        hlInp.className = 'field-input w-9 text-center font-bold py-0.5 px-0.5 text-[11px] shrink-0';
+        hlInp.title = 'Humanity Loss';
+        hlInp.oninput = () => updateSkillChip(idx, 'hl', hlInp.value);
+
+        const humInp = document.createElement('input');
+        humInp.type = 'text';
+        humInp.placeholder = 'HUM';
+        humInp.value = String(chip.hum ?? '');
+        humInp.className = 'field-input w-9 text-center font-bold py-0.5 px-0.5 text-[11px] shrink-0';
+        humInp.title = 'Max Humanity Reduction';
+        humInp.oninput = () => updateSkillChip(idx, 'hum', humInp.value);
 
         const instLbl = document.createElement('label');
         instLbl.className = 'flex items-center gap-1 text-[10px] font-black uppercase shrink-0 cursor-pointer';
@@ -5337,12 +5493,14 @@
 
         const rmBtn = document.createElement('button');
         rmBtn.type = 'button';
-        rmBtn.className = 'btn-outline py-0.5 px-1.5 text-[10px] no-print';
+        rmBtn.className = 'btn-remove-x shrink-0 no-print';
         rmBtn.textContent = '×';
         rmBtn.onclick = () => removeSkillChip(idx);
 
         row.appendChild(tag);
         row.appendChild(sel);
+        row.appendChild(hlInp);
+        row.appendChild(humInp);
         row.appendChild(instLbl);
         row.appendChild(rmBtn);
         card.appendChild(row);
@@ -5357,10 +5515,9 @@
           }
         } else {
           const skDef = allSkills.find(s => s.id === chip.skillId);
-          const skHl = skDef?.x2 ? 7 : 3;
           const noteLine = document.createElement('div');
           noteLine.className = 'text-[10px] text-netred-muted pl-1';
-          noteLine.textContent = `1 Socket. Sets ${skDef?.name || 'Skill'} Level to 3 while slotted (unless higher). HL ${skHl} / Max HUM -2.`;
+          noteLine.textContent = `1 Socket. Sets ${skDef?.name || 'Skill'} Level to 3 while slotted (unless higher).`;
           card.appendChild(noteLine);
         }
 
@@ -5451,7 +5608,7 @@
 
         const rmBtn = document.createElement('button');
         rmBtn.type = 'button';
-        rmBtn.className = 'btn-outline py-0.5 px-2 text-[10px] no-print';
+        rmBtn.className = 'btn-remove-x no-print';
         rmBtn.textContent = '×';
         rmBtn.onclick = () => removeDrugEntry(idx);
 
@@ -5588,7 +5745,7 @@
 
         const rmBtn = document.createElement('button');
         rmBtn.type = 'button';
-        rmBtn.className = 'btn-outline py-0.5 px-2 text-[10px] no-print';
+        rmBtn.className = 'btn-remove-x no-print';
         rmBtn.textContent = '×';
         rmBtn.onclick = () => removeCybergearEntry(idx);
 
@@ -5705,7 +5862,7 @@
           <td class="py-1.5 pr-1"><input type="text" value="${escapeHtml(g.name)}" placeholder="Item Name..." oninput="state.gear[${idx}].name = this.value" class="field-input" /></td>
           <td class="py-1.5 px-1"><input type="number" min="0" value="${Number(g.qty) || 0}" oninput="updateGear(${idx}, 'qty', this.value)" class="field-input text-center font-bold" /></td>
           <td class="py-1.5 px-1"><input type="text" value="${escapeHtml(g.notes)}" placeholder="Notes..." oninput="updateGear(${idx}, 'notes', this.value)" class="field-input" /></td>
-          <td class="py-1.5 pl-1 text-center no-print"><button type="button" onclick="removeGear(${idx})" class="btn-outline py-0.5 px-1.5 text-[10px]">×</button></td>
+          <td class="py-1.5 pl-1 text-center no-print"><button type="button" onclick="removeGear(${idx})" class="btn-remove-x">×</button></td>
         `;
         tbody.appendChild(tr);
       });
@@ -5763,7 +5920,7 @@
               <div class="text-[10px] font-bold text-netred-muted">${escapeHtml(statLine)}</div>
               <div class="text-[11px] text-netred-ink leading-snug">${escapeHtml(item.effect || '')}</div>
             </div>
-            <button type="button" onclick="removeNetrunnerStorageItem(${sIdx})" class="btn-outline py-0.5 px-1.5 text-[10px] no-print shrink-0">×</button>
+            <button type="button" onclick="removeNetrunnerStorageItem(${sIdx})" class="btn-remove-x no-print shrink-0">×</button>
           `;
           storageContainer.appendChild(card);
         });
@@ -5810,7 +5967,7 @@
           <span>CYBERDECK #${dIdx + 1}</span>
           <div class="flex items-center gap-1.5">
             <span class="sub-section-badge">${usedSlots}/${maxSlots} SLOTS</span>
-            <button type="button" onclick="removeCyberdeck(${dIdx})" class="bg-netred-crimson text-white px-1.5 py-0.2 text-[10px] font-black uppercase hover:bg-black no-print">×</button>
+            <button type="button" onclick="removeCyberdeck(${dIdx})" class="inline-flex items-center justify-center w-4 h-4 rounded-sm bg-netred-crimson text-white text-[11px] font-bold leading-none hover:bg-black no-print">×</button>
           </div>
         `;
         deckBox.appendChild(header);
@@ -5957,7 +6114,7 @@
 
         const rmBtn = document.createElement('button');
         rmBtn.type = 'button';
-        rmBtn.className = 'btn-outline py-0.5 px-2 text-[10px] no-print';
+        rmBtn.className = 'btn-remove-x no-print';
         rmBtn.textContent = '×';
         rmBtn.onclick = () => removeInjury(idx);
 
@@ -6007,10 +6164,15 @@
       if (subskillList) subskillList.innerHTML = '';
 
       onCustomCwCategoryChange();
-      document.getElementById('customCyberwareModal')?.classList.remove('hidden');
+      const modal = document.getElementById('customCyberwareModal');
+      if (modal) {
+        enhanceAllSelects(modal);
+        modal.classList.remove('hidden');
+      }
     }
 
     function closeCustomCyberwareModal() {
+      closeAllCustomSelects();
       document.getElementById('customCyberwareModal')?.classList.add('hidden');
     }
 
@@ -6037,6 +6199,7 @@
             baseSel.appendChild(opt);
           });
         });
+        enhanceSelect(baseSel);
       }
       updateCustomCwSlotMode();
     }
@@ -6167,7 +6330,88 @@
       row.innerHTML = `
         <select class="cw-custom-stat-key field-input flex-1 py-0.5 text-[11px]">${opts}</select>
         <input type="number" value="${val}" class="cw-custom-stat-val field-input w-16 text-center font-bold py-0.5 text-[11px]" />
-        <button type="button" onclick="this.parentElement.remove()" class="btn-outline py-0.5 px-1.5 text-[10px]">×</button>
+        <button type="button" onclick="this.parentElement.remove()" class="btn-remove-x shrink-0">×</button>
+      `;
+      list.appendChild(row);
+      enhanceAllSelects(row);
+    }
+
+    function addCustomCwSkillBonusRow(skillId = 'perception', val = 2) {
+      const list = document.getElementById('customCwSkillBonusesList');
+      if (!list) return;
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-1.5';
+      const allSkills = getAllSkillsCatalog().filter(s => !s.isSubskill);
+      const opts = allSkills.map(s => `<option value="${s.id}" ${s.id === skillId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('');
+      row.innerHTML = `
+        <select class="cw-custom-skill-key field-input flex-1 py-0.5 text-[11px]">${opts}</select>
+        <input type="number" value="${val}" class="cw-custom-skill-val field-input w-16 text-center font-bold py-0.5 text-[11px]" />
+        <button type="button" onclick="this.parentElement.remove()" class="btn-remove-x shrink-0">×</button>
+      `;
+      list.appendChild(row);
+      enhanceAllSelects(row);
+    }
+
+    function getAllSubskillOptionsForModal() {
+      const customSubs = (Array.isArray(state?.customSkills) ? state.customSkills : []).filter(s => s.isSubskill);
+      const merged = [...KNOWN_SUBSKILL_DEFINITIONS];
+      customSubs.forEach(cs => {
+        if (!merged.some(m => m.id === cs.id)) merged.push(cs);
+      });
+      return merged;
+    }
+
+    function addCustomCwSubskillBonusRow(subskillId = 'perception_hearing', val = 2) {
+      const list = document.getElementById('customCwSubskillBonusesList');
+      if (!list) return;
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-1.5';
+      const allSubs = getAllSubskillOptionsForModal();
+      const opts = allSubs.map(s => `<option value="${s.id}" ${s.id === subskillId ? 'selected' : ''}>${escapeHtml(s.name)} [Subskill]</option>`).join('');
+      row.innerHTML = `
+        <select class="cw-custom-subskill-key field-input flex-1 py-0.5 text-[11px]">${opts}</select>
+        <input type="number" value="${val}" class="cw-custom-subskill-val field-input w-16 text-center font-bold py-0.5 text-[11px]" />
+        <button type="button" onclick="this.parentElement.remove()" class="btn-remove-x shrink-0">×</button>
+      `;
+      list.appendChild(row);
+      enhanceAllSelects(row);
+    }
+
+    function addCustomCwSkillBonusRow(skillId = 'perception', val = 2) {
+      const list = document.getElementById('customCwSkillBonusesList');
+      if (!list) return;
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-1.5';
+      const allSkills = getAllSkillsCatalog().filter(s => !s.isSubskill);
+      const opts = allSkills.map(s => `<option value="${s.id}" ${s.id === skillId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('');
+      row.innerHTML = `
+        <select class="cw-custom-skill-key field-input flex-1 py-0.5 text-[11px]">${opts}</select>
+        <input type="number" value="${val}" class="cw-custom-skill-val field-input w-16 text-center font-bold py-0.5 text-[11px]" />
+        <button type="button" onclick="this.parentElement.remove()" class="btn-remove-x shrink-0">×</button>
+      `;
+      list.appendChild(row);
+    }
+
+    function getAllSubskillOptionsForModal() {
+      const customSubs = (Array.isArray(state?.customSkills) ? state.customSkills : []).filter(s => s.isSubskill);
+      const merged = [...KNOWN_SUBSKILL_DEFINITIONS];
+      customSubs.forEach(cs => {
+        if (!merged.some(m => m.id === cs.id)) merged.push(cs);
+      });
+      return merged;
+    }
+
+    function addCustomCwSubskillBonusRow(subskillId = 'perception_hearing', val = 2) {
+      const list = document.getElementById('customCwSubskillBonusesList');
+      if (!list) return;
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-1.5';
+      const allSubs = getAllSubskillOptionsForModal();
+      const opts = allSubs.map(s => `<option value="${s.id}" ${s.id === subskillId ? 'selected' : ''}>${escapeHtml(s.name)} [Subskill]</option>`).join('');
+      row.innerHTML = `
+        <select class="cw-custom-subskill-key field-input flex-1 py-0.5 text-[11px]">${opts}</select>
+        <input type="number" value="${val}" class="cw-custom-subskill-val field-input w-16 text-center font-bold py-0.5 text-[11px]" />
+        <button type="button" onclick="this.parentElement.remove()" class="btn-remove-x shrink-0">×</button>
       `;
       list.appendChild(row);
     }
@@ -6386,10 +6630,15 @@
         });
       }
 
-      document.getElementById('customDrugModal')?.classList.remove('hidden');
+      const modal = document.getElementById('customDrugModal');
+      if (modal) {
+        enhanceAllSelects(modal);
+        modal.classList.remove('hidden');
+      }
     }
 
     function closeCustomDrugModal() {
+      closeAllCustomSelects();
       document.getElementById('customDrugModal')?.classList.add('hidden');
     }
 
@@ -6530,9 +6779,10 @@
       row.innerHTML = `
         <select class="drug-mod-key field-input flex-1 py-0.5 text-[11px]">${optionsHtml}</select>
         <input type="number" value="${defaultVal}" class="drug-mod-val field-input w-16 text-center font-bold py-0.5 text-[11px]" />
-        <button type="button" onclick="this.parentElement.remove()" class="btn-outline py-0.5 px-1.5 text-[10px]">×</button>
+        <button type="button" onclick="this.parentElement.remove()" class="btn-remove-x shrink-0">×</button>
       `;
       list.appendChild(row);
+      enhanceAllSelects(row);
     }
 
     function saveCustomDrug() {
@@ -6644,10 +6894,15 @@
       }
 
       onCustomSkillSubskillToggle();
-      document.getElementById('customSkillModal')?.classList.remove('hidden');
+      const modal = document.getElementById('customSkillModal');
+      if (modal) {
+        enhanceAllSelects(modal);
+        modal.classList.remove('hidden');
+      }
     }
 
     function closeCustomSkillModal() {
+      closeAllCustomSelects();
       document.getElementById('customSkillModal')?.classList.add('hidden');
     }
 
@@ -6730,10 +6985,15 @@
         });
       }
       onNetrunnerModalCatalogChange();
-      document.getElementById('netrunnerItemModal')?.classList.remove('hidden');
+      const modal = document.getElementById('netrunnerItemModal');
+      if (modal) {
+        enhanceAllSelects(modal);
+        modal.classList.remove('hidden');
+      }
     }
 
     function closeNetrunnerItemModal() {
+      closeAllCustomSelects();
       document.getElementById('netrunnerItemModal')?.classList.add('hidden');
     }
 
