@@ -1915,11 +1915,13 @@
       { id: 'piranha_smash', name: 'Piranha Smash', source: 'Black Chrome+ / IR4', cost: '10eb', dv: 9, primarySummary: '4h: +2 Acting, Contortionist, Conversation, Dance, Human Perception, Persuasion (lime-flavored).', secondarySummary: 'DV9: Addicted (-2 to all 6 listed skills).', primary: { skills: { acting: 2, contortionist: 2, conversation: 2, dance: 2, human_perception: 2, persuasion: 2 } }, addicted: { skillsAlways: { acting: -2, contortionist: -2, conversation: -2, dance: -2, human_perception: -2, persuasion: -2 } } },
       { id: 'immunoblockers', name: 'Immunoblockers', source: 'Edgerunners Mission Kit', cost: '100eb', dv: 21, primarySummary: '1 Month: Immediately restores 2d6 HUM (up to Max HUM allowed by therapy).', secondarySummary: 'DV21: Restored HUM is lost; -2 to all Checks for 60 seconds (20 Rounds). Inject 2 doses within that time or take 4d6 HL. Not addictive.', primary: {}, addicted: {} },
       { id: 'red_lace', name: 'Red Lace', source: 'Interface RED Vol. 5', cost: '110eb', dv: 17, primarySummary: '24h: 1d6 HL if not already addicted to Red Lace. Melee damage 5s count as 6s for Critical Injuries. If addicted to Black Lace, its REF penalty is removed while high.', secondarySummary: 'DV17: Addicted (-2 DEX when not high; increased impulsive behavior).', primary: { suppressBlackLaceWithdrawal: true }, addicted: { statsWhenNotHigh: { DEX: -2 } } },
-      { id: 'white_lace', name: 'White Lace', source: 'Interface RED Vol. 5', cost: '20eb', dv: 15, primarySummary: '12h: 1d6 HL (returned unless the Secondary Effect hits). If not addicted to Black Lace, ignore Seriously Wounded penalties. If addicted to Black or Red Lace, their REF/DEX reductions are removed while high.', secondarySummary: 'DV15: HL from the Primary Effect is not returned.', primary: { ignoreSeriouslyWoundedUnlessBlackLaceAddict: true, suppressLaceWithdrawal: true }, addicted: {} },
-      { id: 'mindfire', name: 'Mindfire', source: 'Interface RED Vol. 5', cost: '50eb', dv: null, primarySummary: 'Specialized chemical agent (Interface RED Vol. 5).', secondarySummary: 'Non-addictive.', primary: {}, addicted: {} },
+      { id: 'white_lace', name: 'White Lace', source: 'Interface RED Vol. 5', cost: '20eb', dv: 15, primarySummary: '12h: 1d6 HL (returned unless the Secondary Effect hits). If not addicted to Black Lace, ignore Seriously Wounded penalties. If addicted to Black or Red Lace, their REF/DEX reductions are removed while high.', secondarySummary: 'DV15: HL from the Primary Effect isn\'t returned. If not already addicted to Black Lace, you are now (REF -2 unless currently on Black Lace).', primary: { ignoreSeriouslyWoundedUnlessBlackLaceAddict: true, suppressLaceWithdrawal: true }, addicted: { addictedAs: 'black_lace' } },
+      { id: 'mindfire', name: 'Mindfire', source: 'Interface RED Vol. 5', cost: '50eb', dv: 15, primarySummary: '1 Minute (20 Rounds): DV15 Resist Torture/Drugs Check. A user without a Pain Editor who fails takes 1 damage directly to HP at the end of each Turn (1 per 3 seconds out of combat), never below 1 HP.', secondarySummary: 'DV15: Not addictive. A user without a Pain Editor who failed the Check takes 1d6 HL.', primary: {}, addicted: {} },
       { id: 'mortalis', name: 'Mortalis', source: 'Interface RED Vol. 5', cost: '250eb', dv: 13, primarySummary: '9 seconds (3 Rounds): non-FBC users make a DV21 Resist Torture/Drugs Check or suffer the Mortally Wounded downsides (no Death Saves). Enhanced Antibodies: only until the end of the next Round.', secondarySummary: 'DV13: Not addictive. Non-FBC users make a Death Save; on a failure they suffer Brain Injury and Concussion (no Bonus Damage) instead of dying.', primary: {}, addicted: {} },
-      { id: 'rime', name: 'Rime', source: 'Interface RED Vol. 5', cost: '60eb', dv: null, primarySummary: 'Weaponized neurotoxin inducing seizures (-2 REF, -2 DEX, -2 MOVE while active).', secondarySummary: 'Combat/interrogation toxin (Non-addictive).', primary: { stats: { REF: -2, DEX: -2, MOVE: -2 } }, addicted: {} },
-      { id: 'terrifier', name: 'Terrifier', source: 'Interface RED Vol. 5', cost: '40eb', dv: null, primarySummary: 'Weaponized hallucinogen inducing prolonged terror (-2 COOL, -2 WILL while active).', secondarySummary: 'Combat/interrogation toxin (Non-addictive).', primary: { stats: { COOL: -2, WILL: -2 } }, addicted: {} }
+      { id: 'rime', name: 'Rime', source: 'Interface RED Vol. 5', cost: '60eb', dv: 15, primarySummary: '24h: REF -2 unless you have a Cyberspine (can\'t lower REF below 6). Without a Cyberspine, you feel chills where the GM signals.', secondarySummary: 'DV15: Not addictive. Users without a Cyberspine take 1d6 HL.', primary: { stats: { REF: -2 }, statFloors: { REF: 6 } }, addicted: {} },
+      { id: 'terrifier', name: 'Terrifier', source: 'Interface RED Vol. 5', cost: '40eb', dv: 17, primarySummary: '24h: Users without Speedware or a Berserk Implant make a DV15 Resist Torture/Drugs Check or take -2 to all Actions against any human they saw or interacted with in the first minute after dosing. Doesn\'t stack with other penalties; ends immediately if Berserker or Prime Time takes effect.', secondarySummary: 'DV17: Not addictive. A user without Speedware or a Berserk Implant who failed the Check re-suffers the Primary Effect against the same characters only.', primary: {}, addicted: {} },
+      { id: 'anti_cerebral', name: 'Anti-Cerebral', source: 'Interface RED Vol. 5', cost: '60eb', dv: 17, primarySummary: 'No duration: 1d6 HL on dosing, then immediately roll against the Secondary Effect.', secondarySummary: 'DV17: Not addictive. 1d6 HL.', primary: {}, addicted: {} },
+      { id: 'deliriant', name: 'Deliriant', source: 'Interface RED Vol. 5', cost: '50eb', dv: 17, primarySummary: '10 Minutes: DV17 Resist Torture/Drugs Check or suffer Damaged Ear, Damaged Eye and Torn Muscle Critical Injuries for the duration (no Bonus Damage; Cybereyes avoid Damaged Eye).', secondarySummary: 'DV17: Not addictive. 1d6 HL if currently addicted to Blue Glass.', primary: {}, addicted: {} }
     ];
 
     const CYBERWARE_EFFECTS = {
@@ -2397,6 +2399,7 @@
       let halveWoundPenalties = false;
       let noWillHpStatBonus = 0;
       let minMoveRef1 = false;
+      const statFloors = {};
 
       const entries = Array.isArray(state.drugs) ? state.drugs : [];
       const allDrugs = getAllDrugsCatalog();
@@ -2436,6 +2439,15 @@
               }
             });
           }
+          if (p.statFloors && p.stats) {
+            Object.entries(p.statFloors).forEach(([st, floor]) => {
+              const pen = Number(p.stats[st]) || 0;
+              if (pen < 0) {
+                const prev = statFloors[st] || { floor, amount: 0 };
+                statFloors[st] = { floor: Math.max(prev.floor, floor), amount: prev.amount + Math.abs(pen) };
+              }
+            });
+          }
           if (p.skills) {
             Object.entries(p.skills).forEach(([skId, val]) => {
               addSkillMod(skId, `${drug.name} (On)`, val);
@@ -2452,34 +2464,47 @@
         }
 
         if (entry.addicted) {
-          const a = drug.addicted || {};
+          let a = drug.addicted || {};
+          let addDrug = drug;
+          let addOn = Boolean(entry.on);
+          if (a.addictedAs) {
+            const asDrug = allDrugs.find(d => d.id === a.addictedAs);
+            const asAlreadyAddicted = entries.some(e => e && e.drugId === a.addictedAs && e.addicted);
+            if (asDrug && !asAlreadyAddicted) {
+              a = asDrug.addicted || {};
+              addDrug = asDrug;
+              addOn = entries.some(e => e && e.drugId === asDrug.id && e.on);
+            } else {
+              a = {};
+            }
+          }
           if (a.statsAlways) {
             Object.entries(a.statsAlways).forEach(([st, val]) => {
-              addStatMod(st, `${drug.name} (Addicted)`, val);
+              addStatMod(st, `${addDrug.name} (Addicted)`, val);
             });
           }
-          if (a.statsWhenNotHigh && !entry.on) {
-            const suppressedByWhiteLace = hasWhiteLaceOn && (drug.id === 'black_lace' || drug.id === 'red_lace');
-            const suppressedByRedLace = hasRedLaceOn && drug.id === 'black_lace';
+          if (a.statsWhenNotHigh && !addOn) {
+            const suppressedByWhiteLace = hasWhiteLaceOn && (addDrug.id === 'black_lace' || addDrug.id === 'red_lace');
+            const suppressedByRedLace = hasRedLaceOn && addDrug.id === 'black_lace';
             if (!suppressedByWhiteLace && !suppressedByRedLace) {
               Object.entries(a.statsWhenNotHigh).forEach(([st, val]) => {
-                addStatMod(st, `${drug.name} (Addicted)`, val);
+                addStatMod(st, `${addDrug.name} (Addicted)`, val);
               });
             }
           }
           if (a.skillsAlways) {
             Object.entries(a.skillsAlways).forEach(([skId, val]) => {
-              addSkillMod(skId, `${drug.name} (Addicted)`, val);
+              addSkillMod(skId, `${addDrug.name} (Addicted)`, val);
             });
           }
-          if (a.skillsWhenNotHigh && !entry.on) {
+          if (a.skillsWhenNotHigh && !addOn) {
             Object.entries(a.skillsWhenNotHigh).forEach(([skId, val]) => {
-              addSkillMod(skId, `${drug.name} (Addicted)`, val);
+              addSkillMod(skId, `${addDrug.name} (Addicted)`, val);
             });
           }
-          if (a.initiativeWhenNotHigh && !entry.on) {
+          if (a.initiativeWhenNotHigh && !addOn) {
             initiativeMod += a.initiativeWhenNotHigh;
-            initiativeSources.push(`${drug.name} (Addicted): ${a.initiativeWhenNotHigh >= 0 ? '+' : ''}${a.initiativeWhenNotHigh}`);
+            initiativeSources.push(`${addDrug.name} (Addicted): ${a.initiativeWhenNotHigh >= 0 ? '+' : ''}${a.initiativeWhenNotHigh}`);
           }
           if (a.deathSavePenalty) {
             deathSavePenalty += a.deathSavePenalty;
@@ -2498,7 +2523,8 @@
         ignoreSeriouslyWounded,
         halveWoundPenalties,
         noWillHpStatBonus,
-        minMoveRef1
+        minMoveRef1,
+        statFloors
       };
     }
 
@@ -2681,10 +2707,13 @@
           const preFloor = (cw.attrOverrides[stat] !== undefined
             ? cw.attrOverrides[stat]
             : baseVal + (cw.attrBonuses[stat] || 0)) + (drugs.statMods[stat] || 0) + (injuries.statMods[stat] || 0);
+          const drugFloor = drugs.statFloors && drugs.statFloors[stat];
+          const flooredPre = drugFloor ? Math.max(preFloor, Math.min(preFloor + drugFloor.amount, drugFloor.floor)) : preFloor;
+          if (drugFloor && flooredPre !== preFloor) lines.push(`Drug floor: ${stat} can't drop below ${drugFloor.floor}`);
           const hasMoveInjury = stat === 'MOVE' && (injuries.statMods.MOVE || 0) < 0;
           const minFloor = ((drugs.minMoveRef1 && (stat === 'REF' || stat === 'MOVE')) || hasMoveInjury) ? 1 : 0;
-          effectiveStats[stat] = Math.max(minFloor, preFloor + armorPenalty);
-          if (minFloor === 1 && preFloor + armorPenalty < 1) {
+          effectiveStats[stat] = Math.max(minFloor, flooredPre + armorPenalty);
+          if (minFloor === 1 && flooredPre + armorPenalty < 1) {
             lines.push(`Minimum Floor: 1`);
           }
         } else {
@@ -8024,19 +8053,22 @@
 
     function getExecTeamworkRules(rank) {
       if (rank <= 0) {
-        return { maxMembers: 0, loyaltyBase: 0, housing: 'None', traumaTeam: 'None' };
+        return { maxMembers: 0, housing: 'None', traumaTeam: 'None', signingBonus: 'None' };
       }
-      const maxMembers = rank >= 9 ? 3 : (rank >= 5 ? 2 : 1);
-      const loyaltyBase = rank >= 10 ? 6 : (rank >= 7 ? 5 : (rank >= 3 ? 4 : 3));
-      const housing = rank >= 8
-        ? 'Luxury Corporate Conapt / Beaverville House'
-        : (rank >= 6
-            ? 'Upscale Corporate Conapt'
-            : (rank >= 2 ? 'Standard Corporate Conapt' : 'Cargo Container / Cube Hotel'));
-      const traumaTeam = rank >= 7
+      // Core: first Team Member at Rank 3, more at Ranks 5 and 9 (max 3)
+      const maxMembers = rank >= 9 ? 3 : (rank >= 5 ? 2 : (rank >= 3 ? 1 : 0));
+      const housing = rank >= 10
+        ? 'Beaverville McMansion (Executive Zone) or Luxury Penthouse (Corporate Zone)'
+        : (rank >= 7
+            ? 'Beaverville House (Executive Zone)'
+            : (rank >= 2
+                ? 'Corporate Conapt (rent-free; Lifestyle still paid)'
+                : 'None'));
+      const traumaTeam = rank >= 8
         ? 'Trauma Team Executive Coverage'
-        : (rank >= 4 ? 'Trauma Team Silver Coverage' : 'None');
-      return { maxMembers, loyaltyBase, housing, traumaTeam };
+        : (rank >= 6 ? 'Trauma Team Silver Coverage' : 'None');
+      const signingBonus = 'Businesswear suit (Jacket, Top, Bottom, Footwear)';
+      return { maxMembers, housing, traumaTeam, signingBonus };
     }
 
     function renderExecSection() {
@@ -8061,14 +8093,14 @@
         countBadge.textContent = `${members.length} / ${rules.maxMembers} MEMBER${rules.maxMembers === 1 ? '' : 'S'}`;
       }
       if (perksEl) {
-        perksEl.innerHTML = `<span class="text-netred-crimson uppercase">CORPORATE PERKS:</span> ${escapeHtml(rules.housing)} &bull; <span class="text-netred-crimson uppercase">MEDICAL:</span> ${escapeHtml(rules.traumaTeam)} &bull; <span class="text-netred-crimson uppercase">BASE LOYALTY:</span> ${rules.loyaltyBase}`;
+        perksEl.innerHTML = `<span class="text-netred-crimson uppercase">CORPORATE PERKS:</span> ${escapeHtml(rules.housing)} &bull; <span class="text-netred-crimson uppercase">MEDICAL:</span> ${escapeHtml(rules.traumaTeam)} &bull; <span class="text-netred-crimson uppercase">SIGNING BONUS:</span> ${escapeHtml(rules.signingBonus)} &bull; <span class="text-netred-crimson uppercase">NEW HIRE LOYALTY:</span> 1d6+1 (replacement hire: 1, +200eb)`;
       }
 
       if (!container) return;
       container.innerHTML = '';
 
       if (members.length === 0) {
-        container.innerHTML = `<div class="lg:col-span-2 py-4 text-center text-xs text-netred-muted italic border border-dashed border-gray-300">No corporate team members assigned yet. Teamwork Rank ${execRank} allows up to ${rules.maxMembers} team member${rules.maxMembers === 1 ? '' : 's'}. Click + ADD TEAM MEMBER above.</div>`;
+        container.innerHTML = `<div class="lg:col-span-2 py-4 text-center text-xs text-netred-muted italic border border-dashed border-gray-300">No corporate team members assigned yet. ${rules.maxMembers === 0 ? `Teamwork Rank ${execRank} gives no team members yet (your first arrives at Rank 3).` : `Teamwork Rank ${execRank} allows up to ${rules.maxMembers} team member${rules.maxMembers === 1 ? '' : 's'}. Click + ADD TEAM MEMBER above.`}</div>`;
         return;
       }
 
@@ -8082,6 +8114,8 @@
           m.stats = { ...defaultStats };
         }
         const derived = computeExecMemberDerivedHp(m.stats);
+        const loyaltyIsSet = m.loyalty !== undefined && m.loyalty !== null && m.loyalty !== '' && Number.isFinite(Number(m.loyalty));
+        const loyaltyDisplay = loyaltyIsSet ? Number(m.loyalty) : '—';
         const maxHpVal = Number(m.maxHp) || derived.maxHp;
         const currHpVal = m.currHp !== undefined ? Number(m.currHp) : maxHpVal;
         const spVal = m.sp !== undefined ? Number(m.sp) : preset.defaultSp;
@@ -8108,7 +8142,7 @@
           <div class="sub-section-bar">
             <span class="truncate">TEAM MEMBER #${idx + 1} // ${escapeHtml(normalizedJob.toUpperCase())}</span>
             <div class="flex items-center gap-1.5 shrink-0">
-              <span class="sub-section-badge">LOYALTY: ${Number(m.loyalty) ?? rules.loyaltyBase}</span>
+              <span class="sub-section-badge">LOYALTY: ${loyaltyDisplay}</span>
               <button type="button" onclick="removeExecTeamMember(${idx})" class="inline-flex items-center justify-center w-4 h-4 rounded-sm bg-netred-crimson text-white text-[11px] font-bold leading-none hover:bg-black no-print" title="Dismiss Team Member">×</button>
             </div>
           </div>
@@ -8195,8 +8229,8 @@
 
             <div class="grid grid-cols-12 gap-2 items-center">
               <div class="col-span-4">
-                <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">LOYALTY (0-10)</label>
-                <input type="number" min="0" max="10" value="${Number(m.loyalty) ?? rules.loyaltyBase}" oninput="updateExecTeamMember(${idx}, 'loyalty', this.value)" class="field-input w-full text-center font-bold" />
+                <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">LOYALTY (max 10 between sessions)</label>
+                <input type="number" value="${loyaltyIsSet ? Number(m.loyalty) : ''}" placeholder="1d6+1" oninput="updateExecTeamMember(${idx}, 'loyalty', this.value)" class="field-input w-full text-center font-bold" />
               </div>
               <div class="col-span-8">
                 <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">NOTES / CURRENT ASSIGNMENT</label>
@@ -8218,7 +8252,10 @@
       if (!Array.isArray(state.execTeamMembers)) state.execTeamMembers = [];
 
       if (state.execTeamMembers.length >= rules.maxMembers) {
-        showToast(`TEAMWORK RANK ${execRank} ALLOWS MAX ${rules.maxMembers} TEAM MEMBER${rules.maxMembers === 1 ? '' : 'S'}`);
+        showToast(rules.maxMembers === 0
+          ? 'TEAM MEMBERS START AT TEAMWORK RANK 3'
+          : `TEAMWORK RANK ${execRank} ALLOWS MAX ${rules.maxMembers} TEAM MEMBER${rules.maxMembers === 1 ? '' : 'S'}`);
+        return;
       }
 
       const defaultJob = 'Company Bodyguard';
@@ -8226,6 +8263,7 @@
       const roll = Math.floor(Math.random() * 6) + 1;
       const rolledStats = { ...preset.statRows[roll - 1] };
       const derived = computeExecMemberDerivedHp(rolledStats);
+      const startingLoyalty = (Math.floor(Math.random() * 6) + 1) + 1;
 
       state.execTeamMembers.push({
         name: '',
@@ -8236,7 +8274,7 @@
         currHp: derived.maxHp,
         maxHp: derived.maxHp,
         sp: preset.defaultSp,
-        loyalty: rules.loyaltyBase,
+        loyalty: startingLoyalty,
         skillsPlus2: preset.skillsPlus2,
         skillsPlus4: preset.skillsPlus4,
         skillsPlus6: preset.skillsPlus6,
@@ -8245,7 +8283,7 @@
         notes: ''
       });
       renderExecSection();
-      showToast(`ROLLED ${roll} ON COMPANY BODYGUARD STAT TABLE`);
+      showToast(`ROLLED ${roll} ON COMPANY BODYGUARD STAT TABLE • STARTING LOYALTY ${startingLoyalty}`);
     }
 
     function applyExecTeamMemberStatRoll(idx, rollVal) {
@@ -8314,11 +8352,13 @@
         return;
       }
 
-      if (['currHp', 'maxHp', 'sp', 'loyalty'].includes(field)) {
+      if (field === 'loyalty') {
+        const n = Number(val);
+        if (val === '' || !Number.isFinite(n)) return;
+        member.loyalty = Math.round(n);
+        renderExecSection();
+      } else if (['currHp', 'maxHp', 'sp'].includes(field)) {
         member[field] = Math.max(0, Number(val) || 0);
-        if (field === 'loyalty') {
-          renderExecSection();
-        }
       } else {
         member[field] = val;
       }
