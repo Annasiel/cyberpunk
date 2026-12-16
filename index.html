@@ -1861,6 +1861,14 @@
       'weaponstech'
     ];
 
+    const NOMAD_MOTO_SKILLS = new Set([
+      'drive_land_vehicle',
+      'pilot_air_vehicle',
+      'pilot_sea_vehicle',
+      'air_vehicle_tech',
+      'land_vehicle_tech',
+      'sea_vehicle_tech'
+    ]);
     const TECH_MAKER_APPLICABLE_SKILLS = new Set([
       'air_vehicle_tech',
       'basic_tech',
@@ -1903,13 +1911,13 @@
       { id: 'prime_time', name: 'Prime Time', source: "Hornet's Pharmacy", cost: '50eb', dv: 17, primarySummary: '4h: 4d6 temp HL (min 0 HUM); +2 COOL & +2 WILL (no HP gain).', secondarySummary: 'DV17: 1 HL; Addicted (-2 COOL unless currently high).', primary: { stats: { COOL: 2, WILL: 2 }, noWillHp: true }, addicted: { statsWhenNotHigh: { COOL: -2 } } },
       { id: 'sixgun', name: 'Sixgun', source: "Hornet's Pharmacy", cost: '100eb', dv: 17, primarySummary: '4h: -2 MOVE & -2 REF (min 1); +2 Speed Jacked In; Safe Jack Out; 1 HL for +1 NET Action/turn.', secondarySummary: 'DV17: Addicted (-2 Speed while Jacked In unless currently high).', primary: { stats: { MOVE: -2, REF: -2 }, minMoveRef1: true }, addicted: {} },
       { id: 'timewarp', name: 'Timewarp', source: "Hornet's Pharmacy", cost: '100eb', dv: 17, primarySummary: '1m: +3 to Initiative rolls (or +3 to current Initiative mid-combat).', secondarySummary: 'DV17: Addicted (-2 Initiative unless currently high).', primary: { initiative: 3 }, addicted: { initiativeWhenNotHigh: -2 } },
-      { id: 'emerald_city', name: 'Emerald City', source: 'Interface RED Vol. 2', cost: '100eb', dv: 15, primarySummary: '8h: Ignore Seriously Wounded penalties; periodic hallucinations (may confuse friend/foe).', secondarySummary: 'DV15: Addicted (occasional hallucinations).', primary: { ignoreSeriouslyWounded: true }, addicted: {} },
+      { id: 'emerald_city', name: 'Emerald City', source: 'Jumpstart Kit Worldbook', cost: '225eb', dv: 15, primarySummary: '8h: Ignore Seriously Wounded penalties; periodic hallucinations (may confuse friend/foe).', secondarySummary: 'DV15: Addicted (occasional hallucinations).', primary: { ignoreSeriouslyWounded: true }, addicted: {} },
       { id: 'piranha_smash', name: 'Piranha Smash', source: 'Black Chrome+ / IR4', cost: '10eb', dv: 9, primarySummary: '4h: +2 Acting, Contortionist, Conversation, Dance, Human Perception, Persuasion (lime-flavored).', secondarySummary: 'DV9: Addicted (-2 to all 6 listed skills).', primary: { skills: { acting: 2, contortionist: 2, conversation: 2, dance: 2, human_perception: 2, persuasion: 2 } }, addicted: { skillsAlways: { acting: -2, contortionist: -2, conversation: -2, dance: -2, human_perception: -2, persuasion: -2 } } },
-      { id: 'immunoblockers', name: 'Immunoblockers', source: 'Edgerunners Mission Kit', cost: '100eb', dv: null, primarySummary: '1 Month: Immediately restores 2d6 HUM (up to Max HUM).', secondarySummary: 'RT&D Check on wear-off: Fail loses restored HUM & requires doubled doses.', primary: {}, addicted: {} },
-      { id: 'red_lace', name: 'Red Lace', source: 'Interface RED Vol. 5', cost: '110eb', dv: 13, primarySummary: '24h: Ignore Seriously Wounded penalties; 1d6 HL if not already addicted to Black Lace.', secondarySummary: 'DV13: Addicted (-2 DEX when not high + severe impulse-control loss).', primary: { ignoreSeriouslyWounded: true }, addicted: { statsWhenNotHigh: { DEX: -2 } } },
-      { id: 'white_lace', name: 'White Lace', source: 'Interface RED Vol. 5', cost: '20eb', dv: null, primarySummary: 'Counter-agent: Temporarily suppresses REF & DEX withdrawal penalties from Black/Red Lace.', secondarySummary: 'Non-addictive counter-agent.', primary: { suppressLaceWithdrawal: true }, addicted: {} },
+      { id: 'immunoblockers', name: 'Immunoblockers', source: 'Edgerunners Mission Kit', cost: '100eb', dv: 21, primarySummary: '1 Month: Immediately restores 2d6 HUM (up to Max HUM allowed by therapy).', secondarySummary: 'DV21: Restored HUM is lost; -2 to all Checks for 60 seconds (20 Rounds). Inject 2 doses within that time or take 4d6 HL. Not addictive.', primary: {}, addicted: {} },
+      { id: 'red_lace', name: 'Red Lace', source: 'Interface RED Vol. 5', cost: '110eb', dv: 17, primarySummary: '24h: 1d6 HL if not already addicted to Red Lace. Melee damage 5s count as 6s for Critical Injuries. If addicted to Black Lace, its REF penalty is removed while high.', secondarySummary: 'DV17: Addicted (-2 DEX when not high; increased impulsive behavior).', primary: { suppressBlackLaceWithdrawal: true }, addicted: { statsWhenNotHigh: { DEX: -2 } } },
+      { id: 'white_lace', name: 'White Lace', source: 'Interface RED Vol. 5', cost: '20eb', dv: 15, primarySummary: '12h: 1d6 HL (returned unless the Secondary Effect hits). If not addicted to Black Lace, ignore Seriously Wounded penalties. If addicted to Black or Red Lace, their REF/DEX reductions are removed while high.', secondarySummary: 'DV15: HL from the Primary Effect is not returned.', primary: { ignoreSeriouslyWoundedUnlessBlackLaceAddict: true, suppressLaceWithdrawal: true }, addicted: {} },
       { id: 'mindfire', name: 'Mindfire', source: 'Interface RED Vol. 5', cost: '50eb', dv: null, primarySummary: 'Specialized chemical agent (Interface RED Vol. 5).', secondarySummary: 'Non-addictive.', primary: {}, addicted: {} },
-      { id: 'mortalis', name: 'Mortalis', source: 'Interface RED Vol. 5', cost: '250eb', dv: null, primarySummary: 'Specialized chemical agent (Interface RED Vol. 5).', secondarySummary: 'Non-addictive.', primary: {}, addicted: {} },
+      { id: 'mortalis', name: 'Mortalis', source: 'Interface RED Vol. 5', cost: '250eb', dv: 13, primarySummary: '9 seconds (3 Rounds): non-FBC users make a DV21 Resist Torture/Drugs Check or suffer the Mortally Wounded downsides (no Death Saves). Enhanced Antibodies: only until the end of the next Round.', secondarySummary: 'DV13: Not addictive. Non-FBC users make a Death Save; on a failure they suffer Brain Injury and Concussion (no Bonus Damage) instead of dying.', primary: {}, addicted: {} },
       { id: 'rime', name: 'Rime', source: 'Interface RED Vol. 5', cost: '60eb', dv: null, primarySummary: 'Weaponized neurotoxin inducing seizures (-2 REF, -2 DEX, -2 MOVE while active).', secondarySummary: 'Combat/interrogation toxin (Non-addictive).', primary: { stats: { REF: -2, DEX: -2, MOVE: -2 } }, addicted: {} },
       { id: 'terrifier', name: 'Terrifier', source: 'Interface RED Vol. 5', cost: '40eb', dv: null, primarySummary: 'Weaponized hallucinogen inducing prolonged terror (-2 COOL, -2 WILL while active).', secondarySummary: 'Combat/interrogation toxin (Non-addictive).', primary: { stats: { COOL: -2, WILL: -2 } }, addicted: {} }
     ];
@@ -2397,6 +2405,8 @@
         const dDef = allDrugs.find(d => d.id === e.drugId);
         return Boolean(dDef?.primary?.suppressLaceWithdrawal || e.drugId === 'white_lace');
       });
+      const hasRedLaceOn = entries.some(e => e && e.on && (e.drugId === 'red_lace' || allDrugs.find(d => d.id === e.drugId)?.primary?.suppressBlackLaceWithdrawal));
+      const blackLaceAddicted = entries.some(e => e && e.drugId === 'black_lace' && e.addicted);
 
       const addStatMod = (st, label, val) => {
         if (!val) return;
@@ -2436,6 +2446,7 @@
             initiativeSources.push(`${drug.name} (On): ${p.initiative >= 0 ? '+' : ''}${p.initiative}`);
           }
           if (p.ignoreSeriouslyWounded) ignoreSeriouslyWounded = true;
+          if (p.ignoreSeriouslyWoundedUnlessBlackLaceAddict && !blackLaceAddicted) ignoreSeriouslyWounded = true;
           if (p.halveWoundPenalties) halveWoundPenalties = true;
           if (p.minMoveRef1) minMoveRef1 = true;
         }
@@ -2449,7 +2460,8 @@
           }
           if (a.statsWhenNotHigh && !entry.on) {
             const suppressedByWhiteLace = hasWhiteLaceOn && (drug.id === 'black_lace' || drug.id === 'red_lace');
-            if (!suppressedByWhiteLace) {
+            const suppressedByRedLace = hasRedLaceOn && drug.id === 'black_lace';
+            if (!suppressedByWhiteLace && !suppressedByRedLace) {
               Object.entries(a.statsWhenNotHigh).forEach(([st, val]) => {
                 addStatMod(st, `${drug.name} (Addicted)`, val);
               });
@@ -2904,6 +2916,7 @@
       const soloRank = getHighestRoleRank('Solo');
       const soloCa = state.identity.soloCombatAwareness || {};
       const soloThreatBonus = soloRank > 0 ? (Number(soloCa.threatDetection) || 0) : 0;
+      const nomadMotoRank = getHighestRoleRank('Nomad');
       const soloInitBonus = soloRank > 0 ? (Number(soloCa.initiativeReaction) || 0) : 0;
       const soloPrecisionBonus = soloRank > 0 ? Math.floor((Number(soloCa.precisionAttack) || 0) / 3) : 0;
 
@@ -2972,7 +2985,8 @@
         const drugBonus = d.drugEffects?.skillMods?.[lookupId] || 0;
         const fieldBonus = (makerRank > 0 && TECH_MAKER_APPLICABLE_SKILLS.has(lookupId)) ? fieldRank : 0;
         const soloSkillBonus = lookupId === 'perception' ? soloThreatBonus : 0;
-        const totalBase = statVal + effLvl + cwBonus + cwSubBonus + injSubBonus + customSubBonus + drugBonus + fieldBonus + soloSkillBonus + d.woundPenalty;
+        const motoBonus = (nomadMotoRank > 0 && NOMAD_MOTO_SKILLS.has(lookupId)) ? nomadMotoRank : 0;
+        const totalBase = statVal + effLvl + cwBonus + cwSubBonus + injSubBonus + customSubBonus + drugBonus + fieldBonus + soloSkillBonus + motoBonus + d.woundPenalty;
         baseEl.textContent = totalBase;
 
         const breakdownParts = [`${sk.stat}: ${statVal}`];
@@ -2992,6 +3006,7 @@
         (d.drugEffects?.skillSources?.[lookupId] || []).forEach(src => breakdownParts.push(`${src.name}: ${src.bonus >= 0 ? '+' : ''}${src.bonus}`));
         if (fieldBonus > 0) breakdownParts.push(`Maker (Field): +${fieldBonus}`);
         if (soloSkillBonus > 0) breakdownParts.push(`Combat Awareness (Threat): +${soloSkillBonus}`);
+        if (motoBonus > 0) breakdownParts.push(`Moto: +${motoBonus}`);
         if (d.woundPenalty !== 0) breakdownParts.push(`Wound Penalty: ${d.woundPenalty}`);
         baseEl.dataset.breakdownTitle = `${sk.name} (${totalBase})`;
         baseEl.dataset.breakdownLines = JSON.stringify(breakdownParts);
@@ -3001,7 +3016,7 @@
           const showSpecs = makerRank > 0 && TECH_MAKER_APPLICABLE_SKILLS.has(sk.id);
           specWrap.classList.toggle('hidden', !showSpecs);
           if (showSpecs) {
-            const baseWithoutField = statVal + effLvl + cwBonus + drugBonus + d.woundPenalty;
+            const baseWithoutField = statVal + effLvl + cwBonus + drugBonus + motoBonus + d.woundPenalty;
             const upgEl = document.getElementById(`skillSpecUpg_${sk.id}`);
             const fabEl = document.getElementById(`skillSpecFab_${sk.id}`);
             const invEl = document.getElementById(`skillSpecInv_${sk.id}`);
@@ -8325,47 +8340,108 @@
       'Gyrocopter': { category: 'Air', sdp: 35, seats: 2, speedCombat: 20, speedNarrative: '100 MPH / 161 KPH', minMoto: 1 },
       'Jetski': { category: 'Sea', sdp: 35, seats: 2, speedCombat: 20, speedNarrative: '60 MPH / 97 KPH', minMoto: 1 },
       'High Performance Groundcar': { category: 'Land', sdp: 50, seats: 4, speedCombat: 40, speedNarrative: '200 MPH / 322 KPH', minMoto: 5 },
-      'Superbike': { category: 'Land', sdp: 35, seats: 2, speedCombat: 40, speedNarrative: '200 MPH / 322 KPH', minMoto: 5 },
       'Helicopter': { category: 'Air', sdp: 60, seats: 4, speedCombat: 40, speedNarrative: '200 MPH / 322 KPH', minMoto: 5 },
-      'Speedboat': { category: 'Sea', sdp: 50, seats: 6, speedCombat: 30, speedNarrative: '80 MPH / 129 KPH', minMoto: 5 },
-      'Aerozep': { category: 'Air', sdp: 100, seats: 12, speedCombat: 20, speedNarrative: '100 MPH / 161 KPH', minMoto: 7 },
+      'Speedboat': { category: 'Sea', sdp: 50, seats: 4, speedCombat: 20, speedNarrative: '60 MPH / 97 KPH', minMoto: 5 },
       'AV-4': { category: 'Air', sdp: 100, seats: 6, speedCombat: 40, speedNarrative: '200 MPH / 322 KPH', minMoto: 7 },
-      'Cabin Cruiser': { category: 'Sea', sdp: 60, seats: 8, speedCombat: 20, speedNarrative: '60 MPH / 97 KPH', minMoto: 7 },
-      'Yacht': { category: 'Sea', sdp: 100, seats: 12, speedCombat: 20, speedNarrative: '60 MPH / 97 KPH', minMoto: 10 },
-      'AV-9 Super Aerodyne': { category: 'Air', sdp: 100, seats: 6, speedCombat: 60, speedNarrative: '300 MPH / 483 KPH', minMoto: 10 },
+      'Cabin Cruiser': { category: 'Sea', sdp: 60, seats: 4, seatsPerRoom: 2, speedCombat: 10, speedNarrative: '15 MPH / 24 KPH', minMoto: 7 },
+      'Superbike': { category: 'Land', sdp: 35, seats: 2, speedCombat: 60, speedNarrative: '300 MPH / 483 KPH', minMoto: 7 },
+      'Aerozep': { category: 'Air', sdp: 100, seats: 4, seatsPerRoom: 2, speedCombat: 20, speedNarrative: '100 MPH / 161 KPH', minMoto: 9 },
+      'AV-9 Super Aerodyne': { category: 'Air', sdp: 60, seats: 2, speedCombat: 60, speedNarrative: '300 MPH / 483 KPH', minMoto: 9 },
+      'Super Groundcar': { category: 'Land', sdp: 50, seats: 2, speedCombat: 60, speedNarrative: '300 MPH / 483 KPH', minMoto: 9 },
+      'Yacht': { category: 'Sea', sdp: 100, seats: 16, seatsPerRoom: 4, speedCombat: 10, speedNarrative: '15 MPH / 24 KPH', minMoto: 9 },
       'Custom Vehicle': { category: 'Land', sdp: 50, seats: 4, speedCombat: 20, speedNarrative: '100 MPH / 161 KPH', minMoto: 1 }
     };
 
+    // Vehicle groups used by upgrade restrictions
+    const NOMAD_BIKE_MODELS = ['Roadbike', 'Superbike'];
+    const NOMAD_SMALL_MODELS = ['Roadbike', 'Superbike', 'Jetski', 'Gyrocopter']; // bikes, jetskis, gyrocopters
+    const NOMAD_GROUNDCAR_MODELS = ['Compact Groundcar', 'High Performance Groundcar', 'Super Groundcar'];
+    const NOMAD_ROOM_MODELS = ['Cabin Cruiser', 'Yacht', 'Aerozep'];
+    const NOMAD_HOUSING_MODELS = ['Compact Groundcar', 'High Performance Groundcar', 'Super Groundcar', 'AV-4', 'Cabin Cruiser', 'Yacht', 'Aerozep'];
+
+    // applies: all | notSmall | landSea | land | landSeaNoBikeJetski | bike | groundcar | housing
+    // maxCount: 1 (default) | number | 'multi' | 'multiNotSmall' | 'rooms' | 'heavyMount'
     const NOMAD_UPGRADE_CATALOG = [
-      { id: 'armored_chassis', name: 'Armored Chassis (SP 13)', minMoto: 1, effect: 'Vehicle gains SP 13 (stacks with Heavy Chassis).' },
-      { id: 'bulletproof_glass', name: 'Bulletproof Glass', minMoto: 1, effect: 'All glass windows are treated as Thin Steel Cover (15 HP).' },
-      { id: 'communications_center', name: 'Communications Center', minMoto: 1, effect: 'Encrypted comms, radio scanner, and long-range transceiver.' },
-      { id: 'combat_plow', name: 'Combat Plow', minMoto: 1, effect: 'Vehicle takes no damage from ramming; pedestrians take +2d6 damage.' },
-      { id: 'enhanced_interface_plugs', name: 'Enhanced Interface Plugs', minMoto: 1, effect: 'Drive hands-free via Interface Plugs without taking an Action.' },
-      { id: 'heavy_chassis', name: 'Heavy Chassis (+20 SDP)', minMoto: 1, effect: 'Increases SDP by +20 and allows towing heavy trailers.' },
-      { id: 'housing_capacity', name: 'Housing Capacity', minMoto: 1, effect: 'Converts interior into mobile living quarters for up to 4 people.' },
-      { id: 'nos', name: 'NOS (Nitrous Oxide)', minMoto: 1, effect: '2 charges/day: Move at double Speed for 1 Round.' },
-      { id: 'onboard_machine_gun', name: 'Onboard Machine Gun', minMoto: 1, effect: 'Pintle-mounted Assault Rifle (5d6 dmg, Autofire 4).' },
-      { id: 'seating_upgrade', name: 'Seating Upgrade (+2 Seats)', minMoto: 1, effect: 'Adds 2 additional passenger seats.' },
-      { id: 'smuggling_compartment', name: 'Smuggling Compartment', minMoto: 1, effect: 'Concealed cargo hold (DV17 Conceal/Reveal Object to spot).' },
-      { id: 'vehicle_heavy_weapon_mount', name: 'Vehicle Heavy Weapon Mount', minMoto: 5, effect: 'Swivel mount for Rocket Launcher, Grenade Launcher, or Helix.' },
-      { id: 'deployable_shielding', name: 'Deployable Shielding', minMoto: 5, effect: 'Action: Deploy Thick Steel Cover (30 HP) around vehicle.' },
-      { id: 'hover_upgrade', name: 'Hover Upgrade', minMoto: 7, effect: 'Land vehicle can hover over water and difficult terrain.' },
-      { id: 'security_upgrade', name: 'Security Upgrade (DV29)', minMoto: 7, effect: 'Biometric locks, alarm, and anti-theft shock grid (DV29 Electronics/Security Tech).' },
-      { id: 'av_flight_upgrade', name: 'AV-4 / Aerodyne Propulsion', minMoto: 10, effect: 'Grants full vertical takeoff and flight capability.' }
+      { id: 'armored_chassis', name: 'Armored Chassis (SP 13)', minMoto: 5, applies: 'all', effect: 'Armors the vehicle at SP 13 (does not cover the glass).' },
+      { id: 'av_flight_upgrade', name: 'AV-4 Engine Upgrade', minMoto: 7, applies: 'land', effect: 'Vectored thrust turbofan lets the vehicle fly. Treated as an AV-4 while airborne and piloted with Pilot Air Vehicle.' },
+      { id: 'bulletproof_glass', name: 'Bulletproof Glass', minMoto: 1, applies: 'all', maxCount: 2, effect: 'Glass becomes Thin Bulletproof Glass cover (15 HP); a second upgrade makes it Thick (30 HP). Each window takes damage individually.' },
+      { id: 'combat_plow', name: 'Combat Plow', minMoto: 1, applies: 'landSeaNoBikeJetski', effect: 'Slamming into cover, vehicles or pedestrians deals no damage to your vehicle and no Whiplash to occupants. Ramming damage is +2d6 if boosted by NOS that Turn.' },
+      { id: 'communications_center', name: 'Communications Center', minMoto: 1, applies: 'all', effect: 'Console with onboard Agent and removable tech: 6 Radio Communicators, 6 Scrambler/Descramblers, a Radio Scanner/Music Player, a Homing Tracer with 6 linked tracers, and an Audio Recorder.' },
+      { id: 'deployable_spike_strip', name: 'Deployable Spike Strip', minMoto: 1, applies: 'groundcar', maxCount: 'multi', effect: 'Driver deploys as an Action. Closely trailing tired vehicles make a DV17 Drive Land Vehicle Check or take 4d6 to a weak point. Extra upgrades add strips. Replacement strips 10eb.' },
+      { id: 'enhanced_interface_plugs', name: 'Enhanced Interface Plug Integration', minMoto: 5, applies: 'bike', effect: 'Driving via Interface Plugs (REF 8+): dodge attacks aimed at you, a passenger or the bike with Evasion, as on foot.' },
+      { id: 'heavy_chassis', name: 'Heavy Chassis (+20 SDP)', minMoto: 1, applies: 'notSmall', effect: 'Adds 20 SDP (not glass). Can tow up to 10 tons. Prerequisite for heavier upgrades.' },
+      { id: 'hover_upgrade', name: 'Hover Upgrade', minMoto: 5, applies: 'land', effect: 'Fans let the vehicle travel across the surface of water at Cabin Cruiser speed.' },
+      { id: 'housing_capacity', name: 'Housing Capacity', minMoto: 1, applies: 'housing', maxCount: 'rooms', effect: 'Groundcar/AV-4: adds a bed, toilet, shower and small kitchen (Kombi). Cabin Cruiser/Yacht/Aerozep: adds one room. Compact and High Performance Groundcars require Heavy Chassis.' },
+      { id: 'nos', name: 'NOS (Nitrous Oxide)', minMoto: 1, applies: 'all', maxCount: 'multi', effect: 'Use your Action for an additional Move Action when driving. Each tank works once per day; each additional NOS upgrade adds a tank.' },
+      { id: 'onboard_flamethrower', name: 'Onboard Flamethrower', minMoto: 1, applies: 'all', maxCount: 'multi', effect: 'Flamethrower mounted front, side or back. Driver fires it with an Action. Cannot be reloaded while driving or removed.' },
+      { id: 'onboard_machine_gun', name: 'Onboard Machine Gun', minMoto: 1, applies: 'all', maxCount: 'multi', effect: 'Front-facing Assault Rifle (30 rounds, Autofire only). Driver fires it with an Action. Cannot be reloaded while driving or removed.' },
+      { id: 'onboard_melee_weapon', name: 'Onboard Melee Weapon', minMoto: 1, applies: 'landSea', maxCount: 'multi', effect: 'Very Heavy Melee Weapon mounted front, side or back. Driver attacks with an Action. Cannot be removed.' },
+      { id: 'onboard_rocket_pod', name: 'Onboard Rocket Pod', minMoto: 5, applies: 'notSmall', maxCount: 'multi', requiresHeavy: true, effect: 'Front-facing Rocket Launcher with 3 rockets. Driver fires it with an Action. Cannot be reloaded while driving or removed. Requires Heavy Chassis.' },
+      { id: 'seating_upgrade', name: 'Seating Upgrade (+2 Seats)', minMoto: 1, applies: 'all', maxCount: 'multiNotSmall', effect: 'Adds 2 seats (a sidecar is allowed). Seats can be rigged as ejector seats.' },
+      { id: 'security_upgrade', name: 'Security Upgrade (DV17)', minMoto: 5, applies: 'all', effect: 'DNA locks (DV17 Electronics/Security Tech to bypass); anyone failing within 2 m takes a Stun Baton hit. A stationary vehicle can cloak itself (1 minute to engage; DV17 Perception to spot).' },
+      { id: 'smuggling_compartment', name: 'Smuggling Upgrade', minMoto: 1, applies: 'all', maxCount: 'multiNotSmall', effect: 'Two onboard Hidden Holsters (driver and one passenger) plus a large hidden space (DV17 Conceal/Reveal Object to find).' },
+      { id: 'vehicle_heavy_weapon_mount', name: 'Vehicle Heavy Weapon Mount', minMoto: 5, applies: 'notSmall', maxCount: 'heavyMount', requiresHeavy: true, effect: 'A seat becomes a swivel mount for any two-handed ranged weapon fired by a passenger (Action) and reloadable in motion. The first one comes with a Helix, Railgun or Cowboy U-56 Grenade Launcher from your Family. Requires Heavy Chassis.' },
+      // Legacy entry: not found in the Core list. Kept hidden so existing saved vehicles still display it.
+      { id: 'deployable_shielding', name: 'Deployable Shielding (unverified)', minMoto: 5, applies: 'all', hidden: true, effect: 'Action: Deploy Thick Steel Cover (30 HP) around vehicle.' }
     ];
+
+    function getNomadUpgradeEligibility(u, vehicle, rank) {
+      const model = vehicle.model || '';
+      const preset = NOMAD_VEHICLE_PRESETS[model];
+      const cat = vehicle.category || (preset ? preset.category : 'Land');
+      const installed = Array.isArray(vehicle.upgrades) ? vehicle.upgrades : [];
+      const count = installed.filter(id => id === u.id).length;
+      const isCustom = model === 'Custom Vehicle';
+      const isBike = NOMAD_BIKE_MODELS.includes(model);
+      const isSmall = NOMAD_SMALL_MODELS.includes(model);
+      const isGroundcar = NOMAD_GROUNDCAR_MODELS.includes(model);
+      const isRoomVehicle = NOMAD_ROOM_MODELS.includes(model);
+
+      if (u.minMoto > rank) return { ok: false, reason: `Req Moto ${u.minMoto}` };
+
+      if (!isCustom) {
+        let applicable = true;
+        switch (u.applies) {
+          case 'notSmall': applicable = !isSmall; break;
+          case 'landSea': applicable = cat === 'Land' || cat === 'Sea'; break;
+          case 'land': applicable = cat === 'Land'; break;
+          case 'landSeaNoBikeJetski': applicable = (cat === 'Land' || cat === 'Sea') && !isBike && model !== 'Jetski'; break;
+          case 'bike': applicable = isBike; break;
+          case 'groundcar': applicable = isGroundcar; break;
+          case 'housing': applicable = NOMAD_HOUSING_MODELS.includes(model); break;
+          default: applicable = true;
+        }
+        if (!applicable) return { ok: false, reason: 'N/A for this vehicle' };
+      }
+
+      let maxCount = 1;
+      if (typeof u.maxCount === 'number') maxCount = u.maxCount;
+      else if (u.maxCount === 'multi') maxCount = Infinity;
+      else if (u.maxCount === 'multiNotSmall') maxCount = (isSmall && !isCustom) ? 1 : Infinity;
+      else if (u.maxCount === 'rooms') maxCount = isRoomVehicle ? Infinity : 1;
+      else if (u.maxCount === 'heavyMount') maxCount = (isRoomVehicle || (isGroundcar && installed.includes('housing_capacity'))) ? Infinity : 1;
+      if (count >= maxCount) return { ok: false, reason: 'Already installed' };
+
+      if (u.requiresHeavy && !installed.includes('heavy_chassis')) return { ok: false, reason: 'Req Heavy Chassis' };
+      if (u.id === 'housing_capacity' && (model === 'Compact Groundcar' || model === 'High Performance Groundcar') && !installed.includes('heavy_chassis')) {
+        return { ok: false, reason: 'Req Heavy Chassis' };
+      }
+      return { ok: true, reason: '' };
+    }
 
     function getNomadMotoRules(rank) {
       if (rank <= 0) {
         return { totalPoints: 0, tierLabel: 'None', driveBonus: 0 };
       }
       const tierLabel = rank >= 10
-        ? 'Rank 10 Tier (All Vehicles & Upgrades)'
-        : (rank >= 7
-            ? 'Rank 7+ Tier (AV-4, Aerozep, Cabin Cruiser)'
-            : (rank >= 5
-                ? 'Rank 5+ Tier (High Perf, Superbike, Helicopter, Speedboat)'
-                : 'Rank 1–4 Tier (Compact, Roadbike, Gyrocopter, Jetski)'));
+        ? 'Rank 10 Tier (Rank 9 vehicles; all Family Vehicles out at once)'
+        : (rank >= 9
+            ? 'Rank 9+ Tier (Aerozep, AV-9, Super Groundcar, Yacht)'
+            : (rank >= 7
+                ? 'Rank 7+ Tier (AV-4, Cabin Cruiser, Superbike)'
+                : (rank >= 5
+                    ? 'Rank 5+ Tier (High Perf, Helicopter, Speedboat)'
+                    : 'Rank 1–4 Tier (Compact, Roadbike, Gyrocopter, Jetski)')));
       return {
         totalPoints: rank,
         tierLabel,
@@ -8401,7 +8477,7 @@
         allocBadge.textContent = `${totalAllocated} / ${rules.totalPoints} MOTO PTS`;
       }
       if (perksEl) {
-        perksEl.innerHTML = `<span class="text-netred-crimson uppercase">MOTO BONUS:</span> +${rules.driveBonus} Drive Land / Pilot Air / Pilot Sea &bull; <span class="text-netred-crimson uppercase">ACCESS TIER:</span> ${escapeHtml(rules.tierLabel)}`;
+        perksEl.innerHTML = `<span class="text-netred-crimson uppercase">MOTO BONUS:</span> +${rules.driveBonus} Drive Land / Pilot Air / Pilot Sea / Air-Land-Sea Vehicle Tech &bull; <span class="text-netred-crimson uppercase">ACCESS TIER:</span> ${escapeHtml(rules.tierLabel)}`;
       }
 
       if (!container) return;
@@ -8430,12 +8506,13 @@
         const modelOptions = Object.keys(NOMAD_VEHICLE_PRESETS).map(mName => {
           const p = NOMAD_VEHICLE_PRESETS[mName];
           const lockTag = p.minMoto > nomadRank ? ` [Req Moto ${p.minMoto}]` : '';
-          return `<option value="${escapeHtml(mName)}" ${modelKey === mName ? 'selected' : ''}>${escapeHtml(mName)} (${p.category})${lockTag}</option>`;
+          return `<option value="${escapeHtml(mName)}" ${modelKey === mName ? 'selected' : ''} ${(p.minMoto > nomadRank && modelKey !== mName) ? 'disabled' : ''}>${escapeHtml(mName)} (${p.category})${lockTag}</option>`;
         }).join('');
 
-        const upgradeOptions = NOMAD_UPGRADE_CATALOG.map(u => {
-          const lockTag = u.minMoto > nomadRank ? ` [Req Moto ${u.minMoto}]` : '';
-          return `<option value="${escapeHtml(u.id)}">${escapeHtml(u.name)}${lockTag}</option>`;
+        const upgradeOptions = NOMAD_UPGRADE_CATALOG.filter(u => !u.hidden).map(u => {
+          const elig = getNomadUpgradeEligibility(u, v, nomadRank);
+          const lockTag = elig.ok ? '' : ` [${elig.reason}]`;
+          return `<option value="${escapeHtml(u.id)}" ${elig.ok ? '' : 'disabled'}>${escapeHtml(u.name)}${lockTag}</option>`;
         }).join('');
 
         const installedUpgradesHtml = upgrades.length === 0
@@ -8604,9 +8681,18 @@
       const sel = document.getElementById(`nomadUpgSel_${idx}`);
       const upgId = sel?.value;
       if (!upgId) return;
+      const upgDef = NOMAD_UPGRADE_CATALOG.find(u => u.id === upgId);
+      if (!upgDef) return;
       if (!Array.isArray(vehicle.upgrades)) vehicle.upgrades = [];
+
+      const elig = getNomadUpgradeEligibility(upgDef, vehicle, getHighestRoleRank('Nomad'));
+      if (!elig.ok) {
+        renderNomadSection();
+        return;
+      }
       vehicle.upgrades.push(upgId);
 
+      const preset = NOMAD_VEHICLE_PRESETS[vehicle.model];
       if (upgId === 'heavy_chassis') {
         vehicle.maxSdp = (Number(vehicle.maxSdp) || 0) + 20;
         vehicle.currSdp = (Number(vehicle.currSdp) || 0) + 20;
@@ -8614,6 +8700,8 @@
         vehicle.seats = (Number(vehicle.seats) || 0) + 2;
       } else if (upgId === 'armored_chassis' && (Number(vehicle.sp) || 0) < 13) {
         vehicle.sp = 13;
+      } else if (upgId === 'housing_capacity' && preset && preset.seatsPerRoom) {
+        vehicle.seats = (Number(vehicle.seats) || 0) + preset.seatsPerRoom;
       }
 
       renderNomadSection();
@@ -8625,11 +8713,16 @@
       const removedId = vehicle.upgrades[upgIdx];
       vehicle.upgrades.splice(upgIdx, 1);
 
+      const preset = NOMAD_VEHICLE_PRESETS[vehicle.model];
       if (removedId === 'heavy_chassis') {
         vehicle.maxSdp = Math.max(1, (Number(vehicle.maxSdp) || 20) - 20);
         vehicle.currSdp = Math.min(vehicle.currSdp, vehicle.maxSdp);
       } else if (removedId === 'seating_upgrade') {
         vehicle.seats = Math.max(1, (Number(vehicle.seats) || 2) - 2);
+      } else if (removedId === 'armored_chassis') {
+        if (!vehicle.upgrades.includes('armored_chassis') && Number(vehicle.sp) === 13) vehicle.sp = 0;
+      } else if (removedId === 'housing_capacity' && preset && preset.seatsPerRoom) {
+        vehicle.seats = Math.max(1, (Number(vehicle.seats) || preset.seatsPerRoom) - preset.seatsPerRoom);
       }
 
       renderNomadSection();
