@@ -1548,39 +1548,50 @@
     ];
 
     const NETRUNNER_PROGRAM_CATALOG = [
-      { id: 'erasers', name: 'Erasers', category: 'Booster', slots: 1, atk: 0, def: 0, rez: 7, effect: '+2 to Cloak Checks while Rezzed.' },
+      { id: 'erasers', name: 'Eraser', category: 'Booster', slots: 1, atk: 0, def: 0, rez: 7, effect: '+2 to Cloak Checks while Rezzed.' },
       { id: 'see_ya', name: 'See Ya', category: 'Booster', slots: 1, atk: 0, def: 0, rez: 7, effect: '+2 to Pathfinder Checks while Rezzed.' },
       { id: 'speedy_gonzalvez', name: 'Speedy Gonzalvez', category: 'Booster', slots: 1, atk: 0, def: 0, rez: 7, effect: '+2 to Speed while Rezzed.' },
       { id: 'worm', name: 'Worm', category: 'Booster', slots: 1, atk: 0, def: 0, rez: 7, effect: '+2 to Backdoor Checks while Rezzed.' },
-      { id: 'armor', name: 'Armor', category: 'Defender', slots: 1, atk: 0, def: 0, rez: 7, effect: 'Lowers all brain damage you would receive by 4 (only 1 copy active at a time).' },
-      { id: 'flak', name: 'Flak', category: 'Defender', slots: 1, atk: 0, def: 0, rez: 7, effect: 'Reduces ATK of all Non-Black ICE Attacker Programs run against you to 0 until Flak is Derezzed.' },
-      { id: 'shield', name: 'Shield', category: 'Defender', slots: 1, atk: 0, def: 0, rez: 7, effect: 'Stops the first successful Non-Black ICE Program attack against your brain, then Derezzes itself.' },
+      { id: 'armor', name: 'Armor', category: 'Defender', slots: 1, atk: 0, def: 0, rez: 7, effect: 'Lowers all brain damage you would receive by 4 while Rezzed. Only 1 copy can run at a time; each copy can be used once per Netrun.' },
+      { id: 'flak', name: 'Flak', category: 'Defender', slots: 1, atk: 0, def: 0, rez: 7, effect: 'Reduces the ATK of all Non-Black ICE Attacker Programs run against you to 0 while Rezzed. Only 1 copy can run at a time; each copy can be used once per Netrun.' },
+      { id: 'shield', name: 'Shield', category: 'Defender', slots: 1, atk: 0, def: 0, rez: 7, effect: 'Stops the first successful Non-Black ICE Program Effect from dealing brain damage, then Derezzes itself. Only 1 copy can run at a time; each copy can be used once per Netrun.' },
       { id: 'banhammer', name: 'Banhammer', category: 'Attacker', slots: 1, atk: 1, def: 0, rez: 0, effect: 'Does 3d6 REZ to a Non-Black ICE Program or 2d6 REZ to a Black ICE Program.' },
       { id: 'sword', name: 'Sword', category: 'Attacker', slots: 1, atk: 1, def: 0, rez: 0, effect: 'Does 3d6 REZ to a Black ICE Program or 2d6 REZ to a Non-Black ICE Program.' },
       { id: 'deckkrash', name: 'DeckKRASH', category: 'Attacker', slots: 1, atk: 0, def: 0, rez: 0, effect: 'Enemy Netrunner is forcibly and unsafely Jacked Out of the Architecture, suffering the effect of all Rezzed enemy Black ICE they encountered.' },
       { id: 'hellbolt', name: 'Hellbolt', category: 'Attacker', slots: 1, atk: 2, def: 0, rez: 0, effect: 'Does 2d6 damage direct to the enemy Netrunner\'s brain; unless insulated, their Cyberdeck catches fire (2 damage/turn until spent Action to put out).' },
       { id: 'nervescrub', name: 'Nervescrub', category: 'Attacker', slots: 1, atk: 0, def: 0, rez: 0, effect: 'Enemy Netrunner\'s INT, REF, and DEX are each lowered by 1d6 for the next hour (minimum 1).' },
       { id: 'poison_flatline', name: 'Poison Flatline', category: 'Attacker', slots: 1, atk: 0, def: 0, rez: 0, effect: 'Destroys a single Non-Black ICE Program installed on the Netrunner target\'s Cyberdeck at random.' },
-      { id: 'superglue', name: 'Superglue', category: 'Attacker', slots: 1, atk: 2, def: 0, rez: 0, effect: 'Enemy Netrunner cannot progress deeper into the Architecture or Jack Out safely for 1d6 Rounds (1 copy per target).' },
+      { id: 'superglue', name: 'Superglue', category: 'Attacker', slots: 1, atk: 2, def: 0, rez: 0, effect: 'Enemy Netrunner cannot progress deeper into the Architecture or Jack Out safely for 1d6 Rounds (an unsafe Jack Out is still possible). Each copy can only be used once per Netrun.' },
       { id: 'vrizzbolt', name: 'Vrizzbolt', category: 'Attacker', slots: 1, atk: 1, def: 0, rez: 0, effect: 'Does 1d6 damage direct to the enemy Netrunner\'s brain and lowers their total NET Actions on their next Turn by 1 (minimum 2).' },
       { id: 'asp', name: 'Asp', category: 'Black ICE', slots: 2, per: 4, spd: 6, atk: 2, def: 2, rez: 15, effect: 'Destroys a single Program installed on the enemy Netrunner\'s Cyberdeck at random.' },
       { id: 'giant', name: 'Giant', category: 'Black ICE', slots: 2, per: 2, spd: 2, atk: 8, def: 4, rez: 25, effect: 'Does 3d6 damage direct to an enemy Netrunner\'s brain and forcibly Jacks Out the Netrunner unsafely.' },
       { id: 'hellhound', name: 'Hellhound', category: 'Black ICE', slots: 2, per: 6, spd: 6, atk: 6, def: 2, rez: 20, effect: 'Does 2d6 damage direct to the Netrunner\'s brain; unless insulated, their Cyberdeck catches fire (2 damage/turn).' },
-      { id: 'kraken', name: 'Kraken', category: 'Black ICE', slots: 2, per: 6, spd: 2, atk: 8, def: 4, rez: 30, effect: 'Does 3d6 damage direct to an enemy Netrunner\'s brain and prevents them from progressing deeper or Jacking Out safely for 1d6 Rounds.' },
+      { id: 'kraken', name: 'Kraken', category: 'Black ICE', slots: 2, per: 6, spd: 2, atk: 8, def: 4, rez: 30, effect: 'Does 3d6 damage direct to an enemy Netrunner\'s brain. Until the end of that Netrunner\'s next Turn, they cannot progress deeper into the Architecture or Jack Out safely (an unsafe Jack Out is still possible).' },
       { id: 'liche', name: 'Liche', category: 'Black ICE', slots: 2, per: 8, spd: 2, atk: 6, def: 2, rez: 25, effect: 'Enemy Netrunner\'s INT, REF, and DEX are each lowered by 1d6 for the next hour (minimum 1).' },
       { id: 'raven', name: 'Raven', category: 'Black ICE', slots: 2, per: 6, spd: 4, atk: 4, def: 2, rez: 15, effect: 'Derezzes a single Defender Program the enemy Netrunner has Rezzed at random, then deals 1d6 damage direct to the Netrunner\'s brain.' },
       { id: 'scorpion', name: 'Scorpion', category: 'Black ICE', slots: 2, per: 2, spd: 6, atk: 2, def: 2, rez: 15, effect: 'Enemy Netrunner\'s MOVE is lowered by 1d6 for the next hour (minimum 1).' },
       { id: 'skunk', name: 'Skunk', category: 'Black ICE', slots: 2, per: 2, spd: 4, atk: 4, def: 2, rez: 10, effect: 'Until this Program is Derezzed, the enemy Netrunner suffers a -2 to all Slide Checks.' },
       { id: 'wisp', name: 'Wisp', category: 'Black ICE', slots: 2, per: 4, spd: 4, atk: 4, def: 2, rez: 15, effect: 'Does 1d6 damage direct to the enemy Netrunner\'s brain and lowers their total NET Actions on their next Turn by 1 (minimum 2).' },
-      { id: 'dragon', name: 'Dragon', category: 'Black ICE', slots: 4, per: 6, spd: 4, atk: 6, def: 6, rez: 30, effect: 'Deals 6d6 REZ to a Program. If the Program is Derezzed, it is destroyed. Does not affect Netrunners.' },
-      { id: 'killer', name: 'Killer', category: 'Black ICE', slots: 4, per: 4, spd: 8, atk: 6, def: 2, rez: 20, effect: 'Deals 4d6 REZ to a Program. If the Program is Derezzed, it is destroyed. Does not affect Netrunners.' },
-      { id: 'sabertooth', name: 'Sabertooth', category: 'Black ICE', slots: 4, per: 8, spd: 6, atk: 6, def: 2, rez: 25, effect: 'Deals 6d6 REZ to a Program. If the Program is Derezzed, it is destroyed. Does not affect Netrunners.' },
-      { id: 'backup_drive', name: 'Backup Drive', category: 'Hardware', slots: 2, atk: 0, def: 0, rez: 0, effect: 'Any non-Black ICE Program destroyed while installed on this Cyberdeck can be restored to this deck after 1 hour of work.' },
-      { id: 'dna_lock', name: 'DNA Lock', category: 'Hardware', slots: 2, atk: 0, def: 0, rez: 0, effect: 'Biometrically locks the Cyberdeck to a single user (Electronics/Security Tech DV29 to bypass).' },
-      { id: 'hardened_circuitry', name: 'Hardened Circuitry', category: 'Hardware', slots: 1, atk: 0, def: 0, rez: 0, effect: 'Cyberdeck and installed Programs/Hardware cannot be disabled by EMP pulses or Microwavers.' },
+      { id: 'dragon', name: 'Dragon', category: 'Black ICE', slots: 2, per: 6, spd: 4, atk: 6, def: 6, rez: 30, effect: 'Deals 6d6 REZ to a Program. If the Program is Derezzed, it is destroyed. Does not affect Netrunners.' },
+      { id: 'killer', name: 'Killer', category: 'Black ICE', slots: 2, per: 4, spd: 8, atk: 6, def: 2, rez: 20, effect: 'Deals 4d6 REZ to a Program. If the Program is Derezzed, it is destroyed. Does not affect Netrunners.' },
+      { id: 'sabertooth', name: 'Sabertooth', category: 'Black ICE', slots: 2, per: 8, spd: 6, atk: 6, def: 2, rez: 25, effect: 'Deals 6d6 REZ to a Program. If the Program is Derezzed, it is destroyed. Does not affect Netrunners.' },
+      { id: 'backup_drive', name: 'Backup Drive', category: 'Hardware', slots: 2, atk: 0, def: 0, rez: 0, effect: 'Saves Non-Black ICE Attacker, Defender and Booster Programs that would be destroyed. As a Meat Action, reinstall all saved Programs if you have the slots. Erases its contents if removed from the deck.' },
+      { id: 'dna_lock', name: 'DNA Lock', category: 'Hardware', slots: 2, atk: 0, def: 0, rez: 0, effect: 'Biometrically locks the Cyberdeck to its owner. A locked deck needs the biometric key or a DV17 Electronics/Security Tech Check to access.' },
+      { id: 'hardened_circuitry', name: 'Hardened Circuitry', category: 'Hardware', slots: 1, atk: 0, def: 0, rez: 0, effect: 'Cyberdeck cannot be temporarily disabled, made inoperable or destroyed by EMP effects or Non-Black ICE Program Effects.' },
       { id: 'insulated_wiring', name: 'Insulated Wiring', category: 'Hardware', slots: 1, atk: 0, def: 0, rez: 0, effect: 'Cyberdeck cannot catch fire from Hellbolt, Hellhound, or similar effects.' },
-      { id: 'krash_barrier', name: 'KRASH Barrier', category: 'Hardware', slots: 2, atk: 0, def: 0, rez: 0, effect: 'Immune to any effect that would force the Netrunner to unsafely Jack Out.' },
+      { id: 'krash_barrier', name: 'KRASH Barrier', category: 'Hardware', slots: 2, atk: 0, def: 0, rez: 0, effect: 'Immune to any Program Effect that forces the Netrunner to Jack Out, safely or unsafely.' },
       { id: 'range_upgrade', name: 'Range Upgrade', category: 'Hardware', slots: 1, atk: 0, def: 0, rez: 0, effect: 'Increases maximum wireless connection range to an Access Point from 6m/yds to 8m/yds.' },
+      { id: 'aerie', name: 'Aerie', category: 'Hardware', slots: 2, atk: 0, def: 0, rez: 0, effect: 'Each Raven Black ICE on your deck destroys a random Rezzed Defender Program instead of Derezzing it.' },
+      { id: 'bushido_accelerator', name: 'Bushido Accelerator', category: 'Hardware', slots: 3, atk: 0, def: 0, rez: 0, effect: 'Each copy raises the SPD of all Killer Black ICE on your deck by 2.' },
+      { id: 'combat_recorder', name: 'Combat Recorder', category: 'Hardware', slots: 1, atk: 0, def: 0, rez: 0, effect: 'When another Netrunner fails a Death Save in your Architecture, saves the last 5 minutes (identifying info scrubbed). Recordings are typically worth 500eb each.' },
+      { id: 'defense_sequencer', name: 'Defense Sequencer', category: 'Hardware', slots: 2, atk: 0, def: 0, rez: 0, effect: 'When an active Armor Program is Derezzed or destroyed, Rezzes an unused-this-Netrun Armor on your deck at the start of your next Turn without a NET Action.' },
+      { id: 'feline_instinct', name: 'Feline Instinct', category: 'Hardware', slots: 2, atk: 0, def: 0, rez: 0, effect: 'Whenever a Sabertooth on your deck destroys a Program, its damage increases by 1d6 until you Jack Out.' },
+      { id: 'hangry_hangry_dragon', name: 'Hangry Hangry Dragon', category: 'Hardware', slots: 1, atk: 0, def: 0, rez: 0, effect: 'Whenever a Dragon on your deck destroys a Program, its REZ is restored to maximum.' },
+      { id: 'perfume_shoppe', name: 'Perfume Shoppe', category: 'Hardware', slots: 2, atk: 0, def: 0, rez: 0, effect: 'Skunk Black ICE on your deck takes 1 Program slot instead of 2.' },
+      { id: 'smithy', name: 'Smithy', category: 'Hardware', slots: 1, atk: 0, def: 0, rez: 0, effect: 'As a Meat Action, convert all installed Sword Programs to Banhammer, or all Banhammer to Sword.' },
+      { id: 'snaketrap', name: 'Snaketrap', category: 'Hardware', slots: 1, atk: 0, def: 0, rez: 0, effect: 'Prevents the first Black ICE or Program effect each Netrun that would destroy a random Program on your deck. Multiple copies do nothing.' },
+      { id: 'swamp_mist', name: 'Swamp Mist', category: 'Hardware', slots: 2, atk: 0, def: 0, rez: 0, effect: 'Wisp Black ICE on your deck deals 2d6 instead of 1d6. While installed, no Black ICE other than Wisp can be installed.' },
+      { id: 'swifty_clean', name: 'Swifty Clean', category: 'Hardware', slots: 2, atk: 0, def: 0, rez: 0, effect: 'Perform the Cloak Interface Ability twice with one NET Action, taking the higher result. While installed, Cloak can only be used once per Netrun.' },
       { id: 'custom_item', name: '— Custom Program / Hardware —', category: 'Booster', slots: 1, atk: 0, def: 0, rez: 7, effect: '' }
     ];
 
@@ -1588,6 +1599,21 @@
       { id: 'standard', name: 'Standard Cyberdeck (7 Slots)', slots: 7, description: '7 Option Slots for Programs & Hardware.' },
       { id: 'poor', name: 'Poor Quality Cyberdeck (5 Slots)', slots: 5, description: '5 Option Slots for Programs & Hardware.' },
       { id: 'excellent', name: 'Excellent Quality Cyberdeck (9 Slots)', slots: 9, description: '9 Option Slots for Programs & Hardware.' },
+      { id: 'kirama_advanced', name: 'Kirama Advanced Deck (5 Slots)', slots: 5, description: '5 Option Slots for Programs & Hardware. Any unsafe Jack Out is treated as a safe Jack Out.' },
+      { id: 'kirama_entry', name: 'Kirama Entry Deck (5 Slots)', slots: 5, programOnly: true, onePerClass: true, description: '5 Program-only slots. At most one Attacker, one Defender, one Booster and one Black ICE. Unsafe Jack Outs are treated as safe.' },
+      { id: 'kirama_training', name: 'Kirama Training Deck (5 Slots)', slots: 5, programOnly: true, description: '5 Program-only slots. Must stay within 2 m/yds of an access point to Jack In and remain connected. Brain damage you take is doubled.' },
+      { id: 'microtech_assault', name: 'Microtech Assault (9 Slots)', slots: 9, pools: [{ kind: 'program', slots: 4, onlyCategories: ['Black ICE'] }, { kind: 'hardware', slots: 5 }], description: '4 Program-only slots (Black ICE only) and 5 Hardware-only slots.' },
+      { id: 'microtech_scout', name: 'Microtech Scout (5 Slots)', slots: 5, description: '5 Option Slots for Programs & Hardware. Once after Jacking In, use Pathfinder without a NET Action.' },
+      { id: 'microtech_warrior', name: 'Microtech Warrior (7 Slots)', slots: 7, programOnly: true, description: '7 Program-only slots. After Jacking In, Activate an Armor Program without a NET Action.' },
+      { id: 'raven_hummingbird', name: 'Raven Microcyb Hummingbird (2 Slots)', slots: 2, hardwareOnly: true, description: '2 Hardware-only slots. +1 NET Action every Turn while using this deck.' },
+      { id: 'raven_kestrel2', name: 'Raven Microcyb Kestrel 2 (7 Slots)', slots: 7, programOnly: true, description: '7 Program-only slots. After Jacking In, Activate up to 2 Speedy Gonzalvez Programs without a NET Action.' },
+      { id: 'raven_phoenix', name: 'Raven Microcyb Phoenix (6 Slots)', slots: 6, description: '6 Option Slots for Programs & Hardware. When you safely Jack Out, Programs destroyed during the Netrun are restored.' },
+      { id: 'sgi_kerberos', name: 'SGI Technologies Kerberos (11 Slots)', slots: 11, pools: [{ kind: 'program', slots: 6, onlyNames: ['Hellhound'] }, { kind: 'hardware', slots: 5 }], description: '6 Program-only slots (Hellhound Black ICE only) and 5 Hardware-only slots.' },
+      { id: 'sgi_verdant_knight', name: 'SGI Technologies Verdant Knight (9 Slots)', slots: 9, programOnly: true, allowedProgramNames: ['Sword', 'Shield'], description: '9 Program-only slots. Only Sword and Shield Programs can be installed.' },
+      { id: 'sgi_warlocks_book', name: "SGI Technologies Warlock's Book (9 Slots)", slots: 9, forbidCategories: ['Attacker', 'Black ICE'], description: '9 Option Slots for Programs & Hardware. No Attacker or Black ICE Programs.' },
+      { id: 'zetatech_kalya', name: 'Zetatech Kalya (9 Slots)', slots: 9, pools: [{ kind: 'program', slots: 3, onlyNames: ['Flak'] }, { kind: 'flex', slots: 6 }], forbidDefenderExcept: ['Flak'], forbidBlackIceExcept: ['Asp'], description: '3 Program-only slots (Flak only) and 6 Option Slots. No Defender other than Flak; no Black ICE other than Asp.' },
+      { id: 'zetatech_micromate', name: 'Zetatech MicroMate (9 Slots)', slots: 9, forbidCategories: ['Defender'], description: '9 Option Slots for Programs & Hardware. No Defender Programs. Brain damage you take is doubled.' },
+      { id: 'zetatech_parraline', name: 'Zetatech Parraline 6000 (9 Slots)', slots: 9, pools: [{ kind: 'program', slots: 3 }, { kind: 'hardware', slots: 6 }], description: '3 Program-only slots and 6 Hardware-only slots.' },
       { id: 'custom', name: 'Custom Cyberdeck', slots: 7, description: '' }
     ];
 
@@ -1723,19 +1749,19 @@
         id: 'cyberdude_smart_glove',
         name: 'CyberDude Smart Glove',
         group: 'Gloves & Exoskeletons',
-        cost: '500eb',
+        cost: '750eb',
         optionCategory: 'arm',
         optionSlots: 3,
         slotUnit: 'SLOTS',
         preinstalledOptions: ['Subdermal Grip'],
         excludeCoverings: true,
-        summary: '3 Cyberarm Option Slots (2 open; includes preinstalled Subdermal Grip; requires meat hand/arm; cannot wear other gloves).'
+        summary: '3 Cyberarm/Cyberlimb Option Slots (fingerless; preinstalled Subdermal Grip + 2 additional; 1 Action to don/doff). Non-finger options in the underlying hand are inaccessible while worn; finger-based cyberware (Cyberfingers, Quick Digits, Scratchers, Rippers, Slice N\' Dice) works normally. Cannot be concealed.'
       },
       {
         id: 'mechaman_smart_glove',
         name: 'MechaMan Smart Glove',
         group: 'Gloves & Exoskeletons',
-        cost: '1,000eb',
+        cost: '500eb',
         optionCategory: 'arm',
         optionSlots: 2,
         slotUnit: 'SLOTS',
@@ -1764,7 +1790,7 @@
         cost: '1,000eb',
         optionCategory: null,
         optionSlots: 0,
-        summary: 'External exoskeleton worn under clothing: increases BODY by +2 up to a maximum of 10 (does not increase HP; requires 10m to don/doff; incompatible with Subdermal Armor/Skinweave).'
+        summary: 'Hydraulic support-laced undershirt: increases BODY by 2, up to a maximum of 10. Does not increase HP or Death Save, and does not stack with other BODY-increasing effects (Grafted Muscle and Bone Lace, Linear Frames, etc.).'
       },
       {
         id: 'external_linear_frame_sigma',
@@ -1785,6 +1811,16 @@
         optionSlots: 0,
         setBody: 14,
         summary: 'Heavy powered exoskeleton harness: increases BODY to 14 while worn (does not increase HP; requires 2 sets of Interface Plugs; cannot be concealed).'
+      },
+      {
+        id: 'external_linear_frame_omega',
+        name: 'External Linear Frame Omega',
+        group: 'External Linear Frames',
+        cost: '10,000eb',
+        optionCategory: null,
+        optionSlots: 0,
+        setBody: 16,
+        summary: 'Powered exoskeleton harness: increases BODY to 16 while plugged in (cannot raise BODY to 17 or higher; does not increase HP or Death Save; requires 3 sets of Interface Plugs).'
       },
       {
         id: 'smart_glasses',
@@ -1813,33 +1849,36 @@
         id: 'smart_ears',
         name: 'Smart Ears (Pair)',
         group: 'Eyewear & Audio Gear',
-        cost: '500eb',
+        cost: '1,000eb',
         optionCategory: 'cyberaudio',
-        optionSlots: 2,
+        optionSlots: 3,
+        preinstalledOptions: ['Radio Scanner/Music Player'],
         slotUnit: 'SLOTS',
-        summary: '2 Cyberaudio Option Slots (wearable earpieces; functions as a Cyberaudio Suite without surgery).'
+        summary: '3 Cyberaudio Option Slots: a non-removable Radio Scanner/Music Player plus 2 additional slots (wearable earpieces; installing or uninstalling an option takes 1 hour; only one set can be worn at a time).'
       },
       {
         id: 'mercurius_cyberchair',
         name: 'Mercurius Cyberchair',
         group: 'Cyberchairs',
-        cost: '1,000eb',
+        cost: '100eb',
         optionCategory: null,
         optionSlots: 0,
         setMove: 5,
-        summary: 'Motorized mobility chair (sets MOVE to 5 / 10m while seated; Immune to Broken Leg/Foot Critical Injuries).'
+        summary: 'Motorized mobility chair that cannot equip cyberware options. While piloted (Interface Plug or a dedicated hand), your MOVE becomes 5 minus Armor Penalties; all movement options work and stairs cause no penalty. Attacks on the chair hit the pilot instead, and the pilot cannot be removed while conscious. Critical Injuries that lower MOVE lower the chair\'s MOVE. Immune to EMP effects and Non-Black ICE Program Effects.'
       },
       {
         id: 'spider_cyberchair',
         name: 'Spider Cyberchair',
         group: 'Cyberchairs',
-        cost: '5,000eb',
+        cost: '1,000eb',
         optionCategory: 'arm',
         optionSlots: 4,
+        optionCategories: ['arm', 'leg'],
+        autoPairOptions: true,
         slotUnit: 'SLOTS',
         setMove: 5,
         excludeCoverings: true,
-        summary: 'Multi-legged walker chair (sets MOVE to 5 / 10m, ignores difficult terrain/stairs; includes 4 built-in Cyberarms with 4 Option Slots total; Interface Plugs pilot).'
+        summary: '4 Cyberarm/Cyberleg/Cyberlimb Option Slots (options always count as paired; installed at Cyberlimb cost). While piloted (Interface Plug or a dedicated hand), your MOVE becomes 5 minus Armor Penalties and all movement options work. Attacks on the chair hit the pilot instead, and the pilot cannot be removed while conscious. Critical Injuries that lower MOVE lower the chair\'s MOVE. Chair and its options are immune to EMP effects and Non-Black ICE Program Effects.'
       }
     ];
 
@@ -2593,8 +2632,11 @@
         }
       });
 
-      const bodyWithUnderjack = hasHydraulicUnderjack && structuralBody < 10
-        ? Math.min(10, structuralBody + 2)
+      // Underjack: +2 BODY (max 10), never stacking with other BODY-increasing effects (Grafted Muscle, frames, etc.)
+      const plainBody = Math.max(0, baseBody + (drugs.statMods.BODY || 0) + (injuries.statMods.BODY || 0));
+      const underjackBody = plainBody < 10 ? Math.min(10, plainBody + 2) : plainBody;
+      const bodyWithUnderjack = hasHydraulicUnderjack
+        ? Math.max(structuralBody, underjackBody)
         : structuralBody;
       const effectiveBody = Math.max(bodyWithUnderjack, gearBodyOverride);
 
@@ -2664,9 +2706,9 @@
           (injuries.statSources?.BODY || []).forEach(src => {
             lines.push(`${src.name}: ${src.bonus >= 0 ? '+' : ''}${src.bonus}`);
           });
-          if (hasHydraulicUnderjack && structuralBody < 10) {
+          if (hasHydraulicUnderjack && bodyWithUnderjack > structuralBody) {
             const underjackGain = bodyWithUnderjack - structuralBody;
-            lines.push(`Hydraulic Underjack: +${underjackGain} (cap 10)`);
+            lines.push(`Hydraulic Underjack: +${underjackGain} (cap 10; does not stack with other BODY increases)`);
           }
           if (gearBodyOverride > bodyWithUnderjack) {
             lines.push(`${gearBodyOverrideName}: Sets BODY to ${gearBodyOverride}`);
@@ -3136,6 +3178,9 @@
         restoreCyberwareState(state.cyberwareSlots);
       }
       migrateLegacyChipwareBlockToUnified();
+      // Cyberware-granted skills (AudioVox singing, Quick Digits sign language, hearing subskill, etc.)
+      // are read from the cyberware rows, so rebuild the skill list now that those rows are restored.
+      renderSkills();
       renderDrugs();
       renderCybergear();
       renderGear();
@@ -6046,19 +6091,23 @@
 
     function getAllowedOptionsForCybergear(def, category) {
       const items = [];
-      (CYBERWARE_DATA[category] || []).forEach(g => {
+      const categoriesToScan = (Array.isArray(def.optionCategories) && category === def.optionCategory) ? def.optionCategories : [category];
+      const seenNames = new Set();
+      categoriesToScan.forEach(scanCat => (CYBERWARE_DATA[scanCat] || []).forEach(g => {
         if (def.excludeCoverings && g.group === 'Coverings') return;
         (g.items || []).forEach(it => {
-          if (isFoundationwareDef(it, category)) return;
+          if (isFoundationwareDef(it, scanCat)) return;
           if (category === 'eye' && Array.isArray(def.allowedEyeOptions) && !def.allowedEyeOptions.includes(it.name)) {
             return;
           }
           if (category === 'eye' && def.slotUnit === 'SLOT' && (Number(it.slotsUsed) || 1) > 1) {
             return;
           }
+          if (seenNames.has(it.name)) return;
+          seenNames.add(it.name);
           items.push(it);
         });
-      });
+      }));
       return items;
     }
 
@@ -6072,7 +6121,22 @@
       recalculateAll();
     }
 
+    function migrateCybergearEntries() {
+      (Array.isArray(state.cybergear) ? state.cybergear : []).forEach(entry => {
+        if (!entry) return;
+        const def = CYBERGEAR_CATALOG.find(c => c.id === entry.itemId);
+        const pre = Array.isArray(def?.preinstalledOptions) ? def.preinstalledOptions : [];
+        if (!pre.length) return;
+        const cur = Array.isArray(entry.options) ? entry.options : [];
+        const startsWithPre = pre.every((n, i) => cur[i] === n);
+        if (startsWithPre) return;
+        const extras = cur.filter(Boolean).filter(n => !pre.includes(n));
+        entry.options = [...pre, ...extras].slice(0, Number(def.optionSlots) || pre.length);
+      });
+    }
+
     function renderCybergear() {
+      migrateCybergearEntries();
       const list = document.getElementById('cybergearList');
       const badge = document.getElementById('cybergearCountBadge');
       if (!list) return;
@@ -6138,29 +6202,54 @@
 
         if (def.optionCategory && Number(def.optionSlots) > 0) {
           const allowed = getAllowedOptionsForCybergear(def, def.optionCategory);
-          const optBox = document.createElement('div');
-          optBox.className = 'border-t border-gray-200 pt-1.5 space-y-1';
-          optBox.innerHTML = `<div class="text-[9px] font-black uppercase text-netred-crimson">INSTALLED ${def.optionCategory.toUpperCase()} OPTIONS (${def.optionSlots} ${def.slotUnit || 'SLOTS'})</div>`;
+          const optionCost = (it) => Math.max(1, Number(it?.slotsUsed) || 1);
           const optsArr = Array.isArray(entry.options) ? entry.options : [];
           const preArr = Array.isArray(def.preinstalledOptions) ? def.preinstalledOptions : [];
+          const totalSlots = Number(def.optionSlots);
+          let usedSlots = preArr.length;
+          for (let s = preArr.length; s < totalSlots; s++) {
+            const v = optsArr[s];
+            if (!v) continue;
+            const itDef = allowed.find(a => a.name === v);
+            usedSlots += itDef ? optionCost(itDef) : 1;
+          }
+          const catLabel = (Array.isArray(def.optionCategories) ? def.optionCategories : [def.optionCategory]).join('/').toUpperCase();
+          const overCap = usedSlots > totalSlots;
+          const optBox = document.createElement('div');
+          optBox.className = 'border-t border-gray-200 pt-1.5 space-y-1';
+          optBox.innerHTML = `<div class="text-[9px] font-black uppercase text-netred-crimson">INSTALLED ${catLabel} OPTIONS (${def.optionSlots} ${def.slotUnit || 'SLOTS'}) &bull; USED ${usedSlots}/${totalSlots}${overCap ? ' &bull; OVER CAPACITY' : ''}</div>`;
 
           for (let s = 0; s < def.optionSlots; s++) {
             const isPre = s < preArr.length;
             const curVal = isPre ? preArr[s] : (optsArr[s] || '');
+            const curDef = curVal ? allowed.find(a => a.name === curVal) : null;
+            const ownCost = curDef ? optionCost(curDef) : 0;
+            const remaining = totalSlots - usedSlots;
             const oSel = document.createElement('select');
             oSel.className = 'field-input py-0.5 text-[11px]';
             oSel.disabled = isPre;
             const bOpt = document.createElement('option');
             bOpt.value = '';
-            bOpt.textContent = '— Empty Option Slot —';
+            bOpt.textContent = isPre ? '— Preinstalled —' : '— Empty Option Slot —';
             oSel.appendChild(bOpt);
-            allowed.forEach(it => {
-              const opt = document.createElement('option');
-              opt.value = it.name;
-              opt.textContent = `${it.name} (${it.slotsUsed || 1} slot)`;
-              if (opt.value === curVal) opt.selected = true;
-              oSel.appendChild(opt);
-            });
+            if (isPre && curVal) {
+              const preOpt = document.createElement('option');
+              preOpt.value = curVal;
+              preOpt.textContent = curVal;
+              preOpt.selected = true;
+              oSel.appendChild(preOpt);
+            }
+            if (!isPre) {
+              allowed.forEach(it => {
+                const cost = optionCost(it);
+                const opt = document.createElement('option');
+                opt.value = it.name;
+                opt.textContent = `${it.name} (${cost} slot${cost === 1 ? '' : 's'})`;
+                if (opt.value === curVal) opt.selected = true;
+                if (opt.value !== curVal && cost > remaining + ownCost) opt.disabled = true;
+                oSel.appendChild(opt);
+              });
+            }
             oSel.onchange = () => updateCybergearOption(idx, 'options', s, oSel.value);
             optBox.appendChild(oSel);
             enhanceSelect(oSel);
@@ -6245,6 +6334,100 @@
     }
 
     // Netrunner Cyberdecks & Storage
+    // ---- Cyberdeck slot rules (pools, restrictions, Perfume Shoppe) ----
+    function getNetrunnerItemSlotCost(item, allItems) {
+      let cost = Number(item.slots);
+      if (!Number.isFinite(cost) || cost < 0) cost = 1;
+      if (item.category === 'Black ICE' && item.name === 'Skunk' && (allItems || []).some(i => i && i.name === 'Perfume Shoppe')) cost = 1;
+      return cost;
+    }
+
+    function getDeckPools(model, maxSlots) {
+      if (Array.isArray(model.pools) && model.pools.length) return model.pools;
+      if (model.hardwareOnly) return [{ kind: 'hardware', slots: maxSlots }];
+      if (model.programOnly) return [{ kind: 'program', slots: maxSlots }];
+      return [{ kind: 'flex', slots: maxSlots }];
+    }
+
+    function deckPoolFits(pool, it) {
+      const isHw = it.category === 'Hardware';
+      if (pool.kind === 'hardware' && !isHw) return false;
+      if (pool.kind === 'program' && isHw) return false;
+      if (pool.onlyNames && !pool.onlyNames.includes(it.name)) return false;
+      if (pool.onlyCategories && !pool.onlyCategories.includes(it.category)) return false;
+      return true;
+    }
+
+    function canAssignDeckItems(pools, items) {
+      const caps = pools.map(p => p.slots);
+      const list = items.map(it => ({ it, cost: it._cost })).sort((a, b) => b.cost - a.cost);
+      const rec = (i) => {
+        if (i >= list.length) return true;
+        const { it, cost } = list[i];
+        for (let p = 0; p < pools.length; p++) {
+          if (caps[p] >= cost && deckPoolFits(pools[p], it)) {
+            caps[p] -= cost;
+            if (rec(i + 1)) return true;
+            caps[p] += cost;
+          }
+        }
+        return false;
+      };
+      return rec(0);
+    }
+
+    function checkNetrunnerDeckInstall(model, maxSlots, installedItems, item) {
+      const isHw = item.category === 'Hardware';
+      const cat = item.category;
+      if (!isHw) {
+        if (model.forbidCategories && model.forbidCategories.includes(cat)) {
+          return { ok: false, reason: `THIS DECK CAN'T HOLD ${String(cat).toUpperCase()} PROGRAMS` };
+        }
+        if (model.allowedProgramNames && !model.allowedProgramNames.includes(item.name)) {
+          return { ok: false, reason: `THIS DECK ONLY HOLDS ${model.allowedProgramNames.join(' & ').toUpperCase()}` };
+        }
+        if (cat === 'Defender' && model.forbidDefenderExcept && !model.forbidDefenderExcept.includes(item.name)) {
+          return { ok: false, reason: `ONLY ${model.forbidDefenderExcept.join(', ').toUpperCase()} ALLOWED AMONG DEFENDERS` };
+        }
+        if (cat === 'Black ICE' && model.forbidBlackIceExcept && !model.forbidBlackIceExcept.includes(item.name)) {
+          return { ok: false, reason: `ONLY ${model.forbidBlackIceExcept.join(', ').toUpperCase()} ALLOWED AMONG BLACK ICE` };
+        }
+        if (model.onePerClass && ['Attacker', 'Defender', 'Booster', 'Black ICE'].includes(cat) && installedItems.some(i => i.category === cat)) {
+          return { ok: false, reason: `ONLY ONE ${String(cat).toUpperCase()} PROGRAM ALLOWED` };
+        }
+        if (cat === 'Black ICE' && item.name !== 'Wisp' && installedItems.some(i => i.name === 'Swamp Mist')) {
+          return { ok: false, reason: 'SWAMP MIST ONLY ALLOWS WISP BLACK ICE' };
+        }
+      } else if (item.name === 'Swamp Mist' && installedItems.some(i => i.category === 'Black ICE' && i.name !== 'Wisp')) {
+        return { ok: false, reason: 'SWAMP MIST NEEDS NO NON-WISP BLACK ICE INSTALLED' };
+      }
+
+      const pools = getDeckPools(model, maxSlots);
+      if (!pools.some(pl => deckPoolFits(pl, item))) {
+        if (model.id === 'ex_disk' || (model.hardwareOnly && !isHw)) return { ok: false, reason: 'THIS DECK ONLY ACCEPTS HARDWARE' };
+        return { ok: false, reason: isHw ? 'THIS DECK HAS NO HARDWARE SLOTS' : 'THIS DECK HAS NO SLOTS FOR THIS PROGRAM' };
+      }
+      const all = [...installedItems, item];
+      const costed = all.map(i => ({ ...i, _cost: getNetrunnerItemSlotCost(i, all) }));
+      if (!canAssignDeckItems(pools, costed)) return { ok: false, reason: 'NOT ENOUGH CYBERDECK SLOTS' };
+      return { ok: true, reason: '' };
+    }
+
+    // Keep saved storage items in sync with the catalog (slots, effect text, renamed programs)
+    function migrateNetrunnerStorage() {
+      if (!Array.isArray(state.netrunnerStorage)) return;
+      state.netrunnerStorage.forEach(item => {
+        if (!item) return;
+        if (item.name === 'Erasers' && item.category === 'Booster') item.name = 'Eraser';
+        const base = NETRUNNER_PROGRAM_CATALOG.find(c => c.id !== 'custom_item' && c.name === item.name && c.category === item.category);
+        if (!base) return;
+        const same = ['atk', 'def', 'rez', 'per', 'spd'].every(k => (Number(item[k]) || 0) === (Number(base[k]) || 0));
+        if (!same) return;
+        item.slots = base.slots;
+        item.effect = base.effect;
+      });
+    }
+
     function getCyberdeckModelDef(deck) {
       if (!deck) return CYBERDECK_MODELS[0];
       if (deck.autoSource === 'cyberarm' || deck.modelId === 'cyberarm') {
@@ -6254,8 +6437,15 @@
           : baseModel.slots;
         const integratedBonus = 1 + (Number(deck.upgradeBonusSlots) || 0);
         const totalSlots = baseSlots + integratedBonus;
+        const restrictionKeys = ['programOnly', 'hardwareOnly', 'onePerClass', 'forbidCategories', 'allowedProgramNames', 'forbidDefenderExcept', 'forbidBlackIceExcept'];
+        const inherited = {};
+        restrictionKeys.forEach(k => { if (baseModel[k] !== undefined) inherited[k] = baseModel[k]; });
+        if (Array.isArray(baseModel.pools)) {
+          inherited.pools = [...baseModel.pools, { kind: 'flex', slots: integratedBonus }];
+        }
         return {
           ...INTEGRATED_CYBERDECK_MODEL,
+          ...inherited,
           name: `Integrated ${baseModel.name.replace(/\s*\(\d+\s*Slots\)/i, '')} (${totalSlots} Slots)`,
           slots: totalSlots,
           baseSlots,
@@ -6402,6 +6592,7 @@
       const sec = document.getElementById('netrunnerSection');
       const netRank = getHighestRoleRank('Netrunner');
       const exDiskCount = syncAutoCyberdecksFromCyberware();
+      migrateNetrunnerStorage();
       const hasAutoDecks = (state.cyberdecks || []).some(d => Boolean(d.autoSource));
       if (!sec) return;
       sec.classList.toggle('hidden', netRank <= 0 && !hasAutoDecks);
@@ -6409,12 +6600,16 @@
 
       const ifaceEl = document.getElementById('netrunnerInterfaceDisplay');
       const actEl = document.getElementById('netrunnerActionsDisplay');
-      const baseNetActions = netRank >= 7 ? 4 : (netRank >= 4 ? 3 : (netRank > 0 ? 2 : 0));
+      const baseNetActions = netRank >= 10 ? 5 : (netRank >= 7 ? 4 : (netRank >= 4 ? 3 : (netRank > 0 ? 2 : 0)));
       const exDiskActionBonus = exDiskCount >= 2 ? 1 : 0;
+      const hummingbirdBonus = (state.cyberdecks || []).some(d => d && d.modelId === 'raven_hummingbird') ? 1 : 0;
       if (ifaceEl) ifaceEl.textContent = String(netRank);
       if (actEl) {
-        actEl.textContent = exDiskActionBonus > 0
-          ? `${baseNetActions} (+1 EX-DISK)`
+        const bonusTags = [];
+        if (exDiskActionBonus > 0) bonusTags.push('+1 EX-DISK');
+        if (hummingbirdBonus > 0) bonusTags.push('+1 HUMMINGBIRD');
+        actEl.textContent = bonusTags.length
+          ? `${baseNetActions + exDiskActionBonus + hummingbirdBonus} (${bonusTags.join(', ')})`
           : String(baseNetActions);
       }
 
@@ -6581,7 +6776,1498 @@
         const installedItems = installedIds
           .map(id => storage.find(s => s.id === id))
           .filter(Boolean);
-        const usedSlots = installedItems.reduce((sum, it) => sum + (Number(it.slots) || 1), 0);
+        const usedSlots = installedItems.reduce((sum, it) => sum + getNetrunnerItemSlotCost(it, installedItems), 0);
+
+        const deckBox = document.createElement('div');
+        deckBox.className = 'dark-box bg-netred-subpanel flex flex-col';
+        deckBox.ondragover = (e) => {
+          e.preventDefault();
+          deckBox.classList.add('ring-2', 'ring-[#b20000]');
+        };
+        deckBox.ondragleave = (e) => {
+          if (!deckBox.contains(e.relatedTarget)) {
+            deckBox.classList.remove('ring-2', 'ring-[#b20000]');
+          }
+        };
+        deckBox.ondrop = (e) => {
+          e.preventDefault();
+          deckBox.classList.remove('ring-2', 'ring-[#b20000]');
+          let payload = draggedNetrunnerPayload;
+          if (!payload && e.dataTransfer) {
+            try {
+              const raw = e.dataTransfer.getData('text/plain');
+              if (raw) payload = JSON.parse(raw);
+            } catch (_err) {
+              // ignore
+            }
+          }
+          draggedNetrunnerPayload = null;
+          if (!payload) return;
+          if (payload.source === 'storage' && typeof payload.storageIdx === 'number') {
+            installNetrunnerItemToDeck(dIdx, payload.storageIdx);
+          } else if (payload.source === 'deck' && typeof payload.deckIdx === 'number' && payload.deckIdx !== dIdx && payload.itemId) {
+            moveNetrunnerItemBetweenDecks(payload.deckIdx, dIdx, payload.itemId);
+          }
+        };
+
+        const headerTitle = isAutoDeck
+          ? `${deck.autoSource === 'ex_disk' ? 'EX-DISK SLOT' : 'INTEGRATED DECK'} (${(deck.sourceLabel || '').toUpperCase()})`
+          : `CYBERDECK #${dIdx + 1}`;
+        const header = document.createElement('div');
+        header.className = 'sub-section-bar';
+        header.innerHTML = `
+          <span>${escapeHtml(headerTitle)}</span>
+          <div class="flex items-center gap-1.5">
+            <span class="sub-section-badge">${usedSlots}/${maxSlots} ${model.hardwareOnly ? 'HW SLOT' : 'SLOTS'}</span>
+            ${isAutoDeck
+              ? `<span class="bg-netred-border text-white px-1.5 py-0.5 text-[9px] font-black uppercase">AUTO</span>`
+              : `<button type="button" onclick="removeCyberdeck(${dIdx})" class="inline-flex items-center justify-center w-4 h-4 rounded-sm bg-netred-crimson text-white text-[11px] font-bold leading-none hover:bg-black no-print">×</button>`}
+          </div>
+        `;
+        deckBox.appendChild(header);
+
+        const body = document.createElement('div');
+        body.className = 'p-2.5 space-y-2 text-xs';
+
+        if (!isAutoDeck || isIntegratedArmDeck) {
+          const ctrlRow = document.createElement('div');
+          ctrlRow.className = 'flex flex-wrap items-center gap-2';
+          const mSel = document.createElement('select');
+          mSel.className = 'field-input flex-1 min-w-[180px] py-1 text-xs font-bold';
+          CYBERDECK_MODELS.forEach(m => {
+            const opt = document.createElement('option');
+            opt.value = m.id;
+            opt.textContent = isIntegratedArmDeck
+              ? `${m.name.replace(/\s*\(\d+\s*Slots\)/i, '')} (${m.id === 'custom' ? 'Custom Base' : `${m.slots} Base + ${1 + (Number(deck.upgradeBonusSlots) || 0)} Bonus`})`
+              : m.name;
+            if (activeModelKey === m.id) opt.selected = true;
+            mSel.appendChild(opt);
+          });
+          mSel.onchange = () => {
+            if (isIntegratedArmDeck) {
+              deck.baseModelId = mSel.value;
+            } else {
+              deck.modelId = mSel.value;
+            }
+            renderNetrunnerSection();
+          };
+          ctrlRow.appendChild(mSel);
+
+          if (activeModelKey === 'custom') {
+            const cLbl = document.createElement('label');
+            cLbl.className = 'flex items-center gap-1 text-[10px] font-black uppercase';
+            cLbl.innerHTML = `<span>${isIntegratedArmDeck ? 'BASE SLOTS:' : 'SLOTS:'}</span>`;
+            const cInp = document.createElement('input');
+            cInp.type = 'number';
+            cInp.min = '1';
+            cInp.max = '20';
+            cInp.value = String(isIntegratedArmDeck ? (Math.max(1, Number(deck.customSlots) || 7)) : maxSlots);
+            cInp.className = 'red-input w-14 text-center py-0.5 px-1 font-bold';
+            cInp.oninput = () => {
+              deck.customSlots = Math.max(1, Number(cInp.value) || 1);
+              renderNetrunnerSection();
+            };
+            cLbl.appendChild(cInp);
+            ctrlRow.appendChild(cLbl);
+          }
+
+          body.appendChild(ctrlRow);
+          enhanceSelect(mSel);
+        }
+
+        if (model.description) {
+          const desc = document.createElement('div');
+          desc.className = 'text-[10px] text-netred-muted font-bold';
+          desc.textContent = model.description;
+          body.appendChild(desc);
+        }
+
+        const notesInp = document.createElement('input');
+        notesInp.type = 'text';
+        notesInp.placeholder = 'Cyberdeck Description / Custom Name / Notes...';
+        notesInp.value = deck.description || '';
+        notesInp.className = 'field-input w-full py-1 px-1.5 text-[11px] bg-white text-netred-ink';
+        notesInp.oninput = () => {
+          deck.description = notesInp.value;
+        };
+        body.appendChild(notesInp);
+
+        const instWrap = document.createElement('div');
+        instWrap.className = 'space-y-1 border-t border-gray-300 pt-1.5';
+        if (installedItems.length === 0) {
+          const emptyHint = model.hardwareOnly
+            ? `Drop Cyberdeck Hardware here (${Math.max(0, maxSlots - usedSlots)} hardware slot free)`
+            : `Drop Programs, Black ICE, or Hardware here (${Math.max(0, maxSlots - usedSlots)} slots free)`;
+          instWrap.innerHTML = `<div class="text-[11px] text-netred-muted italic py-2 text-center border border-dashed border-gray-400 bg-white">${emptyHint}</div>`;
+        } else {
+          installedItems.forEach(it => {
+            const isHardware = it.category === 'Hardware';
+            const statLine = isHardware
+              ? ''
+              : (it.category === 'Black ICE'
+                  ? `PER ${it.per || 0} / SPD ${it.spd || 0} / ATK ${it.atk || 0} / DEF ${it.def || 0} / REZ ${it.rez || 0}`
+                  : `ATK ${it.atk || 0} / DEF ${it.def || 0} / REZ ${it.rez || 0}`);
+
+            const row = document.createElement('div');
+            row.className = 'bg-white border border-gray-300 p-2 flex items-start justify-between gap-2 text-xs cursor-grab active:cursor-grabbing';
+            row.draggable = true;
+            row.ondragstart = (e) => {
+              const payload = { source: 'deck', deckIdx: dIdx, itemId: it.id };
+              draggedNetrunnerPayload = payload;
+              if (e.dataTransfer) {
+                e.dataTransfer.setData('text/plain', JSON.stringify(payload));
+                e.dataTransfer.effectAllowed = 'move';
+              }
+            };
+            row.ondragend = () => {
+              draggedNetrunnerPayload = null;
+            };
+            row.innerHTML = `
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-black text-netred-ink">${escapeHtml(it.name)}</span>
+                  <span class="bg-netred-border text-white px-1.5 py-0.2 text-[9px] font-black uppercase">${escapeHtml(it.category)}</span>
+                  <span class="text-[10px] font-black text-netred-crimson">${Number(it.slots) || 1} SLOT${(Number(it.slots) || 1) === 1 ? '' : 'S'}</span>
+                </div>
+                ${statLine ? `<div class="text-[10px] font-bold text-netred-muted">${escapeHtml(statLine)}</div>` : ''}
+                ${it.effect ? `<div class="text-[11px] text-netred-ink leading-snug">${escapeHtml(it.effect)}</div>` : ''}
+              </div>
+              <button type="button" onclick="uninstallNetrunnerItemFromDeck(${dIdx}, '${escapeHtml(it.id)}')" class="btn-outline py-0.5 px-1.5 text-[10px] shrink-0 no-print" title="Uninstall back to storage (or drag out)">UNINSTALL</button>
+            `;
+            instWrap.appendChild(row);
+          });
+        }
+        body.appendChild(instWrap);
+        deckBox.appendChild(body);
+        decksContainer.appendChild(deckBox);
+      });
+    }
+
+    // Critical Injuries
+    function addInjury() {
+      if (!Array.isArray(state.injuries)) state.injuries = [];
+      state.injuries.push({ injuryId: CRITICAL_INJURIES_CATALOG[0].id, quickFixed: false });
+      renderInjuries();
+      recalculateAll();
+    }
+
+    function removeInjury(idx) {
+      state.injuries.splice(idx, 1);
+      renderInjuries();
+      recalculateAll();
+    }
+
+    function updateInjury(idx, field, val) {
+      const entry = state.injuries[idx];
+      if (!entry) return;
+      if (field === 'injuryId') {
+        entry.injuryId = val;
+        renderInjuries();
+      } else if (field === 'quickFixed') {
+        entry.quickFixed = Boolean(val);
+      }
+      recalculateAll();
+    }
+
+    function renderInjuries() {
+      const list = document.getElementById('injuriesList');
+      if (!list) return;
+      list.innerHTML = '';
+      const entries = Array.isArray(state.injuries) ? state.injuries : [];
+      if (entries.length === 0) {
+        list.innerHTML = `<div class="text-xs text-netred-muted italic text-center py-4">No Critical Injuries suffered.</div>`;
+        return;
+      }
+
+      entries.forEach((entry, idx) => {
+        const def = CRITICAL_INJURIES_CATALOG.find(i => i.id === entry.injuryId) || CRITICAL_INJURIES_CATALOG[0];
+        const card = document.createElement('div');
+        card.className = 'dark-box p-2.5 bg-netred-subpanel space-y-1.5 text-xs';
+
+        const top = document.createElement('div');
+        top.className = 'flex flex-wrap items-center justify-between gap-2';
+
+        const sel = document.createElement('select');
+        sel.className = 'field-input flex-1 min-w-[160px] py-1 text-xs font-bold';
+        CRITICAL_INJURIES_CATALOG.forEach(inj => {
+          const opt = document.createElement('option');
+          opt.value = inj.id;
+          opt.textContent = `${inj.name} (${inj.location})`;
+          if (entry.injuryId === inj.id) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.onchange = () => updateInjury(idx, 'injuryId', sel.value);
+
+        const right = document.createElement('div');
+        right.className = 'flex items-center gap-2 shrink-0';
+
+        const qfLbl = document.createElement('label');
+        qfLbl.className = 'flex items-center gap-1 text-[10px] font-black uppercase cursor-pointer';
+        const chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.checked = Boolean(entry.quickFixed);
+        chk.className = 'accent-[#b20000]';
+        chk.onchange = () => updateInjury(idx, 'quickFixed', chk.checked);
+        qfLbl.appendChild(chk);
+        qfLbl.appendChild(document.createTextNode('QUICK FIXED'));
+
+        const rmBtn = document.createElement('button');
+        rmBtn.type = 'button';
+        rmBtn.className = 'btn-remove-x no-print';
+        rmBtn.textContent = '×';
+        rmBtn.onclick = () => removeInjury(idx);
+
+        right.appendChild(qfLbl);
+        right.appendChild(rmBtn);
+        top.appendChild(sel);
+        top.appendChild(right);
+        card.appendChild(top);
+
+        const info = document.createElement('div');
+        info.className = 'text-[11px] bg-white border border-gray-300 p-2 space-y-0.5 text-netred-ink';
+        info.innerHTML = `
+          <div><strong class="text-netred-crimson uppercase">EFFECT:</strong> ${escapeHtml(def.effect)}</div>
+          <div class="text-[10px] text-netred-muted"><strong>QUICK FIX:</strong> ${escapeHtml(def.quickFix)} &bull; <strong>TREATMENT:</strong> ${escapeHtml(def.treatment)}</div>
+        `;
+        card.appendChild(info);
+
+        list.appendChild(card);
+        enhanceSelect(sel);
+      });
+    }
+
+    // =========================================================================
+    // CUSTOM CYBERWARE, DRUGS, SKILLS & NETRUNNER MODALS
+    // =========================================================================
+    function openCustomCyberwareModal() {
+      const nameEl = document.getElementById('customCwName');
+      const catEl = document.getElementById('customCwCategory');
+      const hlEl = document.getElementById('customCwHl');
+      const humEl = document.getElementById('customCwMaxHum');
+      const slotsEl = document.getElementById('customCwSlots');
+      const foundEl = document.getElementById('customCwIsFoundation');
+      const notesEl = document.getElementById('customCwNotes');
+      const statList = document.getElementById('customCwStatBonusesList');
+      const skillList = document.getElementById('customCwSkillBonusesList');
+      const subskillList = document.getElementById('customCwSubskillBonusesList');
+
+      if (nameEl) nameEl.value = '';
+      if (catEl) catEl.value = 'internal';
+      if (hlEl) hlEl.value = '0';
+      if (humEl) humEl.value = '2';
+      if (slotsEl) slotsEl.value = '1';
+      if (foundEl) foundEl.checked = false;
+      if (notesEl) notesEl.value = '';
+      if (statList) statList.innerHTML = '';
+      if (skillList) skillList.innerHTML = '';
+      if (subskillList) subskillList.innerHTML = '';
+
+      onCustomCwCategoryChange();
+      const modal = document.getElementById('customCyberwareModal');
+      if (modal) {
+        enhanceAllSelects(modal);
+        modal.classList.remove('hidden');
+      }
+    }
+
+    function closeCustomCyberwareModal() {
+      closeAllCustomSelects();
+      document.getElementById('customCyberwareModal')?.classList.add('hidden');
+    }
+
+    function onCustomCwCategoryChange() {
+      const cat = document.getElementById('customCwCategory')?.value || 'internal';
+      const baseSel = document.getElementById('customCwBaseline');
+      const foundWrap = document.getElementById('customCwFoundationWrap');
+      const specialWrap = document.getElementById('customCwSpecialWrap');
+      const specialFields = document.getElementById('customCwSpecialFields');
+
+      if (foundWrap) {
+        foundWrap.classList.toggle('hidden', !FOUNDATION_REQUIRED_CATEGORIES.has(cat));
+      }
+      if (specialWrap) specialWrap.classList.add('hidden');
+      if (specialFields) specialFields.innerHTML = '';
+
+      if (baseSel) {
+        baseSel.innerHTML = `<option value="">— None (Build From Scratch) —</option>`;
+        (CYBERWARE_DATA[cat] || []).forEach(g => {
+          (g.items || []).forEach(it => {
+            const opt = document.createElement('option');
+            opt.value = it.name;
+            opt.textContent = `${it.name} (${g.group})`;
+            baseSel.appendChild(opt);
+          });
+        });
+        enhanceSelect(baseSel);
+      }
+      updateCustomCwSlotMode();
+    }
+
+    function updateCustomCwSlotMode() {
+      const cat = document.getElementById('customCwCategory')?.value || 'internal';
+      const isFound = FOUNDATION_REQUIRED_CATEGORIES.has(cat) && Boolean(document.getElementById('customCwIsFoundation')?.checked);
+      const slotsLabel = document.querySelector('label[for="customCwSlots"]');
+      if (slotsLabel) {
+        slotsLabel.textContent = isFound ? 'OPTION SLOTS GRANTED' : 'SLOTS USED';
+      }
+    }
+
+    function applyCustomCwBaseline() {
+      const cat = document.getElementById('customCwCategory')?.value || 'internal';
+      const baseName = document.getElementById('customCwBaseline')?.value || '';
+      const def = findCyberwareItemDef(baseName, cat);
+      const statList = document.getElementById('customCwStatBonusesList');
+      const skillList = document.getElementById('customCwSkillBonusesList');
+      const subskillList = document.getElementById('customCwSubskillBonusesList');
+      const specialWrap = document.getElementById('customCwSpecialWrap');
+      const specialFields = document.getElementById('customCwSpecialFields');
+
+      if (statList) statList.innerHTML = '';
+      if (skillList) skillList.innerHTML = '';
+      if (subskillList) subskillList.innerHTML = '';
+      if (specialFields) specialFields.innerHTML = '';
+      if (specialWrap) specialWrap.classList.add('hidden');
+
+      if (!def) return;
+
+      const hlEl = document.getElementById('customCwHl');
+      const humEl = document.getElementById('customCwMaxHum');
+      const slotsEl = document.getElementById('customCwSlots');
+      const foundEl = document.getElementById('customCwIsFoundation');
+      const notesEl = document.getElementById('customCwNotes');
+
+      if (hlEl) hlEl.value = String(Number(def.col1) || 0);
+      if (humEl) humEl.value = String(Number(def.col2) || 0);
+      const isFound = isFoundationwareDef(def, cat);
+      if (foundEl) foundEl.checked = isFound;
+      if (slotsEl) slotsEl.value = String(isFound ? (Number(def.optionSlots) || 0) : (Number(def.slotsUsed) || 1));
+      if (notesEl) notesEl.value = def.notes || '';
+      updateCustomCwSlotMode();
+
+      const eff = CYBERWARE_EFFECTS[baseName];
+      const specials = [];
+
+      if (baseName === 'Ex-Disk') {
+        specials.push(`
+          <div>
+            <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">EX-DISK HARDWARE SLOTS</label>
+            <input type="number" min="1" max="10" value="1" data-cw-special="exDiskHardwareSlots" class="field-input text-center font-bold py-0.5 text-[11px]" />
+          </div>
+        `);
+      }
+
+      if (baseName === 'Chipware Socket' || baseName === 'Budget Chipware Socket') {
+        specials.push(`
+          <div>
+            <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">CHIPWARE SOCKETS GRANTED</label>
+            <input type="number" min="1" max="10" value="1" data-cw-special="chipwareSocketsGranted" class="field-input text-center font-bold py-0.5 text-[11px]" />
+          </div>
+        `);
+      }
+
+      if (baseName === 'Cyberdeck') {
+        specials.push(`
+          <div>
+            <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">INTEGRATED DECK BONUS SLOTS</label>
+            <input type="number" min="0" max="10" value="1" data-cw-special="integratedDeckBonusSlots" class="field-input text-center font-bold py-0.5 text-[11px]" />
+          </div>
+        `);
+      }
+
+      if (baseName === 'Integrated Cyberdeck Upgrade') {
+        specials.push(`
+          <div>
+            <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">UPGRADE BONUS SLOTS</label>
+            <input type="number" min="1" max="10" value="1" data-cw-special="upgradeBonusSlots" class="field-input text-center font-bold py-0.5 text-[11px]" />
+          </div>
+        `);
+      }
+
+      if (cat === 'arm') {
+        specials.push(`
+          <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink pt-2 cursor-pointer">
+            <input type="checkbox" ${def.grantsFreeHand ? 'checked' : ''} data-cw-special="grantsFreeHand" class="accent-[#b20000]" />
+            <span>INCLUDES FREE CYBERHAND</span>
+          </label>
+          <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink pt-2 cursor-pointer">
+            <input type="checkbox" ${def.disablesPairedHand ? 'checked' : ''} data-cw-special="disablesPairedHand" class="accent-[#b20000]" />
+            <span>REPLACES / DISABLES HAND</span>
+          </label>
+        `);
+      }
+
+      if (baseName === 'Neuroport' || baseName === 'Neuroport (CC)') {
+        specials.push(`
+          <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink pt-2 cursor-pointer">
+            <input type="checkbox" checked data-cw-special="neuroportPackage" class="accent-[#b20000]" />
+            <span>AUTO-INSTALL NEUROPORT PACKAGE</span>
+          </label>
+        `);
+      }
+
+      if (cat === 'linear-frame') {
+        const defaultGen = baseName === 'Sensor Array' ? 'sensor_array'
+          : (baseName === 'Kiroshi MonoVision' ? 'monovision'
+          : (baseName === 'MultiOptic Mount' ? 'multioptic'
+          : (baseName === 'Artificial Shoulder Mount' ? 'shoulder_mount' : '')));
+        const defaultGenCount = baseName === 'Sensor Array' ? 5
+          : (baseName === 'Kiroshi MonoVision' ? 3
+          : (baseName === 'MultiOptic Mount' ? 5
+          : (baseName === 'Artificial Shoulder Mount' ? 1 : 1)));
+        if (defaultGen) {
+          specials.push(`
+            <div>
+              <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">BORGWARE SLOT GENERATOR</label>
+              <select data-cw-special="borgwareGenerator" class="field-input py-0.5 text-[11px]">
+                <option value="">None</option>
+                <option value="sensor_array" ${defaultGen === 'sensor_array' ? 'selected' : ''}>Audio Option Slots</option>
+                <option value="monovision" ${defaultGen === 'monovision' ? 'selected' : ''}>Paired Visor Optic Slots</option>
+                <option value="multioptic" ${defaultGen === 'multioptic' ? 'selected' : ''}>Extra Cybereye Blocks</option>
+                <option value="shoulder_mount" ${defaultGen === 'shoulder_mount' ? 'selected' : ''}>Extra Arm/Hand Pairs</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">GENERATOR SLOTS / PAIRS</label>
+              <input type="number" min="1" max="10" value="${defaultGenCount}" data-cw-special="borgwareGeneratorCount" class="field-input text-center font-bold py-0.5 text-[11px]" />
+            </div>
+          `);
+        }
+      }
+
+      if (baseName === 'Chemskin' || baseName === 'Techhair') {
+        const defaultPartner = baseName === 'Chemskin' ? 'Techhair' : 'Chemskin';
+        specials.push(`
+          <div>
+            <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">COMBO PARTNER CYBERWARE</label>
+            <input type="text" value="${defaultPartner}" data-cw-special="comboPartner" class="field-input py-0.5 text-[11px]" />
+          </div>
+          <div>
+            <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">COMBO PERSONAL GROOMING BONUS</label>
+            <input type="number" value="2" data-cw-special="comboPersonalGrooming" class="field-input text-center font-bold py-0.5 text-[11px]" />
+          </div>
+        `);
+      }
+
+      if (eff) {
+        if (eff.attributes) {
+          Object.entries(eff.attributes).forEach(([st, bonus]) => {
+            addCustomCwStatBonusRow(st, bonus, eff.maxCap?.[st] ?? '');
+          });
+        }
+        if (eff.skills) {
+          Object.entries(eff.skills).forEach(([skId, bonus]) => {
+            addCustomCwSkillBonusRow(skId, bonus, eff.maxCap?.[skId] ?? '');
+          });
+        }
+        if (eff.subskills) {
+          Object.entries(eff.subskills).forEach(([subId, bonus]) => {
+            addCustomCwSubskillBonusRow(subId, bonus, eff.maxCap?.[subId] ?? '');
+          });
+        }
+
+        if (eff.attributeOverrides) {
+          Object.entries(eff.attributeOverrides).forEach(([st, val]) => {
+            specials.push(`
+              <div>
+                <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">SET ${st} TO</label>
+                <input type="number" min="1" max="20" value="${val}" data-cw-special="override_${st}" class="field-input text-center font-bold py-0.5 text-[11px]" />
+              </div>
+            `);
+          });
+        }
+        if (typeof eff.initiativeBonus === 'number') {
+          specials.push(`
+            <div>
+              <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">INITIATIVE BONUS</label>
+              <input type="number" value="${eff.initiativeBonus}" data-cw-special="initiativeBonus" class="field-input text-center font-bold py-0.5 text-[11px]" />
+            </div>
+          `);
+        }
+        if (typeof eff.armorPenalty === 'number') {
+          specials.push(`
+            <div>
+              <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">ARMOR PENALTY</label>
+              <input type="number" max="0" value="${eff.armorPenalty}" data-cw-special="armorPenalty" class="field-input text-center font-bold py-0.5 text-[11px]" />
+            </div>
+          `);
+        }
+        if (typeof eff.surgeryBonus === 'number') {
+          specials.push(`
+            <div>
+              <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">SURGERY BONUS</label>
+              <input type="number" value="${eff.surgeryBonus}" data-cw-special="surgeryBonus" class="field-input text-center font-bold py-0.5 text-[11px]" />
+            </div>
+          `);
+        }
+        if (eff.ignoreWoundPenalty) {
+          specials.push(`
+            <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink pt-3 cursor-pointer">
+              <input type="checkbox" checked data-cw-special="ignoreWoundPenalty" class="accent-[#b20000]" />
+              <span>IGNORE WOUND PENALTIES</span>
+            </label>
+          `);
+        }
+        if (eff.requiresPaired) {
+          specials.push(`
+            <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink pt-3 cursor-pointer">
+              <input type="checkbox" checked data-cw-special="requiresPaired" class="accent-[#b20000]" />
+              <span>REQUIRES PAIRED INSTALLATION (2X)</span>
+            </label>
+          `);
+        }
+        if (eff.setBonus) {
+          specials.push(`
+            <div>
+              <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">SET BONUS GROUP KEY</label>
+              <input type="text" value="${escapeHtml(eff.setBonus.key)}" data-cw-special="setBonusKey" class="field-input py-0.5 text-[11px]" />
+            </div>
+            <div>
+              <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">SET THRESHOLD COUNT</label>
+              <input type="number" min="2" max="10" value="${eff.setBonus.threshold}" data-cw-special="setBonusThreshold" class="field-input text-center font-bold py-0.5 text-[11px]" />
+            </div>
+          `);
+        }
+      }
+
+      if (specials.length > 0 && specialWrap && specialFields) {
+        specialFields.innerHTML = specials.join('');
+        enhanceAllSelects(specialFields);
+        specialWrap.classList.remove('hidden');
+      }
+    }
+
+    function addCustomCwStatBonusRow(stat = 'BODY', val = 1, maxCap = '') {
+      const list = document.getElementById('customCwStatBonusesList');
+      if (!list) return;
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-1.5';
+      const opts = STAT_KEYS.map(s => `<option value="${s}" ${s === stat ? 'selected' : ''}>${s}</option>`).join('');
+      row.innerHTML = `
+        <select class="cw-custom-stat-key field-input flex-1 py-0.5 text-[11px]">${opts}</select>
+        <input type="number" value="${val}" class="cw-custom-stat-val field-input w-14 text-center font-bold py-0.5 text-[11px]" title="Bonus" />
+        <input type="number" min="1" max="20" value="${maxCap}" placeholder="Cap" class="cw-custom-stat-cap field-input w-14 text-center font-bold py-0.5 text-[11px]" title="Optional Max Cap (blank = no cap)" />
+        <button type="button" onclick="this.parentElement.remove()" class="btn-remove-x shrink-0">×</button>
+      `;
+      list.appendChild(row);
+      enhanceAllSelects(row);
+    }
+
+    function addCustomCwSkillBonusRow(skillId = 'perception', val = 2, maxCap = '') {
+      const list = document.getElementById('customCwSkillBonusesList');
+      if (!list) return;
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-1.5';
+      const allSkills = getAllSkillsCatalog().filter(s => !s.isSubskill);
+      const opts = allSkills.map(s => `<option value="${s.id}" ${s.id === skillId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('');
+      row.innerHTML = `
+        <select class="cw-custom-skill-key field-input flex-1 py-0.5 text-[11px]">${opts}</select>
+        <input type="number" value="${val}" class="cw-custom-skill-val field-input w-14 text-center font-bold py-0.5 text-[11px]" title="Bonus" />
+        <input type="number" min="1" max="30" value="${maxCap}" placeholder="Cap" class="cw-custom-skill-cap field-input w-14 text-center font-bold py-0.5 text-[11px]" title="Optional Max Total Base Cap (blank = no cap)" />
+        <button type="button" onclick="this.parentElement.remove()" class="btn-remove-x shrink-0">×</button>
+      `;
+      list.appendChild(row);
+      enhanceAllSelects(row);
+    }
+
+    function getAllSubskillOptionsForModal() {
+      const customSubs = (Array.isArray(state?.customSkills) ? state.customSkills : []).filter(s => s.isSubskill);
+      const merged = [...KNOWN_SUBSKILL_DEFINITIONS];
+      customSubs.forEach(cs => {
+        if (!merged.some(m => m.id === cs.id)) merged.push(cs);
+      });
+      return merged;
+    }
+
+    function addCustomCwSubskillBonusRow(subskillId = 'perception_hearing', val = 2, maxCap = '') {
+      const list = document.getElementById('customCwSubskillBonusesList');
+      if (!list) return;
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-1.5';
+      const allSubs = getAllSubskillOptionsForModal();
+      const opts = allSubs.map(s => `<option value="${s.id}" ${s.id === subskillId ? 'selected' : ''}>${escapeHtml(s.name)} [Subskill]</option>`).join('');
+      row.innerHTML = `
+        <select class="cw-custom-subskill-key field-input flex-1 py-0.5 text-[11px]">${opts}</select>
+        <input type="number" value="${val}" class="cw-custom-subskill-val field-input w-14 text-center font-bold py-0.5 text-[11px]" title="Bonus" />
+        <input type="number" min="1" max="30" value="${maxCap}" placeholder="Cap" class="cw-custom-subskill-cap field-input w-14 text-center font-bold py-0.5 text-[11px]" title="Optional Max Total Base Cap (blank = no cap)" />
+        <button type="button" onclick="this.parentElement.remove()" class="btn-remove-x shrink-0">×</button>
+      `;
+      list.appendChild(row);
+      enhanceAllSelects(row);
+    }
+
+    function saveCustomCyberware() {
+      const name = String(document.getElementById('customCwName')?.value || '').trim();
+      if (!name) {
+        showToast('ENTER CYBERWARE NAME');
+        return;
+      }
+      const category = document.getElementById('customCwCategory')?.value || 'internal';
+      const baselineName = document.getElementById('customCwBaseline')?.value || '';
+      const hl = Math.max(0, Number(document.getElementById('customCwHl')?.value) || 0);
+      const maxHum = Math.max(0, Number(document.getElementById('customCwMaxHum')?.value) || 0);
+      const slotNum = Math.max(0, Number(document.getElementById('customCwSlots')?.value) || 0);
+      const isFoundation = FOUNDATION_REQUIRED_CATEGORIES.has(category) && Boolean(document.getElementById('customCwIsFoundation')?.checked);
+      const notes = String(document.getElementById('customCwNotes')?.value || '').trim();
+
+      const attributes = {};
+      const maxCap = {};
+      document.querySelectorAll('#customCwStatBonusesList > div').forEach(row => {
+        const k = row.querySelector('.cw-custom-stat-key')?.value;
+        const v = Number(row.querySelector('.cw-custom-stat-val')?.value) || 0;
+        const capRaw = String(row.querySelector('.cw-custom-stat-cap')?.value || '').trim();
+        if (k && v !== 0) {
+          attributes[k] = (attributes[k] || 0) + v;
+          if (capRaw !== '') maxCap[k] = Number(capRaw);
+        }
+      });
+
+      const skills = {};
+      document.querySelectorAll('#customCwSkillBonusesList > div').forEach(row => {
+        const k = row.querySelector('.cw-custom-skill-key')?.value;
+        const v = Number(row.querySelector('.cw-custom-skill-val')?.value) || 0;
+        const capRaw = String(row.querySelector('.cw-custom-skill-cap')?.value || '').trim();
+        if (k && v !== 0) {
+          skills[k] = (skills[k] || 0) + v;
+          if (capRaw !== '') maxCap[k] = Number(capRaw);
+        }
+      });
+
+      const subskills = {};
+      document.querySelectorAll('#customCwSubskillBonusesList > div').forEach(row => {
+        const k = row.querySelector('.cw-custom-subskill-key')?.value;
+        const v = Number(row.querySelector('.cw-custom-subskill-val')?.value) || 0;
+        const capRaw = String(row.querySelector('.cw-custom-subskill-cap')?.value || '').trim();
+        if (k && v !== 0) {
+          subskills[k] = (subskills[k] || 0) + v;
+          if (capRaw !== '') maxCap[k] = Number(capRaw);
+        }
+      });
+
+      const attributeOverrides = {};
+      let initiativeBonus;
+      let armorPenalty;
+      let surgeryBonus;
+      let exDiskHardwareSlots;
+      let chipwareSocketsGranted;
+      let integratedDeckBonusSlots;
+      let upgradeBonusSlots;
+      let grantsFreeHand;
+      let disablesPairedHand;
+      let neuroportPackage;
+      let borgwareGenerator;
+      let borgwareGeneratorCount;
+      let requiresPaired;
+      let setBonusKey;
+      let setBonusThreshold;
+      let comboPartner;
+      let comboPersonalGrooming;
+      let ignoreWoundPenalty = false;
+
+      document.querySelectorAll('#customCwSpecialFields [data-cw-special]').forEach(inp => {
+        const key = inp.dataset.cwSpecial;
+        if (key.startsWith('override_')) {
+          const st = key.replace('override_', '');
+          const val = Number(inp.value) || 0;
+          if (val > 0) attributeOverrides[st] = val;
+        } else if (key === 'initiativeBonus') {
+          initiativeBonus = Number(inp.value) || 0;
+        } else if (key === 'armorPenalty') {
+          armorPenalty = Math.min(0, Number(inp.value) || 0);
+        } else if (key === 'surgeryBonus') {
+          surgeryBonus = Number(inp.value) || 0;
+        } else if (key === 'exDiskHardwareSlots') {
+          exDiskHardwareSlots = Math.max(1, Number(inp.value) || 1);
+        } else if (key === 'chipwareSocketsGranted') {
+          chipwareSocketsGranted = Math.max(0, Number(inp.value) || 0);
+        } else if (key === 'integratedDeckBonusSlots') {
+          integratedDeckBonusSlots = Math.max(0, Number(inp.value) || 0);
+        } else if (key === 'upgradeBonusSlots') {
+          upgradeBonusSlots = Math.max(0, Number(inp.value) || 0);
+        } else if (key === 'grantsFreeHand') {
+          grantsFreeHand = Boolean(inp.checked);
+        } else if (key === 'disablesPairedHand') {
+          disablesPairedHand = Boolean(inp.checked);
+        } else if (key === 'neuroportPackage') {
+          neuroportPackage = Boolean(inp.checked);
+        } else if (key === 'borgwareGenerator') {
+          borgwareGenerator = String(inp.value || '').trim();
+        } else if (key === 'borgwareGeneratorCount') {
+          borgwareGeneratorCount = Math.max(1, Number(inp.value) || 1);
+        } else if (key === 'requiresPaired') {
+          requiresPaired = Boolean(inp.checked);
+        } else if (key === 'setBonusKey') {
+          setBonusKey = String(inp.value || '').trim();
+        } else if (key === 'setBonusThreshold') {
+          setBonusThreshold = Math.max(2, Number(inp.value) || 3);
+        } else if (key === 'comboPartner') {
+          comboPartner = String(inp.value || '').trim();
+        } else if (key === 'comboPersonalGrooming') {
+          comboPersonalGrooming = Number(inp.value) || 0;
+        } else if (key === 'ignoreWoundPenalty') {
+          ignoreWoundPenalty = Boolean(inp.checked);
+        }
+      });
+
+      const baseEff = baselineName ? CYBERWARE_EFFECTS[baselineName] : null;
+      const mergedSubskills = Object.keys(subskills).length
+        ? subskills
+        : (baseEff?.subskills ? { ...baseEff.subskills } : undefined);
+      const mergedMaxCap = Object.keys(maxCap).length ? maxCap : undefined;
+
+      const resolvedSetBonus = setBonusKey
+        ? {
+            key: setBonusKey,
+            threshold: setBonusThreshold || 3,
+            skills: baseEff?.setBonus?.skills ? { ...baseEff.setBonus.skills } : { wardrobe_style: 2 }
+          }
+        : baseEff?.setBonus;
+
+      const effCopy = {
+        ...(baseEff || {}),
+        attributes: Object.keys(attributes).length ? attributes : undefined,
+        skills: Object.keys(skills).length ? skills : undefined,
+        subskills: mergedSubskills,
+        maxCap: mergedMaxCap,
+        requiresPaired: requiresPaired !== undefined ? requiresPaired : Boolean(baseEff?.requiresPaired),
+        setBonus: resolvedSetBonus,
+        comboPartner: comboPartner || undefined,
+        comboSkills: comboPartner && comboPersonalGrooming ? { personal_grooming: comboPersonalGrooming } : undefined,
+        attributeOverrides: Object.keys(attributeOverrides).length ? attributeOverrides : baseEff?.attributeOverrides,
+        initiativeBonus: initiativeBonus !== undefined ? initiativeBonus : baseEff?.initiativeBonus,
+        armorPenalty: armorPenalty !== undefined ? armorPenalty : baseEff?.armorPenalty,
+        surgeryBonus: surgeryBonus !== undefined ? surgeryBonus : baseEff?.surgeryBonus,
+        ignoreWoundPenalty: ignoreWoundPenalty || Boolean(baseEff?.ignoreWoundPenalty)
+      };
+
+      if (
+        effCopy.attributes ||
+        effCopy.skills ||
+        effCopy.subskills ||
+        effCopy.attributeOverrides ||
+        effCopy.initiativeBonus !== undefined ||
+        effCopy.armorPenalty !== undefined ||
+        effCopy.surgeryBonus !== undefined ||
+        effCopy.ignoreWoundPenalty ||
+        effCopy.setBonus ||
+        effCopy.comboPartner
+      ) {
+        CYBERWARE_EFFECTS[name] = effCopy;
+      }
+
+      if (!Array.isArray(state.customCyberware)) state.customCyberware = [];
+      const existingIdx = state.customCyberware.findIndex(c => c.name.toLowerCase() === name.toLowerCase());
+      const itemObj = {
+        name,
+        category,
+        baselineName: baselineName || undefined,
+        col1: String(hl),
+        col2: String(maxHum),
+        notes: notes || (isFoundation ? `${slotNum} option slots` : `${slotNum} Slot${slotNum === 1 ? '' : 's'}`),
+        slotsUsed: isFoundation ? 0 : slotNum,
+        optionSlots: isFoundation ? slotNum : undefined,
+        exDiskHardwareSlots,
+        chipwareSocketsGranted,
+        integratedDeckBonusSlots,
+        upgradeBonusSlots,
+        grantsFreeHand,
+        disablesPairedHand,
+        neuroportPackage,
+        borgwareGenerator: borgwareGenerator || undefined,
+        borgwareGeneratorCount: borgwareGenerator ? borgwareGeneratorCount : undefined,
+        requiresPaired,
+        maxCap: mergedMaxCap,
+        setBonus: resolvedSetBonus,
+        comboPartner: comboPartner || undefined,
+        comboPersonalGrooming: comboPartner ? comboPersonalGrooming : undefined,
+        attributes: Object.keys(attributes).length ? attributes : undefined,
+        skills: Object.keys(skills).length ? skills : undefined,
+        subskills: mergedSubskills,
+        attributeOverrides: Object.keys(attributeOverrides).length ? attributeOverrides : undefined,
+        initiativeBonus,
+        armorPenalty,
+        surgeryBonus,
+        ignoreWoundPenalty: ignoreWoundPenalty || undefined
+      };
+
+      if (existingIdx !== -1) {
+        state.customCyberware[existingIdx] = itemObj;
+      } else {
+        state.customCyberware.push(itemObj);
+      }
+
+      document.querySelectorAll(`.cyberware-block[data-category="${category}"] .cw-select`).forEach(sel => {
+        const cur = sel.value;
+        populateCyberwareSelectOptions(sel, category, cur);
+        syncCustomSelect(sel);
+      });
+      if (category === 'chipware') {
+        renderSkillChips();
+      }
+      syncBorgwareDynamicSections();
+      refreshAllCyberwareBlocks();
+      renderSkills();
+      renderNetrunnerSection();
+      recalculateAll();
+      closeCustomCyberwareModal();
+      showToast(`SAVED CUSTOM CYBERWARE: ${name.toUpperCase()}`);
+    }
+
+    // Custom Street Drug Modal
+    function openCustomDrugModal() {
+      const nameEl = document.getElementById('customDrugName');
+      const costEl = document.getElementById('customDrugCost');
+      const dvEl = document.getElementById('customDrugDv');
+      const baseSel = document.getElementById('customDrugBaseline');
+      const priDescEl = document.getElementById('customDrugPrimaryDesc');
+      const secDescEl = document.getElementById('customDrugSecondaryDesc');
+
+      if (nameEl) nameEl.value = '';
+      if (costEl) costEl.value = '50eb';
+      if (dvEl) dvEl.value = '15';
+      if (priDescEl) priDescEl.value = '';
+      if (secDescEl) secDescEl.value = '';
+
+      ['customDrugPrimaryStatsList', 'customDrugPrimarySkillsList', 'customDrugAddictedStatsList', 'customDrugAddictedSkillsList']
+        .forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = '';
+        });
+
+      document.getElementById('customDrugSpecialWrap')?.classList.add('hidden');
+      const specFields = document.getElementById('customDrugSpecialFields');
+      if (specFields) specFields.innerHTML = '';
+
+      if (baseSel) {
+        baseSel.innerHTML = `<option value="">— None (Build From Scratch) —</option>`;
+        DRUG_CATALOG.forEach(d => {
+          const opt = document.createElement('option');
+          opt.value = d.id;
+          opt.textContent = `${d.name} (${d.cost})`;
+          baseSel.appendChild(opt);
+        });
+      }
+
+      const modal = document.getElementById('customDrugModal');
+      if (modal) {
+        enhanceAllSelects(modal);
+        modal.classList.remove('hidden');
+      }
+    }
+
+    function closeCustomDrugModal() {
+      closeAllCustomSelects();
+      document.getElementById('customDrugModal')?.classList.add('hidden');
+    }
+
+    function applyCustomDrugBaseline() {
+      const baseId = document.getElementById('customDrugBaseline')?.value || '';
+      const def = DRUG_CATALOG.find(d => d.id === baseId);
+      const priStatsList = document.getElementById('customDrugPrimaryStatsList');
+      const priSkillsList = document.getElementById('customDrugPrimarySkillsList');
+      const addStatsList = document.getElementById('customDrugAddictedStatsList');
+      const addSkillsList = document.getElementById('customDrugAddictedSkillsList');
+      const specialWrap = document.getElementById('customDrugSpecialWrap');
+      const specialFields = document.getElementById('customDrugSpecialFields');
+
+      [priStatsList, priSkillsList, addStatsList, addSkillsList, specialFields].forEach(el => {
+        if (el) el.innerHTML = '';
+      });
+      if (specialWrap) specialWrap.classList.add('hidden');
+
+      if (!def) return;
+
+      const costEl = document.getElementById('customDrugCost');
+      const dvEl = document.getElementById('customDrugDv');
+      const priDescEl = document.getElementById('customDrugPrimaryDesc');
+      const secDescEl = document.getElementById('customDrugSecondaryDesc');
+
+      if (costEl) costEl.value = def.cost || '50eb';
+      if (dvEl) dvEl.value = def.dv !== null && def.dv !== undefined ? String(def.dv) : '';
+      if (priDescEl) priDescEl.value = def.primarySummary || '';
+      if (secDescEl) secDescEl.value = def.secondarySummary || '';
+
+      const p = def.primary || {};
+      const a = def.addicted || {};
+
+      if (p.stats) {
+        Object.entries(p.stats).forEach(([st, val]) => {
+          addCustomDrugBonusRow('customDrugPrimaryStatsList', 'stat', val, st);
+        });
+      }
+      if (p.skills) {
+        Object.entries(p.skills).forEach(([skId, val]) => {
+          addCustomDrugBonusRow('customDrugPrimarySkillsList', 'skill', val, skId);
+        });
+      }
+      if (a.statsAlways) {
+        Object.entries(a.statsAlways).forEach(([st, val]) => {
+          addCustomDrugBonusRow('customDrugAddictedStatsList', 'stat', val, st, true);
+        });
+      }
+      if (a.statsWhenNotHigh) {
+        Object.entries(a.statsWhenNotHigh).forEach(([st, val]) => {
+          addCustomDrugBonusRow('customDrugAddictedStatsList', 'stat', val, st, false);
+        });
+      }
+      if (a.skillsAlways) {
+        Object.entries(a.skillsAlways).forEach(([skId, val]) => {
+          addCustomDrugBonusRow('customDrugAddictedSkillsList', 'skill', val, skId, true);
+        });
+      }
+      if (a.skillsWhenNotHigh) {
+        Object.entries(a.skillsWhenNotHigh).forEach(([skId, val]) => {
+          addCustomDrugBonusRow('customDrugAddictedSkillsList', 'skill', val, skId, false);
+        });
+      }
+
+      const specials = [];
+      if (typeof p.initiative === 'number') {
+        specials.push(`
+          <div>
+            <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">INITIATIVE MOD (WHEN ON)</label>
+            <input type="number" value="${p.initiative}" data-drug-special="primary_initiative" class="field-input text-center font-bold py-0.5 text-[11px]" />
+          </div>
+        `);
+      }
+      if (typeof a.initiativeWhenNotHigh === 'number') {
+        specials.push(`
+          <div>
+            <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">INITIATIVE MOD (WITHDRAWAL)</label>
+            <input type="number" value="${a.initiativeWhenNotHigh}" data-drug-special="addicted_initiative" class="field-input text-center font-bold py-0.5 text-[11px]" />
+          </div>
+        `);
+      }
+      if (typeof a.deathSavePenalty === 'number') {
+        specials.push(`
+          <div>
+            <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">DEATH SAVE PENALTY (ADDICTED)</label>
+            <input type="number" min="0" value="${a.deathSavePenalty}" data-drug-special="addicted_deathSavePenalty" class="field-input text-center font-bold py-0.5 text-[11px]" />
+          </div>
+        `);
+      }
+      if (p.ignoreSeriouslyWounded) {
+        specials.push(`
+          <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink pt-2 cursor-pointer">
+            <input type="checkbox" checked data-drug-special="primary_ignoreSeriouslyWounded" class="accent-[#b20000]" />
+            <span>IGNORE SERIOUSLY WOUNDED PENALTY</span>
+          </label>
+        `);
+      }
+      if (p.halveWoundPenalties) {
+        specials.push(`
+          <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink pt-2 cursor-pointer">
+            <input type="checkbox" checked data-drug-special="primary_halveWoundPenalties" class="accent-[#b20000]" />
+            <span>HALVE WOUND PENALTIES</span>
+          </label>
+        `);
+      }
+      if (p.noWillHp) {
+        specials.push(`
+          <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink pt-2 cursor-pointer">
+            <input type="checkbox" checked data-drug-special="primary_noWillHp" class="accent-[#b20000]" />
+            <span>WILL BONUS DOES NOT ADD HP</span>
+          </label>
+        `);
+      }
+      if (p.minMoveRef1) {
+        specials.push(`
+          <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink pt-2 cursor-pointer">
+            <input type="checkbox" checked data-drug-special="primary_minMoveRef1" class="accent-[#b20000]" />
+            <span>MIN MOVE &amp; REF 1</span>
+          </label>
+        `);
+      }
+      if (p.suppressLaceWithdrawal) {
+        specials.push(`
+          <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink pt-2 cursor-pointer">
+            <input type="checkbox" checked data-drug-special="primary_suppressLaceWithdrawal" class="accent-[#b20000]" />
+            <span>SUPPRESS LACE WITHDRAWAL WHILE ON</span>
+          </label>
+        `);
+      }
+
+      if (specials.length > 0 && specialWrap && specialFields) {
+        specialFields.innerHTML = specials.join('');
+        specialWrap.classList.remove('hidden');
+      }
+    }
+
+    function addCustomDrugBonusRow(containerId, kind, defaultVal = 2, selectedKey = null, alwaysActive = false) {
+      const list = document.getElementById(containerId);
+      if (!list) return;
+      const isAddictedList = containerId.includes('Addicted');
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-1.5';
+      const optionsHtml = kind === 'stat'
+        ? STAT_KEYS.map(s => `<option value="${s}" ${s === selectedKey ? 'selected' : ''}>${s}</option>`).join('')
+        : getAllSkillsCatalog().filter(s => !s.isSubskill).map(s => `<option value="${s.id}" ${s.id === selectedKey ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('');
+
+      row.innerHTML = `
+        <select class="drug-mod-key field-input flex-1 py-0.5 text-[11px]">${optionsHtml}</select>
+        <input type="number" value="${defaultVal}" class="drug-mod-val field-input w-14 text-center font-bold py-0.5 text-[11px]" />
+        ${isAddictedList ? `<label class="flex items-center gap-1 text-[9px] font-black uppercase shrink-0 cursor-pointer" title="Check if this addiction penalty applies even while currently high (ON)"><input type="checkbox" ${alwaysActive ? 'checked' : ''} class="drug-mod-always accent-[#b20000]" /><span>ALWAYS</span></label>` : ''}
+        <button type="button" onclick="this.parentElement.remove()" class="btn-remove-x shrink-0">×</button>
+      `;
+      list.appendChild(row);
+      enhanceAllSelects(row);
+    }
+
+    function saveCustomDrug() {
+      const name = String(document.getElementById('customDrugName')?.value || '').trim();
+      if (!name) {
+        showToast('ENTER DRUG NAME');
+        return;
+      }
+      const cost = String(document.getElementById('customDrugCost')?.value || '50eb').trim();
+      const rawDv = String(document.getElementById('customDrugDv')?.value || '').trim();
+      const dv = rawDv === '' ? null : (Number(rawDv) || 15);
+      const primarySummary = String(document.getElementById('customDrugPrimaryDesc')?.value || '').trim() || 'Custom drug primary effect.';
+      const secondarySummary = String(document.getElementById('customDrugSecondaryDesc')?.value || '').trim() || (dv ? `DV${dv}: Addicted.` : 'Non-addictive.');
+
+      const collectMods = (listId) => {
+        const whenNotHigh = {};
+        const always = {};
+        document.querySelectorAll(`#${listId} > div`).forEach(row => {
+          const k = row.querySelector('.drug-mod-key')?.value;
+          const v = Number(row.querySelector('.drug-mod-val')?.value) || 0;
+          const isAlways = Boolean(row.querySelector('.drug-mod-always')?.checked);
+          if (k && v !== 0) {
+            if (isAlways) {
+              always[k] = (always[k] || 0) + v;
+            } else {
+              whenNotHigh[k] = (whenNotHigh[k] || 0) + v;
+            }
+          }
+        });
+        return { whenNotHigh, always };
+      };
+
+      const priStats = collectMods('customDrugPrimaryStatsList').whenNotHigh;
+      const priSkills = collectMods('customDrugPrimarySkillsList').whenNotHigh;
+      const addStatsParsed = collectMods('customDrugAddictedStatsList');
+      const addSkillsParsed = collectMods('customDrugAddictedSkillsList');
+
+      const baseId = document.getElementById('customDrugBaseline')?.value || '';
+      const baseDef = DRUG_CATALOG.find(d => d.id === baseId);
+
+      const primaryObj = {
+        ...(baseDef?.primary || {}),
+        stats: priStats,
+        skills: priSkills
+      };
+      const addictedObj = {
+        ...(baseDef?.addicted || {}),
+        statsAlways: Object.keys(addStatsParsed.always).length ? addStatsParsed.always : undefined,
+        skillsAlways: Object.keys(addSkillsParsed.always).length ? addSkillsParsed.always : undefined,
+        statsWhenNotHigh: Object.keys(addStatsParsed.whenNotHigh).length ? addStatsParsed.whenNotHigh : undefined,
+        skillsWhenNotHigh: Object.keys(addSkillsParsed.whenNotHigh).length ? addSkillsParsed.whenNotHigh : undefined
+      };
+
+      document.querySelectorAll('#customDrugSpecialFields [data-drug-special]').forEach(inp => {
+        const key = inp.dataset.drugSpecial;
+        if (key === 'primary_initiative') {
+          primaryObj.initiative = Number(inp.value) || 0;
+        } else if (key === 'addicted_initiative') {
+          addictedObj.initiativeWhenNotHigh = Number(inp.value) || 0;
+        } else if (key === 'addicted_deathSavePenalty') {
+          addictedObj.deathSavePenalty = Math.max(0, Number(inp.value) || 0);
+        } else if (key === 'primary_ignoreSeriouslyWounded') {
+          primaryObj.ignoreSeriouslyWounded = Boolean(inp.checked);
+        } else if (key === 'primary_halveWoundPenalties') {
+          primaryObj.halveWoundPenalties = Boolean(inp.checked);
+        } else if (key === 'primary_noWillHp') {
+          primaryObj.noWillHp = Boolean(inp.checked);
+        } else if (key === 'primary_minMoveRef1') {
+          primaryObj.minMoveRef1 = Boolean(inp.checked);
+        } else if (key === 'primary_suppressLaceWithdrawal') {
+          primaryObj.suppressLaceWithdrawal = Boolean(inp.checked);
+        }
+      });
+
+      const newDrug = {
+        id: `custom_drug_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name,
+        source: 'Custom',
+        cost,
+        dv,
+        primarySummary,
+        secondarySummary,
+        primary: primaryObj,
+        addicted: addictedObj
+      };
+
+      if (!Array.isArray(state.customDrugs)) state.customDrugs = [];
+      state.customDrugs.push(newDrug);
+      if (!Array.isArray(state.drugs)) state.drugs = [];
+      state.drugs.push({ drugId: newDrug.id, on: false, addicted: false });
+
+      renderDrugs();
+      recalculateAll();
+      closeCustomDrugModal();
+      showToast(`SAVED CUSTOM DRUG: ${name.toUpperCase()}`);
+    }
+
+    // Custom Skill Modal
+    function openCustomSkillModal() {
+      const nameEl = document.getElementById('customSkillName');
+      const subChk = document.getElementById('customSkillIsSubskill');
+      const parentSel = document.getElementById('customSkillParentId');
+      const bonusEl = document.getElementById('customSkillBonus');
+      const x2Chk = document.getElementById('customSkillX2');
+
+      if (nameEl) nameEl.value = '';
+      if (subChk) subChk.checked = false;
+      if (bonusEl) bonusEl.value = '0';
+      if (x2Chk) x2Chk.checked = false;
+
+      if (parentSel) {
+        parentSel.innerHTML = '';
+        getAllSkillsCatalog().filter(s => !s.isSubskill).forEach(sk => {
+          const opt = document.createElement('option');
+          opt.value = sk.id;
+          opt.textContent = `${sk.name} (${sk.stat})`;
+          parentSel.appendChild(opt);
+        });
+      }
+
+      onCustomSkillSubskillToggle();
+      const modal = document.getElementById('customSkillModal');
+      if (modal) {
+        enhanceAllSelects(modal);
+        modal.classList.remove('hidden');
+      }
+    }
+
+    function closeCustomSkillModal() {
+      closeAllCustomSelects();
+      document.getElementById('customSkillModal')?.classList.add('hidden');
+    }
+
+    function onCustomSkillSubskillToggle() {
+      const isSub = Boolean(document.getElementById('customSkillIsSubskill')?.checked);
+      document.getElementById('customSkillParentWrap')?.classList.toggle('hidden', !isSub);
+      document.getElementById('customSkillStandaloneFields')?.classList.toggle('hidden', isSub);
+    }
+
+    function saveCustomSkill() {
+      const name = String(document.getElementById('customSkillName')?.value || '').trim();
+      if (!name) {
+        showToast('ENTER SKILL NAME');
+        return;
+      }
+      const isSubskill = Boolean(document.getElementById('customSkillIsSubskill')?.checked);
+      if (!Array.isArray(state.customSkills)) state.customSkills = [];
+
+      if (isSubskill) {
+        const parentId = document.getElementById('customSkillParentId')?.value || 'perception';
+        const parentDef = getAllSkillsCatalog().find(s => s.id === parentId) || SKILL_DEFINITIONS[0];
+        const subskillBonus = Number(document.getElementById('customSkillBonus')?.value) || 0;
+        state.customSkills.push({
+          id: `custom_sub_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          parentId: parentDef.id,
+          name,
+          stat: parentDef.stat,
+          category: parentDef.category,
+          x2: false,
+          isSubskill: true,
+          subskillBonus,
+          sourceTag: 'CUSTOM'
+        });
+      } else {
+        const category = document.getElementById('customSkillCategory')?.value || 'Education Skills';
+        const stat = document.getElementById('customSkillStat')?.value || 'INT';
+        const x2 = Boolean(document.getElementById('customSkillX2')?.checked);
+        const newId = `custom_sk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        state.customSkills.push({
+          id: newId,
+          name,
+          stat,
+          category,
+          x2,
+          isSubskill: false
+        });
+        state.skills[newId] = 0;
+      }
+
+      renderSkills();
+      renderSkillChips();
+      recalculateAll();
+      closeCustomSkillModal();
+      showToast(`ADDED CUSTOM SKILL: ${name.toUpperCase()}`);
+    }
+
+    // Netrunner Deck & Program/Hardware Modal Helpers
+    function addCyberdeck() {
+      if (!Array.isArray(state.cyberdecks)) state.cyberdecks = [];
+      state.cyberdecks.push({ modelId: 'standard', customSlots: 7, installedIds: [] });
+      renderNetrunnerSection();
+    }
+
+    function removeCyberdeck(idx) {
+      state.cyberdecks.splice(idx, 1);
+      renderNetrunnerSection();
+    }
+
+    function addNetrunnerStorageItem() {
+      const sel = document.getElementById('nrModalCatalogSel');
+      if (sel) {
+        sel.innerHTML = '';
+        NETRUNNER_PROGRAM_CATALOG.forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = item.id;
+          opt.textContent = item.id === 'custom_item'
+            ? item.name
+            : `${item.name} [${item.category} • ${item.slots} slot${item.slots === 1 ? '' : 's'}]`;
+          sel.appendChild(opt);
+        });
+      }
+      onNetrunnerModalCatalogChange();
+      const modal = document.getElementById('netrunnerItemModal');
+      if (modal) {
+        enhanceAllSelects(modal);
+        modal.classList.remove('hidden');
+      }
+    }
+
+    function closeNetrunnerItemModal() {
+      closeAllCustomSelects();
+      document.getElementById('netrunnerItemModal')?.classList.add('hidden');
+    }
+
+    function onNetrunnerModalCatalogChange() {
+      const id = document.getElementById('nrModalCatalogSel')?.value || 'erasers';
+      const item = NETRUNNER_PROGRAM_CATALOG.find(i => i.id === id) || NETRUNNER_PROGRAM_CATALOG[0];
+      const isCustom = id === 'custom_item';
+
+      document.getElementById('nrModalPreviewBox')?.classList.toggle('hidden', isCustom);
+      document.getElementById('nrModalCustomFields')?.classList.toggle('hidden', !isCustom);
+
+      if (!isCustom) {
+        const clsEl = document.getElementById('nrModalPreviewClass');
+        const stEl = document.getElementById('nrModalPreviewStats');
+        const effEl = document.getElementById('nrModalPreviewEffect');
+        if (clsEl) clsEl.textContent = `${item.category.toUpperCase()} • ${item.slots} SLOT${item.slots === 1 ? '' : 'S'}`;
+        if (stEl) {
+          if (item.category === 'Hardware') {
+            stEl.textContent = '';
+            stEl.classList.add('hidden');
+          } else {
+            stEl.classList.remove('hidden');
+            stEl.textContent = item.category === 'Black ICE'
+              ? `PER ${item.per || 0} / SPD ${item.spd || 0} / ATK ${item.atk || 0} / DEF ${item.def || 0} / REZ ${item.rez || 0}`
+              : `ATK ${item.atk || 0} / DEF ${item.def || 0} / REZ ${item.rez || 0}`;
+          }
+        }
+        if (effEl) effEl.textContent = item.effect || '';
+      } else {
+        onNetrunnerModalCustomClassChange();
+      }
+    }
+
+    function onNetrunnerModalCustomClassChange() {
+      const cls = document.getElementById('nrModalCustomClass')?.value || 'Booster';
+      const isBlackIce = cls === 'Black ICE';
+      const isHardware = cls === 'Hardware';
+      document.getElementById('nrModalCustomPerWrap')?.classList.toggle('hidden', !isBlackIce);
+      document.getElementById('nrModalCustomSpdWrap')?.classList.toggle('hidden', !isBlackIce);
+      document.getElementById('nrModalCustomAtkWrap')?.classList.toggle('hidden', isHardware);
+      document.getElementById('nrModalCustomDefWrap')?.classList.toggle('hidden', isHardware);
+      document.getElementById('nrModalCustomRezWrap')?.classList.toggle('hidden', isHardware);
+    }
+
+    function confirmAddNetrunnerStorageItem() {
+      const id = document.getElementById('nrModalCatalogSel')?.value || 'erasers';
+      if (!Array.isArray(state.netrunnerStorage)) state.netrunnerStorage = [];
+
+      if (id === 'custom_item') {
+        const name = String(document.getElementById('nrModalCustomName')?.value || '').trim();
+        if (!name) {
+          showToast('ENTER PROGRAM OR HARDWARE NAME');
+          return;
+        }
+        const category = document.getElementById('nrModalCustomClass')?.value || 'Booster';
+        const isHardware = category === 'Hardware';
+        state.netrunnerStorage.push({
+          id: `nr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          name,
+          category,
+          slots: Math.max(0, Number(document.getElementById('nrModalCustomSlots')?.value) || 1),
+          per: category === 'Black ICE' ? (Math.max(0, Number(document.getElementById('nrModalCustomPer')?.value) || 0)) : 0,
+          spd: category === 'Black ICE' ? (Math.max(0, Number(document.getElementById('nrModalCustomSpd')?.value) || 0)) : 0,
+          atk: isHardware ? 0 : (Math.max(0, Number(document.getElementById('nrModalCustomAtk')?.value) || 0)),
+          def: isHardware ? 0 : (Math.max(0, Number(document.getElementById('nrModalCustomDef')?.value) || 0)),
+          rez: isHardware ? 0 : (Math.max(0, Number(document.getElementById('nrModalCustomRez')?.value) || 0)),
+          effect: String(document.getElementById('nrModalCustomEffect')?.value || '').trim()
+        });
+      } else {
+        const base = NETRUNNER_PROGRAM_CATALOG.find(i => i.id === id);
+        if (!base) return;
+        state.netrunnerStorage.push({
+          ...base,
+          id: `nr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`
+        });
+      }
+
+      closeNetrunnerItemModal();
+      renderNetrunnerSection();
+      showToast('ADDED TO CYBERDECK STORAGE');
+    }
+
+    function removeNetrunnerStorageItem(storageIdx) {
+      const removed = state.netrunnerStorage[storageIdx];
+      state.netrunnerStorage.splice(storageIdx, 1);
+      if (removed) {
+        (state.cyberdecks || []).forEach(deck => {
+          if (Array.isArray(deck.installedIds)) {
+            deck.installedIds = deck.installedIds.filter(id => id !== removed.id);
+          }
+        });
+      }
+      renderNetrunnerSection();
+    }
+
+    function installNetrunnerItemToDeck(deckIdx, storageIdx) {
+      const deck = state.cyberdecks?.[deckIdx];
+      const item = state.netrunnerStorage?.[storageIdx];
+      if (!deck || !item) return;
+
+      const model = getCyberdeckModelDef(deck);
+      const maxSlots = deck.modelId === 'custom' ? Math.max(1, Number(deck.customSlots) || 7) : model.slots;
+      const installedIds = Array.isArray(deck.installedIds) ? deck.installedIds : [];
+      const installedItems = installedIds
+        .map(id => state.netrunnerStorage.find(s => s.id === id))
+        .filter(Boolean);
+      const chk = checkNetrunnerDeckInstall(model, maxSlots, installedItems, item);
+      if (!chk.ok) {
+        showToast(chk.reason);
+        return;
+      }
+
+      const allInstalledIds = new Set();
+      decks.forEach(d => {
+        if (Array.isArray(d?.installedIds)) {
+          d.installedIds.forEach(id => allInstalledIds.add(id));
+        }
+      });
+
+      const availableStorageEntries = storage
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => item && !allInstalledIds.has(item.id));
+
+      if (storageBadge) {
+        storageBadge.textContent = `${availableStorageEntries.length} ITEM${availableStorageEntries.length === 1 ? '' : 'S'}`;
+      }
+
+      storageContainer.innerHTML = '';
+      if (availableStorageEntries.length === 0) {
+        storageContainer.innerHTML = `<div class="text-[11px] text-netred-muted italic text-center py-3">${storage.length === 0 ? 'Storage is empty. Click + ADD ITEM to add Programs, Black ICE, or Hardware.' : 'All owned items are currently installed in Cyberdecks.'}</div>`;
+      } else {
+        const groupedStorage = [];
+        const groupMap = new Map();
+
+        availableStorageEntries.forEach(({ item, idx: sIdx }) => {
+          const stackKey = [
+            item.name || '',
+            item.category || '',
+            Number(item.slots) || 1,
+            Number(item.per) || 0,
+            Number(item.spd) || 0,
+            Number(item.atk) || 0,
+            Number(item.def) || 0,
+            Number(item.rez) || 0,
+            item.effect || ''
+          ].join('|');
+
+          let grp = groupMap.get(stackKey);
+          if (!grp) {
+            grp = { item, indices: [] };
+            groupMap.set(stackKey, grp);
+            groupedStorage.push(grp);
+          }
+          grp.indices.push(sIdx);
+        });
+
+        groupedStorage.forEach((grp, gIdx) => {
+          const item = grp.item;
+          const count = grp.indices.length;
+          const primaryIdx = grp.indices[0];
+          const removeIdx = grp.indices[grp.indices.length - 1];
+
+          const card = document.createElement('div');
+          card.className = 'bg-white border border-netred-border p-2 flex items-start justify-between gap-2 text-xs cursor-grab active:cursor-grabbing';
+          card.draggable = true;
+          card.ondragstart = (e) => {
+            const payload = { source: 'storage', storageIdx: primaryIdx };
+            draggedNetrunnerPayload = payload;
+            if (e.dataTransfer) {
+              e.dataTransfer.setData('text/plain', JSON.stringify(payload));
+              e.dataTransfer.effectAllowed = 'move';
+            }
+          };
+          card.ondragend = () => {
+            draggedNetrunnerPayload = null;
+          };
+
+          const isHardware = item.category === 'Hardware';
+          const statLine = isHardware
+            ? ''
+            : (item.category === 'Black ICE'
+                ? `PER ${item.per || 0} / SPD ${item.spd || 0} / ATK ${item.atk || 0} / DEF ${item.def || 0} / REZ ${item.rez || 0}`
+                : `ATK ${item.atk || 0} / DEF ${item.def || 0} / REZ ${item.rez || 0}`);
+
+          let installControlHtml = '';
+          if (decks.length === 1) {
+            installControlHtml = `<button type="button" onclick="installNetrunnerItemToDeck(0, ${primaryIdx})" class="btn-red py-0.5 px-2 text-[9px] shrink-0 no-print">INSTALL</button>`;
+          } else if (decks.length > 1) {
+            const deckOpts = decks.map((_d, dIdx) => `<option value="${dIdx}" data-storage-idx="${primaryIdx}">Deck #${dIdx + 1}</option>`).join('');
+            installControlHtml = `
+              <div class="flex items-center gap-1 shrink-0 no-print">
+                <select id="nrStorageDeckSel_${gIdx}" class="field-input py-0.5 px-1 text-[9px] font-bold w-20">${deckOpts}</select>
+                <button type="button" onclick="installNetrunnerItemFromStorageBtn(${gIdx})" class="btn-red py-0.5 px-2 text-[9px]">INSTALL</button>
+              </div>
+            `;
+          }
+
+          card.innerHTML = `
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-black text-netred-ink">${escapeHtml(item.name)}</span>
+                ${count > 1 ? `<span class="bg-netred-crimson text-white px-1.5 py-0.2 text-[9px] font-black uppercase">&times;${count}</span>` : ''}
+                <span class="bg-netred-border text-white px-1.5 py-0.2 text-[9px] font-black uppercase">${escapeHtml(item.category)}</span>
+                <span class="text-[10px] font-black text-netred-crimson">${Number(item.slots) || 1} SLOT${(Number(item.slots) || 1) === 1 ? '' : 'S'}</span>
+              </div>
+              ${statLine ? `<div class="text-[10px] font-bold text-netred-muted">${escapeHtml(statLine)}</div>` : ''}
+              <div class="text-[11px] text-netred-ink leading-snug">${escapeHtml(item.effect || '')}</div>
+            </div>
+            <div class="flex flex-col items-end gap-1 shrink-0">
+              <button type="button" onclick="removeNetrunnerStorageItem(${removeIdx})" class="btn-remove-x no-print shrink-0" title="${count > 1 ? 'Remove 1 copy' : 'Remove item'}">×</button>
+              ${installControlHtml}
+            </div>
+          `;
+          storageContainer.appendChild(card);
+          enhanceAllSelects(card);
+        });
+      }
+
+      decksContainer.innerHTML = '';
+      if (decks.length === 0) {
+        decksContainer.innerHTML = `<div class="dark-box p-4 text-center text-xs text-netred-muted italic">No Cyberdecks equipped. Click + ADD CYBERDECK above.</div>`;
+        return;
+      }
+
+      decks.forEach((deck, dIdx) => {
+        const model = getCyberdeckModelDef(deck);
+        const isAutoDeck = Boolean(deck.autoSource);
+        const isIntegratedArmDeck = deck.autoSource === 'cyberarm' || deck.modelId === 'cyberarm';
+        const activeModelKey = isIntegratedArmDeck ? (deck.baseModelId || 'standard') : deck.modelId;
+        const maxSlots = (!isIntegratedArmDeck && deck.modelId === 'custom')
+          ? Math.max(1, Number(deck.customSlots) || 7)
+          : model.slots;
+        const installedIds = Array.isArray(deck.installedIds) ? deck.installedIds : [];
+        const installedItems = installedIds
+          .map(id => storage.find(s => s.id === id))
+          .filter(Boolean);
+        const usedSlots = installedItems.reduce((sum, it) => sum + getNetrunnerItemSlotCost(it, installedItems), 0);
 
         const deckBox = document.createElement('div');
         deckBox.className = 'dark-box bg-netred-subpanel flex flex-col';
@@ -8002,20 +9688,14 @@
       if (!fromDeck || !toDeck || !item) return;
 
       const toModel = getCyberdeckModelDef(toDeck);
-      if (toModel.hardwareOnly && item.category !== 'Hardware') {
-        showToast('EX-DISK ONLY ACCEPTS HARDWARE');
-        return;
-      }
-
       const toMaxSlots = toDeck.modelId === 'custom' ? Math.max(1, Number(toDeck.customSlots) || 7) : toModel.slots;
       const toInstalledIds = Array.isArray(toDeck.installedIds) ? toDeck.installedIds : [];
-      const toUsedSlots = toInstalledIds
+      const toInstalledItems = toInstalledIds
         .map(id => state.netrunnerStorage.find(s => s.id === id))
-        .filter(Boolean)
-        .reduce((sum, it) => sum + (Number(it.slots) || 1), 0);
-
-      if (toUsedSlots + (Number(item.slots) || 1) > toMaxSlots) {
-        showToast('NOT ENOUGH CYBERDECK SLOTS');
+        .filter(Boolean);
+      const moveChk = checkNetrunnerDeckInstall(toModel, toMaxSlots, toInstalledItems, item);
+      if (!moveChk.ok) {
+        showToast(moveChk.reason);
         return;
       }
 
