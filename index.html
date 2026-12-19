@@ -277,6 +277,109 @@
           <div id="customDrugAddictedSkillsList" class="space-y-1"></div>
         </div>
 
+        <div id="customDrugAdvanced" class="border border-netred-crimson bg-[#fff5f5] p-2 space-y-2.5">
+          <div class="text-[10px] font-black uppercase text-netred-crimson">ADVANCED MECHANICS (PREFILLED FROM BASELINE &bull; ALWAYS EDITABLE)</div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink pt-3 cursor-pointer col-span-2 sm:col-span-1">
+              <input id="cdA_addictive" type="checkbox" checked class="accent-[#b20000]" /><span>ADDICTIVE</span>
+            </label>
+            <div>
+              <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5" title="DV of the Resist Torture/Drugs check for the Primary Effect (separate from the addiction DV)">PRIMARY DV</label>
+              <input id="cdA_primaryDv" type="number" min="0" max="35" placeholder="none" class="field-input text-center font-bold py-0.5 text-[11px]" />
+            </div>
+            <div>
+              <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">DURATION</label>
+              <input id="cdA_durValue" type="number" min="0" placeholder="none" class="field-input text-center font-bold py-0.5 text-[11px]" />
+            </div>
+            <div>
+              <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">UNIT</label>
+              <select id="cdA_durUnit" class="field-input py-0.5 text-[11px]">
+                <option value="s">seconds</option><option value="round">rounds</option><option value="min">minutes</option>
+                <option value="h" selected>hours</option><option value="day">days</option><option value="month">months</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div><label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">INITIATIVE (WHEN ON)</label>
+              <input id="cdA_initOn" type="number" placeholder="0" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
+            <div><label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">INITIATIVE (WITHDRAWAL)</label>
+              <input id="cdA_initWd" type="number" placeholder="0" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
+            <div><label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">DEATH SAVE PEN. (ADDICTED)</label>
+              <input id="cdA_deathSave" type="number" min="0" placeholder="0" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
+            <div><label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">ALL-ACTIONS MODIFIER</label>
+              <input id="cdA_allActions" type="number" placeholder="0" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
+          </div>
+          <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink cursor-pointer">
+            <input id="cdA_allActionsAuto" type="checkbox" class="accent-[#b20000]" /><span>APPLY ALL-ACTIONS MODIFIER AUTOMATICALLY TO EVERY CHECK (OFF = REMINDER ONLY)</span>
+          </label>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1">
+            <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink cursor-pointer"><input id="cdA_ignoreSw" type="checkbox" class="accent-[#b20000]" /><span>IGNORE SERIOUSLY WOUNDED PENALTY</span></label>
+            <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink cursor-pointer"><input id="cdA_halveWound" type="checkbox" class="accent-[#b20000]" /><span>HALVE WOUND PENALTIES</span></label>
+            <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink cursor-pointer"><input id="cdA_noWillHp" type="checkbox" class="accent-[#b20000]" /><span>WILL BONUS DOES NOT ADD HP</span></label>
+            <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink cursor-pointer"><input id="cdA_minMoveRef" type="checkbox" class="accent-[#b20000]" /><span>MIN MOVE &amp; REF 1</span></label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div><label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">IGNORE SERIOUSLY WOUNDED UNLESS ADDICTED TO</label>
+              <select id="cdA_unlessAddicted" class="field-input py-0.5 text-[11px]"></select></div>
+            <div><label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">ADDICTION COUNTS AS ADDICTION TO</label>
+              <select id="cdA_addictedAs" class="field-input py-0.5 text-[11px]"></select></div>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex items-center justify-between"><span class="text-[10px] font-black uppercase text-netred-ink">WHILE ON, SUPPRESS WITHDRAWAL OF</span>
+              <button type="button" onclick="addCustomDrugDrugRow('cdA_suppressList')" class="btn-dark py-0.5 px-2 text-[9px]">+ DRUG</button></div>
+            <div id="cdA_suppressList" class="space-y-1"></div>
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center justify-between"><span class="text-[10px] font-black uppercase text-netred-ink">PRIMARY EFFECT ENDS IF THESE ARE ACTIVE</span>
+              <button type="button" onclick="addCustomDrugDrugRow('cdA_endsList')" class="btn-dark py-0.5 px-2 text-[9px]">+ DRUG</button></div>
+            <div id="cdA_endsList" class="space-y-1"></div>
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center justify-between"><span class="text-[10px] font-black uppercase text-netred-ink">STAT FLOORS (A PENALTY CAN'T LOWER THE STAT BELOW)</span>
+              <button type="button" onclick="addCustomDrugFloorRow()" class="btn-dark py-0.5 px-2 text-[9px]">+ FLOOR</button></div>
+            <div id="cdA_floorList" class="space-y-1"></div>
+          </div>
+
+          <div>
+            <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5" title="Comma-separated cyberware names. If any is installed, the Primary Effect penalties are skipped.">EXEMPT IF INSTALLED (COMMA-SEPARATED CYBERWARE)</label>
+            <input id="cdA_exempt" type="text" placeholder="e.g., Pain Editor, Kerenzikov" class="field-input py-0.5 text-[11px]" />
+          </div>
+
+          <div class="border-t border-gray-300 pt-2 space-y-1.5">
+            <div class="text-[10px] font-black uppercase text-netred-crimson">HUMANITY LOSS</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div><label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">ON DOSE (DICE)</label>
+                <input id="cdA_hlDose" type="text" placeholder="e.g., 2d6" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
+              <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink pt-3 cursor-pointer"><input id="cdA_hlRefund" type="checkbox" class="accent-[#b20000]" /><span>REFUNDABLE</span></label>
+              <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink pt-3 cursor-pointer"><input id="cdA_hlTemp" type="checkbox" class="accent-[#b20000]" /><span>TEMPORARY</span></label>
+              <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink pt-3 cursor-pointer"><input id="cdA_hlSkip" type="checkbox" class="accent-[#b20000]" /><span>SKIP IF ADDICTED</span></label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div><label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">ON SECONDARY EFFECT (DICE)</label>
+                <input id="cdA_hlSec" type="text" placeholder="e.g., 1d6" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
+              <div><label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">SECONDARY ONLY IF ADDICTED TO</label>
+                <select id="cdA_hlSecOnly" class="field-input py-0.5 text-[11px]"></select></div>
+            </div>
+          </div>
+
+          <div class="border-t border-gray-300 pt-2">
+            <div class="text-[10px] font-black uppercase text-netred-crimson mb-1">ONGOING DAMAGE (WHILE ON)</div>
+            <div class="grid grid-cols-3 gap-2">
+              <div><label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">DAMAGE</label>
+                <input id="cdA_odAmount" type="number" min="0" placeholder="none" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
+              <div><label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">PER</label>
+                <input id="cdA_odPer" type="text" placeholder="Turn" class="field-input text-center py-0.5 text-[11px]" /></div>
+              <div><label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">NEVER BELOW HP</label>
+                <input id="cdA_odMin" type="number" min="0" placeholder="0" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
+            </div>
+          </div>
+        </div>
+
         <div class="flex justify-end gap-2 pt-2 border-t border-gray-300">
           <button type="button" onclick="closeCustomDrugModal()" class="btn-outline">CANCEL</button>
           <button type="button" onclick="saveCustomDrug()" class="btn-red">SAVE DRUG</button>
@@ -758,6 +861,7 @@
               </tbody>
             </table>
           </div>
+          <div id="cwArmorBox" class="hidden pt-2 border-t border-gray-300 space-y-1.5 text-[11px]"></div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-300 text-[11px]">
             <span class="text-netred-muted">TOTAL ARMOR PENALTY APPLIED TO REF, DEX, MOVE: <strong id="armorPenaltyInline" class="text-netred-crimson">0</strong></span>
             <div class="flex gap-1.5 no-print">
@@ -1963,6 +2067,38 @@
       { id: 'deliriant', name: 'Deliriant', source: 'Interface RED Vol. 5', cost: '50eb', dv: 17, primarySummary: '10 Minutes: DV17 Resist Torture/Drugs Check or suffer Damaged Ear, Damaged Eye and Torn Muscle Critical Injuries for the duration (no Bonus Damage; Cybereyes avoid Damaged Eye).', secondarySummary: 'DV17: Not addictive. 1d6 HL if currently addicted to Blue Glass.', primary: {}, addicted: {} }
     ];
 
+    // Structured per-drug data (durations, HL dice, DVs, interactions) layered onto the catalog
+    const DRUG_EXTRAS = {
+      black_lace:   { duration: { value: 24, unit: 'h' }, hl: { dose: { dice: '2d6', refundable: true }, secondary: { dice: '2d6' } } },
+      blue_glass:   { duration: { value: 4, unit: 'h' } },
+      boost:        { duration: { value: 24, unit: 'h' } },
+      smash:        { duration: { value: 4, unit: 'h' } },
+      synthcoke:    { duration: { value: 4, unit: 'h' } },
+      berserker:    { duration: { value: 10, unit: 'min' }, hl: { secondary: { dice: '2' } } },
+      prime_time:   { duration: { value: 4, unit: 'h' }, hl: { dose: { dice: '4d6', temporary: true }, secondary: { dice: '1' } } },
+      sixgun:       { duration: { value: 4, unit: 'h' }, hl: { dose: { dice: '1' } } },
+      timewarp:     { duration: { value: 1, unit: 'min' } },
+      emerald_city: { duration: { value: 8, unit: 'h' } },
+      piranha_smash:{ duration: { value: 4, unit: 'h' } },
+      immunoblockers:{ duration: { value: 1, unit: 'month' }, addictive: false },
+      red_lace:     { duration: { value: 24, unit: 'h' }, hl: { dose: { dice: '1d6', skipIfAddicted: true } } },
+      white_lace:   { duration: { value: 12, unit: 'h' }, hl: { dose: { dice: '1d6', refundable: true } } },
+      mindfire:     { duration: { value: 1, unit: 'min' }, primaryDv: 15, addictive: false, exemptIf: ['Pain Editor'], ongoingDamage: { amount: 1, per: 'Turn', minHp: 1 }, hl: { secondary: { dice: '1d6' } } },
+      mortalis:     { duration: { value: 9, unit: 's' }, primaryDv: 21, addictive: false },
+      rime:         { duration: { value: 24, unit: 'h' }, addictive: false, exemptIf: ['Cyberspine'], hl: { secondary: { dice: '1d6' } } },
+      terrifier:    { duration: { value: 24, unit: 'h' }, primaryDv: 15, addictive: false, exemptIf: ['Kerenzikov', 'Sandevistan', 'Berserk Implant'], endsIfActive: ['berserker', 'prime_time'] },
+      anti_cerebral:{ addictive: false, hl: { dose: { dice: '1d6' }, secondary: { dice: '1d6' } } },
+      deliriant:    { duration: { value: 10, unit: 'min' }, primaryDv: 17, addictive: false, hl: { secondary: { dice: '1d6', onlyIfAddictedTo: 'blue_glass' } } }
+    };
+    DRUG_CATALOG.forEach(d => { if (DRUG_EXTRAS[d.id]) Object.assign(d, DRUG_EXTRAS[d.id]); });
+    // Lace interactions expressed with the generic keys
+    (function () {
+      const byId = id => DRUG_CATALOG.find(d => d.id === id);
+      const red = byId('red_lace'); if (red) { red.primary = { suppressWithdrawalOf: ['black_lace'] }; }
+      const white = byId('white_lace'); if (white) { white.primary = { ignoreSeriouslyWoundedUnlessAddictedTo: 'black_lace', suppressWithdrawalOf: ['black_lace', 'red_lace'] }; }
+    })();
+
+
     const CYBERWARE_EFFECTS = {
       'Superchrome® Covering': { skills: { wardrobe_style: 2 }, maxPerCharacter: 1 },
       'Light Tattoo': { setBonus: { key: 'LIGHT_TATTOO_SET', threshold: 3, skills: { wardrobe_style: 2 } } },
@@ -2051,6 +2187,7 @@
         customSkills: [],
         drugs: [],
         customDrugs: [],
+        cwArmor: {},
         cyberdecks: [],
         netrunnerStorage: [],
         execTeamMembers: [],
@@ -2062,18 +2199,111 @@
       };
     }
 
+    // ---- Advanced cyberware mechanics (armor SP, shields, weapons, activation, copies) ----
+    // Canon baselines. Custom items carry their own `adv` object of the same shape.
+    //   armor: { head, body, regenPerDay }     shieldHp: number
+    //   weapon: { dmg, rof, skillId, mag, name, addToList }     activation: { mode: 'always'|'toggle', duration, cooldown }
+    //   maxPerCharacter / minCopies: numbers     bodyNoHp: bonus/override to BODY/WILL ignored for HP & Death Save
+    const CYBERWARE_CANON_ADV = {
+      'Skin Weave':               { armor: { head: 7, body: 7, regenPerDay: 1 } },
+      'Subdermal Armor':          { armor: { head: 11, body: 11, regenPerDay: 1 } },
+      'Heavy Subdermal Plating':  { armor: { head: 13, body: 13 } },
+      'Dragoon Plating':          { armor: { head: 15, body: 15 } },
+      'Dragoon Plating, MG':      { armor: { head: 18, body: 18 } },
+      'Popup Shield':             { shieldHp: 10 },
+      'Sandevistan':              { activation: { mode: 'toggle', duration: '1 minute', cooldown: '1 hour' } },
+      'Independent Air Supply':   { activation: { mode: 'always', duration: '30 minutes' } },
+      'Big Knucks':               { weapon: { dmg: '2d6', rof: 2, skillId: 'melee_weapon' } },
+      'Rippers':                  { weapon: { dmg: '2d6', rof: 2, skillId: 'melee_weapon' } },
+      'Scratchers':               { weapon: { dmg: '1d6', rof: 2, skillId: 'melee_weapon' } },
+      "Slice 'N Dice":            { weapon: { dmg: '2d6', rof: 2, skillId: 'melee_weapon' } },
+      'Wolvers':                  { weapon: { dmg: '3d6', rof: 2, skillId: 'melee_weapon' } },
+      'Talon Foot':               { weapon: { dmg: '1d6', rof: 2, skillId: 'melee_weapon' } },
+      'Vampyres':                 { weapon: { dmg: '1d6', rof: 2, skillId: 'melee_weapon' } },
+      'Cybersnake':               { weapon: { dmg: '4d6', rof: 2, skillId: 'melee_weapon' } },
+      'Combat Jaw':               { weapon: { dmg: '4d6', rof: 2, skillId: 'melee_weapon' } },
+      'Combat Tail':              { weapon: { dmg: '3d6', rof: 2, skillId: 'melee_weapon' } },
+      'Gunhand':                  { weapon: { dmg: '4d6', rof: 1, skillId: 'handgun', mag: 8 } }
+    };
+
+    // Rebuild the effect entry for a saved custom cyberware item (same shape the builder registers on save).
+    // Without this, pairing / caps / set bonuses / combos were lost after loading a saved sheet.
+    function buildCwEffectFromItem(item) {
+      if (!item) return null;
+      const baseEff = item.baselineName ? CYBERWARE_EFFECTS[item.baselineName] : null;
+      const eff = {
+        ...(baseEff || {}),
+        attributes: item.attributes,
+        skills: item.skills,
+        subskills: item.subskills !== undefined ? item.subskills : baseEff?.subskills,
+        maxCap: item.maxCap,
+        requiresPaired: item.requiresPaired !== undefined ? Boolean(item.requiresPaired) : Boolean(baseEff?.requiresPaired),
+        setBonus: item.setBonus !== undefined ? item.setBonus : baseEff?.setBonus,
+        comboPartner: item.comboPartner || undefined,
+        comboSkills: item.comboPartner && item.comboPersonalGrooming ? { personal_grooming: Number(item.comboPersonalGrooming) } : undefined,
+        attributeOverrides: item.attributeOverrides !== undefined ? item.attributeOverrides : baseEff?.attributeOverrides,
+        initiativeBonus: item.initiativeBonus !== undefined ? item.initiativeBonus : baseEff?.initiativeBonus,
+        armorPenalty: item.armorPenalty !== undefined ? item.armorPenalty : baseEff?.armorPenalty,
+        surgeryBonus: item.surgeryBonus !== undefined ? item.surgeryBonus : baseEff?.surgeryBonus,
+        ignoreWoundPenalty: Boolean(item.ignoreWoundPenalty || baseEff?.ignoreWoundPenalty)
+      };
+      const hasAny = eff.attributes || eff.skills || eff.subskills || eff.attributeOverrides ||
+        eff.initiativeBonus !== undefined || eff.armorPenalty !== undefined || eff.surgeryBonus !== undefined ||
+        eff.ignoreWoundPenalty || eff.setBonus || eff.comboPartner;
+      return hasAny ? eff : null;
+    }
+
+    function registerCustomCyberwareEffects() {
+      (Array.isArray(state?.customCyberware) ? state.customCyberware : []).forEach(item => {
+        if (!item || !item.name) return;
+        const eff = buildCwEffectFromItem(item);
+        if (eff) CYBERWARE_EFFECTS[item.name] = eff;
+      });
+    }
+
+    function findCustomCwByName(name) {
+      return (Array.isArray(state?.customCyberware) ? state.customCyberware : []).find(c => c && c.name === name) || null;
+    }
+
+    function getCwAdv(name) {
+      if (!name) return null;
+      const custom = findCustomCwByName(name);
+      if (custom) return custom.adv || null;
+      return CYBERWARE_CANON_ADV[name] || null;
+    }
+
+    function syncCwActiveButton(row) {
+      if (!row) return;
+      const btn = row.querySelector('.cw-active-btn');
+      if (!btn) return;
+      const name = row.querySelector('.cw-select')?.value || '';
+      const adv = getCwAdv(name);
+      const isToggle = Boolean(adv && adv.activation && adv.activation.mode === 'toggle');
+      btn.style.display = isToggle ? '' : 'none';
+      if (!isToggle) { delete row.dataset.active; return; }
+      const on = row.dataset.active !== 'false';
+      btn.textContent = on ? 'ACTIVE' : 'OFF';
+      btn.className = `cw-active-btn py-0.5 px-1.5 text-[9px] font-black uppercase shrink-0 no-print ${on ? 'btn-red' : 'btn-outline'}`;
+      const tip = [];
+      if (adv.activation.duration) tip.push(`Duration: ${adv.activation.duration}`);
+      if (adv.activation.cooldown) tip.push(`Cooldown: ${adv.activation.cooldown}`);
+      btn.title = `Toggle this cyberware's effects on or off.${tip.length ? ' ' + tip.join(' | ') : ''}`;
+    }
+
     function getAllSkillsCatalog() {
       const customs = Array.isArray(state?.customSkills) ? state.customSkills : [];
       const installedCwCounts = {};
       const activeCustomSubskillIds = new Set();
-      const registerInstalledName = (val) => {
+      const customSubskillCandidates = {};
+      const registerInstalledName = (val, weight = 1) => {
         if (!val) return;
         const customMatch = (Array.isArray(state?.customCyberware) ? state.customCyberware : [])
           .find(c => c.name === val);
         const effName = customMatch?.baselineName || val;
-        installedCwCounts[effName] = (installedCwCounts[effName] || 0) + 1;
+        installedCwCounts[effName] = (installedCwCounts[effName] || 0) + weight;
         if (customMatch?.subskills) {
-          Object.keys(customMatch.subskills).forEach(subId => activeCustomSubskillIds.add(subId));
+          const cand = customSubskillCandidates[customMatch.name] || (customSubskillCandidates[customMatch.name] = { item: customMatch, count: 0 });
+          cand.count += weight;
         }
       };
 
@@ -2103,11 +2333,19 @@
             const effName = customMatch?.baselineName || optName;
             installedCwCounts[effName] = (installedCwCounts[effName] || 0) + optWeight;
             if (customMatch?.subskills) {
-              Object.keys(customMatch.subskills).forEach(subId => activeCustomSubskillIds.add(subId));
+              const cand = customSubskillCandidates[customMatch.name] || (customSubskillCandidates[customMatch.name] = { item: customMatch, count: 0 });
+              cand.count += optWeight;
             }
           });
         });
       }
+
+      Object.values(customSubskillCandidates).forEach(({ item, count }) => {
+        const minCopies = Number(item.adv?.minCopies) || 1;
+        if (count >= minCopies) {
+          Object.keys(item.subskills).forEach(subId => activeCustomSubskillIds.add(subId));
+        }
+      });
 
       const activeInjuries = Array.isArray(state?.injuries)
         ? state.injuries.filter(e => e && !e.quickFixed).map(e => e.injuryId)
@@ -2426,6 +2664,89 @@
       return [...DRUG_CATALOG, ...customs];
     }
 
+    // ---- Dice helpers (HL rolls) ----
+    function parseHlDice(expr) {
+      const t = String(expr == null ? '' : expr).trim().toLowerCase().replace(/\s+/g, '');
+      if (!t) return null;
+      let m = t.match(/^(\d+)d(\d+)(?:\/(\d+))?$/);
+      if (m) return { count: Number(m[1]), sides: Number(m[2]), div: m[3] ? Number(m[3]) : 1, flat: 0 };
+      m = t.match(/^\d+$/);
+      if (m) return { count: 0, sides: 0, div: 1, flat: Number(t) };
+      return null;
+    }
+
+    function rollHlDice(expr) {
+      const d = parseHlDice(expr);
+      if (!d) return null;
+      let sum = d.flat;
+      const rolls = [];
+      for (let i = 0; i < d.count; i++) {
+        const r = Math.floor(Math.random() * d.sides) + 1;
+        rolls.push(r);
+        sum += r;
+      }
+      const total = d.div > 1 ? Math.ceil(sum / d.div) : sum;
+      return { total, rolls };
+    }
+
+    function averageHlDice(expr) {
+      const d = parseHlDice(expr);
+      if (!d) return 0;
+      const avg = d.flat + d.count * (d.sides + 1) / 2;
+      return d.div > 1 ? Math.ceil(avg / d.div) : Math.round(avg);
+    }
+
+    // Names of everything currently installed (cyberware rows, chipware, cyber-gear options), for exemption checks
+    function getInstalledCwNameCounts(includeBaseline = true) {
+      const counts = {};
+      const bump = (n, k = 1) => { if (n) counts[n] = (counts[n] || 0) + k; };
+      const customList = Array.isArray(state.customCyberware) ? state.customCyberware : [];
+      document.querySelectorAll('.cyberware-block .cw-row .cw-select').forEach(sel => {
+        const v = sel.value;
+        if (!v) return;
+        bump(v);
+        const cm = customList.find(c => c.name === v);
+        if (includeBaseline && cm && cm.baselineName) bump(cm.baselineName);
+      });
+      (Array.isArray(state.skillChips) ? state.skillChips : []).forEach(chip => {
+        if (chip && chip.installed && chip.chipType === 'chipware' && chip.chipName) bump(chip.chipName);
+      });
+      (Array.isArray(state.cybergear) ? state.cybergear : []).forEach(entry => {
+        if (!entry || !entry.equipped) return;
+        [...(entry.options || []), ...(entry.secondaryOptions || [])].forEach(n => bump(n));
+      });
+      return counts;
+    }
+
+    function isDrugExempt(drug, counts) {
+      const list = Array.isArray(drug?.exemptIf) ? drug.exemptIf : [];
+      if (!list.length) return false;
+      const c = counts || getInstalledCwNameCounts();
+      return list.some(n => (c[n] || 0) > 0);
+    }
+
+    function isDrugEntryEnded(entry, drug, entries) {
+      const list = Array.isArray(drug?.endsIfActive) ? drug.endsIfActive : [];
+      if (!list.length || !entry || !entry.on) return false;
+      return entries.some(e => e && e !== entry && e.on && list.includes(e.drugId));
+    }
+
+    function getDrugHlTotal() {
+      const entries = Array.isArray(state.drugs) ? state.drugs : [];
+      const allDrugs = getAllDrugsCatalog();
+      let total = 0;
+      entries.forEach(entry => {
+        if (!entry) return;
+        const def = allDrugs.find(d => d.id === entry.drugId);
+        const dose = Math.max(0, Number(entry.hlDose) || 0);
+        const sec = Math.max(0, Number(entry.hlSecondary) || 0);
+        const tempDose = Boolean(def?.hl?.dose?.temporary);
+        total += (tempDose && !entry.on) ? 0 : dose;
+        total += sec;
+      });
+      return total;
+    }
+
     function computeDrugEffects() {
       const statMods = {};
       const statSources = {};
@@ -2438,17 +2759,31 @@
       let halveWoundPenalties = false;
       let noWillHpStatBonus = 0;
       let minMoveRef1 = false;
+      let allActionsMod = 0;
+      const allActionsSources = [];
       const statFloors = {};
 
       const entries = Array.isArray(state.drugs) ? state.drugs : [];
       const allDrugs = getAllDrugsCatalog();
-      const hasWhiteLaceOn = entries.some(e => {
+      const cwCounts = getInstalledCwNameCounts();
+      const findDrug = id => allDrugs.find(d => d.id === id);
+
+      const isActive = (e) => {
         if (!e || !e.on) return false;
-        const dDef = allDrugs.find(d => d.id === e.drugId);
-        return Boolean(dDef?.primary?.suppressLaceWithdrawal || e.drugId === 'white_lace');
+        const d = findDrug(e.drugId);
+        return Boolean(d) && !isDrugEntryEnded(e, d, entries);
+      };
+
+      // Which drugs' withdrawal is currently suppressed (generic + legacy Lace flags)
+      const suppressedWithdrawal = new Set();
+      entries.forEach(e => {
+        if (!isActive(e)) return;
+        const p = findDrug(e.drugId)?.primary || {};
+        (Array.isArray(p.suppressWithdrawalOf) ? p.suppressWithdrawalOf : []).forEach(id => suppressedWithdrawal.add(id));
+        if (p.suppressLaceWithdrawal) { suppressedWithdrawal.add('black_lace'); suppressedWithdrawal.add('red_lace'); }
+        if (p.suppressBlackLaceWithdrawal) suppressedWithdrawal.add('black_lace');
       });
-      const hasRedLaceOn = entries.some(e => e && e.on && (e.drugId === 'red_lace' || allDrugs.find(d => d.id === e.drugId)?.primary?.suppressBlackLaceWithdrawal));
-      const blackLaceAddicted = entries.some(e => e && e.drugId === 'black_lace' && e.addicted);
+      const isAddictedTo = id => entries.some(e => e && e.drugId === id && e.addicted && findDrug(id)?.addictive !== false);
 
       const addStatMod = (st, label, val) => {
         if (!val) return;
@@ -2465,10 +2800,10 @@
       };
 
       entries.forEach(entry => {
-        const drug = allDrugs.find(d => d.id === entry.drugId);
+        const drug = findDrug(entry.drugId);
         if (!drug) return;
 
-        if (entry.on) {
+        if (isActive(entry) && !isDrugExempt(drug, cwCounts)) {
           const p = drug.primary || {};
           if (p.stats) {
             Object.entries(p.stats).forEach(([st, val]) => {
@@ -2497,17 +2832,23 @@
             initiativeSources.push(`${drug.name} (On): ${p.initiative >= 0 ? '+' : ''}${p.initiative}`);
           }
           if (p.ignoreSeriouslyWounded) ignoreSeriouslyWounded = true;
-          if (p.ignoreSeriouslyWoundedUnlessBlackLaceAddict && !blackLaceAddicted) ignoreSeriouslyWounded = true;
+          const unlessId = p.ignoreSeriouslyWoundedUnlessAddictedTo || (p.ignoreSeriouslyWoundedUnlessBlackLaceAddict ? 'black_lace' : '');
+          if (unlessId && !isAddictedTo(unlessId)) ignoreSeriouslyWounded = true;
           if (p.halveWoundPenalties) halveWoundPenalties = true;
           if (p.minMoveRef1) minMoveRef1 = true;
+          if (p.allActionsMod && p.allActionsMod.auto && Number(p.allActionsMod.value)) {
+            const v = Number(p.allActionsMod.value);
+            allActionsMod += v;
+            allActionsSources.push(`${drug.name}: ${v >= 0 ? '+' : ''}${v}`);
+          }
         }
 
-        if (entry.addicted) {
+        if (entry.addicted && drug.addictive !== false) {
           let a = drug.addicted || {};
           let addDrug = drug;
           let addOn = Boolean(entry.on);
           if (a.addictedAs) {
-            const asDrug = allDrugs.find(d => d.id === a.addictedAs);
+            const asDrug = findDrug(a.addictedAs);
             const asAlreadyAddicted = entries.some(e => e && e.drugId === a.addictedAs && e.addicted);
             if (asDrug && !asAlreadyAddicted) {
               a = asDrug.addicted || {};
@@ -2517,31 +2858,28 @@
               a = {};
             }
           }
+          const withdrawalSuppressed = suppressedWithdrawal.has(addDrug.id);
           if (a.statsAlways) {
             Object.entries(a.statsAlways).forEach(([st, val]) => {
               addStatMod(st, `${addDrug.name} (Addicted)`, val);
             });
           }
-          if (a.statsWhenNotHigh && !addOn) {
-            const suppressedByWhiteLace = hasWhiteLaceOn && (addDrug.id === 'black_lace' || addDrug.id === 'red_lace');
-            const suppressedByRedLace = hasRedLaceOn && addDrug.id === 'black_lace';
-            if (!suppressedByWhiteLace && !suppressedByRedLace) {
-              Object.entries(a.statsWhenNotHigh).forEach(([st, val]) => {
-                addStatMod(st, `${addDrug.name} (Addicted)`, val);
-              });
-            }
+          if (a.statsWhenNotHigh && !addOn && !withdrawalSuppressed) {
+            Object.entries(a.statsWhenNotHigh).forEach(([st, val]) => {
+              addStatMod(st, `${addDrug.name} (Addicted)`, val);
+            });
           }
           if (a.skillsAlways) {
             Object.entries(a.skillsAlways).forEach(([skId, val]) => {
               addSkillMod(skId, `${addDrug.name} (Addicted)`, val);
             });
           }
-          if (a.skillsWhenNotHigh && !addOn) {
+          if (a.skillsWhenNotHigh && !addOn && !withdrawalSuppressed) {
             Object.entries(a.skillsWhenNotHigh).forEach(([skId, val]) => {
               addSkillMod(skId, `${addDrug.name} (Addicted)`, val);
             });
           }
-          if (a.initiativeWhenNotHigh && !addOn) {
+          if (a.initiativeWhenNotHigh && !addOn && !withdrawalSuppressed) {
             initiativeMod += a.initiativeWhenNotHigh;
             initiativeSources.push(`${addDrug.name} (Addicted): ${a.initiativeWhenNotHigh >= 0 ? '+' : ''}${a.initiativeWhenNotHigh}`);
           }
@@ -2563,6 +2901,8 @@
         halveWoundPenalties,
         noWillHpStatBonus,
         minMoveRef1,
+        allActionsMod,
+        allActionsSources,
         statFloors
       };
     }
@@ -2638,7 +2978,9 @@
       const bodyWithUnderjack = hasHydraulicUnderjack
         ? Math.max(structuralBody, underjackBody)
         : structuralBody;
-      const effectiveBody = Math.max(bodyWithUnderjack, gearBodyOverride);
+      const noHpBodyBonus = cw.attrBonusesNoHp?.BODY || 0;
+      const noHpBodyOverride = cw.attrOverridesNoHp?.BODY || 0;
+      const effectiveBody = Math.max(bodyWithUnderjack + noHpBodyBonus, gearBodyOverride, noHpBodyOverride);
 
       const hpWill = Math.max(0, baseWill + (cw.attrBonuses.WILL || 0) + (drugs.statMods.WILL || 0) - drugs.noWillHpStatBonus);
 
@@ -2649,7 +2991,7 @@
       const deathSave = structuralBody + drugs.deathSavePenalty + injuries.deathSavePenalty;
 
       const maxHum = Math.max(0, (baseEmp * 10) - cw.maxHumReduction);
-      const totalHl = Math.max(0, cw.totalHl + (Number(state.manualHlOffset) || 0));
+      const totalHl = Math.max(0, cw.totalHl + (Number(state.manualHlOffset) || 0) + getDrugHlTotal());
       const baseMaxHum = baseEmp * 10;
       const currentHum = Math.max(0, Math.min(maxHum, baseMaxHum - totalHl));
       const effectiveEmp = Math.max(0, (maxHum === 0 ? 0 : Math.floor(currentHum / 10)) + (drugs.statMods.EMP || 0));
@@ -2672,7 +3014,7 @@
         rawWoundPenalty = Math.ceil(rawWoundPenalty / 2);
       }
 
-      const woundPenalty = (cw.ignoreWoundPenalty ? 0 : rawWoundPenalty) + injuries.allActionsPenalty;
+      const woundPenalty = (cw.ignoreWoundPenalty ? 0 : rawWoundPenalty) + injuries.allActionsPenalty + (drugs.allActionsMod || 0);
 
       const headPen = Math.min(0, Number(state.armor.head.penalty) || 0);
       const bodyPen = Math.min(0, Number(state.armor.body.penalty) || 0);
@@ -2709,6 +3051,12 @@
           if (hasHydraulicUnderjack && bodyWithUnderjack > structuralBody) {
             const underjackGain = bodyWithUnderjack - structuralBody;
             lines.push(`Hydraulic Underjack: +${underjackGain} (cap 10; does not stack with other BODY increases)`);
+          }
+          (cw.attrBonusSourcesNoHp?.BODY || []).forEach(src => {
+            lines.push(`${src.name}: +${src.bonus} (no HP / Death Save)`);
+          });
+          if (noHpBodyOverride > 0 && noHpBodyOverride >= gearBodyOverride && noHpBodyOverride > bodyWithUnderjack + noHpBodyBonus) {
+            lines.push(`${cw.attrOverrideSourcesNoHp?.BODY || 'Cyberware'}: Sets BODY to ${noHpBodyOverride} (no HP / Death Save)`);
           }
           if (gearBodyOverride > bodyWithUnderjack) {
             lines.push(`${gearBodyOverrideName}: Sets BODY to ${gearBodyOverride}`);
@@ -2774,9 +3122,12 @@
           (injuries.statSources?.[stat] || []).forEach(src => {
             lines.push(`${src.name}: ${src.bonus >= 0 ? '+' : ''}${src.bonus}`);
           });
+          (cw.attrBonusSourcesNoHp?.[stat] || []).forEach(src => {
+            lines.push(`${src.name}: +${src.bonus} (no HP)`);
+          });
           effectiveStats[stat] = Math.max(0, (cw.attrOverrides[stat] !== undefined
             ? cw.attrOverrides[stat]
-            : baseVal + (cw.attrBonuses[stat] || 0)) + (drugs.statMods[stat] || 0) + (injuries.statMods[stat] || 0));
+            : baseVal + (cw.attrBonuses[stat] || 0)) + (cw.attrBonusesNoHp?.[stat] || 0) + (drugs.statMods[stat] || 0) + (injuries.statMods[stat] || 0));
         }
 
         statBreakdowns[stat] = lines;
@@ -2950,6 +3301,8 @@
       document.getElementById('summaryArmorPen').textContent = d.armorPenalty;
       document.getElementById('summaryTotalHl').textContent = d.totalHl;
       document.getElementById('armorPenaltyInline').textContent = d.armorPenalty;
+      renderCwArmor();
+      syncCyberwareWeapons();
 
       const banner = document.getElementById('woundBanner');
       banner.textContent = d.woundState;
@@ -2996,9 +3349,12 @@
         const effRef = d.effectiveStats.REF || 0;
         let speedwareInit = 0;
         let speedwareName = '';
-        document.querySelectorAll('.cyberware-block[data-category="neural"] .cw-select').forEach(sel => {
+        document.querySelectorAll('.cyberware-block .cw-select').forEach(sel => {
           const val = sel.value;
           if (!val) return;
+          const rowEl = sel.closest('.cw-row');
+          const advX = getCwAdv(val);
+          if (advX && advX.activation && advX.activation.mode === 'toggle' && rowEl?.dataset.active === 'false') return;
           const customMatch = (Array.isArray(state.customCyberware) ? state.customCyberware : [])
             .find(c => c.name === val);
           const baseEff = customMatch?.baselineName ? CYBERWARE_EFFECTS[customMatch.baselineName] : null;
@@ -3133,6 +3489,7 @@
     }
 
     function syncFormFromState() {
+      registerCustomCyberwareEffects();
       const handleEl = document.getElementById('charHandle');
       if (handleEl) handleEl.value = state.identity?.handle || '';
 
@@ -3247,6 +3604,7 @@
             skillChips: Array.isArray(incoming.skillChips) ? incoming.skillChips : [],
             customSkills: Array.isArray(incoming.customSkills) ? incoming.customSkills : [],
             drugs: Array.isArray(incoming.drugs) ? incoming.drugs : [],
+            cwArmor: (incoming.cwArmor && typeof incoming.cwArmor === 'object') ? incoming.cwArmor : {},
             customDrugs: Array.isArray(incoming.customDrugs) ? incoming.customDrugs : [],
             cyberdecks: Array.isArray(incoming.cyberdecks) ? incoming.cyberdecks : [],
             netrunnerStorage: Array.isArray(incoming.netrunnerStorage) ? incoming.netrunnerStorage : [],
@@ -3491,6 +3849,7 @@
           skillChips: Array.isArray(incoming.skillChips) ? incoming.skillChips : [],
           customSkills: Array.isArray(incoming.customSkills) ? incoming.customSkills : [],
           drugs: Array.isArray(incoming.drugs) ? incoming.drugs : [],
+          cwArmor: (incoming.cwArmor && typeof incoming.cwArmor === 'object') ? incoming.cwArmor : {},
           customDrugs: Array.isArray(incoming.customDrugs) ? incoming.customDrugs : [],
           cyberdecks: Array.isArray(incoming.cyberdecks) ? incoming.cyberdecks : [],
           netrunnerStorage: Array.isArray(incoming.netrunnerStorage) ? incoming.netrunnerStorage : [],
@@ -4436,13 +4795,122 @@
       recalculateAll();
     }
 
+    // ---- Cyberware armor (Skin Weave, Subdermal Armor, ...) and cyberware shields (Popup Shield) ----
+    function computeCwArmor() {
+      const counts = getInstalledCwNameCounts(false);
+      const out = { head: null, body: null, shield: null };
+      Object.keys(counts).forEach(name => {
+        if (!counts[name]) return;
+        const adv = getCwAdv(name);
+        if (!adv) return;
+        if (adv.armor) {
+          ['head', 'body'].forEach(loc => {
+            const sp = Number(adv.armor[loc]) || 0;
+            if (sp > 0 && (!out[loc] || sp > out[loc].max)) {
+              out[loc] = { max: sp, name, regen: Number(adv.armor.regenPerDay) || 0 };
+            }
+          });
+        }
+        const hp = Number(adv.shieldHp) || 0;
+        if (hp > 0 && (!out.shield || hp > out.shield.max)) out.shield = { max: hp, name, regen: 0 };
+      });
+      return out;
+    }
+
+    function getCwArmorCurr(loc, max) {
+      const v = state.cwArmor && state.cwArmor[loc] ? state.cwArmor[loc].currSp : undefined;
+      if (v === undefined || v === null || v === '') return max;
+      return Math.max(0, Math.min(max, Number(v) || 0));
+    }
+
+    function setCwArmorCurr(loc, val) {
+      if (!state.cwArmor || typeof state.cwArmor !== 'object') state.cwArmor = {};
+      if (!state.cwArmor[loc]) state.cwArmor[loc] = {};
+      state.cwArmor[loc].currSp = Math.max(0, Math.round(Number(val) || 0));
+    }
+
+    function setCwArmorSp(loc, val) {
+      const cw = computeCwArmor()[loc];
+      if (!cw) return;
+      setCwArmorCurr(loc, Math.min(cw.max, Math.max(0, Number(val) || 0)));
+      recalculateAll();
+    }
+
+    function regenCwArmor(loc) {
+      const cw = computeCwArmor()[loc];
+      if (!cw || !cw.regen) return;
+      const curr = getCwArmorCurr(loc, cw.max);
+      setCwArmorCurr(loc, Math.min(cw.max, curr + cw.regen));
+      showToast(`${cw.name.toUpperCase()}: +${cw.regen} SP (${loc.toUpperCase()})`);
+      recalculateAll();
+    }
+
+    function renderCwArmor() {
+      const box = document.getElementById('cwArmorBox');
+      if (!box) return;
+      const cw = computeCwArmor();
+      if (!cw.head && !cw.body && !cw.shield) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      if (box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+      box.classList.remove('hidden');
+      const rows = [];
+      ['head', 'body'].forEach(loc => {
+        const c = cw[loc];
+        if (!c) return;
+        const curr = getCwArmorCurr(loc, c.max);
+        const worn = Number(state.armor?.[loc]?.currSp) || 0;
+        const eff = Math.max(curr, worn);
+        const layer = curr > worn ? 'CYBERWARE' : (worn > 0 ? 'WORN ARMOR' : 'NONE');
+        rows.push(`
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span class="font-black uppercase text-netred-crimson w-36">${loc.toUpperCase()} (CYBERWARE)</span>
+            <span class="font-bold uppercase truncate max-w-[10rem]" title="${escapeHtml(c.name)}">${escapeHtml(c.name)}</span>
+            <span class="flex items-center gap-1">SP
+              <input type="number" min="0" max="${c.max}" value="${curr}" onchange="setCwArmorSp('${loc}', this.value)" class="field-input w-12 text-center font-bold text-netred-crimson py-0.5" />
+              / ${c.max}
+            </span>
+            ${c.regen ? `<button type="button" onclick="regenCwArmor('${loc}')" class="btn-outline py-0.5 px-2 text-[10px] no-print">REGEN +${c.regen} (DAY)</button>` : ''}
+            <span class="text-netred-muted ml-auto">EFFECTIVE SP: <strong class="text-netred-crimson">${eff}</strong> (${layer})</span>
+          </div>`);
+      });
+      if (cw.shield) {
+        const curr = getCwArmorCurr('shield', cw.shield.max);
+        rows.push(`
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span class="font-black uppercase text-netred-crimson w-36">SHIELD (CYBERWARE)</span>
+            <span class="font-bold uppercase truncate max-w-[10rem]" title="${escapeHtml(cw.shield.name)}">${escapeHtml(cw.shield.name)}</span>
+            <span class="flex items-center gap-1">HP
+              <input type="number" min="0" max="${cw.shield.max}" value="${curr}" onchange="setCwArmorSp('shield', this.value)" class="field-input w-12 text-center font-bold text-netred-crimson py-0.5" />
+              / ${cw.shield.max}
+            </span>
+          </div>`);
+      }
+      rows.push('<div class="text-[10px] text-netred-muted italic">Cyberware SP does not stack with worn armor: the higher value is used, and ablation hits whichever layer is being used.</div>');
+      box.innerHTML = rows.join('');
+    }
+
     function ablateArmor(loc) {
       if (!state.armor[loc]) return;
-      state.armor[loc].currSp = Math.max(0, (Number(state.armor[loc].currSp) || 0) - 1);
+      const cw = computeCwArmor()[loc];
+      const worn = Number(state.armor[loc].currSp) || 0;
+      if (cw) {
+        const cwCurr = getCwArmorCurr(loc, cw.max);
+        if (cwCurr > worn) {
+          setCwArmorCurr(loc, cwCurr - 1);
+          showToast(`${cw.name.toUpperCase()} ABLATED (${loc.toUpperCase()} SP ${cwCurr - 1})`);
+          recalculateAll();
+          return;
+        }
+      }
+      state.armor[loc].currSp = Math.max(0, worn - 1);
       syncFormFromState();
     }
 
     function repairAllArmor() {
+      state.cwArmor = {};
       ['head', 'body', 'shield'].forEach(loc => {
         if (state.armor[loc]) {
           state.armor[loc].currSp = Number(state.armor[loc].maxSp) || 0;
@@ -4481,6 +4949,39 @@
       recalculateAll();
     }
 
+    // Weapon-type cyberware (custom items with "add to weapons list") keeps a matching row in the weapons list
+    function syncCyberwareWeapons() {
+      if (!Array.isArray(state.weapons)) state.weapons = [];
+      const counts = getInstalledCwNameCounts(false);
+      const wanted = {};
+      Object.keys(counts).forEach(name => {
+        if (!counts[name]) return;
+        const w = findCustomCwByName(name)?.adv?.weapon;
+        if (w && w.addToList && String(w.dmg || '').trim()) wanted[name] = w;
+      });
+      let changed = false;
+      const before = state.weapons.length;
+      state.weapons = state.weapons.filter(w => !w.cwSource || wanted[w.cwSource]);
+      if (state.weapons.length !== before) changed = true;
+      Object.keys(wanted).forEach(name => {
+        if (state.weapons.some(w => w.cwSource === name)) return;
+        const cfg = wanted[name];
+        const mag = Math.max(0, Number(cfg.mag) || 0);
+        state.weapons.push({
+          name: String(cfg.name || name),
+          skillId: WEAPON_SKILL_IDS.includes(cfg.skillId) ? cfg.skillId : 'melee_weapon',
+          dmg: String(cfg.dmg),
+          rof: Math.max(1, Number(cfg.rof) || 1),
+          magCurr: mag,
+          magMax: mag,
+          mod: Number(cfg.mod) || 0,
+          cwSource: name
+        });
+        changed = true;
+      });
+      if (changed) renderWeapons();
+    }
+
     function renderWeapons() {
       const container = document.getElementById('weaponsBody');
       if (!container) return;
@@ -4505,8 +5006,9 @@
             <div class="flex-1 min-w-0">
               <label class="block md:hidden text-[9px] font-black uppercase text-netred-ink mb-0.5">WEAPON</label>
               <input type="text" value="${escapeHtml(w.name)}" placeholder="Weapon Name..." oninput="updateWeapon(${idx}, 'name', this.value)" class="field-input w-full" />
+              ${w.cwSource ? `<div class="text-[9px] font-black uppercase text-netred-crimson truncate" title="Added automatically while this cyberware is installed">FROM CYBERWARE: ${escapeHtml(w.cwSource)}</div>` : ''}
             </div>
-            <button type="button" onclick="removeWeapon(${idx})" class="btn-remove-x md:hidden shrink-0 mb-1 no-print" title="Remove weapon">×</button>
+            ${w.cwSource ? '' : `<button type="button" onclick="removeWeapon(${idx})" class="btn-remove-x md:hidden shrink-0 mb-1 no-print" title="Remove weapon">×</button>`}
           </div>
 
           <div class="md:col-span-3">
@@ -4543,7 +5045,7 @@
                 <span class="text-[9px] md:hidden font-black uppercase text-netred-ink">ATTACK:</span>
                 <span id="weaponAtk_${idx}" class="inline-block border border-netred-crimson bg-[#fff4f4] px-2 py-1 font-black text-netred-crimson">+0</span>
               </div>
-              <button type="button" onclick="removeWeapon(${idx})" class="hidden md:inline-flex btn-remove-x shrink-0 no-print" title="Remove weapon">×</button>
+              ${w.cwSource ? '' : `<button type="button" onclick="removeWeapon(${idx})" class="hidden md:inline-flex btn-remove-x shrink-0 no-print" title="Remove weapon">×</button>`}
             </div>
           </div>
         `;
@@ -5126,6 +5628,8 @@
         col1Inp.value = def ? String(def.col1 ?? '0') : '';
         col2Inp.value = def ? String(def.col2 ?? '0') : '';
         notesInp.value = def ? String(def.notes ?? '') : '';
+        delete row.dataset.active;
+        syncCwActiveButton(row);
 
         if (def && isFoundationwareDef(def, category) && Array.isArray(def.preinstalled) && prevVal !== sel.value) {
           def.preinstalled.forEach(preItem => {
@@ -5155,6 +5659,17 @@
       metaGroup.appendChild(col1Inp);
       metaGroup.appendChild(humLbl);
       metaGroup.appendChild(col2Inp);
+      const activeBtn = document.createElement('button');
+      activeBtn.type = 'button';
+      activeBtn.className = 'cw-active-btn btn-outline py-0.5 px-1.5 text-[9px] font-black uppercase shrink-0 no-print';
+      activeBtn.style.display = 'none';
+      activeBtn.onclick = () => {
+        row.dataset.active = row.dataset.active === 'false' ? 'true' : 'false';
+        syncCwActiveButton(row);
+        renderSkills();
+        recalculateAll();
+      };
+      metaGroup.appendChild(activeBtn);
       metaGroup.appendChild(rmBtn);
 
       topLine.appendChild(sel);
@@ -5170,6 +5685,7 @@
         col1Inp.value = customCol1 !== null ? customCol1 : (def ? String(def.col1 ?? '0') : '');
         col2Inp.value = customCol2 !== null ? customCol2 : (def ? String(def.col2 ?? '0') : '');
         notesInp.value = customNotes !== null ? customNotes : (def ? String(def.notes ?? '') : '');
+        syncCwActiveButton(row);
       }
 
       enhanceSelect(sel);
@@ -5345,6 +5861,10 @@
       const attrBonusSources = {};
       const attrOverrides = {};
       const attrOverrideSources = {};
+      const attrBonusesNoHp = {};
+      const attrBonusSourcesNoHp = {};
+      const attrOverridesNoHp = {};
+      const attrOverrideSourcesNoHp = {};
       const skillBonuses = {};
       const skillSources = {};
       const subskillBonuses = {};
@@ -5356,6 +5876,7 @@
       let surgeryBonus = 0;
 
       const installedCounts = {};
+      const inactiveCounts = {};
       const allDefsByName = {};
       const customCwList = Array.isArray(state.customCyberware) ? state.customCyberware : [];
 
@@ -5371,6 +5892,7 @@
           const customMatch = customCwList.find(c => c.name === val);
           const effKey = customMatch ? val : val;
           installedCounts[effKey] = (installedCounts[effKey] || 0) + 1;
+          if (row.dataset.active === 'false') inactiveCounts[effKey] = (inactiveCounts[effKey] || 0) + 1;
           if (customMatch) allDefsByName[val] = customMatch;
 
           if (val === 'Raven Mc MicroWaldo' && !customMatch) {
@@ -5438,6 +5960,17 @@
         });
       }
 
+      // Advanced per-item rules: toggled-off copies, minimum copies, per-character cap
+      Object.keys(installedCounts).forEach(k => {
+        const adv = getCwAdv(k);
+        if (!adv) return;
+        let c = installedCounts[k];
+        if (adv.activation && adv.activation.mode === 'toggle') c -= (inactiveCounts[k] || 0);
+        if (adv.maxPerCharacter) c = Math.min(c, adv.maxPerCharacter);
+        if (adv.minCopies && c < adv.minCopies) c = 0;
+        installedCounts[k] = Math.max(0, c);
+      });
+
       const setGroupCounts = {};
       const activeComboKeys = new Set();
       Object.entries(installedCounts).forEach(([effKey, count]) => {
@@ -5449,8 +5982,17 @@
         if (eff.ignoreWoundPenalty) ignoreWoundPenalty = true;
         if (eff.armorPenalty) armorPenalty = Math.min(armorPenalty, eff.armorPenalty);
 
+        const noHpItem = Boolean(getCwAdv(effKey)?.bodyNoHp);
+
         if (eff.attributeOverrides) {
           Object.entries(eff.attributeOverrides).forEach(([st, ov]) => {
+            if (noHpItem && st === 'BODY') {
+              if (ov > (attrOverridesNoHp[st] || 0)) {
+                attrOverridesNoHp[st] = ov;
+                attrOverrideSourcesNoHp[st] = effKey;
+              }
+              return;
+            }
             if (ov > (attrOverrides[st] || 0)) {
               attrOverrides[st] = ov;
               attrOverrideSources[st] = effKey;
@@ -5462,15 +6004,18 @@
           const activeAttrCount = eff.requiresPaired ? Math.floor(count / 2) : appliedCount;
           if (activeAttrCount > 0) {
             Object.entries(eff.attributes).forEach(([st, bonus]) => {
-              const rawTotal = (attrBonuses[st] || 0) + (bonus * activeAttrCount);
+              const toNoHp = noHpItem && (st === 'BODY' || st === 'WILL');
+              const bDict = toNoHp ? attrBonusesNoHp : attrBonuses;
+              const sDict = toNoHp ? attrBonusSourcesNoHp : attrBonusSources;
+              const rawTotal = (bDict[st] || 0) + (bonus * activeAttrCount);
               const appliedBonus = eff.maxCap && eff.maxCap[st] !== undefined
                 ? Math.min(rawTotal, Math.max(0, eff.maxCap[st] - (Number(state.stats[st]) || 0)))
                 : rawTotal;
-              const delta = appliedBonus - (attrBonuses[st] || 0);
-              attrBonuses[st] = appliedBonus;
+              const delta = appliedBonus - (bDict[st] || 0);
+              bDict[st] = appliedBonus;
               if (delta > 0) {
-                if (!attrBonusSources[st]) attrBonusSources[st] = [];
-                attrBonusSources[st].push({ name: effKey, bonus: delta });
+                if (!sDict[st]) sDict[st] = [];
+                sDict[st].push({ name: effKey, bonus: delta });
               }
             });
           }
@@ -5605,6 +6150,10 @@
         attrBonusSources,
         attrOverrides,
         attrOverrideSources,
+        attrBonusesNoHp,
+        attrBonusSourcesNoHp,
+        attrOverridesNoHp,
+        attrOverrideSourcesNoHp,
         skillBonuses,
         skillSources,
         subskillBonuses,
@@ -5628,6 +6177,7 @@
             name: val,
             preinstalled: r.dataset.preinstalled === 'true',
             packageSource: r.dataset.packageSource || null,
+            active: r.dataset.active !== 'false',
             col1: r.querySelector('.cw-col1')?.value || '',
             col2: r.querySelector('.cw-col2')?.value || '',
             notes: r.querySelector('.cw-notes')?.value || ''
@@ -5661,6 +6211,7 @@
           if (r.name) {
             const added = addCyberwareRowToBlock(block, r.name, Boolean(r.preinstalled), r.col1, r.col2, r.notes);
             if (added && r.packageSource) added.dataset.packageSource = r.packageSource;
+            if (added && r.active === false) { added.dataset.active = 'false'; syncCwActiveButton(added); }
           }
         });
         addCyberwareRowToBlock(block, '', false);
@@ -5678,6 +6229,7 @@
           if (r.name) {
             const added = addCyberwareRowToBlock(block, r.name, Boolean(r.preinstalled), r.col1, r.col2, r.notes);
             if (added && r.packageSource) added.dataset.packageSource = r.packageSource;
+            if (added && r.active === false) { added.dataset.active = 'false'; syncCwActiveButton(added); }
           }
         });
         addCyberwareRowToBlock(block, '', false);
@@ -5958,12 +6510,93 @@
     function updateDrugEntry(idx, field, val) {
       const entry = state.drugs[idx];
       if (!entry) return;
+      const def = getAllDrugsCatalog().find(d => d.id === entry.drugId);
       if (field === 'drugId') {
         entry.drugId = val;
+        delete entry.remaining;
+        delete entry.hlDose;
+        delete entry.hlSecondary;
         renderDrugs();
+      } else if (field === 'on') {
+        entry.on = Boolean(val);
+        entry.remaining = (entry.on && def?.duration) ? Number(def.duration.value) || 0 : 0;
+        renderDrugs();
+      } else if (field === 'remaining') {
+        entry.remaining = Math.max(0, Number(val) || 0);
+      } else if (field === 'hlDose' || field === 'hlSecondary') {
+        entry[field] = Math.max(0, Math.round(Number(val) || 0));
       } else {
         entry[field] = Boolean(val);
       }
+      recalculateAll();
+    }
+
+    const DRUG_UNIT_LABELS = { s: 'sec', round: 'rounds', min: 'min', h: 'hr', day: 'days', month: 'months' };
+
+    function tickDrugDuration(idx, step) {
+      const entry = state.drugs[idx];
+      if (!entry || !entry.on) return;
+      const def = getAllDrugsCatalog().find(d => d.id === entry.drugId);
+      entry.remaining = Math.max(0, (Number(entry.remaining) || 0) - (Number(step) || 1));
+      if (entry.remaining <= 0) {
+        entry.on = false;
+        entry.remaining = 0;
+        showToast(`${(def?.name || 'DRUG').toUpperCase()} WORE OFF`);
+      }
+      renderDrugs();
+      recalculateAll();
+    }
+
+    function rollDrugHl(idx, kind) {
+      const entry = state.drugs[idx];
+      if (!entry) return;
+      const def = getAllDrugsCatalog().find(d => d.id === entry.drugId);
+      if (!def || !def.hl) return;
+      if (kind === 'refund') {
+        entry.hlDose = 0;
+        showToast(`${def.name.toUpperCase()}: DOSE HL REFUNDED`);
+        renderDrugs();
+        recalculateAll();
+        return;
+      }
+      const cfg = kind === 'dose' ? def.hl.dose : def.hl.secondary;
+      if (!cfg) return;
+      if (kind === 'dose' && cfg.skipIfAddicted && entry.addicted) {
+        showToast(`ALREADY ADDICTED TO ${def.name.toUpperCase()} - NO DOSE HL`);
+        return;
+      }
+      if (kind === 'secondary' && cfg.onlyIfAddictedTo) {
+        const needId = cfg.onlyIfAddictedTo;
+        const addicted = (state.drugs || []).some(e => e && e.drugId === needId && e.addicted);
+        if (!addicted) {
+          const needDef = getAllDrugsCatalog().find(d => d.id === needId);
+          showToast(`ONLY APPLIES IF ADDICTED TO ${(needDef?.name || needId).toUpperCase()}`);
+          return;
+        }
+      }
+      const result = rollHlDice(cfg.dice);
+      if (!result) return;
+      const key = kind === 'dose' ? 'hlDose' : 'hlSecondary';
+      entry[key] = (Number(entry[key]) || 0) + result.total;
+      const detail = result.rolls.length ? ` [${result.rolls.join(', ')}]` : '';
+      showToast(`${def.name.toUpperCase()}: ${cfg.dice} = ${result.total} HL${detail}`);
+      renderDrugs();
+      recalculateAll();
+    }
+
+    function applyDrugOngoingDamage(idx) {
+      const entry = state.drugs[idx];
+      if (!entry) return;
+      const def = getAllDrugsCatalog().find(d => d.id === entry.drugId);
+      const od = def?.ongoingDamage;
+      if (!od) return;
+      const minHp = Math.max(0, Number(od.minHp) || 0);
+      const before = Number(state.currentHp) || 0;
+      const after = Math.max(Math.min(before, minHp), before - (Number(od.amount) || 0));
+      state.currentHp = after;
+      const hpEl = document.getElementById('currentHp');
+      if (hpEl) hpEl.value = String(after);
+      showToast(`${def.name.toUpperCase()}: -${before - after} HP (${after} LEFT)`);
       recalculateAll();
     }
 
@@ -6027,7 +6660,7 @@
         rmBtn.onclick = () => removeDrugEntry(idx);
 
         toggles.appendChild(onLbl);
-        toggles.appendChild(addLbl);
+        if (def?.addictive !== false) toggles.appendChild(addLbl);
         toggles.appendChild(rmBtn);
 
         topRow.appendChild(sel);
@@ -6041,6 +6674,102 @@
           <div><strong class="text-netred-ink uppercase">SECONDARY:</strong> ${escapeHtml(def?.secondarySummary || '')}</div>
         `;
         card.appendChild(descDiv);
+
+        // --- structured details: duration, resist DV, status badges, HL, ongoing damage ---
+        const info = document.createElement('div');
+        info.className = 'flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-bold uppercase';
+        const chip = (text, cls) => {
+          const sp = document.createElement('span');
+          sp.className = cls || 'bg-gray-200 text-netred-ink px-1.5 py-0.5';
+          sp.textContent = text;
+          return sp;
+        };
+        const unitLbl = def?.duration ? (DRUG_UNIT_LABELS[def.duration.unit] || def.duration.unit) : '';
+        if (def?.duration) info.appendChild(chip(`DURATION ${def.duration.value} ${unitLbl}`));
+        if (def?.primaryDv) info.appendChild(chip(`RESIST DV${def.primaryDv}`));
+        if (def?.addictive === false) info.appendChild(chip('NON-ADDICTIVE', 'bg-gray-200 text-netred-ink px-1.5 py-0.5'));
+        if (entry.on && isDrugEntryEnded(entry, def, entries)) info.appendChild(chip('ENDED (OVERRIDDEN)', 'bg-[#b20000] text-white px-1.5 py-0.5'));
+        if (entry.on && isDrugExempt(def)) info.appendChild(chip(`EXEMPT (${(def.exemptIf || []).join(' / ')})`, 'bg-[#111] text-white px-1.5 py-0.5'));
+
+        if (entry.on && def?.duration) {
+          const remWrap = document.createElement('label');
+          remWrap.className = 'flex items-center gap-1 text-netred-crimson';
+          remWrap.appendChild(document.createTextNode('REMAINING'));
+          const remInp = document.createElement('input');
+          remInp.type = 'number';
+          remInp.min = '0';
+          remInp.value = String(Number(entry.remaining) || 0);
+          remInp.className = 'field-input w-14 py-0.5 text-center text-[11px] font-black';
+          remInp.oninput = () => updateDrugEntry(idx, 'remaining', remInp.value);
+          remWrap.appendChild(remInp);
+          remWrap.appendChild(document.createTextNode(unitLbl));
+          info.appendChild(remWrap);
+          const tickBtn = document.createElement('button');
+          tickBtn.type = 'button';
+          tickBtn.className = 'btn-outline py-0.5 px-2 text-[10px] no-print';
+          tickBtn.textContent = `-1 ${unitLbl.replace(/s$/, '')}`;
+          tickBtn.onclick = () => tickDrugDuration(idx, 1);
+          info.appendChild(tickBtn);
+        }
+
+        if (def?.ongoingDamage && entry.on && !isDrugExempt(def)) {
+          const dmgBtn = document.createElement('button');
+          dmgBtn.type = 'button';
+          dmgBtn.className = 'btn-red py-0.5 px-2 text-[10px] no-print';
+          dmgBtn.textContent = `${def.ongoingDamage.amount} DMG / ${String(def.ongoingDamage.per || 'Turn').toUpperCase()}`;
+          dmgBtn.onclick = () => applyDrugOngoingDamage(idx);
+          info.appendChild(dmgBtn);
+        }
+        if (info.childNodes.length) card.appendChild(info);
+
+        if (def?.hl && (def.hl.dose || def.hl.secondary)) {
+          const hlRow = document.createElement('div');
+          hlRow.className = 'flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-bold uppercase border-t border-gray-200 pt-1';
+          const hlTitle = document.createElement('span');
+          hlTitle.className = 'text-netred-crimson font-black';
+          hlTitle.textContent = 'HUMANITY LOSS';
+          hlRow.appendChild(hlTitle);
+          const mkHl = (kind, cfg, key, label) => {
+            const wrap = document.createElement('span');
+            wrap.className = 'flex items-center gap-1';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn-dark py-0.5 px-2 text-[10px] no-print';
+            btn.textContent = `ROLL ${label} ${cfg.dice}`;
+            btn.onclick = () => rollDrugHl(idx, kind);
+            wrap.appendChild(btn);
+            const inp = document.createElement('input');
+            inp.type = 'number';
+            inp.min = '0';
+            inp.value = String(Number(entry[key]) || 0);
+            inp.title = `${label} HL taken (editable)`;
+            inp.className = 'field-input w-12 py-0.5 text-center text-[11px] font-black';
+            inp.oninput = () => updateDrugEntry(idx, key, inp.value);
+            wrap.appendChild(inp);
+            const note = [];
+            if (cfg.temporary) note.push('TEMP');
+            if (cfg.skipIfAddicted) note.push('SKIP IF ADDICTED');
+            if (cfg.onlyIfAddictedTo) note.push(`IF ADDICTED TO ${(getAllDrugsCatalog().find(d => d.id === cfg.onlyIfAddictedTo)?.name || cfg.onlyIfAddictedTo).toUpperCase()}`);
+            if (note.length) {
+              const nSp = document.createElement('span');
+              nSp.className = 'text-netred-muted';
+              nSp.textContent = `(${note.join(', ')})`;
+              wrap.appendChild(nSp);
+            }
+            return wrap;
+          };
+          if (def.hl.dose) hlRow.appendChild(mkHl('dose', def.hl.dose, 'hlDose', 'DOSE'));
+          if (def.hl.dose && def.hl.dose.refundable) {
+            const rf = document.createElement('button');
+            rf.type = 'button';
+            rf.className = 'btn-outline py-0.5 px-2 text-[10px] no-print';
+            rf.textContent = 'REFUND DOSE HL';
+            rf.onclick = () => rollDrugHl(idx, 'refund');
+            hlRow.appendChild(rf);
+          }
+          if (def.hl.secondary) hlRow.appendChild(mkHl('secondary', def.hl.secondary, 'hlSecondary', 'SECONDARY'));
+          card.appendChild(hlRow);
+        }
 
         list.appendChild(card);
         enhanceSelect(sel);
@@ -7553,6 +8282,7 @@
       ) {
         CYBERWARE_EFFECTS[name] = effCopy;
       }
+      // (re-registered from the stored item below so it matches exactly what a reload produces)
 
       if (!Array.isArray(state.customCyberware)) state.customCyberware = [];
       const existingIdx = state.customCyberware.findIndex(c => c.name.toLowerCase() === name.toLowerCase());
@@ -7594,6 +8324,7 @@
       } else {
         state.customCyberware.push(itemObj);
       }
+      registerCustomCyberwareEffects();
 
       document.querySelectorAll(`.cyberware-block[data-category="${category}"] .cw-select`).forEach(sel => {
         const cur = sel.value;
@@ -7613,6 +8344,167 @@
     }
 
     // Custom Street Drug Modal
+    // ---- Custom drug: advanced mechanics ----
+    function getCustomDrugPickOptionsHtml(selectedId) {
+      const opts = ['<option value="">— None —</option>'];
+      getAllDrugsCatalog().forEach(d => {
+        opts.push(`<option value="${escapeHtml(d.id)}" ${d.id === selectedId ? 'selected' : ''}>${escapeHtml(d.name)}</option>`);
+      });
+      return opts.join('');
+    }
+
+    function addCustomDrugDrugRow(containerId, selectedId = '') {
+      const list = document.getElementById(containerId);
+      if (!list) return;
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-1.5';
+      row.innerHTML = `
+        <select class="cdA-drug-pick field-input flex-1 py-0.5 text-[11px]">${getCustomDrugPickOptionsHtml(selectedId)}</select>
+        <button type="button" onclick="this.parentElement.remove()" class="btn-remove-x shrink-0">×</button>
+      `;
+      list.appendChild(row);
+      enhanceAllSelects(row);
+    }
+
+    function addCustomDrugFloorRow(stat = 'REF', floor = 6) {
+      const list = document.getElementById('cdA_floorList');
+      if (!list) return;
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-1.5';
+      const optionsHtml = STAT_KEYS.map(st => `<option value="${st}" ${st === stat ? 'selected' : ''}>${st}</option>`).join('');
+      row.innerHTML = `
+        <select class="cdA-floor-stat field-input flex-1 py-0.5 text-[11px]">${optionsHtml}</select>
+        <input type="number" min="0" value="${floor}" class="cdA-floor-val field-input w-14 text-center font-bold py-0.5 text-[11px]" />
+        <button type="button" onclick="this.parentElement.remove()" class="btn-remove-x shrink-0">×</button>
+      `;
+      list.appendChild(row);
+      enhanceAllSelects(row);
+    }
+
+    function fillCustomDrugAdvanced(def) {
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = (v === null || v === undefined) ? '' : String(v); };
+      const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = Boolean(v); };
+      const p = def?.primary || {};
+      const a = def?.addicted || {};
+
+      setChk('cdA_addictive', def ? def.addictive !== false : true);
+      setVal('cdA_primaryDv', def?.primaryDv);
+      setVal('cdA_durValue', def?.duration?.value);
+      const unitEl = document.getElementById('cdA_durUnit');
+      if (unitEl) unitEl.value = def?.duration?.unit || 'h';
+
+      setVal('cdA_initOn', typeof p.initiative === 'number' ? p.initiative : '');
+      setVal('cdA_initWd', typeof a.initiativeWhenNotHigh === 'number' ? a.initiativeWhenNotHigh : '');
+      setVal('cdA_deathSave', typeof a.deathSavePenalty === 'number' ? a.deathSavePenalty : '');
+      setVal('cdA_allActions', p.allActionsMod ? p.allActionsMod.value : '');
+      setChk('cdA_allActionsAuto', p.allActionsMod ? p.allActionsMod.auto : false);
+
+      setChk('cdA_ignoreSw', p.ignoreSeriouslyWounded);
+      setChk('cdA_halveWound', p.halveWoundPenalties);
+      setChk('cdA_noWillHp', p.noWillHp);
+      setChk('cdA_minMoveRef', p.minMoveRef1);
+
+      const legacyUnless = p.ignoreSeriouslyWoundedUnlessAddictedTo || (p.ignoreSeriouslyWoundedUnlessBlackLaceAddict ? 'black_lace' : '');
+      ['cdA_unlessAddicted', 'cdA_addictedAs', 'cdA_hlSecOnly'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = getCustomDrugPickOptionsHtml('');
+      });
+      const setSel = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+      setSel('cdA_unlessAddicted', legacyUnless);
+      setSel('cdA_addictedAs', a.addictedAs || '');
+      setSel('cdA_hlSecOnly', def?.hl?.secondary?.onlyIfAddictedTo || '');
+
+      ['cdA_suppressList', 'cdA_endsList', 'cdA_floorList'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
+      const suppress = new Set(Array.isArray(p.suppressWithdrawalOf) ? p.suppressWithdrawalOf : []);
+      if (p.suppressLaceWithdrawal) { suppress.add('black_lace'); suppress.add('red_lace'); }
+      if (p.suppressBlackLaceWithdrawal) suppress.add('black_lace');
+      suppress.forEach(id => addCustomDrugDrugRow('cdA_suppressList', id));
+      (Array.isArray(def?.endsIfActive) ? def.endsIfActive : []).forEach(id => addCustomDrugDrugRow('cdA_endsList', id));
+      Object.entries(p.statFloors || {}).forEach(([st, fl]) => addCustomDrugFloorRow(st, fl));
+
+      setVal('cdA_exempt', Array.isArray(def?.exemptIf) ? def.exemptIf.join(', ') : '');
+
+      setVal('cdA_hlDose', def?.hl?.dose?.dice);
+      setChk('cdA_hlRefund', def?.hl?.dose?.refundable);
+      setChk('cdA_hlTemp', def?.hl?.dose?.temporary);
+      setChk('cdA_hlSkip', def?.hl?.dose?.skipIfAddicted);
+      setVal('cdA_hlSec', def?.hl?.secondary?.dice);
+
+      setVal('cdA_odAmount', def?.ongoingDamage?.amount);
+      setVal('cdA_odPer', def?.ongoingDamage?.per);
+      setVal('cdA_odMin', def?.ongoingDamage?.minHp);
+
+      const adv = document.getElementById('customDrugAdvanced');
+      if (adv) enhanceAllSelects(adv);
+    }
+
+    function collectCustomDrugAdvanced() {
+      const num = (id) => {
+        const raw = String(document.getElementById(id)?.value ?? '').trim();
+        if (raw === '') return null;
+        const n = Number(raw);
+        return Number.isFinite(n) ? n : null;
+      };
+      const chk = (id) => Boolean(document.getElementById(id)?.checked);
+      const txt = (id) => String(document.getElementById(id)?.value || '').trim();
+      const picks = (listId) => {
+        const out = [];
+        document.querySelectorAll(`#${listId} .cdA-drug-pick`).forEach(sel => { if (sel.value && !out.includes(sel.value)) out.push(sel.value); });
+        return out;
+      };
+
+      const primary = {};
+      const addicted = {};
+      const initOn = num('cdA_initOn'); if (initOn) primary.initiative = initOn;
+      const initWd = num('cdA_initWd'); if (initWd) addicted.initiativeWhenNotHigh = initWd;
+      const ds = num('cdA_deathSave'); if (ds && ds > 0) addicted.deathSavePenalty = ds;
+      const allAct = num('cdA_allActions');
+      if (allAct) primary.allActionsMod = { value: allAct, auto: chk('cdA_allActionsAuto') };
+      if (chk('cdA_ignoreSw')) primary.ignoreSeriouslyWounded = true;
+      if (chk('cdA_halveWound')) primary.halveWoundPenalties = true;
+      if (chk('cdA_noWillHp')) primary.noWillHp = true;
+      if (chk('cdA_minMoveRef')) primary.minMoveRef1 = true;
+      const unless = txt('cdA_unlessAddicted'); if (unless) primary.ignoreSeriouslyWoundedUnlessAddictedTo = unless;
+      const asId = txt('cdA_addictedAs'); if (asId) addicted.addictedAs = asId;
+      const suppress = picks('cdA_suppressList'); if (suppress.length) primary.suppressWithdrawalOf = suppress;
+      const floors = {};
+      document.querySelectorAll('#cdA_floorList > div').forEach(row => {
+        const st = row.querySelector('.cdA-floor-stat')?.value;
+        const v = Number(row.querySelector('.cdA-floor-val')?.value);
+        if (st && Number.isFinite(v)) floors[st] = v;
+      });
+      if (Object.keys(floors).length) primary.statFloors = floors;
+
+      const out = { primary, addicted };
+      out.addictive = chk('cdA_addictive');
+      const pdv = num('cdA_primaryDv'); out.primaryDv = pdv && pdv > 0 ? pdv : null;
+      const durV = num('cdA_durValue');
+      out.duration = durV && durV > 0 ? { value: durV, unit: document.getElementById('cdA_durUnit')?.value || 'h' } : null;
+      out.endsIfActive = picks('cdA_endsList');
+      out.exemptIf = txt('cdA_exempt').split(',').map(x => x.trim()).filter(Boolean);
+
+      const hl = {};
+      const doseDice = txt('cdA_hlDose');
+      if (doseDice && parseHlDice(doseDice)) {
+        hl.dose = { dice: doseDice };
+        if (chk('cdA_hlRefund')) hl.dose.refundable = true;
+        if (chk('cdA_hlTemp')) hl.dose.temporary = true;
+        if (chk('cdA_hlSkip')) hl.dose.skipIfAddicted = true;
+      }
+      const secDice = txt('cdA_hlSec');
+      if (secDice && parseHlDice(secDice)) {
+        hl.secondary = { dice: secDice };
+        const only = txt('cdA_hlSecOnly'); if (only) hl.secondary.onlyIfAddictedTo = only;
+      }
+      out.hl = (hl.dose || hl.secondary) ? hl : null;
+
+      const odAmt = num('cdA_odAmount');
+      out.ongoingDamage = odAmt && odAmt > 0
+        ? { amount: odAmt, per: txt('cdA_odPer') || 'Turn', minHp: Math.max(0, num('cdA_odMin') || 0) }
+        : null;
+      return out;
+    }
+
     function openCustomDrugModal() {
       const nameEl = document.getElementById('customDrugName');
       const costEl = document.getElementById('customDrugCost');
@@ -7636,6 +8528,7 @@
       document.getElementById('customDrugSpecialWrap')?.classList.add('hidden');
       const specFields = document.getElementById('customDrugSpecialFields');
       if (specFields) specFields.innerHTML = '';
+      fillCustomDrugAdvanced(null);
 
       if (baseSel) {
         baseSel.innerHTML = `<option value="">— None (Build From Scratch) —</option>`;
@@ -7674,7 +8567,7 @@
       });
       if (specialWrap) specialWrap.classList.add('hidden');
 
-      if (!def) return;
+      if (!def) { fillCustomDrugAdvanced(null); return; }
 
       const costEl = document.getElementById('customDrugCost');
       const dvEl = document.getElementById('customDrugDv');
@@ -7720,76 +8613,7 @@
         });
       }
 
-      const specials = [];
-      if (typeof p.initiative === 'number') {
-        specials.push(`
-          <div>
-            <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">INITIATIVE MOD (WHEN ON)</label>
-            <input type="number" value="${p.initiative}" data-drug-special="primary_initiative" class="field-input text-center font-bold py-0.5 text-[11px]" />
-          </div>
-        `);
-      }
-      if (typeof a.initiativeWhenNotHigh === 'number') {
-        specials.push(`
-          <div>
-            <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">INITIATIVE MOD (WITHDRAWAL)</label>
-            <input type="number" value="${a.initiativeWhenNotHigh}" data-drug-special="addicted_initiative" class="field-input text-center font-bold py-0.5 text-[11px]" />
-          </div>
-        `);
-      }
-      if (typeof a.deathSavePenalty === 'number') {
-        specials.push(`
-          <div>
-            <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">DEATH SAVE PENALTY (ADDICTED)</label>
-            <input type="number" min="0" value="${a.deathSavePenalty}" data-drug-special="addicted_deathSavePenalty" class="field-input text-center font-bold py-0.5 text-[11px]" />
-          </div>
-        `);
-      }
-      if (p.ignoreSeriouslyWounded) {
-        specials.push(`
-          <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink pt-2 cursor-pointer">
-            <input type="checkbox" checked data-drug-special="primary_ignoreSeriouslyWounded" class="accent-[#b20000]" />
-            <span>IGNORE SERIOUSLY WOUNDED PENALTY</span>
-          </label>
-        `);
-      }
-      if (p.halveWoundPenalties) {
-        specials.push(`
-          <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink pt-2 cursor-pointer">
-            <input type="checkbox" checked data-drug-special="primary_halveWoundPenalties" class="accent-[#b20000]" />
-            <span>HALVE WOUND PENALTIES</span>
-          </label>
-        `);
-      }
-      if (p.noWillHp) {
-        specials.push(`
-          <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink pt-2 cursor-pointer">
-            <input type="checkbox" checked data-drug-special="primary_noWillHp" class="accent-[#b20000]" />
-            <span>WILL BONUS DOES NOT ADD HP</span>
-          </label>
-        `);
-      }
-      if (p.minMoveRef1) {
-        specials.push(`
-          <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink pt-2 cursor-pointer">
-            <input type="checkbox" checked data-drug-special="primary_minMoveRef1" class="accent-[#b20000]" />
-            <span>MIN MOVE &amp; REF 1</span>
-          </label>
-        `);
-      }
-      if (p.suppressLaceWithdrawal) {
-        specials.push(`
-          <label class="flex items-center gap-1.5 text-[10px] font-black uppercase text-netred-ink pt-2 cursor-pointer">
-            <input type="checkbox" checked data-drug-special="primary_suppressLaceWithdrawal" class="accent-[#b20000]" />
-            <span>SUPPRESS LACE WITHDRAWAL WHILE ON</span>
-          </label>
-        `);
-      }
-
-      if (specials.length > 0 && specialWrap && specialFields) {
-        specialFields.innerHTML = specials.join('');
-        specialWrap.classList.remove('hidden');
-      }
+      fillCustomDrugAdvanced(def);
     }
 
     function addCustomDrugBonusRow(containerId, kind, defaultVal = 2, selectedKey = null, alwaysActive = false) {
@@ -7823,6 +8647,7 @@
       const dv = rawDv === '' ? null : (Number(rawDv) || 15);
       const primarySummary = String(document.getElementById('customDrugPrimaryDesc')?.value || '').trim() || 'Custom drug primary effect.';
       const secondarySummary = String(document.getElementById('customDrugSecondaryDesc')?.value || '').trim() || (dv ? `DV${dv}: Addicted.` : 'Non-addictive.');
+      // (advanced mechanics are collected below)
 
       const collectMods = (listId) => {
         const whenNotHigh = {};
@@ -7850,39 +8675,19 @@
       const baseId = document.getElementById('customDrugBaseline')?.value || '';
       const baseDef = DRUG_CATALOG.find(d => d.id === baseId);
 
+      const adv = collectCustomDrugAdvanced();
       const primaryObj = {
-        ...(baseDef?.primary || {}),
+        ...adv.primary,
         stats: priStats,
         skills: priSkills
       };
       const addictedObj = {
-        ...(baseDef?.addicted || {}),
+        ...adv.addicted,
         statsAlways: Object.keys(addStatsParsed.always).length ? addStatsParsed.always : undefined,
         skillsAlways: Object.keys(addSkillsParsed.always).length ? addSkillsParsed.always : undefined,
         statsWhenNotHigh: Object.keys(addStatsParsed.whenNotHigh).length ? addStatsParsed.whenNotHigh : undefined,
         skillsWhenNotHigh: Object.keys(addSkillsParsed.whenNotHigh).length ? addSkillsParsed.whenNotHigh : undefined
       };
-
-      document.querySelectorAll('#customDrugSpecialFields [data-drug-special]').forEach(inp => {
-        const key = inp.dataset.drugSpecial;
-        if (key === 'primary_initiative') {
-          primaryObj.initiative = Number(inp.value) || 0;
-        } else if (key === 'addicted_initiative') {
-          addictedObj.initiativeWhenNotHigh = Number(inp.value) || 0;
-        } else if (key === 'addicted_deathSavePenalty') {
-          addictedObj.deathSavePenalty = Math.max(0, Number(inp.value) || 0);
-        } else if (key === 'primary_ignoreSeriouslyWounded') {
-          primaryObj.ignoreSeriouslyWounded = Boolean(inp.checked);
-        } else if (key === 'primary_halveWoundPenalties') {
-          primaryObj.halveWoundPenalties = Boolean(inp.checked);
-        } else if (key === 'primary_noWillHp') {
-          primaryObj.noWillHp = Boolean(inp.checked);
-        } else if (key === 'primary_minMoveRef1') {
-          primaryObj.minMoveRef1 = Boolean(inp.checked);
-        } else if (key === 'primary_suppressLaceWithdrawal') {
-          primaryObj.suppressLaceWithdrawal = Boolean(inp.checked);
-        }
-      });
 
       const newDrug = {
         id: `custom_drug_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -7893,8 +8698,15 @@
         primarySummary,
         secondarySummary,
         primary: primaryObj,
-        addicted: addictedObj
+        addicted: addictedObj,
+        addictive: adv.addictive
       };
+      if (adv.primaryDv) newDrug.primaryDv = adv.primaryDv;
+      if (adv.duration) newDrug.duration = adv.duration;
+      if (adv.hl) newDrug.hl = adv.hl;
+      if (adv.exemptIf.length) newDrug.exemptIf = adv.exemptIf;
+      if (adv.endsIfActive.length) newDrug.endsIfActive = adv.endsIfActive;
+      if (adv.ongoingDamage) newDrug.ongoingDamage = adv.ongoingDamage;
 
       if (!Array.isArray(state.customDrugs)) state.customDrugs = [];
       state.customDrugs.push(newDrug);
