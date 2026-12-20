@@ -2313,6 +2313,10 @@ button.char-swap-btn:where(body.page-netarch, body.page-netarch *) { flex-shrink
 .sheet-tab.home-tab:hover:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *)::before,
 .sheet-tab.home-tab:focus-visible:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *)::before { background: #b20000; }
 html.in-frame .sheet-tab.home-tab:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { display: none; }
+/* NET builder: with Save/Load/Export in Settings the tab row fits on one line down to 961px */
+@media (min-width: 961px) {
+  .sheet-tabs-desktop:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) > .home-tab ~ .sheet-tab-sep { flex: 0 0 2px; height: auto; margin: 3px 4px; background: #b5b5b5; }
+}
 /* NET builder on narrow screens: Home, GM View and Player View share the first row */
 @media (max-width: 960px) {
   .sheet-tabs-desktop:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) > .home-tab ~ .view-tab { flex: 1 1 0; min-width: 0; }
