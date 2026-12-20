@@ -115,21 +115,24 @@
   html.theme-dark .sheet-tab::before { background: var(--dm-panel); }
   html.theme-dark .sheet-tab:hover { color: var(--dm-red-text); }
   html.theme-dark .sheet-tab:hover::before { background: var(--dm-tint); }
-  html.theme-dark .tab-num { color: var(--dm-red-text); }
   html.theme-dark .sheet-tab[aria-selected="true"] { background: var(--dm-red); color: #fff; }
   html.theme-dark .sheet-tab[aria-selected="true"]::before { background: var(--dm-red); }
-  html.theme-dark .sheet-tab[aria-selected="true"] .tab-num { color: #ffd2d2; }
   html.theme-dark .sheet-tabs-mobile { background: var(--dm-panel); border-top-color: var(--dm-line); box-shadow: 0 -4px 12px rgba(0, 0, 0, .6); }
   html.theme-dark .sheet-tabs-mobile .sheet-tab { background: var(--dm-panel); color: var(--dm-muted); }
   html.theme-dark .sheet-tabs-mobile .sheet-tab::before { background: transparent; }
   html.theme-dark .sheet-tabs-mobile .sheet-tab:hover { background: var(--dm-panel); color: var(--dm-red-text); }
   html.theme-dark .sheet-tabs-mobile .sheet-tab[aria-selected="true"] { background: var(--dm-tint); color: var(--dm-red-text); }
   html.theme-dark .sheet-tabs-mobile .sheet-tab[aria-selected="true"]::before { background: var(--dm-red-text); }
-  html.theme-dark .sheet-tabs-mobile .tab-num { color: #6e6e78; }
-  html.theme-dark .sheet-tabs-mobile .sheet-tab[aria-selected="true"] .tab-num { color: var(--dm-red-text); }
 
   /* ---- theme toggle ---- */
   html.theme-dark .theme-toggle .tt-icon { color: #ffd36b; }
+
+  /* ---- ACPA ---- */
+  html.theme-dark .acpa-opt { background: var(--dm-field); color: var(--dm-ink); border-color: var(--dm-line); }
+  html.theme-dark .acpa-opt:hover { border-color: var(--dm-red-text); }
+  html.theme-dark .acpa-opt.sel { background: var(--dm-red); border-color: var(--dm-red); color: #fff; }
+  html.theme-dark .acpa-yes { color: var(--dm-green); }
+  html.theme-dark .acpa-no { color: var(--dm-red-text); }
 
   /* ---- Luck / Rep / ledger / contacts ---- */
   html.theme-dark #currentLuckInput,
