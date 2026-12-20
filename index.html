@@ -5206,6 +5206,54 @@
       if (getHighestRoleRank('Medtech') > 0 && msList.length) roleBits.push(`<li><span>Medicine</span><b>${msList.join(' · ')}</b></li>`);
       if (roleBits.length) cards.push(gmSection('ROLE ABILITIES', `<ul class="gm-list">${roleBits.join('')}</ul>`));
 
+      // Exec team members
+      const team = Array.isArray(state.execTeamMembers) ? state.execTeamMembers : [];
+      if (getHighestRoleRank('Exec') > 0 && team.length) {
+        cards.push(gmSection('EXEC TEAM', `<ul class="gm-list">${team.map(m => {
+          const cur = Number(m.currHp), max = Number(m.maxHp) || 0;
+          const hurt = max && cur < max;
+          const bits = [
+            `HP ${Number.isFinite(cur) ? cur : max}/${max}`,
+            Number(m.sp) ? `SP ${Number(m.sp)}` : '',
+            `Loyalty ${Number(m.loyalty) || 0}`,
+            String(m.coverJob || '').trim() ? `cover: ${String(m.coverJob).trim()}` : ''
+          ].filter(Boolean).join(' · ');
+          const label = String(m.name || '').trim() || m.job || 'Team member';
+          return `<li class="${max && cur <= 0 ? 'is-bad' : (hurt ? 'is-warn' : '')}"><span>${esc(label)}${String(m.name || '').trim() ? ` <i>${esc(m.job || '')}</i>` : ''}</span><b>${esc(bits)}</b></li>`;
+        }).join('')}</ul>`));
+      }
+
+      // Nomad vehicles
+      const rides = Array.isArray(state.nomadVehicles) ? state.nomadVehicles : [];
+      if (getHighestRoleRank('Nomad') > 0 && rides.length) {
+        const upgName = idU => (typeof NOMAD_UPGRADE_CATALOG !== 'undefined' && NOMAD_UPGRADE_CATALOG.find(u => u.id === idU)?.name) || idU;
+        cards.push(gmSection('NOMAD VEHICLES', `<ul class="gm-list">${rides.map(v => {
+          const cur = Number(v.currSdp), max = Number(v.maxSdp) || 0;
+          const stats = [
+            `SDP ${Number.isFinite(cur) ? cur : max}/${max}`,
+            Number(v.sp) ? `SP ${Number(v.sp)}` : '',
+            Number(v.seats) ? `${Number(v.seats)} seats` : '',
+            v.isPersonalPurchase ? 'bought outright' : ''
+          ].filter(Boolean).map(esc).join(' · ');
+          const upgrades = gmCluster((Array.isArray(v.upgrades) ? v.upgrades : []).map(u => ({ key: u, html: esc(upgName(u)) }))).join(', ');
+          const label = String(v.name || '').trim() || v.model || 'Vehicle';
+          return `<li class="${max && cur <= 0 ? 'is-bad' : (max && cur < max ? 'is-warn' : '')}"><span>${esc(label)}${String(v.name || '').trim() ? ` <i>${esc(v.model || '')}</i>` : ''}</span><b>${stats}${upgrades ? `<br>${upgrades}` : ''}</b></li>`;
+        }).join('')}</ul>`));
+      }
+
+      // armor: what's worn, SP and penalties
+      const armorRows = [['head', 'Head'], ['body', 'Body'], ['shield', 'Shield']].map(([k, lbl]) => {
+        const a = state.armor?.[k] || {};
+        const name = String(a.name || '').trim();
+        const max = Number(a.maxSp) || 0;
+        if (!name && !max) return '';
+        const cur = Number(a.currSp) || 0;
+        const pen = Number(a.penalty) || 0;
+        const val = [max ? (k === 'shield' ? `HP ${cur}/${max}` : `SP ${cur}/${max}`) : '', pen ? `penalty ${pen > 0 ? '-' : ''}${Math.abs(pen)}` : ''].filter(Boolean).join(' · ');
+        return `<li class="${max && cur < max ? 'is-warn' : ''}"><span>${lbl}</span><b>${esc(name || '—')}${val ? ` <i>${esc(val)}</i>` : ''}</b></li>`;
+      }).filter(Boolean);
+      if (armorRows.length) cards.push(gmSection('ARMOR', `<ul class="gm-list">${armorRows.join('')}</ul>`));
+
       // condition: injuries, drugs in effect, addictions, penalties
       const cond = [];
       (state.injuries || []).forEach(inj => {
@@ -5265,8 +5313,14 @@
         else if (deck.autoSource) label = `Integrated deck${deck.sourceLabel ? ` (${deck.sourceLabel})` : ''}`;
         const custom = String(deck.description || '').trim();
         const isActive = runnableDecks > 1 && dIdx === activeDeckIdx;
-        return `<li class="${isActive ? 'is-warn' : ''}"><span>${esc(custom || label)}${isActive ? ' <i>active</i>' : ''}</span><b>${list || '<i>Empty</i>'}</b></li>`;
+        const slots = (document.querySelectorAll('#cyberdecksContainer > .dark-box')[dIdx]?.querySelector('.sub-section-badge')?.textContent || '').trim();
+        return `<li class="${isActive ? 'is-warn' : ''}"><span>${esc(custom || label)}${isActive ? ' <i>active</i>' : ''}${slots ? ` <i>${esc(slots.toLowerCase())}</i>` : ''}</span><b>${list || '<i>Empty</i>'}</b></li>`;
       });
+      if (getHighestRoleRank('Netrunner') > 0) {
+        const iface = gmText('netrunnerInterfaceDisplay') || String(getHighestRoleRank('Netrunner'));
+        const acts = gmText('netrunnerActionsDisplay');
+        deckRows.unshift(`<li><span>Netrunning</span><b>Interface ${esc(iface)}${acts ? ` · ${esc(acts)} NET Actions` : ''}</b></li>`);
+      }
       if (deckRows.length) cards.push(gmSection('CYBERDECKS', `<ul class="gm-list">${deckRows.join('')}</ul>`));
 
       // lifepath: only the filled-in fields
@@ -5274,6 +5328,14 @@
         .map(f => [f.label, lifepathValue(f.key).trim()]).filter(([, v]) => v)
         .map(([k, v]) => `<li><span>${esc(k)}</span><b class="gm-pre">${esc(v)}</b></li>`);
       if (lpRows.length) cards.push(gmSection('LIFEPATH', `<ul class="gm-list">${lpRows.join('')}</ul>`));
+
+      // contacts: who they know, enemies flagged
+      const ctRows = (Array.isArray(state.contacts) ? state.contacts : []).filter(c => c && (String(c.name || '').trim() || String(c.notes || '').trim()))
+        .map(c => {
+          const type = (typeof CONTACT_TYPES !== 'undefined' && CONTACT_TYPES.includes(c.type)) ? c.type : 'Other';
+          return `<li class="${type === 'Enemy' ? 'is-bad' : ''}"><span>${esc(String(c.name || '').trim() || 'Unnamed')} <i>${esc(type.toLowerCase())}</i></span><b class="gm-pre">${esc(String(c.notes || '').trim() || '—')}</b></li>`;
+        });
+      if (ctRows.length) cards.push(gmSection(`CONTACTS <small>${ctRows.length}</small>`, `<ul class="gm-list">${ctRows.join('')}</ul>`));
 
       // resources
       const res = [
