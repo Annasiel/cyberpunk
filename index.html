@@ -31,25 +31,33 @@
       </div>
     </header>
 
-    <nav class="tools" aria-label="Tools">
-      <a class="tool" id="toolSheet" href="sheet/">
-        <div class="tool-head"><b>Character Sheet</b><span>EDIT</span></div>
-        <p>Build and run your edgerunners: stats, skills, cyberware, gear, cyberdecks and lifepath, saved to the cloud.</p>
-      </a>
-      <a class="tool" id="toolNet" href="netarch/">
-        <div class="tool-head"><b>NET Architecture</b><span>RUN</span></div>
-        <p>Design NET architectures floor by floor, share them with your players and watch their runners move live.</p>
-      </a>
-      <a class="tool" id="toolPortal" href="campaign/">
-        <div class="tool-head"><b>GM Portal</b><span>GM</span></div>
-        <p>Run campaigns: invite players with a code or link, and open any character's live GM view in one click.</p>
-      </a>
-    </nav>
+    <div id="listsBox" class="cols is-out">
+      <div class="col">
+        <a class="tool" id="toolSheet" href="sheet/"><b>Character Sheet</b><span>OPEN ›</span></a>
+        <section class="box" aria-labelledby="charsTitle">
+          <div class="bar"><h2 id="charsTitle">Characters</h2><div class="bar-tools"><span id="charsCount" class="count">0</span><a class="bar-btn" id="newSheet" href="sheet/">+ New</a></div></div>
+          <div id="charsBody"><p class="note">Loading…</p></div>
+        </section>
+      </div>
+      <div class="col">
+        <a class="tool" id="toolNet" href="netarch/"><b>NET Architecture</b><span>OPEN ›</span></a>
+        <section class="box" aria-labelledby="archsTitle">
+          <div class="bar"><h2 id="archsTitle">NET Architectures</h2><div class="bar-tools"><span id="archsCount" class="count">0</span><a class="bar-btn" id="newArch" href="netarch/">+ New</a></div></div>
+          <div id="archsBody"><p class="note">Loading…</p></div>
+        </section>
+      </div>
+      <div class="col">
+        <a class="tool" id="toolPortal" href="campaign/"><b>GM Portal</b><span>OPEN ›</span></a>
+        <section class="box" aria-labelledby="campsTitle">
+          <div class="bar"><h2 id="campsTitle">Campaigns</h2><div class="bar-tools"><span id="campsCount" class="count">0</span><a class="bar-btn" id="newCamp" href="campaign/">+ New</a></div></div>
+          <div id="campsBody"><p class="note">Loading…</p></div>
+        </section>
+      </div>
+    </div>
 
     <section id="authBox" class="box auth hidden" aria-label="Sign in">
       <div class="bar"><h2>Sign in</h2></div>
       <form onsubmit="event.preventDefault(); signIn();">
-        <p class="note" style="padding:0">Sign in to see your characters, NET architectures and campaigns. Same account as the sheet.</p>
         <div><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" required /></div>
         <div><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" required /></div>
         <p id="authMsg" class="msg"></p>
@@ -60,20 +68,6 @@
       </form>
     </section>
 
-    <div id="listsBox" class="lists hidden">
-      <section class="box" aria-labelledby="charsTitle">
-        <div class="bar"><h2 id="charsTitle">Characters</h2><div class="bar-tools"><span id="charsCount" class="count">0</span><a class="bar-btn" id="newSheet" href="sheet/">+ New</a></div></div>
-        <div id="charsBody"><p class="note">Loading…</p></div>
-      </section>
-      <section class="box" aria-labelledby="archsTitle">
-        <div class="bar"><h2 id="archsTitle">NET Architectures</h2><div class="bar-tools"><span id="archsCount" class="count">0</span><a class="bar-btn" id="newArch" href="netarch/">+ New</a></div></div>
-        <div id="archsBody"><p class="note">Loading…</p></div>
-      </section>
-      <section class="box" aria-labelledby="campsTitle">
-        <div class="bar"><h2 id="campsTitle">Campaigns</h2><div class="bar-tools"><span id="campsCount" class="count">0</span><a class="bar-btn" id="newCamp" href="campaign/">+ New</a></div></div>
-        <div id="campsBody"><p class="note">Loading…</p></div>
-      </section>
-    </div>
   </div>
 
   <script>
@@ -187,7 +181,7 @@
     function renderAuth() {
       const on = Boolean(home.user);
       document.getElementById('authBox').classList.toggle('hidden', on);
-      document.getElementById('listsBox').classList.toggle('hidden', !on);
+      document.getElementById('listsBox').classList.toggle('is-out', !on);
       document.getElementById('signOutBtn').classList.toggle('hidden', !on);
       document.getElementById('who').textContent = on ? String(home.user.email || '').toUpperCase() : '';
     }
@@ -212,7 +206,7 @@
       const list = Array.isArray(data) ? data : [];
       home.sheets = list;
       document.getElementById('charsCount').textContent = String(list.length);
-      if (!list.length) { body.innerHTML = '<p class="note">No saved characters yet. Open the sheet and use Cloud Save.</p>'; return; }
+      if (!list.length) { body.innerHTML = '<p class="note">No characters yet.</p>'; return; }
       body.innerHTML = `<ul class="list">${list.map(s => {
         const name = (s.handle || '').trim() || 'Unnamed';
         const roles = (Array.isArray(s.roles) ? s.roles : []).filter(r => r && r.role);
@@ -238,7 +232,7 @@
       if (error) { body.innerHTML = `<p class="note ${notSetUp(error) ? '' : 'bad'}">${esc(notSetUp(error) ? 'NET cloud saving isn\'t set up yet (net-arch-setup.sql).' : error.message)}</p>`; return; }
       const list = (Array.isArray(data) ? data : []).filter(a => !a.user_id || a.user_id === home.user.id);
       document.getElementById('archsCount').textContent = String(list.length);
-      if (!list.length) { body.innerHTML = '<p class="note">No saved architectures yet. Build one and save it to the cloud.</p>'; return; }
+      if (!list.length) { body.innerHTML = '<p class="note">No architectures yet.</p>'; return; }
       body.innerHTML = `<ul class="list">${list.map(a => `
         <li><a class="row" href="${esc(link(PATHS.netarch, 'open', a.id))}">
           <span class="row-main">
@@ -273,7 +267,7 @@
               </span>
               <span class="row-go" aria-hidden="true">›</span>
             </a></li>`).join('')}</ul>`
-        : '<p class="note">You aren\'t running a campaign. Start one in the GM Portal.</p>';
+        : '<p class="note">No campaigns yet.</p>';
       const joined = document.getElementById('joinedCamps')?.innerHTML || '';
       body.innerHTML = `<div id="gmCamps">${gm}</div><div id="joinedCamps">${joined}</div>`;
     }
