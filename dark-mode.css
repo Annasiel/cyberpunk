@@ -159,6 +159,10 @@
   html.theme-dark .ledger-row .lg-amt.is-spend { color: var(--dm-red-text); }
   html.theme-dark .ledger-row .lg-bal { color: #8a8a94; }
   /* Archives */
+  html.theme-dark .lg-gigform { background: var(--dm-sub); border-bottom-color: var(--dm-line); }
+  html.theme-dark .lg-gigform .field-input { background: var(--dm-field); }
+  html.theme-dark .gig-in-amt small { color: var(--dm-green); }
+  html.theme-dark .lg-tag { background: #000; color: var(--dm-ink); }
   html.theme-dark .lg-mode { background: #050506; }
   html.theme-dark .lg-mode button { color: var(--dm-muted); }
   html.theme-dark .lg-mode button.sel { background: var(--dm-sub); color: var(--dm-ink); }
