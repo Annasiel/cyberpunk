@@ -258,4 +258,13 @@
   html.theme-dark .gm-list li.is-bad { border-left-color: var(--dm-red-text); }
   html.theme-dark .gm-chips span { background: var(--dm-sub); border-color: var(--dm-line); }
   html.theme-dark .gm-link-note code, html.theme-dark .gm-link-row .field-input { background: var(--dm-field); }
+  html.theme-dark .gm-ledger-head { border-bottom-color: var(--dm-line); }
+  html.theme-dark .gm-ledger-head span { color: var(--dm-muted); }
+  html.theme-dark .gm-ledger-head b small, html.theme-dark .gm-month-n { color: #8a8a94; }
+  html.theme-dark .gm-card .is-gain { color: var(--dm-green); }
+  html.theme-dark .gm-card .is-spend { color: var(--dm-red-text); }
+  html.theme-dark .gm-month { border-bottom-color: var(--dm-line); }
+  html.theme-dark .gm-month summary::before { color: var(--dm-red-text); }
+  html.theme-dark .gm-month ul { border-left-color: var(--dm-line); }
+  html.theme-dark .gm-month li:nth-child(even) { background: #1f1f24; }
 }
