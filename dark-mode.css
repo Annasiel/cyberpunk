@@ -113,7 +113,7 @@
   html.theme-dark .st-max { color: var(--dm-muted); }
   html.theme-dark #statusHp,
   html.theme-dark #statusLuck { color: var(--dm-red-text); background: transparent !important; border-bottom-color: var(--dm-red-text) !important; }
-  html.theme-dark .step-btn { background: var(--dm-field); color: var(--dm-red-text); border-color: var(--dm-red); }
+  html.theme-dark .step-btn { background: rgba(255, 77, 82, .16); color: var(--dm-red-text); }
   html.theme-dark .step-btn:active { background: var(--dm-red); color: #fff; }
   @media (hover: hover) { html.theme-dark .step-btn:hover { background: var(--dm-red); color: #fff; } }
   html.theme-dark .status-wound { background: #000; }
