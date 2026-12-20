@@ -8635,10 +8635,10 @@
               <span class="text-[9px] font-black uppercase text-netred-muted">(${sk.stat})</span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <div id="skillMakerSpecs_${sk.id}" class="hidden flex items-center gap-1 text-[9px] font-black uppercase">
-                <span class="bg-gray-100 border border-gray-300 px-1" title="Upgrade Base">U:<strong id="skillSpecUpg_${sk.id}">0</strong></span>
-                <span class="bg-gray-100 border border-gray-300 px-1" title="Fabricate Base">F:<strong id="skillSpecFab_${sk.id}">0</strong></span>
-                <span class="bg-gray-100 border border-gray-300 px-1" title="Invention Base">I:<strong id="skillSpecInv_${sk.id}">0</strong></span>
+              <div id="skillMakerSpecs_${sk.id}" class="hidden inline-flex items-stretch border border-gray-400 divide-x divide-gray-300 bg-white font-black uppercase leading-none" aria-label="Maker expertise bases">
+                <span class="flex items-baseline gap-1 px-1.5 py-1" title="Upgrade base: this skill's base + Upgrade Expertise"><span class="text-[8px] tracking-wider text-netred-muted">UPG</span><strong id="skillSpecUpg_${sk.id}" class="text-[11px] text-netred-crimson">0</strong></span>
+                <span class="flex items-baseline gap-1 px-1.5 py-1" title="Fabrication base: this skill's base + Fabrication Expertise"><span class="text-[8px] tracking-wider text-netred-muted">FAB</span><strong id="skillSpecFab_${sk.id}" class="text-[11px] text-netred-crimson">0</strong></span>
+                <span class="flex items-baseline gap-1 px-1.5 py-1" title="Invention base: this skill's base + Invention Expertise"><span class="text-[8px] tracking-wider text-netred-muted">INV</span><strong id="skillSpecInv_${sk.id}" class="text-[11px] text-netred-crimson">0</strong></span>
               </div>
               ${sk.roleSkill
                 ? `<span class="bg-netred-border text-white px-1 text-[8px] font-black uppercase" title="Set by the Medicine specialties">${escapeHtml(sk.roleSkill)}</span><span id="skillRoleLvl_${sk.id}" class="w-11 text-center font-black text-xs py-0.5" title="Set by the Medicine specialties">${getRoleSkillLevel(sk.id)}</span>`
