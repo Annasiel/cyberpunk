@@ -174,7 +174,8 @@
   html.theme-dark .lg-summary > b { color: var(--dm-ink); }
   html.theme-dark #ledgerSection .lg-chip.is-gain { background: rgba(74, 222, 128, .12); color: var(--dm-green); }
   html.theme-dark #ledgerSection .lg-chip.is-spend { background: rgba(255, 77, 82, .14); color: var(--dm-red-text); }
-  html.theme-dark .lg-form { background: var(--dm-panel); border-color: var(--dm-line); box-shadow: 3px 3px 0 #000; }
+  html.theme-dark .lg-panel { background: var(--dm-panel); border-color: var(--dm-line); box-shadow: 3px 3px 0 #000; }
+  html.theme-dark .lg-form { background: var(--dm-sub); border-bottom-color: var(--dm-line); }
   html.theme-dark .lg-form .field-input { background: var(--dm-field); }
   html.theme-dark .lg-dir { border-color: var(--dm-line); }
   html.theme-dark .lg-dir button { background: var(--dm-field); color: var(--dm-ink); }
@@ -187,7 +188,6 @@
   html.theme-dark .lgg-date { background: #000; color: var(--dm-ink); }
   html.theme-dark .lg-group:not(.is-open) .lgg-date { background: var(--dm-sub); color: var(--dm-muted); }
   html.theme-dark .lgg-count, html.theme-dark .lgg-bal, html.theme-dark .lg-edit-bal, html.theme-dark .lg-empty { color: #8a8a94; }
-  html.theme-dark .lg-empty { border-color: var(--dm-line); }
   html.theme-dark .lg-group-body { border-left-color: var(--dm-line); }
   html.theme-dark .lg-line + .lg-line, html.theme-dark .lg-edit + .lg-line { border-top-color: #2c2c33; }
   html.theme-dark .lg-line-main::before { background: var(--dm-red-text); }
