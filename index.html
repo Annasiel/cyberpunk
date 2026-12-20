@@ -5694,6 +5694,8 @@
 
     function confirmClearSheet() {
       closeConfirmModal();
+      flushPendingCloudSave();
+      cloudSaveDirty = false;
       cloudSheetGeneration += 1;
       clearTimeout(autosaveDebounceTimer);
       autosaveDebounceTimer = null;
@@ -6761,6 +6763,8 @@
         try {
           const parsed = JSON.parse(String(e.target?.result || '{}'));
           const incoming = parsed?.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+          flushPendingCloudSave();
+          cloudSaveDirty = false;
           cloudSheetGeneration += 1;
           clearTimeout(autosaveDebounceTimer);
           autosaveDebounceTimer = null;
@@ -6807,6 +6811,7 @@
           cloudSheetId: activeCloudSheetId,
           cloudUserId: activeCloudSheetUserId,
           cloudUpdatedAt: activeCloudSheetUpdatedAt,
+          cloudDirty: cloudSaveDirty,
           data: state
         });
         try { sessionStorage.setItem(TAB_AUTOSAVE_KEY, payload); } catch (e) { /* per-tab copy is a bonus */ }
@@ -6833,6 +6838,7 @@
           activeCloudSheetId = saved.cloudSheetId || null;
           activeCloudSheetUserId = saved.cloudUserId || null;
           activeCloudSheetUpdatedAt = saved.cloudUpdatedAt || null;
+          cloudSaveDirty = Boolean(saved.cloudDirty && saved.cloudSheetId);
           initCategorizedCyberware(true);
           syncFormFromState();
           updateCloudSheetBanner();
@@ -6862,6 +6868,12 @@
     // Bumps whenever a different sheet is opened (load, new, import), so a cloud reply
     // that was still in flight for the previous sheet can't re-link or overwrite anything.
     let cloudSheetGeneration = 0;
+    // Unsaved-to-cloud tracking: set by any change to a cloud sheet you own, cleared by a
+    // successful save of the latest changes. Kept in the local save so it survives a reload.
+    let cloudSaveDirty = false;
+    let cloudChangeSeq = 0;
+    let cloudSaveQueued = false;
+    let cloudRetryTimer = null;
     // Per-tab copy of the local save, so each browser tab reopens its own character
     const TAB_AUTOSAVE_KEY = 'cpred_tab_autosave_v1';
 
@@ -6880,8 +6892,17 @@
     }
 
     function scheduleCloudAutosave() {
+      if (isApplyingRemoteCloudUpdate) {
+        scheduleLocalSave();
+        return;
+      }
+      // Remember there are changes for the cloud, even if we can't send them yet (signed out, offline)
+      if (activeCloudSheetId && !String(activeCloudSheetId).startsWith('local_')
+          && (!currentSupabaseUser || activeCloudSheetUserId === currentSupabaseUser.id)) {
+        cloudSaveDirty = true;
+        cloudChangeSeq += 1;
+      }
       scheduleLocalSave();
-      if (isApplyingRemoteCloudUpdate) return;
       if (!activeCloudSheetId || !isActiveSheetOwnedByCurrentUser()) return;
       if (!String(activeCloudSheetId).startsWith('local_') && (!sbClient || !currentSupabaseUser)) return;
 
@@ -6897,6 +6918,81 @@
         if (!activeCloudSheetId || !isActiveSheetOwnedByCurrentUser()) return;
         saveToSupabase(false, true);
       }, 1200);
+    }
+
+    // ---- Safety net: any change to the character autosaves, whatever made it ----
+    // Some edits happen outside the sheet's input listeners (pop-up windows, the + buttons in
+    // section headers, drag and drop). After any interaction, compare the character with the
+    // last known copy and autosave if it changed.
+    let lastStateSignature = null;
+    let stateCheckTimer = null;
+
+    function currentStateSignature() {
+      try {
+        return JSON.stringify({ ...state, cyberwareSlots: serializeCyberwareState() });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function rebaselineStateSignature() {
+      clearTimeout(stateCheckTimer);
+      stateCheckTimer = null;
+      lastStateSignature = currentStateSignature();
+    }
+
+    function checkForUnsavedStateChange() {
+      clearTimeout(stateCheckTimer);
+      stateCheckTimer = null;
+      if (GM_VIEW_TOKEN || isApplyingRemoteCloudUpdate || !localSaveReady) return;
+      const sig = currentStateSignature();
+      if (sig === null) return;
+      if (lastStateSignature === null) {
+        lastStateSignature = sig;
+        return;
+      }
+      if (sig !== lastStateSignature) {
+        lastStateSignature = sig;
+        scheduleCloudAutosave();
+      }
+    }
+
+    function queueStateChangeCheck() {
+      clearTimeout(stateCheckTimer);
+      stateCheckTimer = setTimeout(checkForUnsavedStateChange, 250);
+    }
+
+    // Leaving the page (tab hidden or closed): send any change that's still waiting
+    function flushPendingCloudSave() {
+      if (stateCheckTimer) checkForUnsavedStateChange();
+      if (autosaveDebounceTimer && activeCloudSheetId && isActiveSheetOwnedByCurrentUser()) {
+        saveToSupabase(false, true);
+      }
+    }
+
+    function scheduleCloudSaveRetry() {
+      clearTimeout(cloudRetryTimer);
+      cloudRetryTimer = setTimeout(() => {
+        cloudRetryTimer = null;
+        if (cloudSaveDirty && activeCloudSheetId && isActiveSheetOwnedByCurrentUser()) saveToSupabase(false, true);
+      }, 8000);
+    }
+
+    // A tab reopened with changes that never reached the cloud: send them, unless the cloud copy
+    // was changed elsewhere in the meantime (then the cloud copy is loaded instead).
+    async function pushUnsavedChangesFromLastVisit() {
+      const cfg = getSavedSupabaseConfig();
+      const checkId = activeCloudSheetId;
+      const { data: meta, error } = await sbClient.from(cfg.table).select('id, updated_at').eq('id', checkId).maybeSingle();
+      if (error || !meta || checkId !== activeCloudSheetId) return;
+      if (!activeCloudSheetUpdatedAt || meta.updated_at === activeCloudSheetUpdatedAt) {
+        await saveToSupabase(false, true);
+        if (!cloudSaveDirty) showToast('SAVED YOUR UNSAVED CHANGES TO THE CLOUD');
+      } else {
+        cloudSaveDirty = false;
+        showToast('CLOUD COPY CHANGED ELSEWHERE — LOADED THE NEWER VERSION');
+        checkActiveCloudSheetForUpdates();
+      }
     }
 
     function stopActiveCloudPolling() {
@@ -7100,6 +7196,10 @@
       } finally {
         isApplyingRemoteCloudUpdate = false;
       }
+      cloudSaveDirty = false;
+      cloudSaveQueued = false;
+      clearTimeout(cloudRetryTimer);
+      rebaselineStateSignature();
     }
 
     async function initSupabaseClient() {
@@ -7125,6 +7225,7 @@
         sbClient.auth.onAuthStateChange((event, session) => {
           currentSupabaseUser = session?.user || null;
           if (event === 'SIGNED_IN') syncThemeWithAccount(currentSupabaseUser);
+          if (event === 'SIGNED_IN' && cloudSaveDirty) setTimeout(scheduleCloudAutosave, 0);
           updateSupabaseUiStatus();
           if (!document.getElementById('supabaseLoadModal')?.classList.contains('hidden')) {
             renderSupabaseSheetsList();
@@ -7353,7 +7454,12 @@
     async function saveToSupabase(forceNewCopy = false, isAutosave = false) {
       clearTimeout(autosaveDebounceTimer);
       autosaveDebounceTimer = null;
+      if (isAutosave && isAutosavingCloud) {
+        cloudSaveQueued = true; // a save is already sending: send again (with the newest changes) right after it
+        return;
+      }
       const saveGeneration = cloudSheetGeneration;
+      const saveChangeSeq = cloudChangeSeq;
       state.cyberwareSlots = serializeCyberwareState();
       const handle = (state.identity?.handle || '').trim() || 'Edgerunner';
       const activeRoles = (state.identity?.roles || [])
@@ -7429,6 +7535,11 @@
           // right row, but don't re-link this tab to it (that let the next autosave overwrite it).
           return;
         }
+        if (savedRow && cloudChangeSeq === saveChangeSeq) {
+          cloudSaveDirty = false;
+          clearTimeout(cloudRetryTimer);
+          writeLocalSave();
+        }
         if (savedRow) {
           const isNewLink = activeCloudSheetId !== savedRow.id;
           activeCloudSheetId = savedRow.id;
@@ -7462,9 +7573,14 @@
           if (!isAutosave) {
             showToast(`CLOUD SAVE FAILED: ${(msg || 'ERROR').toUpperCase()}`);
           }
+          if (cloudSaveDirty) scheduleCloudSaveRetry(); // offline or a hiccup: try again shortly
         }
       } finally {
         isAutosavingCloud = false;
+        if (cloudSaveQueued) {
+          cloudSaveQueued = false;
+          if (activeCloudSheetId && isActiveSheetOwnedByCurrentUser()) setTimeout(() => saveToSupabase(false, true), 0);
+        }
         if (!isAutosave) {
           if (saveBtn) saveBtn.disabled = false;
           if (saveNewBtn) saveNewBtn.disabled = false;
@@ -7716,6 +7832,9 @@
           data = res.data;
         }
 
+        if (autosaveDebounceTimer || stateCheckTimer) {
+          flushPendingCloudSave(); // the character you're leaving keeps its last edits
+        }
         clearTimeout(autosaveDebounceTimer);
         autosaveDebounceTimer = null;
         applyIncomingCloudSheetRow(data, false);
@@ -13825,14 +13944,27 @@
       initPortraitCropper();
       renderPortrait();
       updateStatusBar();
+      rebaselineStateSignature();
+      ['click', 'input', 'change', 'drop', 'dragend', 'keyup', 'pointerup', 'touchend'].forEach((type) => {
+        document.addEventListener(type, queueStateChangeCheck, true);
+      });
       initSupabaseClient().then(() => {
         if (activeCloudSheetId && !String(activeCloudSheetId).startsWith('local_') && !activeCloudRealtimeChannel) {
           subscribeToActiveCloudSheet(activeCloudSheetId);
-          checkActiveCloudSheetForUpdates();
+          if (cloudSaveDirty && isActiveSheetOwnedByCurrentUser()) {
+            pushUnsavedChangesFromLastVisit();
+          } else {
+            checkActiveCloudSheetForUpdates();
+          }
         }
       });
-      window.addEventListener('pagehide', writeLocalSave);
-      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') writeLocalSave(); });
+      window.addEventListener('pagehide', () => { flushPendingCloudSave(); writeLocalSave(); });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+          flushPendingCloudSave();
+          writeLocalSave();
+        }
+      });
 
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
