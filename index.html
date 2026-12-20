@@ -643,6 +643,15 @@
       <div id="gmLinkBody" class="p-4 space-y-3"></div>
     </div>
   </div>
+  <div id="campaignModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Campaigns" data-no-autosave="true">
+    <div class="red-box max-w-lg w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)] max-h-[90vh] flex flex-col">
+      <div class="section-bar">
+        <span>CAMPAIGNS</span>
+        <button type="button" onclick="closeCampaignModal()" class="text-white font-black px-1" aria-label="Close">×</button>
+      </div>
+      <div id="campaignBody" class="p-4 space-y-3 overflow-y-auto"></div>
+    </div>
+  </div>
   <input id="portraitFile" type="file" accept="image/*" class="hidden" data-no-autosave="true" onchange="onPortraitFile(this)" />
 
   <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4">
@@ -2146,6 +2155,7 @@
               <button type="button" id="sbSaveBtn" onclick="saveToSupabase(false)" class="btn-red py-1 px-2 text-[10px]">CLOUD SAVE</button>
               <button type="button" id="sbLoadBtn" onclick="openSupabaseLoadModal()" class="btn-outline py-1 px-2 text-[10px]">CLOUD LOAD</button>
               <button type="button" onclick="openGmLinkModal()" class="btn-outline py-1 px-2 text-[10px]" title="Read-only, auto-updating link for your GM">GM LINK</button>
+              <button type="button" onclick="openCampaignModal()" class="btn-outline py-1 px-2 text-[10px]" title="Add this character to your GM's campaign">CAMPAIGNS</button>
               <button type="button" id="sbDeleteActiveBtn" onclick="requestDeleteActiveCloudSheet()" class="btn-outline py-1 px-2 text-[10px] text-netred-crimson border-netred-crimson hidden" title="Delete currently linked cloud sheet">DELETE</button>
               <button type="button" id="themeToggle" onclick="toggleTheme()" class="theme-toggle btn-outline py-1 px-2 text-[10px] sm:ml-auto" aria-pressed="false"><span class="tt-icon" aria-hidden="true">☾</span><span class="tt-label">DARK MODE</span></button>
               <button type="button" onclick="openConfirmModal()" class="btn-outline py-1 px-2 text-[10px] text-netred-crimson border-netred-crimson" title="Start a blank sheet and clear the copy saved on this device">CLEAR SHEET</button>
@@ -5388,6 +5398,196 @@
       gmUpdateLiveLabel();
     }
 
+    // ---------- Campaigns: add this (or another) cloud character to a GM's campaign ----------
+    // The GM Portal hands out a code (K7Q2-M9XP) or a join link (this page + ?join=K7Q2-M9XP).
+    // Joining shares the character with that GM through its GM link (made if it has none).
+    const PENDING_JOIN_KEY = 'cpred_pending_join_v1';
+    const campaignUi = { code: '', preview: null, sheets: [], busy: false, msg: '', msgOk: false };
+
+    function cleanJoinCode(raw) {
+      const c = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      return c.length === 8 ? `${c.slice(0, 4)}-${c.slice(4)}` : c;
+    }
+    function getPendingJoinCode() {
+      try { return sessionStorage.getItem(PENDING_JOIN_KEY) || ''; } catch (_) { return ''; }
+    }
+    function setPendingJoinCode(code) {
+      try { if (code) sessionStorage.setItem(PENDING_JOIN_KEY, code); else sessionStorage.removeItem(PENDING_JOIN_KEY); } catch (_) { /* storage off */ }
+    }
+    // a join link: remember the code, tidy the address bar
+    (function captureJoinLink() {
+      try {
+        const url = new URL(location.href);
+        const code = cleanJoinCode(url.searchParams.get('join'));
+        if (!code || url.searchParams.get('gm')) return;
+        setPendingJoinCode(code);
+        url.searchParams.delete('join');
+        history.replaceState(null, '', url.pathname + (url.search || '') + url.hash);
+      } catch (_) { /* old browser: they can still type the code */ }
+    })();
+
+    function campaignErrorText(err) {
+      const msg = String(err?.message || err || '');
+      if (err?.code === 'PGRST202' || /campaign_(preview|join)|campaigns_for_sheet|relation .*campaign/i.test(msg)) {
+        return 'Campaigns aren\'t set up on this database yet. Your GM needs to run campaign-setup.sql in Supabase.';
+      }
+      return msg || 'Something went wrong.';
+    }
+
+    function closeCampaignModal() {
+      document.getElementById('campaignModal')?.classList.add('hidden');
+    }
+
+    async function openCampaignModal(prefill) {
+      const modal = document.getElementById('campaignModal');
+      if (!modal || document.documentElement.classList.contains('gm-mode')) return;
+      const code = cleanJoinCode(prefill || getPendingJoinCode() || campaignUi.code);
+      campaignUi.code = code;
+      campaignUi.preview = null;
+      campaignUi.msg = '';
+      modal.classList.remove('hidden');
+      if (!sbClient || !currentSupabaseUser) { renderCampaignModal(); return; }
+      renderCampaignModal();
+      await loadCampaignSheets();
+      if (code) await checkCampaignCode(code);
+      else renderCampaignModal();
+      loadThisSheetCampaigns();
+    }
+
+    async function loadCampaignSheets() {
+      if (!sbClient || !currentSupabaseUser) return;
+      try {
+        const cfg = getSavedSupabaseConfig();
+        const { data, error } = await sbClient.from(cfg.table).select('id, handle, updated_at')
+          .eq('user_id', currentSupabaseUser.id).order('updated_at', { ascending: false });
+        if (error) throw error;
+        const list = Array.isArray(data) ? data : [];
+        // the character that's open goes first
+        list.sort((a, b) => (b.id === activeCloudSheetId) - (a.id === activeCloudSheetId));
+        campaignUi.sheets = list;
+      } catch (err) {
+        campaignUi.sheets = [];
+      }
+    }
+
+    async function checkCampaignCode(raw) {
+      const code = cleanJoinCode(raw);
+      campaignUi.code = code;
+      campaignUi.preview = null;
+      campaignUi.msg = '';
+      if (!code) { renderCampaignModal(); return; }
+      campaignUi.busy = true; renderCampaignModal();
+      try {
+        const { data, error } = await sbClient.rpc('campaign_preview', { p_code: code });
+        if (error) throw error;
+        campaignUi.preview = data;
+      } catch (err) {
+        campaignUi.msg = campaignErrorText(err); campaignUi.msgOk = false;
+      }
+      campaignUi.busy = false;
+      renderCampaignModal();
+    }
+
+    async function joinCampaignWithSheet(sheetId) {
+      if (!campaignUi.preview || campaignUi.busy) return;
+      campaignUi.busy = true; renderCampaignModal();
+      try {
+        const { data, error } = await sbClient.rpc('campaign_join', { p_code: campaignUi.code, p_sheet_id: sheetId });
+        if (error) throw error;
+        const name = (campaignUi.sheets.find(s => s.id === sheetId)?.handle || 'Character');
+        campaignUi.preview.joinedSheetIds = [...(campaignUi.preview.joinedSheetIds || []), sheetId];
+        campaignUi.msg = `${name} joined ${data?.name || campaignUi.preview.name}. Your GM can see them now.`;
+        campaignUi.msgOk = true;
+        setPendingJoinCode('');
+        loadThisSheetCampaigns();
+      } catch (err) {
+        campaignUi.msg = campaignErrorText(err); campaignUi.msgOk = false;
+      }
+      campaignUi.busy = false;
+      renderCampaignModal();
+    }
+
+    async function loadThisSheetCampaigns() {
+      const box = document.getElementById('campaignThisSheet');
+      if (!box) return;
+      if (!gmLinkReady()) { box.innerHTML = '<p class="gm-link-note text-netred-muted">Cloud-save this character to see its campaigns.</p>'; return; }
+      try {
+        const { data, error } = await sbClient.rpc('campaigns_for_sheet', { p_sheet_id: activeCloudSheetId });
+        if (error) throw error;
+        const list = Array.isArray(data) ? data : [];
+        const el = document.getElementById('campaignThisSheet');
+        if (!el) return;
+        el.innerHTML = list.length
+          ? `<ul class="divide-y divide-gray-300 border border-gray-300">${list.map(c => `
+              <li class="flex items-center justify-between gap-2 px-2 py-1.5 bg-white">
+                <span class="font-black text-[12px] truncate">${escapeHtml(c.name)}</span>
+                <button type="button" class="btn-outline py-0.5 px-1.5 text-[10px] text-netred-crimson border-netred-crimson" onclick="leaveCampaign(${escapeHtml(JSON.stringify(c.id))}, ${escapeHtml(JSON.stringify(c.name))})">LEAVE</button>
+              </li>`).join('')}</ul>`
+          : '<p class="gm-link-note text-netred-muted">This character isn\'t in a campaign yet.</p>';
+      } catch (err) {
+        const el = document.getElementById('campaignThisSheet');
+        if (el) el.innerHTML = `<p class="gm-link-note">${escapeHtml(campaignErrorText(err))}</p>`;
+      }
+    }
+
+    async function leaveCampaign(campaignId, name) {
+      if (!gmLinkReady()) return;
+      try {
+        const { error } = await sbClient.from('campaign_members').delete().eq('campaign_id', campaignId).eq('sheet_id', activeCloudSheetId);
+        if (error) throw error;
+        showToast(`Left ${name}.`);
+        if (campaignUi.preview && campaignUi.preview.id === campaignId) {
+          campaignUi.preview.joinedSheetIds = (campaignUi.preview.joinedSheetIds || []).filter(id => id !== activeCloudSheetId);
+          renderCampaignModal();
+        }
+        loadThisSheetCampaigns();
+      } catch (err) {
+        showToast(campaignErrorText(err));
+      }
+    }
+
+    function renderCampaignModal() {
+      const body = document.getElementById('campaignBody');
+      if (!body) return;
+      if (!sbClient || !currentSupabaseUser) {
+        body.innerHTML = `
+          <p class="gm-link-note">${campaignUi.code ? `You've been invited to a campaign (code <b>${escapeHtml(campaignUi.code)}</b>). ` : ''}Sign in to add one of your characters to a campaign.</p>
+          <div class="flex justify-end"><button type="button" class="btn-red" onclick="closeCampaignModal(); openSupabaseConfigModal();">SIGN IN</button></div>`;
+        return;
+      }
+      const p = campaignUi.preview;
+      const joined = new Set(p?.joinedSheetIds || []);
+      const sheetRows = p ? (campaignUi.sheets.length
+        ? `<ul class="divide-y divide-gray-300 border border-gray-300">${campaignUi.sheets.map(s => {
+            const isIn = joined.has(s.id);
+            const isOpen = s.id === activeCloudSheetId;
+            return `<li class="flex items-center justify-between gap-2 px-2 py-1.5 bg-white">
+                <span class="min-w-0 truncate"><b class="text-[12px]">${escapeHtml((s.handle || '').trim() || 'Unnamed')}</b>${isOpen ? ' <span class="text-[9px] font-black uppercase text-netred-muted">open</span>' : ''}</span>
+                ${isIn
+                  ? '<span class="text-[9px] font-black uppercase text-netred-crimson">IN CAMPAIGN</span>'
+                  : `<button type="button" class="btn-red py-0.5 px-2 text-[10px]" ${campaignUi.busy ? 'disabled' : ''} onclick="joinCampaignWithSheet(${escapeHtml(JSON.stringify(s.id))})">ADD</button>`}
+              </li>`;
+          }).join('')}</ul>`
+        : '<p class="gm-link-note">Cloud-save a character first, then add it here.</p>') : '';
+      body.innerHTML = `
+        <div class="space-y-2">
+          <div class="sub-section-bar -mx-4 px-4"><span>JOIN A CAMPAIGN</span></div>
+          <p class="gm-link-note">Enter the code from your GM's portal (or open their join link).</p>
+          <form class="gm-link-row" onsubmit="event.preventDefault(); checkCampaignCode(this.code.value);">
+            <input name="code" type="text" value="${escapeHtml(campaignUi.code)}" placeholder="K7Q2-M9XP" maxlength="12" autocomplete="off" spellcheck="false" class="field-input uppercase tracking-widest font-black" aria-label="Campaign code" />
+            <button type="submit" class="btn-red" ${campaignUi.busy ? 'disabled' : ''}>${campaignUi.busy && !p ? 'CHECKING…' : 'CHECK'}</button>
+          </form>
+          ${campaignUi.msg ? `<p class="gm-link-note font-bold ${campaignUi.msgOk ? 'text-[#0f6b2f]' : 'text-netred-crimson'}">${escapeHtml(campaignUi.msg)}</p>` : ''}
+          ${p ? `<p class="gm-link-note">Campaign: <b>${escapeHtml(p.name)}</b>. Pick the character to add:</p>${sheetRows}
+                 <p class="gm-link-note text-netred-muted">Your GM gets a read-only view of the character (through its GM link). Leave any time.</p>` : ''}
+        </div>
+        <div class="space-y-2 pt-1">
+          <div class="sub-section-bar -mx-4 px-4"><span>THIS CHARACTER'S CAMPAIGNS</span></div>
+          <div id="campaignThisSheet"><p class="gm-link-note text-netred-muted">Checking…</p></div>
+        </div>`;
+      loadThisSheetCampaigns();
+    }
+
     // ---- Player side: create, copy, rotate or stop the link ----
     function gmLinkReady() {
       return Boolean(sbClient && currentSupabaseUser && activeCloudSheetId && !String(activeCloudSheetId).startsWith('local_') && activeCloudSheetUserId === currentSupabaseUser.id);
@@ -5435,7 +5635,7 @@
       }
       const url = gmLinkFor(token);
       gmLinkRenderBody(`
-        <p class="gm-link-note">Anyone with this link can view this character (not edit it). It follows your cloud saves.</p>
+        <p class="gm-link-note">Anyone with this link can view this character (not edit it). It follows your cloud saves. GMs of campaigns you've joined view the character through this link too.</p>
         <div class="gm-link-row">
           <input id="gmLinkUrl" type="text" readonly value="${escapeHtml(url)}" class="field-input" aria-label="GM link" onclick="this.select()" />
           <button type="button" class="btn-red" onclick="copyGmLink()">COPY</button>
@@ -7521,7 +7721,15 @@
           if (!document.getElementById('supabaseLoadModal')?.classList.contains('hidden')) {
             renderSupabaseSheetsList();
           }
+          // a join link was opened: once signed in, offer to add a character
+          if (currentSupabaseUser && getPendingJoinCode() && typeof openCampaignModal === 'function') {
+            setTimeout(() => openCampaignModal(getPendingJoinCode()), 300);
+          }
         });
+        // join link opened while signed out: show the invite with a sign-in button
+        setTimeout(() => {
+          if (getPendingJoinCode() && document.getElementById('campaignModal')?.classList.contains('hidden')) openCampaignModal(getPendingJoinCode());
+        }, 1500);
       } catch (err) {
         console.error('Supabase init error:', err);
         sbClient = null;
