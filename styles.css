@@ -2324,7 +2324,19 @@ html.in-frame .sheet-tab.home-tab:where(body.page-sheet, body.page-portal, body.
 }
 /* Tab row: page tabs on the left, then the same action group on every page: theme, page menu, sign in / out */
 .sheet-tabs-desktop:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { flex-wrap: wrap; }
-.tab-actions:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { display: flex; gap: 6px; margin-left: auto; flex: 0 0 auto; }
+.tab-actions:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { position: relative; display: flex; gap: 6px; margin-left: auto; padding-left: 16px; flex: 0 0 auto; }
+/* divider between the page's own tabs and the action group */
+.tab-actions:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *)::before { content: ""; position: absolute; left: 5px; top: 2px; bottom: 2px; width: 2px; background: #b5b5b5; }
+@media (max-width: 960px) {
+  /* narrower screens: on the sheet and NET builder the group takes its own line, right-aligned, so no divider is needed */
+  .sheet-tabs-desktop:has(> .sheet-tab[data-tab], > .view-tab):where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) > .tab-actions { flex: 1 1 100%; justify-content: flex-end; padding-left: 0; }
+  .sheet-tabs-desktop:has(> .sheet-tab[data-tab], > .view-tab):where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) > .tab-actions::before { display: none; }
+}
+@media (max-width: 639px) {
+  .tab-actions:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *),
+.sheet-tabs-desktop:has(> .sheet-tab[data-tab], > .view-tab):where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) > .tab-actions { flex: 1 1 auto; padding-left: 0; }
+  .tab-actions:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *)::before { display: none; }
+}
 .tab-actions:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) > .sheet-tab { flex: 0 0 auto; }
 .sheet-tabs-desktop:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) > .sheet-tab[data-tab] { min-width: 92px; }
 .sheet-tab[hidden]:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { display: none !important; }
