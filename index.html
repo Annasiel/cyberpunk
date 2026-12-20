@@ -484,10 +484,10 @@
     .gm-wrap { max-width: 1100px; margin: 0 auto; padding: 16px 14px 28px; font-family: "Courier New", Courier, monospace; color: #111; }
     .gm-head { display: flex; align-items: center; gap: 14px; padding: 12px 14px; background: #b20000; color: #fff; border: 2px solid #111; box-shadow: 4px 4px 0 #111;
       clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%); }
-    .gm-portrait { display: block; width: 68px; height: 68px; flex: 0 0 auto; padding: 2px; background: #111;
-      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+    .gm-portrait { display: block; width: 128px; height: 128px; flex: 0 0 auto; padding: 2px; background: #111;
+      clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px)); }
     .gm-portrait img { display: block; width: 100%; height: 100%; object-fit: cover;
-      clip-path: polygon(0 0, calc(100% - 11.2px) 0, 100% 11.2px, 100% 100%, 11.2px 100%, 0 calc(100% - 11.2px)); }
+      clip-path: polygon(0 0, calc(100% - 19.2px) 0, 100% 19.2px, 100% 100%, 19.2px 100%, 0 calc(100% - 19.2px)); }
     .gm-id { min-width: 0; flex: 1; }
     .gm-id h1 { margin: 0; font-size: 26px; line-height: 1.05; font-weight: 900; text-transform: uppercase; letter-spacing: .03em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .gm-roles { margin-top: 3px; font-size: 11px; font-weight: 900; letter-spacing: .08em; color: #ffd2d2; }
@@ -5181,7 +5181,7 @@
         cards.push(gmSection('WEAPONS', `<table class="gm-table"><thead><tr><th>WEAPON</th><th>ATK</th><th>DMG</th><th>ROF</th><th>MAG</th></tr></thead><tbody>${weapons.map(w => {
           const idx = state.weapons.indexOf(w);
           const sk = catalog.find(s => s.id === w.skillId);
-          return `<tr><td><b>${esc(w.name || '—')}</b>${sk ? `<em>${esc(sk.name)}</em>` : ''}</td><td class="gm-num">${esc(gmText(`weaponAtk_${idx}`) || '')}</td><td class="gm-num">${esc(w.dmg || '')}</td><td class="gm-num">${esc(String(w.rof ?? ''))}</td><td class="gm-num">${Number(w.magMax) ? `${Number(w.magCurr) || 0}/${Number(w.magMax)}` : '—'}</td></tr>`;
+          return `<tr><td><b>${esc(w.name || '—')}</b>${sk ? `<em>${esc(sk.name)}</em>` : ''}</td><td class="gm-num"${gmBreakdownAttrs(`weaponAtk_${idx}`)}>${esc(gmText(`weaponAtk_${idx}`) || '')}</td><td class="gm-num">${esc(w.dmg || '')}</td><td class="gm-num">${esc(String(w.rof ?? ''))}</td><td class="gm-num">${Number(w.magMax) ? `${Number(w.magCurr) || 0}/${Number(w.magMax)}` : '—'}</td></tr>`;
         }).join('')}</tbody></table>`, 'gm-span'));
       }
 
@@ -6862,7 +6862,32 @@
         const weapMod = Number(w.mod) || 0;
         const totalAtk = statVal + effLvl + cwBonus + drugBonus + soloPrecisionBonus + weapMod + d.woundPenalty;
         atkEl.textContent = totalAtk >= 0 ? `+${totalAtk}` : String(totalAtk);
+
+        // same breakdown pop-up as the skills
+        const sgn = n => `${n >= 0 ? '+' : ''}${n}`;
+        const parts = [];
+        if (skDef) {
+          parts.push(`${skDef.stat}: ${statVal}`);
+          parts.push(hasSkillChip ? `${skDef.name} (Skill Chip): ${effLvl} (base ${rawLvl})` : `${skDef.name} LVL: ${rawLvl}`);
+          (d.cwSkillSources?.[skDef.id] || []).forEach(src => parts.push(`${src.name}: ${sgn(src.bonus)}`));
+          (d.drugEffects?.skillSources?.[skDef.id] || []).forEach(src => parts.push(`${src.name}: ${sgn(src.bonus)}`));
+        } else {
+          parts.push('No skill picked: 0');
+        }
+        if (soloPrecisionBonus) parts.push(`Combat Awareness (Precision): +${soloPrecisionBonus}`);
+        if (weapMod) parts.push(`Weapon Mod: ${sgn(weapMod)}`);
+        if (d.woundPenalty - (d.acpaFatigue || 0) !== 0) parts.push(`Wound Penalty: ${d.woundPenalty - (d.acpaFatigue || 0)}`);
+        if (d.acpaFatigue) parts.push(`ACPA Operation Time: ${d.acpaFatigue}`);
+        atkEl.dataset.breakdownTitle = `${(w.name || '').trim() || 'Weapon'} (${atkEl.textContent})`;
+        atkEl.dataset.breakdownLines = JSON.stringify(parts);
       });
+    }
+
+    function showWeaponBreakdown(btn) {
+      if (!btn) return;
+      let lines = [];
+      try { lines = JSON.parse(btn.dataset.breakdownLines || '[]'); } catch (_) { lines = []; }
+      toggleBreakdownPopover(btn, btn.dataset.breakdownTitle || 'ATTACK', lines);
     }
 
     function setFbcMode(on) {
@@ -8796,7 +8821,7 @@
             <div class="flex items-center gap-1.5 md:col-span-1 md:justify-between">
               <div class="flex items-center gap-1.5 md:flex-1 md:justify-center">
                 <span class="text-[9px] md:hidden font-black uppercase text-netred-ink">ATTACK:</span>
-                <span id="weaponAtk_${idx}" class="inline-block border border-netred-crimson bg-[#fff4f4] px-2 py-1 font-black text-netred-crimson">+0</span>
+                <button type="button" id="weaponAtk_${idx}" data-breakdown-trigger="true" onclick="showWeaponBreakdown(this)" class="inline-block border border-netred-crimson bg-[#fff4f4] px-2 py-1 font-black text-netred-crimson cursor-pointer hover:bg-netred-crimson hover:text-white" title="Click to view attack breakdown">+0</button>
               </div>
               ${w.cwSource ? '' : `<button type="button" onclick="removeWeapon(${idx})" class="hidden md:inline-flex btn-remove-x shrink-0 no-print" title="Remove weapon">×</button>`}
             </div>
