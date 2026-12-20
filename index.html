@@ -3625,7 +3625,26 @@
     // which date bundles are open (the newest opens by default) and which entry is being edited.
     let ledgerView = 'eb';
     const ledgerFormDir = { eb: 'spend', ip: 'spend', dt: 'spend' };
-    const ledgerFormDate = {};
+    // One month for every entry form (log, improve, gigs): typing in any of them updates the others.
+    let ledgerSharedDate = '';
+    const LEDGER_DATE_FIELDS = ['ledgerDate', 'improveDate', 'gigDate'];
+    function currentLedgerDate() { return ledgerSharedDate || ledgerToday(); }
+    function setLedgerDate(value, sourceId) {
+      ledgerSharedDate = String(value ?? '');
+      LEDGER_DATE_FIELDS.forEach(id => {
+        if (id === sourceId) return;
+        const el = document.getElementById(id);
+        if (el && el.value !== ledgerSharedDate) el.value = ledgerSharedDate;
+      });
+    }
+    function initLedgerDateSync() {
+      LEDGER_DATE_FIELDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el || el.dataset.dateSync) return;
+        el.dataset.dateSync = '1';
+        el.addEventListener('input', () => setLedgerDate(el.value, id));
+      });
+    }
     const ledgerGroupOpen = {};
     let ledgerGroupKeys = {};
     let ledgerEditingId = null;
@@ -3642,9 +3661,7 @@
     function setLedgerView(type) {
       type = type === 'gig' ? 'gig' : normLedgerType(type);
       const dateEl = document.getElementById('ledgerDate');
-      if (dateEl && ledgerView !== 'gig') ledgerFormDate[ledgerView] = dateEl.value;
       const gigDate = document.getElementById('gigDate');
-      if (gigDate && ledgerView === 'gig') ledgerFormDate.gig = gigDate.value;
       ledgerView = type;
       ledgerEditingId = null;
       gigEditingId = null;
@@ -3652,8 +3669,7 @@
       const note = document.getElementById('ledgerNote');
       if (amt) amt.value = '';
       if (note) note.value = '';
-      if (dateEl && type !== 'gig') dateEl.value = ledgerFormDate[type] || ledgerToday();
-      if (gigDate && type === 'gig') gigDate.value = ledgerFormDate.gig || ledgerToday();
+      setLedgerDate(currentLedgerDate());
       renderLedger();
     }
     function setLedgerDir(dir) {
@@ -3692,10 +3708,11 @@
       const gigForm = document.getElementById('gigForm');
       if (gigForm) gigForm.hidden = !isGig;
       const gigDate = document.getElementById('gigDate');
-      if (gigDate && isGig && !gigDate.value) gigDate.value = ledgerFormDate.gig || ledgerToday();
+      initLedgerDateSync();
+      if (gigDate && isGig && !gigDate.value) gigDate.value = currentLedgerDate();
       initImprovePicker();
       const impDate = document.getElementById('improveDate');
-      if (impDate && improving && !impDate.value) impDate.value = ledgerFormDate.ip || ledgerToday();
+      if (impDate && improving && !impDate.value) impDate.value = currentLedgerDate();
     }
     function toggleLedgerGroup(idx) {
       const date = ledgerGroupKeys[ledgerView]?.[idx];
@@ -3736,7 +3753,7 @@
       if (!Array.isArray(state.ledger)) state.ledger = [];
       state.ledger.push({ id: `lg_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, date, type, amount: signed, note });
       ledgerGroupOpen[`${type}|${date}`] = true;
-      ledgerFormDate[type] = date;
+      setLedgerDate(date);
       applyLedgerDelta(type, signed);
       if (amtEl) amtEl.value = '';
       if (noteEl) noteEl.value = '';
@@ -3845,7 +3862,7 @@
       getGigs().push(g);
       gigSyncEntries(g);
       ['gig', 'eb', 'ip'].forEach(t => { ledgerGroupOpen[`${t}|${date}`] = true; });
-      ledgerFormDate.gig = date;
+      setLedgerDate(date);
       ['gigName', 'gigEb', 'gigIp'].forEach(id => { const el = val(id); if (el) el.value = ''; });
       renderLedger();
       scheduleCloudAutosave();
@@ -4033,7 +4050,7 @@
       const have = Number(state.identity?.ip) || 0;
       if (o.cost > have) { showToast(`Need ${o.cost} IP (you have ${have}).`); return; }
       const dateEl = document.getElementById('improveDate');
-      const date = String(dateEl?.value || '').trim() || ledgerFormDate.ip || ledgerToday();
+      const date = String(dateEl?.value || '').trim() || currentLedgerDate();
       const name = o.kind === 'role' ? o.key : o.label.replace(/ \(×2\)$/, '');
       if (o.kind === 'role') {
         updateRoleSlot(o.idx, 'rank', o.to);
@@ -4045,7 +4062,7 @@
       state.ledger.push({ id: `lg_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, date, type: 'ip', amount: -o.cost,
         note: `${name} ${o.from} → ${o.to}`, improve: { kind: o.kind, key: o.key, from: o.from, to: o.to } });
       ledgerGroupOpen[`ip|${date}`] = true;
-      ledgerFormDate.ip = date;
+      setLedgerDate(date);
       applyLedgerDelta('ip', -o.cost);
       recalculateAll();
       renderLedger();
@@ -4132,7 +4149,8 @@
       if (!box) return;
       const dateEl = document.getElementById('ledgerDate');
       // Set the date ourselves on first render: browsers can refill text boxes after a reload with stale values.
-      if (dateEl && (!dateEl.dataset.ready || !dateEl.value)) { dateEl.dataset.ready = '1'; dateEl.value = ledgerFormDate[ledgerView] || ledgerToday(); }
+      if (dateEl && (!dateEl.dataset.ready || !dateEl.value)) { dateEl.dataset.ready = '1'; dateEl.value = currentLedgerDate(); }
+      if (LEDGER_DATE_FIELDS.some(id => { const el = document.getElementById(id); return el && !el.value; })) setLedgerDate(currentLedgerDate());
       syncLedgerForm();
       renderLedgerTotals();
       if (ledgerView === 'gig') { renderGigs(box); return; }
@@ -5686,7 +5704,7 @@
       syncFormFromState();
       recalculateAll();
       ['ledgerAmount', 'ledgerNote', 'ledgerDate'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-      LEDGER_TYPES.forEach(t => { delete ledgerFormDate[t]; });
+      ledgerSharedDate = '';
       ledgerEditingId = null;
       ledgerIpMode = 'log';
       improvePick = null;
