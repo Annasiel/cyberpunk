@@ -117,7 +117,7 @@
         <div>
           <label for="sheetUrlInput" class="block text-[9px] font-black uppercase mb-0.5">Character sheet address</label>
           <input id="sheetUrlInput" type="url" class="field-input w-full" placeholder="https://..." />
-          <p class="empty-note mt-1">Where your players open the character sheet. Join links and GM views use it.</p>
+          <p class="empty-note mt-1">Used by join links and GM views.</p>
         </div>
         <div class="flex justify-between gap-2">
           <button type="button" class="btn-outline" onclick="document.getElementById('sheetUrlInput').value = DEFAULT_SHEET_URL">RESET</button>
@@ -320,7 +320,7 @@
       updatePortalTiles();
       const list = document.getElementById('campList');
       if (!app.campaigns.length) {
-        list.innerHTML = `<p class="empty-note p-3">${app.msg && !app.msgOk ? `<span class="portal-msg bad">${escapeHtml(app.msg)}</span>` : 'No campaigns yet. Name one above to start.'}</p>`;
+        list.innerHTML = `<p class="empty-note p-3">${app.msg && !app.msgOk ? `<span class="portal-msg bad">${escapeHtml(app.msg)}</span>` : 'No campaigns yet.'}</p>`;
         return;
       }
       list.innerHTML = app.campaigns.map(c => `
@@ -442,9 +442,9 @@
         box.innerHTML = app.campaigns.length ? '' : `
           <section class="red-box"><div class="section-bar"><div class="section-bar-title"><span>GETTING STARTED</span></div><div class="section-bar-meta"></div></div>
             <div class="p-3 empty-note space-y-1.5">
-              <p>1. Make a campaign (left).</p>
-              <p>2. Send your players its join link, or its code to type into the <b>CAMPAIGNS</b> button on their sheet.</p>
-              <p>3. Their characters appear here. Click one for the live GM view.</p>
+              <p>1. Make a campaign.</p>
+              <p>2. Share its link or code.</p>
+              <p>3. Click a character to view it.</p>
               ${app.msg && !app.msgOk ? `<p class="portal-msg bad">${escapeHtml(app.msg)}</p>` : ''}
             </div></section>`;
         return;
@@ -477,7 +477,6 @@
                   <input type="text" readonly value="${escapeHtml(link)}" class="field-input" aria-label="Join link" onclick="this.select()" />
                   <button type="button" class="btn-red" onclick="copyText(${escapeHtml(JSON.stringify(link))}, 'Join link')">COPY</button>
                 </div>
-                <p class="empty-note">Players open it, sign in, and pick a character. Or they type the code into the <b>CAMPAIGNS</b> button on their sheet.</p>
               </div>
             </div>
             <p id="detailMsg" class="portal-msg md:col-span-2 ${app.msg ? (app.msgOk ? 'ok' : 'bad') : ''}">${escapeHtml(app.msg)}</p>
@@ -505,7 +504,7 @@
       if (count) count.textContent = ready ? String(app.characters.length) : '…';
       if (!ready) { grid.innerHTML = '<p class="empty-note">Loading characters…</p>'; return; }
       if (!app.characters.length) {
-        grid.innerHTML = '<p class="empty-note">No characters yet. Send your players the join link or code above.</p>';
+        grid.innerHTML = '<p class="empty-note">No characters yet.</p>';
         return;
       }
       grid.innerHTML = `<div class="char-grid">${app.characters.map((ch, i) => {

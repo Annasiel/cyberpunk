@@ -800,37 +800,6 @@
       </section>
   </div>
 
-  <!-- Supabase Cloud Account & Auth Modal -->
-  <div id="supabaseConfigModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4">
-    <div class="red-box max-w-xl w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)] max-h-[92vh] overflow-y-auto">
-      <div class="section-bar">
-        <span>CLOUD ACCOUNT</span>
-      </div>
-      <div class="p-4 space-y-3 text-xs">
-        <div class="border border-netred-border bg-netred-subpanel p-2.5 flex items-center justify-between gap-2">
-          <div class="text-[10px] font-black uppercase text-netred-crimson">CLOUD STATUS</div>
-          <span id="sbConfigConnBadge" class="bg-netred-crimson text-white px-2 py-0.5 text-[9px] font-black uppercase">CONNECTED</span>
-        </div>
-
-        <div id="sbAuthLoggedInBox" class="hidden border border-netred-crimson bg-[#fff5f5] p-3 space-y-2">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <div>
-              <div class="text-[10px] font-black uppercase text-netred-crimson">SIGNED IN</div>
-              <div id="sbUserEmailDisplay" class="text-xs font-black text-netred-ink mt-0.5">user@example.com</div>
-              <div id="sbUserIdDisplay" class="hidden"></div>
-            </div>
-            <button type="button" onclick="signOutSupabase()" class="btn-dark py-1.5 px-3 text-[10px]">SIGN OUT</button>
-          </div>
-          <p class="text-[11px] text-netred-ink leading-snug">Your cloud sheets are available on any device.</p>
-        </div>
-
-        <div class="flex justify-end pt-1 border-t border-gray-300">
-          <button type="button" onclick="closeSupabaseConfigModal()" class="btn-outline">CLOSE</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- Supabase Cloud Load / Manage Sheets Modal -->
   <div id="supabaseLoadModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4">
     <div class="red-box max-w-2xl w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)] max-h-[88vh] flex flex-col">
@@ -1552,7 +1521,7 @@
                 <div class="w-[8rem]"><label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">DATE</label>
                   <input id="repEventDate" type="text" placeholder="Session / date" class="field-input w-full py-0.5 text-[11px]" /></div>
                 <div class="flex-1 min-w-[10rem]"><label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">WHAT HAPPENED</label>
-                  <input id="repEventNote" type="text" placeholder="e.g. Took down the Maelstrom boss on camera" class="field-input w-full py-0.5 text-[11px]" onkeydown="if(event.key==='Enter'){event.preventDefault();addRepEvent();}" /></div>
+                  <input id="repEventNote" type="text" placeholder="What happened" class="field-input w-full py-0.5 text-[11px]" onkeydown="if(event.key==='Enter'){event.preventDefault();addRepEvent();}" /></div>
                 <button type="button" onclick="addRepEvent()" class="btn-red py-1 px-3 text-[10px]">+ LOG</button>
               </div>
             </div>
@@ -4865,7 +4834,7 @@
       }
       if (ledgerCols.length) cards.push(gmSection('ARCHIVES', `<div class="gm-ledgers">${ledgerCols.join('')}</div>`, 'gm-span'));
 
-      root.innerHTML = `<div class="gm-wrap">${head}${vitals}<div class="gm-grid">${cards.join('')}</div><footer class="gm-foot">Updates automatically while the player's sheet is cloud-saved.</footer></div>`;
+      root.innerHTML = `<div class="gm-wrap">${head}${vitals}<div class="gm-grid">${cards.join('')}</div></div>`;
       gmUpdateLiveLabel();
     }
 
@@ -5097,14 +5066,12 @@
       body.innerHTML = `
         <div class="space-y-2">
           <div class="sub-section-bar -mx-4 px-4"><span>JOIN A CAMPAIGN</span></div>
-          <p class="gm-link-note">Enter the code from your GM's portal (or open their join link).</p>
           <form class="gm-link-row" onsubmit="event.preventDefault(); checkCampaignCode(this.code.value);">
             <input name="code" type="text" value="${escapeHtml(campaignUi.code)}" placeholder="K7Q2-M9XP" maxlength="12" autocomplete="off" spellcheck="false" class="field-input uppercase tracking-widest font-black" aria-label="Campaign code" />
             <button type="submit" class="btn-red" ${campaignUi.busy ? 'disabled' : ''}>${campaignUi.busy && !p ? 'CHECKING…' : 'CHECK'}</button>
           </form>
           ${campaignUi.msg ? `<p class="gm-link-note font-bold ${campaignUi.msgOk ? 'text-[#0f6b2f]' : 'text-netred-crimson'}">${escapeHtml(campaignUi.msg)}</p>` : ''}
-          ${p ? `<p class="gm-link-note">Campaign: <b>${escapeHtml(p.name)}</b>. Pick the character to add:</p>${sheetRows}
-                 <p class="gm-link-note text-netred-muted">Your GM gets a read-only view of the character (through its GM link). Leave any time.</p>` : ''}
+          ${p ? `<p class="gm-link-note">Campaign: <b>${escapeHtml(p.name)}</b>. Pick the character to add:</p>${sheetRows}` : ''}
         </div>
         <div class="space-y-2 pt-1">
           <div class="sub-section-bar -mx-4 px-4"><span>THIS CHARACTER'S CAMPAIGNS</span></div>
@@ -5154,13 +5121,11 @@
     function gmLinkRenderState(token) {
       if (!token) {
         gmLinkRenderBody(`
-          <p class="gm-link-note">Give your GM a read-only view of this character. It updates on its own as you play.</p>
           <div class="flex justify-end"><button type="button" class="btn-red" onclick="gmLinkSetToken('new')">CREATE LINK</button></div>`);
         return;
       }
       const url = gmLinkFor(token);
       gmLinkRenderBody(`
-        <p class="gm-link-note">Anyone with this link can view this character (not edit it). It follows your cloud saves. GMs of campaigns you've joined view the character through this link too.</p>
         <div class="gm-link-row">
           <input id="gmLinkUrl" type="text" readonly value="${escapeHtml(url)}" class="field-input" aria-label="GM link" onclick="this.select()" />
           <button type="button" class="btn-red" onclick="copyGmLink()">COPY</button>
@@ -7388,7 +7353,7 @@
         document.getElementById('sbAuthEmail')?.focus();
         return;
       }
-      document.getElementById('supabaseConfigModal')?.classList.remove('hidden');
+      openSheetSettings();
     }
 
     function closeSupabaseConfigModal() {

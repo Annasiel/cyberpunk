@@ -4772,24 +4772,6 @@
       document.querySelectorAll('#cloud-modal .cloud-auth-btn, #cloud-signin .cloud-auth-btn').forEach((btn) => { btn.disabled = busy; });
     }
 
-    function cloudAccountFormHtml(note) {
-      return `
-        ${note ? `<p class="cloud-note">${escapeHtml(note)}</p>` : ''}
-        <div class="field-group">
-          <label for="cloud-email">EMAIL</label>
-          <input id="cloud-email" type="email" autocomplete="email" value="${escapeHtml(cloud.formEmail)}" />
-        </div>
-        <div class="field-group">
-          <label for="cloud-password">PASSWORD</label>
-          <input id="cloud-password" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();cloudSignIn(false);}" />
-        </div>
-        <div class="cloud-row">
-          <button type="button" class="btn-primary cloud-auth-btn" onclick="cloudSignIn(false)">Sign In</button>
-          <button type="button" class="cloud-auth-btn" onclick="cloudSignIn(true)">Create Account</button>
-        </div>
-        <p class="cloud-note">Uses the same account as your Cyberpunk RED character sheet.</p>`;
-    }
-
     function cloudSignedInRowHtml() {
       return `
         <div class="cloud-row cloud-account-row">
@@ -4834,13 +4816,13 @@
             : `SAVED ${escapeHtml(formatCloudTime(cloud.savedAt).toUpperCase())}`;
 
       const thisArch = cloud.archId
-        ? `<p class="cloud-note">On screen: <b>${title}</b>. Changes save to the cloud automatically.</p>
+        ? `<p class="cloud-note">On screen: <b>${title}</b>.</p>
            ${cloud.status === 'error' ? `<p class="cloud-msg">${escapeHtml(cloud.lastError)}</p>` : ''}
            <div class="cloud-row">
              <button type="button" class="btn-dark" onclick="cloudSaveNow({ force: true })">Save Now</button>
              <button type="button" onclick="cloudCreateFromScreen()" title="Save what's on screen as a separate cloud architecture">Save As Copy</button>
            </div>`
-        : `<p class="cloud-note">On screen: <b>${title}</b>. Only on this device so far.</p>
+        : `<p class="cloud-note">On screen: <b>${title}</b>.</p>
            <div class="cloud-row">
              <button type="button" class="btn-primary" onclick="cloudCreateFromScreen()">Save To Cloud</button>
            </div>`;
@@ -4854,14 +4836,13 @@
             <input id="cloud-share-url" class="cloud-share-url" type="text" readonly value="${escapeHtml(netShareLink(cloud.shareToken))}" onclick="this.select()" />
             <button type="button" class="btn-primary" onclick="copyShareLink()">Copy</button>
           </div>
-          <p class="cloud-note">Anyone with the link watches live in Player View. Signed-in players can jack in and move their own runner; you control everything else.</p>
           <div class="cloud-row">
             <button type="button" onclick="cloudSetShareToken('new')" title="The old link stops working">New Link</button>
             <button type="button" class="cloud-danger" onclick="cloudSetShareToken(null)">Stop Sharing</button>
           </div>`;
       } else {
         share = `
-          <p class="cloud-note">Not shared. A link lets your players watch this run live.</p>
+          <p class="cloud-note">Not shared.</p>
           <div class="cloud-row"><button type="button" class="btn-primary" onclick="cloudSetShareToken('new')">Create Share Link</button></div>`;
       }
       if (cloud.archId && location.protocol === 'file:') {
@@ -4961,7 +4942,7 @@
           if (cloud.charactersError) {
             picker = `<p class="cloud-msg">Couldn\u2019t load your character sheets: ${escapeHtml(cloud.charactersError)}</p>`;
           } else if (netrunners.length === 0) {
-            picker = '<p class="cloud-note">No Netrunner characters on your account yet. Give a character the Netrunner role in your character sheet, or jack in with just a handle below.</p>';
+            picker = '<p class="cloud-note">No Netrunners on your account.</p>';
           } else {
             picker = `<div class="cloud-list">${netrunners.map((c) => `
               <div class="cloud-list-item">
@@ -4974,7 +4955,7 @@
           }
         }
         html = `
-          <p class="cloud-note">${mine ? 'Switch the character your runner plays as. Your position stays the same.' : 'Pick one of your Netrunners from your character sheets. You start in the Lobby; click a floor (or drag your runner) to move.'}</p>
+          <p class="cloud-note">${mine ? 'Switch characters.' : 'Pick a Netrunner.'}</p>
           ${picker}
           <div class="cloud-divider">OR JACK IN WITH JUST A HANDLE</div>
           <div class="cloud-row">
@@ -4993,7 +4974,7 @@
                  </div>
                </div>`
             : '')
-          : cloudAccountFormHtml(isViewerMode() ? '' : 'Sign in to save architectures to the cloud and share them with your players.');
+          : '';
       } else {
         title = 'CLOUD // NET ARCHITECTURES';
         html = cloudGmPanelHtml();
