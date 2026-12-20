@@ -1773,9 +1773,9 @@
               <button type="button" data-dir="spend" class="sel" aria-pressed="true" onclick="setLedgerDir('spend')" title="Spent / used">−</button>
               <button type="button" data-dir="gain" aria-pressed="false" onclick="setLedgerDir('gain')" title="Earned / gained">+</button>
             </div>
-            <input id="ledgerAmount" type="number" min="1" placeholder="Amount" aria-label="Amount" class="field-input lg-in-amt" onkeydown="if(event.key==='Enter'){event.preventDefault();addLedgerEntry();}" />
-            <input id="ledgerNote" type="text" placeholder="What for…" aria-label="What for" class="field-input lg-in-note" onkeydown="if(event.key==='Enter'){event.preventDefault();addLedgerEntry();}" />
-            <input id="ledgerDate" type="text" placeholder="Date" aria-label="Date" title="Entries with the same date are bundled" class="field-input lg-in-date" />
+            <input id="ledgerAmount" type="number" autocomplete="off" min="1" placeholder="Amount" aria-label="Amount" class="field-input lg-in-amt" onkeydown="if(event.key==='Enter'){event.preventDefault();addLedgerEntry();}" />
+            <input id="ledgerNote" type="text" autocomplete="off" placeholder="What for…" aria-label="What for" class="field-input lg-in-note" onkeydown="if(event.key==='Enter'){event.preventDefault();addLedgerEntry();}" />
+            <input id="ledgerDate" type="text" autocomplete="off" placeholder="Date" aria-label="Date" title="Entries with the same date are bundled" class="field-input lg-in-date" />
             <button type="button" onclick="addLedgerEntry()" class="btn-red lg-in-log">LOG</button>
           </div>
 
@@ -3453,7 +3453,8 @@
       const box = document.getElementById('ledgerList');
       if (!box) return;
       const dateEl = document.getElementById('ledgerDate');
-      if (dateEl && !dateEl.value) dateEl.value = ledgerFormDate[ledgerView] || ledgerToday();
+      // Set the date ourselves on first render: browsers can refill text boxes after a reload with stale values.
+      if (dateEl && (!dateEl.dataset.ready || !dateEl.value)) { dateEl.dataset.ready = '1'; dateEl.value = ledgerFormDate[ledgerView] || ledgerToday(); }
       syncLedgerForm();
       renderLedgerTotals();
       const type = ledgerView;
