@@ -2864,6 +2864,33 @@
       { id: 'play_instrument_singing', name: 'Play Instrument (Singing)', stat: 'TECH', category: 'Performance Skills', x2: false, grantedByCyberware: true, grantedBy: 'AudioVox' }
     ];
 
+    // Medtech Medicine: Surgery = 2 per point; Medical Tech = Pharmaceuticals + Cryosystem points (each skill max 10).
+    const ROLE_GRANTED_SKILLS = [
+      { id: 'surgery', name: 'Surgery', stat: 'TECH', category: 'Technique Skills', x2: false, roleSkill: 'Medtech' },
+      { id: 'medical_tech', name: 'Medical Tech', stat: 'TECH', category: 'Technique Skills', x2: false, roleSkill: 'Medtech' }
+    ];
+    function getRoleSkillLevel(id) {
+      if (getHighestRoleRank('Medtech') <= 0) return 0;
+      const ms = state.identity?.medtechSpecialties || {};
+      if (id === 'surgery') return Math.min(10, (Number(ms.surgery) || 0) * 2);
+      if (id === 'medical_tech') return Math.min(10, (Number(ms.pharmaceuticals) || 0) + (Number(ms.cryosystem) || 0));
+      return 0;
+    }
+    function getRoleSkillLevelNote(id) {
+      const ms = state.identity?.medtechSpecialties || {};
+      if (id === 'surgery') return `Medicine: Surgery ${Number(ms.surgery) || 0} pt × 2`;
+      if (id === 'medical_tech') return `Medicine: Pharmaceuticals ${Number(ms.pharmaceuticals) || 0} + Cryosystem ${Number(ms.cryosystem) || 0}`;
+      return '';
+    }
+    // Add/remove the role skill rows when a role that grants them appears or goes away.
+    let lastRoleSkillKey = '';
+    function syncRoleSkillRows() {
+      const key = getHighestRoleRank('Medtech') > 0 ? 'medtech' : '';
+      if (key === lastRoleSkillKey) return;
+      lastRoleSkillKey = key;
+      if (document.getElementById('skillsContainer')) renderSkills();
+    }
+
     // ---- Subskill registry: premade, Custom Skill modal, and builder-defined (bsub_*) subskills ----
     function getAllExistingSubskills() {
       const out = [];
@@ -3064,7 +3091,9 @@
         if (knownSub) addConditionalSubskill(knownSub);
       });
 
-      return [...SKILL_DEFINITIONS, ...dynamicCwSkills, ...conditionalSubskills, ...customs];
+      const roleSkills = (state?.identity && getHighestRoleRank('Medtech') > 0)
+        ? ROLE_GRANTED_SKILLS.filter(r => r.roleSkill === 'Medtech') : [];
+      return [...SKILL_DEFINITIONS, ...dynamicCwSkills, ...roleSkills, ...conditionalSubskills, ...customs];
     }
 
     let state = createBlankState();
@@ -4810,7 +4839,7 @@
       const medPool = medRank;
       const medSpec = state.identity.medtechSpecialties || { surgery: 0, pharmaceuticals: 0, cryosystem: 0 };
       ['surgery', 'pharmaceuticals', 'cryosystem'].forEach(k => {
-        medSpec[k] = Math.max(0, Math.min(medRank, Number(medSpec[k]) || 0));
+        medSpec[k] = Math.max(0, Math.min(medRank, 5, Number(medSpec[k]) || 0));
       });
       let medTotal = medSpec.surgery + medSpec.pharmaceuticals + medSpec.cryosystem;
       if (medTotal > medPool) {
@@ -4866,6 +4895,7 @@
     }
 
     function recalculateAll() {
+      syncRoleSkillRows();
       recalculateAllCore();
       updateAcpaDerived();
       updateStatusBar();
@@ -5002,8 +5032,9 @@
       const allSkills = getAllSkillsCatalog();
       allSkills.forEach(sk => {
         const lookupId = sk.isSubskill ? sk.parentId : sk.id;
-        const rawLvl = Number(state.skills[lookupId]) || 0;
-        if (!sk.isSubskill) {
+        const roleSkillDef = ROLE_GRANTED_SKILLS.find(r => r.id === lookupId);
+        const rawLvl = roleSkillDef ? getRoleSkillLevel(lookupId) : (Number(state.skills[lookupId]) || 0);
+        if (!sk.isSubskill && !roleSkillDef) {
           totalSkillPts += sk.x2 ? (rawLvl * 2) : rawLvl;
         }
         const baseEl = document.getElementById(`skillBase_${sk.id}`);
@@ -5011,7 +5042,7 @@
         const statVal = d.effectiveStats[sk.stat] || 0;
         const hasSkillChip = (d.installedSkillChips || []).some(c => c.skillId === lookupId);
         const effLvl = hasSkillChip ? Math.max(rawLvl, 3) : rawLvl;
-        const cwBonus = d.cwSkillBonuses[lookupId] || 0;
+        const cwBonus = (d.cwSkillBonuses[lookupId] || 0) + (lookupId === 'surgery' ? (Number(d.surgeryBonus) || 0) : 0);
         const cwSubBonus = sk.isSubskill ? (d.cwSubskillBonuses?.[sk.id] || 0) : 0;
         const injSubBonus = sk.isSubskill ? (d.injuryEffects?.subskillMods?.[sk.id] || 0) : 0;
         const customSubBonus = sk.isSubskill ? (Number(sk.subskillBonus) || 0) : 0;
@@ -5021,14 +5052,18 @@
         const motoBonus = (nomadMotoRank > 0 && NOMAD_MOTO_SKILLS.has(lookupId)) ? nomadMotoRank : 0;
         const totalBase = statVal + effLvl + cwBonus + cwSubBonus + injSubBonus + customSubBonus + drugBonus + fieldBonus + soloSkillBonus + motoBonus + d.woundPenalty;
         baseEl.textContent = totalBase;
+        if (roleSkillDef) { const lvlEl = document.getElementById(`skillRoleLvl_${sk.id}`); if (lvlEl) lvlEl.textContent = String(rawLvl); }
 
         const breakdownParts = [`${sk.stat}: ${statVal}`];
         if (hasSkillChip) {
           breakdownParts.push(`Skill Chip: ${effLvl} (sets LVL to 3 unless higher; base ${rawLvl})`);
+        } else if (roleSkillDef) {
+          breakdownParts.push(`LVL: ${rawLvl} (${getRoleSkillLevelNote(lookupId)})`);
         } else {
           breakdownParts.push(`LVL: ${rawLvl}${sk.isSubskill ? ' (Inherited)' : ''}`);
         }
         (d.cwSkillSources?.[lookupId] || []).forEach(src => breakdownParts.push(`${src.name}: +${src.bonus}`));
+        if (lookupId === 'surgery' && Number(d.surgeryBonus)) breakdownParts.push(`Cyberware (Surgery): +${Number(d.surgeryBonus)}`);
         if (sk.isSubskill) {
           if (customSubBonus !== 0) {
             breakdownParts.push(`Subskill Mod: ${customSubBonus >= 0 ? '+' : ''}${customSubBonus}`);
@@ -5065,20 +5100,9 @@
       if (skillPtsEl) skillPtsEl.textContent = totalSkillPts;
 
       const surgeryEl = document.getElementById('medtechSurgeryBaseDisplay');
-      if (surgeryEl) {
-        const medRank = getHighestRoleRank('Medtech');
-        const surgeryRank = medRank > 0 ? ((Number(state.identity.medtechSpecialties?.surgery) || 0) * 2) : 0;
-        const surgeryBonus = Number(d.surgeryBonus) || 0;
-        surgeryEl.textContent = (d.effectiveStats.TECH || 0) + surgeryRank + surgeryBonus + d.woundPenalty;
-      }
-
+      if (surgeryEl) surgeryEl.textContent = document.getElementById('skillBase_surgery')?.textContent || '0';
       const medTechEl = document.getElementById('medtechMedicalTechBaseDisplay');
-      if (medTechEl) {
-        const medRank = getHighestRoleRank('Medtech');
-        const pharmaRank = medRank > 0 ? (Number(state.identity.medtechSpecialties?.pharmaceuticals) || 0) : 0;
-        const cryoRank = medRank > 0 ? (Number(state.identity.medtechSpecialties?.cryosystem) || 0) : 0;
-        medTechEl.textContent = (d.effectiveStats.TECH || 0) + pharmaRank + cryoRank + d.woundPenalty;
-      }
+      if (medTechEl) medTechEl.textContent = document.getElementById('skillBase_medical_tech')?.textContent || '0';
 
       (state.weapons || []).forEach((w, idx) => {
         const atkEl = document.getElementById(`weaponAtk_${idx}`);
@@ -6363,20 +6387,20 @@
           medBox.innerHTML = `
             <div class="flex items-center justify-between font-black uppercase text-netred-crimson">
               <span>MEDICINE SPECIALTIES (${used}/${medRank} PTS)</span>
-              <span>SURGERY: <strong id="medtechSurgeryBaseDisplay">0</strong> &bull; MED TECH: <strong id="medtechMedicalTechBaseDisplay">0</strong></span>
+              <span>SURGERY <strong id="medtechSurgeryBaseDisplay">0</strong> &bull; MEDICAL TECH <strong id="medtechMedicalTechBaseDisplay">0</strong></span>
             </div>
             <div class="grid grid-cols-3 gap-1.5 font-bold">
               <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
                 <span>Surgery (+2/pt)</span>
-                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('med', 'surgery', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${medRank}" value="${ms.surgery || 0}" oninput="updateMedtechSpec('surgery', this.value)" class="red-input spec-input text-center py-0 px-0.5" aria-label="surgery" /><button type="button" class="step-btn no-print" onclick="stepSpecialty('med', 'surgery', 1)" aria-label="Increase">+</button></span>
+                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('med', 'surgery', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${Math.min(medRank, 5)}" value="${ms.surgery || 0}" oninput="updateMedtechSpec('surgery', this.value)" class="red-input spec-input text-center py-0 px-0.5" aria-label="surgery" /><button type="button" class="step-btn no-print" onclick="stepSpecialty('med', 'surgery', 1)" aria-label="Increase">+</button></span>
               </div>
               <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
-                <span>Pharma</span>
-                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('med', 'pharmaceuticals', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${medRank}" value="${ms.pharmaceuticals || 0}" oninput="updateMedtechSpec('pharmaceuticals', this.value)" class="red-input spec-input text-center py-0 px-0.5" aria-label="pharmaceuticals" /><button type="button" class="step-btn no-print" onclick="stepSpecialty('med', 'pharmaceuticals', 1)" aria-label="Increase">+</button></span>
+                <span>Pharma (+1/pt)</span>
+                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('med', 'pharmaceuticals', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${Math.min(medRank, 5)}" value="${ms.pharmaceuticals || 0}" oninput="updateMedtechSpec('pharmaceuticals', this.value)" class="red-input spec-input text-center py-0 px-0.5" aria-label="pharmaceuticals" /><button type="button" class="step-btn no-print" onclick="stepSpecialty('med', 'pharmaceuticals', 1)" aria-label="Increase">+</button></span>
               </div>
               <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
-                <span>Cryosys</span>
-                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('med', 'cryosystem', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${medRank}" value="${ms.cryosystem || 0}" oninput="updateMedtechSpec('cryosystem', this.value)" class="red-input spec-input text-center py-0 px-0.5" aria-label="cryosystem" /><button type="button" class="step-btn no-print" onclick="stepSpecialty('med', 'cryosystem', 1)" aria-label="Increase">+</button></span>
+                <span>Cryosys (+1/pt)</span>
+                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('med', 'cryosystem', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${Math.min(medRank, 5)}" value="${ms.cryosystem || 0}" oninput="updateMedtechSpec('cryosystem', this.value)" class="red-input spec-input text-center py-0 px-0.5" aria-label="cryosystem" /><button type="button" class="step-btn no-print" onclick="stepSpecialty('med', 'cryosystem', 1)" aria-label="Increase">+</button></span>
               </div>
             </div>
           `;
@@ -6420,7 +6444,8 @@
       tech: { role: 'Tech', obj: 'techSpecialties', update: () => updateTechSpec, pool: r => r * 2,
         keys: ['field', 'upgrade', 'fabrication', 'invention'] },
       med: { role: 'Medtech', obj: 'medtechSpecialties', update: () => updateMedtechSpec, pool: r => r,
-        keys: ['surgery', 'pharmaceuticals', 'cryosystem'] }
+        keys: ['surgery', 'pharmaceuticals', 'cryosystem'],
+        max: { surgery: r => Math.min(r, 5), pharmaceuticals: r => Math.min(r, 5), cryosystem: r => Math.min(r, 5) } }
     };
     // −/+ on a specialty: steps by the ability's cost and never pushes points out of another specialty.
     function stepSpecialty(group, key, dir) {
@@ -6866,7 +6891,9 @@
                 <span class="bg-gray-100 border border-gray-300 px-1" title="Fabricate Base">F:<strong id="skillSpecFab_${sk.id}">0</strong></span>
                 <span class="bg-gray-100 border border-gray-300 px-1" title="Invention Base">I:<strong id="skillSpecInv_${sk.id}">0</strong></span>
               </div>
-              <input type="number" min="0" max="10" value="${Number(state.skills[sk.id]) || 0}" oninput="updateSkillLevel('${sk.id}', this.value)" class="field-input w-11 text-center font-bold py-0.5 px-1 text-xs" />
+              ${sk.roleSkill
+                ? `<span class="bg-netred-border text-white px-1 text-[8px] font-black uppercase" title="Set by the Medicine specialties">${escapeHtml(sk.roleSkill)}</span><span id="skillRoleLvl_${sk.id}" class="w-11 text-center font-black text-xs py-0.5" title="Set by the Medicine specialties">${getRoleSkillLevel(sk.id)}</span>`
+                : `<input type="number" min="0" max="10" value="${Number(state.skills[sk.id]) || 0}" oninput="updateSkillLevel('${sk.id}', this.value)" class="field-input w-11 text-center font-bold py-0.5 px-1 text-xs" />`}
               <button type="button" id="skillBase_${sk.id}" data-breakdown-trigger="true" class="border border-netred-crimson bg-[#fff4f4] w-9 py-0.5 text-center font-black text-netred-crimson text-xs cursor-pointer hover:bg-netred-crimson hover:text-white">0</button>
               ${isUserCustom ? `<button type="button" onclick="removeCustomSkill('${escapeHtml(sk.id)}')" class="btn-remove-x no-print" title="Remove custom skill">×</button>` : ''}
             </div>
@@ -8250,7 +8277,7 @@
           const skDef = allSkills.find(s => s.id === chip.skillId);
           defaultHl = '7';
           defaultHum = '2';
-          allSkills.forEach(sk => {
+          allSkills.filter(sk => !sk.roleSkill).forEach(sk => {
             const opt = document.createElement('option');
             opt.value = sk.id;
             opt.textContent = `${sk.name} (${sk.stat}${sk.x2 ? ', x2' : ''})`;
