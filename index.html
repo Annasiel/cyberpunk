@@ -10,6 +10,10 @@
     if (/Android/i.test(navigator.userAgent) && /Firefox\//.test(navigator.userAgent)) {
       document.documentElement.classList.add('ff-android');
     }
+    // GM link (?gm=<code>): show the read-only view instead of the editable sheet.
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test((new URLSearchParams(location.search).get('gm') || '').trim())) {
+      document.documentElement.classList.add('gm-mode');
+    }
     // Theme before first paint: saved choice, else the device setting.
     (function () {
       var t = null;
@@ -404,6 +408,99 @@
     #acpaBody .acpa-card:nth-child(even) { background-color: #eeeef0; }
     #weaponsBody > .dark-box:nth-child(even) { background-color: #eeeef0; }
     @media (min-width: 768px) { #weaponsBody > .dark-box:nth-child(even) { background-color: #f6f6f7; } }
+
+    /* ---- GM link view ---- */
+    .gm-view { display: none; }
+    html.gm-mode .gm-view { display: block; }
+    html.gm-mode .blueprint-canvas, html.gm-mode #sheetTabsMobile { display: none !important; }
+    html.gm-mode body { padding-bottom: 0 !important; min-height: 100vh; background-color: #dfe3e8;
+      background-image: linear-gradient(to right, rgba(178, 0, 0, 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(178, 0, 0, 0.06) 1px, transparent 1px);
+      background-size: 20px 20px; }
+    .gm-msg { max-width: 34rem; margin: 18vh auto 0; padding: 18px 20px; background: #fff; border: 2px solid #111; box-shadow: 4px 4px 0 #111;
+      font-family: "Courier New", Courier, monospace; font-weight: 900; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; text-align: center; }
+    .gm-wrap { max-width: 1100px; margin: 0 auto; padding: 16px 14px 28px; font-family: "Courier New", Courier, monospace; color: #111; }
+    .gm-head { display: flex; align-items: center; gap: 14px; padding: 12px 14px; background: #b20000; color: #fff; border: 2px solid #111; box-shadow: 4px 4px 0 #111;
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%); }
+    .gm-portrait { width: 64px; height: 64px; flex: 0 0 auto; object-fit: cover; border: 2px solid #fff; background: #111;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+    .gm-id { min-width: 0; flex: 1; }
+    .gm-id h1 { margin: 0; font-size: 26px; line-height: 1.05; font-weight: 900; text-transform: uppercase; letter-spacing: .03em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .gm-roles { margin-top: 3px; font-size: 11px; font-weight: 900; letter-spacing: .08em; color: #ffd2d2; }
+    .gm-roles b { color: #fff; }
+    .gm-roles span { margin: 0 6px; opacity: .6; }
+    .gm-head-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: 0 0 auto; }
+    .gm-badge { background: #111; color: #fff; padding: 3px 8px; font-size: 9px; font-weight: 900; letter-spacing: .1em; }
+    .gm-live { display: inline-flex; align-items: center; gap: 6px; font-size: 9px; font-weight: 900; letter-spacing: .08em; color: #fff; }
+    .gm-live i { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 2px rgba(74,222,128,.3); }
+    .gm-live.is-stale i { background: #fbbf24; box-shadow: 0 0 0 2px rgba(251,191,36,.3); }
+    .gm-vitals { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 14px 0; }
+    .gm-tile { background: #fff; border: 2px solid #111; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .gm-tile > span { font-size: 9px; font-weight: 900; letter-spacing: .1em; color: #777; }
+    .gm-tile b { font-size: 20px; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .gm-tile b .gm-nw { white-space: nowrap; }
+    .gm-tile b small { font-size: 11px; color: #888; }
+    .gm-tile em { font-style: normal; font-size: 9px; font-weight: 900; letter-spacing: .06em; color: #555; text-transform: uppercase; }
+    .gm-tile.is-warn { border-color: #b45309; } .gm-tile.is-warn b { color: #b45309; }
+    .gm-tile.is-bad { border-color: #b20000; background: #fff4f4; } .gm-tile.is-bad b { color: #b20000; }
+    .gm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+    .gm-card { background: #fff; border: 2px solid #111; min-width: 0; }
+    .gm-card.gm-span { grid-column: 1 / -1; }
+    .gm-card h2 { margin: 0; padding: 5px 10px; background: #111; color: #fff; font-size: 11px; font-weight: 900; letter-spacing: .1em; }
+    .gm-card h2 small { font-size: 9px; color: #aaa; margin-left: 6px; letter-spacing: .06em; }
+    .gm-card-body { padding: 8px 10px; font-size: 12px; }
+    .gm-stats { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+    .gm-stat { text-align: center; padding: 4px 2px; background: #f6f6f7; }
+    .gm-stat span { display: block; font-size: 9px; font-weight: 900; letter-spacing: .08em; color: #777; }
+    .gm-stat b { display: block; font-size: 20px; font-weight: 900; line-height: 1.1; }
+    .gm-stat em { display: block; font-style: normal; font-size: 8px; color: #999; }
+    .gm-stat.is-mod b { color: #b20000; }
+    .gm-table { width: 100%; border-collapse: collapse; }
+    .gm-table th { text-align: left; font-size: 9px; letter-spacing: .08em; color: #777; padding: 2px 6px 4px; border-bottom: 1.5px solid #111; }
+    .gm-table td { padding: 5px 6px; border-bottom: 1px solid #e6e6e9; vertical-align: top; }
+    .gm-table tbody tr:nth-child(even) td { background: #f6f6f7; }
+    .gm-table td em { display: block; font-style: normal; font-size: 10px; color: #888; }
+    .gm-table .gm-num { font-weight: 900; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .gm-skills, .gm-list { list-style: none; margin: 0; padding: 0; }
+    .gm-skills li { display: flex; align-items: baseline; gap: 8px; padding: 3px 4px; }
+    .gm-skills li:nth-child(even) { background: #f6f6f7; }
+    .gm-skills li span { flex: 1; min-width: 0; }
+    .gm-skills li span i { font-style: normal; color: #b20000; font-size: 10px; }
+    .gm-skills li em { font-style: normal; color: #888; width: 1.6rem; text-align: right; font-variant-numeric: tabular-nums; }
+    .gm-skills li b { width: 1.8rem; text-align: right; color: #b20000; font-variant-numeric: tabular-nums; }
+    .gm-skills li.gm-sub span { color: #555; font-size: 11px; }
+    .gm-skills li.gm-cat { background: none !important; margin-top: 6px; padding: 2px 0; font-size: 9px; font-weight: 900; letter-spacing: .1em; color: #777; border-bottom: 1px solid #ddd; }
+    .gm-skills li.gm-cat:first-child { margin-top: 0; }
+    .gm-list li { display: flex; gap: 10px; padding: 5px 4px; border-left: 3px solid transparent; }
+    .gm-list li:nth-child(even) { background: #f6f6f7; }
+    .gm-list li span { flex: 0 0 38%; font-weight: 900; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; }
+    .gm-list li span i { font-style: normal; font-weight: 400; text-transform: none; color: #888; }
+    .gm-list li b { flex: 1; min-width: 0; font-weight: 400; }
+    .gm-list li.is-bad { border-left-color: #b20000; }
+    .gm-list li.is-warn { border-left-color: #b45309; }
+    .gm-list li.is-muted { opacity: .6; }
+    .gm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .gm-chips span { padding: 3px 8px; background: #f3f3f4; border: 1px solid #d4d4d8; font-size: 11px; }
+    .gm-res { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .gm-res div { padding: 6px 8px; background: #f6f6f7; }
+    .gm-res span { display: block; font-size: 9px; font-weight: 900; letter-spacing: .08em; color: #777; }
+    .gm-res b { font-size: 16px; font-variant-numeric: tabular-nums; }
+    .gm-res b small { font-size: 10px; color: #888; }
+    .gm-foot { margin-top: 14px; text-align: center; font-size: 10px; color: #888; letter-spacing: .04em; }
+    .gm-link-note { font-size: 12px; line-height: 1.5; }
+    .gm-link-note code { background: #f3f3f4; padding: 1px 4px; }
+    .gm-link-row { display: flex; gap: 6px; }
+    .gm-link-row .field-input { flex: 1; min-width: 0; height: 34px; font-size: 12px; background: #f4f4f5; }
+    @media (max-width: 760px) {
+      .gm-vitals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .gm-grid { grid-template-columns: minmax(0, 1fr); }
+      .gm-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .gm-res { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .gm-head { flex-wrap: wrap; }
+      .gm-head-side { flex-direction: row; align-items: center; width: 100%; justify-content: space-between; }
+      .gm-id h1 { font-size: 21px; }
+      .gm-list li span { flex-basis: 42%; }
+    }
+    @media print { .gm-head { box-shadow: none; } }
   </style>
 </head>
 <body class="min-h-screen">
@@ -443,6 +540,15 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+  <div id="gmLinkModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="GM link" data-no-autosave="true">
+    <div class="red-box max-w-lg w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)]">
+      <div class="section-bar">
+        <span>GM LINK</span>
+        <button type="button" onclick="closeGmLinkModal()" class="text-white font-black px-1" aria-label="Close">×</button>
+      </div>
+      <div id="gmLinkBody" class="p-4 space-y-3"></div>
     </div>
   </div>
   <input id="portraitFile" type="file" accept="image/*" class="hidden" data-no-autosave="true" onchange="onPortraitFile(this)" />
@@ -1159,6 +1265,7 @@
   </div>
 
   <!-- Outer Blueprint Container -->
+  <div id="gmView" class="gm-view" aria-live="polite"></div>
   <div class="blueprint-canvas max-w-[1360px] mx-auto p-3.5 sm:p-4 space-y-3.5">
     <!-- STATUS BAR + TABS (stay on screen) -->
     <div id="sheetTopBar" class="sheet-topbar no-print">
@@ -1915,6 +2022,7 @@
               <button type="button" id="sbAccountBtn" onclick="openSupabaseConfigModal()" class="btn-dark py-1 px-2 text-[10px]">SIGN IN</button>
               <button type="button" id="sbSaveBtn" onclick="saveToSupabase(false)" class="btn-red py-1 px-2 text-[10px]">CLOUD SAVE</button>
               <button type="button" id="sbLoadBtn" onclick="openSupabaseLoadModal()" class="btn-outline py-1 px-2 text-[10px]">CLOUD LOAD</button>
+              <button type="button" onclick="openGmLinkModal()" class="btn-outline py-1 px-2 text-[10px]" title="Read-only, auto-updating link for your GM">GM LINK</button>
               <button type="button" id="sbDeleteActiveBtn" onclick="requestDeleteActiveCloudSheet()" class="btn-outline py-1 px-2 text-[10px] text-netred-crimson border-netred-crimson hidden" title="Delete currently linked cloud sheet">DELETE</button>
               <button type="button" id="themeToggle" onclick="toggleTheme()" class="theme-toggle btn-outline py-1 px-2 text-[10px] sm:ml-auto" aria-pressed="false"><span class="tt-icon" aria-hidden="true">☾</span><span class="tt-label">DARK MODE</span></button>
               <button type="button" onclick="openConfirmModal()" class="btn-outline py-1 px-2 text-[10px] text-netred-crimson border-netred-crimson" title="Start a blank sheet and clear the copy saved on this device">CLEAR SHEET</button>
@@ -4112,6 +4220,7 @@
     function addAcpa() {
       getAcpaList().push(createBlankAcpa());
       acpaChanged(true);
+      scheduleCloudAutosave();   // its button is in the section header, which the autosave listener skips
       document.querySelector(`#acpaBody [data-acpa="${state.acpas.length - 1}"]`)?.scrollIntoView({ block: 'nearest' });
     }
     function removeAcpa(i) {
@@ -4235,6 +4344,336 @@
       if (!Array.isArray(list) || !list[j]) return;
       list.splice(j, 1);
       acpaChanged(true);
+    }
+
+    // ---------- GM link: a read-only, auto-updating view of a cloud-saved sheet ----------
+    // The link is this page + ?gm=<share token>. The GM's browser reads the sheet through the
+    // get_shared_sheet() database function (see gm-link-setup.sql), which only returns the row
+    // whose share_token matches, so links can't be guessed or listed.
+    const GM_POLL_MS = 8000;
+    const GM_TOKEN_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const GM_VIEW_TOKEN = (() => {
+      try { const t = (new URLSearchParams(location.search).get('gm') || '').trim(); return GM_TOKEN_RE.test(t) ? t.toLowerCase() : ''; }
+      catch (e) { return ''; }
+    })();
+    const gmView = { client: null, lastJson: '', changedAt: 0, checkedAt: 0, timer: null, tick: null, failures: 0 };
+
+    function gmNewToken() {
+      if (window.crypto?.randomUUID) return crypto.randomUUID();
+      const b = crypto.getRandomValues(new Uint8Array(16));
+      b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+      const hex = [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+      return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+    }
+    function gmLinkFor(token) {
+      return `${location.origin}${location.pathname}?gm=${token}`;
+    }
+
+    // ---- GM side ----
+    function startGmView() {
+      document.title = 'GM view — Cyberpunk RED';
+      const root = document.getElementById('gmView');
+      if (root) root.innerHTML = '<div class="gm-msg">Loading character…</div>';
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') { gmShowMessage("Couldn't reach the cloud service. Check your connection and reload."); return; }
+      const cfg = getSavedSupabaseConfig();
+      gmView.client = window.supabase.createClient(cfg.url, cfg.anonKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+      gmFetch();
+      gmView.timer = setInterval(() => { if (document.visibilityState === 'visible') gmFetch(); }, GM_POLL_MS);
+      gmView.tick = setInterval(gmUpdateLiveLabel, 15000);
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') gmFetch(); });
+    }
+
+    function gmShowMessage(text) {
+      const root = document.getElementById('gmView');
+      if (root) root.innerHTML = `<div class="gm-msg">${escapeHtml(text)}</div>`;
+    }
+
+    let gmFetching = false;
+    async function gmFetch() {
+      if (gmFetching || !gmView.client) return;
+      gmFetching = true;
+      try {
+        const { data, error } = await gmView.client.rpc('get_shared_sheet', { p_token: GM_VIEW_TOKEN });
+        if (error) throw error;
+        gmView.checkedAt = Date.now();
+        gmView.failures = 0;
+        const row = Array.isArray(data) ? data[0] : data;
+        if (!row || !row.sheet_data) {
+          gmView.lastJson = '';
+          gmShowMessage('This GM link is no longer active. Ask the player for a new one.');
+          return;
+        }
+        const sheet = typeof row.sheet_data === 'string' ? JSON.parse(row.sheet_data) : row.sheet_data;
+        const json = JSON.stringify(sheet);
+        if (json !== gmView.lastJson) {
+          gmView.lastJson = json;
+          gmView.changedAt = Date.now();
+          gmApplySheet(sheet);
+          renderGmView();
+        } else {
+          gmUpdateLiveLabel();
+        }
+      } catch (err) {
+        gmView.failures += 1;
+        const missing = err && (err.code === 'PGRST202' || /get_shared_sheet/i.test(String(err.message || '')));
+        if (missing) gmShowMessage("GM links aren't set up on this sheet's database yet.");
+        else if (!gmView.lastJson) gmShowMessage("Couldn't load this character. Retrying…");
+        else gmUpdateLiveLabel();
+      } finally {
+        gmFetching = false;
+      }
+    }
+
+    // Run the sheet's own rules engine on the shared data (hidden), so every number matches the player's sheet.
+    function gmApplySheet(sheet) {
+      state = buildStateFromIncoming(sheet);
+      syncFormFromState();
+      recalculateAll();
+    }
+
+    function gmAgo(ms) {
+      const s = Math.max(0, Math.round((Date.now() - ms) / 1000));
+      if (s < 10) return 'just now';
+      if (s < 60) return `${s}s ago`;
+      const m = Math.round(s / 60);
+      if (m < 60) return `${m} min ago`;
+      return new Date(ms).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    }
+    function gmUpdateLiveLabel() {
+      const el = document.getElementById('gmLive');
+      if (!el) return;
+      const stale = gmView.failures >= 3;
+      el.classList.toggle('is-stale', stale);
+      el.querySelector('.gm-live-text').textContent = stale ? 'RECONNECTING…' : `LIVE · CHANGED ${gmAgo(gmView.changedAt).toUpperCase()}`;
+    }
+
+    function gmText(id) { return (document.getElementById(id)?.textContent || '').trim(); }
+    function gmVal(id) { const el = document.getElementById(id); return el ? String(el.value ?? el.textContent ?? '').trim() : ''; }
+
+    function gmSection(title, body, extraClass = '') {
+      return body ? `<section class="gm-card ${extraClass}"><h2>${title}</h2><div class="gm-card-body">${body}</div></section>` : '';
+    }
+
+    function renderGmView() {
+      const root = document.getElementById('gmView');
+      if (!root) return;
+      const d = lastDerived || {};
+      const esc = escapeHtml;
+      const fmt = n => Number(n || 0).toLocaleString('en-US');
+      const id = state.identity || {};
+      const roles = (id.roles || []).filter(r => r && r.role);
+      const portrait = typeof state.portrait === 'string' && state.portrait.startsWith('data:image/') ? state.portrait : '';
+
+      // header
+      const head = `
+        <header class="gm-head">
+          ${portrait ? `<img class="gm-portrait" src="${portrait}" alt="" />` : ''}
+          <div class="gm-id">
+            <h1>${esc((id.handle || '').trim() || 'Unnamed edgerunner')}</h1>
+            <div class="gm-roles">${roles.length ? roles.map(r => `${esc(r.role.toUpperCase())} <b>${Number(r.rank) || 0}</b>`).join('<span>·</span>') : 'NO ROLE'}</div>
+          </div>
+          <div class="gm-head-side">
+            <span class="gm-badge">GM VIEW · READ-ONLY</span>
+            <span id="gmLive" class="gm-live"><i></i><span class="gm-live-text"></span></span>
+          </div>
+        </header>`;
+
+      // vitals
+      const wound = gmText('statusWound') || 'UNINJURED';
+      const armorLoc = loc => { const a = state.armor?.[loc] || {}; return Number(a.maxSp) ? `${Number(a.currSp) || 0}/${Number(a.maxSp)}` : '—'; };
+      const tile = (label, value, sub = '', cls = '') => `<div class="gm-tile ${cls}"><span>${label}</span><b>${value}</b>${sub ? `<em>${sub}</em>` : ''}</div>`;
+      const curHp = Number(state.currentHp) || 0, maxHp = Number(d.maxHp) || 0;
+      const vitals = `
+        <div class="gm-vitals">
+          ${tile('HP', `${curHp}<small>/${maxHp}</small>`, esc(wound), curHp <= 0 ? 'is-bad' : (curHp < maxHp / 2 ? 'is-warn' : ''))}
+          ${tile('HUMANITY', `${esc(gmText('currentHumDisplay') || '0')}<small>/${esc(gmText('maxHumDisplay') || '0')}</small>`)}
+          ${tile('LUCK', `${Number(state.currentLuck) || 0}<small>/${Number(state.stats?.LUCK) || 0}</small>`)}
+          ${tile('INIT', esc(gmText('statusInit') || '0'))}
+          ${tile('DEATH SAVE', esc(String(d.deathSave ?? gmText('deathSaveDisplay') ?? '')))}
+          ${tile('ARMOR', `<span class="gm-nw">${armorLoc('head')}<small> H</small></span> <span class="gm-nw">${armorLoc('body')}<small> B</small></span>`, Number(state.armor?.shield?.maxSp) ? `SHIELD ${armorLoc('shield')}` : '')}
+        </div>`;
+
+      const cards = [];
+
+      // stats
+      const STAT_ORDER = ['INT', 'REF', 'DEX', 'TECH', 'COOL', 'WILL', 'LUCK', 'MOVE', 'BODY', 'EMP'];
+      cards.push(gmSection('STATS', `<div class="gm-stats">${STAT_ORDER.map(k => {
+        const base = Number(state.stats?.[k]) || 0;
+        const eff = d.effectiveStats?.[k] ?? base;
+        const diff = String(eff) !== String(base);
+        return `<div class="gm-stat ${diff ? 'is-mod' : ''}"><span>${k}</span><b>${esc(String(eff))}</b>${diff ? `<em>base ${base}</em>` : ''}</div>`;
+      }).join('')}</div>`, 'gm-span'));
+
+      // weapons
+      const catalog = getAllSkillsCatalog();
+      const weapons = (state.weapons || []).filter(w => w && (w.name || w.dmg));
+      if (weapons.length) {
+        cards.push(gmSection('WEAPONS', `<table class="gm-table"><thead><tr><th>WEAPON</th><th>ATK</th><th>DMG</th><th>ROF</th><th>MAG</th></tr></thead><tbody>${weapons.map(w => {
+          const idx = state.weapons.indexOf(w);
+          const sk = catalog.find(s => s.id === w.skillId);
+          return `<tr><td><b>${esc(w.name || '—')}</b>${sk ? `<em>${esc(sk.name)}</em>` : ''}</td><td class="gm-num">${esc(gmText(`weaponAtk_${idx}`) || '')}</td><td class="gm-num">${esc(w.dmg || '')}</td><td class="gm-num">${esc(String(w.rof ?? ''))}</td><td class="gm-num">${Number(w.magMax) ? `${Number(w.magCurr) || 0}/${Number(w.magMax)}` : '—'}</td></tr>`;
+        }).join('')}</tbody></table>`, 'gm-span'));
+      }
+
+      // skills: trained ones (plus role skills and conditional subskills), grouped by category
+      const lvlOf = sk => (ROLE_GRANTED_SKILLS.some(r => r.id === sk.id) ? getRoleSkillLevel(sk.id) : (Number(state.skills?.[sk.id]) || 0));
+      const skillRows = [];
+      SKILL_CATEGORIES.forEach(cat => {
+        const rows = [];
+        catalog.filter(s => s.category === cat && !s.isSubskill).forEach(sk => {
+          const lvl = lvlOf(sk);
+          const subs = catalog.filter(sub => sub.isSubskill && sub.parentId === sk.id);
+          if (lvl > 0) rows.push(`<li><span>${esc(sk.name)}${sk.x2 ? ' <i>×2</i>' : ''}</span><em>${lvl}</em><b>${esc(gmText(`skillBase_${sk.id}`))}</b></li>`);
+          subs.forEach(sub => rows.push(`<li class="gm-sub"><span>↳ ${esc(sub.name)}</span><em></em><b>${esc(gmText(`skillBase_${sub.id}`))}</b></li>`));
+        });
+        if (rows.length) skillRows.push(`<li class="gm-cat">${esc(cat.replace(/ Skills$/, '').toUpperCase())}</li>${rows.join('')}`);
+      });
+      if (skillRows.length) cards.push(gmSection('SKILLS <small>LVL · BASE</small>', `<ul class="gm-skills">${skillRows.join('')}</ul>`));
+
+      // cyberware: read from the installed slots
+      const cwGroups = [];
+      document.querySelectorAll('.cyberware-block').forEach(block => {
+        const title = (block.querySelector('.sub-section-bar > span')?.textContent || '').trim();
+        const items = [...block.querySelectorAll('.cw-select')].map(s => s.value).filter(v => v && !/empty slot/i.test(v));
+        if (items.length) cwGroups.push(`<li><span>${esc(title)}</span><b>${items.map(esc).join(', ')}</b></li>`);
+      });
+      if (cwGroups.length || state.isFbc) cards.push(gmSection(`CYBERWARE${state.isFbc ? ' <small>FULL BODY CONVERSION</small>' : ''}`, `<ul class="gm-list">${cwGroups.join('') || '<li><span>—</span><b>None</b></li>'}</ul>`));
+
+      // role abilities
+      const roleBits = [];
+      const ca = id.soloCombatAwareness || {};
+      const caNames = { threatDetection: 'Threat Detection', precisionAttack: 'Precision Attack', initiativeReaction: 'Initiative Reaction', spotWeakness: 'Spot Weakness', damageDeflection: 'Damage Deflection', fumbleRecovery: 'Fumble Recovery' };
+      const caList = Object.entries(caNames).filter(([k]) => Number(ca[k])).map(([k, n]) => `${n} ${Number(ca[k])}`);
+      if (getHighestRoleRank('Solo') > 0 && caList.length) roleBits.push(`<li><span>Combat Awareness</span><b>${caList.join(' · ')}</b></li>`);
+      const ts = id.techSpecialties || {};
+      const tsList = ['field', 'upgrade', 'fabrication', 'invention'].filter(k => Number(ts[k])).map(k => `${k[0].toUpperCase() + k.slice(1)} ${Number(ts[k])}`);
+      if (getHighestRoleRank('Tech') > 0 && tsList.length) roleBits.push(`<li><span>Maker</span><b>${tsList.join(' · ')}</b></li>`);
+      const ms = id.medtechSpecialties || {};
+      const msList = [['surgery', 'Surgery'], ['pharmaceuticals', 'Pharmaceuticals'], ['cryosystem', 'Cryosystem']].filter(([k]) => Number(ms[k])).map(([k, n]) => `${n} ${Number(ms[k])}`);
+      if (getHighestRoleRank('Medtech') > 0 && msList.length) roleBits.push(`<li><span>Medicine</span><b>${msList.join(' · ')}</b></li>`);
+      if (roleBits.length) cards.push(gmSection('ROLE ABILITIES', `<ul class="gm-list">${roleBits.join('')}</ul>`));
+
+      // condition: injuries, drugs in effect, addictions, penalties
+      const cond = [];
+      (state.injuries || []).forEach(inj => {
+        const def = CRITICAL_INJURIES_CATALOG.find(c => c.id === inj.injuryId);
+        if (def) cond.push(`<li class="${inj.quickFixed ? 'is-muted' : 'is-bad'}"><span>${esc(def.name)}${inj.quickFixed ? ' <i>quick-fixed</i>' : ''}</span><b>${esc(def.effect || '')}</b></li>`);
+      });
+      const drugsCat = getAllDrugsCatalog();
+      (state.drugs || []).forEach(dr => {
+        const def = drugsCat.find(c => c.id === dr.drugId);
+        if (!def) return;
+        if (dr.on) cond.push(`<li class="is-warn"><span>${esc(def.name)}</span><b>Active (high)</b></li>`);
+        if (dr.addicted) cond.push(`<li class="is-bad"><span>${esc(def.name)}</span><b>Addicted</b></li>`);
+      });
+      if (Number(d.woundPenalty)) cond.push(`<li class="is-warn"><span>Penalty to all actions</span><b>${Number(d.woundPenalty)}</b></li>`);
+      if (cond.length) cards.push(gmSection('CONDITION', `<ul class="gm-list">${cond.join('')}</ul>`));
+
+      // ACPA
+      const suits = (state.acpas || []).map(a => ({ a, b: getAcpaBuild(a) })).filter(x => x.b);
+      if (suits.length) cards.push(gmSection('ACPA', `<ul class="gm-list">${suits.map(({ a, b }) => `<li class="${a.inSuit ? 'is-warn' : ''}"><span>${esc(b.label)}${a.inSuit ? ' <i>piloting</i>' : ''}</span><b>HP ${b.curHp}/${b.hp} · SP ${b.curSp}/${b.sp} · ${esc(fmtMods(b.mods))}</b></li>`).join('')}</ul>`));
+
+      // gear
+      const gearItems = [];
+      (state.gear || []).filter(g => g && (g.name || '').trim()).forEach(g => gearItems.push(`${esc(g.name.trim())}${Number(g.qty) > 1 ? ` ×${Number(g.qty)}` : ''}`));
+      const cgCat = [...CYBERGEAR_CATALOG, ...(state.customCybergear || [])];
+      (state.cybergear || []).filter(c => c && c.equipped).forEach(c => { const def = cgCat.find(x => x.id === c.itemId); if (def) gearItems.push(esc(def.name)); });
+      (state.drugs || []).forEach(dr => { const def = drugsCat.find(c => c.id === dr.drugId); const q = dr.qty === undefined ? 1 : Number(dr.qty) || 0; if (def && q > 0) gearItems.push(`${esc(def.name)} ×${q}`); });
+      if (gearItems.length) cards.push(gmSection('GEAR', `<div class="gm-chips">${gearItems.map(g => `<span>${g}</span>`).join('')}</div>`));
+
+      // resources
+      const res = [
+        ['EDDIES', `${fmt(id.eb)}<small> eb</small>`],
+        ['IP', fmt(id.ip)],
+        ['REPUTATION', Number(state.reputation?.level) || 0],
+        ['DOWNTIME', `${fmt(state.downtimeDays)}<small> days</small>`]
+      ];
+      cards.push(gmSection('RESOURCES', `<div class="gm-res">${res.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>`));
+
+      root.innerHTML = `<div class="gm-wrap">${head}${vitals}<div class="gm-grid">${cards.join('')}</div><footer class="gm-foot">Updates automatically while the player's sheet is cloud-saved.</footer></div>`;
+      gmUpdateLiveLabel();
+    }
+
+    // ---- Player side: create, copy, rotate or stop the link ----
+    function gmLinkReady() {
+      return Boolean(sbClient && currentSupabaseUser && activeCloudSheetId && !String(activeCloudSheetId).startsWith('local_') && activeCloudSheetUserId === currentSupabaseUser.id);
+    }
+    function gmLinkSetupError(err) {
+      const msg = String(err?.message || err || '');
+      return err?.code === '42703' || /share_token/i.test(msg);
+    }
+    async function openGmLinkModal() {
+      const modal = document.getElementById('gmLinkModal');
+      if (!modal) return;
+      if (!gmLinkReady()) {
+        showToast(sbClient && currentSupabaseUser ? 'Cloud-save this sheet first.' : 'Sign in and cloud-save this sheet first.');
+        return;
+      }
+      modal.classList.remove('hidden');
+      gmLinkRenderBody('<p class="gm-link-note">Checking…</p>');
+      try {
+        const cfg = getSavedSupabaseConfig();
+        const { data, error } = await sbClient.from(cfg.table).select('share_token').eq('id', activeCloudSheetId).eq('user_id', currentSupabaseUser.id).single();
+        if (error) throw error;
+        gmLinkRenderState(data?.share_token || '');
+      } catch (err) {
+        gmLinkRenderError(err);
+      }
+    }
+    function closeGmLinkModal() {
+      document.getElementById('gmLinkModal')?.classList.add('hidden');
+    }
+    function gmLinkRenderBody(html) {
+      const body = document.getElementById('gmLinkBody');
+      if (body) body.innerHTML = html;
+    }
+    function gmLinkRenderError(err) {
+      gmLinkRenderBody(gmLinkSetupError(err)
+        ? `<p class="gm-link-note"><b>One-time setup needed.</b> Run <code>gm-link-setup.sql</code> in your Supabase project's SQL editor, then try again.</p>`
+        : `<p class="gm-link-note">Couldn't reach the cloud: ${escapeHtml(String(err?.message || err || 'unknown error'))}</p>`);
+    }
+    function gmLinkRenderState(token) {
+      if (!token) {
+        gmLinkRenderBody(`
+          <p class="gm-link-note">Give your GM a read-only view of this character. It updates on its own as you play.</p>
+          <div class="flex justify-end"><button type="button" class="btn-red" onclick="gmLinkSetToken('new')">CREATE LINK</button></div>`);
+        return;
+      }
+      const url = gmLinkFor(token);
+      gmLinkRenderBody(`
+        <p class="gm-link-note">Anyone with this link can view this character (not edit it). It follows your cloud saves.</p>
+        <div class="gm-link-row">
+          <input id="gmLinkUrl" type="text" readonly value="${escapeHtml(url)}" class="field-input" aria-label="GM link" onclick="this.select()" />
+          <button type="button" class="btn-red" onclick="copyGmLink()">COPY</button>
+        </div>
+        <div class="flex flex-wrap justify-between gap-2">
+          <a class="btn-outline" href="${escapeHtml(url)}" target="_blank" rel="noopener">PREVIEW</a>
+          <div class="flex gap-2">
+            <button type="button" class="btn-outline" onclick="gmLinkSetToken('new')" title="Old link stops working">NEW LINK</button>
+            <button type="button" class="btn-outline text-netred-crimson border-netred-crimson" onclick="gmLinkSetToken(null)">STOP SHARING</button>
+          </div>
+        </div>`);
+    }
+    async function gmLinkSetToken(mode) {
+      if (!gmLinkReady()) return;
+      const token = mode === 'new' ? gmNewToken() : null;
+      try {
+        const cfg = getSavedSupabaseConfig();
+        const { data, error } = await sbClient.from(cfg.table).update({ share_token: token }).eq('id', activeCloudSheetId).eq('user_id', currentSupabaseUser.id).select('share_token').single();
+        if (error) throw error;
+        gmLinkRenderState(data?.share_token || '');
+        if (token) saveToSupabase(false, true);   // make sure the GM sees the latest version straight away
+        showToast(token ? 'GM link ready.' : 'Sharing stopped.');
+      } catch (err) {
+        gmLinkRenderError(err);
+      }
+    }
+    async function copyGmLink() {
+      const inp = document.getElementById('gmLinkUrl');
+      if (!inp) return;
+      try { await navigator.clipboard.writeText(inp.value); }
+      catch (e) { inp.select(); try { document.execCommand('copy'); } catch (e2) { /* select is the fallback */ } }
+      showToast('Link copied.');
     }
 
     // ---------- Portrait: cropped and shrunk in the browser, stored in state.portrait as a small data URL ----------
@@ -4426,14 +4865,14 @@
       state.portrait = url;
       closePortraitModal();
       renderPortrait();
-      scheduleLocalSave();
+      scheduleCloudAutosave();   // also saves locally
       showToast('Portrait saved.');
     }
 
     function removePortrait() {
       state.portrait = '';
       renderPortrait();
-      scheduleLocalSave();
+      scheduleCloudAutosave();
     }
 
     function renderPortrait() {
@@ -5812,7 +6251,7 @@
 
     function writeLocalSave() {
       clearTimeout(localSaveTimer);
-      if (!localSaveReady) return;
+      if (!localSaveReady || GM_VIEW_TOKEN) return;
       try {
         state.cyberwareSlots = serializeCyberwareState();
         localStorage.setItem(LOCAL_AUTOSAVE_KEY, JSON.stringify({
@@ -7034,9 +7473,11 @@
       const max = Number(lastDerived?.maxHp) || 0;
       if (dir > 0 && max && cur >= max) return;
       updateCurrentHp(Math.max(0, cur + dir));
+      scheduleCloudAutosave();   // status-bar buttons sit outside the sheet's autosave listener
     }
     function stepCurrentLuck(dir) {
       updateCurrentLuck((Number(state.currentLuck) || 0) + dir);
+      scheduleCloudAutosave();
     }
 
     function updateManualHl(val) {
@@ -12763,6 +13204,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       initCollapsibleSections();
       initCategorizedCyberware(true);
+      if (GM_VIEW_TOKEN) { startGmView(); return; }   // read-only GM view: no local save, no sign-in
       syncFormFromState();
       restoreLocalSave();
       syncThemeToggle();
