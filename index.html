@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cyberpunk RED Character Sheet</title>
   <script>
+    // Firefox for Android: its address bar sliding in/out makes bottom-pinned bars jump (Mozilla bug 1797964).
+    // On phones we scroll the sheet inside <body> instead of the page, so that bar never auto-hides.
+    if (/Android/i.test(navigator.userAgent) && /Firefox\//.test(navigator.userAgent)) {
+      document.documentElement.classList.add('ff-android');
+    }
     // Theme before first paint: saved choice, else the device setting.
     (function () {
       var t = null;
@@ -165,6 +170,8 @@
     }
     .theme-toggle .tt-icon { display: inline-block; width: 1.1em; text-align: center; margin-right: 4px; }
     .sheet-tabs-mobile { display: none; }
+    /* no double-tap-zoom delay or grey flash on taps */
+    button, [role="tab"], label, select, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     .status-tile.is-off { display: none !important; }
     .acpa-tune { display: flex; align-items: center; gap: 4px; }
     .acpa-tune-name { width: 7.2rem; flex: 0 0 auto; font-size: 9px; font-weight: 900; text-transform: uppercase; }
@@ -197,7 +204,13 @@
       body { padding-bottom: calc(58px + env(safe-area-inset-bottom)); }
       #statusToast { bottom: calc(70px + env(safe-area-inset-bottom)) !important; }
       .sheet-tabs-mobile { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; background: #fff;
-        border-top: 2px solid #111; padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -4px 12px rgba(0,0,0,.18); }
+        border-top: 2px solid #111; padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -3px 0 rgba(0,0,0,.12);
+        transform: translate3d(0,0,0); backface-visibility: hidden; will-change: transform; contain: layout paint; }
+      /* Smooth scrolling on phones: a filter on a sticky bar is repainted every frame, so use a plain shadow on its own layer. */
+      .sheet-topbar { filter: none; transform: translate3d(0,0,0); backface-visibility: hidden; will-change: transform; }
+      .sheet-topbar .status-bar { box-shadow: 3px 3px 0 rgba(0,0,0,.45); }
+      html.ff-android, html.ff-android body { height: 100%; overflow: hidden; }
+      html.ff-android body { overflow-y: auto; overscroll-behavior-y: contain; }
       .sheet-tabs-mobile .sheet-tab { flex-direction: column; gap: 2px; padding: 14px 2px 15px; font-size: 9.5px; letter-spacing: .02em;
         background: #fff; color: #555; border: 0; clip-path: none; }
       .sheet-tabs-mobile .sheet-tab::before { inset: 0 22% auto 22%; height: 3px; z-index: 0; clip-path: none; background: transparent; }
@@ -226,6 +239,16 @@
     .adv-collapsible .adv-head { cursor: pointer; user-select: none; display: flex; align-items: center; gap: 6px; }
     .adv-collapsible .adv-chev { display: inline-block; transition: transform .15s; }
     .adv-collapsible:not(.adv-collapsed) .adv-chev { transform: rotate(90deg); }
+    /* touch screens: no sticky hover colours or fades left on a tapped tab */
+    @media (hover: none) {
+      .sheet-tab::before { transition: none; }
+      .sheet-tab:hover { color: #111; }
+      .sheet-tab:hover::before { background: #fff; }
+      .sheet-tabs-mobile .sheet-tab:hover { color: #555; }
+      .sheet-tab[aria-selected="true"]:hover { color: #fff; }
+      .sheet-tab[aria-selected="true"]:hover::before { background: #b20000; }
+      .sheet-tabs-mobile .sheet-tab[aria-selected="true"]:hover { color: #b20000; }
+    }
   </style>
 </head>
 <body class="min-h-screen">
@@ -3120,7 +3143,7 @@
       if (activeBreakdownAnchor && e.target !== document.getElementById('breakdownPopover')) {
         closeBreakdownPopover();
       }
-    }, true);
+    }, { capture: true, passive: true });
 
     function syncCustomSelect(selectEl) {
       if (!selectEl || !selectEl._cpWrap) return;
@@ -3982,7 +4005,7 @@
       if (opts.updateHash !== false && location.hash !== `#${tab}`) {
         try { history.replaceState(null, '', `#${tab}`); } catch (e) { /* sandboxed: hash stays */ }
       }
-      if (changed && opts.scroll !== false) window.scrollTo(0, 0);
+      if (changed && opts.scroll !== false) { window.scrollTo(0, 0); document.body.scrollTop = 0; }
       closeAllCustomSelects?.();
     }
 
