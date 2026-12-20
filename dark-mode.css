@@ -536,6 +536,47 @@ html.theme-dark .char-hp.is-hurt:where(body.page-netarch, body.page-netarch *) .
   html.theme-dark .runner-banner.is-mine:where(body.page-netarch, body.page-netarch *) { background: #000000; border-left-color: var(--dm-red); }
 }
 
+/* ======================= GM PORTAL: NPCS + LOCATIONS ======================= */
+/* dark mode */
+html.theme-dark .portal-tabs:where(body.page-portal, body.page-portal *) { border-top-color: #3a3a42; }
+html.theme-dark .detail-msg:where(body.page-portal, body.page-portal *) { border-top-color: #2c2c33; }
+html.theme-dark .tab-count:where(body.page-portal, body.page-portal *) { background: #000; }
+html.theme-dark .npc-card:where(body.page-portal, body.page-portal *),
+html.theme-dark .loc-card:where(body.page-portal, body.page-portal *) { background: #18181c; border-color: #3a3a42; color: #e9e9ec; box-shadow: 3px 3px 0 #000; }
+html.theme-dark .npc-card.att-neutral:where(body.page-portal, body.page-portal *) { border-left-color: #6b7280; }
+html.theme-dark .npc-card.att-hostile:where(body.page-portal, body.page-portal *) { border-left-color: #b20000; }
+html.theme-dark .npc-card.att-unfriendly:where(body.page-portal, body.page-portal *) { border-left-color: #d97706; }
+html.theme-dark .npc-card.att-friendly:where(body.page-portal, body.page-portal *) { border-left-color: #2563eb; }
+html.theme-dark .npc-card.att-ally:where(body.page-portal, body.page-portal *) { border-left-color: #15803d; }
+html.theme-dark .npc-card:hover:where(body.page-portal, body.page-portal *),
+html.theme-dark .npc-card:focus-visible:where(body.page-portal, body.page-portal *) { background: #2b1517; border-color: #ff4d52; }
+html.theme-dark .loc-card:hover:where(body.page-portal, body.page-portal *),
+html.theme-dark .loc-card:focus-visible:where(body.page-portal, body.page-portal *) { border-color: #ff4d52; box-shadow: 0 0 0 2px #ff4d52, 3px 3px 0 #000; }
+html.theme-dark .npc-pic:where(body.page-portal, body.page-portal *),
+html.theme-dark .loc-img:where(body.page-portal, body.page-portal *),
+html.theme-dark .img-frame:where(body.page-portal, body.page-portal *) { background: #000; }
+html.theme-dark .npc-sub:where(body.page-portal, body.page-portal *),
+html.theme-dark .f-readout:where(body.page-portal, body.page-portal *) { color: #a3a3ad; }
+html.theme-dark .f-readout:where(body.page-portal, body.page-portal *) b { color: #ff4d52; }
+html.theme-dark .chip:where(body.page-portal, body.page-portal *) { background: #000; }
+html.theme-dark .att-hostile:where(body.page-portal, body.page-portal *) .chip-att,
+html.theme-dark .chip-net:where(body.page-portal, body.page-portal *) { background: #b20000; }
+html.theme-dark .att-unfriendly:where(body.page-portal, body.page-portal *) .chip-att { background: #b45309; }
+html.theme-dark .att-friendly:where(body.page-portal, body.page-portal *) .chip-att { background: #1d4ed8; }
+html.theme-dark .att-ally:where(body.page-portal, body.page-portal *) .chip-att { background: #15803d; }
+html.theme-dark .chip-st:where(body.page-portal, body.page-portal *) { background: transparent; color: #ff4d52; outline-color: #ff4d52; }
+html.theme-dark .chip-line:where(body.page-portal, body.page-portal *) { background: transparent; color: #a3a3ad; outline-color: #3a3a42; }
+html.theme-dark .hp-bar:where(body.page-portal, body.page-portal *) { background: #0e0e11; border-color: #3a3a42; }
+html.theme-dark .hp-step:where(body.page-portal, body.page-portal *) { background: #2b1517; color: #ff4d52; }
+html.theme-dark .hp-step:hover:where(body.page-portal, body.page-portal *) { background: #b20000; color: #fff; }
+html.theme-dark .stat-cell:where(body.page-portal, body.page-portal *) span { color: #ff4d52; }
+html.theme-dark .pick:where(body.page-portal, body.page-portal *) { border-color: #3a3a42; color: #e9e9ec; }
+html.theme-dark .pick.is-on:where(body.page-portal, body.page-portal *) { background: #b20000; border-color: #b20000; color: #fff; }
+html.theme-dark .item-box:where(body.page-portal, body.page-portal *) { box-shadow: 8px 8px 0 #000; }
+html.theme-dark .item-body:where(body.page-portal, body.page-portal *) .field-input,
+html.theme-dark .item-search.field-input:where(body.page-portal, body.page-portal *) { background-color: #202026; }
+html.theme-dark .item-body:where(body.page-portal, body.page-portal *) .field-input:focus { background-color: #2b1517; }
+
 /* ======================= TOP BAR + TABS (GM portal + home page) ======================= */
 html.theme-dark .sheet-topbar:where(body.page-portal, body.page-home, body.page-portal *, body.page-home *) .sheet-tabs-desktop { box-shadow: none; }
 

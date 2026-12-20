@@ -109,6 +109,21 @@
     </div>
   </div>
 
+  <!-- NPC / Location editor -->
+  <div id="itemModal" class="item-modal hidden" role="dialog" aria-modal="true" aria-labelledby="itemTitle" onclick="if (event.target === this) closeItem()">
+    <div class="red-box item-box">
+      <div class="section-bar">
+        <div class="section-bar-title"><span id="itemTitle">NPC</span><span id="itemSave" class="item-save" aria-live="polite"></span></div>
+        <div class="section-bar-meta">
+          <button type="button" onclick="duplicateItem()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">DUPLICATE</button>
+          <button type="button" onclick="deleteItem()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">DELETE</button>
+          <button type="button" onclick="closeItem()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black" aria-label="Close">&#10005; CLOSE</button>
+        </div>
+      </div>
+      <div id="itemBody" class="item-body" oninput="itemInput(event)" onchange="itemInput(event)"></div>
+    </div>
+  </div>
+
   <!-- settings -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Portal settings">
     <div class="red-box max-w-lg w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)]">
@@ -334,6 +349,7 @@
       app.selectedId = id;
       try { localStorage.setItem(SELECTED_KEY, id); } catch (_) { /* storage off */ }
       app.characters = []; app.charsFor = null; app.msg = '';
+      flushSaves(); app.items = []; app.itemsFor = null; app.itemsError = '';
       renderCampaignList();
       renderDetail();
       loadCharacters();
@@ -450,15 +466,9 @@
         return;
       }
       const link = joinLinkFor(c.join_code);
-      box.innerHTML = `
+      const charactersTab = `
         <section class="red-box">
-          <div class="section-bar">
-            <div class="section-bar-title"><span>${escapeHtml(c.name)}</span></div>
-            <div class="section-bar-meta">
-              <button type="button" onclick="renameCampaign()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">RENAME</button>
-              <button type="button" onclick="deleteCampaign()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">DELETE</button>
-            </div>
-          </div>
+          <div class="section-bar"><div class="section-bar-title"><span>JOIN</span></div><div class="section-bar-meta"></div></div>
           <div class="p-3 grid gap-3 md:grid-cols-[auto_minmax(0,1fr)] items-start text-xs">
             <div class="dark-box">
               <div class="sub-section-bar"><span>JOIN CODE</span></div>
@@ -479,7 +489,6 @@
                 </div>
               </div>
             </div>
-            <p id="detailMsg" class="portal-msg md:col-span-2 ${app.msg ? (app.msgOk ? 'ok' : 'bad') : ''}">${escapeHtml(app.msg)}</p>
           </div>
         </section>
 
@@ -493,6 +502,22 @@
           </div>
           <div id="charGrid" class="p-3"></div>
         </section>`;
+      box.innerHTML = `
+        <section class="red-box">
+          <div class="section-bar">
+            <div class="section-bar-title"><span>${escapeHtml(c.name)}</span></div>
+            <div class="section-bar-meta">
+              <button type="button" onclick="renameCampaign()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">RENAME</button>
+              <button type="button" onclick="deleteCampaign()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">DELETE</button>
+            </div>
+          </div>
+          ${tabsHtml()}
+          <p id="detailMsg" class="portal-msg detail-msg ${app.msg ? (app.msgOk ? 'ok' : 'bad') : ''}">${escapeHtml(app.msg)}</p>
+        </section>
+        ${app.tab === 'npcs' ? itemsSectionHtml('npc') : app.tab === 'locations' ? itemsSectionHtml('location') : charactersTab}`;
+      updateTabCounts();
+      if (app.itemsFor !== c.id) loadItems();
+      renderTabBody();
       renderCharacters();
     }
 
@@ -502,6 +527,7 @@
       const count = document.getElementById('charCount');
       const ready = app.charsFor === app.selectedId;
       if (count) count.textContent = ready ? String(app.characters.length) : '…';
+      updateTabCounts();
       if (!ready) { grid.innerHTML = '<p class="empty-note">Loading characters…</p>'; return; }
       if (!app.characters.length) {
         grid.innerHTML = '<p class="empty-note">No characters yet.</p>';
@@ -534,6 +560,478 @@
       app.counts[c.id] = app.characters.length;
       renderCampaignList(); renderCharacters();
       flash(`${ch.handle} removed.`, true);
+    }
+
+    // ---------------------------------------------------------------------
+    // Campaign tabs: Characters, NPCs, Locations (NPCs and Locations are GM-only rows in campaign_items)
+    // ---------------------------------------------------------------------
+    const TAB_KEY = 'cpred_portal_tab_v1';
+    const DEFAULT_NET_URL = 'https://annasiel.github.io/cyberpunk/netarch/';
+    const TABS = [['characters', 'Characters'], ['npcs', 'NPCs'], ['locations', 'Locations']];
+    const STATS = ['INT', 'REF', 'DEX', 'TECH', 'COOL', 'WILL', 'LUCK', 'MOVE', 'BODY', 'EMP'];
+    const NPC_STATUS = [['active', 'Active'], ['down', 'Down'], ['dead', 'Dead'], ['missing', 'Missing']];
+    const ATTITUDES = [['hostile', 'Hostile'], ['unfriendly', 'Unfriendly'], ['neutral', 'Neutral'], ['friendly', 'Friendly'], ['ally', 'Ally']];
+    Object.assign(app, {
+      tab: (() => { try { const t = localStorage.getItem(TAB_KEY); return TABS.some(x => x[0] === t) ? t : 'characters'; } catch (_) { return 'characters'; } })(),
+      items: [], itemsFor: null, itemsLoading: null, itemsError: '',
+      search: { npcs: '', locations: '' },
+      editingId: null, saveTimers: {}, saving: {}, savePending: {},
+      mySheets: null, myArchs: null
+    });
+
+    function setTab(t) {
+      if (!TABS.some(x => x[0] === t)) return;
+      app.tab = t;
+      try { localStorage.setItem(TAB_KEY, t); } catch (_) { /* storage off */ }
+      renderDetail();
+    }
+    function itemsErrText(err) {
+      const msg = String(err?.message || err || '');
+      if (err?.code === '42P01' || err?.code === 'PGRST205' || /campaign_items/i.test(msg)) {
+        return 'NPCs and Locations aren\'t set up yet: run campaign-content-setup.sql in your Supabase SQL editor (once).';
+      }
+      return msg || 'Something went wrong.';
+    }
+    const npcItems = () => app.items.filter(i => i.kind === 'npc');
+    const locItems = () => app.items.filter(i => i.kind === 'location');
+    const findItem = id => app.items.find(i => i.id === id) || null;
+    const numOr = (v, d) => (v === '' || v == null || !isFinite(Number(v))) ? d : Number(v);
+    const isPic = v => typeof v === 'string' && v.startsWith('data:image/');
+    const labelOf = (list, key, fallback) => (list.find(x => x[0] === key) || [null, fallback])[1];
+
+    async function loadItems() {
+      const c = selectedCampaign();
+      if (!c || app.itemsLoading === c.id) return;
+      app.itemsLoading = c.id;
+      const { data, error } = await app.client.from('campaign_items')
+        .select('id, kind, data, sort_order, updated_at').eq('campaign_id', c.id).order('sort_order', { ascending: true });
+      if (app.itemsLoading === c.id) app.itemsLoading = null;
+      if (app.selectedId !== c.id) return;
+      if (error) { app.items = []; app.itemsError = itemsErrText(error); }
+      else { app.items = (data || []).map(r => ({ ...r, data: r.data && typeof r.data === 'object' ? r.data : {} })); app.itemsError = ''; }
+      app.itemsFor = c.id;
+      updateTabCounts();
+      renderTabBody();
+    }
+
+    function tabsHtml() {
+      return `<nav class="sheet-tabs-desktop portal-tabs" role="tablist" aria-label="Campaign sections">
+        ${TABS.map(([key, label]) => `<button type="button" class="sheet-tab" role="tab" aria-selected="${app.tab === key}" onclick="setTab('${key}')">${label}<b class="tab-count" id="tabCount_${key}"></b></button>`).join('')}
+      </nav>`;
+    }
+    function updateTabCounts() {
+      const ready = app.itemsFor === app.selectedId;
+      const set = (k, v) => { const el = document.getElementById(`tabCount_${k}`); if (el) el.textContent = v; };
+      set('characters', app.charsFor === app.selectedId ? String(app.characters.length) : '');
+      set('npcs', ready && !app.itemsError ? String(npcItems().length) : '');
+      set('locations', ready && !app.itemsError ? String(locItems().length) : '');
+    }
+
+    function itemsSectionHtml(kind) {
+      const npc = kind === 'npc';
+      const key = npc ? 'npcs' : 'locations';
+      return `<section class="red-box">
+          <div class="section-bar">
+            <div class="section-bar-title"><span>${npc ? 'NPCS' : 'LOCATIONS'}</span></div>
+            <div class="section-bar-meta">
+              <button type="button" onclick="addItem('${kind}')" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">+ ${npc ? 'NPC' : 'LOCATION'}</button>
+            </div>
+          </div>
+          <div class="p-3 space-y-3">
+            <input type="search" class="field-input item-search" placeholder="Search" aria-label="Search ${key}" value="${escapeHtml(app.search[key])}" oninput="app.search.${key} = this.value; ${npc ? 'renderNpcGrid' : 'renderLocGrid'}()" />
+            <div id="${npc ? 'npcGrid' : 'locGrid'}"></div>
+          </div>
+        </section>`;
+    }
+    function renderTabBody() {
+      if (app.tab === 'npcs') renderNpcGrid();
+      else if (app.tab === 'locations') renderLocGrid();
+    }
+    function itemsStateHtml(all, shown, emptyText) {
+      if (app.itemsFor !== app.selectedId) return '<p class="empty-note">Loading…</p>';
+      if (app.itemsError) return `<p class="portal-msg bad">${escapeHtml(app.itemsError)}</p>`;
+      if (!all) return `<p class="empty-note">${emptyText}</p>`;
+      if (!shown) return '<p class="empty-note">No matches.</p>';
+      return '';
+    }
+
+    // ---- NPC cards ----
+    function npcHpInfo(d) {
+      const max = numOr(d.hpMax, 0);
+      const hp = Math.max(0, Math.min(max || Infinity, numOr(d.hp, max)));
+      return { max, hp, pct: max > 0 ? Math.round(hp / max * 100) : 0, state: max <= 0 ? '' : hp <= 0 ? 'is-out' : hp < Math.ceil(max / 2) ? 'is-hurt' : '' };
+    }
+    function renderNpcGrid() {
+      const grid = document.getElementById('npcGrid');
+      if (!grid) return;
+      const q = app.search.npcs.trim().toLowerCase();
+      const all = npcItems();
+      const list = all.filter(n => !q || [n.data.name, n.data.role, n.data.faction].join(' ').toLowerCase().includes(q));
+      const state = itemsStateHtml(all.length, list.length, 'No NPCs yet.');
+      if (state) { grid.innerHTML = state; return; }
+      grid.innerHTML = `<div class="npc-grid">${list.map(n => {
+        const d = n.data; const id = escapeHtml(n.id);
+        const status = d.status || 'active'; const att = d.attitude || 'neutral';
+        const h = npcHpInfo(d);
+        const sub = [d.role, d.faction].map(x => String(x || '').trim()).filter(Boolean).map(escapeHtml).join(' · ');
+        return `<div class="npc-card att-${escapeHtml(att)} st-${escapeHtml(status)}" role="button" tabindex="0" onclick="openItem('${id}')" onkeydown="if (event.target === this && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); openItem('${id}'); }">
+            <div class="npc-pic">${isPic(d.portrait) ? `<img src="${escapeHtml(d.portrait)}" alt="" loading="lazy" />` : `<span class="initials">${initials(d.name || '?')}</span>`}</div>
+            <div class="npc-info">
+              <div class="npc-name">${escapeHtml(String(d.name || '').trim() || 'Unnamed NPC')}</div>
+              ${sub ? `<div class="npc-sub">${sub}</div>` : ''}
+              <div class="npc-chips"><span class="chip chip-att">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="chip chip-st">${labelOf(NPC_STATUS, status, '')}</span>` : ''}${d.sheetId ? '<span class="chip chip-line">Sheet</span>' : ''}</div>
+              ${h.max > 0 ? `<div class="npc-hp" onclick="event.stopPropagation()">
+                <button type="button" class="hp-step" onclick="npcHp('${id}', -1)" aria-label="HP down">−</button>
+                <div class="hp-bar ${h.state}"><i style="width:${h.pct}%"></i><span>${h.hp}/${h.max}</span></div>
+                <button type="button" class="hp-step" onclick="npcHp('${id}', 1)" aria-label="HP up">+</button>
+              </div>` : ''}
+            </div>
+          </div>`;
+      }).join('')}</div>`;
+    }
+    function npcHp(id, delta) {
+      const it = findItem(id); if (!it) return;
+      const h = npcHpInfo(it.data);
+      if (h.max <= 0) return;
+      it.data.hp = Math.max(0, Math.min(h.max, h.hp + delta));
+      scheduleSave(it);
+      renderNpcGrid();
+      if (app.editingId === id) renderItemBody();
+    }
+
+    // ---- Location cards ----
+    function renderLocGrid() {
+      const grid = document.getElementById('locGrid');
+      if (!grid) return;
+      const q = app.search.locations.trim().toLowerCase();
+      const all = locItems();
+      const list = all.filter(l => !q || [l.data.name, l.data.area].join(' ').toLowerCase().includes(q));
+      const state = itemsStateHtml(all.length, list.length, 'No locations yet.');
+      if (state) { grid.innerHTML = state; return; }
+      const npcIds = new Set(npcItems().map(n => n.id));
+      grid.innerHTML = `<div class="loc-grid">${list.map(l => {
+        const d = l.data; const id = escapeHtml(l.id);
+        const here = (Array.isArray(d.npcIds) ? d.npcIds : []).filter(x => npcIds.has(x)).length;
+        return `<div class="loc-card" role="button" tabindex="0" onclick="openItem('${id}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openItem('${id}'); }">
+            <div class="loc-img">${isPic(d.image) ? `<img src="${escapeHtml(d.image)}" alt="" loading="lazy" />` : '<span>NO IMAGE</span>'}</div>
+            <div class="loc-info">
+              <div class="npc-name">${escapeHtml(String(d.name || '').trim() || 'Unnamed location')}</div>
+              ${String(d.area || '').trim() ? `<div class="npc-sub">${escapeHtml(d.area)}</div>` : ''}
+              <div class="npc-chips">${here ? `<span class="chip">${here} NPC${here === 1 ? '' : 'S'}</span>` : ''}${d.archId ? '<span class="chip chip-net">NET</span>' : ''}</div>
+            </div>
+          </div>`;
+      }).join('')}</div>`;
+    }
+
+    // ---- Create / duplicate / delete ----
+    async function addItem(kind, data) {
+      const c = selectedCampaign();
+      if (!c || app.itemsFor !== c.id) return;
+      if (app.itemsError) { flash(app.itemsError, false); return; }
+      const sort = app.items.reduce((m, i) => Math.max(m, Number(i.sort_order) || 0), 0) + 1;
+      const fresh = data || (kind === 'npc'
+        ? { name: '', role: '', faction: '', status: 'active', attitude: 'neutral', stats: {}, skills: [], weapons: [] }
+        : { name: '', area: '', npcIds: [] });
+      const { data: row, error } = await app.client.from('campaign_items')
+        .insert({ campaign_id: c.id, kind, data: fresh, sort_order: sort })
+        .select('id, kind, data, sort_order, updated_at').single();
+      if (error) { flash(itemsErrText(error), false); return; }
+      if (app.selectedId !== c.id) return;
+      app.items.push({ ...row, data: row.data || fresh });
+      updateTabCounts();
+      renderTabBody();
+      openItem(row.id, !data);
+    }
+    function duplicateItem() {
+      const it = findItem(app.editingId); if (!it) return;
+      const copy = JSON.parse(JSON.stringify(it.data));
+      copy.name = `${String(copy.name || '').trim() || (it.kind === 'npc' ? 'NPC' : 'Location')} (copy)`;
+      saveItem(it.id);
+      addItem(it.kind, copy);
+    }
+    async function deleteItem() {
+      const it = findItem(app.editingId); if (!it) return;
+      const name = String(it.data.name || '').trim() || (it.kind === 'npc' ? 'this NPC' : 'this location');
+      if (!confirm(`Delete ${name}? This can't be undone.`)) return;
+      clearTimeout(app.saveTimers[it.id]); delete app.saveTimers[it.id];
+      const { error } = await app.client.from('campaign_items').delete().eq('id', it.id);
+      if (error) { flash(itemsErrText(error), false); return; }
+      app.items = app.items.filter(i => i.id !== it.id);
+      if (it.kind === 'npc') {
+        locItems().forEach(l => {
+          if (Array.isArray(l.data.npcIds) && l.data.npcIds.includes(it.id)) {
+            l.data.npcIds = l.data.npcIds.filter(x => x !== it.id);
+            scheduleSave(l);
+          }
+        });
+      }
+      app.editingId = null;
+      document.getElementById('itemModal').classList.add('hidden');
+      document.body.style.overflow = '';
+      updateTabCounts();
+      renderTabBody();
+    }
+
+    // ---- Saving (each card saves on its own, a moment after the last change) ----
+    function setSaveState(text, ok) {
+      const el = document.getElementById('itemSave');
+      if (el) { el.textContent = text; el.classList.toggle('is-bad', ok === false); }
+    }
+    function scheduleSave(it) {
+      if (it.id === app.editingId) setSaveState('…');
+      clearTimeout(app.saveTimers[it.id]);
+      app.saveTimers[it.id] = setTimeout(() => saveItem(it.id), 600);
+    }
+    async function saveItem(id) {
+      clearTimeout(app.saveTimers[id]); delete app.saveTimers[id];
+      const it = findItem(id); if (!it) return;
+      if (app.saving[id]) { app.savePending[id] = true; return; }
+      app.saving[id] = true;
+      if (id === app.editingId) setSaveState('SAVING…');
+      const { error } = await app.client.from('campaign_items').update({ data: it.data }).eq('id', id);
+      app.saving[id] = false;
+      if (id === app.editingId) setSaveState(error ? 'NOT SAVED' : 'SAVED', !error);
+      if (error) flash(itemsErrText(error), false);
+      if (app.savePending[id]) { delete app.savePending[id]; saveItem(id); }
+    }
+    function flushSaves() { Object.keys(app.saveTimers).forEach(saveItem); }
+    window.addEventListener('pagehide', flushSaves);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSaves(); });
+
+    // ---- Editor ----
+    async function loadPickLists() {
+      if (!app.user) return;
+      const jobs = [];
+      if (app.mySheets === null) jobs.push(Promise.resolve(app.client.from('character_sheets').select('id, handle').eq('user_id', app.user.id))
+        .then(({ data }) => { app.mySheets = (data || []).sort((a, b) => String(a.handle || '').localeCompare(String(b.handle || ''))); }));
+      if (app.myArchs === null) jobs.push(Promise.resolve(app.client.from('net_architectures').select('id, title').eq('user_id', app.user.id))
+        .then(({ data, error }) => { app.myArchs = error ? [] : (data || []).sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''))); }));
+      if (!jobs.length) return;
+      await Promise.all(jobs.map(j => j.catch(() => {})));
+      if (app.mySheets === null) app.mySheets = [];
+      if (app.myArchs === null) app.myArchs = [];
+      if (app.editingId) renderItemBody();
+    }
+    function openItem(id, focusName) {
+      const it = findItem(id); if (!it) return;
+      if (app.editingId && app.editingId !== id) saveItem(app.editingId);
+      app.editingId = id;
+      document.getElementById('itemTitle').textContent = it.kind === 'npc' ? 'NPC' : 'LOCATION';
+      setSaveState('');
+      renderItemBody();
+      document.getElementById('itemModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('itemBody').scrollTop = 0;
+      if (focusName) setTimeout(() => document.querySelector('#itemBody [data-f="name"]')?.focus(), 0);
+      loadPickLists();
+    }
+    function closeItem() {
+      if (app.editingId) saveItem(app.editingId);
+      app.editingId = null;
+      document.getElementById('itemModal').classList.add('hidden');
+      document.body.style.overflow = '';
+      renderTabBody();
+    }
+    function fieldHtml(label, path, value, opts = {}) {
+      const type = opts.type || 'text';
+      const attrs = `data-f="${path}" ${opts.num ? 'data-num="1"' : ''} ${opts.min != null ? `min="${opts.min}"` : ''} ${opts.place ? `placeholder="${escapeHtml(opts.place)}"` : ''}`;
+      const input = type === 'textarea'
+        ? `<textarea class="field-input" rows="${opts.rows || 3}" ${attrs}>${escapeHtml(value ?? '')}</textarea>`
+        : `<input class="field-input ${opts.cls || ''}" type="${opts.num ? 'number' : 'text'}" ${opts.num ? 'inputmode="numeric"' : ''} value="${escapeHtml(value ?? '')}" ${attrs} />`;
+      return `<label class="f-field ${opts.wrap || ''}"><span class="f-label">${label}</span>${input}</label>`;
+    }
+    function selectHtml(label, path, value, options, opts = {}) {
+      return `<label class="f-field ${opts.wrap || ''}"><span class="f-label">${label}</span>
+        <select class="field-input" data-f="${path}" ${opts.redraw ? 'data-redraw="1"' : ''}>
+          ${options.map(([v, t]) => `<option value="${escapeHtml(v)}" ${String(value ?? '') === String(v) ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}
+        </select></label>`;
+    }
+    function imageHtml(src, wide) {
+      return `<div class="img-pick ${wide ? 'is-wide' : ''}">
+          <button type="button" class="img-frame" onclick="this.parentNode.querySelector('input').click()" aria-label="${src ? 'Change' : 'Add'} picture">
+            ${isPic(src) ? `<img src="${escapeHtml(src)}" alt="" />` : '<span>+ PICTURE</span>'}
+          </button>
+          <input type="file" accept="image/*" hidden onchange="itemImage(this, ${wide ? 'true' : 'false'})" />
+          ${isPic(src) ? '<button type="button" class="img-remove" onclick="itemImageClear()" aria-label="Remove picture">×</button>' : ''}
+        </div>`;
+    }
+    function boxHtml(title, inner, meta) {
+      return `<div class="dark-box"><div class="sub-section-bar"><span>${title}</span>${meta ? `<span class="sub-section-bar-meta">${meta}</span>` : ''}</div><div class="p-2.5 space-y-2">${inner}</div></div>`;
+    }
+    function renderItemBody() {
+      const it = findItem(app.editingId);
+      const body = document.getElementById('itemBody');
+      if (!it || !body) return;
+      const keep = body.scrollTop;
+      const d = it.data;
+      body.innerHTML = it.kind === 'npc' ? npcFormHtml(d) : locFormHtml(d);
+      body.scrollTop = keep;
+    }
+    function npcFormHtml(d) {
+      const st = d.stats || {};
+      const h = npcHpInfo(d);
+      const sheets = app.mySheets;
+      const sheetOpts = [['', sheets === null ? 'Loading…' : 'None']].concat((sheets || []).map(s => [s.id, s.handle || 'Unnamed']));
+      if (d.sheetId && !(sheets || []).some(s => s.id === d.sheetId)) sheetOpts.push([d.sheetId, sheets === null ? 'Loading…' : 'Sheet not found']);
+      const foundAt = locItems().filter(l => Array.isArray(l.data.npcIds) && l.data.npcIds.includes(app.editingId));
+      const skills = Array.isArray(d.skills) ? d.skills : [];
+      const weapons = Array.isArray(d.weapons) ? d.weapons : [];
+      return `
+        <div class="f-top">
+          ${imageHtml(d.portrait, false)}
+          <div class="f-grid">
+            ${fieldHtml('Name', 'name', d.name, { wrap: 'f-wide' })}
+            ${fieldHtml('Role / occupation', 'role', d.role)}
+            ${fieldHtml('Faction', 'faction', d.faction)}
+            ${selectHtml('Status', 'status', d.status || 'active', NPC_STATUS, { redraw: true })}
+            ${selectHtml('Attitude', 'attitude', d.attitude || 'neutral', ATTITUDES)}
+            <div class="f-field f-wide"><span class="f-label">Character sheet</span>
+              <div class="f-inline">
+                <select class="field-input" data-f="sheetId" data-redraw="1">${sheetOpts.map(([v, t]) => `<option value="${escapeHtml(v)}" ${String(d.sheetId || '') === String(v) ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select>
+                ${d.sheetId ? `<a class="btn-outline f-open" href="${escapeHtml(withParam(getSheetUrl(), 'open', d.sheetId))}" target="_blank" rel="noopener">OPEN</a>` : ''}
+              </div>
+            </div>
+          </div>
+        </div>
+        ${boxHtml('Stats', `<div class="stat-grid">${STATS.map(s => `<label class="stat-cell"><span>${s}</span><input class="field-input" type="number" inputmode="numeric" data-f="stats.${s}" data-num="1" value="${escapeHtml(st[s] ?? '')}" /></label>`).join('')}</div>`)}
+        ${boxHtml('Combat', `
+          <div class="f-grid f-grid-tight">
+            <div class="f-field"><span class="f-label">HP</span>
+              <div class="f-inline">
+                <input class="field-input text-center" type="number" inputmode="numeric" min="0" data-f="hp" data-num="1" value="${escapeHtml(d.hp ?? '')}" placeholder="${h.max || ''}" aria-label="Current HP" />
+                <span class="f-of">/</span>
+                <input class="field-input text-center" type="number" inputmode="numeric" min="0" data-f="hpMax" data-num="1" value="${escapeHtml(d.hpMax ?? '')}" aria-label="Max HP" />
+                <button type="button" class="btn-outline f-open" onclick="npcAutoHp()" title="10 + 5 × (BODY + WILL) ÷ 2, rounded up">AUTO</button>
+              </div>
+            </div>
+            ${fieldHtml('SP head', 'spHead', d.spHead, { num: true, min: 0 })}
+            ${fieldHtml('SP body', 'spBody', d.spBody, { num: true, min: 0 })}
+          </div>
+          ${h.max > 0 ? `<div class="f-readout">Seriously wounded below <b>${Math.ceil(h.max / 2)}</b> · Death save <b>${numOr(st.BODY, 0)}</b></div>` : ''}`)}
+        ${boxHtml('Skills', `
+          ${skills.map((s, i) => `<div class="f-row f-row-skill">
+            <input class="field-input" type="text" data-f="skills.${i}.name" value="${escapeHtml(s.name ?? '')}" placeholder="Skill" aria-label="Skill" />
+            <input class="field-input text-center" type="number" inputmode="numeric" data-f="skills.${i}.value" data-num="1" value="${escapeHtml(s.value ?? '')}" placeholder="Base" aria-label="Skill base" />
+            <button type="button" class="btn-remove-x" onclick="itemRemoveRow('skills', ${i})" aria-label="Remove skill">×</button></div>`).join('')}
+          <button type="button" class="btn-outline py-0.5 px-2 text-[10px]" onclick="itemAddRow('skills')">+ SKILL</button>`)}
+        ${boxHtml('Weapons', `
+          ${weapons.map((w, i) => `<div class="f-row f-row-weapon">
+            <input class="field-input" type="text" data-f="weapons.${i}.name" value="${escapeHtml(w.name ?? '')}" placeholder="Weapon" aria-label="Weapon" />
+            <input class="field-input text-center" type="text" data-f="weapons.${i}.damage" value="${escapeHtml(w.damage ?? '')}" placeholder="3d6" aria-label="Damage" />
+            <input class="field-input" type="text" data-f="weapons.${i}.notes" value="${escapeHtml(w.notes ?? '')}" placeholder="Notes" aria-label="Weapon notes" />
+            <button type="button" class="btn-remove-x" onclick="itemRemoveRow('weapons', ${i})" aria-label="Remove weapon">×</button></div>`).join('')}
+          <button type="button" class="btn-outline py-0.5 px-2 text-[10px]" onclick="itemAddRow('weapons')">+ WEAPON</button>`)}
+        ${fieldHtml('Cyberware &amp; gear', 'gear', d.gear, { type: 'textarea', rows: 2 })}
+        ${fieldHtml('Notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}
+        ${foundAt.length ? boxHtml('Found at', `<div class="npc-chips">${foundAt.map(l => `<button type="button" class="chip chip-btn" onclick="openItem('${escapeHtml(l.id)}')">${escapeHtml(String(l.data.name || '').trim() || 'Unnamed location')}</button>`).join('')}</div>`) : ''}`;
+    }
+    function locFormHtml(d) {
+      const archs = app.myArchs;
+      const archOpts = [['', archs === null ? 'Loading…' : 'None']].concat((archs || []).map(a => [a.id, a.title || 'LOCATION']));
+      if (d.archId && !(archs || []).some(a => a.id === d.archId)) archOpts.push([d.archId, archs === null ? 'Loading…' : 'Architecture not found']);
+      const ids = Array.isArray(d.npcIds) ? d.npcIds : [];
+      const npcs = npcItems();
+      return `
+        <div class="f-top f-top-wide">
+          ${imageHtml(d.image, true)}
+          <div class="f-grid">
+            ${fieldHtml('Name', 'name', d.name, { wrap: 'f-wide' })}
+            ${fieldHtml('Area / district', 'area', d.area, { wrap: 'f-wide' })}
+            <div class="f-field f-wide"><span class="f-label">NET architecture</span>
+              <div class="f-inline">
+                <select class="field-input" data-f="archId" data-redraw="1">${archOpts.map(([v, t]) => `<option value="${escapeHtml(v)}" ${String(d.archId || '') === String(v) ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select>
+                ${d.archId ? `<a class="btn-outline f-open" href="${escapeHtml(withParam(DEFAULT_NET_URL, 'open', d.archId))}" target="_blank" rel="noopener">OPEN</a>` : ''}
+              </div>
+            </div>
+          </div>
+        </div>
+        ${boxHtml('NPCs here', npcs.length
+          ? `<div class="npc-chips">${npcs.map(n => `<label class="pick ${ids.includes(n.id) ? 'is-on' : ''}"><input type="checkbox" ${ids.includes(n.id) ? 'checked' : ''} onchange="locToggleNpc('${escapeHtml(n.id)}', this.checked)" />${escapeHtml(String(n.data.name || '').trim() || 'Unnamed NPC')}</label>`).join('')}</div>`
+          : '<p class="empty-note">No NPCs in this campaign yet.</p>', ids.filter(x => npcs.some(n => n.id === x)).length || '')}
+        ${fieldHtml('Description', 'description', d.description, { type: 'textarea', rows: 4 })}
+        ${fieldHtml('GM notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}`;
+    }
+    function setPath(obj, path, value) {
+      const parts = path.split('.');
+      let o = obj;
+      for (let i = 0; i < parts.length - 1; i++) {
+        const k = /^\d+$/.test(parts[i]) ? Number(parts[i]) : parts[i];
+        if (o[k] == null || typeof o[k] !== 'object') o[k] = /^\d+$/.test(parts[i + 1]) ? [] : {};
+        o = o[k];
+      }
+      o[parts[parts.length - 1]] = value;
+    }
+    function itemInput(e) {
+      const el = e.target.closest ? e.target.closest('[data-f]') : null;
+      const it = findItem(app.editingId);
+      if (!el || !it) return;
+      if (e.type === 'change' && el.tagName !== 'SELECT') return; // text fields already saved on input
+      const v = el.dataset.num ? (el.value === '' ? null : Number(el.value)) : el.value;
+      setPath(it.data, el.dataset.f, v);
+      scheduleSave(it);
+      if (el.dataset.redraw) renderItemBody();
+    }
+    function itemAddRow(key) {
+      const it = findItem(app.editingId); if (!it) return;
+      if (!Array.isArray(it.data[key])) it.data[key] = [];
+      it.data[key].push(key === 'skills' ? { name: '', value: null } : { name: '', damage: '', notes: '' });
+      scheduleSave(it);
+      renderItemBody();
+      const rows = document.querySelectorAll(`#itemBody [data-f^="${key}."][data-f$=".name"]`);
+      rows[rows.length - 1]?.focus();
+    }
+    function itemRemoveRow(key, i) {
+      const it = findItem(app.editingId); if (!it || !Array.isArray(it.data[key])) return;
+      it.data[key].splice(i, 1);
+      scheduleSave(it);
+      renderItemBody();
+    }
+    function npcAutoHp() {
+      const it = findItem(app.editingId); if (!it) return;
+      const st = it.data.stats || {};
+      const max = 10 + 5 * Math.ceil((numOr(st.BODY, 0) + numOr(st.WILL, 0)) / 2);
+      const wasFull = it.data.hp == null || numOr(it.data.hp, 0) >= numOr(it.data.hpMax, 0);
+      it.data.hpMax = max;
+      if (wasFull || numOr(it.data.hp, 0) > max) it.data.hp = max;
+      scheduleSave(it);
+      renderItemBody();
+    }
+    function locToggleNpc(npcId, on) {
+      const it = findItem(app.editingId); if (!it) return;
+      const ids = new Set(Array.isArray(it.data.npcIds) ? it.data.npcIds : []);
+      if (on) ids.add(npcId); else ids.delete(npcId);
+      it.data.npcIds = [...ids];
+      scheduleSave(it);
+      renderItemBody();
+    }
+    // pictures are cropped to fit and stored with the card (square for NPCs, 16:9 for locations)
+    function itemImage(input, wide) {
+      const file = input.files && input.files[0];
+      input.value = '';
+      const it = findItem(app.editingId);
+      if (!file || !it) return;
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const W = wide ? 640 : 320, H = wide ? 360 : 320;
+        const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+        const sw = W / scale, sh = H / scale;
+        const canvas = document.createElement('canvas');
+        canvas.width = W; canvas.height = H;
+        canvas.getContext('2d').drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, 0, 0, W, H);
+        URL.revokeObjectURL(url);
+        it.data[wide ? 'image' : 'portrait'] = canvas.toDataURL('image/jpeg', 0.82);
+        scheduleSave(it);
+        renderItemBody();
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); flash('That file isn\'t a picture this browser can open.', false); };
+      img.src = url;
+    }
+    function itemImageClear() {
+      const it = findItem(app.editingId); if (!it) return;
+      delete it.data[it.kind === 'npc' ? 'portrait' : 'image'];
+      scheduleSave(it);
+      renderItemBody();
     }
 
     // ---------------------------------------------------------------------
@@ -572,6 +1070,7 @@
     }
     document.addEventListener('keydown', e => {
       if (document.getElementById('viewer').classList.contains('hidden')) {
+        if (e.key === 'Escape' && app.editingId) { closeItem(); return; }
         if (e.key === 'Escape') closeSettings();
         return;
       }
