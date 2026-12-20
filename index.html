@@ -108,9 +108,12 @@
       clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 100%, 0 100%); }
     .status-id { flex-direction: row; align-items: center; gap: 9px; }
     .status-id-text { display: flex; flex-direction: column; justify-content: center; min-width: 0; gap: 1px; }
-    .status-portrait { flex: 0 0 auto; width: 34px; height: 34px; object-fit: cover; background: #111; border: 2px solid #fff;
-      clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px)); }
-    .status-portrait[hidden] { display: none; }
+    /* thumbnail: dark bevelled frame with the photo inset, so the outline follows the cut corners */
+    .status-portrait { flex: 0 0 auto; display: block; width: 36px; height: 36px; padding: 2px; background: #111;
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)); }
+    .status-portrait img { display: block; width: 100%; height: 100%; object-fit: cover;
+      clip-path: polygon(0 0, calc(100% - 7.2px) 0, 100% 7.2px, 100% 100%, 7.2px 100%, 0 calc(100% - 7.2px)); }
+    .status-portrait[hidden], .status-portrait img[hidden] { display: none; }
     /* portrait: bevelled frame built like the tabs (outline = element, fill = ::before) */
     .portrait-wrap { position: relative; flex: 0 0 auto; }
     .portrait-frame { position: relative; isolation: isolate; display: block; width: 84px; height: 84px; padding: 0; border: 0; background: #111; cursor: pointer;
@@ -326,7 +329,7 @@
       .status-bar { flex-wrap: wrap; align-items: center; padding: 0 3px 6px; }
       .status-stats { display: contents; }
       .status-id { order: 0; flex: 1 1 auto; padding: 10px 26px 6px 13px; margin-left: -3px; align-self: stretch; }
-      .status-portrait { width: 30px; height: 30px; }
+      .status-portrait { width: 32px; height: 32px; }
       .portrait-frame { width: 72px; height: 72px; }
       .status-handle { font-size: 14px; max-width: 12rem; }
       .status-wound { order: 1; margin: 10px 6px 0 6px; }
@@ -421,8 +424,10 @@
     .gm-wrap { max-width: 1100px; margin: 0 auto; padding: 16px 14px 28px; font-family: "Courier New", Courier, monospace; color: #111; }
     .gm-head { display: flex; align-items: center; gap: 14px; padding: 12px 14px; background: #b20000; color: #fff; border: 2px solid #111; box-shadow: 4px 4px 0 #111;
       clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%); }
-    .gm-portrait { width: 64px; height: 64px; flex: 0 0 auto; object-fit: cover; border: 2px solid #fff; background: #111;
-      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+    .gm-portrait { display: block; width: 68px; height: 68px; flex: 0 0 auto; padding: 2px; background: #111;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+    .gm-portrait img { display: block; width: 100%; height: 100%; object-fit: cover;
+      clip-path: polygon(0 0, calc(100% - 11.2px) 0, 100% 11.2px, 100% 100%, 11.2px 100%, 0 calc(100% - 11.2px)); }
     .gm-id { min-width: 0; flex: 1; }
     .gm-id h1 { margin: 0; font-size: 26px; line-height: 1.05; font-weight: 900; text-transform: uppercase; letter-spacing: .03em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .gm-roles { margin-top: 3px; font-size: 11px; font-weight: 900; letter-spacing: .08em; color: #ffd2d2; }
@@ -1271,7 +1276,7 @@
     <div id="sheetTopBar" class="sheet-topbar no-print">
       <div class="status-bar">
         <div class="status-id">
-          <img id="statusPortrait" class="status-portrait" alt="" hidden />
+          <span id="statusPortraitWrap" class="status-portrait" hidden><img id="statusPortrait" alt="" hidden /></span>
           <span class="status-id-text">
             <span id="statusHandle" class="status-handle">EDGERUNNER</span>
             <span id="statusRoles" class="status-roles"></span>
@@ -4467,7 +4472,7 @@
       // header
       const head = `
         <header class="gm-head">
-          ${portrait ? `<img class="gm-portrait" src="${portrait}" alt="" />` : ''}
+          ${portrait ? `<span class="gm-portrait"><img src="${portrait}" alt="" /></span>` : ''}
           <div class="gm-id">
             <h1>${esc((id.handle || '').trim() || 'Unnamed edgerunner')}</h1>
             <div class="gm-roles">${roles.length ? roles.map(r => `${esc(r.role.toUpperCase())} <b>${Number(r.rank) || 0}</b>`).join('<span>·</span>') : 'NO ROLE'}</div>
@@ -4888,6 +4893,8 @@
       if (rm) rm.hidden = !url;
       const thumb = document.getElementById('statusPortrait');
       if (thumb) { if (url) thumb.src = url; else thumb.removeAttribute('src'); thumb.hidden = !url; }
+      const thumbWrap = document.getElementById('statusPortraitWrap');
+      if (thumbWrap) thumbWrap.hidden = !url;
     }
 
     // ---------- Theme (a device/account preference, not part of the sheet) ----------
