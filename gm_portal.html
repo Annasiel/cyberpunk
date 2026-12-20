@@ -273,6 +273,20 @@
       if (acct === 'dark' || acct === 'light') applyTheme(acct, true);
       else { const local = getSavedTheme(); if (local) saveThemeToAccount(local); }
     }
+    // The saved session can hold an old copy of the account's settings (e.g. the theme was changed on
+    // the sheet since). Ask the server for the current ones and apply the account's theme.
+    async function refreshAccountTheme() {
+      if (!app.client || !app.user) return;
+      try {
+        const { data, error } = await app.client.auth.getUser();
+        if (error || !data?.user) { syncThemeWithAccount(app.user); return; }
+        app.user = data.user;
+        syncThemeWithAccount(data.user);
+      } catch (_) {
+        syncThemeWithAccount(app.user);
+      }
+    }
+
     function toggleTheme() {
       const theme = document.documentElement.classList.contains('theme-dark') ? 'light' : 'dark';
       applyTheme(theme, true);
@@ -631,7 +645,11 @@
       clearInterval(app.refreshTimer);
       app.refreshTimer = setInterval(() => { if (app.user && !document.hidden) loadCharacters(true); }, 30000);
     }
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && app.user) loadCharacters(true); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden || !app.user) return;
+      loadCharacters(true);
+      refreshAccountTheme(); // picks up a theme change made on the sheet in another tab or site
+    });
 
     function init() {
       syncThemeToggle();
@@ -646,7 +664,7 @@
         app.user = session?.user || null;
         renderAuthState();
         if (app.user && prev !== app.user.id) {
-          syncThemeWithAccount(app.user);
+          setTimeout(refreshAccountTheme, 0); // not awaited inside the auth callback
           setTimeout(loadCampaigns, 0);
           startRefreshing();
         }
@@ -661,7 +679,7 @@
         const u = data?.session?.user || null;
         if (u && !app.user) {
           app.user = u;
-          renderAuthState(); syncThemeWithAccount(u); loadCampaigns(); startRefreshing();
+          renderAuthState(); refreshAccountTheme(); loadCampaigns(); startRefreshing();
         }
       }).catch(() => { /* the sign-in form stays up */ });
     }
