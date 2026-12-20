@@ -3780,7 +3780,7 @@
     function setLedgerIpMode(mode) {
       ledgerIpMode = mode === 'improve' ? 'improve' : 'log';
       syncLedgerForm();
-      if (ledgerIpMode === 'improve') { renderImproveInfo(); document.getElementById('improveSearch')?.focus(); }
+      if (ledgerIpMode === 'improve') renderImproveInfo();
     }
 
     function renderImproveList() {
@@ -3812,7 +3812,7 @@
       if (!o) return;
       improvePick = { kind: o.kind, key: o.key, idx: o.idx };
       const inp = document.getElementById('improveSearch');
-      if (inp) inp.value = o.label;
+      if (inp) inp.value = '';   // the choice shows in the info line; the box is ready for the next search
       closeImproveList();
       renderImproveInfo();
     }
@@ -3884,7 +3884,8 @@
       if (!inp || inp.dataset.ready) return;
       inp.dataset.ready = '1';
       let closeTimer = null;   // a pending close from an earlier blur must not hide a list reopened since
-      inp.addEventListener('focus', () => { clearTimeout(closeTimer); inp.select(); renderImproveList(); });
+      inp.addEventListener('focus', () => clearTimeout(closeTimer));
+      inp.addEventListener('click', () => { clearTimeout(closeTimer); renderImproveList(); });   // the list opens only when the box is clicked
       inp.addEventListener('input', () => { clearTimeout(closeTimer); improvePick = null; renderImproveInfo(); renderImproveList(); });
       inp.addEventListener('blur', () => { clearTimeout(closeTimer); closeTimer = setTimeout(closeImproveList, 150); });
       inp.addEventListener('keydown', ev => {
