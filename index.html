@@ -55,18 +55,18 @@
       </div>
     </div>
 
-    <section id="authBox" class="box auth hidden" aria-label="Sign in">
-      <div class="bar"><h2>Sign in</h2></div>
-      <form onsubmit="event.preventDefault(); signIn();">
-        <div><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" required /></div>
-        <div><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" required /></div>
-        <p id="authMsg" class="msg"></p>
-        <div class="actions">
-          <button type="button" class="btn btn-line" onclick="signUp()">Create account</button>
-          <button type="submit" class="btn btn-red">Sign in</button>
-        </div>
-      </form>
-    </section>
+    <section id="authBox" class="cp-auth hidden" aria-labelledby="authTitle">
+        <div class="cp-auth-bar"><h2 id="authTitle">Sign in</h2></div>
+        <form class="cp-auth-form" onsubmit="event.preventDefault(); signIn();">
+          <div><label class="cp-auth-label" for="authEmail">Email</label><input class="cp-auth-input" id="authEmail" type="email" autocomplete="email" /></div>
+          <div><label class="cp-auth-label" for="authPassword">Password</label><input class="cp-auth-input" id="authPassword" type="password" autocomplete="current-password" /></div>
+          <p id="authMsg" class="cp-auth-msg"></p>
+          <div class="cp-auth-actions">
+            <button type="button" class="cp-auth-btn cp-auth-line" onclick="signUp()">Create account</button>
+            <button type="submit" class="cp-auth-btn cp-auth-red">Sign in</button>
+          </div>
+        </form>
+      </section>
 
   </div>
 
@@ -156,7 +156,7 @@
     function authMsg(text, ok) {
       const el = document.getElementById('authMsg');
       el.textContent = text || '';
-      el.className = `msg ${text ? (ok ? 'ok' : 'bad') : ''}`;
+      el.className = `cp-auth-msg ${text ? (ok ? 'ok' : 'bad') : ''}`;
     }
     async function signIn() {
       const email = document.getElementById('authEmail').value.trim();

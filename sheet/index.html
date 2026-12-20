@@ -52,6 +52,7 @@
   </script>
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/styles.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/dark-mode.css" />
+  <script>if (window.self !== window.top) document.documentElement.classList.add('in-frame');</script>
 </head>
 <body class="page-sheet min-h-screen">
 
@@ -746,6 +747,22 @@
     </div>
   </div>
 
+  <!-- Sign in (same card on every page) -->
+  <div id="sbSignInModal" class="cp-auth-overlay" hidden onclick="if (event.target === this) closeSupabaseConfigModal()">
+    <section id="sbSignInCard" class="cp-auth" role="dialog" aria-modal="true" aria-labelledby="sbSignInTitle">
+        <div class="cp-auth-bar"><h2 id="sbSignInTitle">Sign in</h2><button type="button" class="cp-auth-x" onclick="closeSupabaseConfigModal()" aria-label="Close">&#10005; Close</button></div>
+        <form class="cp-auth-form" onsubmit="event.preventDefault(); signInSupabase();">
+          <div><label class="cp-auth-label" for="sbAuthEmail">Email</label><input class="cp-auth-input" id="sbAuthEmail" type="email" autocomplete="email" /></div>
+          <div><label class="cp-auth-label" for="sbAuthPassword">Password</label><input class="cp-auth-input" id="sbAuthPassword" type="password" autocomplete="current-password" /></div>
+          <p id="sbAuthMsg" class="cp-auth-msg"></p>
+          <div class="cp-auth-actions">
+            <button type="button" id="sbSignUpBtn" class="cp-auth-btn cp-auth-line" onclick="signUpSupabase()">Create account</button>
+            <button type="submit" id="sbSignInBtn" class="cp-auth-btn cp-auth-red">Sign in</button>
+          </div>
+        </form>
+      </section>
+  </div>
+
   <!-- Supabase Cloud Account & Auth Modal -->
   <div id="supabaseConfigModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4">
     <div class="red-box max-w-xl w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)] max-h-[92vh] overflow-y-auto">
@@ -768,26 +785,6 @@
             <button type="button" onclick="signOutSupabase()" class="btn-dark py-1.5 px-3 text-[10px]">SIGN OUT</button>
           </div>
           <p class="text-[11px] text-netred-ink leading-snug">Your cloud sheets are available on any device.</p>
-        </div>
-
-        <div id="sbAuthFormBox" class="border border-gray-300 bg-white p-3 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-black uppercase text-netred-ink">SIGN IN OR CREATE ACCOUNT</span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div>
-              <label for="sbAuthEmail" class="block text-[10px] font-black uppercase text-netred-ink mb-1">EMAIL *</label>
-              <input id="sbAuthEmail" type="email" placeholder="netrunner@nightcity.net" class="field-input" />
-            </div>
-            <div>
-              <label for="sbAuthPassword" class="block text-[10px] font-black uppercase text-netred-ink mb-1">PASSWORD *</label>
-              <input id="sbAuthPassword" type="password" placeholder="Min 6 characters..." class="field-input" onkeydown="if(event.key==='Enter') signInSupabase()" />
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 pt-1">
-            <button type="button" id="sbSignInBtn" onclick="signInSupabase()" class="btn-red py-1.5 px-3 text-[10px]">SIGN IN</button>
-            <button type="button" id="sbSignUpBtn" onclick="signUpSupabase()" class="btn-dark py-1.5 px-3 text-[10px]">CREATE ACCOUNT</button>
-          </div>
         </div>
 
         <div class="flex justify-end pt-1 border-t border-gray-300">
@@ -831,6 +828,7 @@
       <div class="status-bar">
         <div class="status-id">
           <span id="statusPortraitWrap" class="status-portrait" hidden><img id="statusPortrait" alt="" hidden /></span>
+          <a class="cp-home" href="https://annasiel.github.io/cyberpunk/" title="Home" aria-label="Home">&#8962;</a>
           <span class="status-id-text">
             <span id="statusHandle" class="status-handle">EDGERUNNER</span>
             <span id="statusRoles" class="status-roles"></span>
@@ -5325,6 +5323,7 @@
       if (zoom) zoom.addEventListener('input', () => zoomPortraitTo(pc.min * Number(zoom.value), pc.V / 2, pc.V / 2));
       document.addEventListener('keydown', e => {
         if (e.key === 'Escape' && !document.getElementById('portraitModal')?.classList.contains('hidden')) closePortraitModal();
+        if (e.key === 'Escape' && document.getElementById('sbSignInModal') && !document.getElementById('sbSignInModal').hidden) closeSupabaseConfigModal();
       });
     }
 
@@ -7317,13 +7316,29 @@
       updateCloudSheetBanner();
     }
 
+    function setSbAuthMsg(text, ok) {
+      const el = document.getElementById('sbAuthMsg');
+      if (!el) return;
+      el.textContent = text || '';
+      el.className = `cp-auth-msg ${text && ok ? 'ok' : ''}`;
+    }
+
     function openSupabaseConfigModal() {
       updateSupabaseUiStatus();
+      if (!currentSupabaseUser) {
+        setSbAuthMsg('');
+        const signIn = document.getElementById('sbSignInModal');
+        if (signIn) signIn.hidden = false;
+        document.getElementById('sbAuthEmail')?.focus();
+        return;
+      }
       document.getElementById('supabaseConfigModal')?.classList.remove('hidden');
     }
 
     function closeSupabaseConfigModal() {
       document.getElementById('supabaseConfigModal')?.classList.add('hidden');
+      const signIn = document.getElementById('sbSignInModal');
+      if (signIn) signIn.hidden = true;
     }
 
     async function signInSupabase() {
@@ -7334,21 +7349,25 @@
       const email = String(document.getElementById('sbAuthEmail')?.value || '').trim();
       const password = String(document.getElementById('sbAuthPassword')?.value || '');
       if (!email || !password) {
-        showToast('ENTER EMAIL AND PASSWORD');
+        setSbAuthMsg('Enter your email and password.');
         return;
       }
+      setSbAuthMsg('Signing in…', true);
       const btn = document.getElementById('sbSignInBtn');
       if (btn) btn.disabled = true;
       try {
         const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
         if (error) throw error;
         currentSupabaseUser = data?.user || null;
+        const passEl = document.getElementById('sbAuthPassword');
+        if (passEl) passEl.value = '';
+        setSbAuthMsg('');
         updateSupabaseUiStatus();
         closeSupabaseConfigModal();
         showToast(`SIGNED IN AS ${(currentSupabaseUser?.email || email).toUpperCase()}`);
       } catch (err) {
         console.error('Supabase sign-in error:', err);
-        showToast(`SIGN IN FAILED: ${(err?.message || 'ERROR').toUpperCase()}`);
+        setSbAuthMsg(err?.message || 'Sign-in failed.');
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -7362,7 +7381,7 @@
       const email = String(document.getElementById('sbAuthEmail')?.value || '').trim();
       const password = String(document.getElementById('sbAuthPassword')?.value || '');
       if (!email || password.length < 6) {
-        showToast('ENTER EMAIL & 6+ CHAR PASSWORD');
+        setSbAuthMsg('Enter an email and a password of 6+ characters.');
         return;
       }
       const btn = document.getElementById('sbSignUpBtn');
@@ -7376,11 +7395,11 @@
           closeSupabaseConfigModal();
           showToast('ACCOUNT CREATED & SIGNED IN');
         } else {
-          showToast('ACCOUNT CREATED — CHECK EMAIL OR SIGN IN');
+          setSbAuthMsg('Account created. Check your email to confirm it, then sign in.', true);
         }
       } catch (err) {
         console.error('Supabase sign-up error:', err);
-        showToast(`SIGN UP FAILED: ${(err?.message || 'ERROR').toUpperCase()}`);
+        setSbAuthMsg(err?.message || 'Could not create the account.');
       } finally {
         if (btn) btn.disabled = false;
       }

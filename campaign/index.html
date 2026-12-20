@@ -35,6 +35,7 @@
   <!-- all styling lives in the shared site stylesheets -->
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/styles.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/dark-mode.css" />
+  <script>if (window.self !== window.top) document.documentElement.classList.add('in-frame');</script>
 </head>
 <body class="page-portal blueprint-canvas min-h-screen text-netred-ink">
   <div class="portal-wrap space-y-3.5">
@@ -42,7 +43,7 @@
     <!-- header -->
     <header class="red-box">
       <div class="section-bar">
-        <div class="section-bar-title"><span>GM PORTAL</span></div>
+        <div class="section-bar-title"><a class="cp-home" href="https://annasiel.github.io/cyberpunk/" title="Home" aria-label="Home">&#8962;</a><span>GM PORTAL</span></div>
         <div class="section-bar-meta">
           <span id="whoami" class="text-[10px] font-black tracking-wider hidden sm:inline"></span>
           <button type="button" id="themeToggle" onclick="toggleTheme()" class="theme-toggle bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black" aria-pressed="false"><span class="tt-icon" aria-hidden="true">☾</span> <span class="tt-label">DARK</span></button>
@@ -54,19 +55,18 @@
     </header>
 
     <!-- signed out -->
-    <section id="authBox" class="red-box max-w-md hidden">
-      <div class="section-bar"><div class="section-bar-title"><span>SIGN IN</span></div><div class="section-bar-meta"></div></div>
-      <form class="p-3 space-y-2.5 text-xs" onsubmit="event.preventDefault(); signIn();">
-        <p class="empty-note">Use the same account as your character sheet.</p>
-        <div><label for="authEmail" class="block text-[9px] font-black uppercase mb-0.5">Email</label><input id="authEmail" type="email" autocomplete="email" class="field-input w-full" required /></div>
-        <div><label for="authPassword" class="block text-[9px] font-black uppercase mb-0.5">Password</label><input id="authPassword" type="password" autocomplete="current-password" class="field-input w-full" required /></div>
-        <p id="authMsg" class="portal-msg"></p>
-        <div class="flex flex-wrap justify-end gap-2">
-          <button type="button" class="btn-outline" onclick="signUp()">CREATE ACCOUNT</button>
-          <button type="submit" class="btn-red">SIGN IN</button>
-        </div>
-      </form>
-    </section>
+    <section id="authBox" class="cp-auth hidden" aria-labelledby="authTitle">
+        <div class="cp-auth-bar"><h2 id="authTitle">Sign in</h2></div>
+        <form class="cp-auth-form" onsubmit="event.preventDefault(); signIn();">
+          <div><label class="cp-auth-label" for="authEmail">Email</label><input class="cp-auth-input" id="authEmail" type="email" autocomplete="email" /></div>
+          <div><label class="cp-auth-label" for="authPassword">Password</label><input class="cp-auth-input" id="authPassword" type="password" autocomplete="current-password" /></div>
+          <p id="authMsg" class="cp-auth-msg"></p>
+          <div class="cp-auth-actions">
+            <button type="button" class="cp-auth-btn cp-auth-line" onclick="signUp()">Create account</button>
+            <button type="submit" class="cp-auth-btn cp-auth-red">Sign in</button>
+          </div>
+        </form>
+      </section>
 
     <!-- signed in -->
     <div id="appBox" class="portal-grid hidden">
@@ -239,7 +239,7 @@
     function setAuthMsg(text, ok) {
       const el = document.getElementById('authMsg');
       el.textContent = text || '';
-      el.className = `portal-msg ${text ? (ok ? 'ok' : 'bad') : ''}`;
+      el.className = `cp-auth-msg ${text && ok ? 'ok' : ''}`;
     }
     async function signIn() {
       const email = document.getElementById('authEmail').value.trim();

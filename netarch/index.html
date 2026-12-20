@@ -17,6 +17,7 @@
     })();
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+  <script>if (window.self !== window.top) document.documentElement.classList.add('in-frame');</script>
 </head>
 <body class="page-netarch">
   <div class="blueprint-canvas">
@@ -25,8 +26,11 @@
       <header class="sheet-topbar">
         <div class="status-bar">
           <div class="status-id">
+            <a class="cp-home" href="https://annasiel.github.io/cyberpunk/" title="Home" aria-label="Home">&#8962;</a>
+            <span class="cp-id-text">
             <input id="arch-title" type="text" class="status-handle" value="LOCATION" placeholder="ENTER LOCATION..." aria-label="Architecture location" spellcheck="false" />
             <span id="arch-cost-breakdown" class="status-roles" title="Cyberpunk RED Core Rulebook pricing: floor tier cost per floor + DV features + Demons + Black ICE (2x cost for 2 ICE on one floor, 3x cost for 3 ICE on one floor)">NET ARCHITECTURE</span>
+            </span>
           </div>
           <div class="status-stats">
             <div id="status-readout" class="status-wound">READY</div>
@@ -224,6 +228,22 @@
         </aside>
       </div>
     </div>
+  </div>
+
+  <!-- Sign in (same card on every page) -->
+  <div id="cloud-signin" class="cp-auth-overlay" hidden onclick="if (event.target === this) closeCloudModal()">
+    <section id="cloud-signin-card" class="cp-auth" role="dialog" aria-modal="true" aria-labelledby="cloud-signin-title">
+        <div class="cp-auth-bar"><h2 id="cloud-signin-title">Sign in</h2><button type="button" class="cp-auth-x" onclick="closeCloudModal()" aria-label="Close">&#10005; Close</button></div>
+        <form class="cp-auth-form" onsubmit="event.preventDefault(); cloudSignIn(false);">
+          <div><label class="cp-auth-label" for="cloud-email">Email</label><input class="cp-auth-input" id="cloud-email" type="email" autocomplete="email" /></div>
+          <div><label class="cp-auth-label" for="cloud-password">Password</label><input class="cp-auth-input" id="cloud-password" type="password" autocomplete="current-password" /></div>
+          <p id="cloud-signin-msg" class="cp-auth-msg"></p>
+          <div class="cp-auth-actions">
+            <button type="button" class="cp-auth-btn cp-auth-line cloud-auth-btn" onclick="cloudSignIn(true)">Create account</button>
+            <button type="submit" class="cp-auth-btn cp-auth-red cloud-auth-btn">Sign in</button>
+          </div>
+        </form>
+      </section>
   </div>
 
   <!-- CLOUD: sign in, cloud saves, share link / jack in -->
@@ -4431,7 +4451,7 @@
       if (!cloud.available) return;
       if (!cloud.user) {
         cloud.afterSignIn = 'jack';
-        openCloudModal('account', 'Sign in to jack in and move your runner. Watching doesn\u2019t need an account.');
+        openCloudModal('account', '');
         return;
       }
       const mine = getMyRunner();
@@ -4715,6 +4735,8 @@
       cloud.afterSignIn = null;
       const modal = document.getElementById('cloud-modal');
       if (modal) modal.hidden = true;
+      const signIn = document.getElementById('cloud-signin');
+      if (signIn) signIn.hidden = true;
     }
 
     function openCloudFromTab() {
@@ -4723,14 +4745,20 @@
 
     function setCloudModalMessage() {
       const el = document.getElementById('cloud-modal-msg');
-      if (!el) return;
-      el.textContent = cloud.message || '';
-      el.classList.toggle('ok', Boolean(cloud.messageOk));
-      el.hidden = !cloud.message;
+      if (el) {
+        el.textContent = cloud.message || '';
+        el.classList.toggle('ok', Boolean(cloud.messageOk));
+        el.hidden = !cloud.message;
+      }
+      const signInMsg = document.getElementById('cloud-signin-msg');
+      if (signInMsg) {
+        signInMsg.textContent = cloud.message || '';
+        signInMsg.className = `cp-auth-msg ${cloud.message && cloud.messageOk ? 'ok' : ''}`;
+      }
     }
 
     function setCloudAuthBusy(busy) {
-      document.querySelectorAll('#cloud-modal .cloud-auth-btn').forEach((btn) => { btn.disabled = busy; });
+      document.querySelectorAll('#cloud-modal .cloud-auth-btn, #cloud-signin .cloud-auth-btn').forEach((btn) => { btn.disabled = busy; });
     }
 
     function cloudAccountFormHtml(note) {
@@ -4852,6 +4880,21 @@
       const titleEl = document.getElementById('cloud-modal-title');
       const body = document.getElementById('cloud-modal-body');
       if (!body || !cloud.modalView) return;
+
+      // signed out: show the sign-in card (same as every other page) instead of this modal
+      const signInBox = document.getElementById('cloud-signin');
+      const cloudBox = document.getElementById('cloud-modal');
+      if (cloud.available && cloud.modalView !== 'jack' && !cloud.user) {
+        body.innerHTML = '';
+        if (cloudBox) cloudBox.hidden = true;
+        if (signInBox) signInBox.hidden = false;
+        const emailEl = document.getElementById('cloud-email');
+        if (emailEl && !emailEl.value && cloud.formEmail) emailEl.value = cloud.formEmail;
+        setCloudModalMessage();
+        return;
+      }
+      if (signInBox) signInBox.hidden = true;
+      if (cloudBox) cloudBox.hidden = false;
 
       let title = 'CLOUD';
       let html = '';

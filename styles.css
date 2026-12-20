@@ -1263,22 +1263,6 @@ input:is(body.page-home, body.page-home *) { font: inherit; }
 .sub-bar:is(body.page-home, body.page-home *) { padding: 4px 10px; background: #111; color: #fff; font-size: 10px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
 .note:is(body.page-home, body.page-home *) { margin: 0; padding: 12px; font-size: 12px; line-height: 1.5; color: var(--muted); }
 .note.bad:is(body.page-home, body.page-home *) { color: var(--red-text); font-weight: 700; }
-/* sign in */
-.auth:is(body.page-home, body.page-home *) { max-width: 440px; }
-.auth:is(body.page-home, body.page-home *) form { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-.auth:is(body.page-home, body.page-home *) label { display: block; font-size: 9px; font-weight: 900; text-transform: uppercase; margin-bottom: 2px; }
-.auth:is(body.page-home, body.page-home *) input { width: 100%; padding: 6px 8px; border: 0; border-bottom: 2px solid var(--red); background: var(--sub); color: var(--ink); font-size: 13px; }
-.auth:is(body.page-home, body.page-home *) input:focus { outline: none; background: var(--tint); }
-.auth:is(body.page-home, body.page-home *) .actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
-.btn:is(body.page-home, body.page-home *) { padding: 6px 12px; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; cursor: pointer; border: 2px solid var(--red); }
-.btn-red:is(body.page-home, body.page-home *) { background: var(--red); color: #fff; }
-.btn-red:hover:is(body.page-home, body.page-home *) { background: var(--red-dark); border-color: var(--red-dark); }
-.btn-line:is(body.page-home, body.page-home *) { background: transparent; color: var(--ink); border-color: var(--ink); }
-.btn-line:hover:is(body.page-home, body.page-home *) { background: var(--ink); color: var(--panel); }
-.msg:is(body.page-home, body.page-home *) { margin: 0; font-size: 12px; font-weight: 700; min-height: 0; }
-.msg:empty:is(body.page-home, body.page-home *) { display: none; }
-.msg.ok:is(body.page-home, body.page-home *) { color: #0f6b2f; }
-.msg.bad:is(body.page-home, body.page-home *) { color: var(--red-text); }
 .tt-icon:is(body.page-home, body.page-home *) { margin-right: 4px; }
 
 /* ======================= NET ARCHITECTURE BUILDER ======================= */
@@ -2274,3 +2258,39 @@ button.char-swap-btn:is(body.page-netarch, body.page-netarch *) { flex-shrink: 0
        Every rule is scoped to html.theme-dark; PNG export always uses the light look.
        ===================================================================== */
 .theme-toggle:is(body.page-netarch, body.page-netarch *) .tt-icon { margin-right: 5px; }
+
+/* ======================= SHARED: SIGN-IN CARD + HOME LINK (every page) ======================= */
+/* Sign-in card: the same on every page */
+.cp-auth:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { width: 100%; max-width: 420px; box-sizing: border-box; background: #ffffff; color: #111111; border: 2px solid #b20000; box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.25); font-family: "Courier New", Courier, monospace; text-align: left; }
+.cp-auth:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) * { box-sizing: border-box; }
+.cp-auth-bar:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; background: #b20000; color: #ffffff; }
+.cp-auth-bar:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) h2 { margin: 0; font-family: inherit; font-size: 13px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; line-height: 1.4; color: #ffffff; }
+.cp-auth-x:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { background: #111111; color: #ffffff; border: 0; border-radius: 0; padding: 3px 8px; font-family: inherit; font-size: 10px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; line-height: 1.4; cursor: pointer; }
+.cp-auth-x:hover:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *),
+.cp-auth-x:focus-visible:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { background: #000000; outline: 1.5px solid #ffffff; outline-offset: -1.5px; }
+.cp-auth-form:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { margin: 0; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.cp-auth-label:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { display: block; margin: 0 0 2px; font-family: inherit; font-size: 9px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; color: #111111; }
+.cp-auth:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) input.cp-auth-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]) { display: block; width: 100%; height: auto; margin: 0; padding: 6px 8px; border: 0 !important; border-bottom: 2px solid #b20000 !important; border-radius: 0; box-shadow: none; background: #f6f6f6; color: #111111; font-family: inherit; font-size: 13px; font-weight: 400; line-height: 1.3; }
+.cp-auth:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) input.cp-auth-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus { outline: none; background: #fff4f4; box-shadow: none; }
+.cp-auth-msg:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { margin: 0; font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1.4; color: #b20000; }
+.cp-auth-msg.ok:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { color: #0f6b2f; }
+.cp-auth-msg:empty:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *),
+.cp-auth-msg[hidden]:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { display: none; }
+.cp-auth-actions:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.cp-auth:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) .cp-auth-btn { margin: 0; padding: 6px 12px; border: 2px solid #b20000; border-radius: 0; box-shadow: none; font-family: inherit; font-size: 11px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; line-height: 1.3; cursor: pointer; }
+.cp-auth:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) .cp-auth-btn:disabled { opacity: .6; cursor: wait; }
+.cp-auth:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) .cp-auth-red { background: #b20000; color: #ffffff; }
+.cp-auth:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) .cp-auth-red:hover { background: #8a0000; border-color: #8a0000; }
+.cp-auth:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) .cp-auth-line { background: transparent; color: #111111; border-color: #111111; }
+.cp-auth:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) .cp-auth-line:hover { background: #111111; color: #ffffff; }
+/* the sign-in card as a pop-up (sheet, NET builder) */
+.cp-auth-overlay:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, 0.7); }
+.cp-auth-overlay[hidden]:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { display: none; }
+.cp-auth-overlay:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) .cp-auth { box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.6); }
+/* Home link: the same on every page */
+.cp-home:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 26px; height: 26px; padding: 0; border: 0; background: #111111; color: #ffffff; text-decoration: none; font-family: "Courier New", Courier, monospace; font-size: 17px; font-weight: 900; line-height: 1; }
+.cp-home:hover:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *),
+.cp-home:focus-visible:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { background: #000000; color: #ffffff; outline: 1.5px solid #ffffff; outline-offset: -1.5px; }
+html.in-frame .cp-home:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { display: none; }
+.status-id:has(> .cp-home):is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { flex-direction: row; align-items: center; justify-content: flex-start; gap: 9px; }
+.cp-id-text:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; flex: 1 1 auto; }

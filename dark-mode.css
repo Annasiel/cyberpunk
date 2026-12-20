@@ -377,7 +377,6 @@ html.theme-dark .tool:focus-visible:is(body.page-home, body.page-home *) { backg
 html.theme-dark .tool:hover:is(body.page-home, body.page-home *),
 html.theme-dark .tool:focus-visible:is(body.page-home, body.page-home *) { border-color: var(--red); }
 html.theme-dark .sub-bar:is(body.page-home, body.page-home *) { background: #050506; }
-html.theme-dark .msg.ok:is(body.page-home, body.page-home *) { color: #4ade80; }
 html.theme-dark .tt-icon:is(body.page-home, body.page-home *) { color: #ffd36b; }
 
 /* ======================= NET ARCHITECTURE BUILDER ======================= */
@@ -534,3 +533,15 @@ html.theme-dark .char-hp.is-hurt:is(body.page-netarch, body.page-netarch *) .hp-
   html.theme-dark .runner-detail-item:not(.is-player):is(body.page-netarch, body.page-netarch *) { border-left-color: var(--dm-line); }
   html.theme-dark .runner-banner.is-mine:is(body.page-netarch, body.page-netarch *) { background: #000000; border-left-color: var(--dm-red); }
 }
+
+/* ======================= SHARED: SIGN-IN CARD + HOME LINK (every page) ======================= */
+html.theme-dark .cp-auth:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { background: #18181c; color: #e9e9ec; box-shadow: 4px 4px 0 #000000; }
+html.theme-dark .cp-auth-overlay:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) .cp-auth { box-shadow: 8px 8px 0 #000000; }
+html.theme-dark .cp-auth-label:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { color: #e9e9ec; }
+html.theme-dark .cp-auth:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) input.cp-auth-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]) { background: #202026; color: #e9e9ec; }
+html.theme-dark .cp-auth:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) input.cp-auth-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus { background: #2b1517; }
+html.theme-dark .cp-auth-msg:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { color: #ff4d52; }
+html.theme-dark .cp-auth-msg.ok:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { color: #4ade80; }
+html.theme-dark .cp-auth:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) .cp-auth-line { color: #e9e9ec; border-color: #e9e9ec; }
+html.theme-dark .cp-auth:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) .cp-auth-line:hover { background: #e9e9ec; color: #111111; }
+html.theme-dark .cp-home:is(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { background: #000000; }
