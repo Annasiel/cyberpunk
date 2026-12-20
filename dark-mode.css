@@ -159,6 +159,18 @@
   html.theme-dark .ledger-row .lg-amt.is-spend { color: var(--dm-red-text); }
   html.theme-dark .ledger-row .lg-bal { color: #8a8a94; }
   /* Archives */
+  html.theme-dark .lg-mode { background: #050506; }
+  html.theme-dark .lg-mode button { color: var(--dm-muted); }
+  html.theme-dark .lg-mode button.sel { background: var(--dm-sub); color: var(--dm-ink); }
+  html.theme-dark .lg-improve { background: var(--dm-sub); border-bottom-color: var(--dm-line); }
+  html.theme-dark .lg-improve .field-input { background: var(--dm-field); }
+  html.theme-dark .imp-list { background: var(--dm-panel); border-color: var(--dm-line); box-shadow: 3px 3px 0 #000; }
+  html.theme-dark .imp-group { background: var(--dm-sub); color: var(--dm-muted); }
+  html.theme-dark .imp-opt { background: var(--dm-panel); color: var(--dm-ink); }
+  html.theme-dark .imp-opt em, html.theme-dark .imp-empty, html.theme-dark .imp-info { color: #8a8a94; }
+  html.theme-dark .imp-info b { color: var(--dm-ink); }
+  html.theme-dark .imp-info b.is-spend, html.theme-dark .imp-opt.is-short b { color: var(--dm-red-text); }
+  @media (hover: hover) { html.theme-dark .imp-opt:hover { background: var(--dm-tint); } }
   html.theme-dark #ledgerSection .is-gain { color: var(--dm-green); }
   html.theme-dark #ledgerSection .is-spend { color: var(--dm-red-text); }
   html.theme-dark .lg-tab { background: var(--dm-line); }
