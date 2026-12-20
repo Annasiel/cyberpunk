@@ -4,7 +4,7 @@
    Load after styles.css. Screen only: printing always uses the light sheet.
    ========================================================================= */
 @media screen {
-
+ 
   html.theme-dark {
     color-scheme: dark;
     --dm-bg: #0b0b0d;
@@ -21,7 +21,7 @@
     --dm-tint: #2b1517;     /* replaces the light pink tints */
     --dm-green: #4ade80;
   }
-
+ 
   /* ---- page + panels ---- */
   html.theme-dark body { background-color: var(--dm-bg); color: var(--dm-ink); }
   html.theme-dark .blueprint-canvas {
@@ -36,7 +36,7 @@
   html.theme-dark .cw-row,
   html.theme-dark .role-slot-row { background-color: var(--dm-panel); border-color: var(--dm-line-soft); }
   html.theme-dark .breakdown-popover { background-color: var(--dm-panel); color: var(--dm-ink); }
-
+ 
   /* ---- fields ---- */
   html.theme-dark .field-input,
   html.theme-dark .red-input,
@@ -51,14 +51,14 @@
   html.theme-dark textarea:focus { background-color: #1c1012; }
   html.theme-dark .field-input:disabled { background-color: #26262c; color: #8a8a94; }
   html.theme-dark ::placeholder { color: #6e6e78; opacity: 1; }
-
+ 
   /* ---- buttons ---- */
   html.theme-dark .btn-outline { background-color: #1c1c21; color: var(--dm-ink); border-color: #55555f; }
   html.theme-dark .btn-outline:hover { background-color: var(--dm-ink); color: #111; border-color: var(--dm-ink); }
   html.theme-dark .btn-dark { background-color: #2a2a31; border-color: #2a2a31; }
   html.theme-dark .btn-dark:hover { background-color: var(--dm-red); border-color: var(--dm-red); }
   html.theme-dark .btn-remove-x { border-color: #4a4a55 !important; color: var(--dm-muted); }
-
+ 
   /* ---- custom dropdowns ---- */
   html.theme-dark .cp-select-btn { background-color: var(--dm-field); border-color: var(--dm-line); color: var(--dm-ink); }
   html.theme-dark .cp-select-btn:hover:not(:disabled),
@@ -71,7 +71,7 @@
   html.theme-dark .cp-select-item.disabled { background-color: #1c1c21; color: #66666f; }
   html.theme-dark .cp-select-item:hover:not(.disabled),
   html.theme-dark .cp-select-item.selected:hover:not(.disabled) { background-color: var(--dm-red); color: #fff; }
-
+ 
   /* ---- colour utilities used throughout the sheet ---- */
   html.theme-dark .text-netred-ink,
   html.theme-dark .text-black { color: var(--dm-ink); }
@@ -98,7 +98,7 @@
   html.theme-dark .divide-gray-300 > * + * { border-color: var(--dm-line-soft); }
   /* red-outlined boxes keep their red edge but get readable text */
   html.theme-dark .border-netred-crimson { border-color: var(--dm-red); }
-
+ 
   /* ---- status bar + tabs ---- */
   html.theme-dark .sheet-topbar { filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, .7)); }
   @media (max-width: 639px) {
@@ -140,17 +140,17 @@
     html.theme-dark .sheet-tabs-mobile .sheet-tab:hover { color: var(--dm-muted); }
     html.theme-dark .sheet-tabs-mobile .sheet-tab[aria-selected="true"]:hover { color: var(--dm-red-text); }
   }
-
+ 
   /* ---- theme toggle ---- */
   html.theme-dark .theme-toggle .tt-icon { color: #ffd36b; }
-
+ 
   /* ---- ACPA ---- */
   html.theme-dark .acpa-opt { background: var(--dm-field); color: var(--dm-ink); border-color: var(--dm-line); }
   html.theme-dark .acpa-opt:hover { border-color: var(--dm-red-text); }
   html.theme-dark .acpa-opt.sel { background: var(--dm-red); border-color: var(--dm-red); color: #fff; }
   html.theme-dark .acpa-yes { color: var(--dm-green); }
   html.theme-dark .acpa-no { color: var(--dm-red-text); }
-
+ 
   /* ---- Luck / Rep / ledger / contacts ---- */
   html.theme-dark #currentLuckInput,
   html.theme-dark #repLevel.rep-level-input { background: var(--dm-tint) !important; color: var(--dm-red-text); border-color: var(--dm-red) !important; }
@@ -161,15 +161,14 @@
   /* Archives */
   html.theme-dark #ledgerSection .is-gain { color: var(--dm-green); }
   html.theme-dark #ledgerSection .is-spend { color: var(--dm-red-text); }
-  html.theme-dark .lg-tab { background: var(--dm-panel); border-color: var(--dm-line); box-shadow: 3px 3px 0 #000; }
-  html.theme-dark .lg-tab::after { background: var(--dm-line); }
+  html.theme-dark .lg-tab { background: var(--dm-line); }
+  html.theme-dark .lg-tab::before { background: var(--dm-panel); }
   html.theme-dark .lg-tab span { color: var(--dm-muted); }
   html.theme-dark .lg-tab b { color: var(--dm-ink); }
-  html.theme-dark .lg-tab.sel { background: var(--dm-red); border-color: #000; }
-  html.theme-dark .lg-tab.sel::after { background: #000; }
-  html.theme-dark .lg-tab.sel span { color: rgba(255,255,255,.75); }
+  html.theme-dark .lg-tab.sel, html.theme-dark .lg-tab.sel::before { background: var(--dm-red); }
+  html.theme-dark .lg-tab.sel span { color: rgba(255,255,255,.78); }
   html.theme-dark .lg-tab.sel b { color: #fff; }
-  @media (hover: hover) { html.theme-dark .lg-tab:not(.sel):hover { background: var(--dm-tint); } }
+  @media (hover: hover) { html.theme-dark .lg-tab:not(.sel):hover::before { background: var(--dm-tint); } html.theme-dark .lg-tab:not(.sel):hover b { color: var(--dm-red-text); } }
   html.theme-dark .lg-summary { border-left-color: var(--dm-red-text); }
   html.theme-dark .lg-summary > b { color: var(--dm-ink); }
   html.theme-dark #ledgerSection .lg-chip.is-gain { background: rgba(74, 222, 128, .12); color: var(--dm-green); }
@@ -207,7 +206,36 @@
   html.theme-dark .rep-pips span { background: var(--dm-field); border-color: var(--dm-line); }
   html.theme-dark .rep-pips span.on { background: var(--dm-red); border-color: var(--dm-red); }
   html.theme-dark .rep-level-label { color: var(--dm-red-text); }
-
+ 
   /* ---- builder advanced panels ---- */
   html.theme-dark .adv-collapsible { background: #1a1214; }
+ 
+  /* ---- zebra striping ---- */
+  html.theme-dark .skill-group .divide-y > div:nth-child(even):not(.pl-5):not(:hover),
+  html.theme-dark #gearBody > tr:nth-child(even),
+  html.theme-dark .cyberware-dropdown-container > .cw-row:nth-child(even),
+  html.theme-dark #cybergearList > div:nth-child(even),
+  html.theme-dark #contactsList > .contact-card:nth-child(even),
+  html.theme-dark #repEventsList > .ledger-row:nth-child(even),
+  html.theme-dark .lg-group-body > .lg-line:nth-child(even),
+  html.theme-dark .acpa-items > div:nth-child(even) { background-color: #1f1f24; }
+  html.theme-dark #drugsList > .dark-box:nth-child(even),
+  html.theme-dark #injuriesList > .dark-box:nth-child(even),
+  html.theme-dark #combatDrugsList > .dark-box:nth-child(even),
+  html.theme-dark #execTeamMembersContainer > .dark-box:nth-child(even),
+  html.theme-dark #nomadVehiclesContainer > .dark-box:nth-child(even),
+  html.theme-dark #cyberdecksContainer > .dark-box:nth-child(even),
+  html.theme-dark #acpaBody .acpa-card:nth-child(even),
+  html.theme-dark #weaponsBody > .dark-box:nth-child(even) { background-color: #27272e; }
+  @media (min-width: 768px) { html.theme-dark #weaponsBody > .dark-box:nth-child(even) { background-color: #1f1f24; } }
+ 
+  /* ---- portrait ---- */
+  html.theme-dark .portrait-frame { background: var(--dm-line); }
+  html.theme-dark .portrait-frame::before { background: var(--dm-field); }
+  html.theme-dark .portrait-empty { color: var(--dm-muted); }
+  html.theme-dark .portrait-empty b { color: var(--dm-red-text); }
+  @media (hover: hover) { html.theme-dark .portrait-frame:hover { background: var(--dm-red); } html.theme-dark .portrait-frame:not(.has-photo):hover::before { background: var(--dm-tint); } }
+  html.theme-dark .portrait-remove { background: #000; border-color: var(--dm-line); }
+  html.theme-dark .portrait-zoom { color: var(--dm-ink); }
 }
+ 
