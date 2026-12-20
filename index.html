@@ -231,6 +231,35 @@
     .lg-in-date { width: 6.5rem; }
     .lg-in-log { height: 32px; padding: 0 18px; font-size: 11px; letter-spacing: .08em;
       clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%); }
+    .lg-mode { display: flex; background: #111; }
+    .lg-mode button { flex: 1 1 0; padding: 7px 8px; border: 0; background: transparent; color: #aaa; font-family: inherit; font-size: 10px; font-weight: 900; letter-spacing: .1em; cursor: pointer; }
+    .lg-mode button.sel { background: #f4f4f5; color: #111; }
+    @media (hover: hover) { .lg-mode button:not(.sel):hover { color: #fff; } }
+    .lg-improve { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; background: #f4f4f5; border-bottom: 2px solid #111; }
+    .lg-improve .field-input { height: 32px; font-size: 12px; background: #fff; }
+    .lg-improve[hidden], .lg-form[hidden], .lg-mode[hidden] { display: none; }
+    .imp-search-wrap { position: relative; flex: 1 1 12rem; min-width: 10rem; }
+    .imp-search-wrap .field-input { width: 100%; }
+    .imp-list { position: absolute; left: 0; right: 0; top: calc(100% + 2px); z-index: 30; max-height: 290px; overflow-y: auto; background: #fff; border: 2px solid #111; box-shadow: 3px 3px 0 rgba(0,0,0,.2); }
+    .imp-list[hidden] { display: none; }
+    .imp-group { position: sticky; top: 0; padding: 5px 8px 3px; background: #f3f3f4; font-size: 9px; font-weight: 900; letter-spacing: .1em; color: #777; }
+    .imp-opt { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: 0; background: #fff; text-align: left; font-family: inherit; font-size: 12px; color: #111; cursor: pointer; }
+    .imp-opt span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .imp-opt em { font-style: normal; font-size: 11px; color: #888; font-variant-numeric: tabular-nums; }
+    .imp-opt b { min-width: 4.5rem; text-align: right; font-size: 11px; font-variant-numeric: tabular-nums; }
+    .imp-opt.is-short b { color: #b20000; }
+    .imp-opt.is-max { opacity: .45; }
+    @media (hover: hover) { .imp-opt:hover { background: #fbecec; } }
+    .imp-empty { padding: 10px; font-size: 11px; color: #888; }
+    .imp-info { flex: 1 1 100%; font-size: 11px; color: #666; }
+    .imp-info b { color: #111; }
+    .imp-info b.is-spend { color: #b20000; }
+    #improveBtn:disabled { opacity: .4; cursor: not-allowed; }
+    @media (max-width: 639px) {
+      .imp-search-wrap { flex: 1 1 100%; }
+      #improveDate { flex: 1 1 auto; width: auto; }
+      #improveBtn { flex: 0 0 7rem; }
+    }
     #ledgerList { display: flex; flex-direction: column; gap: 2px; padding: 4px 8px 8px; }
     .lg-group-head { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 4px; background: none; border: 0; border-bottom: 1px solid #e4e4e7; cursor: pointer;
       font-family: inherit; font-size: 11px; font-weight: 900; text-transform: uppercase; text-align: left; color: #111; }
@@ -251,6 +280,7 @@
     .lg-line-main::before { content: ''; flex: 0 0 auto; width: 6px; height: 6px; background: #b20000; transform: rotate(45deg); }
     .lg-line-main:has(.is-gain)::before { background: #0f6b2f; }
     .lg-line-note { flex: 1; min-width: 0; font-size: 12px; color: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #ledgerSection .lg-unit, .gm-card .lg-unit { margin-left: 3px; font-size: .78em; font-weight: 700; opacity: .7; text-transform: none; letter-spacing: 0; }
     .lg-line-amt { font-size: 12px; font-weight: 900; font-variant-numeric: tabular-nums; min-width: 4.5rem; text-align: right; }
     .lg-line-del { width: 26px; height: 26px; flex: 0 0 auto; padding: 0; border: 0; background: none; color: #bbb; font-size: 16px; line-height: 1; cursor: pointer; }
     @media (hover: hover) { .lg-line-main:hover { background: #faf3f3; } .lg-line-del:hover { color: #b20000; } }
@@ -2016,6 +2046,19 @@
           </div>
 
           <div class="lg-panel">
+          <div class="lg-mode no-print" id="ledgerMode" role="tablist" aria-label="IP mode" hidden>
+            <button type="button" data-mode="log" class="sel" role="tab" aria-selected="true" onclick="setLedgerIpMode('log')">LOG ENTRY</button>
+            <button type="button" data-mode="improve" role="tab" aria-selected="false" onclick="setLedgerIpMode('improve')">IMPROVE</button>
+          </div>
+          <div class="lg-improve no-print" id="ledgerImprove" hidden>
+            <div class="imp-search-wrap">
+              <input id="improveSearch" type="text" autocomplete="off" placeholder="Search skill or role…" aria-label="Skill or role to improve" class="field-input" />
+              <div id="improveList" class="imp-list" hidden></div>
+            </div>
+            <input id="improveDate" type="text" autocomplete="off" placeholder="Date" aria-label="Date" class="field-input lg-in-date" />
+            <button id="improveBtn" type="button" class="btn-red lg-in-log" onclick="applyImprovement()" disabled>IMPROVE</button>
+            <div id="improveInfo" class="imp-info"></div>
+          </div>
           <div class="lg-form no-print">
             <div class="lg-dir" role="group" aria-label="Direction">
               <button type="button" data-dir="spend" class="sel" aria-pressed="true" onclick="setLedgerDir('spend')" title="Spent / used">−</button>
@@ -3538,6 +3581,7 @@
     const LEDGER_TYPES = ['eb', 'ip', 'dt'];
     const LEDGER_UNIT = { eb: 'eb', ip: 'IP', dt: 'days' };
     const LEDGER_BAL_UNIT = { eb: 'EB', ip: 'IP', dt: 'DAYS' };
+    const LEDGER_SHORT_UNIT = { eb: 'eb', ip: 'IP', dt: 'd' };   // shown after +/− amounts
     const LEDGER_WORDS = { eb: ['earned', 'spent'], ip: ['earned', 'spent'], dt: ['gained', 'used'] };
     const LEDGER_NOTE_HINT = { eb: 'What for…', ip: 'What for…', dt: 'Activity…' };
     function normLedgerType(type) { return LEDGER_TYPES.includes(type) ? type : 'eb'; }
@@ -3603,6 +3647,21 @@
         t.classList.toggle('sel', on);
         t.setAttribute('aria-selected', String(on));
       });
+      // IP ledger: LOG ENTRY / IMPROVE switch
+      const isIp = ledgerView === 'ip';
+      const improving = isIp && ledgerIpMode === 'improve';
+      const modeBar = document.getElementById('ledgerMode');
+      if (modeBar) {
+        modeBar.hidden = !isIp;
+        modeBar.querySelectorAll('button').forEach(b => { const on = b.dataset.mode === (improving ? 'improve' : 'log'); b.classList.toggle('sel', on); b.setAttribute('aria-selected', String(on)); });
+      }
+      const imp = document.getElementById('ledgerImprove');
+      if (imp) imp.hidden = !improving;
+      const form = document.querySelector('#ledgerSection .lg-form');
+      if (form) form.hidden = improving;
+      initImprovePicker();
+      const impDate = document.getElementById('improveDate');
+      if (impDate && improving && !impDate.value) impDate.value = ledgerFormDate.ip || ledgerToday();
     }
     function toggleLedgerGroup(idx) {
       const date = ledgerGroupKeys[ledgerView]?.[idx];
@@ -3681,11 +3740,166 @@
       const [e] = state.ledger.splice(idx, 1);
       if (ledgerEditingId === id) ledgerEditingId = null;
       applyLedgerDelta(e.type, -e.amount);
+      const undone = revertImprovement(e);
+      if (undone) {
+        recalculateAll();
+        const name = e.improve.kind === 'role' ? e.improve.key : (getAllSkillsCatalog().find(sk => sk.id === e.improve.key)?.name || 'Skill');
+        showToast(undone === 'reverted'
+          ? `Refunded ${Math.abs(e.amount)} IP; ${name} back to ${e.improve.from}.`
+          : `Refunded ${Math.abs(e.amount)} IP. ${name} changed since, so it was left as is.`);
+      }
       renderLedger();
-      scheduleLocalSave();
+      if (ledgerView === 'ip' && ledgerIpMode === 'improve') renderImproveInfo();
+      scheduleCloudAutosave();
+    }
+
+    // ---------- Archives → IP → IMPROVE: spend IP on a skill level or a role rank, logged as an IP entry ----------
+    // Costs (Cyberpunk RED): skill = new level × 20 (×2 skills double); role rank = (new rank − 1) × 60. One step at a time, max 10.
+    let ledgerIpMode = 'log';
+    let improvePick = null;   // { kind: 'skill' | 'role', key, label, from, to, cost }
+
+    function getImproveOptions() {
+      const out = [];
+      (state.identity?.roles || []).forEach((slot, idx) => {
+        if (!slot || !slot.role) return;
+        const from = Number(slot.rank) || 0;
+        out.push({ kind: 'role', key: slot.role, idx, label: `${slot.role} (role rank)`, group: 'ROLE RANKS', from, to: from + 1, cost: from >= 10 ? 0 : from * 60, max: from >= 10 });
+      });
+      const roleSkillIds = new Set(ROLE_GRANTED_SKILLS.map(r => r.id));
+      const catalog = getAllSkillsCatalog().filter(s => !s.isSubskill && !roleSkillIds.has(s.id));
+      SKILL_CATEGORIES.forEach(cat => {
+        catalog.filter(s => s.category === cat).forEach(sk => {
+          const from = Number(state.skills?.[sk.id]) || 0;
+          const to = from + 1;
+          out.push({ kind: 'skill', key: sk.id, label: `${sk.name}${sk.x2 ? ' (×2)' : ''}`, group: cat.replace(/ Skills$/, '').toUpperCase(), from, to, cost: from >= 10 ? 0 : to * 20 * (sk.x2 ? 2 : 1), max: from >= 10 });
+        });
+      });
+      return out;
+    }
+
+    function setLedgerIpMode(mode) {
+      ledgerIpMode = mode === 'improve' ? 'improve' : 'log';
+      syncLedgerForm();
+      if (ledgerIpMode === 'improve') { renderImproveInfo(); document.getElementById('improveSearch')?.focus(); }
+    }
+
+    function renderImproveList() {
+      const list = document.getElementById('improveList');
+      const inp = document.getElementById('improveSearch');
+      if (!list || !inp) return;
+      const q = inp.value.trim().toLowerCase();
+      const have = Number(state.identity?.ip) || 0;
+      const opts = getImproveOptions().filter(o => !q || o.label.toLowerCase().includes(q) || o.group.toLowerCase().includes(q));
+      if (!opts.length) { list.innerHTML = '<div class="imp-empty">No match.</div>'; list.hidden = false; return; }
+      let lastGroup = '';
+      list.innerHTML = opts.map((o, i) => {
+        const head = o.group !== lastGroup ? `<div class="imp-group">${escapeHtml(o.group)}</div>` : '';
+        lastGroup = o.group;
+        const cls = o.max ? 'is-max' : (o.cost > have ? 'is-short' : '');
+        return `${head}<button type="button" class="imp-opt ${cls}" data-i="${i}" onmousedown="event.preventDefault()" onclick="chooseImprove(${i})">
+            <span>${escapeHtml(o.label)}</span><em>${o.max ? 'MAX' : `${o.from} → ${o.to}`}</em><b>${o.max ? '' : `${o.cost} IP`}</b></button>`;
+      }).join('');
+      list._opts = opts;
+      list.hidden = false;
+    }
+    function closeImproveList() {
+      const list = document.getElementById('improveList');
+      if (list) list.hidden = true;
+    }
+    function chooseImprove(i) {
+      const list = document.getElementById('improveList');
+      const o = list?._opts?.[i];
+      if (!o) return;
+      improvePick = { kind: o.kind, key: o.key, idx: o.idx };
+      const inp = document.getElementById('improveSearch');
+      if (inp) inp.value = o.label;
+      closeImproveList();
+      renderImproveInfo();
+    }
+    // Re-read the pick against the current sheet (levels or IP may have changed since it was chosen).
+    function currentImprovePick() {
+      if (!improvePick) return null;
+      return getImproveOptions().find(o => o.kind === improvePick.kind && o.key === improvePick.key && (o.kind !== 'role' || o.idx === improvePick.idx)) || null;
+    }
+    function renderImproveInfo() {
+      const info = document.getElementById('improveInfo');
+      const btn = document.getElementById('improveBtn');
+      if (!info || !btn) return;
+      const o = currentImprovePick();
+      const have = Number(state.identity?.ip) || 0;
+      let text, ok = false;
+      if (!o) text = `Pick a skill or role rank · you have <b>${have} IP</b>`;
+      else if (o.max) text = `<b>${escapeHtml(o.label)}</b> is already at 10.`;
+      else if (o.cost > have) text = `<b>${escapeHtml(o.label)}</b> ${o.from} → ${o.to} costs <b>${o.cost} IP</b> · you have ${have}`;
+      else { text = `<b>${escapeHtml(o.label)}</b> ${o.from} → ${o.to} · <b class="is-spend">−${o.cost} IP</b> · ${have - o.cost} left`; ok = true; }
+      info.innerHTML = text;
+      btn.disabled = !ok;
+    }
+
+    function applyImprovement() {
+      const o = currentImprovePick();
+      if (!o || o.max) return;
+      const have = Number(state.identity?.ip) || 0;
+      if (o.cost > have) { showToast(`Need ${o.cost} IP (you have ${have}).`); return; }
+      const dateEl = document.getElementById('improveDate');
+      const date = String(dateEl?.value || '').trim() || ledgerFormDate.ip || ledgerToday();
+      const name = o.kind === 'role' ? o.key : o.label.replace(/ \(×2\)$/, '');
+      if (o.kind === 'role') {
+        updateRoleSlot(o.idx, 'rank', o.to);
+      } else {
+        state.skills[o.key] = o.to;
+        renderSkills();
+      }
+      if (!Array.isArray(state.ledger)) state.ledger = [];
+      state.ledger.push({ id: `lg_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, date, type: 'ip', amount: -o.cost,
+        note: `${name} ${o.from} → ${o.to}`, improve: { kind: o.kind, key: o.key, from: o.from, to: o.to } });
+      ledgerGroupOpen[`ip|${date}`] = true;
+      ledgerFormDate.ip = date;
+      applyLedgerDelta('ip', -o.cost);
+      recalculateAll();
+      renderLedger();
+      renderImproveInfo();
+      scheduleCloudAutosave();
+      showToast(`${name} raised to ${o.to}.`);
+    }
+
+    // Deleting an improvement entry also undoes the raise, if nothing has changed it since.
+    function revertImprovement(e) {
+      const imp = e && e.improve;
+      if (!imp) return '';
+      if (imp.kind === 'skill') {
+        if ((Number(state.skills?.[imp.key]) || 0) !== imp.to) return 'kept';
+        state.skills[imp.key] = imp.from;
+        renderSkills();
+        return 'reverted';
+      }
+      const idx = (state.identity?.roles || []).findIndex(r => r && r.role === imp.key && (Number(r.rank) || 0) === imp.to);
+      if (idx < 0) return 'kept';
+      updateRoleSlot(idx, 'rank', imp.from);
+      return 'reverted';
+    }
+
+    function initImprovePicker() {
+      const inp = document.getElementById('improveSearch');
+      if (!inp || inp.dataset.ready) return;
+      inp.dataset.ready = '1';
+      let closeTimer = null;   // a pending close from an earlier blur must not hide a list reopened since
+      inp.addEventListener('focus', () => { clearTimeout(closeTimer); inp.select(); renderImproveList(); });
+      inp.addEventListener('input', () => { clearTimeout(closeTimer); improvePick = null; renderImproveInfo(); renderImproveList(); });
+      inp.addEventListener('blur', () => { clearTimeout(closeTimer); closeTimer = setTimeout(closeImproveList, 150); });
+      inp.addEventListener('keydown', ev => {
+        if (ev.key === 'Escape') { closeImproveList(); return; }
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          const list = document.getElementById('improveList');
+          if (list && !list.hidden && list._opts?.length) chooseImprove(0);
+          else applyImprovement();
+        }
+      });
     }
 
     function renderLedgerTotals() {
+      if (ledgerView === 'ip' && ledgerIpMode === 'improve' && typeof renderImproveInfo === 'function') renderImproveInfo();
       const list = Array.isArray(state.ledger) ? state.ledger : [];
       const fmt = n => Number(n).toLocaleString('en-US');
       const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
@@ -3716,7 +3930,8 @@
       for (let i = mine.length - 1; i >= 0; i--) { balAfter[mine[i].id] = bal; bal -= mine[i].amount; }
       if (!mine.length) { box.innerHTML = '<div class="lg-empty">No entries yet.</div>'; ledgerGroupKeys[type] = []; return; }
       const fmtN = n => Number(n).toLocaleString('en-US');
-      const signed = n => `${n >= 0 ? '+' : '−'}${fmtN(Math.abs(n))}`;
+      const u = `<small class="lg-unit">${LEDGER_SHORT_UNIT[type]}</small>`;
+      const signed = n => `${n >= 0 ? '+' : '−'}${fmtN(Math.abs(n))}${u}`;
       const lineHtml = e => {
         const gain = e.amount > 0;
         const editing = ledgerEditingId === e.id;
@@ -4627,7 +4842,7 @@
         const mine = (state.ledger || []).filter(e => e && e.type === type);
         if (!mine.length) return '';
         const unit = LEDGER_UNIT[type];
-        const signed = n => `${n >= 0 ? '+' : '−'}${fmt(Math.abs(n))}`;
+        const signed = n => `${n >= 0 ? '+' : '−'}${fmt(Math.abs(n))}<small class="lg-unit">${LEDGER_SHORT_UNIT[type]}</small>`;
         const groups = [];
         const byDate = new Map();
         mine.slice().reverse().forEach(e => {
@@ -5236,6 +5451,9 @@
       ['ledgerAmount', 'ledgerNote', 'ledgerDate'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       LEDGER_TYPES.forEach(t => { delete ledgerFormDate[t]; });
       ledgerEditingId = null;
+      ledgerIpMode = 'log';
+      improvePick = null;
+      ['improveSearch', 'improveDate'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       renderLedger();
       showSheetTab('character');
       showToast('Sheet cleared.');
