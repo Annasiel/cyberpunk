@@ -173,6 +173,14 @@
     /* no double-tap-zoom delay or grey flash on taps */
     button, [role="tab"], label, select, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     .status-tile.is-off { display: none !important; }
+    .step-btn { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 22px; height: 22px; padding: 0;
+      border: 1.5px solid #b20000; background: #fff; color: #b20000; font-family: inherit; font-size: 14px; font-weight: 900; line-height: 1; cursor: pointer; }
+    .step-btn:active { background: #b20000; color: #fff; }
+    @media (hover: hover) { .step-btn:hover { background: #b20000; color: #fff; } }
+    .spec-step { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; }
+    .spec-input { width: 2.2rem; }
+    .status-tile.has-step .st-val { align-items: center; gap: 4px; }
+    .status-tile.has-step .step-btn { width: 20px; height: 20px; font-size: 13px; }
     .acpa-tune { display: flex; align-items: center; gap: 4px; }
     .acpa-tune-name { width: 7.2rem; flex: 0 0 auto; font-size: 9px; font-weight: 900; text-transform: uppercase; }
     .acpa-opt { flex: 1 1 0; min-width: 0; border: 1.5px solid #111; background: #fff; color: #111; font-size: 10px; font-weight: 900; padding: 3px 4px; cursor: pointer; white-space: nowrap; }
@@ -201,6 +209,8 @@
       .st-label { font-size: 7px; }
       .st-val { font-size: 14px; }
       #statusHp, #statusLuck { width: 1.9rem; font-size: 14px; }
+      .status-tile.has-step { flex: 2.1 1 0; }
+      .status-tile.has-step .st-val { gap: 3px; }
       body { padding-bottom: calc(58px + env(safe-area-inset-bottom)); }
       #statusToast { bottom: calc(70px + env(safe-area-inset-bottom)) !important; }
       .sheet-tabs-mobile { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; background: #fff;
@@ -992,10 +1002,10 @@
           <span id="statusRoles" class="status-roles"></span>
         </div>
         <div class="status-stats">
-          <label class="status-tile is-key"><span class="st-label">HP</span><span class="st-val"><input id="statusHp" type="number" min="0" inputmode="numeric" oninput="updateCurrentHp(this.value)" /><span class="st-max">/<b id="statusMaxHp">0</b></span></span></label>
+          <div class="status-tile is-key has-step"><span class="st-label">HP</span><span class="st-val"><button type="button" class="step-btn" onclick="stepCurrentHp(-1)" aria-label="HP down">−</button><input id="statusHp" type="number" min="0" inputmode="numeric" aria-label="Current HP" oninput="updateCurrentHp(this.value)" /><span class="st-max">/<b id="statusMaxHp">0</b></span><button type="button" class="step-btn" onclick="stepCurrentHp(1)" aria-label="HP up">+</button></span></div>
           <span id="statusWound" class="status-wound">UNINJURED</span>
           <span class="status-break" aria-hidden="true"></span>
-          <label class="status-tile is-key"><span class="st-label">LUCK</span><span class="st-val"><input id="statusLuck" type="number" min="0" inputmode="numeric" oninput="updateCurrentLuck(this.value)" /><span class="st-max">/<b id="statusMaxLuck">0</b></span></span></label>
+          <div class="status-tile is-key has-step"><span class="st-label">LUCK</span><span class="st-val"><button type="button" class="step-btn" onclick="stepCurrentLuck(-1)" aria-label="Luck down">−</button><input id="statusLuck" type="number" min="0" inputmode="numeric" aria-label="Current Luck" oninput="updateCurrentLuck(this.value)" /><span class="st-max">/<b id="statusMaxLuck">0</b></span><button type="button" class="step-btn" onclick="stepCurrentLuck(1)" aria-label="Luck up">+</button></span></div>
           <span id="statusAcpaTile" class="status-tile is-key is-off" title="ACPA HP / SP"><span class="st-label">ACPA</span><span class="st-val"><b id="statusAcpaHp">0</b><span class="st-max">/<b id="statusAcpaMax">0</b></span></span></span>
           <span class="status-tile"><span class="st-label">HUM</span><span class="st-val"><b id="statusHum">0</b></span></span>
           <span class="status-tile"><span class="st-label">INIT</span><span class="st-val"><b id="statusInit">0</b></span></span>
@@ -6282,30 +6292,30 @@
               <span>${used} / ${soloRank} PTS</span>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 font-bold">
-              <label class="flex items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
+              <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
                 <span>Threat Det (+1/pt)</span>
-                <input type="number" min="0" max="${soloRank}" value="${ca.threatDetection || 0}" oninput="updateSoloCa('threatDetection', this.value)" class="red-input w-10 text-center py-0 px-0.5" />
-              </label>
-              <label class="flex items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
+                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('solo', 'threatDetection', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${soloRank}" value="${ca.threatDetection || 0}" oninput="updateSoloCa('threatDetection', this.value)" class="red-input spec-input text-center py-0 px-0.5" aria-label="threatDetection" /><button type="button" class="step-btn no-print" onclick="stepSpecialty('solo', 'threatDetection', 1)" aria-label="Increase">+</button></span>
+              </div>
+              <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
                 <span>Init React (+1/pt)</span>
-                <input type="number" min="0" max="${soloRank}" value="${ca.initiativeReaction || 0}" oninput="updateSoloCa('initiativeReaction', this.value)" class="red-input w-10 text-center py-0 px-0.5" />
-              </label>
-              <label class="flex items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
+                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('solo', 'initiativeReaction', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${soloRank}" value="${ca.initiativeReaction || 0}" oninput="updateSoloCa('initiativeReaction', this.value)" class="red-input spec-input text-center py-0 px-0.5" aria-label="initiativeReaction" /><button type="button" class="step-btn no-print" onclick="stepSpecialty('solo', 'initiativeReaction', 1)" aria-label="Increase">+</button></span>
+              </div>
+              <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
                 <span>Spot Weak (+1/pt)</span>
-                <input type="number" min="0" max="${soloRank}" value="${ca.spotWeakness || 0}" oninput="updateSoloCa('spotWeakness', this.value)" class="red-input w-10 text-center py-0 px-0.5" />
-              </label>
-              <label class="flex items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
+                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('solo', 'spotWeakness', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${soloRank}" value="${ca.spotWeakness || 0}" oninput="updateSoloCa('spotWeakness', this.value)" class="red-input spec-input text-center py-0 px-0.5" aria-label="spotWeakness" /><button type="button" class="step-btn no-print" onclick="stepSpecialty('solo', 'spotWeakness', 1)" aria-label="Increase">+</button></span>
+              </div>
+              <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
                 <span>Precision (3pt=+1)</span>
-                <input type="number" min="0" max="${soloRank}" step="3" value="${ca.precisionAttack || 0}" oninput="updateSoloCa('precisionAttack', this.value)" class="red-input w-10 text-center py-0 px-0.5" />
-              </label>
-              <label class="flex items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
+                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('solo', 'precisionAttack', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${soloRank}" step="3" value="${ca.precisionAttack || 0}" oninput="updateSoloCa('precisionAttack', this.value)" class="red-input spec-input text-center py-0 px-0.5" aria-label="precisionAttack" /><button type="button" class="step-btn no-print" onclick="stepSpecialty('solo', 'precisionAttack', 1)" aria-label="Increase">+</button></span>
+              </div>
+              <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
                 <span>Dmg Defl (2pt=-1)</span>
-                <input type="number" min="0" max="${soloRank}" step="2" value="${ca.damageDeflection || 0}" oninput="updateSoloCa('damageDeflection', this.value)" class="red-input w-10 text-center py-0 px-0.5" />
-              </label>
-              <label class="flex items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
+                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('solo', 'damageDeflection', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${soloRank}" step="2" value="${ca.damageDeflection || 0}" oninput="updateSoloCa('damageDeflection', this.value)" class="red-input spec-input text-center py-0 px-0.5" aria-label="damageDeflection" /><button type="button" class="step-btn no-print" onclick="stepSpecialty('solo', 'damageDeflection', 1)" aria-label="Increase">+</button></span>
+              </div>
+              <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
                 <span>Fumble Rec (4pt)</span>
-                <input type="number" min="0" max="4" step="4" value="${ca.fumbleRecovery || 0}" oninput="updateSoloCa('fumbleRecovery', this.value)" class="red-input w-10 text-center py-0 px-0.5" />
-              </label>
+                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('solo', 'fumbleRecovery', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="4" step="4" value="${ca.fumbleRecovery || 0}" oninput="updateSoloCa('fumbleRecovery', this.value)" class="red-input spec-input text-center py-0 px-0.5" aria-label="fumbleRecovery" /><button type="button" class="step-btn no-print" onclick="stepSpecialty('solo', 'fumbleRecovery', 1)" aria-label="Increase">+</button></span>
+              </div>
             </div>
           `;
           list.appendChild(soloBox);
@@ -6323,22 +6333,22 @@
               <span>${used} / ${techRank * 2} PTS</span>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 font-bold">
-              <label class="flex items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
+              <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
                 <span>Field</span>
-                <input type="number" min="0" max="${techRank}" value="${ts.field || 0}" oninput="updateTechSpec('field', this.value)" class="red-input w-10 text-center py-0 px-0.5" />
-              </label>
-              <label class="flex items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
+                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('tech', 'field', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${techRank}" value="${ts.field || 0}" oninput="updateTechSpec('field', this.value)" class="red-input spec-input text-center py-0 px-0.5" aria-label="field" /><button type="button" class="step-btn no-print" onclick="stepSpecialty('tech', 'field', 1)" aria-label="Increase">+</button></span>
+              </div>
+              <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
                 <span>Upgrade</span>
-                <input type="number" min="0" max="${techRank}" value="${ts.upgrade || 0}" oninput="updateTechSpec('upgrade', this.value)" class="red-input w-10 text-center py-0 px-0.5" />
-              </label>
-              <label class="flex items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
+                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('tech', 'upgrade', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${techRank}" value="${ts.upgrade || 0}" oninput="updateTechSpec('upgrade', this.value)" class="red-input spec-input text-center py-0 px-0.5" aria-label="upgrade" /><button type="button" class="step-btn no-print" onclick="stepSpecialty('tech', 'upgrade', 1)" aria-label="Increase">+</button></span>
+              </div>
+              <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
                 <span>Fabricate</span>
-                <input type="number" min="0" max="${techRank}" value="${ts.fabrication || 0}" oninput="updateTechSpec('fabrication', this.value)" class="red-input w-10 text-center py-0 px-0.5" />
-              </label>
-              <label class="flex items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
+                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('tech', 'fabrication', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${techRank}" value="${ts.fabrication || 0}" oninput="updateTechSpec('fabrication', this.value)" class="red-input spec-input text-center py-0 px-0.5" aria-label="fabrication" /><button type="button" class="step-btn no-print" onclick="stepSpecialty('tech', 'fabrication', 1)" aria-label="Increase">+</button></span>
+              </div>
+              <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
                 <span>Invention</span>
-                <input type="number" min="0" max="${techRank}" value="${ts.invention || 0}" oninput="updateTechSpec('invention', this.value)" class="red-input w-10 text-center py-0 px-0.5" />
-              </label>
+                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('tech', 'invention', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${techRank}" value="${ts.invention || 0}" oninput="updateTechSpec('invention', this.value)" class="red-input spec-input text-center py-0 px-0.5" aria-label="invention" /><button type="button" class="step-btn no-print" onclick="stepSpecialty('tech', 'invention', 1)" aria-label="Increase">+</button></span>
+              </div>
             </div>
           `;
           list.appendChild(techBox);
@@ -6356,18 +6366,18 @@
               <span>SURGERY: <strong id="medtechSurgeryBaseDisplay">0</strong> &bull; MED TECH: <strong id="medtechMedicalTechBaseDisplay">0</strong></span>
             </div>
             <div class="grid grid-cols-3 gap-1.5 font-bold">
-              <label class="flex items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
+              <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
                 <span>Surgery (+2/pt)</span>
-                <input type="number" min="0" max="${medRank}" value="${ms.surgery || 0}" oninput="updateMedtechSpec('surgery', this.value)" class="red-input w-10 text-center py-0 px-0.5" />
-              </label>
-              <label class="flex items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
+                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('med', 'surgery', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${medRank}" value="${ms.surgery || 0}" oninput="updateMedtechSpec('surgery', this.value)" class="red-input spec-input text-center py-0 px-0.5" aria-label="surgery" /><button type="button" class="step-btn no-print" onclick="stepSpecialty('med', 'surgery', 1)" aria-label="Increase">+</button></span>
+              </div>
+              <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
                 <span>Pharma</span>
-                <input type="number" min="0" max="${medRank}" value="${ms.pharmaceuticals || 0}" oninput="updateMedtechSpec('pharmaceuticals', this.value)" class="red-input w-10 text-center py-0 px-0.5" />
-              </label>
-              <label class="flex items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
+                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('med', 'pharmaceuticals', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${medRank}" value="${ms.pharmaceuticals || 0}" oninput="updateMedtechSpec('pharmaceuticals', this.value)" class="red-input spec-input text-center py-0 px-0.5" aria-label="pharmaceuticals" /><button type="button" class="step-btn no-print" onclick="stepSpecialty('med', 'pharmaceuticals', 1)" aria-label="Increase">+</button></span>
+              </div>
+              <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
                 <span>Cryosys</span>
-                <input type="number" min="0" max="${medRank}" value="${ms.cryosystem || 0}" oninput="updateMedtechSpec('cryosystem', this.value)" class="red-input w-10 text-center py-0 px-0.5" />
-              </label>
+                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('med', 'cryosystem', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${medRank}" value="${ms.cryosystem || 0}" oninput="updateMedtechSpec('cryosystem', this.value)" class="red-input spec-input text-center py-0 px-0.5" aria-label="cryosystem" /><button type="button" class="step-btn no-print" onclick="stepSpecialty('med', 'cryosystem', 1)" aria-label="Increase">+</button></span>
+              </div>
             </div>
           `;
           list.appendChild(medBox);
@@ -6400,6 +6410,36 @@
       clampRoleSpecialties();
       renderRoles();
       recalculateAll();
+    }
+
+    const SPEC_GROUPS = {
+      solo: { role: 'Solo', obj: 'soloCombatAwareness', update: () => updateSoloCa, pool: r => r,
+        keys: ['threatDetection', 'precisionAttack', 'initiativeReaction', 'spotWeakness', 'damageDeflection', 'fumbleRecovery'],
+        step: { precisionAttack: 3, damageDeflection: 2, fumbleRecovery: 4 },
+        max: { precisionAttack: r => Math.floor(r / 3) * 3, damageDeflection: r => Math.floor(r / 2) * 2, fumbleRecovery: r => (r >= 4 ? 4 : 0) } },
+      tech: { role: 'Tech', obj: 'techSpecialties', update: () => updateTechSpec, pool: r => r * 2,
+        keys: ['field', 'upgrade', 'fabrication', 'invention'] },
+      med: { role: 'Medtech', obj: 'medtechSpecialties', update: () => updateMedtechSpec, pool: r => r,
+        keys: ['surgery', 'pharmaceuticals', 'cryosystem'] }
+    };
+    // −/+ on a specialty: steps by the ability's cost and never pushes points out of another specialty.
+    function stepSpecialty(group, key, dir) {
+      const g = SPEC_GROUPS[group];
+      if (!g) return;
+      const rank = getHighestRoleRank(g.role);
+      const obj = state.identity[g.obj] || {};
+      const step = g.step?.[key] || 1;
+      const cur = Number(obj[key]) || 0;
+      if (dir < 0) {
+        if (cur <= 0) return;
+        g.update()(key, Math.max(0, cur - step));
+        return;
+      }
+      const max = g.max?.[key] ? g.max[key](rank) : rank;
+      const used = g.keys.reduce((sum, k) => sum + (Number(obj[k]) || 0), 0);
+      if (cur + step > max) { showToast(`Max ${max} at rank ${rank}.`); return; }
+      if (used + step > g.pool(rank)) { showToast('No points left.'); return; }
+      g.update()(key, cur + step);
     }
 
     function updateMedtechSpec(key, val) {
@@ -6456,6 +6496,16 @@
       state.hpAutoFill = false;
       state.currentHp = Math.max(0, Number(val) || 0);
       recalculateAll();
+    }
+
+    function stepCurrentHp(dir) {
+      const cur = Number(state.currentHp) || 0;
+      const max = Number(lastDerived?.maxHp) || 0;
+      if (dir > 0 && max && cur >= max) return;
+      updateCurrentHp(Math.max(0, cur + dir));
+    }
+    function stepCurrentLuck(dir) {
+      updateCurrentLuck((Number(state.currentLuck) || 0) + dir);
     }
 
     function updateManualHl(val) {
