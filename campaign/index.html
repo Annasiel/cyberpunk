@@ -32,84 +32,11 @@
       }
     };
   </script>
-  <!-- the character sheet's own styles, so the portal matches it (light and dark) -->
-  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunksheet/styles.css" />
-  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunksheet/dark-mode.css" />
-  <style>
-    body { font-family: "Courier New", Courier, monospace; }
-    .portal-wrap { max-width: 1280px; margin: 0 auto; padding: 14px; }
-    .portal-grid { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 14px; align-items: start; }
-    @media (max-width: 860px) { .portal-grid { grid-template-columns: minmax(0, 1fr); } }
-
-    .camp-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 8px 10px;
-      background: #fff; border: 0; border-bottom: 1px solid #e4e4e7; border-left: 4px solid transparent; text-align: left; cursor: pointer; font: inherit; }
-    .camp-item:hover { background: #fff4f4; }
-    .camp-item.is-sel { border-left-color: #b20000; background: #fff4f4; }
-    .camp-item b { font-size: 13px; font-weight: 900; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .camp-item span { font-size: 10px; font-weight: 900; color: #666; flex-shrink: 0; }
-
-    .code-big { font-size: 26px; font-weight: 900; letter-spacing: 0.18em; color: #b20000; line-height: 1; }
-    .copy-row { display: flex; gap: 6px; }
-    .copy-row .field-input { flex: 1; min-width: 0; font-size: 12px; }
-
-    .char-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
-    @media (max-width: 520px) { .char-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .char-name { font-size: 13px; } .char-portrait .initials { font-size: 32px; } }
-    .char-card { position: relative; display: flex; flex-direction: column; background: #fff; border: 1.5px solid #111;
-      box-shadow: 3px 3px 0 rgba(0,0,0,.25); cursor: pointer; text-align: left; font: inherit; padding: 0; color: inherit;
-      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); transition: transform .08s ease; }
-    .char-card:hover, .char-card:focus-visible { outline: none; border-color: #b20000; box-shadow: 0 0 0 2px #b20000, 3px 3px 0 rgba(0,0,0,.25); }
-    .char-card:active { transform: translateY(1px); }
-    .char-card.is-off { cursor: default; opacity: .7; }
-    .char-portrait { aspect-ratio: 1 / 1; background: #111; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-    .char-portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .char-portrait .initials { font-size: 44px; font-weight: 900; color: #b20000; letter-spacing: .05em; }
-    .char-info { padding: 8px 10px 12px; display: flex; flex-direction: column; gap: 5px; }
-    .char-name { font-size: 15px; font-weight: 900; text-transform: uppercase; line-height: 1.1; overflow-wrap: anywhere; }
-    .char-roles { display: flex; flex-wrap: wrap; gap: 4px; }
-    .char-roles span { font-size: 9px; font-weight: 900; text-transform: uppercase; padding: 2px 5px; background: #111; color: #fff; letter-spacing: .04em; }
-    .char-roles span b { color: #ff8a8d; margin-left: 3px; }
-    .char-meta { font-size: 10px; color: #666; font-weight: 700; }
-    .char-remove { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center;
-      background: rgba(0,0,0,.7); color: #fff; border: 1px solid #fff; font-weight: 900; font-size: 13px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity .1s; }
-    .char-card:hover .char-remove, .char-card:focus-within .char-remove, .char-remove:focus-visible { opacity: 1; }
-    @media (hover: none) { .char-remove { opacity: 1; } }
-    .char-remove:hover { background: #b20000; }
-    .char-off-note { font-size: 10px; font-weight: 900; color: #b20000; text-transform: uppercase; }
-
-    .viewer { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.75); display: flex; align-items: stretch; justify-content: center; padding: 18px; }
-    .viewer.hidden { display: none; }
-    .viewer-box { width: min(1280px, 100%); display: flex; flex-direction: column; background: #fff; border: 2px solid #111; box-shadow: 8px 8px 0 rgba(0,0,0,.6); }
-    .viewer-bar { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; background: #b20000; color: #fff; }
-    .viewer-bar h2 { flex: 1; min-width: 0; font-size: 15px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .viewer-bar button, .viewer-bar a { background: transparent; color: #fff; border: 1.5px solid #fff; font: inherit; font-size: 11px; font-weight: 900; padding: 3px 8px; cursor: pointer; text-decoration: none; text-transform: uppercase; white-space: nowrap; }
-    .viewer-bar button:hover, .viewer-bar a:hover { background: #fff; color: #b20000; }
-    .viewer-bar button[disabled] { opacity: .4; cursor: default; }
-    .viewer iframe { flex: 1; width: 100%; border: 0; background: #dfe3e8; }
-    @media (max-width: 639px) { .viewer { padding: 0; } .viewer-box { border: 0; box-shadow: none; } .viewer-bar .hide-sm { display: none; } }
-
-    .portal-msg { font-size: 12px; font-weight: 700; }
-    .portal-msg:empty { display: none; }
-    .portal-msg.ok { color: #0f6b2f; }
-    .portal-msg.bad { color: #b20000; }
-    .empty-note { font-size: 12px; color: #555; line-height: 1.5; }
-
-    /* dark mode: the sheet's dark-mode.css covers the shared classes; these are the portal's own */
-    html.theme-dark .camp-item { background: #18181c; border-bottom-color: #2c2c33; color: #e9e9ec; }
-    html.theme-dark .camp-item:hover, html.theme-dark .camp-item.is-sel { background: #2b1517; }
-    html.theme-dark .camp-item.is-sel { border-left-color: #ff4d52; }
-    html.theme-dark .camp-item span, html.theme-dark .char-meta, html.theme-dark .empty-note { color: #a3a3ad; }
-    html.theme-dark .code-big { color: #ff4d52; }
-    html.theme-dark .char-card { background: #18181c; border-color: #3a3a42; color: #e9e9ec; box-shadow: 3px 3px 0 #000; }
-    html.theme-dark .char-card:hover, html.theme-dark .char-card:focus-visible { border-color: #ff4d52; box-shadow: 0 0 0 2px #ff4d52, 3px 3px 0 #000; }
-    html.theme-dark .char-portrait { background: #0b0b0d; }
-    html.theme-dark .char-portrait .initials, html.theme-dark .char-off-note, html.theme-dark .portal-msg.bad { color: #ff4d52; }
-    html.theme-dark .portal-msg.ok { color: #4ade80; }
-    html.theme-dark .char-roles span { background: #000; }
-    html.theme-dark .viewer-box { background: #18181c; border-color: #000; }
-    html.theme-dark .viewer iframe { background: #111114; }
-  </style>
+  <!-- all styling lives in the shared site stylesheets -->
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/styles.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/dark-mode.css" />
 </head>
-<body class="blueprint-canvas min-h-screen text-netred-ink">
+<body class="page-portal blueprint-canvas min-h-screen text-netred-ink">
   <div class="portal-wrap space-y-3.5">
 
     <!-- header -->
@@ -201,6 +128,18 @@
     const SELECTED_KEY = 'cpred_portal_campaign_v1';
     const THEME_KEY = 'cpred_theme_v1';
     const THEME_META_KEY = 'cpred_theme';
+
+    // ?c=<campaign id> (from the site's home page): select that campaign
+    (function takeCampaignFromLink() {
+      try {
+        const url = new URL(location.href);
+        const id = (url.searchParams.get('c') || '').trim();
+        if (!id) return;
+        if (/^[0-9a-f-]{36}$/i.test(id)) localStorage.setItem(SELECTED_KEY, id.toLowerCase());
+        url.searchParams.delete('c');
+        history.replaceState(null, '', url.pathname + url.search + url.hash);
+      } catch (_) { /* fine: the last campaign opens */ }
+    })();
 
     const app = {
       client: null, user: null,
