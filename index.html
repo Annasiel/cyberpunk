@@ -5694,6 +5694,11 @@
 
     function confirmClearSheet() {
       closeConfirmModal();
+      cloudSheetGeneration += 1;
+      clearTimeout(autosaveDebounceTimer);
+      autosaveDebounceTimer = null;
+      subscribeToActiveCloudSheet(null);
+      try { sessionStorage.removeItem(TAB_AUTOSAVE_KEY); } catch (e) { /* storage unavailable */ }
       activeCloudSheetId = null;
       activeCloudSheetUserId = null;
       activeCloudSheetUpdatedAt = null;
@@ -6756,6 +6761,10 @@
         try {
           const parsed = JSON.parse(String(e.target?.result || '{}'));
           const incoming = parsed?.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+          cloudSheetGeneration += 1;
+          clearTimeout(autosaveDebounceTimer);
+          autosaveDebounceTimer = null;
+          subscribeToActiveCloudSheet(null);
           state = buildStateFromIncoming(incoming);
           activeCloudSheetId = null;
           activeCloudSheetUserId = null;
@@ -6793,13 +6802,15 @@
       if (!localSaveReady || GM_VIEW_TOKEN) return;
       try {
         state.cyberwareSlots = serializeCyberwareState();
-        localStorage.setItem(LOCAL_AUTOSAVE_KEY, JSON.stringify({
+        const payload = JSON.stringify({
           savedAt: Date.now(),
           cloudSheetId: activeCloudSheetId,
           cloudUserId: activeCloudSheetUserId,
           cloudUpdatedAt: activeCloudSheetUpdatedAt,
           data: state
-        }));
+        });
+        try { sessionStorage.setItem(TAB_AUTOSAVE_KEY, payload); } catch (e) { /* per-tab copy is a bonus */ }
+        localStorage.setItem(LOCAL_AUTOSAVE_KEY, payload);
       } catch (e) { /* storage full or blocked: nothing to do */ }
     }
 
@@ -6811,7 +6822,11 @@
 
     function restoreLocalSave() {
       let saved = null;
-      try { saved = JSON.parse(localStorage.getItem(LOCAL_AUTOSAVE_KEY) || 'null'); } catch (e) { saved = null; }
+      // This tab's own character first (survives reloads of this tab); other tabs can't change it
+      try { saved = JSON.parse(sessionStorage.getItem(TAB_AUTOSAVE_KEY) || 'null'); } catch (e) { saved = null; }
+      if (!saved) {
+        try { saved = JSON.parse(localStorage.getItem(LOCAL_AUTOSAVE_KEY) || 'null'); } catch (e) { saved = null; }
+      }
       if (saved && saved.data && typeof saved.data === 'object') {
         try {
           state = buildStateFromIncoming(saved.data);
@@ -6844,6 +6859,11 @@
     let autosaveDebounceTimer = null;
     let isApplyingRemoteCloudUpdate = false;
     let isAutosavingCloud = false;
+    // Bumps whenever a different sheet is opened (load, new, import), so a cloud reply
+    // that was still in flight for the previous sheet can't re-link or overwrite anything.
+    let cloudSheetGeneration = 0;
+    // Per-tab copy of the local save, so each browser tab reopens its own character
+    const TAB_AUTOSAVE_KEY = 'cpred_tab_autosave_v1';
 
     function getSavedSupabaseConfig() {
       return SUPABASE_CONFIG;
@@ -6873,6 +6893,7 @@
       }
 
       autosaveDebounceTimer = setTimeout(() => {
+        autosaveDebounceTimer = null;
         if (!activeCloudSheetId || !isActiveSheetOwnedByCurrentUser()) return;
         saveToSupabase(false, true);
       }, 1200);
@@ -6892,14 +6913,17 @@
 
       isCheckingLiveUpdate = true;
       const cfg = getSavedSupabaseConfig();
+      const checkId = activeCloudSheetId;
+      const checkGeneration = cloudSheetGeneration;
+      const sameSheetStillOpen = () => checkGeneration === cloudSheetGeneration && checkId === activeCloudSheetId;
       try {
         const { data: meta, error: metaErr } = await sbClient
           .from(cfg.table)
           .select('id, updated_at')
-          .eq('id', activeCloudSheetId)
+          .eq('id', checkId)
           .maybeSingle();
 
-        if (metaErr) return;
+        if (metaErr || !sameSheetStillOpen()) return;
         if (!meta) {
           const deletedId = activeCloudSheetId;
           activeCloudSheetId = null;
@@ -6915,9 +6939,10 @@
           const { data: fullRow, error: rowErr } = await sbClient
             .from(cfg.table)
             .select('id, user_id, handle, sheet_data, updated_at')
-            .eq('id', activeCloudSheetId)
+            .eq('id', checkId)
             .single();
 
+          if (!sameSheetStillOpen() || autosaveDebounceTimer) return; // switched sheets, or new local edits
           if (!rowErr && fullRow && fullRow.sheet_data && !isAutosavingCloud) {
             applyIncomingCloudSheetRow(fullRow, true);
           }
@@ -6966,6 +6991,7 @@
           (payload) => {
             const newRow = payload?.new;
             if (!newRow || !newRow.sheet_data) return;
+            if (newRow.id !== activeCloudSheetId) return; // late update for a sheet this tab has left
             if (isAutosavingCloud) return;
             if (newRow.updated_at && activeCloudSheetUpdatedAt && newRow.updated_at === activeCloudSheetUpdatedAt) {
               return;
@@ -7061,6 +7087,7 @@
           notes: { ...fresh.notes, ...(incoming.notes || {}) }
         };
 
+        if (data.id !== activeCloudSheetId) cloudSheetGeneration += 1;
         activeCloudSheetId = data.id;
         activeCloudSheetUserId = data.user_id || null;
         activeCloudSheetUpdatedAt = data.updated_at || null;
@@ -7325,6 +7352,8 @@
 
     async function saveToSupabase(forceNewCopy = false, isAutosave = false) {
       clearTimeout(autosaveDebounceTimer);
+      autosaveDebounceTimer = null;
+      const saveGeneration = cloudSheetGeneration;
       state.cyberwareSlots = serializeCyberwareState();
       const handle = (state.identity?.handle || '').trim() || 'Edgerunner';
       const activeRoles = (state.identity?.roles || [])
@@ -7395,6 +7424,11 @@
           savedRow = data;
         }
 
+        if (savedRow && saveGeneration !== cloudSheetGeneration) {
+          // A different sheet was opened while this save was in flight: the save itself went to the
+          // right row, but don't re-link this tab to it (that let the next autosave overwrite it).
+          return;
+        }
         if (savedRow) {
           const isNewLink = activeCloudSheetId !== savedRow.id;
           activeCloudSheetId = savedRow.id;
@@ -7683,6 +7717,7 @@
         }
 
         clearTimeout(autosaveDebounceTimer);
+        autosaveDebounceTimer = null;
         applyIncomingCloudSheetRow(data, false);
         subscribeToActiveCloudSheet(data.id);
         closeSupabaseLoadModal();
@@ -11171,8 +11206,14 @@
         return;
       }
 
+      // The active deck is the one your runner uses in the NET (also read by the NET Architecture tool)
+      const activeDeckIdx = getActiveCyberdeckIndex();
+      const runnableDeckCount = decks.filter(isRunnableCyberdeck).length;
+
       decks.forEach((deck, dIdx) => {
         const model = getCyberdeckModelDef(deck);
+        const showActiveControls = runnableDeckCount > 1 && isRunnableCyberdeck(deck);
+        const isActiveDeck = showActiveControls && dIdx === activeDeckIdx;
         const isAutoDeck = Boolean(deck.autoSource);
         const isIntegratedArmDeck = deck.autoSource === 'cyberarm' || deck.modelId === 'cyberarm';
         const activeModelKey = isIntegratedArmDeck ? (deck.baseModelId || 'standard') : deck.modelId;
@@ -11187,6 +11228,10 @@
 
         const deckBox = document.createElement('div');
         deckBox.className = 'dark-box bg-netred-subpanel flex flex-col';
+        if (isActiveDeck) {
+          deckBox.style.borderColor = '#b20000';
+          deckBox.style.boxShadow = '3px 3px 0 rgba(178, 0, 0, 0.35)';
+        }
         deckBox.ondragover = (e) => {
           e.preventDefault();
           deckBox.classList.add('ring-2', 'ring-[#b20000]');
@@ -11225,6 +11270,11 @@
         header.innerHTML = `
           <span>${escapeHtml(headerTitle)}</span>
           <div class="flex items-center gap-1.5">
+            ${isActiveDeck
+              ? `<span class="bg-white text-netred-crimson px-1.5 py-0.5 text-[9px] font-black uppercase" title="The deck your runner uses in the NET">ACTIVE</span>`
+              : (showActiveControls
+                ? `<button type="button" onclick="setActiveCyberdeck(${dIdx})" class="btn-outline py-0.5 px-1.5 text-[9px] no-print" title="Use this deck in the NET">SET ACTIVE</button>`
+                : '')}
             <span class="sub-section-badge">${usedSlots}/${maxSlots} ${model.hardwareOnly ? 'HW SLOT' : 'SLOTS'}</span>
             ${isAutoDeck
               ? `<span class="bg-netred-border text-white px-1.5 py-0.5 text-[9px] font-black uppercase">AUTO</span>`
@@ -12717,6 +12767,29 @@
       renderNetrunnerSection();
     }
 
+    // Active cyberdeck: the deck your runner uses in the NET. Ex-Disk slots aren't decks.
+    // Stored as deck.active; the NET Architecture tool reads it and can set it for your runner.
+    function isRunnableCyberdeck(deck) {
+      return Boolean(deck) && deck.autoSource !== 'ex_disk' && deck.modelId !== 'ex_disk';
+    }
+
+    function getActiveCyberdeckIndex() {
+      const decks = Array.isArray(state.cyberdecks) ? state.cyberdecks : [];
+      const marked = decks.findIndex(d => isRunnableCyberdeck(d) && d.active === true);
+      return marked !== -1 ? marked : decks.findIndex(isRunnableCyberdeck);
+    }
+
+    function setActiveCyberdeck(idx) {
+      const decks = Array.isArray(state.cyberdecks) ? state.cyberdecks : [];
+      if (!isRunnableCyberdeck(decks[idx])) return;
+      decks.forEach((d, i) => {
+        if (isRunnableCyberdeck(d)) d.active = (i === idx);
+      });
+      renderNetrunnerSection();
+      scheduleCloudAutosave();
+      showToast(`ACTIVE DECK: CYBERDECK #${idx + 1}`);
+    }
+
     function removeCyberdeck(idx) {
       state.cyberdecks.splice(idx, 1);
       renderNetrunnerSection();
@@ -13752,7 +13825,12 @@
       initPortraitCropper();
       renderPortrait();
       updateStatusBar();
-      initSupabaseClient();
+      initSupabaseClient().then(() => {
+        if (activeCloudSheetId && !String(activeCloudSheetId).startsWith('local_') && !activeCloudRealtimeChannel) {
+          subscribeToActiveCloudSheet(activeCloudSheetId);
+          checkActiveCloudSheetForUpdates();
+        }
+      });
       window.addEventListener('pagehide', writeLocalSave);
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') writeLocalSave(); });
 
