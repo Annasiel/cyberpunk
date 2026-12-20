@@ -44,12 +44,15 @@
           <button type="button" class="sheet-tab gm-only" onclick="saveArchitectureJson()" title="Download as a JSON file">Save</button>
           <button type="button" class="sheet-tab gm-only" onclick="triggerLoadArchitectureJson()" title="Open a JSON file">Load</button>
           <input id="load-arch-file" type="file" accept=".json,application/json" style="display: none;" onchange="handleLoadArchitectureJson(event)" />
-          <button id="btn-cloud" type="button" class="sheet-tab" onclick="openCloudFromTab()">Cloud</button>
           <button id="btn-viewer-jack" type="button" class="sheet-tab viewer-only" onclick="viewerJackToggle()">Jack In</button>
           <button type="button" class="sheet-tab" onclick="exportPlayerPng()">Export PNG</button>
-          <button id="themeToggle" type="button" class="sheet-tab theme-toggle" onclick="toggleTheme()" aria-pressed="false" title="Switch to dark mode"><span class="tt-icon" aria-hidden="true">&#9790;</span><span class="tt-label">Dark</span></button>
           <button id="btn-jackout" type="button" class="sheet-tab gm-only" onclick="jackOutReset()">Jack-Out Reset</button>
           <button type="button" class="sheet-tab is-danger gm-only" onclick="resetArchitecture()">Clear Arch</button>
+          <div class="tab-actions">
+            <button id="themeToggle" type="button" class="sheet-tab tab-action theme-toggle" onclick="toggleTheme()" aria-pressed="false" title="Switch to dark mode"><span class="tt-icon" aria-hidden="true">&#9790;</span><span class="tt-label">Dark</span></button>
+            <button id="btn-cloud" type="button" class="sheet-tab tab-action" onclick="openCloudFromTab()">Cloud</button>
+            <button id="btn-account" type="button" class="sheet-tab tab-action" onclick="netAccountTab()">Sign In</button>
+          </div>
         </nav>
       </header>
 
@@ -3888,11 +3891,24 @@
     // ---------------------------------------------------------------------
     // Top bar buttons
     // ---------------------------------------------------------------------
+    // SIGN IN / SIGN OUT tab
+    function netAccountTab() {
+      if (cloud.user) cloudSignOut();
+      else openCloudModal('account', '');
+    }
+
     function renderCloudControls() {
+      const accountBtn = document.getElementById('btn-account');
+      if (accountBtn) {
+        accountBtn.textContent = cloud.user ? 'Sign Out' : 'Sign In';
+        accountBtn.title = cloud.user ? `Signed in as ${cloud.user.email || ''}` : 'Sign in to save and share architectures';
+        accountBtn.hidden = !cloud.available;
+      }
       const cloudBtn = document.getElementById('btn-cloud');
       if (cloudBtn) {
         if (isViewerMode()) {
-          cloudBtn.textContent = cloud.user ? 'Account' : 'Sign In';
+          cloudBtn.textContent = 'Account';
+          cloudBtn.hidden = !cloud.user;
           cloudBtn.dataset.state = 'idle';
         } else {
           let suffix = '';

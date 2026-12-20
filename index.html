@@ -38,9 +38,10 @@
           <a class="sheet-tab" id="toolSheet" href="sheet/">Character Sheet</a>
           <a class="sheet-tab" id="toolNet" href="netarch/">NET Architecture</a>
           <a class="sheet-tab" id="toolPortal" href="campaign/">GM Portal</a>
-          <span class="sheet-tab-fill" aria-hidden="true"></span>
-          <button type="button" id="themeToggle" class="sheet-tab theme-toggle" onclick="toggleTheme()" aria-pressed="false"><span class="tt-icon" aria-hidden="true">☾</span><span class="tt-label">Dark</span></button>
-          <button type="button" id="signOutBtn" class="sheet-tab hidden" onclick="signOut()">Sign out</button>
+          <div class="tab-actions">
+            <button type="button" id="themeToggle" class="sheet-tab tab-action theme-toggle" onclick="toggleTheme()" aria-pressed="false"><span class="tt-icon" aria-hidden="true">☾</span><span class="tt-label">Dark</span></button>
+            <button type="button" id="signOutBtn" class="sheet-tab tab-action hidden" onclick="signOut()">Sign out</button>
+          </div>
       </nav>
     </header>
 

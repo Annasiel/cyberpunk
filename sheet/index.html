@@ -747,6 +747,43 @@
     </div>
   </div>
 
+  <!-- Sheet settings (opened from SETTINGS in the tab row) -->
+  <div id="sheetSettingsModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4 no-print" data-no-autosave="true" role="dialog" aria-modal="true" aria-labelledby="sheetSettingsTitle" onclick="if (event.target === this) closeSheetSettings()">
+    <div class="red-box max-w-lg w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)] max-h-[92vh] overflow-y-auto">
+      <div class="section-bar">
+        <span id="sheetSettingsTitle">SHEET SETTINGS</span>
+        <button type="button" onclick="closeSheetSettings()" class="settings-x" aria-label="Close">&#10005; CLOSE</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div class="settings-status">
+          <span id="sbStatusPill" class="bg-white border border-netred-border px-1.5 py-0.5 text-[9px] font-black uppercase text-netred-muted">CONNECTING...</span>
+          <span id="sbCurrentSheetBanner" class="text-[10px] font-bold text-netred-muted truncate">NOT IN CLOUD (SAVED ON THIS DEVICE)</span>
+        </div>
+        <div class="settings-group">
+          <div class="settings-label">Cloud</div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" id="sbSaveBtn" onclick="saveToSupabase(false)" class="btn-red py-1 px-2 text-[10px]">CLOUD SAVE</button>
+            <button type="button" id="sbLoadBtn" onclick="closeSheetSettings(); openSupabaseLoadModal()" class="btn-outline py-1 px-2 text-[10px]">CLOUD LOAD</button>
+            <button type="button" id="sbDeleteActiveBtn" onclick="requestDeleteActiveCloudSheet()" class="btn-outline py-1 px-2 text-[10px] text-netred-crimson border-netred-crimson hidden" title="Delete currently linked cloud sheet">DELETE</button>
+          </div>
+        </div>
+        <div class="settings-group">
+          <div class="settings-label">Share</div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="closeSheetSettings(); openGmLinkModal()" class="btn-outline py-1 px-2 text-[10px]" title="Read-only, auto-updating link for your GM">GM LINK</button>
+            <button type="button" onclick="closeSheetSettings(); openCampaignModal()" class="btn-outline py-1 px-2 text-[10px]" title="Add this character to your GM's campaign">CAMPAIGNS</button>
+          </div>
+        </div>
+        <div class="settings-group">
+          <div class="settings-label">This device</div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="closeSheetSettings(); openConfirmModal()" class="btn-outline py-1 px-2 text-[10px] text-netred-crimson border-netred-crimson" title="Start a blank sheet and clear the copy saved on this device">CLEAR SHEET</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Sign in (same card on every page) -->
   <div id="sbSignInModal" class="cp-auth-overlay" hidden onclick="if (event.target === this) closeSupabaseConfigModal()">
     <section id="sbSignInCard" class="cp-auth" role="dialog" aria-modal="true" aria-labelledby="sbSignInTitle">
@@ -852,6 +889,11 @@
           <button type="button" class="sheet-tab" data-tab="role" role="tab" aria-selected="false" onclick="showSheetTab('role')" hidden><span class="tab-label">ROLE</span></button>
           <button type="button" class="sheet-tab" data-tab="notes" role="tab" aria-selected="false" onclick="showSheetTab('notes')"><span class="tab-label">NOTES</span></button>
           <button type="button" class="sheet-tab" data-tab="archives" role="tab" aria-selected="false" onclick="showSheetTab('archives')"><span class="tab-label">ARCHIVES</span></button>
+          <div class="tab-actions">
+            <button type="button" id="themeToggle" class="sheet-tab tab-action theme-toggle" onclick="toggleTheme()" aria-pressed="false"><span class="tt-icon" aria-hidden="true">☾</span><span class="tt-label">DARK</span></button>
+            <button type="button" class="sheet-tab tab-action" onclick="openSheetSettings()" title="Cloud saves, GM link, campaigns and clearing the sheet">SETTINGS</button>
+            <button type="button" id="sbAccountBtn" class="sheet-tab tab-action" onclick="sheetAccountTab()">SIGN IN</button>
+          </div>
       </nav>
     </div>
 
@@ -1595,39 +1637,11 @@
       </section>
     </div>
 
-    <!-- SHEET CONTROLS (bottom of every tab) -->
-      <div id="sheetControls" class="red-box flex flex-col no-print" data-no-autosave="true">
-        <div class="sub-section-bar">
-          <span>SHEET CONTROLS</span>
-          <span class="sub-section-bar-meta">CLOUD &amp; DEVICE</span>
-        </div>
-        <div class="p-3 space-y-2">
-          <div class="border-[1.5px] border-netred-border bg-[#f5f5f5] p-2.5 space-y-2">
-            <div class="flex items-center justify-start gap-2">
-              <span id="sbStatusPill" class="bg-white border border-netred-border px-1.5 py-0.5 text-[9px] font-black uppercase text-netred-muted">CONNECTING...</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" id="sbAccountBtn" onclick="openSupabaseConfigModal()" class="btn-dark py-1 px-2 text-[10px]">SIGN IN</button>
-              <button type="button" id="sbSaveBtn" onclick="saveToSupabase(false)" class="btn-red py-1 px-2 text-[10px]">CLOUD SAVE</button>
-              <button type="button" id="sbLoadBtn" onclick="openSupabaseLoadModal()" class="btn-outline py-1 px-2 text-[10px]">CLOUD LOAD</button>
-              <button type="button" onclick="openGmLinkModal()" class="btn-outline py-1 px-2 text-[10px]" title="Read-only, auto-updating link for your GM">GM LINK</button>
-              <button type="button" onclick="openCampaignModal()" class="btn-outline py-1 px-2 text-[10px]" title="Add this character to your GM's campaign">CAMPAIGNS</button>
-              <button type="button" id="sbDeleteActiveBtn" onclick="requestDeleteActiveCloudSheet()" class="btn-outline py-1 px-2 text-[10px] text-netred-crimson border-netred-crimson hidden" title="Delete currently linked cloud sheet">DELETE</button>
-              <button type="button" id="themeToggle" onclick="toggleTheme()" class="theme-toggle btn-outline py-1 px-2 text-[10px] sm:ml-auto" aria-pressed="false"><span class="tt-icon" aria-hidden="true">☾</span><span class="tt-label">DARK MODE</span></button>
-              <button type="button" onclick="openConfirmModal()" class="btn-outline py-1 px-2 text-[10px] text-netred-crimson border-netred-crimson" title="Start a blank sheet and clear the copy saved on this device">CLEAR SHEET</button>
-            </div>
-            <div id="sbCurrentSheetBanner" class="text-[10px] font-bold text-netred-muted truncate">
-              NOT IN CLOUD (SAVED ON THIS DEVICE)
-            </div>
-          </div>
-        </div>
-      </div>
 
   </div>
 
   <!-- PHONE TAB BAR -->
   <nav id="sheetTabsMobile" class="sheet-tabs-mobile no-print" role="tablist" aria-label="Sheet sections">
-    <a class="sheet-tab home-tab" href="https://annasiel.github.io/cyberpunk/" aria-label="Home"><span class="tab-label">HOME</span></a>
     <button type="button" class="sheet-tab" data-tab="character" role="tab" aria-selected="false" aria-label="Character" onclick="showSheetTab('character')"><span class="tab-label">CHAR</span></button>
     <button type="button" class="sheet-tab" data-tab="combat" role="tab" aria-selected="false" aria-label="Combat" onclick="showSheetTab('combat')"><span class="tab-label">COMBAT</span></button>
     <button type="button" class="sheet-tab" data-tab="cyberware" role="tab" aria-selected="false" aria-label="Cyberware" onclick="showSheetTab('cyberware')"><span class="tab-label">CYBER</span></button>
@@ -5325,6 +5339,7 @@
       document.addEventListener('keydown', e => {
         if (e.key === 'Escape' && !document.getElementById('portraitModal')?.classList.contains('hidden')) closePortraitModal();
         if (e.key === 'Escape' && document.getElementById('sbSignInModal') && !document.getElementById('sbSignInModal').hidden) closeSupabaseConfigModal();
+        if (e.key === 'Escape' && !document.getElementById('sheetSettingsModal')?.classList.contains('hidden')) closeSheetSettings();
       });
     }
 
@@ -5385,7 +5400,7 @@
       if (!btn) return;
       const icon = btn.querySelector('.tt-icon'), label = btn.querySelector('.tt-label');
       if (icon) icon.textContent = dark ? '☀' : '☾';
-      if (label) label.textContent = dark ? 'LIGHT MODE' : 'DARK MODE';
+      if (label) label.textContent = dark ? 'LIGHT' : 'DARK';
       btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
       btn.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
     }
@@ -7301,7 +7316,8 @@
       }
 
       if (accountBtn) {
-        accountBtn.textContent = currentSupabaseUser ? 'ACCOUNT' : 'SIGN IN';
+        accountBtn.textContent = currentSupabaseUser ? 'SIGN OUT' : 'SIGN IN';
+        accountBtn.title = currentSupabaseUser ? `Signed in as ${currentSupabaseUser.email || ''}` : 'Sign in to save to the cloud';
       }
 
       if (currentSupabaseUser) {
@@ -7315,6 +7331,19 @@
       }
 
       updateCloudSheetBanner();
+    }
+
+    function openSheetSettings() {
+      updateSupabaseUiStatus();
+      document.getElementById('sheetSettingsModal')?.classList.remove('hidden');
+    }
+    function closeSheetSettings() {
+      document.getElementById('sheetSettingsModal')?.classList.add('hidden');
+    }
+    // SIGN IN / SIGN OUT tab
+    function sheetAccountTab() {
+      if (currentSupabaseUser) signOutSupabase();
+      else openSupabaseConfigModal();
     }
 
     function setSbAuthMsg(text, ok) {

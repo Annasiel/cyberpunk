@@ -2264,7 +2264,6 @@ button.char-swap-btn:where(body.page-netarch, body.page-netarch *) { flex-shrink
 .sheet-tab:hover:where(body.page-portal, body.page-home, body.page-portal *, body.page-home *) { color: #b20000; }
 .sheet-tab:hover:where(body.page-portal, body.page-home, body.page-portal *, body.page-home *)::before { background: #fff4f4; }
 .sheet-tab:focus-visible:where(body.page-portal, body.page-home, body.page-portal *, body.page-home *) { outline: none; background: #b20000; }
-.sheet-tab-fill:where(body.page-portal, body.page-home, body.page-portal *, body.page-home *) { flex: 1 1 auto; }
 @media (max-width: 639px) {
   .status-bar:where(body.page-portal, body.page-home, body.page-portal *, body.page-home *) { flex-wrap: wrap; padding: 0 3px 6px; }
   .status-id:where(body.page-portal, body.page-home, body.page-portal *, body.page-home *) { flex: 1 1 100%; margin-left: -3px; padding: 10px 26px 8px 13px; }
@@ -2274,7 +2273,6 @@ button.char-swap-btn:where(body.page-netarch, body.page-netarch *) { flex-shrink
   .st-label:where(body.page-portal, body.page-home, body.page-portal *, body.page-home *) { font-size: 7px; }
   .st-val:where(body.page-portal, body.page-home, body.page-portal *, body.page-home *) { font-size: 14px; }
   .sheet-tab:where(body.page-portal, body.page-home, body.page-portal *, body.page-home *) { flex: 1 1 auto; padding: 10px 8px; font-size: 10px; letter-spacing: .04em; }
-  .sheet-tab-fill:where(body.page-portal, body.page-home, body.page-portal *, body.page-home *) { display: none; }
   .sheet-topbar:where(body.page-portal, body.page-home, body.page-portal *, body.page-home *) { filter: none; }
   .sheet-topbar:where(body.page-portal, body.page-home, body.page-portal *, body.page-home *) .status-bar { box-shadow: 3px 3px 0 rgba(0,0,0,.45); }
 }
@@ -2320,3 +2318,24 @@ html.in-frame .sheet-tab.home-tab:where(body.page-sheet, body.page-portal, body.
   .sheet-tabs-desktop:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) > .home-tab ~ .view-tab { flex: 1 1 0; min-width: 0; }
   .sheet-tabs-desktop:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) > .home-tab ~ .sheet-tab-sep { display: block; flex: 0 0 100%; height: 0; margin: 0; background: none; }
 }
+/* Tab row: page tabs on the left, then the same action group on every page: theme, page menu, sign in / out */
+.sheet-tabs-desktop:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { flex-wrap: wrap; }
+.tab-actions:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { display: flex; gap: 6px; margin-left: auto; flex: 0 0 auto; }
+.tab-actions:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) > .sheet-tab { flex: 0 0 auto; }
+.sheet-tabs-desktop:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) > .sheet-tab[data-tab] { min-width: 92px; }
+.sheet-tab[hidden]:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { display: none !important; }
+@media (max-width: 639px) {
+  .tab-actions:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { flex: 1 1 auto; }
+  .tab-actions:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) > .sheet-tab { flex: 1 1 auto; }
+  /* phones: the sheet's sections move to the bottom bar; the top row keeps Home and the actions */
+  .sheet-tabs-desktop:has(> .tab-actions):where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { display: flex; }
+  .sheet-tabs-desktop:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) > .sheet-tab[data-tab] { display: none; }
+  .sheet-tab.home-tab:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { flex: 0 0 auto; }
+}
+/* Sheet settings pop-up (replaces the old Sheet Controls box) */
+.settings-x:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { background: #111111; color: #ffffff; border: 0; padding: 3px 8px; font-family: inherit; font-size: 10px; font-weight: 900; letter-spacing: .06em; cursor: pointer; }
+.settings-x:hover:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *),
+.settings-x:focus-visible:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { background: #000000; outline: 1.5px solid #ffffff; outline-offset: -1.5px; }
+.settings-status:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.settings-group:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid #e4e4e7; }
+.settings-label:where(body.page-sheet, body.page-portal, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-home *, body.page-netarch *) { font-size: 9px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; color: #b20000; }

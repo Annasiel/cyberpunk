@@ -56,10 +56,11 @@
       </div>
       <nav class="sheet-tabs-desktop" aria-label="Portal actions">
         <a class="sheet-tab home-tab" href="https://annasiel.github.io/cyberpunk/" title="All your tools, characters and campaigns">&lsaquo; Home</a>
-        <span class="sheet-tab-fill" aria-hidden="true"></span>
-        <button type="button" id="themeToggle" onclick="toggleTheme()" class="sheet-tab theme-toggle" aria-pressed="false"><span class="tt-icon" aria-hidden="true">☾</span><span class="tt-label">DARK</span></button>
-        <button type="button" onclick="openSettings()" class="sheet-tab" title="Portal settings">Settings</button>
-        <button type="button" id="signOutBtn" onclick="signOut()" class="sheet-tab hidden">Sign out</button>
+        <div class="tab-actions">
+          <button type="button" id="themeToggle" onclick="toggleTheme()" class="sheet-tab tab-action theme-toggle" aria-pressed="false"><span class="tt-icon" aria-hidden="true">☾</span><span class="tt-label">DARK</span></button>
+          <button type="button" onclick="openSettings()" class="sheet-tab tab-action" title="Portal settings">Settings</button>
+          <button type="button" id="signOutBtn" onclick="signOut()" class="sheet-tab tab-action hidden">Sign out</button>
+        </div>
       </nav>
     </header>
 
