@@ -6499,6 +6499,8 @@
         const hpEl = document.getElementById('currentHp');
         if (hpEl && document.activeElement !== hpEl) hpEl.value = String(state.currentHp);
       }
+      // keep a copy of max HP in the saved sheet, so the NET Architecture page can show and cap HP
+      if (!document.documentElement.classList.contains('gm-mode') && Number(state.maxHp) !== (Number(d.maxHp) || 0)) state.maxHp = Number(d.maxHp) || 0;
       scheduleLocalSave();
       lastDerived = d;
 
