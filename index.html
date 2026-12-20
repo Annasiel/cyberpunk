@@ -174,19 +174,20 @@
     .lg-chip { padding: 3px 7px; font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
     #ledgerSection .lg-chip.is-gain { background: #e5f3ea; color: #0f6b2f; }
     #ledgerSection .lg-chip.is-spend { background: #fbe6e6; color: #b20000; }
-    .lg-form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; background: #fff; border: 2px solid #111; box-shadow: 3px 3px 0 rgba(0,0,0,.18); }
+    .lg-panel { background: #fff; border: 2px solid #111; box-shadow: 3px 3px 0 rgba(0,0,0,.18); }
+    .lg-form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; background: #f4f4f5; border-bottom: 2px solid #111; }
     .lg-dir { display: inline-flex; flex: 0 0 auto; border: 2px solid #111; }
     .lg-dir button { width: 30px; height: 28px; padding: 0; border: 0; background: #fff; color: #111; font-family: inherit; font-size: 16px; font-weight: 900; line-height: 1; cursor: pointer; transition: background-color .12s ease, color .12s ease; }
     .lg-dir button + button { border-left: 2px solid #111; }
     .lg-dir button.sel[data-dir="spend"] { background: #b20000; color: #fff; }
     .lg-dir button.sel[data-dir="gain"] { background: #0f6b2f; color: #fff; }
-    .lg-form .field-input { height: 32px; font-size: 12px; background: #f4f4f5; }
+    .lg-form .field-input { height: 32px; font-size: 12px; background: #fff; }
     .lg-in-amt { width: 5.5rem; text-align: center; font-weight: 900; }
     .lg-in-note { flex: 1 1 10rem; min-width: 8rem; }
     .lg-in-date { width: 6.5rem; }
     .lg-in-log { height: 32px; padding: 0 18px; font-size: 11px; letter-spacing: .08em;
       clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%); }
-    #ledgerList { display: flex; flex-direction: column; gap: 4px; }
+    #ledgerList { display: flex; flex-direction: column; gap: 2px; padding: 4px 8px 8px; }
     .lg-group-head { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 4px; background: none; border: 0; border-bottom: 1px solid #e4e4e7; cursor: pointer;
       font-family: inherit; font-size: 11px; font-weight: 900; text-transform: uppercase; text-align: left; color: #111; }
     @media (hover: hover) { .lg-group-head:hover { background: #faf5f5; } }
@@ -217,11 +218,16 @@
     .lg-edit-amt .field-input { width: 5rem; text-align: right; font-weight: 900; }
     .lg-edit-date { width: 6.5rem; }
     .lg-edit-bal { font-size: 9px; font-weight: 900; color: #888; text-transform: uppercase; margin-left: auto; }
-    .lg-empty { padding: 18px 8px; text-align: center; font-size: 11px; color: #999; border: 1.5px dashed #d4d4d8; }
+    .lg-empty { padding: 14px 8px 10px; text-align: center; font-size: 11px; color: #999; }
     @media (max-width: 639px) {
-      /* form: direction, amount, date, LOG on one line; note below */
-      .lg-in-amt { flex: 1 1 4rem; width: auto; min-width: 0; }
-      .lg-in-note { order: 5; flex: 1 1 100%; }
+      /* form: [−|+] amount date / note LOG */
+      .lg-form { display: grid; grid-template-columns: auto minmax(0, 1fr) 6.5rem; grid-template-areas: "dir amt date" "note note log"; }
+      .lg-dir { grid-area: dir; }
+      .lg-in-amt { grid-area: amt; width: auto; min-width: 0; }
+      .lg-in-date { grid-area: date; width: auto; min-width: 0; }
+      .lg-in-note { grid-area: note; min-width: 0; }
+      .lg-in-log { grid-area: log; width: 100%; padding: 0; }
+      #ledgerList { padding: 2px 6px 6px; }
       .lg-tabs { gap: 6px; }
       .lg-tab { padding: 7px 8px 8px; }
       .lg-tab span { font-size: 8px; letter-spacing: .03em; }
@@ -1781,6 +1787,7 @@
             <span class="lg-chips"><span id="ledgerIn" class="lg-chip is-gain">+0 earned</span><span id="ledgerOut" class="lg-chip is-spend">−0 spent</span></span>
           </div>
 
+          <div class="lg-panel">
           <div class="lg-form no-print">
             <div class="lg-dir" role="group" aria-label="Direction">
               <button type="button" data-dir="spend" class="sel" aria-pressed="true" onclick="setLedgerDir('spend')" title="Spent / used">−</button>
@@ -1793,6 +1800,7 @@
           </div>
 
           <div id="ledgerList"></div>
+          </div>
         </div>
       </section>
     </div>
@@ -3301,7 +3309,7 @@
     const LEDGER_UNIT = { eb: 'eb', ip: 'IP', dt: 'days' };
     const LEDGER_BAL_UNIT = { eb: 'EB', ip: 'IP', dt: 'DAYS' };
     const LEDGER_WORDS = { eb: ['earned', 'spent'], ip: ['earned', 'spent'], dt: ['gained', 'used'] };
-    const LEDGER_NOTE_HINT = { eb: 'What for… (e.g. Kiroshi Optics)', ip: 'What for… (e.g. Handgun 4 → 5)', dt: 'Activity (e.g. Healing, crafting)' };
+    const LEDGER_NOTE_HINT = { eb: 'What for…', ip: 'What for…', dt: 'Activity…' };
     function normLedgerType(type) { return LEDGER_TYPES.includes(type) ? type : 'eb'; }
     // eb and IP live on the Character tab; downtime days are only tracked here.
     function getLedgerBalance(type) {
