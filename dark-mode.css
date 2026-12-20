@@ -161,33 +161,42 @@
   /* Archives */
   html.theme-dark #ledgerSection .is-gain { color: var(--dm-green); }
   html.theme-dark #ledgerSection .is-spend { color: var(--dm-red-text); }
-  html.theme-dark .lg-tabs { border-color: var(--dm-line); }
-  html.theme-dark .lg-tab { background: var(--dm-panel); border-right-color: var(--dm-line); }
+  html.theme-dark .lg-tab { background: var(--dm-panel); border-color: var(--dm-line); box-shadow: 3px 3px 0 #000; }
+  html.theme-dark .lg-tab::after { background: var(--dm-line); }
   html.theme-dark .lg-tab span { color: var(--dm-muted); }
   html.theme-dark .lg-tab b { color: var(--dm-ink); }
-  html.theme-dark .lg-tab.sel { background: var(--dm-red); }
-  html.theme-dark .lg-tab.sel span { color: #ffd6d6; }
+  html.theme-dark .lg-tab.sel { background: var(--dm-red); border-color: #000; }
+  html.theme-dark .lg-tab.sel::after { background: #000; }
+  html.theme-dark .lg-tab.sel span { color: rgba(255,255,255,.75); }
   html.theme-dark .lg-tab.sel b { color: #fff; }
   @media (hover: hover) { html.theme-dark .lg-tab:not(.sel):hover { background: var(--dm-tint); } }
+  html.theme-dark .lg-summary { border-left-color: var(--dm-red-text); }
   html.theme-dark .lg-summary > b { color: var(--dm-ink); }
-  html.theme-dark .lg-summary > span { color: #8a8a94; }
-  html.theme-dark .lg-form { background: var(--dm-sub); border-color: var(--dm-line); }
+  html.theme-dark #ledgerSection .lg-chip.is-gain { background: rgba(74, 222, 128, .12); color: var(--dm-green); }
+  html.theme-dark #ledgerSection .lg-chip.is-spend { background: rgba(255, 77, 82, .14); color: var(--dm-red-text); }
+  html.theme-dark .lg-form { background: var(--dm-panel); border-color: var(--dm-line); box-shadow: 3px 3px 0 #000; }
+  html.theme-dark .lg-form .field-input { background: var(--dm-field); }
   html.theme-dark .lg-dir { border-color: var(--dm-line); }
   html.theme-dark .lg-dir button { background: var(--dm-field); color: var(--dm-ink); }
   html.theme-dark .lg-dir button + button { border-left-color: var(--dm-line); }
   html.theme-dark .lg-dir button.sel[data-dir="spend"] { background: var(--dm-red); color: #fff; }
   html.theme-dark .lg-dir button.sel[data-dir="gain"] { background: #166534; color: #fff; }
-  html.theme-dark #ledgerList { border-top-color: var(--dm-line); }
-  html.theme-dark .lg-group { border-bottom-color: var(--dm-line); }
-  html.theme-dark .lg-group-head { color: var(--dm-ink); }
+  html.theme-dark .lg-group-head { color: var(--dm-ink); border-bottom-color: var(--dm-line); }
   @media (hover: hover) { html.theme-dark .lg-group-head:hover, html.theme-dark .lg-line-main:hover { background: var(--dm-tint); } }
   html.theme-dark .lgg-arrow { color: var(--dm-red-text); }
+  html.theme-dark .lgg-date { background: #000; color: var(--dm-ink); }
+  html.theme-dark .lg-group:not(.is-open) .lgg-date { background: var(--dm-sub); color: var(--dm-muted); }
   html.theme-dark .lgg-count, html.theme-dark .lgg-bal, html.theme-dark .lg-edit-bal, html.theme-dark .lg-empty { color: #8a8a94; }
-  html.theme-dark .lg-line { border-top-color: #2c2c33; }
+  html.theme-dark .lg-empty { border-color: var(--dm-line); }
+  html.theme-dark .lg-group-body { border-left-color: var(--dm-line); }
+  html.theme-dark .lg-line + .lg-line, html.theme-dark .lg-edit + .lg-line { border-top-color: #2c2c33; }
+  html.theme-dark .lg-line-main::before { background: var(--dm-red-text); }
+  html.theme-dark .lg-line-main:has(.is-gain)::before { background: var(--dm-green); }
   html.theme-dark .lg-line-note { color: var(--dm-ink); }
   html.theme-dark .lg-line-del { color: #6b6b75; }
   @media (hover: hover) { html.theme-dark .lg-line-del:hover { color: var(--dm-red-text); } }
   html.theme-dark .lg-line.is-editing .lg-line-main, html.theme-dark .lg-edit { background: var(--dm-tint); }
+  html.theme-dark .lg-edit { border-left-color: var(--dm-red-text); }
   html.theme-dark .lg-edit .field-input { background: var(--dm-field); }
   html.theme-dark .contact-card { background: var(--dm-panel); border-color: var(--dm-line); border-left-color: #6b6b75; }
   html.theme-dark .contact-card.t-enemy { border-left-color: var(--dm-red-text); }
