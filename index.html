@@ -198,7 +198,7 @@
     #ledgerSection .is-gain { color: #0f6b2f; }
     #ledgerSection .is-spend { color: #b20000; }
     /* ledger switcher: bevelled chips built like the main sheet tabs (outline = element, fill = ::before) */
-    .lg-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .lg-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
     .lg-tab { position: relative; isolation: isolate; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
       padding: 9px 14px 10px; background: #111; border: 0; cursor: pointer; font-family: inherit; text-align: left;
       clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
@@ -231,6 +231,16 @@
     .lg-in-date { width: 6.5rem; }
     .lg-in-log { height: 32px; padding: 0 18px; font-size: 11px; letter-spacing: .08em;
       clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%); }
+    .lg-gigform { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; background: #f4f4f5; border-bottom: 2px solid #111; }
+    .lg-gigform[hidden] { display: none; }
+    .lg-gigform .field-input { height: 32px; font-size: 12px; background: #fff; }
+    .gig-in-name { flex: 1 1 10rem; min-width: 8rem; }
+    .gig-in-amt { position: relative; display: inline-flex; align-items: center; }
+    .gig-in-amt .field-input { width: 6.5rem; padding-right: 26px; text-align: right; font-weight: 900; }
+    .gig-in-amt small { position: absolute; right: 7px; font-size: 10px; font-weight: 900; color: #0f6b2f; pointer-events: none; }
+    .lg-tag { flex: 0 0 auto; padding: 1px 5px; background: #111; color: #fff; font-size: 8px; font-weight: 900; letter-spacing: .08em; }
+    .gig-pay { display: inline-flex; gap: 10px; white-space: nowrap; }
+    .gig-edit-ip { width: 4rem !important; }
     .lg-mode { display: flex; background: #111; }
     .lg-mode button { flex: 1 1 0; padding: 7px 8px; border: 0; background: transparent; color: #aaa; font-family: inherit; font-size: 10px; font-weight: 900; letter-spacing: .1em; cursor: pointer; }
     .lg-mode button.sel { background: #f4f4f5; color: #111; }
@@ -302,10 +312,16 @@
       .lg-in-note { grid-area: note; min-width: 0; }
       .lg-in-log { grid-area: log; width: 100%; padding: 0; }
       #ledgerList { padding: 2px 6px 6px; }
-      .lg-tabs { gap: 6px; }
-      .lg-tab { padding: 8px 10px 9px; }
-      .lg-tab span { font-size: 8px; letter-spacing: .06em; }
-      .lg-tab b { font-size: 17px; }
+      .lg-tabs { gap: 5px; }
+      .lg-tab { padding: 7px 7px 8px; }
+      .lg-tab span { font-size: 7.5px; letter-spacing: .04em; }
+      .lg-tab b { font-size: 14px; }
+      .lg-gigform { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 6.5rem; grid-template-areas: "name name log" "eb ip date"; }
+      .gig-in-name { grid-area: name; min-width: 0; }
+      .gig-in-amt:nth-of-type(1) { grid-area: eb; } .gig-in-amt:nth-of-type(2) { grid-area: ip; }
+      .gig-in-amt .field-input { width: 100%; }
+      #gigDate { grid-area: date; width: auto; min-width: 0; }
+      .lg-gigform .lg-in-log { grid-area: log; width: 100%; }
       .lgg-bal { min-width: 0; }
     }
     @media (max-width: 639px) {
@@ -2038,6 +2054,7 @@
             <button type="button" class="lg-tab sel" data-lg="eb" role="tab" aria-selected="true" onclick="setLedgerView('eb')"><span>EDDIES</span><b id="ledgerTabBal_eb">0</b></button>
             <button type="button" class="lg-tab" data-lg="ip" role="tab" aria-selected="false" onclick="setLedgerView('ip')"><span>IP</span><b id="ledgerTabBal_ip">0</b></button>
             <button type="button" class="lg-tab" data-lg="dt" role="tab" aria-selected="false" onclick="setLedgerView('dt')"><span>DOWNTIME</span><b id="ledgerTabBal_dt">0d</b></button>
+            <button type="button" class="lg-tab" data-lg="gig" role="tab" aria-selected="false" onclick="setLedgerView('gig')"><span>GIGS</span><b id="ledgerTabBal_gig">0</b></button>
           </div>
 
           <div class="lg-summary">
@@ -2058,6 +2075,13 @@
             <input id="improveDate" type="text" autocomplete="off" placeholder="Date" aria-label="Date" class="field-input lg-in-date" />
             <button id="improveBtn" type="button" class="btn-red lg-in-log" onclick="applyImprovement()" disabled>IMPROVE</button>
             <div id="improveInfo" class="imp-info"></div>
+          </div>
+          <div class="lg-gigform no-print" id="gigForm" hidden>
+            <input id="gigName" type="text" autocomplete="off" placeholder="Gig name…" aria-label="Gig name" class="field-input gig-in-name" onkeydown="if(event.key==='Enter'){event.preventDefault();addGig();}" />
+            <span class="gig-in-amt"><input id="gigEb" type="number" min="0" autocomplete="off" placeholder="0" aria-label="Eddies paid" class="field-input" onkeydown="if(event.key==='Enter'){event.preventDefault();addGig();}" /><small>eb</small></span>
+            <span class="gig-in-amt"><input id="gigIp" type="number" min="0" autocomplete="off" placeholder="0" aria-label="IP awarded" class="field-input" onkeydown="if(event.key==='Enter'){event.preventDefault();addGig();}" /><small>IP</small></span>
+            <input id="gigDate" type="text" autocomplete="off" placeholder="Date" aria-label="Date" class="field-input lg-in-date" />
+            <button type="button" onclick="addGig()" class="btn-red lg-in-log">LOG</button>
           </div>
           <div class="lg-form no-print">
             <div class="lg-dir" role="group" aria-label="Direction">
@@ -3062,6 +3086,7 @@
         customCyberware: [],
         customCybergear: [],
         ledger: [],
+        gigs: [],
         downtimeDays: 0,
         contacts: [],
         reputation: { level: 0, events: [] },
@@ -3615,16 +3640,20 @@
       return null;
     }
     function setLedgerView(type) {
-      type = normLedgerType(type);
+      type = type === 'gig' ? 'gig' : normLedgerType(type);
       const dateEl = document.getElementById('ledgerDate');
-      if (dateEl) ledgerFormDate[ledgerView] = dateEl.value;
+      if (dateEl && ledgerView !== 'gig') ledgerFormDate[ledgerView] = dateEl.value;
+      const gigDate = document.getElementById('gigDate');
+      if (gigDate && ledgerView === 'gig') ledgerFormDate.gig = gigDate.value;
       ledgerView = type;
       ledgerEditingId = null;
+      gigEditingId = null;
       const amt = document.getElementById('ledgerAmount');
       const note = document.getElementById('ledgerNote');
       if (amt) amt.value = '';
       if (note) note.value = '';
-      if (dateEl) dateEl.value = ledgerFormDate[type] || ledgerToday();
+      if (dateEl && type !== 'gig') dateEl.value = ledgerFormDate[type] || ledgerToday();
+      if (gigDate && type === 'gig') gigDate.value = ledgerFormDate.gig || ledgerToday();
       renderLedger();
     }
     function setLedgerDir(dir) {
@@ -3657,8 +3686,13 @@
       }
       const imp = document.getElementById('ledgerImprove');
       if (imp) imp.hidden = !improving;
+      const isGig = ledgerView === 'gig';
       const form = document.querySelector('#ledgerSection .lg-form');
-      if (form) form.hidden = improving;
+      if (form) form.hidden = improving || isGig;
+      const gigForm = document.getElementById('gigForm');
+      if (gigForm) gigForm.hidden = !isGig;
+      const gigDate = document.getElementById('gigDate');
+      if (gigDate && isGig && !gigDate.value) gigDate.value = ledgerFormDate.gig || ledgerToday();
       initImprovePicker();
       const impDate = document.getElementById('improveDate');
       if (impDate && improving && !impDate.value) impDate.value = ledgerFormDate.ip || ledgerToday();
@@ -3737,6 +3771,7 @@
     function deleteLedgerEntry(id) {
       const idx = (state.ledger || []).findIndex(x => x.id === id);
       if (idx < 0) return;
+      if (state.ledger[idx].gigId) { openGigFromEntry(state.ledger[idx].gigId); return; }   // gigs are removed as a whole
       const [e] = state.ledger.splice(idx, 1);
       if (ledgerEditingId === id) ledgerEditingId = null;
       applyLedgerDelta(e.type, -e.amount);
@@ -3751,6 +3786,162 @@
       renderLedger();
       if (ledgerView === 'ip' && ledgerIpMode === 'improve') renderImproveInfo();
       scheduleCloudAutosave();
+    }
+
+    // ---------- Archives → GIGS: one entry pays eddies and IP together ----------
+    // A gig is the source of truth; it owns up to two linked ledger entries (type eb / ip, gigId = gig.id).
+    let gigEditingId = null;
+    function getGigs() {
+      if (!Array.isArray(state.gigs)) state.gigs = [];
+      return state.gigs;
+    }
+    function newLedgerId() { return `lg_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`; }
+
+    // Date bundles, newest first; readable dates ("Dec 2026", "2026-12-19") sort by date, free text keeps its place.
+    function bundleByDate(items) {
+      const groups = [];
+      const byDate = new Map();
+      items.slice().reverse().forEach(it => {
+        const key = String(it.date || '').trim();
+        if (!byDate.has(key)) { const g = { date: key, items: [] }; byDate.set(key, g); groups.push(g); }
+        byDate.get(key).items.push(it);
+      });
+      const dated = groups.map((g, i) => ({ g, i, t: parseLedgerDate(g.date) })).filter(x => x.t !== null);
+      const sorted = dated.slice().sort((x, y) => y.t - x.t || x.i - y.i);
+      dated.forEach((x, k) => { groups[x.i] = sorted[k].g; });
+      return groups;
+    }
+
+    // Make the gig's linked eddie / IP entries match it, moving the balances by the difference.
+    function gigSyncEntries(g) {
+      if (!Array.isArray(state.ledger)) state.ledger = [];
+      ['eb', 'ip'].forEach(type => {
+        const amt = Math.max(0, Math.round(Number(g[type]) || 0));
+        const idx = state.ledger.findIndex(x => x.gigId === g.id && x.type === type);
+        const e = idx >= 0 ? state.ledger[idx] : null;
+        if (amt > 0) {
+          const entry = e || { id: newLedgerId(), type, amount: 0, gigId: g.id };
+          if (!e) state.ledger.push(entry);
+          const delta = amt - entry.amount;
+          entry.amount = amt;
+          entry.note = `Gig: ${(g.name || '').trim() || 'Untitled'}`;
+          entry.date = g.date;
+          if (delta) applyLedgerDelta(type, delta);
+        } else if (e) {
+          applyLedgerDelta(type, -e.amount);
+          state.ledger.splice(idx, 1);
+        }
+      });
+    }
+
+    function addGig() {
+      const val = id => document.getElementById(id);
+      const name = String(val('gigName')?.value || '').trim();
+      const eb = Math.max(0, Math.round(Number(val('gigEb')?.value) || 0));
+      const ip = Math.max(0, Math.round(Number(val('gigIp')?.value) || 0));
+      const date = String(val('gigDate')?.value || '').trim() || ledgerToday();
+      if (!eb && !ip) { showToast('Enter the eddies and/or IP it paid.'); val('gigEb')?.focus(); return; }
+      const g = { id: `gig_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name, date, eb, ip };
+      getGigs().push(g);
+      gigSyncEntries(g);
+      ['gig', 'eb', 'ip'].forEach(t => { ledgerGroupOpen[`${t}|${date}`] = true; });
+      ledgerFormDate.gig = date;
+      ['gigName', 'gigEb', 'gigIp'].forEach(id => { const el = val(id); if (el) el.value = ''; });
+      renderLedger();
+      scheduleCloudAutosave();
+      showToast(`Gig logged: ${[eb ? `+${eb.toLocaleString('en-US')} eb` : '', ip ? `+${ip} IP` : ''].filter(Boolean).join(', ')}.`);
+      val('gigName')?.focus();
+    }
+
+    function updateGig(id, field, value) {
+      const g = getGigs().find(x => x.id === id);
+      if (!g) return;
+      if (field === 'name') {
+        g.name = String(value);
+        gigSyncEntries(g);
+        const line = document.querySelector(`#ledgerList .lg-line[data-gig="${id}"] .lg-line-note`);
+        if (line) line.textContent = g.name.trim() || 'Untitled gig';
+      } else if (field === 'eb' || field === 'ip') {
+        g[field] = Math.max(0, Math.round(Number(value) || 0));
+        if (!g.eb && !g.ip) { showToast('A gig needs eddies or IP. Delete it instead?'); }
+        gigSyncEntries(g);
+        renderLedger();
+      } else if (field === 'date') {
+        g.date = String(value).trim();
+        gigSyncEntries(g);
+        ledgerGroupOpen[`gig|${g.date}`] = true;
+        renderLedger();
+      }
+      scheduleCloudAutosave();
+    }
+
+    function deleteGig(id) {
+      const gigs = getGigs();
+      const idx = gigs.findIndex(x => x.id === id);
+      if (idx < 0) return;
+      const g = gigs[idx];
+      gigSyncEntries({ ...g, eb: 0, ip: 0 });   // takes back its eddies and IP
+      gigs.splice(idx, 1);
+      if (gigEditingId === id) gigEditingId = null;
+      renderLedger();
+      scheduleCloudAutosave();
+      showToast('Gig deleted; its eddies and IP were taken back.');
+    }
+
+    function toggleGigEdit(id) {
+      gigEditingId = gigEditingId === id ? null : id;
+      renderLedger();
+      if (gigEditingId) document.querySelector(`#ledgerList .lg-edit[data-gig="${id}"] .lg-edit-note`)?.focus();
+    }
+
+    // Tapping a gig's entry in the eddie / IP ledger opens the gig itself.
+    function openGigFromEntry(gigId) {
+      const g = getGigs().find(x => x.id === gigId);
+      if (!g) return;
+      setLedgerView('gig');
+      gigEditingId = gigId;
+      ledgerGroupOpen[`gig|${String(g.date || '').trim()}`] = true;
+      renderLedger();
+    }
+
+    function renderGigs(box) {
+      const gigs = getGigs();
+      if (!gigs.length) { box.innerHTML = '<div class="lg-empty">No gigs yet.</div>'; ledgerGroupKeys.gig = []; return; }
+      const fmtN = n => Number(n || 0).toLocaleString('en-US');
+      const pay = (eb, ip) => `${eb ? `<span class="is-gain">+${fmtN(eb)}<small class="lg-unit">eb</small></span>` : ''}${ip ? `<span class="is-gain">+${fmtN(ip)}<small class="lg-unit">IP</small></span>` : ''}`;
+      const groups = bundleByDate(gigs);
+      ledgerGroupKeys.gig = groups.map(g => g.date);
+      box.innerHTML = groups.map((grp, i) => {
+        const eb = grp.items.reduce((a, g) => a + (Number(g.eb) || 0), 0);
+        const ip = grp.items.reduce((a, g) => a + (Number(g.ip) || 0), 0);
+        const stored = ledgerGroupOpen[`gig|${grp.date}`];
+        const open = grp.items.some(g => g.id === gigEditingId) || (stored === undefined ? i === 0 : stored);
+        return `<div class="lg-group ${open ? 'is-open' : ''}" data-idx="${i}">
+            <button type="button" class="lg-group-head" onclick="toggleLedgerGroup(${i})" aria-expanded="${open}">
+              <span class="lgg-arrow" aria-hidden="true">▼</span>
+              <span class="lgg-date">${escapeHtml(grp.date || 'No date')}</span>
+              <span class="lgg-count">· ${grp.items.length}</span>
+              <span class="lgg-net gig-pay">${pay(eb, ip)}</span>
+            </button>
+            <div class="lg-group-body">${grp.items.map(g => {
+              const editing = gigEditingId === g.id;
+              return `<div class="lg-line ${editing ? 'is-editing' : ''}" data-gig="${g.id}">
+                  <button type="button" class="lg-line-main" onclick="toggleGigEdit('${g.id}')" aria-expanded="${editing}" title="Edit">
+                    <span class="lg-line-note">${escapeHtml((g.name || '').trim() || 'Untitled gig')}</span>
+                    <span class="lg-line-amt gig-pay">${pay(g.eb, g.ip)}</span>
+                  </button>
+                  <button type="button" onclick="deleteGig('${g.id}')" class="lg-line-del no-print" title="Delete (takes back its eddies and IP)" aria-label="Delete gig">×</button>
+                </div>
+                ${editing ? `<div class="lg-edit no-print" data-gig="${g.id}">
+                  <input type="text" value="${escapeHtml(g.name || '')}" placeholder="Gig name" oninput="updateGig('${g.id}', 'name', this.value)" class="lg-edit-note field-input" aria-label="Gig name" />
+                  <span class="lg-edit-amt is-gain">+<input type="number" min="0" value="${Number(g.eb) || 0}" onchange="updateGig('${g.id}', 'eb', this.value)" class="field-input" aria-label="Eddies" /><small class="lg-unit">eb</small></span>
+                  <span class="lg-edit-amt is-gain">+<input type="number" min="0" value="${Number(g.ip) || 0}" onchange="updateGig('${g.id}', 'ip', this.value)" class="field-input gig-edit-ip" aria-label="IP" /><small class="lg-unit">IP</small></span>
+                  <input type="text" value="${escapeHtml(g.date || '')}" onchange="updateGig('${g.id}', 'date', this.value)" class="lg-edit-date field-input" aria-label="Date" title="Date (moves it to that bundle)" />
+                  <button type="button" onclick="toggleGigEdit('${g.id}')" class="btn-outline py-0.5 px-2 text-[10px]">DONE</button>
+                </div>` : ''}`;
+            }).join('')}</div>
+          </div>`;
+      }).join('');
     }
 
     // ---------- Archives → IP → IMPROVE: spend IP on a skill level or a role rank, logged as an IP entry ----------
@@ -3905,6 +4096,17 @@
       const fmt = n => Number(n).toLocaleString('en-US');
       const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
       LEDGER_TYPES.forEach(type => set(`ledgerTabBal_${type}`, type === 'dt' ? `${fmt(getLedgerBalance(type))}d` : fmt(getLedgerBalance(type))));
+      const gigs = getGigs();
+      set('ledgerTabBal_gig', fmt(gigs.length));
+      const outChip = document.getElementById('ledgerOut');
+      if (outChip) outChip.className = `lg-chip ${ledgerView === 'gig' ? 'is-gain' : 'is-spend'}`;
+      if (ledgerView === 'gig') {
+        set('ledgerBalance', `${fmt(gigs.length)} ${gigs.length === 1 ? 'GIG' : 'GIGS'}`);
+        set('ledgerIn', `+${fmt(gigs.reduce((a, g) => a + (Number(g.eb) || 0), 0))} eb`);
+        set('ledgerOut', `+${fmt(gigs.reduce((a, g) => a + (Number(g.ip) || 0), 0))} IP`);
+        set('ledgerCount', `${gigs.length} ${gigs.length === 1 ? 'GIG' : 'GIGS'}`);
+        return;
+      }
       const type = ledgerView;
       const mine = list.filter(e => e.type === type);
       const sum = sign => mine.filter(e => Math.sign(e.amount) === sign).reduce((a, e) => a + Math.abs(e.amount), 0);
@@ -3915,7 +4117,17 @@
       set('ledgerCount', `${mine.length} ${mine.length === 1 ? 'ENTRY' : 'ENTRIES'}`);
     }
 
+    // Redrawing removes the focused editor box, whose blur can fire "change" and ask for another redraw
+    // mid-way; queue that one instead of nesting it.
+    let ledgerRendering = false;
+    let ledgerRenderQueued = false;
     function renderLedger() {
+      if (ledgerRendering) { ledgerRenderQueued = true; return; }
+      ledgerRendering = true;
+      try { renderLedgerNow(); } finally { ledgerRendering = false; }
+      if (ledgerRenderQueued) { ledgerRenderQueued = false; renderLedger(); }
+    }
+    function renderLedgerNow() {
       const box = document.getElementById('ledgerList');
       if (!box) return;
       const dateEl = document.getElementById('ledgerDate');
@@ -3923,6 +4135,7 @@
       if (dateEl && (!dateEl.dataset.ready || !dateEl.value)) { dateEl.dataset.ready = '1'; dateEl.value = ledgerFormDate[ledgerView] || ledgerToday(); }
       syncLedgerForm();
       renderLedgerTotals();
+      if (ledgerView === 'gig') { renderGigs(box); return; }
       const type = ledgerView;
       const mine = (Array.isArray(state.ledger) ? state.ledger : []).filter(e => e.type === type);
       // balance after each entry, counted back from the current total
@@ -3935,6 +4148,16 @@
       const signed = n => `${n >= 0 ? '+' : '−'}${fmtN(Math.abs(n))}${u}`;
       const lineHtml = e => {
         const gain = e.amount > 0;
+        if (e.gigId) {   // part of a gig: edited from the Gigs view
+          return `<div class="lg-line" data-id="${e.id}">
+            <button type="button" class="lg-line-main" onclick="openGigFromEntry('${e.gigId}')" title="Open this gig">
+              <span class="lg-tag">GIG</span>
+              <span class="lg-line-note">${escapeHtml(String(e.note || '').replace(/^Gig: /, '') || '—')}</span>
+              <span class="lg-line-amt ${gain ? 'is-gain' : 'is-spend'}">${signed(e.amount)}</span>
+            </button>
+            <span class="lg-line-del" aria-hidden="true"></span>
+          </div>`;
+        }
         const editing = ledgerEditingId === e.id;
         return `<div class="lg-line ${editing ? 'is-editing' : ''}" data-id="${e.id}">
             <button type="button" class="lg-line-main" onclick="toggleLedgerEdit('${e.id}')" aria-expanded="${editing}" title="Edit">
@@ -4865,6 +5088,19 @@
         const bal = type === 'dt' ? Number(state.downtimeDays) || 0 : Number(id[type]) || 0;
         return `<div class="gm-ledger"><div class="gm-ledger-head"><span>${title}</span><b>${fmt(bal)} <small>${unit}</small></b></div>${months}</div>`;
       }).filter(Boolean);
+      const gmGigs = Array.isArray(state.gigs) ? state.gigs : [];
+      if (gmGigs.length) {
+        const pay = (eb, ip) => [eb ? `+${fmt(eb)}<small class="lg-unit">eb</small>` : '', ip ? `+${fmt(ip)}<small class="lg-unit">IP</small>` : ''].filter(Boolean).join(' ');
+        const months = bundleByDate(gmGigs).map(grp => {
+          const key = `gig|${grp.date}`;
+          const eb = grp.items.reduce((a, g) => a + (Number(g.eb) || 0), 0), ip = grp.items.reduce((a, g) => a + (Number(g.ip) || 0), 0);
+          return `<details class="gm-month" data-key="${esc(key)}"${gmOpenMonths.has(key) ? ' open' : ''}>
+              <summary><span class="gm-month-date">${esc(grp.date || 'No date')}</span><span class="gm-month-n">${grp.items.length}</span><b class="is-gain">${pay(eb, ip)}</b></summary>
+              <ul>${grp.items.map(g => `<li><span>${esc((g.name || '').trim() || 'Untitled gig')}</span><b class="is-gain">${pay(Number(g.eb) || 0, Number(g.ip) || 0)}</b></li>`).join('')}</ul>
+            </details>`;
+        }).join('');
+        ledgerCols.push(`<div class="gm-ledger"><div class="gm-ledger-head"><span>GIGS</span><b>${fmt(gmGigs.length)}</b></div>${months}</div>`);
+      }
       if (ledgerCols.length) cards.push(gmSection('ARCHIVES', `<div class="gm-ledgers">${ledgerCols.join('')}</div>`, 'gm-span'));
 
       root.innerHTML = `<div class="gm-wrap">${head}${vitals}<div class="gm-grid">${cards.join('')}</div><footer class="gm-foot">Updates automatically while the player's sheet is cloud-saved.</footer></div>`;
@@ -5454,6 +5690,8 @@
       ledgerEditingId = null;
       ledgerIpMode = 'log';
       improvePick = null;
+      gigEditingId = null;
+      ['gigName', 'gigEb', 'gigIp', 'gigDate'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       ['improveSearch', 'improveDate'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       renderLedger();
       showSheetTab('character');
@@ -6466,6 +6704,7 @@
         customCybergear: Array.isArray(incoming.customCybergear) ? incoming.customCybergear : [],
         ledger: Array.isArray(incoming.ledger) ? incoming.ledger : [],
         downtimeDays: Math.max(0, Number(incoming.downtimeDays) || 0),
+        gigs: Array.isArray(incoming.gigs) ? incoming.gigs.filter(g => g && g.id) : [],
         contacts: Array.isArray(incoming.contacts) ? incoming.contacts : [],
         reputation: (incoming.reputation && typeof incoming.reputation === 'object') ? { level: Number(incoming.reputation.level) || 0, events: Array.isArray(incoming.reputation.events) ? incoming.reputation.events : [] } : { level: 0, events: [] },
         cyberwareSlots: incoming.cyberwareSlots || [],
@@ -6779,6 +7018,7 @@
           customCybergear: Array.isArray(incoming.customCybergear) ? incoming.customCybergear : [],
           ledger: Array.isArray(incoming.ledger) ? incoming.ledger : [],
           downtimeDays: Math.max(0, Number(incoming.downtimeDays) || 0),
+          gigs: Array.isArray(incoming.gigs) ? incoming.gigs.filter(g => g && g.id) : [],
           contacts: Array.isArray(incoming.contacts) ? incoming.contacts : [],
           reputation: (incoming.reputation && typeof incoming.reputation === 'object') ? { level: Number(incoming.reputation.level) || 0, events: Array.isArray(incoming.reputation.events) ? incoming.reputation.events : [] } : { level: 0, events: [] },
           cyberwareSlots: incoming.cyberwareSlots || [],
