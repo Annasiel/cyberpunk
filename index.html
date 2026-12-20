@@ -4056,7 +4056,8 @@
     }
 
     // ---------- Archives → IP → IMPROVE: spend IP on a skill level or a role rank, logged as an IP entry ----------
-    // Costs (Cyberpunk RED): skill = new level × 20 (×2 skills double); role rank = (new rank − 1) × 60. One step at a time, max 10.
+    // Costs (Cyberpunk RED): skill = new level × 20 (×2 skills double); role rank = new rank × 60 (0→1 = 60, 1→2 = 120…). One step at a time, max 10.
+    // Roles not on the sheet yet are listed at 0; raising one to 1 adds it to the sheet (filling an empty role slot first).
     let ledgerIpMode = 'log';
     let improvePick = null;   // { kind: 'skill' | 'role', key, label, from, to, cost }
 
@@ -4065,7 +4066,11 @@
       (state.identity?.roles || []).forEach((slot, idx) => {
         if (!slot || !slot.role) return;
         const from = Number(slot.rank) || 0;
-        out.push({ kind: 'role', key: slot.role, idx, label: `${slot.role} (role rank)`, group: 'ROLE RANKS', from, to: from + 1, cost: from >= 10 ? 0 : from * 60, max: from >= 10 });
+        out.push({ kind: 'role', key: slot.role, idx, label: `${slot.role} (role rank)`, group: 'ROLE RANKS', from, to: from + 1, cost: from >= 10 ? 0 : (from + 1) * 60, max: from >= 10 });
+      });
+      const onSheet = new Set((state.identity?.roles || []).filter(s => s && s.role).map(s => s.role));
+      Object.keys(ROLE_ABILITIES).filter(r => r && !onSheet.has(r)).forEach(r => {
+        out.push({ kind: 'role', key: r, idx: -1, isNew: true, label: `${r} (new role)`, group: 'NEW ROLES', from: 0, to: 1, cost: 60, max: false });
       });
       const roleSkillIds = new Set(ROLE_GRANTED_SKILLS.map(r => r.id));
       const catalog = getAllSkillsCatalog().filter(s => !s.isSubskill && !roleSkillIds.has(s.id));
@@ -4121,7 +4126,9 @@
     // Re-read the pick against the current sheet (levels or IP may have changed since it was chosen).
     function currentImprovePick() {
       if (!improvePick) return null;
-      return getImproveOptions().find(o => o.kind === improvePick.kind && o.key === improvePick.key && (o.kind !== 'role' || o.idx === improvePick.idx)) || null;
+      const opts = getImproveOptions().filter(o => o.kind === improvePick.kind && o.key === improvePick.key);
+      // a role keeps its pick after it's bought from 0 and moves onto the sheet
+      return opts.find(o => o.kind !== 'role' || o.idx === improvePick.idx) || opts[0] || null;
     }
     function renderImproveInfo() {
       const info = document.getElementById('improveInfo');
@@ -4147,15 +4154,25 @@
       const typedDate = String(dateEl?.value || '').trim();
       const date = typedDate || ledgerToday();
       const name = o.kind === 'role' ? o.key : o.label.replace(/ \(×2\)$/, '');
+      let newSlot = false;
       if (o.kind === 'role') {
-        updateRoleSlot(o.idx, 'rank', o.to);
+        if (!Array.isArray(state.identity.roles)) state.identity.roles = [];
+        let idx = state.identity.roles.findIndex(s => s && s.role === o.key);
+        if (idx < 0) {
+          // a new role: use an empty role slot if there is one, otherwise add a slot
+          newSlot = true;
+          idx = state.identity.roles.findIndex(s => s && !s.role);
+          if (idx < 0) { state.identity.roles.push({ role: '', rank: 0 }); idx = state.identity.roles.length - 1; }
+          state.identity.roles[idx].role = o.key;
+        }
+        updateRoleSlot(idx, 'rank', o.to);
       } else {
         state.skills[o.key] = o.to;
         renderSkills();
       }
       if (!Array.isArray(state.ledger)) state.ledger = [];
       state.ledger.push({ id: `lg_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, date, type: 'ip', amount: -o.cost,
-        note: `${name} ${o.from} → ${o.to}`, improve: { kind: o.kind, key: o.key, from: o.from, to: o.to } });
+        note: `${name} ${o.from} → ${o.to}`, improve: { kind: o.kind, key: o.key, from: o.from, to: o.to, ...(newSlot ? { newSlot: true } : {}) } });
       ledgerGroupOpen[`ip|${date}`] = true;
       setLedgerDate(typedDate);
       applyLedgerDelta('ip', -o.cost);
@@ -4178,6 +4195,15 @@
       }
       const idx = (state.identity?.roles || []).findIndex(r => r && r.role === imp.key && (Number(r.rank) || 0) === imp.to);
       if (idx < 0) return 'kept';
+      if (imp.newSlot && imp.from === 0) {
+        // undoing a role bought from 0 takes it back off the sheet
+        if (state.identity.roles.length > 1) state.identity.roles.splice(idx, 1);
+        else state.identity.roles[idx] = { role: '', rank: 0 };
+        clampRoleSpecialties();
+        renderRoles();
+        recalculateAll();
+        return 'reverted';
+      }
       updateRoleSlot(idx, 'rank', imp.from);
       return 'reverted';
     }
@@ -11325,7 +11351,8 @@
             Number(item.atk) || 0,
             Number(item.def) || 0,
             Number(item.rez) || 0,
-            item.effect || ''
+            item.effect || '',
+            item.destroyed && item.category !== 'Hardware' ? 'destroyed' : ''
           ].join('|');
 
           let grp = groupMap.get(stackKey);
@@ -11385,6 +11412,7 @@
                 ${count > 1 ? `<span class="bg-netred-crimson text-white px-1.5 py-0.2 text-[9px] font-black uppercase">&times;${count}</span>` : ''}
                 <span class="bg-netred-border text-white px-1.5 py-0.2 text-[9px] font-black uppercase">${escapeHtml(item.category)}</span>
                 <span class="text-[10px] font-black text-netred-crimson">${Number(item.slots) || 1} SLOT${(Number(item.slots) || 1) === 1 ? '' : 'S'}</span>
+                ${item.destroyed && !isHardware ? `<button type="button" onclick="setNetrunnerProgramState(${escapeHtml(JSON.stringify(String(item.id)))}, 'restore')" class="bg-black text-white px-1.5 py-0.2 text-[9px] font-black uppercase no-print" title="Destroyed. Click to restore">DESTROYED &middot; RESTORE</button>` : ''}
               </div>
               ${statLine ? `<div class="text-[10px] font-bold text-netred-muted">${escapeHtml(statLine)}</div>` : ''}
               <div class="text-[11px] text-netred-ink leading-snug">${escapeHtml(item.effect || '')}</div>
@@ -11564,8 +11592,21 @@
                   ? `PER ${it.per || 0} / SPD ${it.spd || 0} / ATK ${it.atk || 0} / DEF ${it.def || 0} / REZ ${it.rez || 0}`
                   : `ATK ${it.atk || 0} / DEF ${it.def || 0} / REZ ${it.rez || 0}`);
 
+            const isDestroyed = !isHardware && Boolean(it.destroyed);
+            const isRezzed = !isHardware && !isDestroyed && Boolean(it.rezzed);
+            const itemIdJs = escapeHtml(JSON.stringify(String(it.id)));
+            // The state tag is the switch: click REZZED / DEREZZED to flip it, DESTROYED to restore; the small × destroys.
+            const stateTagCls = isDestroyed ? 'bg-black text-white border-black'
+              : (isRezzed ? 'bg-netred-crimson text-white border-netred-crimson' : 'bg-white text-netred-muted border-gray-400');
+            const stateBadge = isHardware ? ''
+              : `<span class="inline-flex items-stretch">
+                  <button type="button" onclick="setNetrunnerProgramState(${itemIdJs}, '${isDestroyed ? 'restore' : (isRezzed ? 'derez' : 'rez')}')" class="border ${stateTagCls} px-1.5 py-0.2 text-[9px] font-black uppercase cursor-pointer hover:opacity-80" title="${isDestroyed ? 'Destroyed. Click to restore' : (isRezzed ? 'Rezzed (running). Click to derez' : 'Derezzed (off). Click to rez')}">${isDestroyed ? 'DESTROYED' : (isRezzed ? 'REZZED' : 'DEREZZED')}</button>${isDestroyed ? '' : `<button type="button" onclick="setNetrunnerProgramState(${itemIdJs}, 'destroy')" class="border border-l-0 ${stateTagCls} px-1 py-0.2 text-[9px] font-black leading-none cursor-pointer hover:bg-black hover:text-white hover:border-black no-print" title="Destroy this program" aria-label="Destroy ${escapeHtml(it.name || 'program')}">×</button>`}
+                </span>`;
+
             const row = document.createElement('div');
             row.className = 'bg-white border border-gray-300 p-2 flex items-start justify-between gap-2 text-xs cursor-grab active:cursor-grabbing';
+            if (isRezzed) row.style.boxShadow = 'inset 3px 0 0 #b20000';
+            if (isDestroyed) row.style.opacity = '0.6';
             row.draggable = true;
             row.ondragstart = (e) => {
               const payload = { source: 'deck', deckIdx: dIdx, itemId: it.id };
@@ -11581,14 +11622,15 @@
             row.innerHTML = `
               <div class="min-w-0 flex-1 space-y-0.5">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="font-black text-netred-ink">${escapeHtml(it.name)}</span>
+                  <span class="font-black text-netred-ink"${isDestroyed ? ' style="text-decoration:line-through"' : ''}>${escapeHtml(it.name)}</span>
                   <span class="bg-netred-border text-white px-1.5 py-0.2 text-[9px] font-black uppercase">${escapeHtml(it.category)}</span>
                   <span class="text-[10px] font-black text-netred-crimson">${Number(it.slots) || 1} SLOT${(Number(it.slots) || 1) === 1 ? '' : 'S'}</span>
+                  ${stateBadge}
                 </div>
                 ${statLine ? `<div class="text-[10px] font-bold text-netred-muted">${escapeHtml(statLine)}</div>` : ''}
                 ${it.effect ? `<div class="text-[11px] text-netred-ink leading-snug">${escapeHtml(it.effect)}</div>` : ''}
               </div>
-              <button type="button" onclick="uninstallNetrunnerItemFromDeck(${dIdx}, '${escapeHtml(it.id)}')" class="btn-outline py-0.5 px-1.5 text-[10px] shrink-0 no-print" title="Uninstall back to storage (or drag out)">UNINSTALL</button>
+              <button type="button" onclick="uninstallNetrunnerItemFromDeck(${dIdx}, ${itemIdJs})" class="btn-outline py-0.5 px-1.5 text-[10px] shrink-0 no-print" title="Uninstall back to storage (or drag out)">UNINSTALL</button>
             `;
             instWrap.appendChild(row);
           });
@@ -13166,7 +13208,32 @@
       const deck = state.cyberdecks?.[deckIdx];
       if (!deck || !Array.isArray(deck.installedIds)) return;
       deck.installedIds = deck.installedIds.filter(id => id !== itemId);
+      const item = (state.netrunnerStorage || []).find(s => s && s.id === itemId);
+      if (item && item.rezzed) item.rezzed = false;   // a program in storage isn't running
       renderNetrunnerSection();
+    }
+
+    // Rez / derez / destroy / restore a program on a deck. Also done from the NET Architecture page
+    // (for the runner's own character), which writes the same rezzed / destroyed flags here.
+    function setNetrunnerProgramState(itemId, action) {
+      const item = (state.netrunnerStorage || []).find(s => s && s.id === itemId);
+      if (!item || item.category === 'Hardware') return;
+      if (action === 'rez') {
+        if (item.destroyed) { showToast('RESTORE IT BEFORE REZZING'); return; }
+        item.rezzed = true;
+      } else if (action === 'derez') {
+        item.rezzed = false;
+      } else if (action === 'destroy') {
+        item.destroyed = true;
+        item.rezzed = false;
+      } else if (action === 'restore') {
+        item.destroyed = false;
+      } else {
+        return;
+      }
+      renderNetrunnerSection();
+      scheduleCloudAutosave();
+      showToast(`${String(item.name || 'PROGRAM').toUpperCase()} ${{ rez: 'REZZED', derez: 'DEREZZED', destroy: 'DESTROYED', restore: 'RESTORED' }[action]}`);
     }
 
     function moveNetrunnerItemBetweenDecks(fromDeckIdx, toDeckIdx, itemId) {
