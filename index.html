@@ -284,6 +284,20 @@
     .lgg-bal { color: #999; font-size: 9px; min-width: 5.5rem; text-align: right; text-transform: none; letter-spacing: .03em; }
     .lg-group-body { margin: 2px 0 8px 8px; padding-left: 12px; border-left: 2px solid #ececee; }
     .lg-group:not(.is-open) .lg-group-body { display: none; }
+    .lg-group-row { display: flex; align-items: stretch; }
+    .lg-group-row .lg-group-head { flex: 1 1 auto; min-width: 0; }
+    .lgg-grip { display: flex; align-items: center; padding: 0 6px 0 2px; border-bottom: 1px solid #e4e4e7; color: #b5b5b5; font-size: 14px; line-height: 1;
+      cursor: grab; user-select: none; touch-action: none; }
+    .lgg-grip:hover, .lgg-grip:focus-visible { color: #b20000; outline: none; }
+    .lgg-grip:active { cursor: grabbing; }
+    .lg-group.is-dragging { opacity: 0.45; }
+    .lg-group.drop-before { box-shadow: inset 0 3px 0 #b20000; }
+    .lg-group.drop-after { box-shadow: inset 0 -3px 0 #b20000; }
+    html.theme-dark .lgg-grip { color: #6b6b75; border-bottom-color: #2c2c33; }
+    html.theme-dark .lgg-grip:hover, html.theme-dark .lgg-grip:focus-visible { color: #ff4d52; }
+    html.theme-dark .lg-group.drop-before { box-shadow: inset 0 3px 0 #ff4d52; }
+    html.theme-dark .lg-group.drop-after { box-shadow: inset 0 -3px 0 #ff4d52; }
+    @media (max-width: 639px) { .lgg-grip { padding: 0 10px 0 4px; font-size: 16px; } }
     .lg-line { display: flex; align-items: center; }
     .lg-line + .lg-line, .lg-edit + .lg-line { border-top: 1px dashed #e6e6e9; }
     .lg-line-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px 4px; background: none; border: 0; cursor: pointer; font-family: inherit; text-align: left; }
@@ -3628,7 +3642,9 @@
     // One month for every entry form (log, improve, gigs): typing in any of them updates the others.
     let ledgerSharedDate = '';
     const LEDGER_DATE_FIELDS = ['ledgerDate', 'improveDate', 'gigDate'];
-    function currentLedgerDate() { return ledgerSharedDate || ledgerToday(); }
+    // The date boxes start blank; a blank date files the entry under the current month.
+    // A date you type is reused for your next entries this visit (so they land in the same bundle).
+    function currentLedgerDate() { return ledgerSharedDate; }
     function setLedgerDate(value, sourceId) {
       ledgerSharedDate = String(value ?? '');
       LEDGER_DATE_FIELDS.forEach(id => {
@@ -3709,10 +3725,10 @@
       if (gigForm) gigForm.hidden = !isGig;
       const gigDate = document.getElementById('gigDate');
       initLedgerDateSync();
-      if (gigDate && isGig && !gigDate.value) gigDate.value = currentLedgerDate();
+      if (gigDate && isGig && !gigDate.value && currentLedgerDate()) gigDate.value = currentLedgerDate();
       initImprovePicker();
       const impDate = document.getElementById('improveDate');
-      if (impDate && improving && !impDate.value) impDate.value = currentLedgerDate();
+      if (impDate && improving && !impDate.value && currentLedgerDate()) impDate.value = currentLedgerDate();
     }
     function toggleLedgerGroup(idx) {
       const date = ledgerGroupKeys[ledgerView]?.[idx];
@@ -3722,6 +3738,72 @@
       ledgerGroupOpen[`${ledgerView}|${date}`] = open;
       if (el) { el.classList.toggle('is-open', open); el.querySelector('.lg-group-head')?.setAttribute('aria-expanded', String(open)); }
     }
+    // ---------- Reordering archive groups: drag the ⠿ grip (mouse or touch), or focus it and use ↑ / ↓ ----------
+    function ledgerGroupGripHtml(idx, count) {
+      if (count < 2) return '';
+      return `<span class="lgg-grip no-print" role="button" tabindex="0" aria-label="Move group (drag, or use the up and down arrow keys)" title="Drag to reorder" onpointerdown="startLedgerGroupDrag(event, ${idx})" onkeydown="ledgerGroupGripKey(event, ${idx})">⠿</span>`;
+    }
+
+    function moveLedgerGroup(from, insertAt) {
+      const keys = (ledgerGroupKeys[ledgerView] || []).slice();
+      if (from < 0 || from >= keys.length || insertAt < 0 || insertAt > keys.length) return false;
+      if (insertAt === from || insertAt === from + 1) return false;
+      const [key] = keys.splice(from, 1);
+      keys.splice(insertAt > from ? insertAt - 1 : insertAt, 0, key);
+      if (!state.ledgerGroupOrder || typeof state.ledgerGroupOrder !== 'object' || Array.isArray(state.ledgerGroupOrder)) state.ledgerGroupOrder = {};
+      state.ledgerGroupOrder[ledgerView] = keys;
+      renderLedger();
+      scheduleCloudAutosave();
+      return true;
+    }
+
+    function ledgerGroupGripKey(ev, idx) {
+      let target = null;
+      if (ev.key === 'ArrowUp') target = idx - 1;
+      else if (ev.key === 'ArrowDown') target = idx + 1;
+      else return;
+      ev.preventDefault();
+      if (moveLedgerGroup(idx, ev.key === 'ArrowUp' ? idx - 1 : idx + 2)) {
+        document.querySelector(`#ledgerList .lg-group[data-idx="${target}"] .lgg-grip`)?.focus();
+      }
+    }
+
+    function startLedgerGroupDrag(ev, idx) {
+      if (ev.button !== undefined && ev.button !== 0) return;
+      const box = document.getElementById('ledgerList');
+      const dragged = box?.querySelector(`.lg-group[data-idx="${idx}"]`);
+      if (!dragged) return;
+      ev.preventDefault();
+      const groups = [...box.querySelectorAll(':scope > .lg-group')];
+      let insertAt = idx;
+      dragged.classList.add('is-dragging');
+      const clearMarks = () => groups.forEach(el => el.classList.remove('drop-before', 'drop-after'));
+      const onMove = (e) => {
+        clearMarks();
+        insertAt = groups.length;
+        for (let i = 0; i < groups.length; i++) {
+          const head = (groups[i].querySelector('.lg-group-row') || groups[i]).getBoundingClientRect();
+          if (e.clientY < head.top + head.height / 2) { insertAt = i; break; }
+        }
+        if (insertAt < groups.length) groups[insertAt].classList.add('drop-before');
+        else groups[groups.length - 1].classList.add('drop-after');
+        // keep the list scrolling while dragging near the window edges
+        if (e.clientY < 60) window.scrollBy(0, -12);
+        else if (e.clientY > window.innerHeight - 60) window.scrollBy(0, 12);
+      };
+      const onUp = () => {
+        document.removeEventListener('pointermove', onMove);
+        document.removeEventListener('pointerup', onUp);
+        document.removeEventListener('pointercancel', onUp);
+        clearMarks();
+        dragged.classList.remove('is-dragging');
+        moveLedgerGroup(idx, insertAt);
+      };
+      document.addEventListener('pointermove', onMove);
+      document.addEventListener('pointerup', onUp);
+      document.addEventListener('pointercancel', onUp);
+    }
+
     function toggleLedgerEdit(id) {
       ledgerEditingId = ledgerEditingId === id ? null : id;
       renderLedger();
@@ -3745,7 +3827,8 @@
       const dir = ledgerFormDir[type];
       const amount = Math.round(Math.abs(Number(amtEl?.value) || 0));
       const note = String(noteEl?.value || '').trim();
-      const date = String(dateEl?.value || '').trim() || ledgerToday();
+      const typedDate = String(dateEl?.value || '').trim();
+      const date = typedDate || ledgerToday();
       if (!amount) { showToast('Enter an amount.'); amtEl?.focus(); return; }
       const have = getLedgerBalance(type);
       if (dir === 'spend' && amount > have) { showToast(`Only ${have.toLocaleString('en-US')} ${LEDGER_UNIT[type]} available.`); return; }
@@ -3753,7 +3836,7 @@
       if (!Array.isArray(state.ledger)) state.ledger = [];
       state.ledger.push({ id: `lg_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, date, type, amount: signed, note });
       ledgerGroupOpen[`${type}|${date}`] = true;
-      setLedgerDate(date);
+      setLedgerDate(typedDate);
       applyLedgerDelta(type, signed);
       if (amtEl) amtEl.value = '';
       if (noteEl) noteEl.value = '';
@@ -3814,19 +3897,26 @@
     }
     function newLedgerId() { return `lg_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`; }
 
-    // Date bundles, newest first; readable dates ("Dec 2026", "2026-12-19") sort by date, free text keeps its place.
-    function bundleByDate(items) {
-      const groups = [];
+    // Date bundles stay in the order they were first created (newest bundle on top): adding to an
+    // older bundle doesn't move it. Bundles the player dragged keep that order (saved per ledger in
+    // state.ledgerGroupOrder); bundles created since go on top. Items inside a bundle: newest first.
+    function bundleByDate(items, type) {
+      const created = [];
       const byDate = new Map();
-      items.slice().reverse().forEach(it => {
+      items.forEach(it => {
         const key = String(it.date || '').trim();
-        if (!byDate.has(key)) { const g = { date: key, items: [] }; byDate.set(key, g); groups.push(g); }
-        byDate.get(key).items.push(it);
+        if (!byDate.has(key)) { const g = { date: key, items: [] }; byDate.set(key, g); created.push(g); }
+        byDate.get(key).items.unshift(it);
       });
-      const dated = groups.map((g, i) => ({ g, i, t: parseLedgerDate(g.date) })).filter(x => x.t !== null);
-      const sorted = dated.slice().sort((x, y) => y.t - x.t || x.i - y.i);
-      dated.forEach((x, k) => { groups[x.i] = sorted[k].g; });
-      return groups;
+      const saved = state.ledgerGroupOrder && Array.isArray(state.ledgerGroupOrder[type]) ? state.ledgerGroupOrder[type] : [];
+      const placed = new Set();
+      const arranged = [];
+      saved.forEach(key => {
+        const g = byDate.get(key);
+        if (g && !placed.has(key)) { arranged.push(g); placed.add(key); }
+      });
+      const fresh = created.filter(g => !placed.has(g.date)).reverse();
+      return fresh.concat(arranged);
     }
 
     // Make the gig's linked eddie / IP entries match it, moving the balances by the difference.
@@ -3856,13 +3946,14 @@
       const name = String(val('gigName')?.value || '').trim();
       const eb = Math.max(0, Math.round(Number(val('gigEb')?.value) || 0));
       const ip = Math.max(0, Math.round(Number(val('gigIp')?.value) || 0));
-      const date = String(val('gigDate')?.value || '').trim() || ledgerToday();
+      const typedDate = String(val('gigDate')?.value || '').trim();
+      const date = typedDate || ledgerToday();
       if (!eb && !ip) { showToast('Enter the eddies and/or IP it paid.'); val('gigEb')?.focus(); return; }
       const g = { id: `gig_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name, date, eb, ip };
       getGigs().push(g);
       gigSyncEntries(g);
       ['gig', 'eb', 'ip'].forEach(t => { ledgerGroupOpen[`${t}|${date}`] = true; });
-      setLedgerDate(date);
+      setLedgerDate(typedDate);
       ['gigName', 'gigEb', 'gigIp'].forEach(id => { const el = val(id); if (el) el.value = ''; });
       renderLedger();
       scheduleCloudAutosave();
@@ -3926,7 +4017,7 @@
       if (!gigs.length) { box.innerHTML = '<div class="lg-empty">No gigs yet.</div>'; ledgerGroupKeys.gig = []; return; }
       const fmtN = n => Number(n || 0).toLocaleString('en-US');
       const pay = (eb, ip) => `${eb ? `<span class="is-gain">+${fmtN(eb)}<small class="lg-unit">eb</small></span>` : ''}${ip ? `<span class="is-gain">+${fmtN(ip)}<small class="lg-unit">IP</small></span>` : ''}`;
-      const groups = bundleByDate(gigs);
+      const groups = bundleByDate(gigs, 'gig');
       ledgerGroupKeys.gig = groups.map(g => g.date);
       box.innerHTML = groups.map((grp, i) => {
         const eb = grp.items.reduce((a, g) => a + (Number(g.eb) || 0), 0);
@@ -3934,12 +4025,15 @@
         const stored = ledgerGroupOpen[`gig|${grp.date}`];
         const open = grp.items.some(g => g.id === gigEditingId) || (stored === undefined ? i === 0 : stored);
         return `<div class="lg-group ${open ? 'is-open' : ''}" data-idx="${i}">
+            <div class="lg-group-row">
+            ${ledgerGroupGripHtml(i, groups.length)}
             <button type="button" class="lg-group-head" onclick="toggleLedgerGroup(${i})" aria-expanded="${open}">
               <span class="lgg-arrow" aria-hidden="true">▼</span>
               <span class="lgg-date">${escapeHtml(grp.date || 'No date')}</span>
               <span class="lgg-count">· ${grp.items.length}</span>
               <span class="lgg-net gig-pay">${pay(eb, ip)}</span>
             </button>
+            </div>
             <div class="lg-group-body">${grp.items.map(g => {
               const editing = gigEditingId === g.id;
               return `<div class="lg-line ${editing ? 'is-editing' : ''}" data-gig="${g.id}">
@@ -4050,7 +4144,8 @@
       const have = Number(state.identity?.ip) || 0;
       if (o.cost > have) { showToast(`Need ${o.cost} IP (you have ${have}).`); return; }
       const dateEl = document.getElementById('improveDate');
-      const date = String(dateEl?.value || '').trim() || currentLedgerDate();
+      const typedDate = String(dateEl?.value || '').trim();
+      const date = typedDate || ledgerToday();
       const name = o.kind === 'role' ? o.key : o.label.replace(/ \(×2\)$/, '');
       if (o.kind === 'role') {
         updateRoleSlot(o.idx, 'rank', o.to);
@@ -4062,7 +4157,7 @@
       state.ledger.push({ id: `lg_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, date, type: 'ip', amount: -o.cost,
         note: `${name} ${o.from} → ${o.to}`, improve: { kind: o.kind, key: o.key, from: o.from, to: o.to } });
       ledgerGroupOpen[`ip|${date}`] = true;
-      setLedgerDate(date);
+      setLedgerDate(typedDate);
       applyLedgerDelta('ip', -o.cost);
       recalculateAll();
       renderLedger();
@@ -4149,8 +4244,10 @@
       if (!box) return;
       const dateEl = document.getElementById('ledgerDate');
       // Set the date ourselves on first render: browsers can refill text boxes after a reload with stale values.
-      if (dateEl && (!dateEl.dataset.ready || !dateEl.value)) { dateEl.dataset.ready = '1'; dateEl.value = currentLedgerDate(); }
-      if (LEDGER_DATE_FIELDS.some(id => { const el = document.getElementById(id); return el && !el.value; })) setLedgerDate(currentLedgerDate());
+      if (dateEl && !dateEl.dataset.ready) {
+        dateEl.dataset.ready = '1';
+        LEDGER_DATE_FIELDS.forEach(id => { const el = document.getElementById(id); if (el) { el.value = currentLedgerDate(); el.title = 'Date (leave blank for this month)'; } });
+      }
       syncLedgerForm();
       renderLedgerTotals();
       if (ledgerView === 'gig') { renderGigs(box); return; }
@@ -4192,25 +4289,16 @@
             <button type="button" onclick="toggleLedgerEdit('${e.id}')" class="btn-outline py-0.5 px-2 text-[10px]">DONE</button>
           </div>` : ''}`;
       };
-      // Bundle by date text; bundles are ordered by their newest entry, newest first.
-      const groups = [];
-      const byDate = new Map();
-      mine.slice().reverse().forEach(e => {
-        const key = String(e.date || '').trim();
-        if (!byDate.has(key)) { const g = { date: key, entries: [] }; byDate.set(key, g); groups.push(g); }
-        byDate.get(key).entries.push(e);
-      });
-      // Bundles with a readable date ("Dec 2026", "2026-12", "2026-12-19") go newest date first;
-      // free-text dates ("Session 3") keep their place.
-      const dated = groups.map((g, i) => ({ g, i, t: parseLedgerDate(g.date) })).filter(x => x.t !== null);
-      const sortedDated = dated.slice().sort((x, y) => y.t - x.t || x.i - y.i);
-      dated.forEach((x, k) => { groups[x.i] = sortedDated[k].g; });
+      // Bundle by date text, in the order the bundles were created (or the order the player dragged them into)
+      const groups = bundleByDate(mine, type).map(g => ({ date: g.date, entries: g.items }));
       ledgerGroupKeys[type] = groups.map(g => g.date);
       box.innerHTML = groups.map((g, i) => {
         const net = g.entries.reduce((a, e) => a + e.amount, 0);
         const stored = ledgerGroupOpen[`${type}|${g.date}`];
         const open = g.entries.some(e => e.id === ledgerEditingId) || (stored === undefined ? i === 0 : stored);
         return `<div class="lg-group ${open ? 'is-open' : ''}" data-idx="${i}">
+            <div class="lg-group-row">
+            ${ledgerGroupGripHtml(i, groups.length)}
             <button type="button" class="lg-group-head" onclick="toggleLedgerGroup(${i})" aria-expanded="${open}">
               <span class="lgg-arrow" aria-hidden="true">▼</span>
               <span class="lgg-date">${escapeHtml(g.date || 'No date')}</span>
@@ -4218,6 +4306,7 @@
               <span class="lgg-net ${net >= 0 ? 'is-gain' : 'is-spend'}">${signed(net)}</span>
               <span class="lgg-bal">bal ${fmtN(balAfter[g.entries[0].id] ?? 0)}</span>
             </button>
+            </div>
             <div class="lg-group-body">${g.entries.map(lineHtml).join('')}</div>
           </div>`;
       }).join('');
@@ -5085,16 +5174,7 @@
         if (!mine.length) return '';
         const unit = LEDGER_UNIT[type];
         const signed = n => `${n >= 0 ? '+' : '−'}${fmt(Math.abs(n))}<small class="lg-unit">${LEDGER_SHORT_UNIT[type]}</small>`;
-        const groups = [];
-        const byDate = new Map();
-        mine.slice().reverse().forEach(e => {
-          const key = String(e.date || '').trim();
-          if (!byDate.has(key)) { const g = { date: key, entries: [] }; byDate.set(key, g); groups.push(g); }
-          byDate.get(key).entries.push(e);
-        });
-        const dated = groups.map((g, i) => ({ g, i, t: parseLedgerDate(g.date) })).filter(x => x.t !== null);
-        const sorted = dated.slice().sort((x, y) => y.t - x.t || x.i - y.i);
-        dated.forEach((x, k) => { groups[x.i] = sorted[k].g; });
+        const groups = bundleByDate(mine, type).map(g => ({ date: g.date, entries: g.items }));
         const months = groups.map(g => {
           const net = g.entries.reduce((a, e) => a + e.amount, 0);
           const key = `${type}|${g.date}`;
@@ -5109,7 +5189,7 @@
       const gmGigs = Array.isArray(state.gigs) ? state.gigs : [];
       if (gmGigs.length) {
         const pay = (eb, ip) => [eb ? `+${fmt(eb)}<small class="lg-unit">eb</small>` : '', ip ? `+${fmt(ip)}<small class="lg-unit">IP</small>` : ''].filter(Boolean).join(' ');
-        const months = bundleByDate(gmGigs).map(grp => {
+        const months = bundleByDate(gmGigs, 'gig').map(grp => {
           const key = `gig|${grp.date}`;
           const eb = grp.items.reduce((a, g) => a + (Number(g.eb) || 0), 0), ip = grp.items.reduce((a, g) => a + (Number(g.ip) || 0), 0);
           return `<details class="gm-month" data-key="${esc(key)}"${gmOpenMonths.has(key) ? ' open' : ''}>
