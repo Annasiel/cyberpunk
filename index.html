@@ -546,6 +546,9 @@
     .gm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .gm-chips span { padding: 3px 8px; background: #f3f3f4; border: 1px solid #d4d4d8; font-size: 11px; }
     .gm-x { font-style: normal; font-weight: 900; color: #b20000; }
+    #gmView [data-bd-src] { cursor: pointer; }
+    #gmView [data-bd-src]:hover, #gmView [data-bd-src]:focus-visible { outline: 1.5px solid #b20000; outline-offset: -1.5px; }
+    html.theme-dark #gmView [data-bd-src]:hover, html.theme-dark #gmView [data-bd-src]:focus-visible { outline-color: #ff4d52; }
     html.theme-dark .gm-x { color: #ff4d52; }
     .gm-pre { white-space: pre-wrap; }
     .gm-res { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
@@ -5103,6 +5106,20 @@
       return out.map(e => `${e.html}${e.n > 1 ? ` <i class="gm-x">×${e.n}</i>` : ''}`);
     }
 
+    // GM view: open the sheet's own breakdown for a stat / skill / initiative (read from the hidden sheet)
+    function gmBreakdownAttrs(srcId) {
+      const src = document.getElementById(srcId);
+      if (!src || !src.dataset.breakdownLines) return '';
+      return ` data-breakdown-trigger="true" data-bd-src="${escapeHtml(srcId)}" role="button" tabindex="0" title="Show breakdown" onclick="gmShowBreakdown(this)" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); gmShowBreakdown(this); }"`;
+    }
+    function gmShowBreakdown(el) {
+      const src = document.getElementById(el?.dataset.bdSrc || '');
+      if (!src) return;
+      let lines = [];
+      try { lines = JSON.parse(src.dataset.breakdownLines || '[]'); } catch (_) { lines = []; }
+      toggleBreakdownPopover(el, src.dataset.breakdownTitle || '', lines);
+    }
+
     function gmSection(title, body, extraClass = '') {
       return body ? `<section class="gm-card ${extraClass}"><h2>${title}</h2><div class="gm-card-body">${body}</div></section>` : '';
     }
@@ -5134,14 +5151,14 @@
       // vitals
       const wound = gmText('statusWound') || 'UNINJURED';
       const armorLoc = loc => { const a = state.armor?.[loc] || {}; return Number(a.maxSp) ? `${Number(a.currSp) || 0}/${Number(a.maxSp)}` : '—'; };
-      const tile = (label, value, sub = '', cls = '') => `<div class="gm-tile ${cls}"><span>${label}</span><b>${value}</b>${sub ? `<em>${sub}</em>` : ''}</div>`;
+      const tile = (label, value, sub = '', cls = '', attrs = '') => `<div class="gm-tile ${cls}"${attrs}><span>${label}</span><b>${value}</b>${sub ? `<em>${sub}</em>` : ''}</div>`;
       const curHp = Number(state.currentHp) || 0, maxHp = Number(d.maxHp) || 0;
       const vitals = `
         <div class="gm-vitals">
           ${tile('HP', `${curHp}<small>/${maxHp}</small>`, esc(wound), curHp <= 0 ? 'is-bad' : (curHp < maxHp / 2 ? 'is-warn' : ''))}
           ${tile('HUMANITY', `${esc(gmText('currentHumDisplay') || '0')}<small>/${esc(gmText('maxHumDisplay') || '0')}</small>`)}
           ${tile('LUCK', `${Number(state.currentLuck) || 0}<small>/${Number(state.stats?.LUCK) || 0}</small>`)}
-          ${tile('INIT', esc(gmText('statusInit') || '0'))}
+          ${tile('INIT', esc(gmText('statusInit') || '0'), '', '', gmBreakdownAttrs('initiativeDisplay'))}
           ${tile('DEATH SAVE', esc(String(d.deathSave ?? gmText('deathSaveDisplay') ?? '')))}
           ${tile('ARMOR', `<span class="gm-nw">${armorLoc('head')}<small> H</small></span> <span class="gm-nw">${armorLoc('body')}<small> B</small></span>`, Number(state.armor?.shield?.maxSp) ? `SHIELD ${armorLoc('shield')}` : '')}
         </div>`;
@@ -5154,7 +5171,7 @@
         const base = Number(state.stats?.[k]) || 0;
         const eff = d.effectiveStats?.[k] ?? base;
         const diff = String(eff) !== String(base);
-        return `<div class="gm-stat ${diff ? 'is-mod' : ''}"><span>${k}</span><b>${esc(String(eff))}</b>${diff ? `<em>base ${base}</em>` : ''}</div>`;
+        return `<div class="gm-stat ${diff ? 'is-mod' : ''}"${gmBreakdownAttrs(`statEff_${k}`)}><span>${k}</span><b>${esc(String(eff))}</b>${diff ? `<em>base ${base}</em>` : ''}</div>`;
       }).join('')}</div>`, 'gm-span'));
 
       // weapons
@@ -5176,8 +5193,8 @@
         catalog.filter(s => s.category === cat && !s.isSubskill).forEach(sk => {
           const lvl = lvlOf(sk);
           const subs = catalog.filter(sub => sub.isSubskill && sub.parentId === sk.id);
-          if (lvl > 0) rows.push(`<li><span>${esc(sk.name)}${sk.x2 ? ' <i>×2</i>' : ''}</span><em>${lvl}</em><b>${esc(gmText(`skillBase_${sk.id}`))}</b></li>`);
-          subs.forEach(sub => rows.push(`<li class="gm-sub"><span>↳ ${esc(sub.name)}</span><em></em><b>${esc(gmText(`skillBase_${sub.id}`))}</b></li>`));
+          if (lvl > 0) rows.push(`<li${gmBreakdownAttrs(`skillBase_${sk.id}`)}><span>${esc(sk.name)}${sk.x2 ? ' <i>×2</i>' : ''}</span><em>${lvl}</em><b>${esc(gmText(`skillBase_${sk.id}`))}</b></li>`);
+          subs.forEach(sub => rows.push(`<li class="gm-sub"${gmBreakdownAttrs(`skillBase_${sub.id}`)}><span>↳ ${esc(sub.name)}</span><em></em><b>${esc(gmText(`skillBase_${sub.id}`))}</b></li>`));
         });
         if (rows.length) skillRows.push(`<li class="gm-cat">${esc(cat.replace(/ Skills$/, '').toUpperCase())}</li>${rows.join('')}`);
       });
@@ -5240,19 +5257,7 @@
           return `<li class="${max && cur <= 0 ? 'is-bad' : (max && cur < max ? 'is-warn' : '')}"><span>${esc(label)}${String(v.name || '').trim() ? ` <i>${esc(v.model || '')}</i>` : ''}</span><b>${stats}${upgrades ? `<br>${upgrades}` : ''}</b></li>`;
         }).join('')}</ul>`));
       }
-
-      // armor: what's worn, SP and penalties
-      const armorRows = [['head', 'Head'], ['body', 'Body'], ['shield', 'Shield']].map(([k, lbl]) => {
-        const a = state.armor?.[k] || {};
-        const name = String(a.name || '').trim();
-        const max = Number(a.maxSp) || 0;
-        if (!name && !max) return '';
-        const cur = Number(a.currSp) || 0;
-        const pen = Number(a.penalty) || 0;
-        const val = [max ? (k === 'shield' ? `HP ${cur}/${max}` : `SP ${cur}/${max}`) : '', pen ? `penalty ${pen > 0 ? '-' : ''}${Math.abs(pen)}` : ''].filter(Boolean).join(' · ');
-        return `<li class="${max && cur < max ? 'is-warn' : ''}"><span>${lbl}</span><b>${esc(name || '—')}${val ? ` <i>${esc(val)}</i>` : ''}</b></li>`;
-      }).filter(Boolean);
-      if (armorRows.length) cards.push(gmSection('ARMOR', `<ul class="gm-list">${armorRows.join('')}</ul>`));
+      const roleCardsEnd = cards.length; // the Netrunner's Cyberdecks card joins the other role cards here
 
       // condition: injuries, drugs in effect, addictions, penalties
       const cond = [];
@@ -5321,7 +5326,7 @@
         const acts = gmText('netrunnerActionsDisplay');
         deckRows.unshift(`<li><span>Netrunning</span><b>Interface ${esc(iface)}${acts ? ` · ${esc(acts)} NET Actions` : ''}</b></li>`);
       }
-      if (deckRows.length) cards.push(gmSection('CYBERDECKS', `<ul class="gm-list">${deckRows.join('')}</ul>`));
+      if (deckRows.length) cards.splice(roleCardsEnd, 0, gmSection('CYBERDECKS', `<ul class="gm-list">${deckRows.join('')}</ul>`));
 
       // lifepath: only the filled-in fields
       const lpRows = (typeof LIFEPATH_GROUPS !== 'undefined' ? LIFEPATH_GROUPS : []).flatMap(g => g.fields)
