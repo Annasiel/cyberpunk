@@ -490,6 +490,27 @@
     .gm-res span { display: block; font-size: 9px; font-weight: 900; letter-spacing: .08em; color: #777; }
     .gm-res b { font-size: 16px; font-variant-numeric: tabular-nums; }
     .gm-res b small { font-size: 10px; color: #888; }
+    .gm-ledgers { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 14px; }
+    .gm-ledger { min-width: 0; }
+    .gm-ledger-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 4px; margin-bottom: 2px; border-bottom: 1.5px solid #111; }
+    .gm-ledger-head span { font-size: 9px; font-weight: 900; letter-spacing: .1em; color: #777; }
+    .gm-ledger-head b { font-size: 16px; font-variant-numeric: tabular-nums; }
+    .gm-ledger-head b small { font-size: 10px; color: #888; }
+    .gm-card .is-gain { color: #0f6b2f; }
+    .gm-card .is-spend { color: #b20000; }
+    .gm-month { border-bottom: 1px solid #e4e4e7; }
+    .gm-month summary { display: flex; align-items: center; gap: 8px; padding: 5px 2px; cursor: pointer; list-style: none; font-size: 11px; font-weight: 900; text-transform: uppercase; }
+    .gm-month summary::-webkit-details-marker { display: none; }
+    .gm-month summary::before { content: '▶'; font-size: 7px; color: #b20000; transition: transform .12s ease; }
+    .gm-month[open] summary::before { transform: rotate(90deg); }
+    .gm-month-date { letter-spacing: .05em; }
+    .gm-month-n { color: #999; font-size: 10px; }
+    .gm-month summary b { margin-left: auto; font-variant-numeric: tabular-nums; }
+    .gm-month ul { list-style: none; margin: 0 0 6px 13px; padding: 0 0 0 8px; border-left: 2px solid #ececee; }
+    .gm-month li { display: flex; gap: 10px; padding: 3px 2px; font-size: 12px; }
+    .gm-month li:nth-child(even) { background: #f6f6f7; }
+    .gm-month li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .gm-month li b { font-variant-numeric: tabular-nums; }
     .gm-foot { margin-top: 14px; text-align: center; font-size: 10px; color: #888; letter-spacing: .04em; }
     .gm-link-note { font-size: 12px; line-height: 1.5; }
     .gm-link-note code { background: #f3f3f4; padding: 1px 4px; }
@@ -4361,6 +4382,7 @@
       try { const t = (new URLSearchParams(location.search).get('gm') || '').trim(); return GM_TOKEN_RE.test(t) ? t.toLowerCase() : ''; }
       catch (e) { return ''; }
     })();
+    const gmOpenMonths = new Set();   // archive months the GM has opened
     const gmView = { client: null, lastJson: '', changedAt: 0, checkedAt: 0, timer: null, tick: null, failures: 0 };
 
     function gmNewToken() {
@@ -4378,6 +4400,11 @@
     function startGmView() {
       document.title = 'GM view — Cyberpunk RED';
       const root = document.getElementById('gmView');
+      if (root) root.addEventListener('toggle', e => {
+        const el = e.target;
+        if (!el.classList || !el.classList.contains('gm-month')) return;
+        if (el.open) gmOpenMonths.add(el.dataset.key); else gmOpenMonths.delete(el.dataset.key);
+      }, true);
       if (root) root.innerHTML = '<div class="gm-msg">Loading character…</div>';
       if (!window.supabase || typeof window.supabase.createClient !== 'function') { gmShowMessage("Couldn't reach the cloud service. Check your connection and reload."); return; }
       const cfg = getSavedSupabaseConfig();
@@ -4594,6 +4621,35 @@
         ['DOWNTIME', `${fmt(state.downtimeDays)}<small> days</small>`]
       ];
       cards.push(gmSection('RESOURCES', `<div class="gm-res">${res.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>`));
+
+      // archives: one column per ledger, months collapsed (the GM's open/closed choices survive refreshes)
+      const ledgerCols = [['eb', 'EDDIES'], ['ip', 'IP'], ['dt', 'DOWNTIME']].map(([type, title]) => {
+        const mine = (state.ledger || []).filter(e => e && e.type === type);
+        if (!mine.length) return '';
+        const unit = LEDGER_UNIT[type];
+        const signed = n => `${n >= 0 ? '+' : '−'}${fmt(Math.abs(n))}`;
+        const groups = [];
+        const byDate = new Map();
+        mine.slice().reverse().forEach(e => {
+          const key = String(e.date || '').trim();
+          if (!byDate.has(key)) { const g = { date: key, entries: [] }; byDate.set(key, g); groups.push(g); }
+          byDate.get(key).entries.push(e);
+        });
+        const dated = groups.map((g, i) => ({ g, i, t: parseLedgerDate(g.date) })).filter(x => x.t !== null);
+        const sorted = dated.slice().sort((x, y) => y.t - x.t || x.i - y.i);
+        dated.forEach((x, k) => { groups[x.i] = sorted[k].g; });
+        const months = groups.map(g => {
+          const net = g.entries.reduce((a, e) => a + e.amount, 0);
+          const key = `${type}|${g.date}`;
+          return `<details class="gm-month" data-key="${esc(key)}"${gmOpenMonths.has(key) ? ' open' : ''}>
+              <summary><span class="gm-month-date">${esc(g.date || 'No date')}</span><span class="gm-month-n">${g.entries.length}</span><b class="${net >= 0 ? 'is-gain' : 'is-spend'}">${signed(net)}</b></summary>
+              <ul>${g.entries.map(e => `<li><span>${esc(e.note || '—')}</span><b class="${e.amount > 0 ? 'is-gain' : 'is-spend'}">${signed(e.amount)}</b></li>`).join('')}</ul>
+            </details>`;
+        }).join('');
+        const bal = type === 'dt' ? Number(state.downtimeDays) || 0 : Number(id[type]) || 0;
+        return `<div class="gm-ledger"><div class="gm-ledger-head"><span>${title}</span><b>${fmt(bal)} <small>${unit}</small></b></div>${months}</div>`;
+      }).filter(Boolean);
+      if (ledgerCols.length) cards.push(gmSection('ARCHIVES', `<div class="gm-ledgers">${ledgerCols.join('')}</div>`, 'gm-span'));
 
       root.innerHTML = `<div class="gm-wrap">${head}${vitals}<div class="gm-grid">${cards.join('')}</div><footer class="gm-foot">Updates automatically while the player's sheet is cloud-saved.</footer></div>`;
       gmUpdateLiveLabel();
