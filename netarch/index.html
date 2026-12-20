@@ -41,16 +41,13 @@
           <button id="btn-mode-gm" type="button" class="sheet-tab view-tab gm-only" role="tab" aria-selected="true" onclick="setViewMode('gm')">GM View</button>
           <button id="btn-mode-player" type="button" class="sheet-tab view-tab" role="tab" aria-selected="false" onclick="setViewMode('player')">Player View</button>
           <span class="sheet-tab-sep gm-only" aria-hidden="true"></span>
-          <button type="button" class="sheet-tab gm-only" onclick="saveArchitectureJson()" title="Download as a JSON file">Save</button>
-          <button type="button" class="sheet-tab gm-only" onclick="triggerLoadArchitectureJson()" title="Open a JSON file">Load</button>
           <input id="load-arch-file" type="file" accept=".json,application/json" style="display: none;" onchange="handleLoadArchitectureJson(event)" />
           <button id="btn-viewer-jack" type="button" class="sheet-tab viewer-only" onclick="viewerJackToggle()">Jack In</button>
-          <button type="button" class="sheet-tab" onclick="exportPlayerPng()">Export PNG</button>
           <button id="btn-jackout" type="button" class="sheet-tab gm-only" onclick="jackOutReset()">Jack-Out Reset</button>
           <button type="button" class="sheet-tab is-danger gm-only" onclick="resetArchitecture()">Clear Arch</button>
           <div class="tab-actions">
             <button id="themeToggle" type="button" class="sheet-tab tab-action theme-toggle" onclick="toggleTheme()" aria-pressed="false" title="Switch to dark mode"><span class="tt-icon" aria-hidden="true">&#9790;</span><span class="tt-label">Dark</span></button>
-            <button id="btn-cloud" type="button" class="sheet-tab tab-action" onclick="openCloudFromTab()">Cloud</button>
+            <button id="btn-cloud" type="button" class="sheet-tab tab-action" onclick="openCloudFromTab()" title="Files, cloud saves and share link">Settings</button>
             <button id="btn-account" type="button" class="sheet-tab tab-action" onclick="netAccountTab()">Sign In</button>
           </div>
         </nav>
@@ -3907,15 +3904,15 @@
       const cloudBtn = document.getElementById('btn-cloud');
       if (cloudBtn) {
         if (isViewerMode()) {
-          cloudBtn.textContent = 'Account';
-          cloudBtn.hidden = !cloud.user;
+          cloudBtn.textContent = 'Settings';
+          cloudBtn.hidden = false;
           cloudBtn.dataset.state = 'idle';
         } else {
           let suffix = '';
           if (cloud.archId) {
             suffix = cloud.status === 'saving' ? ' \u2026' : cloud.status === 'error' ? ' !' : ' \u2713';
           }
-          cloudBtn.textContent = `Cloud${suffix}`;
+          cloudBtn.textContent = `Settings${suffix}`;
           cloudBtn.dataset.state = cloud.archId ? cloud.status : 'idle';
           cloudBtn.title = !cloud.archId
             ? 'Save, load and share architectures'
@@ -4544,7 +4541,7 @@
       if (!mine || !mine.character || !cloud.client) return;
       mine.character.activeDeck = index; // show it right away
       renderAll();
-      if (cloud.modalView === 'account') renderCloudModal();
+      if (cloud.modalView === 'account' || cloud.modalView === 'player') renderCloudModal();
       const { error } = await cloud.client.rpc('net_arch_set_deck', { p_token: NET_VIEW_TOKEN, p_deck_index: index });
       if (error) {
         setStatus(describeCloudError(error).toUpperCase());
@@ -4555,7 +4552,7 @@
       }
       cloud.viewerLastJson = '';
       await viewerFetch();
-      if (cloud.modalView === 'account') renderCloudModal();
+      if (cloud.modalView === 'account' || cloud.modalView === 'player') renderCloudModal();
     }
 
     // ---------- Runner HP: the signed-in player edits their own runner (the GM only sees it) ----------
@@ -4610,7 +4607,7 @@
       cloud.hpPending.set(id, hp);
       runner.character.hp = hp; // map banner shows it right away
       renderAll();
-      if (cloud.modalView === 'account') renderCloudModal();
+      if (cloud.modalView === 'account' || cloud.modalView === 'player') renderCloudModal();
       clearTimeout(cloud.hpTimers.get(id));
       cloud.hpTimers.set(id, setTimeout(() => sendRunnerHp(id), now ? 0 : 450));
     }
@@ -4638,7 +4635,7 @@
         await gmRefreshPlayerRunners();
       }
       renderAll();
-      if (cloud.modalView === 'account') renderCloudModal();
+      if (cloud.modalView === 'account' || cloud.modalView === 'player') renderCloudModal();
     }
 
     // Rez / derez / destroy / restore a program on your own deck: saved to your character sheet.
@@ -4664,7 +4661,7 @@
       }));
       cloud.programPending.add(programId);
       renderAll();
-      if (cloud.modalView === 'account') renderCloudModal();
+      if (cloud.modalView === 'account' || cloud.modalView === 'player') renderCloudModal();
       const { error } = await cloud.client.rpc('net_arch_set_program', { p_token: NET_VIEW_TOKEN, p_program_id: programId, p_action: action });
       cloud.programPending.delete(programId);
       if (error) {
@@ -4676,7 +4673,7 @@
       }
       cloud.viewerLastJson = '';
       await viewerFetch();
-      if (cloud.modalView === 'account') renderCloudModal();
+      if (cloud.modalView === 'account' || cloud.modalView === 'player') renderCloudModal();
     }
 
     // Follow live edits to your own character sheet (rezzing on the sheet, HP, deck changes...)
@@ -4754,7 +4751,7 @@
     }
 
     function openCloudFromTab() {
-      openCloudModal(isViewerMode() ? 'account' : 'gm', '');
+      openCloudModal(isViewerMode() ? 'player' : 'gm', '');
     }
 
     function setCloudModalMessage() {
@@ -4798,6 +4795,31 @@
         <div class="cloud-row cloud-account-row">
           <span class="cloud-note">Signed in as <b>${escapeHtml(cloud.user && cloud.user.email)}</b></span>
           <button type="button" onclick="cloudSignOut()">Sign Out</button>
+        </div>`;
+    }
+
+    function settingsFileBoxHtml() {
+      const gm = !isViewerMode();
+      return `
+        <div class="dark-box">
+          <div class="sub-section-bar"><span>FILE</span><span class="sub-section-bar-meta">THIS DEVICE</span></div>
+          <div class="dark-box-body">
+            <div class="cloud-row">
+              ${gm ? '<button type="button" onclick="closeCloudModal(); saveArchitectureJson()" title="Download as a JSON file">Save JSON</button>' : ''}
+              ${gm ? '<button type="button" onclick="closeCloudModal(); triggerLoadArchitectureJson()" title="Open a JSON file">Load JSON</button>' : ''}
+              <button type="button" onclick="closeCloudModal(); exportPlayerPng()" title="Download the player view as an image">Export PNG</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function settingsSignInBoxHtml() {
+      return `
+        <div class="dark-box">
+          <div class="sub-section-bar"><span>CLOUD</span><span class="sub-section-bar-meta">SIGNED OUT</span></div>
+          <div class="dark-box-body">
+            <div class="cloud-row"><button type="button" class="btn-primary" onclick="openCloudModal('account', '')">Sign In</button></div>
+          </div>
         </div>`;
     }
 
@@ -4873,10 +4895,6 @@
 
       return `
         <div class="dark-box">
-          <div class="sub-section-bar"><span>ACCOUNT</span></div>
-          <div class="dark-box-body">${cloudSignedInRowHtml()}</div>
-        </div>
-        <div class="dark-box">
           <div class="sub-section-bar"><span>THIS ARCHITECTURE</span><span class="sub-section-bar-meta">${statusText}</span></div>
           <div class="dark-box-body">${thisArch}</div>
         </div>
@@ -4898,7 +4916,7 @@
       // signed out: show the sign-in card (same as every other page) instead of this modal
       const signInBox = document.getElementById('cloud-signin');
       const cloudBox = document.getElementById('cloud-modal');
-      if (cloud.available && cloud.modalView !== 'jack' && !cloud.user) {
+      if (cloud.available && !['jack', 'gm', 'player'].includes(cloud.modalView) && !cloud.user) {
         body.innerHTML = '';
         if (cloudBox) cloudBox.hidden = true;
         if (signInBox) signInBox.hidden = false;
@@ -4912,7 +4930,25 @@
 
       let title = 'CLOUD';
       let html = '';
-      if (!cloud.available) {
+      if (cloud.modalView === 'gm' || cloud.modalView === 'player') {
+        title = 'SETTINGS';
+        let cloudPart;
+        if (!cloud.available) cloudPart = '<p class="cloud-msg">Couldn\u2019t reach the cloud service. Check your connection and reload.</p>';
+        else if (!cloud.user) cloudPart = settingsSignInBoxHtml();
+        else if (cloud.modalView === 'gm') cloudPart = cloudGmPanelHtml();
+        else {
+          const mineRunner = getMyRunner();
+          cloudPart = mineRunner
+            ? `<div class="dark-box">
+                 <div class="sub-section-bar"><span>YOUR RUNNER</span><span class="sub-section-bar-meta">${escapeHtml(String(mineRunner.name).toUpperCase())}</span></div>
+                 <div class="dark-box-body">${characterDetailsHtml(mineRunner, { swap: 'player' })}
+                   <div class="cloud-row"><button type="button" onclick="openCloudModal('jack', '')">Change Character</button></div>
+                 </div>
+               </div>`
+            : '';
+        }
+        html = settingsFileBoxHtml() + cloudPart;
+      } else if (!cloud.available) {
         html = '<p class="cloud-msg">Couldn\u2019t reach the cloud service. Check your connection and reload.</p>';
       } else if (cloud.modalView === 'jack') {
         title = 'JACK IN';
