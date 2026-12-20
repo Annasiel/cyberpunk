@@ -4,6 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cyberpunk RED Character Sheet</title>
+  <script>
+    // Theme before first paint: saved choice, else the device setting.
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('cpred_theme_v1'); } catch (e) {}
+      if (t === 'dark' || (!t && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('theme-dark');
+      }
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
@@ -32,6 +42,7 @@
     };
   </script>
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunksheet/styles.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunksheet/dark-mode.css" />
   <style>
     .field-input,
     .red-input,
@@ -121,6 +132,40 @@
     .sheet-tab[aria-selected="true"]::before { background: #b20000; }
     .sheet-tab[aria-selected="true"] .tab-num { color: #ffd2d2; opacity: 1; }
     .sheet-tab[hidden] { display: none !important; }
+    /* ---- Contacts + reputation ---- */
+    /* the left edge shows the relationship: red = enemy, pink = friend / lover / family, black = everyone else */
+    .contact-card { border: 1.5px solid #111; border-left-width: 6px; background: #fff; }
+    .contact-card.t-enemy { border-left-color: #b20000; }
+    .contact-card.t-friend, .contact-card.t-lover, .contact-card.t-family { border-left-color: #f08a8a; }
+    .contact-card .contact-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; border-bottom: 1px solid #ddd; }
+    .rep-level { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .rep-level-label { font-size: 10px; font-weight: 900; letter-spacing: .08em; color: #b20000; }
+    #repLevel.rep-level-input { width: 3.2rem; text-align: center; font-weight: 900; font-size: 22px; color: #b20000; background: #fff4f4 !important; border: 1.5px solid #b20000 !important; padding: 2px 0; }
+    .rep-pips { display: flex; gap: 3px; flex: 1 1 10rem; max-width: 22rem; }
+    .rep-pips span { flex: 1; height: 10px; border: 1.5px solid #111; background: #fff;
+      clip-path: polygon(3px 0, 100% 0, calc(100% - 3px) 100%, 0 100%); }
+    .rep-pips span.on { background: #b20000; border-color: #b20000; }
+    /* ---- Archives ledger ---- */
+    .ledger-total { border: 2px solid #111; background: #fff; }
+    .ledger-total-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 6px 10px;
+      background: #111; color: #fff; font-weight: 900; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+    .ledger-total-head b { font-size: 18px; color: #fff; letter-spacing: .02em; }
+    .ledger-total-sub { display: flex; justify-content: space-between; gap: 8px; padding: 5px 10px; font-size: 10px; font-weight: 900; text-transform: uppercase; color: #555; }
+    .ledger-total-sub b { color: #111; }
+    .ledger-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 8px; border: 1.5px solid #111; background: #fff; }
+    .ledger-row .lg-amt { font-weight: 900; font-size: 13px; min-width: 5.5rem; text-align: right; }
+    .ledger-row .lg-amt.is-gain { color: #0f6b2f; }
+    .ledger-row .lg-amt.is-spend { color: #b20000; }
+    .ledger-row .lg-bal { font-size: 9px; font-weight: 900; color: #777; min-width: 5.5rem; text-align: right; }
+    @media (max-width: 639px) {
+      /* line 1: date, type, amount, delete - line 2: note, running balance */
+      .ledger-row .lg-date { order: 0; flex: 0 1 6.5rem; }
+      .ledger-row .lg-amt { order: 2; margin-left: auto; min-width: 0; }
+      .ledger-row .lg-del { order: 3; }
+      .ledger-row .lg-note { order: 4; flex: 1 1 65%; min-width: 0; }
+      .ledger-row .lg-bal { order: 5; min-width: 0; }
+    }
+    .theme-toggle .tt-icon { display: inline-block; width: 1.1em; text-align: center; margin-right: 4px; }
     .sheet-tabs-mobile { display: none; }
     .status-break { display: none; }
     @media (max-width: 639px) {
@@ -201,11 +246,11 @@
       </div>
       <div class="p-4 space-y-4">
         <p class="text-xs font-bold text-netred-ink leading-relaxed">
-          Reset all fields on this Cyberpunk RED character sheet back to blank/zeroed defaults?
+          Clear this sheet and the copy saved on this device? Cloud saves are not affected.
         </p>
         <div class="flex justify-end gap-2">
           <button type="button" onclick="closeConfirmModal()" class="btn-outline">CANCEL</button>
-          <button type="button" onclick="confirmClearSheet()" class="btn-red">CONFIRM RESET</button>
+          <button type="button" onclick="confirmClearSheet()" class="btn-red">CLEAR SHEET</button>
         </div>
       </div>
     </div>
@@ -920,7 +965,6 @@
           <label class="status-tile is-key"><span class="st-label">LUCK</span><span class="st-val"><input id="statusLuck" type="number" min="0" inputmode="numeric" oninput="updateCurrentLuck(this.value)" /><span class="st-max">/<b id="statusMaxLuck">0</b></span></span></label>
           <span class="status-tile"><span class="st-label">HUM</span><span class="st-val"><b id="statusHum">0</b></span></span>
           <span class="status-tile"><span class="st-label">INIT</span><span class="st-val"><b id="statusInit">0</b></span></span>
-          <span class="status-tile" title="Wound penalty to all actions"><span class="st-label">PENALTY</span><span class="st-val"><b id="statusWoundPen">0</b></span></span>
         </div>
       </div>
       <nav class="sheet-tabs-desktop" role="tablist" aria-label="Sheet sections">
@@ -930,6 +974,7 @@
           <button type="button" class="sheet-tab" data-tab="gear" role="tab" aria-selected="false" onclick="showSheetTab('gear')"><span class="tab-num">04</span><span class="tab-label">GEAR</span></button>
           <button type="button" class="sheet-tab" data-tab="role" role="tab" aria-selected="false" onclick="showSheetTab('role')" hidden><span class="tab-num">05</span><span class="tab-label">ROLE</span></button>
           <button type="button" class="sheet-tab" data-tab="notes" role="tab" aria-selected="false" onclick="showSheetTab('notes')"><span class="tab-num">06</span><span class="tab-label">NOTES</span></button>
+          <button type="button" class="sheet-tab" data-tab="archives" role="tab" aria-selected="false" onclick="showSheetTab('archives')"><span class="tab-num">07</span><span class="tab-label">ARCHIVES</span></button>
       </nav>
     </div>
 
@@ -1521,49 +1566,161 @@
 
     <!-- TAB: NOTES -->
     <div class="tab-panel space-y-3.5" data-tab-panel="notes" role="tabpanel">
-        <section class="red-box flex flex-col">
+      <section class="red-box flex flex-col">
+        <div class="section-bar">
+          <div class="section-bar-title">
+            <span>NOTES</span>
+          </div>
+          <div class="section-bar-meta"></div>
+        </div>
+        <div class="p-3 text-xs">
+          <label for="notesGeneral" class="sr-only">Notes</label>
+          <textarea id="notesGeneral" rows="6" placeholder="Lifepath, gigs, safe houses, anything else..." oninput="updateNotes('general', this.value)" class="field-input resize-y"></textarea>
+        </div>
+      </section>
+
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-3.5 items-start">
+        <section class="red-box" id="contactsSection">
           <div class="section-bar">
             <div class="section-bar-title">
-              <span>LIFEPATH &amp; NOTES</span>
+              <span>CONTACTS</span>
             </div>
-            <div class="section-bar-meta"></div>
-          </div>
-          <div class="p-3 space-y-2.5 flex-1 text-xs">
-            <div>
-              <label for="notesLifepath" class="block text-[10px] font-black uppercase text-netred-ink mb-1">CULTURAL ORIGINS, PERSONALITY &amp; LIFEPATH</label>
-              <textarea id="notesLifepath" rows="3" placeholder="Cultural region, clothing style, affectations, motivations, friends, enemies, tragic love affairs..." oninput="updateNotes('lifepath', this.value)" class="field-input resize-y"></textarea>
-            </div>
-            <div>
-              <label for="notesGeneral" class="block text-[10px] font-black uppercase text-netred-ink mb-1">MISSION LOG, CONTACTS &amp; NOTES</label>
-              <textarea id="notesGeneral" rows="3" placeholder="Fixers, safe houses, active gigs, reputation, ammo &amp; notes..." oninput="updateNotes('general', this.value)" class="field-input resize-y"></textarea>
+            <div class="section-bar-meta">
+              <span id="contactsCount" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black tracking-wider">0</span>
+              <button type="button" onclick="addContact()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black no-print">+ ADD CONTACT</button>
             </div>
           </div>
+          <div id="contactsList" class="p-3 space-y-2"></div>
         </section>
 
-        <div class="red-box flex flex-col no-print" data-no-autosave="true">
-          <div class="sub-section-bar">
-            <span>SHEET CONTROLS</span>
-            <span class="sub-section-bar-meta">CLOUD</span>
+        <section class="red-box" id="reputationSection">
+          <div class="section-bar">
+            <div class="section-bar-title">
+              <span>REPUTATION</span>
+            </div>
           </div>
-          <div class="p-3 space-y-2">
-            <div class="border-[1.5px] border-netred-border bg-[#f5f5f5] p-2.5 space-y-2">
-              <div class="flex items-center justify-start gap-2">
-                <span id="sbStatusPill" class="bg-white border border-netred-border px-1.5 py-0.5 text-[9px] font-black uppercase text-netred-muted">CONNECTING...</span>
+          <div class="p-3 space-y-3">
+            <div class="rep-level">
+              <span class="rep-level-label">REP</span>
+              <button type="button" onclick="changeReputation(-1)" class="btn-outline px-2 py-0.5 text-[12px] no-print" aria-label="Lower reputation">−</button>
+              <input id="repLevel" type="number" min="0" max="10" oninput="setReputation(this.value)" class="rep-level-input" aria-label="Reputation level" />
+              <button type="button" onclick="changeReputation(1)" class="btn-outline px-2 py-0.5 text-[12px] no-print" aria-label="Raise reputation">+</button>
+              <div id="repPips" class="rep-pips" aria-hidden="true"></div>
+            </div>
+            <div class="dark-box bg-netred-subpanel p-2.5 space-y-2 no-print">
+              <div class="text-[10px] font-black uppercase text-netred-crimson">LOG A REP EVENT</div>
+              <div class="flex flex-wrap items-end gap-2">
+                <div class="w-[8rem]"><label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">DATE</label>
+                  <input id="repEventDate" type="text" placeholder="Session / date" class="field-input w-full py-0.5 text-[11px]" /></div>
+                <div class="flex-1 min-w-[10rem]"><label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">WHAT HAPPENED</label>
+                  <input id="repEventNote" type="text" placeholder="e.g. Took down the Maelstrom boss on camera" class="field-input w-full py-0.5 text-[11px]" onkeydown="if(event.key==='Enter'){event.preventDefault();addRepEvent();}" /></div>
+                <button type="button" onclick="addRepEvent()" class="btn-red py-1 px-3 text-[10px]">+ LOG</button>
               </div>
-              <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" id="sbAccountBtn" onclick="openSupabaseConfigModal()" class="btn-dark py-1 px-2 text-[10px]">SIGN IN</button>
-                <button type="button" id="sbSaveBtn" onclick="saveToSupabase(false)" class="btn-red py-1 px-2 text-[10px]">CLOUD SAVE</button>
-                <button type="button" id="sbLoadBtn" onclick="openSupabaseLoadModal()" class="btn-outline py-1 px-2 text-[10px]">CLOUD LOAD</button>
-                <button type="button" id="sbDeleteActiveBtn" onclick="requestDeleteActiveCloudSheet()" class="btn-outline py-1 px-2 text-[10px] text-netred-crimson border-netred-crimson hidden" title="Delete currently linked cloud sheet">DELETE</button>
-              </div>
-              <div id="sbCurrentSheetBanner" class="text-[10px] font-bold text-netred-muted truncate">
-                NOT IN CLOUD (SAVED ON THIS DEVICE)
-              </div>
+            </div>
+            <div id="repEventsList" class="space-y-1.5"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- TAB: ARCHIVES (eddie + IP ledger) -->
+    <div class="tab-panel space-y-3.5" data-tab-panel="archives" role="tabpanel">
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-3.5 items-start">
+      <section class="red-box" id="ledgerSection_eb">
+        <div class="section-bar">
+          <div class="section-bar-title">
+            <span>EURODOLLARS</span>
+          </div>
+          <div class="section-bar-meta">
+            <span id="ledgerCount_eb" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black tracking-wider">0 ENTRIES</span>
+          </div>
+        </div>
+        <div class="p-3 space-y-3">
+          <div class="ledger-total">
+            <div class="ledger-total-head"><span>BALANCE</span><b id="ledgerBalance_eb">0 EB</b></div>
+            <div class="ledger-total-sub"><span>EARNED <b id="ledgerIn_eb">+0</b></span><span>SPENT <b id="ledgerOut_eb">-0</b></span></div>
+          </div>
+
+          <div class="dark-box bg-netred-subpanel p-2.5 space-y-2 no-print ledger-form">
+            <div class="text-[10px] font-black uppercase text-netred-crimson">NEW ENTRY</div>
+            <div class="flex flex-wrap items-end gap-2">
+              <div class="w-[6.5rem]"><label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">DIRECTION</label>
+                <select id="ledgerDir_eb" class="field-input w-full py-0.5 text-[11px]"><option value="spend">SPENT</option><option value="gain">EARNED</option></select></div>
+              <div class="w-[6rem]"><label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">AMOUNT</label>
+                <input id="ledgerAmount_eb" type="number" min="1" placeholder="0" class="field-input w-full text-center font-bold py-0.5 text-[11px]" onkeydown="if(event.key==='Enter'){event.preventDefault();addLedgerEntry('eb');}" /></div>
+              <div class="w-[8rem]"><label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">DATE</label>
+                <input id="ledgerDate_eb" type="text" placeholder="Session / date" class="field-input w-full py-0.5 text-[11px]" /></div>
+              <div class="flex-1 min-w-[10rem]"><label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">FOR</label>
+                <input id="ledgerNote_eb" type="text" placeholder="e.g. Kiroshi Optics, gig payout" class="field-input w-full py-0.5 text-[11px]" onkeydown="if(event.key==='Enter'){event.preventDefault();addLedgerEntry('eb');}" /></div>
+              <button type="button" onclick="addLedgerEntry('eb')" class="btn-red py-1 px-3 text-[10px]">+ LOG</button>
+            </div>
+          </div>
+
+          <div id="ledgerList_eb" class="space-y-1.5"></div>
+        </div>
+      </section>
+
+      <section class="red-box" id="ledgerSection_ip">
+        <div class="section-bar">
+          <div class="section-bar-title">
+            <span>IMPROVEMENT POINTS</span>
+          </div>
+          <div class="section-bar-meta">
+            <span id="ledgerCount_ip" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black tracking-wider">0 ENTRIES</span>
+          </div>
+        </div>
+        <div class="p-3 space-y-3">
+          <div class="ledger-total">
+            <div class="ledger-total-head"><span>BALANCE</span><b id="ledgerBalance_ip">0 IP</b></div>
+            <div class="ledger-total-sub"><span>EARNED <b id="ledgerIn_ip">+0</b></span><span>SPENT <b id="ledgerOut_ip">-0</b></span></div>
+          </div>
+
+          <div class="dark-box bg-netred-subpanel p-2.5 space-y-2 no-print ledger-form">
+            <div class="text-[10px] font-black uppercase text-netred-crimson">NEW ENTRY</div>
+            <div class="flex flex-wrap items-end gap-2">
+              <div class="w-[6.5rem]"><label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">DIRECTION</label>
+                <select id="ledgerDir_ip" class="field-input w-full py-0.5 text-[11px]"><option value="spend">SPENT</option><option value="gain">EARNED</option></select></div>
+              <div class="w-[6rem]"><label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">AMOUNT</label>
+                <input id="ledgerAmount_ip" type="number" min="1" placeholder="0" class="field-input w-full text-center font-bold py-0.5 text-[11px]" onkeydown="if(event.key==='Enter'){event.preventDefault();addLedgerEntry('ip');}" /></div>
+              <div class="w-[8rem]"><label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">DATE</label>
+                <input id="ledgerDate_ip" type="text" placeholder="Session / date" class="field-input w-full py-0.5 text-[11px]" /></div>
+              <div class="flex-1 min-w-[10rem]"><label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">FOR</label>
+                <input id="ledgerNote_ip" type="text" placeholder="e.g. Handgun 4 → 5, session award" class="field-input w-full py-0.5 text-[11px]" onkeydown="if(event.key==='Enter'){event.preventDefault();addLedgerEntry('ip');}" /></div>
+              <button type="button" onclick="addLedgerEntry('ip')" class="btn-red py-1 px-3 text-[10px]">+ LOG</button>
+            </div>
+          </div>
+
+          <div id="ledgerList_ip" class="space-y-1.5"></div>
+        </div>
+      </section>
+      </div>
+    </div>
+
+    <!-- SHEET CONTROLS (bottom of every tab) -->
+      <div id="sheetControls" class="red-box flex flex-col no-print" data-no-autosave="true">
+        <div class="sub-section-bar">
+          <span>SHEET CONTROLS</span>
+          <span class="sub-section-bar-meta">CLOUD &amp; DEVICE</span>
+        </div>
+        <div class="p-3 space-y-2">
+          <div class="border-[1.5px] border-netred-border bg-[#f5f5f5] p-2.5 space-y-2">
+            <div class="flex items-center justify-start gap-2">
+              <span id="sbStatusPill" class="bg-white border border-netred-border px-1.5 py-0.5 text-[9px] font-black uppercase text-netred-muted">CONNECTING...</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="sbAccountBtn" onclick="openSupabaseConfigModal()" class="btn-dark py-1 px-2 text-[10px]">SIGN IN</button>
+              <button type="button" id="sbSaveBtn" onclick="saveToSupabase(false)" class="btn-red py-1 px-2 text-[10px]">CLOUD SAVE</button>
+              <button type="button" id="sbLoadBtn" onclick="openSupabaseLoadModal()" class="btn-outline py-1 px-2 text-[10px]">CLOUD LOAD</button>
+              <button type="button" id="sbDeleteActiveBtn" onclick="requestDeleteActiveCloudSheet()" class="btn-outline py-1 px-2 text-[10px] text-netred-crimson border-netred-crimson hidden" title="Delete currently linked cloud sheet">DELETE</button>
+              <button type="button" id="themeToggle" onclick="toggleTheme()" class="theme-toggle btn-outline py-1 px-2 text-[10px] sm:ml-auto" aria-pressed="false"><span class="tt-icon" aria-hidden="true">☾</span><span class="tt-label">DARK MODE</span></button>
+              <button type="button" onclick="openConfirmModal()" class="btn-outline py-1 px-2 text-[10px] text-netred-crimson border-netred-crimson" title="Start a blank sheet and clear the copy saved on this device">CLEAR SHEET</button>
+            </div>
+            <div id="sbCurrentSheetBanner" class="text-[10px] font-bold text-netred-muted truncate">
+              NOT IN CLOUD (SAVED ON THIS DEVICE)
             </div>
           </div>
         </div>
-
-    </div>
+      </div>
 
   </div>
 
@@ -1575,6 +1732,7 @@
     <button type="button" class="sheet-tab" data-tab="gear" role="tab" aria-selected="false" onclick="showSheetTab('gear')"><span class="tab-num">04</span><span class="tab-label">GEAR</span></button>
     <button type="button" class="sheet-tab" data-tab="role" role="tab" aria-selected="false" onclick="showSheetTab('role')" hidden><span class="tab-num">05</span><span class="tab-label">ROLE</span></button>
     <button type="button" class="sheet-tab" data-tab="notes" role="tab" aria-selected="false" onclick="showSheetTab('notes')"><span class="tab-num">06</span><span class="tab-label">NOTES</span></button>
+    <button type="button" class="sheet-tab" data-tab="archives" role="tab" aria-selected="false" onclick="showSheetTab('archives')"><span class="tab-num">07</span><span class="tab-label">ARCHIVES</span></button>
   </nav>
 
   <script>
@@ -2522,6 +2680,9 @@
         cyberware: [],
         customCyberware: [],
         customCybergear: [],
+        ledger: [],
+        contacts: [],
+        reputation: { level: 0, events: [] },
         cyberwareSlots: [],
         skillChips: [],
         customSkills: [],
@@ -3001,8 +3162,277 @@
     }
 
 
+
+    // ---------- Archives: separate eddie and IP ledgers ----------
+    const LEDGER_UNIT = { eb: 'eb', ip: 'IP' };
+
+    function ledgerToday() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    // Logging an entry moves the IP / eb totals on the Character tab; editing or deleting it moves them back.
+    function applyLedgerDelta(type, delta) {
+      const key = type === 'ip' ? 'ip' : 'eb';
+      state.identity[key] = Math.max(0, (Number(state.identity[key]) || 0) + delta);
+      const el = document.getElementById(key === 'ip' ? 'charIp' : 'charEb');
+      if (el) el.value = String(state.identity[key]);
+    }
+
+    function addLedgerEntry(type) {
+      type = type === 'ip' ? 'ip' : 'eb';
+      const val = id => document.getElementById(`${id}_${type}`);
+      const dir = val('ledgerDir')?.value === 'gain' ? 'gain' : 'spend';
+      const amount = Math.round(Math.abs(Number(val('ledgerAmount')?.value) || 0));
+      const note = String(val('ledgerNote')?.value || '').trim();
+      const date = String(val('ledgerDate')?.value || '').trim() || ledgerToday();
+      if (!amount) { showToast('Enter an amount.'); return; }
+      const have = Number(state.identity?.[type]) || 0;
+      if (dir === 'spend' && amount > have) { showToast(`Only ${have} ${LEDGER_UNIT[type]} available.`); return; }
+      const signed = dir === 'gain' ? amount : -amount;
+      if (!Array.isArray(state.ledger)) state.ledger = [];
+      state.ledger.push({ id: `lg_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, date, type, amount: signed, note });
+      applyLedgerDelta(type, signed);
+      val('ledgerAmount').value = '';
+      val('ledgerNote').value = '';
+      renderLedger();
+      scheduleLocalSave();
+    }
+
+    function updateLedgerEntry(id, field, value) {
+      const e = (state.ledger || []).find(x => x.id === id);
+      if (!e) return;
+      if (field === 'amount') {
+        const mag = Math.round(Math.abs(Number(value) || 0));
+        const signed = e.amount < 0 ? -mag : mag;
+        applyLedgerDelta(e.type, signed - e.amount);
+        e.amount = signed;
+        renderLedger();
+      } else if (field === 'note' || field === 'date') {
+        e[field] = String(value);
+      }
+      scheduleLocalSave();
+    }
+
+    function deleteLedgerEntry(id) {
+      const idx = (state.ledger || []).findIndex(x => x.id === id);
+      if (idx < 0) return;
+      const [e] = state.ledger.splice(idx, 1);
+      applyLedgerDelta(e.type, -e.amount);
+      renderLedger();
+      scheduleLocalSave();
+    }
+
+    function renderLedgerTotals() {
+      const list = Array.isArray(state.ledger) ? state.ledger : [];
+      const fmt = n => Number(n).toLocaleString('en-US');
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      ['eb', 'ip'].forEach(type => {
+        const mine = list.filter(e => e.type === type);
+        const sum = sign => mine.filter(e => Math.sign(e.amount) === sign).reduce((a, e) => a + Math.abs(e.amount), 0);
+        set(`ledgerBalance_${type}`, `${fmt(Number(state.identity?.[type]) || 0)} ${type.toUpperCase()}`);
+        set(`ledgerIn_${type}`, `+${fmt(sum(1))}`);
+        set(`ledgerOut_${type}`, `-${fmt(sum(-1))}`);
+        set(`ledgerCount_${type}`, `${mine.length} ${mine.length === 1 ? 'ENTRY' : 'ENTRIES'}`);
+      });
+    }
+
+    function renderLedger() {
+      renderLedgerTotals();
+      const all = Array.isArray(state.ledger) ? state.ledger : [];
+      ['eb', 'ip'].forEach(type => {
+        const box = document.getElementById(`ledgerList_${type}`);
+        if (!box) return;
+        const dateEl = document.getElementById(`ledgerDate_${type}`);
+        if (dateEl && !dateEl.value) dateEl.value = ledgerToday();
+        const form = box.parentElement?.querySelector('.ledger-form');
+        if (form && !form.dataset.enhanced) { form.dataset.enhanced = '1'; enhanceAllSelects(form); }
+        const mine = all.filter(e => e.type === type);
+        // balance after each entry, counted back from the current total
+        const balAfter = {};
+        let bal = Number(state.identity?.[type]) || 0;
+        for (let i = mine.length - 1; i >= 0; i--) { balAfter[mine[i].id] = bal; bal -= mine[i].amount; }
+        if (!mine.length) { box.innerHTML = '<div class="text-[11px] text-netred-muted italic py-2">No entries.</div>'; return; }
+        const unit = LEDGER_UNIT[type];
+        box.innerHTML = mine.slice().reverse().map(e => {
+          const gain = e.amount > 0;
+          return `<div class="ledger-row">
+            <input type="text" value="${escapeHtml(e.date || '')}" oninput="updateLedgerEntry('${e.id}', 'date', this.value)" class="lg-date field-input w-[6.5rem] py-0.5 text-[10px] text-netred-muted" title="Date" />
+            <input type="text" value="${escapeHtml(e.note || '')}" placeholder="—" oninput="updateLedgerEntry('${e.id}', 'note', this.value)" class="lg-note field-input flex-1 min-w-[8rem] py-0.5 text-[11px]" title="What it was for" />
+            <span class="lg-amt ${gain ? 'is-gain' : 'is-spend'}">${gain ? '+' : '−'}<input type="number" min="0" value="${Math.abs(e.amount)}" onchange="updateLedgerEntry('${e.id}', 'amount', this.value)" class="field-input w-[4.5rem] text-right font-black py-0 text-[13px] ${gain ? 'text-[#0f6b2f]' : 'text-netred-crimson'}" title="Amount" /> ${unit}</span>
+            <span class="lg-bal" title="Balance after this entry">BAL ${Number(balAfter[e.id] ?? 0).toLocaleString('en-US')}</span>
+            <button type="button" onclick="deleteLedgerEntry('${e.id}')" class="lg-del btn-remove-x shrink-0 no-print" title="Delete (reverses its amount)">×</button>
+          </div>`;
+        }).join('');
+      });
+    }
+
+
+    // ---------- Contacts ----------
+    const CONTACT_TYPES = ['Contact', 'Fixer', 'Friend', 'Enemy', 'Lover', 'Family', 'Corp', 'Gang', 'Other'];
+
+    function addContact() {
+      if (!Array.isArray(state.contacts)) state.contacts = [];
+      state.contacts.push({ id: `ct_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name: '', type: 'Contact', notes: '' });
+      renderContacts();
+      scheduleLocalSave();
+      const inputs = document.querySelectorAll('#contactsList .contact-name');
+      inputs[inputs.length - 1]?.focus();
+    }
+
+    function updateContact(id, field, value) {
+      const c = (state.contacts || []).find(x => x.id === id);
+      if (!c) return;
+      c[field] = String(value);
+      if (field === 'type') renderContacts();
+      scheduleLocalSave();
+    }
+
+    function removeContact(id) {
+      state.contacts = (state.contacts || []).filter(x => x.id !== id);
+      renderContacts();
+      scheduleLocalSave();
+    }
+
+    function renderContacts() {
+      const box = document.getElementById('contactsList');
+      if (!box) return;
+      const list = Array.isArray(state.contacts) ? state.contacts : [];
+      const count = document.getElementById('contactsCount');
+      if (count) count.textContent = String(list.length);
+      if (!list.length) { box.innerHTML = '<div class="text-[11px] text-netred-muted italic">No contacts.</div>'; return; }
+      box.innerHTML = list.map(c => {
+        const type = CONTACT_TYPES.includes(c.type) ? c.type : 'Other';
+        return `<div class="contact-card t-${type.toLowerCase()}">
+          <div class="contact-head">
+            <input type="text" value="${escapeHtml(c.name || '')}" placeholder="Name / handle" oninput="updateContact('${c.id}', 'name', this.value)" class="contact-name field-input flex-1 min-w-[8rem] py-0.5 text-[12px] font-black" />
+            <div class="w-[7.5rem]"><select onchange="updateContact('${c.id}', 'type', this.value)" class="field-input w-full py-0.5 text-[11px]" aria-label="Relationship">
+              ${CONTACT_TYPES.map(t => `<option value="${t}" ${t === type ? 'selected' : ''}>${t}</option>`).join('')}
+            </select></div>
+            <button type="button" onclick="removeContact('${c.id}')" class="btn-remove-x shrink-0 no-print" title="Remove contact">×</button>
+          </div>
+          <div class="p-2"><textarea rows="1" placeholder="Where to find them, what they owe, notes..." oninput="updateContact('${c.id}', 'notes', this.value)" class="auto-grow field-input w-full text-[11px]">${escapeHtml(c.notes || '')}</textarea></div>
+        </div>`;
+      }).join('');
+      enhanceAllSelects(box);
+    }
+
+    // ---------- Reputation ----------
+    function getRepState() {
+      if (!state.reputation || typeof state.reputation !== 'object') state.reputation = { level: 0, events: [] };
+      if (!Array.isArray(state.reputation.events)) state.reputation.events = [];
+      return state.reputation;
+    }
+
+    function setReputation(v) {
+      const r = getRepState();
+      r.level = Math.max(0, Math.min(10, Math.round(Number(v) || 0)));
+      renderReputation({ keepInput: true });
+      scheduleLocalSave();
+    }
+
+    function changeReputation(delta) {
+      setReputation((Number(getRepState().level) || 0) + delta);
+      const el = document.getElementById('repLevel');
+      if (el) el.value = String(getRepState().level);
+    }
+
+    function addRepEvent() {
+      const noteEl = document.getElementById('repEventNote');
+      const dateEl = document.getElementById('repEventDate');
+      const note = String(noteEl?.value || '').trim();
+      if (!note) { showToast('Describe the event.'); return; }
+      getRepState().events.push({ id: `rp_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, date: String(dateEl?.value || '').trim() || ledgerToday(), note });
+      noteEl.value = '';
+      renderReputation();
+      scheduleLocalSave();
+    }
+
+    function updateRepEvent(id, field, value) {
+      const e = getRepState().events.find(x => x.id === id);
+      if (!e) return;
+      e[field] = String(value);
+      scheduleLocalSave();
+    }
+
+    function removeRepEvent(id) {
+      const r = getRepState();
+      r.events = r.events.filter(x => x.id !== id);
+      renderReputation();
+      scheduleLocalSave();
+    }
+
+    function renderReputation(opts = {}) {
+      const r = getRepState();
+      const lvl = Number(r.level) || 0;
+      const input = document.getElementById('repLevel');
+      if (input && !opts.keepInput && document.activeElement !== input) input.value = String(lvl);
+      const pips = document.getElementById('repPips');
+      if (pips) pips.innerHTML = Array.from({ length: 10 }, (_, i) => `<span class="${i < lvl ? 'on' : ''}"></span>`).join('');
+      const dateEl = document.getElementById('repEventDate');
+      if (dateEl && !dateEl.value) dateEl.value = ledgerToday();
+      const box = document.getElementById('repEventsList');
+      if (!box) return;
+      if (!r.events.length) { box.innerHTML = '<div class="text-[11px] text-netred-muted italic">No events logged.</div>'; return; }
+      box.innerHTML = r.events.slice().reverse().map(e => `<div class="ledger-row">
+          <input type="text" value="${escapeHtml(e.date || '')}" oninput="updateRepEvent('${e.id}', 'date', this.value)" class="lg-date field-input w-[6.5rem] py-0.5 text-[10px] text-netred-muted" title="Date" />
+          <input type="text" value="${escapeHtml(e.note || '')}" oninput="updateRepEvent('${e.id}', 'note', this.value)" class="lg-note field-input flex-1 min-w-[8rem] py-0.5 text-[11px]" title="What happened" />
+          <button type="button" onclick="removeRepEvent('${e.id}')" class="lg-del btn-remove-x shrink-0 no-print" title="Remove">×</button>
+        </div>`).join('');
+    }
+
+    // ---------- Theme (a device/account preference, not part of the sheet) ----------
+    const THEME_KEY = 'cpred_theme_v1';
+    const THEME_META_KEY = 'cpred_theme';
+    function getSavedTheme() {
+      let t = null; try { t = localStorage.getItem(THEME_KEY); } catch (e) { /* storage unavailable */ }
+      return (t === 'dark' || t === 'light') ? t : null;
+    }
+    function syncThemeToggle() {
+      const dark = document.documentElement.classList.contains('theme-dark');
+      const btn = document.getElementById('themeToggle');
+      if (!btn) return;
+      const icon = btn.querySelector('.tt-icon'), label = btn.querySelector('.tt-label');
+      if (icon) icon.textContent = dark ? '☀' : '☾';
+      if (label) label.textContent = dark ? 'LIGHT MODE' : 'DARK MODE';
+      btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      btn.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    }
+    function applyTheme(theme, persistLocal) {
+      document.documentElement.classList.toggle('theme-dark', theme === 'dark');
+      if (persistLocal) { try { localStorage.setItem(THEME_KEY, theme); } catch (e) { /* storage unavailable */ } }
+      syncThemeToggle();
+    }
+    async function saveThemeToAccount(theme) {
+      if (!sbClient || !currentSupabaseUser) return;
+      if (currentSupabaseUser.user_metadata?.[THEME_META_KEY] === theme) return;
+      try {
+        const { data, error } = await sbClient.auth.updateUser({ data: { [THEME_META_KEY]: theme } });
+        if (error) throw error;
+        if (data?.user) currentSupabaseUser = data.user;
+      } catch (err) { console.warn('Could not save theme to account:', err); }
+    }
+    // on sign-in: the account's theme wins; an account with none takes this device's choice
+    function syncThemeWithAccount(user) {
+      if (!user) return;
+      const acct = user.user_metadata?.[THEME_META_KEY];
+      if (acct === 'dark' || acct === 'light') applyTheme(acct, true);
+      else { const local = getSavedTheme(); if (local) saveThemeToAccount(local); }
+    }
+    function toggleTheme() {
+      const theme = document.documentElement.classList.contains('theme-dark') ? 'light' : 'dark';
+      applyTheme(theme, true);
+      saveThemeToAccount(theme);
+    }
+    // follow the device setting until the player picks a theme
+    if (window.matchMedia) {
+      const mq = matchMedia('(prefers-color-scheme: dark)');
+      const onChange = e => { if (!getSavedTheme()) applyTheme(e.matches ? 'dark' : 'light', false); };
+      if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
+    }
+
     // ---------- Tabs ----------
-    const SHEET_TABS = ['character', 'combat', 'cyberware', 'gear', 'role', 'notes'];
+    const SHEET_TABS = ['character', 'combat', 'cyberware', 'gear', 'role', 'notes', 'archives'];
     const SHEET_TAB_KEY = 'cpred_tab_v1';
     const ROLE_TAB_ROLES = ['Netrunner', 'Exec', 'Nomad'];
     let activeSheetTab = 'character';
@@ -3072,7 +3502,6 @@
       setTxt('statusMaxLuck', String(Number(state.stats?.LUCK) || 0));
       setTxt('statusHum', txt('currentHumDisplay') || '0');
       setTxt('statusInit', txt('initiativeDisplay') || '0');
-      setTxt('statusWoundPen', txt('summaryWoundPen') || '0');
       const wound = txt('woundBanner') || 'UNINJURED';
       const wEl = document.getElementById('statusWound');
       if (wEl) {
@@ -3212,10 +3641,15 @@
       activeCloudSheetUserId = null;
       activeCloudSheetUpdatedAt = null;
       updateCloudSheetBanner();
+      try { localStorage.removeItem(LOCAL_AUTOSAVE_KEY); } catch (e) { /* storage unavailable */ }
       state = createBlankState();
       initCategorizedCyberware(true);
       syncFormFromState();
-      showToast('SHEET RESET TO DEFAULTS');
+      recalculateAll();
+      ['eb', 'ip'].forEach(t => ['ledgerAmount', 'ledgerNote', 'ledgerDate'].forEach(id => { const el = document.getElementById(`${id}_${t}`); if (el) el.value = ''; }));
+      renderLedger();
+      showSheetTab('character');
+      showToast('Sheet cleared.');
     }
 
     function getAllDrugsCatalog() {
@@ -3598,9 +4032,10 @@
 
       const woundPenalty = (cw.ignoreWoundPenalty ? 0 : rawWoundPenalty) + injuries.allActionsPenalty + (drugs.allActionsMod || 0);
 
-      const headPen = Math.min(0, Number(state.armor.head.penalty) || 0);
-      const bodyPen = Math.min(0, Number(state.armor.body.penalty) || 0);
-      const cwArmorPen = Math.min(0, Number(cw.armorPenalty) || 0);
+      // Armor penalties are always penalties: "2" and "-2" both mean -2. The heaviest one applies (they don't stack).
+      const headPen = -Math.abs(Number(state.armor.head.penalty) || 0);
+      const bodyPen = -Math.abs(Number(state.armor.body.penalty) || 0);
+      const cwArmorPen = -Math.abs(Number(cw.armorPenalty) || 0);
       const armorPenalty = Math.min(headPen, bodyPen, cwArmorPen);
 
       const maxLuck = Number(state.stats.LUCK) || 0;
@@ -3748,6 +4183,7 @@
         state.identity[field] = value;
       }
       if (field === 'handle') updateStatusBar();
+      if (field === 'ip' || field === 'eb') renderLedger();
     }
 
     function addRoleSlot() {
@@ -4095,6 +4531,13 @@
     }
 
     function syncFormFromState() {
+      if (state.notes && String(state.notes.lifepath || '').trim()) {
+        const lp = String(state.notes.lifepath).trim();
+        const gen = String(state.notes.general || '').trim();
+        state.notes.general = gen ? `${lp}\n\n${gen}` : lp;
+        state.notes.lifepath = '';
+      }
+      setTimeout(() => { renderLedger(); renderContacts(); renderReputation(); }, 0);
       const fbcToggleEl = document.getElementById('cwFbcToggle');
       if (fbcToggleEl) fbcToggleEl.checked = Boolean(state.isFbc);
       registerCustomCyberwareEffects();
@@ -4204,6 +4647,9 @@
         cyberware: Array.isArray(incoming.cyberware) ? incoming.cyberware : [],
         customCyberware: Array.isArray(incoming.customCyberware) ? incoming.customCyberware : [],
         customCybergear: Array.isArray(incoming.customCybergear) ? incoming.customCybergear : [],
+        ledger: Array.isArray(incoming.ledger) ? incoming.ledger : [],
+        contacts: Array.isArray(incoming.contacts) ? incoming.contacts : [],
+        reputation: (incoming.reputation && typeof incoming.reputation === 'object') ? { level: Number(incoming.reputation.level) || 0, events: Array.isArray(incoming.reputation.events) ? incoming.reputation.events : [] } : { level: 0, events: [] },
         cyberwareSlots: incoming.cyberwareSlots || [],
         skillChips: Array.isArray(incoming.skillChips) ? incoming.skillChips : [],
         customSkills: Array.isArray(incoming.customSkills) ? incoming.customSkills : [],
@@ -4510,6 +4956,9 @@
           cyberware: Array.isArray(incoming.cyberware) ? incoming.cyberware : [],
           customCyberware: Array.isArray(incoming.customCyberware) ? incoming.customCyberware : [],
           customCybergear: Array.isArray(incoming.customCybergear) ? incoming.customCybergear : [],
+          ledger: Array.isArray(incoming.ledger) ? incoming.ledger : [],
+          contacts: Array.isArray(incoming.contacts) ? incoming.contacts : [],
+          reputation: (incoming.reputation && typeof incoming.reputation === 'object') ? { level: Number(incoming.reputation.level) || 0, events: Array.isArray(incoming.reputation.events) ? incoming.reputation.events : [] } : { level: 0, events: [] },
           cyberwareSlots: incoming.cyberwareSlots || [],
           skillChips: Array.isArray(incoming.skillChips) ? incoming.skillChips : [],
           customSkills: Array.isArray(incoming.customSkills) ? incoming.customSkills : [],
@@ -4561,9 +5010,11 @@
 
         const { data } = await sbClient.auth.getSession();
         currentSupabaseUser = data?.session?.user || null;
+        syncThemeWithAccount(currentSupabaseUser);
 
-        sbClient.auth.onAuthStateChange((_event, session) => {
+        sbClient.auth.onAuthStateChange((event, session) => {
           currentSupabaseUser = session?.user || null;
+          if (event === 'SIGNED_IN') syncThemeWithAccount(currentSupabaseUser);
           updateSupabaseUiStatus();
           if (!document.getElementById('supabaseLoadModal')?.classList.contains('hidden')) {
             renderSupabaseSheetsList();
@@ -8993,7 +9444,7 @@
         adv,
         overrides,
         initiativeBonus: num('cwA_init'),
-        armorPenalty: (() => { const v = num('cwA_armorPen'); return v === undefined ? undefined : Math.min(0, v); })(),
+        armorPenalty: (() => { const v = num('cwA_armorPen'); return v === undefined ? undefined : -Math.abs(v); })(),
         surgeryBonus: num('cwA_surgery'),
         ignoreWound: chk('cwA_ignoreWound'),
         requiresPaired: chk('cwA_paired'),
@@ -9435,7 +9886,7 @@
         } else if (key === 'initiativeBonus') {
           initiativeBonus = Number(inp.value) || 0;
         } else if (key === 'armorPenalty') {
-          armorPenalty = Math.min(0, Number(inp.value) || 0);
+          armorPenalty = -Math.abs(Number(inp.value) || 0);
         } else if (key === 'surgeryBonus') {
           surgeryBonus = Number(inp.value) || 0;
         } else if (key === 'exDiskHardwareSlots') {
@@ -11117,6 +11568,7 @@
       initCategorizedCyberware(true);
       syncFormFromState();
       restoreLocalSave();
+      syncThemeToggle();
       initSheetTabs();
       updateStatusBar();
       initSupabaseClient();
