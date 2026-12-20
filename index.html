@@ -124,13 +124,11 @@
     .sheet-tab::before { content: ""; position: absolute; inset: 1.5px; z-index: -1; background: #fff;
       clip-path: polygon(0 0, calc(100% - 9.4px) 0, 100% 9.4px, 100% 100%, 9.4px 100%, 0 calc(100% - 9.4px));
       transition: background-color .12s; }
-    .tab-num { font-size: 9px; letter-spacing: .04em; color: #b20000; opacity: .85; }
     .sheet-tab:hover { color: #b20000; }
     .sheet-tab:hover::before { background: #fff4f4; }
     .sheet-tab:focus-visible { outline: none; background: #b20000; }
     .sheet-tab[aria-selected="true"] { background: #b20000; color: #fff; }
     .sheet-tab[aria-selected="true"]::before { background: #b20000; }
-    .sheet-tab[aria-selected="true"] .tab-num { color: #ffd2d2; opacity: 1; }
     .sheet-tab[hidden] { display: none !important; }
     /* ---- Contacts + reputation ---- */
     /* the left edge shows the relationship: red = enemy, pink = friend / lover / family, black = everyone else */
@@ -167,6 +165,20 @@
     }
     .theme-toggle .tt-icon { display: inline-block; width: 1.1em; text-align: center; margin-right: 4px; }
     .sheet-tabs-mobile { display: none; }
+    .status-tile.is-off { display: none !important; }
+    .acpa-tune { display: flex; align-items: center; gap: 4px; }
+    .acpa-tune-name { width: 7.2rem; flex: 0 0 auto; font-size: 9px; font-weight: 900; text-transform: uppercase; }
+    .acpa-opt { flex: 1 1 0; min-width: 0; border: 1.5px solid #111; background: #fff; color: #111; font-size: 10px; font-weight: 900; padding: 3px 4px; cursor: pointer; white-space: nowrap; }
+    .acpa-opt:hover { border-color: #b20000; }
+    .acpa-opt.sel { background: #b20000; border-color: #b20000; color: #fff; }
+    .acpa-cond { font-size: 10px; font-weight: 900; text-transform: uppercase; padding: 3px 6px; border: 1.5px solid #111; }
+    .acpa-cond.is-ok { border-color: #15803d; color: #15803d; }
+    .acpa-cond.is-warn { border-color: #b45309; color: #b45309; }
+    .acpa-cond.is-bad { border-color: #b20000; background: #b20000; color: #fff; }
+    .acpa-check { font-size: 10px; line-height: 1.35; }
+    .acpa-check b { font-weight: 900; }
+    .acpa-yes { color: #15803d; font-weight: 900; }
+    .acpa-no { color: #b20000; font-weight: 900; }
     .status-break { display: none; }
     @media (max-width: 639px) {
       .sheet-tabs-desktop { display: none; }
@@ -186,15 +198,13 @@
       #statusToast { bottom: calc(70px + env(safe-area-inset-bottom)) !important; }
       .sheet-tabs-mobile { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; background: #fff;
         border-top: 2px solid #111; padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -4px 12px rgba(0,0,0,.18); }
-      .sheet-tabs-mobile .sheet-tab { flex-direction: column; gap: 2px; padding: 9px 2px 10px; font-size: 9.5px; letter-spacing: .02em;
+      .sheet-tabs-mobile .sheet-tab { flex-direction: column; gap: 2px; padding: 14px 2px 15px; font-size: 9.5px; letter-spacing: .02em;
         background: #fff; color: #555; border: 0; clip-path: none; }
       .sheet-tabs-mobile .sheet-tab::before { inset: 0 22% auto 22%; height: 3px; z-index: 0; clip-path: none; background: transparent; }
       .sheet-tabs-mobile .sheet-tab:hover::before { background: transparent; }
-      .sheet-tabs-mobile .tab-num { font-size: 8px; color: #999; }
       .sheet-tabs-mobile .sheet-tab:hover { background: #fff; color: #b20000; }
       .sheet-tabs-mobile .sheet-tab[aria-selected="true"] { background: #fff4f4; color: #b20000; }
       .sheet-tabs-mobile .sheet-tab[aria-selected="true"]::before { background: #b20000; }
-      .sheet-tabs-mobile .sheet-tab[aria-selected="true"] .tab-num { color: #b20000; }
     }
     @media print {
       .tab-panel { display: block !important; }
@@ -963,18 +973,19 @@
           <span id="statusWound" class="status-wound">UNINJURED</span>
           <span class="status-break" aria-hidden="true"></span>
           <label class="status-tile is-key"><span class="st-label">LUCK</span><span class="st-val"><input id="statusLuck" type="number" min="0" inputmode="numeric" oninput="updateCurrentLuck(this.value)" /><span class="st-max">/<b id="statusMaxLuck">0</b></span></span></label>
+          <span id="statusAcpaTile" class="status-tile is-key is-off" title="ACPA HP / SP"><span class="st-label">ACPA</span><span class="st-val"><b id="statusAcpaHp">0</b><span class="st-max">/<b id="statusAcpaMax">0</b></span></span></span>
           <span class="status-tile"><span class="st-label">HUM</span><span class="st-val"><b id="statusHum">0</b></span></span>
           <span class="status-tile"><span class="st-label">INIT</span><span class="st-val"><b id="statusInit">0</b></span></span>
         </div>
       </div>
       <nav class="sheet-tabs-desktop" role="tablist" aria-label="Sheet sections">
-          <button type="button" class="sheet-tab" data-tab="character" role="tab" aria-selected="false" onclick="showSheetTab('character')"><span class="tab-num">01</span><span class="tab-label">CHARACTER</span></button>
-          <button type="button" class="sheet-tab" data-tab="combat" role="tab" aria-selected="false" onclick="showSheetTab('combat')"><span class="tab-num">02</span><span class="tab-label">COMBAT</span></button>
-          <button type="button" class="sheet-tab" data-tab="cyberware" role="tab" aria-selected="false" onclick="showSheetTab('cyberware')"><span class="tab-num">03</span><span class="tab-label">CYBERWARE</span></button>
-          <button type="button" class="sheet-tab" data-tab="gear" role="tab" aria-selected="false" onclick="showSheetTab('gear')"><span class="tab-num">04</span><span class="tab-label">GEAR</span></button>
-          <button type="button" class="sheet-tab" data-tab="role" role="tab" aria-selected="false" onclick="showSheetTab('role')" hidden><span class="tab-num">05</span><span class="tab-label">ROLE</span></button>
-          <button type="button" class="sheet-tab" data-tab="notes" role="tab" aria-selected="false" onclick="showSheetTab('notes')"><span class="tab-num">06</span><span class="tab-label">NOTES</span></button>
-          <button type="button" class="sheet-tab" data-tab="archives" role="tab" aria-selected="false" onclick="showSheetTab('archives')"><span class="tab-num">07</span><span class="tab-label">ARCHIVES</span></button>
+          <button type="button" class="sheet-tab" data-tab="character" role="tab" aria-selected="false" onclick="showSheetTab('character')"><span class="tab-label">CHARACTER</span></button>
+          <button type="button" class="sheet-tab" data-tab="combat" role="tab" aria-selected="false" onclick="showSheetTab('combat')"><span class="tab-label">COMBAT</span></button>
+          <button type="button" class="sheet-tab" data-tab="cyberware" role="tab" aria-selected="false" onclick="showSheetTab('cyberware')"><span class="tab-label">CYBERWARE</span></button>
+          <button type="button" class="sheet-tab" data-tab="gear" role="tab" aria-selected="false" onclick="showSheetTab('gear')"><span class="tab-label">GEAR</span></button>
+          <button type="button" class="sheet-tab" data-tab="role" role="tab" aria-selected="false" onclick="showSheetTab('role')" hidden><span class="tab-label">ROLE</span></button>
+          <button type="button" class="sheet-tab" data-tab="notes" role="tab" aria-selected="false" onclick="showSheetTab('notes')"><span class="tab-label">NOTES</span></button>
+          <button type="button" class="sheet-tab" data-tab="archives" role="tab" aria-selected="false" onclick="showSheetTab('archives')"><span class="tab-label">ARCHIVES</span></button>
       </nav>
     </div>
 
@@ -1448,6 +1459,22 @@
         </div>
       </section>
 
+      <!-- STREET DRUGS & ADDICTIONS -->
+      <section class="red-box" id="drugsSection">
+        <div class="section-bar">
+          <div class="section-bar-title">
+            <span>STREET DRUGS &amp; ADDICTIONS</span>
+          </div>
+          <div class="section-bar-meta">
+            <button type="button" onclick="openCustomDrugModal()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black no-print">+ ADD CUSTOM</button>
+            <button type="button" onclick="addDrugEntry()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black no-print">+ ADD DRUG</button>
+          </div>
+        </div>
+        <div class="p-3 space-y-2">
+          <div id="drugsList" class="space-y-2"></div>
+        </div>
+      </section>
+
       <!-- CYBER-GEAR -->
       <section class="red-box" id="cybergearSection">
         <div class="section-bar">
@@ -1465,20 +1492,18 @@
         </div>
       </section>
 
-      <!-- STREET DRUGS & ADDICTIONS -->
-      <section class="red-box" id="drugsSection">
+      <!-- ACPA -->
+      <section class="red-box" id="acpaSection">
         <div class="section-bar">
           <div class="section-bar-title">
-            <span>STREET DRUGS &amp; ADDICTIONS</span>
+            <span>ACPA</span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="openCustomDrugModal()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black no-print">+ ADD CUSTOM</button>
-            <button type="button" onclick="addDrugEntry()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black no-print">+ ADD DRUG</button>
+            <span id="acpaBadge" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black tracking-wider">NONE</span>
+            <button type="button" onclick="addAcpa()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black no-print">+ ADD ACPA</button>
           </div>
         </div>
-        <div class="p-3 space-y-2">
-          <div id="drugsList" class="space-y-2"></div>
-        </div>
+        <div class="p-3" id="acpaBody"></div>
       </section>
     </div>
 
@@ -1726,13 +1751,13 @@
 
   <!-- PHONE TAB BAR -->
   <nav id="sheetTabsMobile" class="sheet-tabs-mobile no-print" role="tablist" aria-label="Sheet sections">
-    <button type="button" class="sheet-tab" data-tab="character" role="tab" aria-selected="false" onclick="showSheetTab('character')"><span class="tab-num">01</span><span class="tab-label">CHARACTER</span></button>
-    <button type="button" class="sheet-tab" data-tab="combat" role="tab" aria-selected="false" onclick="showSheetTab('combat')"><span class="tab-num">02</span><span class="tab-label">COMBAT</span></button>
-    <button type="button" class="sheet-tab" data-tab="cyberware" role="tab" aria-selected="false" onclick="showSheetTab('cyberware')"><span class="tab-num">03</span><span class="tab-label">CYBERWARE</span></button>
-    <button type="button" class="sheet-tab" data-tab="gear" role="tab" aria-selected="false" onclick="showSheetTab('gear')"><span class="tab-num">04</span><span class="tab-label">GEAR</span></button>
-    <button type="button" class="sheet-tab" data-tab="role" role="tab" aria-selected="false" onclick="showSheetTab('role')" hidden><span class="tab-num">05</span><span class="tab-label">ROLE</span></button>
-    <button type="button" class="sheet-tab" data-tab="notes" role="tab" aria-selected="false" onclick="showSheetTab('notes')"><span class="tab-num">06</span><span class="tab-label">NOTES</span></button>
-    <button type="button" class="sheet-tab" data-tab="archives" role="tab" aria-selected="false" onclick="showSheetTab('archives')"><span class="tab-num">07</span><span class="tab-label">ARCHIVES</span></button>
+    <button type="button" class="sheet-tab" data-tab="character" role="tab" aria-selected="false" onclick="showSheetTab('character')"><span class="tab-label">CHARACTER</span></button>
+    <button type="button" class="sheet-tab" data-tab="combat" role="tab" aria-selected="false" onclick="showSheetTab('combat')"><span class="tab-label">COMBAT</span></button>
+    <button type="button" class="sheet-tab" data-tab="cyberware" role="tab" aria-selected="false" onclick="showSheetTab('cyberware')"><span class="tab-label">CYBERWARE</span></button>
+    <button type="button" class="sheet-tab" data-tab="gear" role="tab" aria-selected="false" onclick="showSheetTab('gear')"><span class="tab-label">GEAR</span></button>
+    <button type="button" class="sheet-tab" data-tab="role" role="tab" aria-selected="false" onclick="showSheetTab('role')" hidden><span class="tab-label">ROLE</span></button>
+    <button type="button" class="sheet-tab" data-tab="notes" role="tab" aria-selected="false" onclick="showSheetTab('notes')"><span class="tab-label">NOTES</span></button>
+    <button type="button" class="sheet-tab" data-tab="archives" role="tab" aria-selected="false" onclick="showSheetTab('archives')"><span class="tab-label">ARCHIVES</span></button>
   </nav>
 
   <script>
@@ -2695,6 +2720,8 @@
         execTeamMembers: [],
         nomadVehicles: [],
         cybergear: [],
+        acpas: [],
+        acpaHours: 0,
         gear: [],
         injuries: [],
         notes: { lifepath: '', general: '' }
@@ -3381,6 +3408,497 @@
         </div>`).join('');
     }
 
+    // ---------- ACPA (Interface RED Vol. 5, Solo of Fortune 2045) ----------
+    let lastDerived = null;
+    const ACPA_AVAIL = { VExp: 'Very Expensive', Lux: 'Luxury', SLux: 'Super Luxury' };
+    const ACPA_AVAIL_RANK = { VExp: 1, Lux: 2, SLux: 3 };
+    const ACPA_FRAMES = {
+      salvaged: { name: 'Salvaged Frame', cost: 1000, avail: 'VExp', body: 10, hp: 14, move: 0 },
+      sigma:    { name: 'Sigma', cost: 2000, avail: 'Lux', body: 12, hp: 22, move: 1 },
+      beta:     { name: 'Beta', cost: 10000, avail: 'SLux', body: 14, hp: 27, move: 2 },
+      omega:    { name: 'Omega', cost: 20000, avail: 'SLux', body: 16, hp: 32, move: 3 }
+    };
+    const ACPA_SHELLS = {
+      salvaged:  { name: 'Salvaged Shell', cost: 1000, avail: 'VExp', sp: 14, hp: 2, move: -1 },
+      light:     { name: 'Light Metalgear', cost: 2000, avail: 'Lux', sp: 16, hp: 3, move: 0 },
+      hybrid:    { name: 'Hybrid Metalgear', cost: 5124, avail: 'Lux', sp: 17, hp: 10, move: -1 },
+      metalgear: { name: 'Metalgear', cost: 10000, avail: 'SLux', sp: 18, hp: 17, move: -3 },
+      heavy:     { name: 'Heavy Metalgear', cost: 10000, avail: 'SLux', sp: 19, hp: 21, move: -4 }
+    };
+    // Order matches the book's tuning codes (e.g. BBAA): Acceleration, Hydraulics, Maneuverability, Weight.
+    const ACPA_TUNING = [
+      { key: 'acc', name: 'Acceleration', A: { hp: -7 }, B: { DEX: -1 } },
+      { key: 'hyd', name: 'Hydraulics', A: { sp: -1 }, B: { MOVE: -1 } },
+      { key: 'man', name: 'Maneuverability', A: { hp: -7 }, B: { REF: -1 } },
+      { key: 'wt', name: 'Weight', A: { hp: 7 }, B: { MOVE: 1 } }
+    ];
+    const ACPA_PRESETS = {
+      grasshopper: { name: 'Zetatech Grasshopper', cost: 11600, avail: 'Lux', frame: 'sigma', shell: 'light', code: 'AAAA',
+        weapons: ['Militech "Big Boomer"'], cyberware: ['Interface Plugs', 'Skate Foot'] },
+      sewerRat: { name: 'BlueRaven "Sewer Rat"', cost: 14104, avail: 'VExp', frame: 'salvaged', shell: 'salvaged', code: 'BBBA',
+        weapons: ['Scatter Ratter', 'Scatter Ratter'], cyberware: ['Popup Shield', 'Popup Shield'] },
+      neoGuardian: { name: 'Arasaka Neo Guardian', cost: 17900, avail: 'Lux', frame: 'sigma', shell: 'light', code: 'BBAA',
+        weapons: ['Arasaka Takanami SMG', 'Arasaka Takanami SMG', 'Malorian Arms Sub-Flechette Gun', 'Stun Baton'], cyberware: ['Internal Agent', 'Targeting Scope'] },
+      neoStandard: { name: 'Arasaka Neo Standard', cost: 25100, avail: 'SLux', frame: 'beta', shell: 'light', code: 'BBBA',
+        weapons: ['Malorian Arms Sub-Flechette Gun', 'Tsunami Arms Type-18-S'], cyberware: ['Internal Agent', 'Targeting Scope'] },
+      commando: { name: 'Militech Commando', cost: 25274, avail: 'SLux', frame: 'beta', shell: 'hybrid', code: 'ABAA',
+        weapons: ['Militech MK.27 LMG', 'Militech Mountain Goat Rifle'], cyberware: ['Low Light/Infrared/UV', 'Radio Communicator', 'Scrambler/Descrambler'] },
+      magus: { name: 'Tsunami Arms Magus', cost: 26624, avail: 'SLux', frame: 'sigma', shell: 'hybrid', code: 'ABAA',
+        weapons: ['Tsunami Arms "Deathwind" Railgun'], cyberware: ['Grip Foot', 'Targeting Scope', 'TeleOptics'] },
+      bombardier: { name: 'SovOil Bombardier', cost: 32400, avail: 'SLux', frame: 'beta', shell: 'metalgear', code: 'BBBA',
+        weapons: Array(4).fill('EQ Rocket Launcher w/ Drum Magazine & Long Tube'), cyberware: [] },
+      nyx: { name: 'MetaCorp Nyx', cost: 35400, avail: 'SLux', frame: 'omega', shell: 'light', code: 'BBAB',
+        weapons: ['EQ Sniper Rifle w/ Drum Magazine & Sniper Rifle Rechamber', 'MetaCorp Chaingun "Victoria"'], cyberware: ['Low Light/Infrared/UV', 'Radio Communicator', 'Web Foot'] },
+      boris: { name: 'Zhirafa Boris', cost: 46900, avail: 'SLux', frame: 'omega', shell: 'heavy', code: 'BBBA',
+        weapons: [...Array(4).fill('EQ Rocket Launcher w/ Extended Magazine & Smartgun Link'), 'Techtronika Russia BMG-500 (Silver Edition)'], cyberware: ['Targeting Scope'] },
+      shinDaioni: { name: 'Arasaka Shin DaiOni', cost: 61350, avail: 'SLux', frame: 'omega', shell: 'heavy', code: 'ABAB',
+        weapons: ['Arasaka Neo Rapid Assault 16 (TUp +1 Attachment Slot) w/ Smartgun Link', 'Kendachi Mono-Three', 'Kendachi Mono-Three', 'Midnight Arms Dawnmaker AMR w/ Sniper Scout Barrel', 'Tsunami Arms Type-18-S', 'Tsunami Arms Helix (Citrus Edition) w/ Smartgun Link'],
+        cyberware: ['Jump Booster', 'Targeting Scope', 'Teleoptics'] }
+    };
+    const ACPA_MAX_ITEMS = 6;
+
+    function createBlankAcpa(model = 'custom') {
+      return { id: 'acpa_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), model, name: '', frame: 'sigma', shell: 'light',
+        tuning: { acc: 'A', hyd: 'A', man: 'A', wt: 'A' }, weapons: [], cyberware: [], hp: null, sp: null, inSuit: false };
+    }
+    function normalizeAcpa(raw) {
+      const a = createBlankAcpa();
+      if (!raw || typeof raw !== 'object') return a;
+      if (raw.id) a.id = String(raw.id);
+      a.model = ACPA_PRESETS[raw.model] ? raw.model : 'custom';
+      a.name = String(raw.name || '');
+      a.frame = ACPA_FRAMES[raw.frame] ? raw.frame : 'sigma';
+      a.shell = ACPA_SHELLS[raw.shell] ? raw.shell : 'light';
+      ACPA_TUNING.forEach(t => { a.tuning[t.key] = raw.tuning?.[t.key] === 'B' ? 'B' : 'A'; });
+      const items = list => (Array.isArray(list) ? list : []).slice(0, ACPA_MAX_ITEMS)
+        .map(it => ({ name: String(it?.name || ''), cost: Math.max(0, Number(it?.cost) || 0), stock: Boolean(it?.stock) }));
+      a.weapons = items(raw.weapons);
+      a.cyberware = items(raw.cyberware);
+      a.hp = (raw.hp === null || raw.hp === undefined || raw.hp === '') ? null : Math.max(0, Number(raw.hp) || 0);
+      a.sp = (raw.sp === null || raw.sp === undefined || raw.sp === '') ? null : Math.max(0, Number(raw.sp) || 0);
+      a.inSuit = Boolean(raw.inSuit);
+      return a;
+    }
+    // Saves from before multiple suits had a single `acpa` object.
+    function normalizeAcpaList(incoming) {
+      let list = [];
+      if (Array.isArray(incoming?.acpas)) list = incoming.acpas.map(normalizeAcpa);
+      else if (incoming?.acpa && incoming.acpa.model) list = [normalizeAcpa(incoming.acpa)];
+      let piloted = false;
+      list.forEach(a => { if (a.inSuit) { if (piloted) a.inSuit = false; piloted = true; } });
+      return list;
+    }
+    function getIncomingAcpaHours(incoming) {
+      const h = incoming?.acpaHours !== undefined ? incoming.acpaHours : incoming?.acpa?.hours;
+      return Math.max(0, Number(h) || 0);
+    }
+    function getAcpaList() {
+      if (!Array.isArray(state.acpas)) state.acpas = [];
+      return state.acpas;
+    }
+    function getPilotedAcpa() {
+      return (Array.isArray(state?.acpas) ? state.acpas : []).find(a => a && a.inSuit) || null;
+    }
+
+    function getAcpaBuild(a) {
+      if (!a) return null;
+      const frame = ACPA_FRAMES[a.frame] || ACPA_FRAMES.sigma;
+      const shell = ACPA_SHELLS[a.shell] || ACPA_SHELLS.light;
+      let hp = frame.hp + shell.hp;
+      let sp = shell.sp;
+      const mods = { REF: 0, DEX: 0, MOVE: frame.move + shell.move };
+      let code = '';
+      ACPA_TUNING.forEach(t => {
+        const opt = a.tuning?.[t.key] === 'B' ? 'B' : 'A';
+        code += opt;
+        const fx = t[opt];
+        hp += fx.hp || 0;
+        sp += fx.sp || 0;
+        ['REF', 'DEX', 'MOVE'].forEach(k => { mods[k] += fx[k] || 0; });
+      });
+      hp = Math.max(1, hp);
+      sp = Math.max(0, sp);
+      const preset = ACPA_PRESETS[a.model] || null;
+      const items = [...(a.weapons || []), ...(a.cyberware || [])];
+      const itemCost = items.reduce((sum, it) => sum + (Number(it.cost) || 0), 0);
+      let price, techBuild = null, avail;
+      if (preset) {
+        price = preset.cost + items.filter(it => !it.stock).reduce((sum, it) => sum + (Number(it.cost) || 0) + 500, 0);
+        avail = preset.avail;
+      } else {
+        price = 4000 + frame.cost + shell.cost + itemCost + 500 * items.length;
+        techBuild = 2000 + frame.cost / 2 + shell.cost / 2 + itemCost;
+        avail = ACPA_AVAIL_RANK[frame.avail] >= ACPA_AVAIL_RANK[shell.avail] ? frame.avail : shell.avail;
+      }
+      const curHp = a.hp === null || a.hp === undefined ? hp : Math.min(hp, Math.max(0, a.hp));
+      const curSp = a.sp === null || a.sp === undefined ? sp : Math.min(sp, Math.max(0, a.sp));
+      const label = (a.name || '').trim() || (preset ? preset.name : 'Custom ACPA');
+      return { frame, shell, hp, sp, body: frame.body, mods, code, preset, price, techBuild, avail, curHp, curSp, label, destroyed: curHp <= 0 };
+    }
+
+    // Stat changes while piloting an intact suit.
+    function getAcpaPilotEffect() {
+      const b = getAcpaBuild(getPilotedAcpa());
+      if (!b || b.destroyed) return null;
+      return { label: `ACPA (${b.label})`, body: b.body, mods: b.mods };
+    }
+
+    // Maximum Operation Time: >4 hrs -1 to all Checks (not FBCs or Moto/Interface 4+), >8 hrs -2 for everyone.
+    function getAcpaFatigue() {
+      const hrs = Number(state?.acpaHours) || 0;
+      if (hrs > 8) return -2;
+      if (hrs > 4) {
+        const exempt = Boolean(state.isFbc) || getHighestRoleRank('Nomad') >= 4 || getHighestRoleRank('Netrunner') >= 4;
+        return exempt ? 0 : -1;
+      }
+      return 0;
+    }
+
+    function fmtEb(n) { return `${Math.round(Number(n) || 0).toLocaleString('en-US')}eb`; }
+    function fmtMods(mods) {
+      const parts = ['MOVE', 'REF', 'DEX'].filter(k => mods[k]).map(k => `${mods[k] > 0 ? '+' : ''}${mods[k]} ${k}`);
+      return parts.length ? parts.join(' · ') : 'None';
+    }
+
+    function renderAcpaCard(a, i) {
+      const b = getAcpaBuild(a);
+      const modelOptions = [
+        `<option value="custom" ${a.model === 'custom' ? 'selected' : ''}>Custom build</option>`,
+        ...Object.entries(ACPA_PRESETS).map(([k, p]) => `<option value="${k}" ${a.model === k ? 'selected' : ''}>${escapeHtml(p.name)} (${fmtEb(p.cost)})</option>`)
+      ].join('');
+      const frameOptions = Object.entries(ACPA_FRAMES).map(([k, f]) =>
+        `<option value="${k}" ${a.frame === k ? 'selected' : ''}>${f.name} — BODY ${f.body}, ${f.hp} HP${f.move ? `, +${f.move} MOVE` : ''} (${fmtEb(f.cost)})</option>`).join('');
+      const shellOptions = Object.entries(ACPA_SHELLS).map(([k, sh]) =>
+        `<option value="${k}" ${a.shell === k ? 'selected' : ''}>${sh.name} — SP ${sh.sp}, +${sh.hp} HP${sh.move ? `, ${sh.move} MOVE` : ''} (${fmtEb(sh.cost)})</option>`).join('');
+      const fxText = fx => Object.entries(fx).map(([k, v]) => `${v > 0 ? '+' : '−'}${Math.abs(v)} ${k.toUpperCase()}`).join(' ');
+      const tuningRows = ACPA_TUNING.map(t => {
+        const cur = a.tuning[t.key] === 'B' ? 'B' : 'A';
+        return `<div class="acpa-tune">
+            <span class="acpa-tune-name">${t.name}</span>
+            <button type="button" class="acpa-opt ${cur === 'A' ? 'sel' : ''}" aria-pressed="${cur === 'A'}" onclick="setAcpaTuning(${i}, '${t.key}', 'A')">A · ${fxText(t.A)}</button>
+            <button type="button" class="acpa-opt ${cur === 'B' ? 'sel' : ''}" aria-pressed="${cur === 'B'}" onclick="setAcpaTuning(${i}, '${t.key}', 'B')">B · ${fxText(t.B)}</button>
+          </div>`;
+      }).join('');
+      const itemList = (kind, title) => {
+        const list = a[kind];
+        const rows = list.length === 0
+          ? `<div class="text-[10px] text-netred-muted italic py-1">None.</div>`
+          : list.map((it, j) => `
+            <div class="flex items-center gap-1.5">
+              <input type="text" value="${escapeHtml(it.name)}" placeholder="Name" data-acpa-item="${i}-${kind}" oninput="updateAcpaItem(${i}, '${kind}', ${j}, 'name', this.value)" class="field-input flex-1 min-w-0 text-xs font-bold" />
+              <input type="number" min="0" value="${it.cost ? it.cost : ''}" placeholder="${it.stock ? 'stock' : 'eb'}" title="Cost (eb)" oninput="updateAcpaItem(${i}, '${kind}', ${j}, 'cost', this.value)" class="field-input w-20 text-xs text-center" />
+              <button type="button" onclick="removeAcpaItem(${i}, '${kind}', ${j})" class="btn-remove-x shrink-0 no-print" title="Remove">×</button>
+            </div>`).join('');
+        return `<div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[9px] font-black uppercase text-netred-ink">${title} <span class="text-netred-muted">${list.length}/${ACPA_MAX_ITEMS}</span></span>
+              <button type="button" onclick="addAcpaItem(${i}, '${kind}')" class="btn-outline py-0.5 px-2 text-[10px] no-print" ${list.length >= ACPA_MAX_ITEMS ? 'disabled' : ''}>+ ADD</button>
+            </div>
+            ${rows}
+          </div>`;
+      };
+      return `
+        <div class="dark-box bg-netred-subpanel acpa-card" data-acpa="${i}">
+          <div class="sub-section-bar">
+            <span class="truncate">ACPA #${i + 1} // <span id="acpaTitle_${i}">${escapeHtml(b.label.toUpperCase())}</span></span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="acpaCond_${i}" class="sub-section-badge">OPERATIONAL</span>
+              <button type="button" onclick="removeAcpa(${i})" class="inline-flex items-center justify-center w-4 h-4 rounded-sm bg-netred-crimson text-white text-[11px] font-bold leading-none hover:bg-black no-print" title="Remove ACPA">×</button>
+            </div>
+          </div>
+          <div class="p-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <div class="sm:col-span-7">
+                <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">MODEL</label>
+                <select onchange="setAcpaModel(${i}, this.value)" class="field-input w-full font-bold">${modelOptions}</select>
+              </div>
+              <div class="sm:col-span-5">
+                <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">CALLSIGN</label>
+                <input type="text" value="${escapeHtml(a.name || '')}" placeholder="${b.preset ? escapeHtml(b.preset.name) : 'e.g., Tin Man'}" oninput="updateAcpaField(${i}, 'name', this.value)" class="field-input w-full font-bold" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mt-3">
+              <div class="bg-white border border-gray-300 p-2.5 space-y-2">
+                <div class="flex items-center justify-between"><span class="text-[9px] font-black uppercase text-netred-ink">BUILD</span><span class="sub-section-badge" id="acpaCode_${i}">${b.code}</span></div>
+                <div>
+                  <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">LINEAR FRAME</label>
+                  <select onchange="setAcpaPart(${i}, 'frame', this.value)" class="field-input w-full text-xs font-bold">${frameOptions}</select>
+                </div>
+                <div>
+                  <label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">SHELL</label>
+                  <select onchange="setAcpaPart(${i}, 'shell', this.value)" class="field-input w-full text-xs font-bold">${shellOptions}</select>
+                </div>
+                <div class="space-y-1">
+                  <span class="block text-[9px] font-black uppercase text-netred-ink">TUNING</span>
+                  ${tuningRows}
+                </div>
+                <div class="text-[10px] pt-1 border-t border-gray-300">
+                  <span class="font-black uppercase">Price:</span> <b id="acpaPrice_${i}">${fmtEb(b.price)}</b> <span id="acpaAvail_${i}" class="text-netred-muted">(${ACPA_AVAIL[b.avail]})</span>
+                  <div id="acpaTechBuild_${i}" class="text-netred-muted"></div>
+                </div>
+              </div>
+
+              <div class="bg-white border border-gray-300 p-2.5 space-y-2">
+                <span class="block text-[9px] font-black uppercase text-netred-ink">STATUS</span>
+                <div class="grid grid-cols-4 gap-1.5 text-center border border-gray-300 p-1.5">
+                  <div>
+                    <label class="block text-[8px] font-black uppercase text-netred-crimson">HP <span class="text-netred-muted">/ <b id="acpaMaxHp_${i}">${b.hp}</b></span></label>
+                    <input id="acpaHp_${i}" type="number" min="0" value="${b.curHp}" oninput="updateAcpaField(${i}, 'hp', this.value)" class="red-input w-full text-center font-black text-netred-crimson py-0.5 px-0.5" />
+                  </div>
+                  <div>
+                    <label class="block text-[8px] font-black uppercase text-netred-crimson">SP <span class="text-netred-muted">/ <b id="acpaMaxSp_${i}">${b.sp}</b></span></label>
+                    <input id="acpaSp_${i}" type="number" min="0" value="${b.curSp}" oninput="updateAcpaField(${i}, 'sp', this.value)" class="red-input w-full text-center font-black text-netred-crimson py-0.5 px-0.5" />
+                  </div>
+                  <div>
+                    <span class="block text-[8px] font-black uppercase text-netred-muted">BODY</span>
+                    <b id="acpaBodyVal_${i}" class="block text-sm font-black py-0.5">${b.body}</b>
+                  </div>
+                  <div>
+                    <span class="block text-[8px] font-black uppercase text-netred-muted">PILOT</span>
+                    <b id="acpaModsVal_${i}" class="block text-[10px] font-black py-1 leading-tight">${fmtMods(b.mods)}</b>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 no-print">
+                  <input id="acpaDmg_${i}" type="number" min="0" placeholder="DMG" class="field-input w-16 text-center text-xs font-bold" onkeydown="if(event.key==='Enter'){event.preventDefault();acpaHit(${i});}" />
+                  <button type="button" onclick="acpaHit(${i})" class="btn-red py-1 px-2 text-[10px]" title="Damage over SP comes off HP; SP ablates by 1">HIT</button>
+                  <button type="button" onclick="acpaCritFeedback()" class="btn-outline py-1 px-2 text-[10px]" title="A Critical Injury on the ACPA deals 5 damage to the pilot (0 for FBCs)">CRIT → PILOT</button>
+                  <button type="button" onclick="acpaRepair(${i})" class="btn-outline py-1 px-2 text-[10px] sm:ml-auto" title="Restore HP, SP and onboard systems">REPAIRED</button>
+                </div>
+                <div id="acpaRepairNote_${i}" class="text-[10px] text-netred-muted"></div>
+                <label class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase cursor-pointer pt-1">
+                  <input id="acpaInSuit_${i}" type="checkbox" ${a.inSuit ? 'checked' : ''} onchange="updateAcpaField(${i}, 'inSuit', this.checked)" class="accent-netred-crimson" /> PILOTING
+                </label>
+                <div id="acpaChecks_${i}" class="acpa-check space-y-0.5"></div>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+              ${itemList('weapons', 'ONBOARD WEAPONS')}
+              ${itemList('cyberware', 'ONBOARD CYBERWARE')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderAcpa() {
+      const body = document.getElementById('acpaBody');
+      if (!body) return;
+      const list = getAcpaList();
+      if (list.length === 0) {
+        body.innerHTML = `<div class="py-3 text-center text-xs text-netred-muted italic border border-dashed border-gray-300">No ACPA.</div>`;
+        updateAcpaDerived();
+        return;
+      }
+      body.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2 mb-3 pb-2 border-b border-gray-300">
+          <label class="inline-flex items-center gap-1 text-[10px] font-black uppercase">HRS PILOTED TODAY
+            <input id="acpaHours" type="number" min="0" step="0.5" value="${Number(state.acpaHours) || 0}" oninput="updateAcpaHours(this.value)" class="field-input w-14 text-center text-xs font-bold" />
+          </label>
+          <button type="button" onclick="acpaRest()" class="btn-outline py-0.5 px-2 text-[10px] no-print" title="A day of rest clears operation-time penalties">RESTED</button>
+          <div id="acpaPilotChecks" class="acpa-check w-full space-y-0.5"></div>
+        </div>
+        <div class="space-y-3">${list.map((a, i) => renderAcpaCard(a, i)).join('')}</div>
+        <div class="text-[10px] text-netred-muted leading-snug mt-2">Onboard cyberware counts as paired and ignores prerequisites. Built-in Radar/Sonar (100 m). Immune to Aimed Shots, EMP, gas, flashbangs and Wound Threshold; Martial Arts don't halve SP. Worn armor penalties stack.</div>`;
+      enhanceAllSelects(body);
+      updateAcpaDerived();
+    }
+
+    // Numbers that change without rebuilding the section.
+    function updateAcpaDerived() {
+      const list = getAcpaList();
+      const piloted = getPilotedAcpa();
+      const badge = document.getElementById('acpaBadge');
+      if (badge) badge.textContent = list.length === 0 ? 'NONE' : (piloted ? 'PILOTING' : `${list.length} OWNED`);
+      if (list.length === 0) return;
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      const setInput = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = String(v); };
+      const counts = getInstalledCwNameCounts();
+
+      const pilotLines = [];
+      const plugs = (counts['Interface Plugs'] || 0) + (counts['Neuroport'] || 0) + (counts['Neuroport (CC)'] || 0);
+      if (plugs < 2) pilotLines.push(`<span class="acpa-no">!</span> Piloting needs 2 Interface Plugs installations (${plugs} found).`);
+      const fatigue = getAcpaFatigue();
+      if (fatigue) pilotLines.push(`<span class="acpa-no">!</span> <b>${fatigue} to all Checks</b> until a day of rest (over ${fatigue === -2 ? 8 : 4} hrs piloting).`);
+      const pc = document.getElementById('acpaPilotChecks');
+      if (pc) pc.innerHTML = pilotLines.map(l => `<div>${l}</div>`).join('');
+      setInput('acpaHours', Number(state.acpaHours) || 0);
+
+      list.forEach((a, i) => {
+        const b = getAcpaBuild(a);
+        const suitBox = document.getElementById(`acpaInSuit_${i}`);
+        if (suitBox) suitBox.checked = Boolean(a.inSuit);
+        setTxt(`acpaTitle_${i}`, b.label.toUpperCase());
+        setTxt(`acpaMaxHp_${i}`, b.hp);
+        setTxt(`acpaMaxSp_${i}`, b.sp);
+        setInput(`acpaHp_${i}`, b.curHp);
+        setInput(`acpaSp_${i}`, b.curSp);
+        setTxt(`acpaPrice_${i}`, fmtEb(b.price));
+        setTxt(`acpaAvail_${i}`, `(${ACPA_AVAIL[b.avail]})`);
+        setTxt(`acpaTechBuild_${i}`, b.techBuild !== null ? `Tech build: ${fmtEb(b.techBuild)} with fabricated frame & shell · DV24 Weaponstech, 24 hrs` : 'Listed price · loadout edits are DV21 Weaponstech, 24 hrs');
+
+        let cond = 'OPERATIONAL', repair = '';
+        if (b.curHp <= 0) { cond = 'DESTROYED'; repair = 'Destroyed: onboard weapons, cyberware and frame offline. Repair DV17 Weaponstech · 1 week.'; }
+        else if (b.curHp < b.hp / 2) { cond = 'MAJOR DAMAGE'; repair = 'Major damage: repair DV13 Weaponstech · 1 day.'; }
+        else if (b.curHp < b.hp) { cond = 'MINOR DAMAGE'; repair = 'Minor damage: repair DV9 Weaponstech · 4 hrs.'; }
+        const condEl = document.getElementById(`acpaCond_${i}`);
+        if (condEl) {
+          condEl.textContent = a.inSuit && cond === 'OPERATIONAL' ? 'PILOTING' : cond;
+          condEl.classList.toggle('bg-netred-crimson', cond === 'DESTROYED');
+        }
+        setTxt(`acpaRepairNote_${i}`, repair);
+
+        const checks = document.getElementById(`acpaChecks_${i}`);
+        if (!checks) return;
+        const lines = [];
+        const d = lastDerived;
+        if (d && a.inSuit && !b.destroyed) {
+          const ref = d.effectiveStats.REF || 0, dex = d.effectiveStats.DEX || 0;
+          const hasRcp = (counts['Reflex Co-Processor'] || 0) > 0;
+          const why = [];
+          if (b.mods.MOVE >= 3) why.push('MOVE bonus +3');
+          if (ref >= 8 && hasRcp && b.mods.REF >= 0) why.push('REF 8 + Reflex Co-Processor');
+          if (dex >= 8 && b.mods.REF >= 0 && b.mods.DEX >= 0 && b.mods.MOVE >= 0) why.push('DEX 8, no penalties');
+          if (getHighestRoleRank('Solo') >= 6) why.push('Combat Awareness 6');
+          lines.push(why.length
+            ? `<span class="acpa-yes">✓</span> <b>Can dodge bullets</b> (${why.join(', ')}).`
+            : `<span class="acpa-no">✗</span> <b>Can't dodge bullets</b> in this suit.`);
+          lines.push(`Crits on the suit deal ${state.isFbc ? '0 (FBC)' : '5'} damage to the pilot.`);
+        }
+        checks.innerHTML = lines.map(l => `<div>${l}</div>`).join('');
+      });
+    }
+
+    function acpaChanged(rerender) {
+      if (rerender) renderAcpa();
+      recalculateAll();
+    }
+    function addAcpa() {
+      getAcpaList().push(createBlankAcpa());
+      acpaChanged(true);
+      document.querySelector(`#acpaBody [data-acpa="${state.acpas.length - 1}"]`)?.scrollIntoView({ block: 'nearest' });
+    }
+    function removeAcpa(i) {
+      const list = getAcpaList();
+      if (!list[i]) return;
+      list.splice(i, 1);
+      acpaChanged(true);
+    }
+    function setAcpaModel(i, model) {
+      const a = getAcpaList()[i];
+      if (!a) return;
+      if (model === 'custom' || !ACPA_PRESETS[model]) {
+        a.model = 'custom';
+        a.weapons.forEach(it => { it.stock = false; });
+        a.cyberware.forEach(it => { it.stock = false; });
+      } else {
+        const p = ACPA_PRESETS[model];
+        a.model = model;
+        a.frame = p.frame;
+        a.shell = p.shell;
+        ACPA_TUNING.forEach((t, k) => { a.tuning[t.key] = p.code[k] === 'B' ? 'B' : 'A'; });
+        a.weapons = p.weapons.map(n => ({ name: n, cost: 0, stock: true }));
+        a.cyberware = p.cyberware.map(n => ({ name: n, cost: 0, stock: true }));
+      }
+      a.hp = null;
+      a.sp = null;
+      acpaChanged(true);
+    }
+    // Changing a listed model's frame, shell or tuning makes it a custom build.
+    function detachAcpaPreset(a) {
+      if (a.model !== 'custom') {
+        a.model = 'custom';
+        a.weapons.forEach(it => { it.stock = false; });
+        a.cyberware.forEach(it => { it.stock = false; });
+      }
+    }
+    function setAcpaPart(i, part, value) {
+      const a = getAcpaList()[i];
+      const table = part === 'frame' ? ACPA_FRAMES : ACPA_SHELLS;
+      if (!a || !table[value] || a[part] === value) return;
+      a[part] = value;
+      detachAcpaPreset(a);
+      acpaChanged(true);
+    }
+    function setAcpaTuning(i, key, opt) {
+      const a = getAcpaList()[i];
+      if (!a || a.tuning[key] === opt) return;
+      a.tuning[key] = opt === 'B' ? 'B' : 'A';
+      detachAcpaPreset(a);
+      acpaChanged(true);
+    }
+    function updateAcpaField(i, field, value) {
+      const list = getAcpaList();
+      const a = list[i];
+      if (!a) return;
+      const b = getAcpaBuild(a);
+      if (field === 'name') a.name = String(value || '');
+      else if (field === 'hp') { const v = Math.max(0, Number(value) || 0); a.hp = v >= b.hp ? null : v; }
+      else if (field === 'sp') { const v = Math.max(0, Number(value) || 0); a.sp = v >= b.sp ? null : v; }
+      else if (field === 'inSuit') {
+        // one pilot, one suit
+        list.forEach((other, k) => { other.inSuit = k === i ? Boolean(value) : false; });
+      }
+      acpaChanged(false);
+    }
+    function updateAcpaHours(value) {
+      state.acpaHours = Math.max(0, Number(value) || 0);
+      acpaChanged(false);
+    }
+    function acpaHit(i) {
+      const a = getAcpaList()[i];
+      const b = getAcpaBuild(a);
+      const el = document.getElementById(`acpaDmg_${i}`);
+      const dmg = Math.max(0, Number(el?.value) || 0);
+      if (!b || !dmg) return;
+      if (dmg > b.curSp) {
+        const hp = Math.max(0, b.curHp - (dmg - b.curSp));
+        a.hp = hp >= b.hp ? null : hp;
+        a.sp = Math.max(0, b.curSp - 1);
+        if (hp <= 0 && b.curHp > 0) showToast(`${b.label} destroyed.`);
+      } else {
+        showToast('Stopped by SP.');
+      }
+      if (el) el.value = '';
+      acpaChanged(false);
+    }
+    function acpaCritFeedback() {
+      if (state.isFbc) { showToast('FBC pilot: no neural feedback damage.'); return; }
+      updateCurrentHp(Math.max(0, (Number(state.currentHp) || 0) - 5));
+      showToast('Pilot takes 5 damage (neural feedback).');
+    }
+    function acpaRepair(i) {
+      const a = getAcpaList()[i];
+      if (!a) return;
+      a.hp = null;
+      a.sp = null;
+      acpaChanged(false);
+      showToast('ACPA repaired.');
+    }
+    function acpaRest() {
+      state.acpaHours = 0;
+      acpaChanged(false);
+    }
+    function addAcpaItem(i, kind) {
+      const a = getAcpaList()[i];
+      if (!a || !Array.isArray(a[kind]) || a[kind].length >= ACPA_MAX_ITEMS) return;
+      a[kind].push({ name: '', cost: 0, stock: false });
+      acpaChanged(true);
+      const rows = document.querySelectorAll(`#acpaBody [data-acpa-item="${i}-${kind}"]`);
+      rows[rows.length - 1]?.focus();
+    }
+    function updateAcpaItem(i, kind, j, field, value) {
+      const it = getAcpaList()[i]?.[kind]?.[j];
+      if (!it) return;
+      if (field === 'name') it.name = String(value || '');
+      else if (field === 'cost') it.cost = Math.max(0, Number(value) || 0);
+      acpaChanged(false);
+    }
+    function removeAcpaItem(i, kind, j) {
+      const list = getAcpaList()[i]?.[kind];
+      if (!Array.isArray(list) || !list[j]) return;
+      list.splice(j, 1);
+      acpaChanged(true);
+    }
+
     // ---------- Theme (a device/account preference, not part of the sheet) ----------
     const THEME_KEY = 'cpred_theme_v1';
     const THEME_META_KEY = 'cpred_theme';
@@ -3501,6 +4019,17 @@
       }
       setTxt('statusMaxLuck', String(Number(state.stats?.LUCK) || 0));
       setTxt('statusHum', txt('currentHumDisplay') || '0');
+      const acpaTile = document.getElementById('statusAcpaTile');
+      const acpaB = getAcpaBuild(getPilotedAcpa());
+      const showAcpa = Boolean(acpaB);
+      if (acpaTile) {
+        acpaTile.classList.toggle('is-off', !showAcpa);
+        if (showAcpa) {
+          setTxt('statusAcpaHp', String(acpaB.curHp));
+          setTxt('statusAcpaMax', String(acpaB.hp));
+          acpaTile.title = `${acpaB.label}: ${acpaB.curHp}/${acpaB.hp} HP, SP ${acpaB.curSp}/${acpaB.sp}`;
+        }
+      }
       setTxt('statusInit', txt('initiativeDisplay') || '0');
       const wound = txt('woundBanner') || 'UNINJURED';
       const wEl = document.getElementById('statusWound');
@@ -3996,7 +4525,9 @@
         : structuralBody;
       const noHpBodyBonus = cw.attrBonusesNoHp?.BODY || 0;
       const noHpBodyOverride = cw.attrOverridesNoHp?.BODY || 0;
-      const effectiveBody = Math.max(bodyWithUnderjack + noHpBodyBonus, gearBodyOverride, noHpBodyOverride);
+      const acpaPilot = getAcpaPilotEffect();
+      const acpaBody = acpaPilot ? acpaPilot.body : 0;
+      const effectiveBody = Math.max(bodyWithUnderjack + noHpBodyBonus, gearBodyOverride, noHpBodyOverride, acpaBody);
 
       const hpWill = Math.max(0, baseWill + (cw.attrBonuses.WILL || 0) + (drugs.statMods.WILL || 0) - drugs.noWillHpStatBonus);
 
@@ -4030,7 +4561,8 @@
         rawWoundPenalty = Math.ceil(rawWoundPenalty / 2);
       }
 
-      const woundPenalty = (cw.ignoreWoundPenalty ? 0 : rawWoundPenalty) + injuries.allActionsPenalty + (drugs.allActionsMod || 0);
+      const acpaFatigue = getAcpaFatigue();
+      const woundPenalty = (cw.ignoreWoundPenalty ? 0 : rawWoundPenalty) + injuries.allActionsPenalty + (drugs.allActionsMod || 0) + acpaFatigue;
 
       // Armor penalties are always penalties: "2" and "-2" both mean -2. The heaviest one applies (they don't stack).
       const headPen = -Math.abs(Number(state.armor.head.penalty) || 0);
@@ -4078,6 +4610,9 @@
           if (gearBodyOverride > bodyWithUnderjack) {
             lines.push(`${gearBodyOverrideName}: Sets BODY to ${gearBodyOverride}`);
           }
+          if (acpaPilot && acpaBody > Math.max(bodyWithUnderjack + noHpBodyBonus, gearBodyOverride, noHpBodyOverride)) {
+            lines.push(`${acpaPilot.label}: Sets BODY to ${acpaBody} (no HP / Death Save)`);
+          }
         } else if (stat === 'EMP') {
           effectiveStats.EMP = effectiveEmp;
           lines.push(`Current HUM: ${currentHum} / ${maxHum} (Stat EMP ${baseVal})`);
@@ -4111,6 +4646,8 @@
           if (armorPenalty !== 0) {
             lines.push(`Armor Penalty: ${armorPenalty}`);
           }
+          const acpaMod = acpaPilot ? (acpaPilot.mods[stat] || 0) : 0;
+          if (acpaMod !== 0) lines.push(`${acpaPilot.label}: ${acpaMod > 0 ? '+' : ''}${acpaMod}`);
           const preFloor = (cw.attrOverrides[stat] !== undefined
             ? cw.attrOverrides[stat]
             : baseVal + (cw.attrBonuses[stat] || 0)) + (drugs.statMods[stat] || 0) + (injuries.statMods[stat] || 0);
@@ -4119,8 +4656,8 @@
           if (drugFloor && flooredPre !== preFloor) lines.push(`Drug floor: ${stat} can't drop below ${drugFloor.floor}`);
           const hasMoveInjury = stat === 'MOVE' && (injuries.statMods.MOVE || 0) < 0;
           const minFloor = ((drugs.minMoveRef1 && (stat === 'REF' || stat === 'MOVE')) || hasMoveInjury) ? 1 : 0;
-          effectiveStats[stat] = Math.max(minFloor, flooredPre + armorPenalty);
-          if (minFloor === 1 && flooredPre + armorPenalty < 1) {
+          effectiveStats[stat] = Math.max(minFloor, flooredPre + armorPenalty + acpaMod);
+          if (minFloor === 1 && flooredPre + armorPenalty + acpaMod < 1) {
             lines.push(`Minimum Floor: 1`);
           }
         } else {
@@ -4171,6 +4708,7 @@
         injuryEffects: injuries,
         woundState,
         woundPenalty,
+        acpaFatigue,
         armorPenalty,
         installedSkillChips
       };
@@ -4296,6 +4834,7 @@
 
     function recalculateAll() {
       recalculateAllCore();
+      updateAcpaDerived();
       updateStatusBar();
     }
 
@@ -4312,6 +4851,7 @@
         if (hpEl && document.activeElement !== hpEl) hpEl.value = String(state.currentHp);
       }
       scheduleLocalSave();
+      lastDerived = d;
 
       document.getElementById('maxHpDisplay').textContent = d.maxHp;
       document.getElementById('seriouslyWoundedDisplay').textContent = d.seriouslyWounded;
@@ -4468,7 +5008,8 @@
         if (fieldBonus > 0) breakdownParts.push(`Maker (Field): +${fieldBonus}`);
         if (soloSkillBonus > 0) breakdownParts.push(`Combat Awareness (Threat): +${soloSkillBonus}`);
         if (motoBonus > 0) breakdownParts.push(`Moto: +${motoBonus}`);
-        if (d.woundPenalty !== 0) breakdownParts.push(`Wound Penalty: ${d.woundPenalty}`);
+        if (d.woundPenalty - (d.acpaFatigue || 0) !== 0) breakdownParts.push(`Wound Penalty: ${d.woundPenalty - (d.acpaFatigue || 0)}`);
+        if (d.acpaFatigue) breakdownParts.push(`ACPA Operation Time: ${d.acpaFatigue}`);
         baseEl.dataset.breakdownTitle = `${sk.name} (${totalBase})`;
         baseEl.dataset.breakdownLines = JSON.stringify(breakdownParts);
 
@@ -4592,6 +5133,7 @@
       renderSkills();
       renderDrugs();
       renderCybergear();
+      renderAcpa();
       renderGear();
       renderInjuries();
       renderExecSection();
@@ -4664,6 +5206,8 @@
         execTeamMembers: Array.isArray(incoming.execTeamMembers) ? incoming.execTeamMembers : [],
         nomadVehicles: Array.isArray(incoming.nomadVehicles) ? incoming.nomadVehicles : [],
         cybergear: Array.isArray(incoming.cybergear) ? incoming.cybergear : [],
+        acpas: normalizeAcpaList(incoming),
+        acpaHours: getIncomingAcpaHours(incoming),
         gear: Array.isArray(incoming.gear) ? incoming.gear : [],
         injuries: Array.isArray(incoming.injuries) ? incoming.injuries : [],
         notes: { ...fresh.notes, ...(incoming.notes || {}) }
@@ -4973,6 +5517,8 @@
           execTeamMembers: Array.isArray(incoming.execTeamMembers) ? incoming.execTeamMembers : [],
           nomadVehicles: Array.isArray(incoming.nomadVehicles) ? incoming.nomadVehicles : [],
           cybergear: Array.isArray(incoming.cybergear) ? incoming.cybergear : [],
+          acpas: normalizeAcpaList(incoming),
+          acpaHours: getIncomingAcpaHours(incoming),
           gear: Array.isArray(incoming.gear) ? incoming.gear : [],
           injuries: Array.isArray(incoming.injuries) ? incoming.injuries : [],
           notes: { ...fresh.notes, ...(incoming.notes || {}) }
@@ -7726,7 +8272,7 @@
     function addDrugEntry() {
       if (!Array.isArray(state.drugs)) state.drugs = [];
       const firstId = getAllDrugsCatalog()[0]?.id || 'smash';
-      state.drugs.push({ drugId: firstId, on: false, addicted: false });
+      state.drugs.push({ drugId: firstId, on: false, addicted: false, qty: 1 });
       renderDrugs();
       recalculateAll();
     }
@@ -7755,9 +8301,23 @@
         entry.remaining = Math.max(0, Number(val) || 0);
       } else if (field === 'hlDose' || field === 'hlSecondary') {
         entry[field] = Math.max(0, Math.round(Number(val) || 0));
+      } else if (field === 'qty') {
+        entry.qty = Math.max(0, Math.round(Number(val) || 0));
       } else {
         entry[field] = Boolean(val);
       }
+      recalculateAll();
+    }
+
+    function getDrugQty(entry) {
+      return entry && entry.qty !== undefined ? Math.max(0, Math.round(Number(entry.qty) || 0)) : 1;
+    }
+    function stepDrugQty(idx, step) {
+      const entry = state.drugs[idx];
+      if (!entry) return;
+      entry.qty = Math.max(0, getDrugQty(entry) + step);
+      const inp = document.querySelector(`#drugsList [data-drug-qty="${idx}"]`);
+      if (inp) inp.value = String(entry.qty);
       recalculateAll();
     }
 
@@ -7862,7 +8422,36 @@
         sel.onchange = () => updateDrugEntry(idx, 'drugId', sel.value);
 
         const toggles = document.createElement('div');
-        toggles.className = 'flex items-center gap-3 shrink-0';
+        toggles.className = 'flex flex-wrap items-center gap-3 shrink-0';
+
+        const qtyWrap = document.createElement('div');
+        qtyWrap.className = 'drug-qty flex items-center gap-1 text-[10px] font-black uppercase text-netred-ink';
+        qtyWrap.title = 'Doses on hand';
+        const qtyLbl = document.createElement('span');
+        qtyLbl.textContent = 'QTY';
+        const qtyMinus = document.createElement('button');
+        qtyMinus.type = 'button';
+        qtyMinus.className = 'btn-outline w-6 h-6 p-0 text-xs leading-none no-print';
+        qtyMinus.textContent = '−';
+        qtyMinus.setAttribute('aria-label', 'One fewer dose');
+        qtyMinus.onclick = () => stepDrugQty(idx, -1);
+        const qtyInp = document.createElement('input');
+        qtyInp.type = 'number';
+        qtyInp.min = '0';
+        qtyInp.inputMode = 'numeric';
+        qtyInp.value = String(getDrugQty(entry));
+        qtyInp.dataset.drugQty = String(idx);
+        qtyInp.className = 'field-input w-11 py-0.5 text-center text-[11px] font-black';
+        qtyInp.setAttribute('aria-label', 'Doses on hand');
+        qtyInp.oninput = () => updateDrugEntry(idx, 'qty', qtyInp.value);
+        const qtyPlus = document.createElement('button');
+        qtyPlus.type = 'button';
+        qtyPlus.className = 'btn-outline w-6 h-6 p-0 text-xs leading-none no-print';
+        qtyPlus.textContent = '+';
+        qtyPlus.setAttribute('aria-label', 'One more dose');
+        qtyPlus.onclick = () => stepDrugQty(idx, 1);
+        qtyWrap.append(qtyLbl, qtyMinus, qtyInp, qtyPlus);
+        toggles.appendChild(qtyWrap);
 
         const onLbl = document.createElement('label');
         onLbl.className = 'flex items-center gap-1 text-[10px] font-black uppercase cursor-pointer text-netred-crimson';
@@ -8022,6 +8611,7 @@
         preSeeded: true
       });
       renderCybergear();
+      renderAcpa();
       renderGear();
       renderInjuries();
       enforceSkillChipSocketCap();
