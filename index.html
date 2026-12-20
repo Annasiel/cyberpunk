@@ -102,6 +102,39 @@
     .status-id { display: flex; flex-direction: column; justify-content: center; min-width: 0; gap: 1px;
       background: #b20000; color: #fff; padding: 9px 34px 9px 12px;
       clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 100%, 0 100%); }
+    .status-id { flex-direction: row; align-items: center; gap: 9px; }
+    .status-id-text { display: flex; flex-direction: column; justify-content: center; min-width: 0; gap: 1px; }
+    .status-portrait { flex: 0 0 auto; width: 34px; height: 34px; object-fit: cover; background: #111; border: 2px solid #fff;
+      clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px)); }
+    .status-portrait[hidden] { display: none; }
+    /* portrait: bevelled frame built like the tabs (outline = element, fill = ::before) */
+    .portrait-wrap { position: relative; flex: 0 0 auto; }
+    .portrait-frame { position: relative; isolation: isolate; display: block; width: 84px; height: 84px; padding: 0; border: 0; background: #111; cursor: pointer;
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); transition: background-color .12s ease; }
+    .portrait-frame::before { content: ''; position: absolute; inset: 2px; z-index: -1; background: #f4f4f5;
+      clip-path: polygon(0 0, calc(100% - 13.2px) 0, 100% 13.2px, 100% 100%, 13.2px 100%, 0 calc(100% - 13.2px)); }
+    .portrait-frame img { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); object-fit: cover;
+      clip-path: polygon(0 0, calc(100% - 13.2px) 0, 100% 13.2px, 100% 100%, 13.2px 100%, 0 calc(100% - 13.2px)); }
+    .portrait-frame img[hidden] { display: none; }
+    .portrait-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      font-size: 9px; font-weight: 900; letter-spacing: .1em; color: #888; }
+    .portrait-empty b { font-size: 26px; line-height: 1; font-weight: 400; color: #b20000; }
+    .portrait-frame.has-photo .portrait-empty { display: none; }
+    @media (hover: hover) { .portrait-frame:hover { background: #b20000; } .portrait-frame:not(.has-photo):hover::before { background: #fff4f4; } }
+    .portrait-frame:focus-visible { outline: none; background: #b20000; }
+    .portrait-remove { position: absolute; left: -6px; top: -6px; width: 20px; height: 20px; padding: 0; border: 2px solid #fff; background: #111; color: #fff;
+      font-size: 13px; line-height: 1; font-weight: 900; cursor: pointer; }
+    .portrait-remove[hidden] { display: none; }
+    @media (hover: hover) { .portrait-remove:hover { background: #b20000; } }
+    .portrait-crop { position: relative; width: 100%; max-width: 300px; margin: 0 auto; aspect-ratio: 1 / 1; background: #111; overflow: hidden; }
+    .portrait-crop canvas { display: block; touch-action: none; cursor: grab; }
+    .portrait-crop canvas:active { cursor: grabbing; }
+    .portrait-crop::after { content: ''; position: absolute; inset: 0; pointer-events: none; border: 2px solid rgba(255,255,255,.75);
+      background:
+        linear-gradient(to right, transparent calc(33.33% - .5px), rgba(255,255,255,.25) calc(33.33% - .5px), rgba(255,255,255,.25) calc(33.33% + .5px), transparent calc(33.33% + .5px), transparent calc(66.66% - .5px), rgba(255,255,255,.25) calc(66.66% - .5px), rgba(255,255,255,.25) calc(66.66% + .5px), transparent calc(66.66% + .5px)),
+        linear-gradient(to bottom, transparent calc(33.33% - .5px), rgba(255,255,255,.25) calc(33.33% - .5px), rgba(255,255,255,.25) calc(33.33% + .5px), transparent calc(33.33% + .5px), transparent calc(66.66% - .5px), rgba(255,255,255,.25) calc(66.66% - .5px), rgba(255,255,255,.25) calc(66.66% + .5px), transparent calc(66.66% + .5px)); }
+    .portrait-zoom { display: flex; align-items: center; gap: 10px; font-size: 10px; font-weight: 900; letter-spacing: .08em; }
+    .portrait-zoom input { flex: 1; accent-color: #b20000; }
     .status-handle { font-size: 16px; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 16rem; line-height: 1.1; }
     .status-roles { color: #ffd2d2; font-size: 9px; letter-spacing: .06em; white-space: nowrap; }
     .status-stats { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; margin-left: auto; padding: 7px 10px; }
@@ -157,17 +190,21 @@
     /* ---- Archives: one section, switchable ledgers ---- */
     #ledgerSection .is-gain { color: #0f6b2f; }
     #ledgerSection .is-spend { color: #b20000; }
-    .lg-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 4px 4px 0; }
-    .lg-tab { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 12px 9px;
-      background: #fff; border: 2px solid #111; box-shadow: 3px 3px 0 #111; cursor: pointer; font-family: inherit; text-align: left;
-      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%); transition: transform .1s ease, background-color .12s ease; }
-    .lg-tab::after { content: ''; position: absolute; right: -1px; bottom: -1px; width: 13px; height: 2px; background: #111; transform-origin: right bottom; transform: rotate(-45deg) translate(1px, -5px); }
-    .lg-tab span { font-size: 9px; font-weight: 900; letter-spacing: .08em; color: #777; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-    .lg-tab b { font-size: 19px; line-height: 1.05; font-weight: 900; color: #111; font-variant-numeric: tabular-nums; }
-    .lg-tab.sel { background: #b20000; border-color: #111; }
-    .lg-tab.sel span { color: rgba(255,255,255,.75); }
+    /* ledger switcher: bevelled chips built like the main sheet tabs (outline = element, fill = ::before) */
+    .lg-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .lg-tab { position: relative; isolation: isolate; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+      padding: 9px 14px 10px; background: #111; border: 0; cursor: pointer; font-family: inherit; text-align: left;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+    .lg-tab::before { content: ''; position: absolute; inset: 2px; z-index: -1; background: #fff; transition: background-color .12s ease;
+      clip-path: polygon(0 0, calc(100% - 11.2px) 0, 100% 11.2px, 100% 100%, 11.2px 100%, 0 calc(100% - 11.2px)); }
+    .lg-tab span { font-size: 9px; font-weight: 900; letter-spacing: .1em; color: #777; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .lg-tab b { font-size: 20px; line-height: 1; font-weight: 900; color: #111; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .lg-tab.sel { background: #b20000; }
+    .lg-tab.sel::before { background: #b20000; }
+    .lg-tab.sel span { color: rgba(255,255,255,.78); }
     .lg-tab.sel b { color: #fff; }
-    @media (hover: hover) { .lg-tab:not(.sel):hover { background: #fbecec; transform: translate(-1px, -1px); } }
+    .lg-tab:focus-visible { outline: none; background: #b20000; }
+    @media (hover: hover) { .lg-tab:not(.sel):hover::before { background: #fff4f4; } .lg-tab:not(.sel):hover b { color: #b20000; } }
     .lg-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 2px 0 2px 12px; border-left: 4px solid #b20000; }
     .lg-summary > b { font-size: 24px; line-height: 1.1; font-weight: 900; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
     .lg-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -229,9 +266,9 @@
       .lg-in-log { grid-area: log; width: 100%; padding: 0; }
       #ledgerList { padding: 2px 6px 6px; }
       .lg-tabs { gap: 6px; }
-      .lg-tab { padding: 7px 8px 8px; }
-      .lg-tab span { font-size: 8px; letter-spacing: .03em; }
-      .lg-tab b { font-size: 16px; }
+      .lg-tab { padding: 8px 10px 9px; }
+      .lg-tab span { font-size: 8px; letter-spacing: .06em; }
+      .lg-tab b { font-size: 17px; }
       .lgg-bal { min-width: 0; }
     }
     @media (max-width: 639px) {
@@ -285,6 +322,8 @@
       .status-bar { flex-wrap: wrap; align-items: center; padding: 0 3px 6px; }
       .status-stats { display: contents; }
       .status-id { order: 0; flex: 1 1 auto; padding: 10px 26px 6px 13px; margin-left: -3px; align-self: stretch; }
+      .status-portrait { width: 30px; height: 30px; }
+      .portrait-frame { width: 72px; height: 72px; }
       .status-handle { font-size: 14px; max-width: 12rem; }
       .status-wound { order: 1; margin: 10px 6px 0 6px; }
       .status-break { display: block; order: 2; flex-basis: 100%; height: 6px; }
@@ -304,8 +343,13 @@
       .sheet-topbar .status-bar { box-shadow: 3px 3px 0 rgba(0,0,0,.45); }
       html.ff-android, html.ff-android body { height: 100%; overflow: hidden; }
       html.ff-android body { overflow-y: auto; overscroll-behavior-y: contain; }
-      .sheet-tabs-mobile .sheet-tab { flex-direction: column; gap: 2px; padding: 14px 2px 15px; font-size: 9.5px; letter-spacing: .02em;
+      /* Firefox for Android over-reports the bottom safe area (Mozilla bug 2057232); the page never sits under the nav bar there. */
+      html.ff-android .sheet-tabs-mobile { padding-bottom: 0; }
+      html.ff-android body { padding-bottom: 58px; }
+      html.ff-android #statusToast { bottom: 70px !important; }
+      .sheet-tabs-mobile .sheet-tab { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 2px; padding: 14px 2px 15px; font-size: 9.5px; letter-spacing: .02em;
         background: #fff; color: #555; border: 0; clip-path: none; }
+      .sheet-tabs-mobile .tab-label { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; }
       .sheet-tabs-mobile .sheet-tab::before { inset: 0 22% auto 22%; height: 3px; z-index: 0; clip-path: none; background: transparent; }
       .sheet-tabs-mobile .sheet-tab:hover::before { background: transparent; }
       .sheet-tabs-mobile .sheet-tab:hover { background: #fff; color: #b20000; }
@@ -342,6 +386,24 @@
       .sheet-tab[aria-selected="true"]:hover::before { background: #b20000; }
       .sheet-tabs-mobile .sheet-tab[aria-selected="true"]:hover { color: #b20000; }
     }
+    /* Zebra striping: every other item in a stacked list gets a faint tint */
+    .skill-group .divide-y > div:nth-child(even):not(.pl-5):not(:hover),
+    #gearBody > tr:nth-child(even),
+    .cyberware-dropdown-container > .cw-row:nth-child(even),
+    #cybergearList > div:nth-child(even),
+    #contactsList > .contact-card:nth-child(even),
+    #repEventsList > .ledger-row:nth-child(even),
+    .lg-group-body > .lg-line:nth-child(even),
+    .acpa-items > div:nth-child(even) { background-color: #f6f6f7; }
+    #drugsList > .dark-box:nth-child(even),
+    #injuriesList > .dark-box:nth-child(even),
+    #combatDrugsList > .dark-box:nth-child(even),
+    #execTeamMembersContainer > .dark-box:nth-child(even),
+    #nomadVehiclesContainer > .dark-box:nth-child(even),
+    #cyberdecksContainer > .dark-box:nth-child(even),
+    #acpaBody .acpa-card:nth-child(even) { background-color: #eeeef0; }
+    #weaponsBody > .dark-box:nth-child(even) { background-color: #eeeef0; }
+    @media (min-width: 768px) { #weaponsBody > .dark-box:nth-child(even) { background-color: #f6f6f7; } }
   </style>
 </head>
 <body class="min-h-screen">
@@ -364,6 +426,27 @@
   </div>
 
   <!-- Confirmation Modal for Clear Sheet -->
+  <div id="portraitModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Crop portrait" data-no-autosave="true">
+    <div class="red-box max-w-sm w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)]">
+      <div class="section-bar">
+        <span>PORTRAIT</span>
+        <span>DRAG TO FRAME</span>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="portrait-crop"><canvas id="portraitCanvas" aria-label="Drag to move, pinch or scroll to zoom"></canvas></div>
+        <label class="portrait-zoom"><span>ZOOM</span><input id="portraitZoom" type="range" min="1" max="5" step="0.01" value="1" aria-label="Zoom" /></label>
+        <div class="flex flex-wrap justify-between gap-2">
+          <button type="button" onclick="pickPortraitFile()" class="btn-outline">OTHER PHOTO</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closePortraitModal()" class="btn-outline">CANCEL</button>
+            <button type="button" onclick="savePortrait()" class="btn-red">SAVE</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <input id="portraitFile" type="file" accept="image/*" class="hidden" data-no-autosave="true" onchange="onPortraitFile(this)" />
+
   <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4">
     <div class="red-box max-w-md w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)]">
       <div class="section-bar">
@@ -1081,8 +1164,11 @@
     <div id="sheetTopBar" class="sheet-topbar no-print">
       <div class="status-bar">
         <div class="status-id">
-          <span id="statusHandle" class="status-handle">EDGERUNNER</span>
-          <span id="statusRoles" class="status-roles"></span>
+          <img id="statusPortrait" class="status-portrait" alt="" hidden />
+          <span class="status-id-text">
+            <span id="statusHandle" class="status-handle">EDGERUNNER</span>
+            <span id="statusRoles" class="status-roles"></span>
+          </span>
         </div>
         <div class="status-stats">
           <div class="status-tile is-key has-step"><span class="st-label">HP</span><span class="st-val"><button type="button" class="step-btn" onclick="stepCurrentHp(-1)" aria-label="HP down">−</button><input id="statusHp" type="number" min="0" inputmode="numeric" aria-label="Current HP" oninput="updateCurrentHp(this.value)" /><span class="st-max">/<b id="statusMaxHp">0</b></span><button type="button" class="step-btn is-plus" onclick="stepCurrentHp(1)" aria-label="HP up">+</button></span></div>
@@ -1113,7 +1199,15 @@
             <span id="headerRoleTag" class="hidden">NO ROLE SELECTED</span>
           </div>
           <div class="p-3 flex-1 flex flex-col justify-between space-y-2.5">
-            <div>
+            <div class="flex items-end gap-3">
+              <div class="portrait-wrap">
+                <button type="button" id="portraitFrame" class="portrait-frame" onclick="pickPortraitFile()" aria-label="Add portrait" title="Add or change portrait">
+                  <img alt="Character portrait" hidden />
+                  <span class="portrait-empty" aria-hidden="true"><b>+</b>PHOTO</span>
+                </button>
+                <button type="button" id="portraitRemove" class="portrait-remove no-print" onclick="removePortrait()" aria-label="Remove portrait" title="Remove portrait" hidden>×</button>
+              </div>
+              <div class="flex-1 min-w-0">
               <label for="charHandle" class="block text-[10px] font-black uppercase tracking-wider text-netred-ink mb-0.5">HANDLE</label>
               <input
                 id="charHandle"
@@ -1122,6 +1216,7 @@
                 oninput="updateIdentityField('handle', this.value)"
                 class="w-full text-xl sm:text-2xl font-black uppercase tracking-tight text-netred-ink bg-transparent border-b-[2px] border-netred-border focus:border-netred-crimson outline-none py-0.5"
               />
+              </div>
             </div>
 
             <div class="border-[1.5px] border-netred-border bg-[#f5f5f5] p-2 space-y-2 text-xs">
@@ -1835,13 +1930,13 @@
 
   <!-- PHONE TAB BAR -->
   <nav id="sheetTabsMobile" class="sheet-tabs-mobile no-print" role="tablist" aria-label="Sheet sections">
-    <button type="button" class="sheet-tab" data-tab="character" role="tab" aria-selected="false" onclick="showSheetTab('character')"><span class="tab-label">CHARACTER</span></button>
-    <button type="button" class="sheet-tab" data-tab="combat" role="tab" aria-selected="false" onclick="showSheetTab('combat')"><span class="tab-label">COMBAT</span></button>
-    <button type="button" class="sheet-tab" data-tab="cyberware" role="tab" aria-selected="false" onclick="showSheetTab('cyberware')"><span class="tab-label">CYBERWARE</span></button>
-    <button type="button" class="sheet-tab" data-tab="gear" role="tab" aria-selected="false" onclick="showSheetTab('gear')"><span class="tab-label">GEAR</span></button>
+    <button type="button" class="sheet-tab" data-tab="character" role="tab" aria-selected="false" aria-label="Character" onclick="showSheetTab('character')"><span class="tab-label">CHAR</span></button>
+    <button type="button" class="sheet-tab" data-tab="combat" role="tab" aria-selected="false" aria-label="Combat" onclick="showSheetTab('combat')"><span class="tab-label">COMBAT</span></button>
+    <button type="button" class="sheet-tab" data-tab="cyberware" role="tab" aria-selected="false" aria-label="Cyberware" onclick="showSheetTab('cyberware')"><span class="tab-label">CYBER</span></button>
+    <button type="button" class="sheet-tab" data-tab="gear" role="tab" aria-selected="false" aria-label="Gear" onclick="showSheetTab('gear')"><span class="tab-label">GEAR</span></button>
     <button type="button" class="sheet-tab" data-tab="role" role="tab" aria-selected="false" onclick="showSheetTab('role')" hidden><span class="tab-label">ROLE</span></button>
-    <button type="button" class="sheet-tab" data-tab="notes" role="tab" aria-selected="false" onclick="showSheetTab('notes')"><span class="tab-label">NOTES</span></button>
-    <button type="button" class="sheet-tab" data-tab="archives" role="tab" aria-selected="false" onclick="showSheetTab('archives')"><span class="tab-label">ARCHIVES</span></button>
+    <button type="button" class="sheet-tab" data-tab="notes" role="tab" aria-selected="false" aria-label="Notes" onclick="showSheetTab('notes')"><span class="tab-label">NOTES</span></button>
+    <button type="button" class="sheet-tab" data-tab="archives" role="tab" aria-selected="false" aria-label="Archives" onclick="showSheetTab('archives')"><span class="tab-label">ARCHIVE</span></button>
   </nav>
 
   <script>
@@ -2805,6 +2900,7 @@
         execTeamMembers: [],
         nomadVehicles: [],
         cybergear: [],
+        portrait: '',
         acpas: [],
         acpaHours: 0,
         gear: [],
@@ -3826,7 +3922,7 @@
         const rows = list.length === 0
           ? `<div class="text-[10px] text-netred-muted italic py-1">None.</div>`
           : list.map((it, j) => `
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-1.5 p-0.5">
               <input type="text" value="${escapeHtml(it.name)}" placeholder="Name" data-acpa-item="${i}-${kind}" oninput="updateAcpaItem(${i}, '${kind}', ${j}, 'name', this.value)" class="field-input flex-1 min-w-0 text-xs font-bold" />
               <input type="number" min="0" value="${it.cost ? it.cost : ''}" placeholder="${it.stock ? 'stock' : 'eb'}" title="Cost (eb)" oninput="updateAcpaItem(${i}, '${kind}', ${j}, 'cost', this.value)" class="field-input w-20 text-xs text-center" />
               <button type="button" onclick="removeAcpaItem(${i}, '${kind}', ${j})" class="btn-remove-x shrink-0 no-print" title="Remove">×</button>
@@ -3836,7 +3932,7 @@
               <span class="text-[9px] font-black uppercase text-netred-ink">${title} <span class="text-netred-muted">${list.length}/${ACPA_MAX_ITEMS}</span></span>
               <button type="button" onclick="addAcpaItem(${i}, '${kind}')" class="btn-outline py-0.5 px-2 text-[10px] no-print" ${list.length >= ACPA_MAX_ITEMS ? 'disabled' : ''}>+ ADD</button>
             </div>
-            ${rows}
+            <div class="acpa-items space-y-0.5">${rows}</div>
           </div>`;
       };
       return `
@@ -4141,6 +4237,220 @@
       acpaChanged(true);
     }
 
+    // ---------- Portrait: cropped and shrunk in the browser, stored in state.portrait as a small data URL ----------
+    const PORTRAIT_SIZE = 256;          // saved image is 256×256
+    const PORTRAIT_SOURCE_MAX = 1600;   // big photos are scaled down before cropping
+    const portraitCrop = { img: null, w: 0, h: 0, scale: 1, min: 1, ox: 0, oy: 0, V: 0, dpr: 1, pointers: new Map(), pinch: null };
+
+    function pickPortraitFile() {
+      const inp = document.getElementById('portraitFile');
+      if (!inp) return;
+      inp.value = '';
+      inp.click();
+    }
+
+    // Decode with the photo's own orientation applied (phones often store photos sideways), then scale down.
+    async function loadPortraitSource(file) {
+      let src = null;
+      if (typeof createImageBitmap === 'function') {
+        try { src = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { src = null; }
+      }
+      if (!src) {
+        src = await new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(file);
+          const im = new Image();
+          im.onload = () => { URL.revokeObjectURL(url); resolve(im); };
+          im.onerror = () => { URL.revokeObjectURL(url); reject(new Error('decode failed')); };
+          im.src = url;
+        });
+      }
+      const w = src.naturalWidth || src.width;
+      const h = src.naturalHeight || src.height;
+      if (!w || !h) throw new Error('empty image');
+      const k = Math.min(1, PORTRAIT_SOURCE_MAX / Math.max(w, h));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(w * k));
+      c.height = Math.max(1, Math.round(h * k));
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(src, 0, 0, c.width, c.height);
+      if (typeof src.close === 'function') src.close();
+      return c;
+    }
+
+    async function onPortraitFile(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (file.type && !/^image\//.test(file.type)) { showToast("That file isn't an image."); return; }
+      try {
+        openPortraitCrop(await loadPortraitSource(file));
+      } catch (e) {
+        showToast("Couldn't read that image. Try a JPEG or PNG.");
+      }
+    }
+
+    function sizePortraitCanvas() {
+      const pc = portraitCrop;
+      const cv = document.getElementById('portraitCanvas');
+      if (!cv) return;
+      pc.V = Math.max(120, Math.round(cv.parentElement.clientWidth));
+      pc.dpr = window.devicePixelRatio || 1;
+      cv.width = Math.round(pc.V * pc.dpr);
+      cv.height = Math.round(pc.V * pc.dpr);
+      cv.style.width = `${pc.V}px`;
+      cv.style.height = `${pc.V}px`;
+    }
+
+    function openPortraitCrop(src) {
+      const pc = portraitCrop;
+      pc.img = src;
+      pc.w = src.width;
+      pc.h = src.height;
+      pc.pointers.clear();
+      pc.pinch = null;
+      const modal = document.getElementById('portraitModal');
+      if (modal) modal.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        sizePortraitCanvas();
+        pc.min = Math.max(pc.V / pc.w, pc.V / pc.h);  // smallest zoom still fills the square
+        pc.scale = pc.min;
+        pc.ox = (pc.V - pc.w * pc.scale) / 2;
+        pc.oy = (pc.V - pc.h * pc.scale) / 2;
+        const zoom = document.getElementById('portraitZoom');
+        if (zoom) zoom.value = '1';
+        drawPortraitCrop();
+      });
+    }
+
+    function closePortraitModal() {
+      const modal = document.getElementById('portraitModal');
+      if (modal) modal.classList.add('hidden');
+      portraitCrop.img = null;
+      portraitCrop.pointers.clear();
+      portraitCrop.pinch = null;
+    }
+
+    function clampPortraitCrop() {
+      const pc = portraitCrop;
+      pc.ox = Math.min(0, Math.max(pc.V - pc.w * pc.scale, pc.ox));
+      pc.oy = Math.min(0, Math.max(pc.V - pc.h * pc.scale, pc.oy));
+    }
+
+    function drawPortraitCrop() {
+      const pc = portraitCrop;
+      const cv = document.getElementById('portraitCanvas');
+      if (!cv || !pc.img) return;
+      const ctx = cv.getContext('2d');
+      ctx.setTransform(pc.dpr, 0, 0, pc.dpr, 0, 0);
+      ctx.fillStyle = '#111';
+      ctx.fillRect(0, 0, pc.V, pc.V);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(pc.img, pc.ox, pc.oy, pc.w * pc.scale, pc.h * pc.scale);
+    }
+
+    // Zoom while keeping the point under the finger/cursor (cx, cy) in place.
+    function zoomPortraitTo(newScale, cx, cy) {
+      const pc = portraitCrop;
+      if (!pc.img) return;
+      newScale = Math.min(pc.min * 5, Math.max(pc.min, newScale));
+      const ix = (cx - pc.ox) / pc.scale;
+      const iy = (cy - pc.oy) / pc.scale;
+      pc.scale = newScale;
+      pc.ox = cx - ix * newScale;
+      pc.oy = cy - iy * newScale;
+      clampPortraitCrop();
+      const zoom = document.getElementById('portraitZoom');
+      if (zoom && document.activeElement !== zoom) zoom.value = String(pc.scale / pc.min);
+      drawPortraitCrop();
+    }
+
+    function initPortraitCropper() {
+      const cv = document.getElementById('portraitCanvas');
+      if (!cv || cv.dataset.ready) return;
+      cv.dataset.ready = '1';
+      const pc = portraitCrop;
+      const local = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+      cv.addEventListener('pointerdown', e => {
+        if (!pc.img) return;
+        cv.setPointerCapture(e.pointerId);
+        pc.pointers.set(e.pointerId, local(e));
+        pc.pinch = null;
+      });
+      cv.addEventListener('pointermove', e => {
+        if (!pc.pointers.has(e.pointerId)) return;
+        const prev = pc.pointers.get(e.pointerId);
+        const cur = local(e);
+        pc.pointers.set(e.pointerId, cur);
+        if (pc.pointers.size === 1) {
+          pc.ox += cur.x - prev.x;
+          pc.oy += cur.y - prev.y;
+          clampPortraitCrop();
+          drawPortraitCrop();
+        } else if (pc.pointers.size === 2) {
+          const [a, b] = [...pc.pointers.values()];
+          const dist = Math.hypot(a.x - b.x, a.y - b.y);
+          if (pc.pinch) zoomPortraitTo(pc.scale * (dist / pc.pinch), (a.x + b.x) / 2, (a.y + b.y) / 2);
+          pc.pinch = dist;
+        }
+      });
+      const release = e => { pc.pointers.delete(e.pointerId); pc.pinch = null; };
+      cv.addEventListener('pointerup', release);
+      cv.addEventListener('pointercancel', release);
+      cv.addEventListener('wheel', e => {
+        if (!pc.img) return;
+        e.preventDefault();
+        const p = local(e);
+        zoomPortraitTo(pc.scale * Math.exp(-e.deltaY * 0.0015), p.x, p.y);
+      }, { passive: false });
+      const zoom = document.getElementById('portraitZoom');
+      if (zoom) zoom.addEventListener('input', () => zoomPortraitTo(pc.min * Number(zoom.value), pc.V / 2, pc.V / 2));
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !document.getElementById('portraitModal')?.classList.contains('hidden')) closePortraitModal();
+      });
+    }
+
+    function savePortrait() {
+      const pc = portraitCrop;
+      if (!pc.img) return;
+      const out = document.createElement('canvas');
+      out.width = PORTRAIT_SIZE;
+      out.height = PORTRAIT_SIZE;
+      const ctx = out.getContext('2d');
+      ctx.imageSmoothingQuality = 'high';
+      ctx.fillStyle = '#111';
+      ctx.fillRect(0, 0, PORTRAIT_SIZE, PORTRAIT_SIZE);
+      const side = pc.V / pc.scale;
+      ctx.drawImage(pc.img, -pc.ox / pc.scale, -pc.oy / pc.scale, side, side, 0, 0, PORTRAIT_SIZE, PORTRAIT_SIZE);
+      let url = out.toDataURL('image/webp', 0.82);
+      if (!url.startsWith('data:image/webp')) url = out.toDataURL('image/jpeg', 0.85);  // browsers without WebP encoding
+      state.portrait = url;
+      closePortraitModal();
+      renderPortrait();
+      scheduleLocalSave();
+      showToast('Portrait saved.');
+    }
+
+    function removePortrait() {
+      state.portrait = '';
+      renderPortrait();
+      scheduleLocalSave();
+    }
+
+    function renderPortrait() {
+      const url = typeof state.portrait === 'string' && state.portrait.startsWith('data:image/') ? state.portrait : '';
+      const frame = document.getElementById('portraitFrame');
+      if (frame) {
+        const img = frame.querySelector('img');
+        if (img) { if (url) img.src = url; else img.removeAttribute('src'); img.hidden = !url; }
+        frame.classList.toggle('has-photo', Boolean(url));
+        frame.setAttribute('aria-label', url ? 'Change portrait' : 'Add portrait');
+      }
+      const rm = document.getElementById('portraitRemove');
+      if (rm) rm.hidden = !url;
+      const thumb = document.getElementById('statusPortrait');
+      if (thumb) { if (url) thumb.src = url; else thumb.removeAttribute('src'); thumb.hidden = !url; }
+    }
+
     // ---------- Theme (a device/account preference, not part of the sheet) ----------
     const THEME_KEY = 'cpred_theme_v1';
     const THEME_META_KEY = 'cpred_theme';
@@ -4205,10 +4515,14 @@
     function updateRoleTab() {
       const present = getRoleTabRoles();
       const label = present.length === 1 ? present[0].toUpperCase() : 'ROLES';
+      const shortLabel = { NETRUNNER: 'NET' }[label] || label;   // the phone tab bar uses short labels
       document.querySelectorAll('.sheet-tab[data-tab="role"]').forEach(btn => {
         btn.hidden = present.length === 0;
+        const isMobile = Boolean(btn.closest('#sheetTabsMobile'));
         const lbl = btn.querySelector('.tab-label');
-        if (lbl) lbl.textContent = label; else btn.textContent = label;
+        const text = isMobile ? shortLabel : label;
+        if (lbl) lbl.textContent = text; else btn.textContent = text;
+        if (isMobile) btn.setAttribute('aria-label', label.charAt(0) + label.slice(1).toLowerCase());
       });
       if (!present.length && activeSheetTab === 'role') showSheetTab('character');
     }
@@ -5373,6 +5687,7 @@
       renderDrugs();
       renderCybergear();
       renderAcpa();
+      renderPortrait();
       renderGear();
       renderInjuries();
       renderExecSection();
@@ -5446,6 +5761,7 @@
         execTeamMembers: Array.isArray(incoming.execTeamMembers) ? incoming.execTeamMembers : [],
         nomadVehicles: Array.isArray(incoming.nomadVehicles) ? incoming.nomadVehicles : [],
         cybergear: Array.isArray(incoming.cybergear) ? incoming.cybergear : [],
+        portrait: (typeof incoming.portrait === 'string' && incoming.portrait.startsWith('data:image/')) ? incoming.portrait : '',
         acpas: normalizeAcpaList(incoming),
         acpaHours: getIncomingAcpaHours(incoming),
         gear: Array.isArray(incoming.gear) ? incoming.gear : [],
@@ -5758,6 +6074,7 @@
           execTeamMembers: Array.isArray(incoming.execTeamMembers) ? incoming.execTeamMembers : [],
           nomadVehicles: Array.isArray(incoming.nomadVehicles) ? incoming.nomadVehicles : [],
           cybergear: Array.isArray(incoming.cybergear) ? incoming.cybergear : [],
+          portrait: (typeof incoming.portrait === 'string' && incoming.portrait.startsWith('data:image/')) ? incoming.portrait : '',
           acpas: normalizeAcpaList(incoming),
           acpaHours: getIncomingAcpaHours(incoming),
           gear: Array.isArray(incoming.gear) ? incoming.gear : [],
@@ -8901,6 +9218,7 @@
       });
       renderCybergear();
       renderAcpa();
+      renderPortrait();
       renderGear();
       renderInjuries();
       enforceSkillChipSocketCap();
@@ -12449,6 +12767,8 @@
       restoreLocalSave();
       syncThemeToggle();
       initSheetTabs();
+      initPortraitCropper();
+      renderPortrait();
       updateStatusBar();
       initSupabaseClient();
       window.addEventListener('pagehide', writeLocalSave);
