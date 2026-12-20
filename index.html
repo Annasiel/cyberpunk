@@ -18,42 +18,31 @@
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/styles.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/dark-mode.css" />
 </head>
-<body class="page-home">
-  <div class="wrap">
-    <header class="box">
-      <div class="bar">
-        <h1>Cyberpunk RED // Tools</h1>
-        <div class="bar-tools">
-          <span id="who" class="who"></span>
-          <button type="button" id="themeToggle" class="bar-btn" onclick="toggleTheme()" aria-pressed="false"><span class="tt-icon" aria-hidden="true">☾</span><span class="tt-label">Dark</span></button>
-          <button type="button" id="signOutBtn" class="bar-btn hidden" onclick="signOut()">Sign out</button>
+<body class="page-home blueprint-canvas">
+  <div class="home-wrap">
+    <header class="sheet-topbar">
+      <div class="status-bar">
+        <div class="status-id">
+          <span class="status-id-text">
+            <span class="status-handle">Cyberpunk RED</span>
+            <span id="who" class="status-roles">Tools</span>
+          </span>
+        </div>
+        <div id="homeTiles" class="status-stats" hidden>
+          <span class="status-tile"><span class="st-label">CHARACTERS</span><span class="st-val"><b id="tileChars">0</b></span></span>
+          <span class="status-tile"><span class="st-label">NETS</span><span class="st-val"><b id="tileArchs">0</b></span></span>
+          <span class="status-tile is-key"><span class="st-label">CAMPAIGNS</span><span class="st-val"><b id="tileCamps">0</b></span></span>
         </div>
       </div>
+      <nav class="sheet-tabs-desktop" aria-label="Tools">
+          <a class="sheet-tab" id="toolSheet" href="sheet/">Character Sheet</a>
+          <a class="sheet-tab" id="toolNet" href="netarch/">NET Architecture</a>
+          <a class="sheet-tab" id="toolPortal" href="campaign/">GM Portal</a>
+          <span class="sheet-tab-fill" aria-hidden="true"></span>
+          <button type="button" id="themeToggle" class="sheet-tab theme-toggle" onclick="toggleTheme()" aria-pressed="false"><span class="tt-icon" aria-hidden="true">☾</span><span class="tt-label">Dark</span></button>
+          <button type="button" id="signOutBtn" class="sheet-tab hidden" onclick="signOut()">Sign out</button>
+      </nav>
     </header>
-
-    <div id="listsBox" class="cols is-out">
-      <div class="col">
-        <a class="tool" id="toolSheet" href="sheet/"><b>Character Sheet</b><span>OPEN ›</span></a>
-        <section class="box" aria-labelledby="charsTitle">
-          <div class="bar"><h2 id="charsTitle">Characters</h2><div class="bar-tools"><span id="charsCount" class="count">0</span><a class="bar-btn" id="newSheet" href="sheet/">+ New</a></div></div>
-          <div id="charsBody"><p class="note">Loading…</p></div>
-        </section>
-      </div>
-      <div class="col">
-        <a class="tool" id="toolNet" href="netarch/"><b>NET Architecture</b><span>OPEN ›</span></a>
-        <section class="box" aria-labelledby="archsTitle">
-          <div class="bar"><h2 id="archsTitle">NET Architectures</h2><div class="bar-tools"><span id="archsCount" class="count">0</span><a class="bar-btn" id="newArch" href="netarch/">+ New</a></div></div>
-          <div id="archsBody"><p class="note">Loading…</p></div>
-        </section>
-      </div>
-      <div class="col">
-        <a class="tool" id="toolPortal" href="campaign/"><b>GM Portal</b><span>OPEN ›</span></a>
-        <section class="box" aria-labelledby="campsTitle">
-          <div class="bar"><h2 id="campsTitle">Campaigns</h2><div class="bar-tools"><span id="campsCount" class="count">0</span><a class="bar-btn" id="newCamp" href="campaign/">+ New</a></div></div>
-          <div id="campsBody"><p class="note">Loading…</p></div>
-        </section>
-      </div>
-    </div>
 
     <section id="authBox" class="cp-auth hidden" aria-labelledby="authTitle">
         <div class="cp-auth-bar"><h2 id="authTitle">Sign in</h2></div>
@@ -68,6 +57,20 @@
         </form>
       </section>
 
+    <div id="listsBox" class="lists is-out">
+      <section class="red-box" aria-labelledby="charsTitle">
+        <div class="section-bar"><div class="section-bar-title"><span id="charsTitle">Characters</span></div><div class="section-bar-meta"><span id="charsCount" class="count">0</span><a class="bar-btn" id="newSheet" href="sheet/">+ New</a></div></div>
+        <div id="charsBody"><p class="note">Loading…</p></div>
+      </section>
+      <section class="red-box" aria-labelledby="archsTitle">
+        <div class="section-bar"><div class="section-bar-title"><span id="archsTitle">NET Architectures</span></div><div class="section-bar-meta"><span id="archsCount" class="count">0</span><a class="bar-btn" id="newArch" href="netarch/">+ New</a></div></div>
+        <div id="archsBody"><p class="note">Loading…</p></div>
+      </section>
+      <section class="red-box" aria-labelledby="campsTitle">
+        <div class="section-bar"><div class="section-bar-title"><span id="campsTitle">Campaigns</span></div><div class="section-bar-meta"><span id="campsCount" class="count">0</span><a class="bar-btn" id="newCamp" href="campaign/">+ New</a></div></div>
+        <div id="campsBody"><p class="note">Loading…</p></div>
+      </section>
+    </div>
   </div>
 
   <script>
@@ -183,7 +186,8 @@
       document.getElementById('authBox').classList.toggle('hidden', on);
       document.getElementById('listsBox').classList.toggle('is-out', !on);
       document.getElementById('signOutBtn').classList.toggle('hidden', !on);
-      document.getElementById('who').textContent = on ? String(home.user.email || '').toUpperCase() : '';
+      document.getElementById('who').textContent = on ? String(home.user.email || '').toUpperCase() : 'Tools';
+      document.getElementById('homeTiles').hidden = !on;
     }
 
     // ---------------------------------------------------------------------
@@ -205,7 +209,7 @@
       if (error) { body.innerHTML = `<p class="note bad">${esc(notSetUp(error) ? 'Cloud saving isn\'t set up on this database yet.' : error.message)}</p>`; return; }
       const list = Array.isArray(data) ? data : [];
       home.sheets = list;
-      document.getElementById('charsCount').textContent = String(list.length);
+      document.getElementById('charsCount').textContent = String(list.length); document.getElementById('tileChars').textContent = String(list.length);
       if (!list.length) { body.innerHTML = '<p class="note">No characters yet.</p>'; return; }
       body.innerHTML = `<ul class="list">${list.map(s => {
         const name = (s.handle || '').trim() || 'Unnamed';
@@ -231,7 +235,7 @@
         .order('updated_at', { ascending: false });
       if (error) { body.innerHTML = `<p class="note ${notSetUp(error) ? '' : 'bad'}">${esc(notSetUp(error) ? 'NET cloud saving isn\'t set up yet (net-arch-setup.sql).' : error.message)}</p>`; return; }
       const list = (Array.isArray(data) ? data : []).filter(a => !a.user_id || a.user_id === home.user.id);
-      document.getElementById('archsCount').textContent = String(list.length);
+      document.getElementById('archsCount').textContent = String(list.length); document.getElementById('tileArchs').textContent = String(list.length);
       if (!list.length) { body.innerHTML = '<p class="note">No architectures yet.</p>'; return; }
       body.innerHTML = `<ul class="list">${list.map(a => `
         <li><a class="row" href="${esc(link(PATHS.netarch, 'open', a.id))}">
@@ -257,9 +261,9 @@
         const { data: mem } = await home.client.from('campaign_members').select('campaign_id');
         (mem || []).forEach(m => { counts[m.campaign_id] = (counts[m.campaign_id] || 0) + 1; });
       } catch (_) { /* counts are optional */ }
-      document.getElementById('campsCount').textContent = String(list.length);
+      document.getElementById('campsCount').textContent = String(list.length); document.getElementById('tileCamps').textContent = String(list.length);
       const gm = list.length
-        ? `<div class="sub-bar">You run</div><ul class="list">${list.map(c => `
+        ? `<div class="sub-section-bar">You run</div><ul class="list">${list.map(c => `
             <li><a class="row" href="${esc(link(PATHS.portal, 'c', c.id))}">
               <span class="row-main">
                 <span class="row-title">${esc(c.name)}</span>
@@ -287,7 +291,7 @@
       const box = document.getElementById('joinedCamps');
       if (!box || !rows.length) return;
       rows.sort((a, b) => a.campaign.localeCompare(b.campaign));
-      box.innerHTML = `<div class="sub-bar">Your characters play in</div><ul class="list">${rows.map(r => `
+      box.innerHTML = `<div class="sub-section-bar">Your characters play in</div><ul class="list">${rows.map(r => `
         <li><a class="row" href="${esc(link(PATHS.sheet, 'open', r.sheet.id))}">
           <span class="row-main">
             <span class="row-title">${esc(r.campaign)}</span>

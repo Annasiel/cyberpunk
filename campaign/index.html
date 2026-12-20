@@ -40,18 +40,27 @@
 <body class="page-portal blueprint-canvas min-h-screen text-netred-ink">
   <div class="portal-wrap space-y-3.5">
 
-    <!-- header -->
-    <header class="red-box">
-      <div class="section-bar">
-        <div class="section-bar-title"><a class="cp-home" href="https://annasiel.github.io/cyberpunk/" title="Home" aria-label="Home">&#8962;</a><span>GM PORTAL</span></div>
-        <div class="section-bar-meta">
-          <span id="whoami" class="text-[10px] font-black tracking-wider hidden sm:inline"></span>
-          <button type="button" id="themeToggle" onclick="toggleTheme()" class="theme-toggle bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black" aria-pressed="false"><span class="tt-icon" aria-hidden="true">☾</span> <span class="tt-label">DARK</span></button>
-          <button type="button" onclick="openSettings()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black" title="Portal settings">SETTINGS</button>
-          <button type="button" id="signOutBtn" onclick="signOut()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black hidden">SIGN OUT</button>
+    <!-- top bar: same build as the character sheet and NET builder -->
+    <header class="sheet-topbar">
+      <div class="status-bar">
+        <div class="status-id">
+          <span class="status-id-text">
+            <span class="status-handle">GM Portal</span>
+            <span id="whoami" class="status-roles">Campaigns</span>
+          </span>
+        </div>
+        <div id="portalTiles" class="status-stats" hidden>
+          <span class="status-tile"><span class="st-label">CAMPAIGNS</span><span class="st-val"><b id="tileCamps">0</b></span></span>
+          <span class="status-tile is-key"><span class="st-label">PCS</span><span class="st-val"><b id="tilePcs">0</b></span></span>
         </div>
       </div>
-      <p class="p-3 text-xs leading-relaxed">Run your campaigns: invite players with a code or link, then click any character for their live GM view.</p>
+      <nav class="sheet-tabs-desktop" aria-label="Portal actions">
+        <a class="sheet-tab home-tab" href="https://annasiel.github.io/cyberpunk/" title="All your tools, characters and campaigns">&lsaquo; Home</a>
+        <span class="sheet-tab-fill" aria-hidden="true"></span>
+        <button type="button" id="themeToggle" onclick="toggleTheme()" class="sheet-tab theme-toggle" aria-pressed="false"><span class="tt-icon" aria-hidden="true">☾</span><span class="tt-label">DARK</span></button>
+        <button type="button" onclick="openSettings()" class="sheet-tab" title="Portal settings">Settings</button>
+        <button type="button" id="signOutBtn" onclick="signOut()" class="sheet-tab hidden">Sign out</button>
+      </nav>
     </header>
 
     <!-- signed out -->
@@ -264,12 +273,21 @@
       await app.client.auth.signOut();
     }
 
+    function updatePortalTiles() {
+      const camps = document.getElementById('tileCamps');
+      const pcs = document.getElementById('tilePcs');
+      if (camps) camps.textContent = String((app.campaigns || []).length);
+      if (pcs) pcs.textContent = String(Object.values(app.counts || {}).reduce((n, v) => n + (Number(v) || 0), 0));
+    }
+
     function renderAuthState() {
       const signedIn = Boolean(app.user);
       document.getElementById('authBox').classList.toggle('hidden', signedIn);
       document.getElementById('appBox').classList.toggle('hidden', !signedIn);
       document.getElementById('signOutBtn').classList.toggle('hidden', !signedIn);
-      document.getElementById('whoami').textContent = signedIn ? (app.user.email || '').toUpperCase() : '';
+      document.getElementById('whoami').textContent = signedIn ? (app.user.email || '').toUpperCase() : 'Campaigns';
+      document.getElementById('portalTiles').hidden = !signedIn;
+      updatePortalTiles();
     }
 
     // ---------------------------------------------------------------------
@@ -298,6 +316,7 @@
 
     function renderCampaignList() {
       document.getElementById('campCount').textContent = String(app.campaigns.length);
+      updatePortalTiles();
       const list = document.getElementById('campList');
       if (!app.campaigns.length) {
         list.innerHTML = `<p class="empty-note p-3">${app.msg && !app.msgOk ? `<span class="portal-msg bad">${escapeHtml(app.msg)}</span>` : 'No campaigns yet. Name one above to start.'}</p>`;
@@ -395,6 +414,8 @@
         app.characters = Array.isArray(data) ? data : [];
         app.charsFor = c.id;
         app.counts[c.id] = app.characters.length;
+      updatePortalTiles();
+        updatePortalTiles();
         renderCampaignList();
       } catch (err) {
         if (!quiet) flash(errText(err), false);
