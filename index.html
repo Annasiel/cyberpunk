@@ -35,7 +35,7 @@
         </div>
       </div>
       <nav class="sheet-tabs-desktop" aria-label="Tools">
-          <a class="sheet-tab" id="toolSheet" href="sheet/">Character Sheet</a>
+          <a class="sheet-tab" id="toolSheet" href="sheet/?new=1">Character Sheet</a>
           <a class="sheet-tab" id="toolNet" href="netarch/">NET Architecture</a>
           <a class="sheet-tab" id="toolPortal" href="campaign/">GM Portal</a>
           <div class="tab-actions">
@@ -60,7 +60,7 @@
 
     <div id="listsBox" class="lists is-out">
       <section class="red-box" aria-labelledby="charsTitle">
-        <div class="section-bar"><div class="section-bar-title"><span id="charsTitle">Characters</span></div><div class="section-bar-meta"><span id="charsCount" class="count">0</span><a class="bar-btn" id="newSheet" href="sheet/">+ New</a></div></div>
+        <div class="section-bar"><div class="section-bar-title"><span id="charsTitle">Characters</span></div><div class="section-bar-meta"><span id="charsCount" class="count">0</span><a class="bar-btn" id="newSheet" href="sheet/?new=1">+ New</a></div></div>
         <div id="charsBody"><p class="note">Loading…</p></div>
       </section>
       <section class="red-box" aria-labelledby="archsTitle">
@@ -87,8 +87,9 @@
     const home = { client: null, user: null, loading: false };
 
     // tool links
-    document.getElementById('toolSheet').href = PATHS.sheet;
-    document.getElementById('newSheet').href = PATHS.sheet;
+    // both start a blank character sheet (?new=1)
+    document.getElementById('toolSheet').href = PATHS.sheet + '?new=1';
+    document.getElementById('newSheet').href = PATHS.sheet + '?new=1';
     document.getElementById('toolNet').href = PATHS.netarch;
     document.getElementById('newArch').href = PATHS.netarch;
     document.getElementById('toolPortal').href = PATHS.portal;

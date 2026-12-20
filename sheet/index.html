@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cyberpunk RED Character Sheet</title>
+  <title>Cyberpunk RED // Character Sheet</title>
   <script>
     // Firefox for Android: its address bar sliding in/out makes bottom-pinned bars jump (Mozilla bug 1797964).
     // On phones we scroll the sheet inside <body> instead of the page, so that bar never auto-hides.
@@ -4490,7 +4490,7 @@
 
     // ---- GM side ----
     function startGmView() {
-      document.title = 'GM view — Cyberpunk RED';
+      document.title = 'Cyberpunk RED // GM View';
       const root = document.getElementById('gmView');
       if (root) root.addEventListener('toggle', e => {
         const el = e.target;
@@ -4908,6 +4908,32 @@
         return id.toLowerCase();
       } catch (_) { return ''; }
     })();
+    // ?new=1 (Character Sheet / + New on the site's home page): start a blank sheet
+    let sheetNewPending = (() => {
+      try {
+        const url = new URL(location.href);
+        if (!url.searchParams.has('new') || url.searchParams.get('gm')) return false;
+        url.searchParams.delete('new');
+        history.replaceState(null, '', url.pathname + url.search + url.hash);
+        return true;
+      } catch (_) { return false; }
+    })();
+    function maybeStartNewSheet() {
+      if (!sheetNewPending || document.documentElement.classList.contains('gm-mode')) return;
+      sheetNewPending = false;
+      const savedSomewhere = Boolean(activeCloudSheetId);
+      const hasWork = Boolean(String(state.identity?.handle || '').trim()) || (state.identity?.roles || []).some(r => r && r.role);
+      if (savedSomewhere || !hasWork) {
+        // the current character is saved (or there's nothing on screen): just start fresh
+        confirmClearSheet();
+        showToast('NEW SHEET');
+      } else {
+        // unsaved work on this device: ask first, as CLEAR SHEET does
+        openConfirmModal();
+      }
+    }
+    window.addEventListener('load', () => setTimeout(maybeStartNewSheet, 1600));
+
     let sheetOpenPrompted = false;
     function maybeOpenLinkedSheet() {
       if (!sheetOpenPending || document.documentElement.classList.contains('gm-mode')) return;
