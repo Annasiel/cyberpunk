@@ -157,62 +157,75 @@
     /* ---- Archives: one section, switchable ledgers ---- */
     #ledgerSection .is-gain { color: #0f6b2f; }
     #ledgerSection .is-spend { color: #b20000; }
-    .lg-tabs { display: flex; border: 2px solid #111; }
-    .lg-tab { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 4px;
-      background: #fff; border: 0; border-right: 1.5px solid #111; cursor: pointer; font-family: inherit; }
-    .lg-tab:last-child { border-right: 0; }
-    .lg-tab span { font-size: 9px; font-weight: 900; letter-spacing: .06em; color: #666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-    .lg-tab b { font-size: 15px; font-weight: 900; color: #111; font-variant-numeric: tabular-nums; }
-    .lg-tab.sel { background: #111; }
-    .lg-tab.sel span { color: #bbb; }
+    .lg-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 4px 4px 0; }
+    .lg-tab { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 12px 9px;
+      background: #fff; border: 2px solid #111; box-shadow: 3px 3px 0 #111; cursor: pointer; font-family: inherit; text-align: left;
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%); transition: transform .1s ease, background-color .12s ease; }
+    .lg-tab::after { content: ''; position: absolute; right: -1px; bottom: -1px; width: 13px; height: 2px; background: #111; transform-origin: right bottom; transform: rotate(-45deg) translate(1px, -5px); }
+    .lg-tab span { font-size: 9px; font-weight: 900; letter-spacing: .08em; color: #777; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .lg-tab b { font-size: 19px; line-height: 1.05; font-weight: 900; color: #111; font-variant-numeric: tabular-nums; }
+    .lg-tab.sel { background: #b20000; border-color: #111; }
+    .lg-tab.sel span { color: rgba(255,255,255,.75); }
     .lg-tab.sel b { color: #fff; }
-    @media (hover: hover) { .lg-tab:not(.sel):hover { background: #fbecec; } }
-    .lg-summary { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; padding: 0 2px; }
-    .lg-summary > b { font-size: 20px; font-weight: 900; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
-    .lg-summary > span { font-size: 10px; font-weight: 900; text-transform: uppercase; color: #888; }
-    .lg-form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 7px; background: #f3f3f4; border: 1.5px solid #111; }
-    .lg-dir { display: inline-flex; flex: 0 0 auto; border: 1.5px solid #111; }
-    .lg-dir button { width: 30px; height: 28px; padding: 0; border: 0; background: #fff; color: #111; font-family: inherit; font-size: 16px; font-weight: 900; line-height: 1; cursor: pointer; }
-    .lg-dir button + button { border-left: 1.5px solid #111; }
+    @media (hover: hover) { .lg-tab:not(.sel):hover { background: #fbecec; transform: translate(-1px, -1px); } }
+    .lg-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 2px 0 2px 12px; border-left: 4px solid #b20000; }
+    .lg-summary > b { font-size: 24px; line-height: 1.1; font-weight: 900; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+    .lg-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .lg-chip { padding: 3px 7px; font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+    #ledgerSection .lg-chip.is-gain { background: #e5f3ea; color: #0f6b2f; }
+    #ledgerSection .lg-chip.is-spend { background: #fbe6e6; color: #b20000; }
+    .lg-form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; background: #fff; border: 2px solid #111; box-shadow: 3px 3px 0 rgba(0,0,0,.18); }
+    .lg-dir { display: inline-flex; flex: 0 0 auto; border: 2px solid #111; }
+    .lg-dir button { width: 30px; height: 28px; padding: 0; border: 0; background: #fff; color: #111; font-family: inherit; font-size: 16px; font-weight: 900; line-height: 1; cursor: pointer; transition: background-color .12s ease, color .12s ease; }
+    .lg-dir button + button { border-left: 2px solid #111; }
     .lg-dir button.sel[data-dir="spend"] { background: #b20000; color: #fff; }
     .lg-dir button.sel[data-dir="gain"] { background: #0f6b2f; color: #fff; }
-    .lg-form .field-input { height: 30px; font-size: 12px; }
+    .lg-form .field-input { height: 32px; font-size: 12px; background: #f4f4f5; }
     .lg-in-amt { width: 5.5rem; text-align: center; font-weight: 900; }
     .lg-in-note { flex: 1 1 10rem; min-width: 8rem; }
     .lg-in-date { width: 6.5rem; }
-    .lg-in-log { height: 30px; padding: 0 16px; font-size: 11px; }
-    #ledgerList { border-top: 2px solid #111; }
-    .lg-group { border-bottom: 1px solid #d4d4d8; }
-    .lg-group-head { display: flex; align-items: center; gap: 6px; width: 100%; padding: 8px 2px; background: none; border: 0; cursor: pointer;
+    .lg-in-log { height: 32px; padding: 0 18px; font-size: 11px; letter-spacing: .08em;
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%); }
+    #ledgerList { display: flex; flex-direction: column; gap: 4px; }
+    .lg-group-head { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 4px; background: none; border: 0; border-bottom: 1px solid #e4e4e7; cursor: pointer;
       font-family: inherit; font-size: 11px; font-weight: 900; text-transform: uppercase; text-align: left; color: #111; }
-    @media (hover: hover) { .lg-group-head:hover { background: #fbecec; } }
+    @media (hover: hover) { .lg-group-head:hover { background: #faf5f5; } }
     .lgg-arrow { width: 10px; flex: 0 0 auto; font-size: 8px; color: #b20000; transition: transform .12s ease; }
     .lg-group:not(.is-open) .lgg-arrow { transform: rotate(-90deg); }
+    .lgg-date { background: #111; color: #fff; padding: 2px 9px 2px 7px; letter-spacing: .06em;
+      clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }
+    .lg-group:not(.is-open) .lgg-date { background: #555; }
     .lgg-count { color: #999; font-size: 10px; }
-    .lgg-net { margin-left: auto; font-size: 12px; font-variant-numeric: tabular-nums; }
-    .lgg-bal { color: #999; font-size: 9px; min-width: 5.5rem; text-align: right; text-transform: none; }
-    .lg-group-body { padding: 0 0 6px 16px; }
+    .lgg-net { margin-left: auto; font-size: 13px; font-variant-numeric: tabular-nums; }
+    .lgg-bal { color: #999; font-size: 9px; min-width: 5.5rem; text-align: right; text-transform: none; letter-spacing: .03em; }
+    .lg-group-body { margin: 2px 0 8px 8px; padding-left: 12px; border-left: 2px solid #ececee; }
     .lg-group:not(.is-open) .lg-group-body { display: none; }
-    .lg-line { display: flex; align-items: center; border-top: 1px dashed #e2e2e5; }
-    .lg-line-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 5px 2px; background: none; border: 0; cursor: pointer; font-family: inherit; text-align: left; }
+    .lg-line { display: flex; align-items: center; }
+    .lg-line + .lg-line, .lg-edit + .lg-line { border-top: 1px dashed #e6e6e9; }
+    .lg-line-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px 4px; background: none; border: 0; cursor: pointer; font-family: inherit; text-align: left; }
+    .lg-line-main::before { content: ''; flex: 0 0 auto; width: 6px; height: 6px; background: #b20000; transform: rotate(45deg); }
+    .lg-line-main:has(.is-gain)::before { background: #0f6b2f; }
     .lg-line-note { flex: 1; min-width: 0; font-size: 12px; color: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .lg-line-amt { font-size: 12px; font-weight: 900; font-variant-numeric: tabular-nums; min-width: 4.5rem; text-align: right; }
-    .lg-line-del { width: 26px; height: 26px; flex: 0 0 auto; padding: 0; border: 0; background: none; color: #aaa; font-size: 16px; line-height: 1; cursor: pointer; }
+    .lg-line-del { width: 26px; height: 26px; flex: 0 0 auto; padding: 0; border: 0; background: none; color: #bbb; font-size: 16px; line-height: 1; cursor: pointer; }
     @media (hover: hover) { .lg-line-main:hover { background: #faf3f3; } .lg-line-del:hover { color: #b20000; } }
     .lg-line.is-editing .lg-line-main { background: #fbecec; }
-    .lg-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 4px 8px; background: #fbecec; }
+    .lg-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 6px 8px; background: #fbecec; border-left: 3px solid #b20000; }
     .lg-edit .field-input { height: 28px; font-size: 12px; background: #fff; }
     .lg-edit-note { flex: 1 1 10rem; min-width: 8rem; }
     .lg-edit-amt { display: inline-flex; align-items: center; gap: 2px; font-weight: 900; }
     .lg-edit-amt .field-input { width: 5rem; text-align: right; font-weight: 900; }
     .lg-edit-date { width: 6.5rem; }
     .lg-edit-bal { font-size: 9px; font-weight: 900; color: #888; text-transform: uppercase; margin-left: auto; }
-    .lg-empty { font-size: 11px; color: #888; font-style: italic; padding: 10px 2px; }
+    .lg-empty { padding: 18px 8px; text-align: center; font-size: 11px; color: #999; border: 1.5px dashed #d4d4d8; }
     @media (max-width: 639px) {
       /* form: direction, amount, date, LOG on one line; note below */
       .lg-in-amt { flex: 1 1 4rem; width: auto; min-width: 0; }
       .lg-in-note { order: 5; flex: 1 1 100%; }
-      .lg-tab span { font-size: 8px; letter-spacing: .02em; }
+      .lg-tabs { gap: 6px; }
+      .lg-tab { padding: 7px 8px 8px; }
+      .lg-tab span { font-size: 8px; letter-spacing: .03em; }
+      .lg-tab b { font-size: 16px; }
       .lgg-bal { min-width: 0; }
     }
     @media (max-width: 639px) {
@@ -1758,14 +1771,14 @@
         </div>
         <div class="p-3 space-y-3">
           <div class="lg-tabs" role="tablist" aria-label="Ledger">
-            <button type="button" class="lg-tab sel" data-lg="eb" role="tab" aria-selected="true" onclick="setLedgerView('eb')"><span>EURODOLLARS</span><b id="ledgerTabBal_eb">0</b></button>
-            <button type="button" class="lg-tab" data-lg="ip" role="tab" aria-selected="false" onclick="setLedgerView('ip')"><span>IMPROVEMENT PTS</span><b id="ledgerTabBal_ip">0</b></button>
+            <button type="button" class="lg-tab sel" data-lg="eb" role="tab" aria-selected="true" onclick="setLedgerView('eb')"><span>EDDIES</span><b id="ledgerTabBal_eb">0</b></button>
+            <button type="button" class="lg-tab" data-lg="ip" role="tab" aria-selected="false" onclick="setLedgerView('ip')"><span>IP</span><b id="ledgerTabBal_ip">0</b></button>
             <button type="button" class="lg-tab" data-lg="dt" role="tab" aria-selected="false" onclick="setLedgerView('dt')"><span>DOWNTIME</span><b id="ledgerTabBal_dt">0d</b></button>
           </div>
 
           <div class="lg-summary">
             <b id="ledgerBalance">0 EB</b>
-            <span><span id="ledgerIn" class="is-gain">+0 earned</span> · <span id="ledgerOut" class="is-spend">−0 spent</span></span>
+            <span class="lg-chips"><span id="ledgerIn" class="lg-chip is-gain">+0 earned</span><span id="ledgerOut" class="lg-chip is-spend">−0 spent</span></span>
           </div>
 
           <div class="lg-form no-print">
