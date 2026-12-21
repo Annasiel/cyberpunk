@@ -3157,6 +3157,69 @@
     function ledgerToday() {
       return new Date().toLocaleString('en-US', { month: 'short', year: 'numeric' });
     }
+    // A new sheet's entries go under "Creation" (starting gear, cyberware, skills) until something
+    // is logged under another date; after that a blank date means this month.
+    const CREATION_DATE = 'Creation';
+    function defaultLedgerDate() {
+      const dates = (Array.isArray(state.ledger) ? state.ledger : []).map(e => String(e.date || '').trim())
+        .concat((Array.isArray(state.gigs) ? state.gigs : []).map(g => String(g.date || '').trim()));
+      return dates.every(d => d === CREATION_DATE) ? CREATION_DATE : ledgerToday();
+    }
+    function syncLedgerDatePlaceholders() {
+      const def = defaultLedgerDate();
+      LEDGER_DATE_FIELDS.forEach(id => { const el = document.getElementById(id); if (el) { el.placeholder = def; el.title = `Date (leave blank for ${def})`; } });
+    }
+
+    // ---- Renaming a date bundle ----
+    // Renames that date everywhere in the Archives (eddies, IP, downtime and gigs), so a gig's eddies and IP
+    // stay together. Renaming to a date that already has a bundle merges the two.
+    let ledgerRenaming = null; // the date being renamed
+    function ledgerRenameHtml(i, date) {
+      return `<div class="lg-group-head is-renaming">
+          <input type="text" class="field-input lgg-rename-in" value="${escapeHtml(date)}" aria-label="Bundle name" data-idx="${i}"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();commitLedgerRename(this.value);}else if(event.key==='Escape'){event.preventDefault();event.stopPropagation();cancelLedgerRename();}"
+            onblur="commitLedgerRename(this.value)" />
+        </div>`;
+    }
+    function ledgerRenameBtnHtml(i) {
+      return `<button type="button" class="lgg-rename no-print" onclick="startLedgerRename(${i})" title="Rename" aria-label="Rename this bundle">&#9998;</button>`;
+    }
+    function startLedgerRename(idx) {
+      const date = ledgerGroupKeys[ledgerView]?.[idx];
+      if (date === undefined) return;
+      ledgerRenaming = date;
+      renderLedger();
+      const el = document.querySelector('#ledgerList .lgg-rename-in');
+      if (el) { el.focus(); el.select(); }
+    }
+    function cancelLedgerRename() {
+      if (ledgerRenaming === null) return;
+      ledgerRenaming = null;
+      renderLedger();
+    }
+    function commitLedgerRename(value) {
+      if (ledgerRenaming === null) return;
+      const from = ledgerRenaming;
+      const to = String(value || '').trim().slice(0, 60);
+      ledgerRenaming = null;
+      if (!to || to === from) { renderLedger(); return; }
+      (Array.isArray(state.ledger) ? state.ledger : []).forEach(e => { if (String(e.date || '').trim() === from) e.date = to; });
+      (Array.isArray(state.gigs) ? state.gigs : []).forEach(g => { if (String(g.date || '').trim() === from) g.date = to; });
+      const order = state.ledgerGroupOrder && typeof state.ledgerGroupOrder === 'object' && !Array.isArray(state.ledgerGroupOrder) ? state.ledgerGroupOrder : null;
+      if (order) Object.keys(order).forEach(t => {
+        if (!Array.isArray(order[t])) return;
+        order[t] = order[t].map(k => k === from ? to : k).filter((k, i, a) => a.indexOf(k) === i); // a merge keeps the first spot
+      });
+      Object.keys(ledgerGroupOpen).forEach(k => {
+        const [t, d] = [k.slice(0, k.indexOf('|')), k.slice(k.indexOf('|') + 1)];
+        if (d === from) { ledgerGroupOpen[`${t}|${to}`] = ledgerGroupOpen[k]; delete ledgerGroupOpen[k]; }
+      });
+      if (currentLedgerDate().trim() === from) setLedgerDate(to);
+      renderLedger();
+      scheduleLocalSave();
+      scheduleCloudAutosave();
+      showToast(`Renamed ${from || 'No date'} to ${to}.`);
+    }
 
     // View state for this visit: which ledger is shown, the form's direction and date per ledger,
     // which date bundles are open (the newest opens by default) and which entry is being edited.
@@ -3351,7 +3414,7 @@
       const amount = Math.round(Math.abs(Number(amtEl?.value) || 0));
       const note = String(noteEl?.value || '').trim();
       const typedDate = String(dateEl?.value || '').trim();
-      const date = typedDate || ledgerToday();
+      const date = typedDate || defaultLedgerDate();
       if (!amount) { showToast('Enter an amount.'); amtEl?.focus(); return; }
       const have = getLedgerBalance(type);
       if (dir === 'spend' && amount > have) { showToast(`Only ${have.toLocaleString('en-US')} ${LEDGER_UNIT[type]} available.`); return; }
@@ -3470,7 +3533,7 @@
       const eb = Math.max(0, Math.round(Number(val('gigEb')?.value) || 0));
       const ip = Math.max(0, Math.round(Number(val('gigIp')?.value) || 0));
       const typedDate = String(val('gigDate')?.value || '').trim();
-      const date = typedDate || ledgerToday();
+      const date = typedDate || defaultLedgerDate();
       if (!eb && !ip) { showToast('Enter the eddies and/or IP it paid.'); val('gigEb')?.focus(); return; }
       const g = { id: `gig_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name, date, eb, ip };
       getGigs().push(g);
@@ -3550,12 +3613,12 @@
         return `<div class="lg-group ${open ? 'is-open' : ''}" data-idx="${i}">
             <div class="lg-group-row">
             ${ledgerGroupGripHtml(i, groups.length)}
-            <button type="button" class="lg-group-head" onclick="toggleLedgerGroup(${i})" aria-expanded="${open}">
+            ${ledgerRenaming === grp.date ? ledgerRenameHtml(i, grp.date) : `<button type="button" class="lg-group-head" onclick="toggleLedgerGroup(${i})" aria-expanded="${open}">
               <span class="lgg-arrow" aria-hidden="true">▼</span>
               <span class="lgg-date">${escapeHtml(grp.date || 'No date')}</span>
               <span class="lgg-count">· ${grp.items.length}</span>
               <span class="lgg-net gig-pay">${pay(eb, ip)}</span>
-            </button>
+            </button>${ledgerRenameBtnHtml(i)}`}
             </div>
             <div class="lg-group-body">${grp.items.map(g => {
               const editing = gigEditingId === g.id;
@@ -3675,7 +3738,7 @@
       if (o.cost > have) { showToast(`Need ${o.cost} IP (you have ${have}).`); return; }
       const dateEl = document.getElementById('improveDate');
       const typedDate = String(dateEl?.value || '').trim();
-      const date = typedDate || ledgerToday();
+      const date = typedDate || defaultLedgerDate();
       const name = o.kind === 'role' ? o.key : o.label.replace(/ \(×2\)$/, '');
       let newSlot = false;
       if (o.kind === 'role') {
@@ -3795,8 +3858,9 @@
       // Set the date ourselves on first render: browsers can refill text boxes after a reload with stale values.
       if (dateEl && !dateEl.dataset.ready) {
         dateEl.dataset.ready = '1';
-        LEDGER_DATE_FIELDS.forEach(id => { const el = document.getElementById(id); if (el) { el.value = currentLedgerDate(); el.title = 'Date (leave blank for this month)'; } });
+        LEDGER_DATE_FIELDS.forEach(id => { const el = document.getElementById(id); if (el) el.value = currentLedgerDate(); });
       }
+      syncLedgerDatePlaceholders();
       syncLedgerForm();
       renderLedgerTotals();
       if (ledgerView === 'gig') { renderGigs(box); return; }
@@ -3848,13 +3912,13 @@
         return `<div class="lg-group ${open ? 'is-open' : ''}" data-idx="${i}">
             <div class="lg-group-row">
             ${ledgerGroupGripHtml(i, groups.length)}
-            <button type="button" class="lg-group-head" onclick="toggleLedgerGroup(${i})" aria-expanded="${open}">
+            ${ledgerRenaming === g.date ? ledgerRenameHtml(i, g.date) : `<button type="button" class="lg-group-head" onclick="toggleLedgerGroup(${i})" aria-expanded="${open}">
               <span class="lgg-arrow" aria-hidden="true">▼</span>
               <span class="lgg-date">${escapeHtml(g.date || 'No date')}</span>
               <span class="lgg-count">· ${g.entries.length}</span>
               <span class="lgg-net ${net >= 0 ? 'is-gain' : 'is-spend'}">${signed(net)}</span>
               <span class="lgg-bal">bal ${fmtN(balAfter[g.entries[0].id] ?? 0)}</span>
-            </button>
+            </button>${ledgerRenameBtnHtml(i)}`}
             </div>
             <div class="lg-group-body">${g.entries.map(lineHtml).join('')}</div>
           </div>`;

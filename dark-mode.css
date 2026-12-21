@@ -543,6 +543,9 @@ html.theme-dark a.contact-link:hover:where(body.page-sheet, body.page-sheet *),
 html.theme-dark a.contact-link:focus-visible:where(body.page-sheet, body.page-sheet *) { background: #b20000; color: #fff; }
 html.theme-dark .contact-link.is-off:where(body.page-sheet, body.page-sheet *) { border-color: #55555e; color: #9a9aa3; }
 html.theme-dark .contact-pick:where(body.page-sheet, body.page-sheet *) > span { color: #ff4d52; }
+html.theme-dark .lgg-rename:where(body.page-sheet, body.page-sheet *) { color: #6b6b75; border-bottom-color: #2c2c33; }
+html.theme-dark .lgg-rename:hover:where(body.page-sheet, body.page-sheet *),
+html.theme-dark .lgg-rename:focus-visible:where(body.page-sheet, body.page-sheet *) { color: #ff4d52; }
 
 /* ======================= PORTALS: NPCS + LOCATIONS ======================= */
 /* dark mode */
