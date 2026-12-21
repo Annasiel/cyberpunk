@@ -198,7 +198,9 @@
     async function loadAll() {
       if (!home.user || home.loading) return;
       home.loading = true;
-      await Promise.all([loadCharacters(), loadArchs(), loadCampaigns()]);
+      home.sheetsReady = loadCharacters();
+      // "Your characters play in" starts right away instead of waiting for the character list
+      await Promise.all([home.sheetsReady, loadArchs(), loadCampaigns(), loadJoinedCampaigns()]);
       home.loading = false;
     }
 
@@ -227,7 +229,6 @@
             <span class="row-go" aria-hidden="true">›</span>
           </a></li>`;
       }).join('')}</ul>`;
-      loadJoinedCampaigns();
     }
 
     async function loadArchs() {
@@ -250,11 +251,14 @@
         </a></li>`).join('')}</ul>`;
     }
 
+    // The Campaigns box has two parts that load separately: the campaigns you run, and the ones
+    // your characters play in. Each keeps its result and the box is redrawn from both, so whichever
+    // finishes first can't wipe out the other.
     async function loadCampaigns() {
-      const body = document.getElementById('campsBody');
       const { data, error } = await home.client.from('campaigns').select('id, name, join_code, created_at').order('created_at', { ascending: true });
       if (error) {
-        body.innerHTML = `<div id="gmCamps"><p class="note ${notSetUp(error) ? '' : 'bad'}">${esc(notSetUp(error) ? 'Campaigns aren\'t set up yet (campaign-setup.sql).' : error.message)}</p></div><div id="joinedCamps"></div>`;
+        home.gm = { error: notSetUp(error) ? 'Campaigns aren\'t set up yet (campaign-setup.sql).' : error.message, bad: !notSetUp(error), list: [], counts: {} };
+        renderCampaignsBox();
         return;
       }
       const list = Array.isArray(data) ? data : [];
@@ -263,44 +267,76 @@
         const { data: mem } = await home.client.from('campaign_members').select('campaign_id');
         (mem || []).forEach(m => { counts[m.campaign_id] = (counts[m.campaign_id] || 0) + 1; });
       } catch (_) { /* counts are optional */ }
-      document.getElementById('campsCount').textContent = String(list.length); document.getElementById('tileCamps').textContent = String(list.length);
-      const gm = list.length
-        ? `<div class="sub-section-bar">You run</div><ul class="list">${list.map(c => `
-            <li><a class="row" href="${esc(link(PATHS.portal, 'c', c.id))}">
-              <span class="row-main">
-                <span class="row-title">${esc(c.name)}</span>
-                <span class="tags"><span class="tag">${counts[c.id] || 0} PC${(counts[c.id] || 0) === 1 ? '' : 's'}</span><span class="tag line">${esc(c.join_code)}</span></span>
-              </span>
-              <span class="row-go" aria-hidden="true">›</span>
-            </a></li>`).join('')}</ul>`
-        : '<p class="note">No campaigns yet.</p>';
-      const joined = document.getElementById('joinedCamps')?.innerHTML || '';
-      body.innerHTML = `<div id="gmCamps">${gm}</div><div id="joinedCamps">${joined}</div>`;
+      home.gm = { list, counts };
+      renderCampaignsBox();
     }
 
-    // campaigns your characters play in (as a player)
+    // campaigns your characters play in (as a player): one request
     async function loadJoinedCampaigns() {
+      let rows = null;
+      try {
+        const { data, error } = await home.client.rpc('player_campaigns');
+        if (!error) {
+          rows = (Array.isArray(data) ? data : []).map(c => ({ id: c.id, campaign: c.name, who: (Array.isArray(c.characters) ? c.characters : []).join(', ') }));
+        } else if (!(error.code === 'PGRST202' || error.code === '42883' || /player_campaigns/i.test(error.message || ''))) {
+          rows = home.joined || []; // a hiccup: keep what's showing
+        }
+      } catch (_) { rows = home.joined || []; }
+      if (rows === null) rows = await joinedViaSheets(); // databases without the Player Portal functions yet
+      home.joined = rows;
+      renderCampaignsBox();
+    }
+    async function joinedViaSheets() {
+      try { await home.sheetsReady; } catch (_) { /* no characters */ }
       const sheets = (home.sheets || []).slice(0, 40);
-      if (!sheets.length) return;
-      const rows = [];
+      const byId = new Map();
       await Promise.all(sheets.map(async s => {
         try {
           const { data, error } = await home.client.rpc('campaigns_for_sheet', { p_sheet_id: s.id });
           if (error) return;
-          (Array.isArray(data) ? data : []).forEach(c => rows.push({ id: c.id, campaign: c.name, sheet: s }));
+          (Array.isArray(data) ? data : []).forEach(c => {
+            const row = byId.get(c.id) || { id: c.id, campaign: c.name, names: [] };
+            row.names.push((s.handle || '').trim() || 'Unnamed');
+            byId.set(c.id, row);
+          });
         } catch (_) { /* campaigns not set up */ }
       }));
-      const box = document.getElementById('joinedCamps');
-      if (!box || !rows.length) return;
-      rows.sort((a, b) => a.campaign.localeCompare(b.campaign));
-      box.innerHTML = `<div class="sub-section-bar">Your characters play in</div><ul class="list">${rows.map(r => `
-        <li><a class="row" href="${esc(link(PATHS.player, 'c', r.id))}" title="Open in the Player Portal">
-          <span class="row-main">
-            <span class="row-title">${esc(r.campaign)}</span>
-            <span class="row-meta">as ${esc((r.sheet.handle || '').trim() || 'Unnamed')}</span>
-          </span>
-          <span class="row-go" aria-hidden="true">›</span>
-        </a></li>`).join('')}</ul>`;
+      return [...byId.values()].map(r => ({ id: r.id, campaign: r.campaign, who: r.names.join(', ') }));
+    }
+
+    function renderCampaignsBox() {
+      const body = document.getElementById('campsBody');
+      const gm = home.gm, joined = home.joined;
+      if (!gm && !joined) return; // both still loading: keep "Loading…"
+      const runList = gm ? gm.list : [];
+      if (gm && !gm.error) { document.getElementById('campsCount').textContent = String(runList.length); document.getElementById('tileCamps').textContent = String(runList.length); }
+      let html = '';
+      if (gm && gm.error) html += `<p class="note ${gm.bad ? 'bad' : ''}">${esc(gm.error)}</p>`;
+      else if (runList.length) {
+        html += `<div class="sub-section-bar">You run</div><ul class="list">${runList.map(c => `
+            <li><a class="row" href="${esc(link(PATHS.portal, 'c', c.id))}">
+              <span class="row-main">
+                <span class="row-title">${esc(c.name)}</span>
+                <span class="tags"><span class="tag">${gm.counts[c.id] || 0} PC${(gm.counts[c.id] || 0) === 1 ? '' : 's'}</span><span class="tag line">${esc(c.join_code)}</span></span>
+              </span>
+              <span class="row-go" aria-hidden="true">›</span>
+            </a></li>`).join('')}</ul>`;
+      }
+      if (joined && joined.length) {
+        const rows = joined.slice().sort((a, b) => String(a.campaign).localeCompare(String(b.campaign)));
+        html += `<div class="sub-section-bar">Your characters play in</div><ul class="list">${rows.map(r => `
+          <li><a class="row" href="${esc(link(PATHS.player, 'c', r.id))}" title="Open in the Player Portal">
+            <span class="row-main">
+              <span class="row-title">${esc(r.campaign)}</span>
+              ${r.who ? `<span class="row-meta">as ${esc(r.who)}</span>` : ''}
+            </span>
+            <span class="row-go" aria-hidden="true">›</span>
+          </a></li>`).join('')}</ul>`;
+      } else if (!joined && gm && !gm.error) {
+        html += '<p class="note joined-wait">Loading the campaigns you play in…</p>';
+      }
+      if (!html) html = '<p class="note">No campaigns yet.</p>';
+      body.innerHTML = html;
     }
 
     // ---------------------------------------------------------------------
@@ -310,6 +346,7 @@
       const prev = home.user?.id || null;
       home.user = user || null;
       renderAuth();
+      if ((home.user?.id || null) !== prev) { home.gm = null; home.joined = null; home.sheets = []; } // a different account: forget the old lists
       if (home.user && prev !== home.user.id) {
         setTimeout(refreshAccountTheme, 0);
         setTimeout(loadAll, 0);
