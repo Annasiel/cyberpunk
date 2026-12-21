@@ -2512,6 +2512,12 @@ a.char-card:where(body.page-portal, body.page-player, body.page-portal *, body.p
 .link-row:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; align-items: flex-start; gap: 6px; padding: 5px 6px; border: 1px solid #d4d4d8; background: #fafafa; }
 .link-text:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { flex: 1; min-width: 0; font-size: 12px; font-weight: 700; }
 .gig-add.is-linked:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-color: #8fcca3; }
+/* Search + occupation filter row */
+.item-tools:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.item-tools:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .item-search { flex: 1 1 200px; }
+select.occ-filter.field-input:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { width: auto; min-width: 190px; max-width: 100%; padding: 4px 6px; font-size: 12px; }
+.item-tools:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) + .npc-grid,
+.item-tools:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) + .empty-note { margin-top: 10px; }
 
 /* ======================= TOP BAR + TABS (portals + home page) ======================= */
 /* Top bar + tabs, built like the character sheet's (GM portal and home page) */

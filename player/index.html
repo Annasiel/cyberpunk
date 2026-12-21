@@ -459,7 +459,7 @@
           <div class="npc-info">
             <div class="npc-name">${nameOr(n.name, 'Unknown')}</div>
             ${sub ? `<div class="npc-sub">${sub}</div>` : ''}
-            <div class="npc-chips"><span class="chip chip-att">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="chip chip-st">${labelOf(NPC_STATUS, status, '')}</span>` : ''}${myCharacters().some(ch => npcLinkedTo(n, ch)) ? '<span class="chip chip-shared">Contact</span>' : ''}</div>
+            <div class="npc-chips"><span class="chip chip-att">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="chip chip-st">${labelOf(NPC_STATUS, status, '')}</span>` : ''}${npcOccupation(n) ? `<span class="chip chip-line">${escapeHtml(npcOccupation(n))}</span>` : ''}${myCharacters().some(ch => npcLinkedTo(n, ch)) ? '<span class="chip chip-shared">Contact</span>' : ''}</div>
           </div>
         </div>`;
     }
@@ -472,7 +472,7 @@
     function contactAddLink(n, ch) {
       const camp = selectedCampaign();
       const payload = { npcId: n.id, campaignId: camp ? camp.id : app.selectedId, campaign: camp ? camp.name : '', name: String(n.name || '').trim() || 'Unknown',
-        role: String(n.role || '').trim(), faction: String(n.faction || '').trim(), attitude: String(n.attitude || ''), notes: String(n.notes || '').trim() };
+        role: String(n.role || '').trim(), occupation: npcOccupation(n), faction: String(n.faction || '').trim(), attitude: String(n.attitude || ''), notes: String(n.notes || '').trim() };
       const enc = btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       return withParam(withParam(SHEET_URL, 'open', ch.sheetId), 'contact', enc);
     }
@@ -486,9 +486,23 @@
           : `<a class="gig-add" href="${escapeHtml(contactAddLink(n, ch))}" target="_blank" rel="noopener">+ Add to ${who}'s contacts</a>`;
       }).join('')}</div></div>`;
     }
+    const NPC_OCCS = ['Rockerboy', 'Solo', 'Netrunner', 'Tech', 'Medtech', 'Media', 'Exec', 'Lawman', 'Fixer', 'Nomad', 'Other'];
+    function npcOccupation(n) {
+      if (NPC_OCCS.includes(n.occupation)) return n.occupation;
+      if (n.occupation === '') return '';
+      const role = String(n.role || '').toLowerCase();
+      return NPC_OCCS.find(o => o !== 'Other' && new RegExp(`\\b${o.toLowerCase()}s?\\b`).test(role)) || (role.trim() ? 'Other' : '');
+    }
     function npcGridHtml(npcs) {
       if (!npcs.length) return '<p class="empty-note">Nothing shared yet.</p>';
-      return `<div class="npc-grid">${npcs.map(npcCardHtml).join('')}</div>`;
+      const occs = npcs.map(npcOccupation);
+      const want = app.npcOcc || '';
+      const counts = {}; occs.forEach(o => { counts[o] = (counts[o] || 0) + 1; });
+      const opts = [['', `All occupations (${npcs.length})`]].concat(NPC_OCCS.filter(o => counts[o] || o === want).map(o => [o, `${o} (${counts[o] || 0})`]));
+      if (counts[''] || want === '-') opts.push(['-', `Not set (${counts[''] || 0})`]);
+      const shown = npcs.filter((n, i) => !want || (want === '-' ? !occs[i] : occs[i] === want));
+      return `<div class="item-tools"><select class="field-input occ-filter" aria-label="Filter by occupation" onchange="app.npcOcc = this.value; renderBody()">${opts.map(([v, t]) => `<option value="${escapeHtml(v)}" ${v === want ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select></div>
+        ${shown.length ? `<div class="npc-grid">${shown.map(npcCardHtml).join('')}</div>` : '<p class="empty-note">No matches.</p>'}`;
     }
     function locCardHtml(l) {
       const id = escapeHtml(l.id);

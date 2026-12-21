@@ -3987,7 +3987,7 @@
         return {
           npcId: n.npcId.slice(0, 64), campaignId: n.campaignId.slice(0, 64), campaign: txt(n.campaign, 80),
           name: txt(n.name, 120) || 'Unknown', role: txt(n.role, 80), faction: txt(n.faction, 80),
-          attitude: txt(n.attitude, 20), notes: txt(n.notes, 4000),
+          attitude: txt(n.attitude, 20), occupation: txt(n.occupation, 20), notes: txt(n.notes, 4000),
           sheet: String(url.searchParams.get('open') || '').toLowerCase()
         };
       } catch (_) { return null; }
@@ -3995,7 +3995,7 @@
     // campaign NPC -> contact: occupation from the NPC's role when it names one; relationship from attitude
     function contactFieldsForNpc(n) {
       const role = n.role.toLowerCase();
-      const occ = CONTACT_OCCUPATIONS.find(o => o !== 'Other' && new RegExp(`\\b${o.toLowerCase()}s?\\b`).test(role)) || (n.role ? 'Other' : '');
+      const occ = CONTACT_OCCUPATIONS.includes(n.occupation) ? n.occupation : CONTACT_OCCUPATIONS.find(o => o !== 'Other' && new RegExp(`\\b${o.toLowerCase()}s?\\b`).test(role)) || (n.role ? 'Other' : '');
       const relationship = n.attitude === 'hostile' ? 'Enemy' : (n.attitude === 'friendly' || n.attitude === 'ally') ? 'Friend' : 'Contact';
       return { relationship, occupation: occ, type: relationship };
     }
