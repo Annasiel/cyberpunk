@@ -7213,6 +7213,13 @@
     async function checkActiveCloudSheetForUpdates() {
       if (!activeCloudSheetId || String(activeCloudSheetId).startsWith('local_')) return;
       if (!sbClient || isAutosavingCloud || isApplyingRemoteCloudUpdate || isCheckingLiveUpdate) return;
+      // someone else's sheet left linked from before sheets were private: stop following it
+      if (activeCloudSheetUserId && currentSupabaseUser && activeCloudSheetUserId !== currentSupabaseUser.id) {
+        activeCloudSheetId = null; activeCloudSheetUserId = null; activeCloudSheetUpdatedAt = null;
+        subscribeToActiveCloudSheet(null);
+        updateSupabaseUiStatus();
+        return;
+      }
       if (isActiveSheetOwnedByCurrentUser() && autosaveDebounceTimer) return;
 
       isCheckingLiveUpdate = true;
@@ -7929,9 +7936,16 @@
       }));
 
       try {
+        // only your own sheets (the database enforces this too: see sheet-privacy-setup.sql)
+        if (!currentSupabaseUser) {
+          cachedCloudSheets = localRows;
+          renderSupabaseSheetsList();
+          return;
+        }
         const { data, error } = await sbClient
           .from(cfg.table)
           .select('id, user_id, handle, role, updated_at')
+          .eq('user_id', currentSupabaseUser.id)
           .order('updated_at', { ascending: false });
 
         if (error) throw error;
@@ -8076,13 +8090,16 @@
           data = foundLocal;
         } else {
           if (!sbClient) return;
+          if (!currentSupabaseUser) { showToast('SIGN IN TO LOAD YOUR SHEETS'); return; }
           const res = await sbClient
             .from(cfg.table)
             .select('id, user_id, handle, sheet_data, updated_at')
             .eq('id', sheetId)
-            .single();
+            .eq('user_id', currentSupabaseUser.id)
+            .maybeSingle();
 
           if (res.error) throw res.error;
+          if (!res.data) { showToast('THAT SHEET ISN\'T ONE OF YOURS'); return; }
           data = res.data;
         }
 
