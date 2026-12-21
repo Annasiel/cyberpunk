@@ -3863,11 +3863,27 @@
 
 
     // ---------- Contacts ----------
-    const CONTACT_TYPES = ['Contact', 'Fixer', 'Friend', 'Enemy', 'Lover', 'Family', 'Corp', 'Gang', 'Other'];
+    const CONTACT_RELATIONSHIPS = ['Contact', 'Friend', 'Enemy', 'Lover', 'Family', 'Associate', 'Gang', 'Other'];
+    const CONTACT_OCCUPATIONS = ['Rockerboy', 'Solo', 'Netrunner', 'Tech', 'Medtech', 'Media', 'Exec', 'Lawman', 'Fixer', 'Nomad', 'Other'];
+    // Contacts used to have one "type" mixing who they are to you and what they do; split it.
+    // (type is still written, as the relationship, for anything older that reads it.)
+    const OLD_CONTACT_TYPE = { Fixer: ['Contact', 'Fixer'], Corp: ['Contact', 'Exec'] };
+    function normalizeContact(c) {
+      if (!c || typeof c !== 'object') return c;
+      if (!CONTACT_RELATIONSHIPS.includes(c.relationship)) {
+        const old = OLD_CONTACT_TYPE[c.type];
+        c.relationship = old ? old[0] : CONTACT_RELATIONSHIPS.includes(c.type) ? c.type : 'Contact';
+        if (old && !c.occupation) c.occupation = old[1];
+      }
+      if (c.occupation && !CONTACT_OCCUPATIONS.includes(c.occupation)) c.occupation = 'Other';
+      if (!c.occupation) c.occupation = '';
+      c.type = c.relationship;
+      return c;
+    }
 
     function addContact() {
       if (!Array.isArray(state.contacts)) state.contacts = [];
-      state.contacts.push({ id: `ct_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name: '', type: 'Contact', notes: '' });
+      state.contacts.push({ id: `ct_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name: '', relationship: 'Contact', occupation: '', type: 'Contact', notes: '' });
       renderContacts();
       scheduleLocalSave();
       const inputs = document.querySelectorAll('#contactsList .contact-name');
@@ -3878,7 +3894,7 @@
       const c = (state.contacts || []).find(x => x.id === id);
       if (!c) return;
       c[field] = String(value);
-      if (field === 'type') renderContacts();
+      if (field === 'relationship') { c.type = c.relationship; renderContacts(); }
       scheduleLocalSave();
     }
 
@@ -3896,12 +3912,17 @@
       if (count) count.textContent = String(list.length);
       if (!list.length) { box.innerHTML = '<div class="text-[11px] text-netred-muted italic">No contacts.</div>'; return; }
       box.innerHTML = list.map(c => {
-        const type = CONTACT_TYPES.includes(c.type) ? c.type : 'Other';
-        return `<div class="contact-card t-${type.toLowerCase()}">
+        normalizeContact(c);
+        const rel = c.relationship, occ = c.occupation;
+        return `<div class="contact-card t-${rel.toLowerCase()}">
           <div class="contact-head">
             <input type="text" value="${escapeHtml(c.name || '')}" placeholder="Name / handle" oninput="updateContact('${c.id}', 'name', this.value)" class="contact-name field-input flex-1 min-w-[8rem] py-0.5 text-[12px] font-black" />
-            <div class="w-[7.5rem]"><select onchange="updateContact('${c.id}', 'type', this.value)" class="field-input w-full py-0.5 text-[11px]" aria-label="Relationship">
-              ${CONTACT_TYPES.map(t => `<option value="${t}" ${t === type ? 'selected' : ''}>${t}</option>`).join('')}
+            <div class="contact-pick"><span>Relationship</span><select onchange="updateContact('${c.id}', 'relationship', this.value)" class="field-input w-full py-0.5 text-[11px]" aria-label="Relationship">
+              ${CONTACT_RELATIONSHIPS.map(t => `<option value="${t}" ${t === rel ? 'selected' : ''}>${t}</option>`).join('')}
+            </select></div>
+            <div class="contact-pick"><span>Occupation</span><select onchange="updateContact('${c.id}', 'occupation', this.value)" class="field-input w-full py-0.5 text-[11px]" aria-label="Occupation">
+              <option value="" ${occ ? '' : 'selected'}>—</option>
+              ${CONTACT_OCCUPATIONS.map(t => `<option value="${t}" ${t === occ ? 'selected' : ''}>${t}</option>`).join('')}
             </select></div>
             <button type="button" onclick="removeContact('${c.id}')" class="btn-remove-x shrink-0 no-print" title="Remove contact">×</button>
           </div>
@@ -3971,13 +3992,12 @@
         };
       } catch (_) { return null; }
     })();
-    function contactTypeForNpc(n) {
+    // campaign NPC -> contact: occupation from the NPC's role when it names one; relationship from attitude
+    function contactFieldsForNpc(n) {
       const role = n.role.toLowerCase();
-      if (n.attitude === 'hostile') return 'Enemy';
-      if (/\bfixer\b/.test(role)) return 'Fixer';
-      if (/\b(corp|corpo|exec)\b/.test(role)) return 'Corp';
-      if (n.attitude === 'ally' || n.attitude === 'friendly') return 'Friend';
-      return 'Contact';
+      const occ = CONTACT_OCCUPATIONS.find(o => o !== 'Other' && new RegExp(`\\b${o.toLowerCase()}s?\\b`).test(role)) || (n.role ? 'Other' : '');
+      const relationship = n.attitude === 'hostile' ? 'Enemy' : (n.attitude === 'friendly' || n.attitude === 'ally') ? 'Friend' : 'Contact';
+      return { relationship, occupation: occ, type: relationship };
     }
     function maybeImportContact() {
       const n = sheetContactPending;
@@ -4010,7 +4030,7 @@
       const about = [n.role, n.faction].filter(Boolean).join(' · ');
       state.contacts.push({
         id: `ct_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
-        name: n.name, type: contactTypeForNpc(n), notes: [about, n.notes].filter(Boolean).join('\n'),
+        name: n.name, ...contactFieldsForNpc(n), notes: [about, n.notes].filter(Boolean).join('\n'),
         campaignId: n.campaignId, campaignNpcId: n.npcId, campaign: n.campaign
       });
       renderContacts();
@@ -4932,8 +4952,9 @@
       // contacts: who they know, enemies flagged
       const ctRows = (Array.isArray(state.contacts) ? state.contacts : []).filter(c => c && (String(c.name || '').trim() || String(c.notes || '').trim()))
         .map(c => {
-          const type = (typeof CONTACT_TYPES !== 'undefined' && CONTACT_TYPES.includes(c.type)) ? c.type : 'Other';
-          return `<li class="${type === 'Enemy' ? 'is-bad' : ''}"><span>${esc(String(c.name || '').trim() || 'Unnamed')} <i>${esc(type.toLowerCase())}</i></span><b class="gm-pre">${esc(String(c.notes || '').trim() || '—')}</b></li>`;
+          const n = typeof normalizeContact === 'function' ? normalizeContact({ ...c }) : { relationship: c.type || 'Contact', occupation: '' };
+          const tag = [n.relationship, n.occupation].filter(Boolean).join(' · ');
+          return `<li class="${n.relationship === 'Enemy' ? 'is-bad' : ''}"><span>${esc(String(c.name || '').trim() || 'Unnamed')} <i>${esc(tag.toLowerCase())}</i></span><b class="gm-pre">${esc(String(c.notes || '').trim() || '—')}</b></li>`;
         });
       if (ctRows.length) cards.push(gmSection(`CONTACTS <small>${ctRows.length}</small>`, `<ul class="gm-list">${ctRows.join('')}</ul>`));
 

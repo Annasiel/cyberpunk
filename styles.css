@@ -2235,6 +2235,9 @@ button.char-swap-btn:where(body.page-netarch, body.page-netarch *) { flex-shrink
 a.contact-link:hover:where(body.page-sheet, body.page-sheet *),
 a.contact-link:focus-visible:where(body.page-sheet, body.page-sheet *) { background: #b20000; color: #fff; outline: none; }
 .contact-link.is-off:where(body.page-sheet, body.page-sheet *) { border-color: #999; color: #666; }
+/* Contact: relationship + occupation */
+.contact-pick:where(body.page-sheet, body.page-sheet *) { width: 7.5rem; flex: 0 0 auto; display: flex; flex-direction: column; gap: 1px; }
+.contact-pick:where(body.page-sheet, body.page-sheet *) > span { font-family: "Courier New", Courier, monospace; font-size: 8px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: #b20000; line-height: 1; }
 
 /* ======================= PORTALS: NPCS + LOCATIONS ======================= */
 /* Campaign tabs: in the top bar, after Home */

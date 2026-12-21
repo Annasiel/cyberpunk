@@ -841,7 +841,7 @@
           const note = String(l.contact.notes || '').trim();
           return `<div class="link-row">
             <span class="chip chip-line">${escapeHtml(l.handle)}</span>
-            <span class="link-text">${escapeHtml(String(l.contact.name || '').trim() || 'Unnamed')}${l.contact.type ? ` · ${escapeHtml(l.contact.type)}` : ''}${note ? `<small>${escapeHtml(note)}</small>` : ''}</span>
+            <span class="link-text">${escapeHtml(String(l.contact.name || '').trim() || 'Unnamed')} · ${escapeHtml(contactKindText(l.contact))}${note ? `<small>${escapeHtml(note)}</small>` : ''}</span>
             ${canView ? `<button type="button" class="btn-outline f-open" onclick="openViewer(${idx})">VIEW SHEET</button>` : ''}
           </div>`;
         }).join('')}</div></div>`;
@@ -871,7 +871,7 @@
               const npc = contactLinkedNpc(p, ct);
               const note = String(ct.notes || '').trim();
               return `<li class="pick-row">
-                <span class="pick-main"><b>${escapeHtml(String(ct.name || '').trim() || 'Unnamed')}</b>${ct.type ? `<span class="chip chip-line">${escapeHtml(ct.type)}</span>` : ''}${note ? `<small>${escapeHtml(note)}</small>` : ''}</span>
+                <span class="pick-main"><b>${escapeHtml(String(ct.name || '').trim() || 'Unnamed')}</b><span class="chip chip-line">${escapeHtml(contactKindText(ct))}</span>${note ? `<small>${escapeHtml(note)}</small>` : ''}</span>
                 ${npc ? `<button type="button" class="btn-outline f-open" onclick="closeContactPicker(); openItem('${escapeHtml(npc.id)}')">&#10003; NPC</button>`
                       : `<button type="button" class="btn-red f-open" onclick="addNpcFromContact('${escapeHtml(p.sheetId)}', '${escapeHtml(ct.id)}')">+ ADD</button>`}
               </li>`;
@@ -880,16 +880,26 @@
       }).join('');
     }
     const CONTACT_ATTITUDE = { Enemy: 'hostile', Friend: 'friendly', Lover: 'friendly', Family: 'friendly' };
+    const CONTACT_RELS = ['Contact', 'Friend', 'Enemy', 'Lover', 'Family', 'Associate', 'Gang', 'Other'];
+    const CONTACT_OCCS = ['Rockerboy', 'Solo', 'Netrunner', 'Tech', 'Medtech', 'Media', 'Exec', 'Lawman', 'Fixer', 'Nomad', 'Other'];
+    // sheets saved before contacts had Relationship + Occupation have one "type" (Fixer, Corp, Friend…)
+    function contactKind(ct) {
+      const old = { Fixer: ['Contact', 'Fixer'], Corp: ['Contact', 'Exec'] }[ct.type];
+      const relationship = CONTACT_RELS.includes(ct.relationship) ? ct.relationship : old ? old[0] : CONTACT_RELS.includes(ct.type) ? ct.type : 'Contact';
+      const occupation = CONTACT_OCCS.includes(ct.occupation) ? ct.occupation : (!ct.relationship && old) ? old[1] : '';
+      return { relationship, occupation };
+    }
+    const contactKindText = ct => { const k = contactKind(ct); return [k.relationship, k.occupation].filter(Boolean).join(' · '); };
     async function addNpcFromContact(sheetId, contactId) {
       const p = (app.playerContacts || []).find(x => x.sheetId === sheetId);
       const ct = p && (p.contacts || []).find(x => x.id === contactId);
       if (!p || !ct) return;
       if (contactLinkedNpc(p, ct)) { renderContactPicker(); return; }
-      const type = String(ct.type || '').trim();
+      const k = contactKind(ct);
       closeContactPicker();
       await addItem('npc', {
-        name: String(ct.name || '').trim(), role: ['Fixer', 'Corp', 'Gang'].includes(type) ? type : '', faction: '',
-        status: 'active', attitude: CONTACT_ATTITUDE[type] || 'neutral', stats: {}, skills: [], weapons: [],
+        name: String(ct.name || '').trim(), role: k.occupation && k.occupation !== 'Other' ? k.occupation : '', faction: '',
+        status: 'active', attitude: CONTACT_ATTITUDE[k.relationship] || 'neutral', stats: {}, skills: [], weapons: [],
         notes: String(ct.notes || '').trim(), publicNotes: '',
         fromContact: { sheetId: p.sheetId, contactId: ct.id, handle: p.handle }
       });
