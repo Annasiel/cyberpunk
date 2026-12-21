@@ -121,11 +121,16 @@
     const ATTITUDES = [['hostile', 'Hostile'], ['unfriendly', 'Unfriendly'], ['neutral', 'Neutral'], ['friendly', 'Friendly'], ['ally', 'Ally']];
 
     // ?c=<campaign id> (from the site's home page): open that campaign
+    // ?npc=<id> as well (from a linked contact on a sheet): open that NPC
+    let npcFromLink = '';
     (function takeCampaignFromLink() {
       try {
         const url = new URL(location.href);
         const id = (url.searchParams.get('c') || '').trim();
-        if (!id) return;
+        const npc = (url.searchParams.get('npc') || '').trim();
+        if (/^[0-9a-f-]{36}$/i.test(npc)) npcFromLink = npc.toLowerCase();
+        url.searchParams.delete('npc');
+        if (!id) { history.replaceState(null, '', url.pathname + url.search + url.hash); return; }
         if (/^[0-9a-f-]{36}$/i.test(id)) localStorage.setItem(SELECTED_KEY, id.toLowerCase());
         url.searchParams.delete('c');
         history.replaceState(null, '', url.pathname + url.search + url.hash);
@@ -340,6 +345,13 @@
         app.view = data || null; app.viewError = ''; app.viewSig = sig;
         app.viewFor = c.id;
         if (changed) redrawView(); // nothing changed: leave the page alone (no flicker, scroll kept)
+        if (npcFromLink) {
+          const want = npcFromLink; npcFromLink = '';
+          if ((app.view?.npcs || []).some(n => String(n.id).toLowerCase() === want)) {
+            const n = app.view.npcs.find(x => String(x.id).toLowerCase() === want);
+            setTab('npcs'); openDetail('npc', n.id);
+          } else showToast('That NPC isn\'t shared with you.');
+        }
       }
       app.viewFor = c.id;
       if (again) loadView(true);
@@ -447,9 +459,32 @@
           <div class="npc-info">
             <div class="npc-name">${nameOr(n.name, 'Unknown')}</div>
             ${sub ? `<div class="npc-sub">${sub}</div>` : ''}
-            <div class="npc-chips"><span class="chip chip-att">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="chip chip-st">${labelOf(NPC_STATUS, status, '')}</span>` : ''}</div>
+            <div class="npc-chips"><span class="chip chip-att">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="chip chip-st">${labelOf(NPC_STATUS, status, '')}</span>` : ''}${myCharacters().some(ch => npcLinkedTo(n, ch)) ? '<span class="chip chip-shared">Contact</span>' : ''}</div>
           </div>
         </div>`;
+    }
+    // ---- NPCs <-> your characters' contacts ----
+    // Linked when you added the NPC to a character's contacts here, or the GM made the NPC
+    // from one of that character's contacts.
+    function npcLinkedTo(n, ch) {
+      return (Array.isArray(ch.contactNpcs) && ch.contactNpcs.includes(n.id)) || (n.fromSheetId && n.fromSheetId === ch.sheetId);
+    }
+    function contactAddLink(n, ch) {
+      const camp = selectedCampaign();
+      const payload = { npcId: n.id, campaignId: camp ? camp.id : app.selectedId, campaign: camp ? camp.name : '', name: String(n.name || '').trim() || 'Unknown',
+        role: String(n.role || '').trim(), faction: String(n.faction || '').trim(), attitude: String(n.attitude || ''), notes: String(n.notes || '').trim() };
+      const enc = btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      return withParam(withParam(SHEET_URL, 'open', ch.sheetId), 'contact', enc);
+    }
+    function npcContactButtons(n) {
+      const mine = myCharacters();
+      if (!mine.length) return '';
+      return `<div class="f-field"><span class="f-label">Contacts</span><div class="gig-adds">${mine.map(ch => {
+        const who = escapeHtml(String(ch.handle || '').trim() || 'your sheet');
+        return npcLinkedTo(n, ch)
+          ? `<a class="gig-add is-linked" href="${escapeHtml(withParam(SHEET_URL, 'open', ch.sheetId) + '#notes')}" target="_blank" rel="noopener">&#9741; In ${who}'s contacts &rsaquo;</a>`
+          : `<a class="gig-add" href="${escapeHtml(contactAddLink(n, ch))}" target="_blank" rel="noopener">+ Add to ${who}'s contacts</a>`;
+      }).join('')}</div></div>`;
     }
     function npcGridHtml(npcs) {
       if (!npcs.length) return '<p class="empty-note">Nothing shared yet.</p>';
@@ -656,7 +691,8 @@
             </div>
           </div>
           ${textBlock('Notes', item.notes)}
-          ${foundAt.length ? `<div class="f-field"><span class="f-label">Found at</span><div class="npc-chips">${foundAt.map(l => chipBtn('location', l, 'Unknown place')).join('')}</div></div>` : ''}`;
+          ${foundAt.length ? `<div class="f-field"><span class="f-label">Found at</span><div class="npc-chips">${foundAt.map(l => chipBtn('location', l, 'Unknown place')).join('')}</div></div>` : ''}
+          ${npcContactButtons(item)}`;
       } else {
         const here = npcs.filter(n => Array.isArray(item.npcIds) && item.npcIds.includes(n.id));
         body.innerHTML = `

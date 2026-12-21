@@ -537,6 +537,12 @@ html.theme-dark .char-hp.is-hurt:where(body.page-netarch, body.page-netarch *) .
   html.theme-dark .runner-banner.is-mine:where(body.page-netarch, body.page-netarch *) { background: #000000; border-left-color: var(--dm-red); }
 }
 
+/* ======================= CHARACTER SHEET: CAMPAIGN LINKS ======================= */
+html.theme-dark .contact-link:where(body.page-sheet, body.page-sheet *) { background: #18181c; border-color: #ff4d52; color: #ff4d52; }
+html.theme-dark a.contact-link:hover:where(body.page-sheet, body.page-sheet *),
+html.theme-dark a.contact-link:focus-visible:where(body.page-sheet, body.page-sheet *) { background: #b20000; color: #fff; }
+html.theme-dark .contact-link.is-off:where(body.page-sheet, body.page-sheet *) { border-color: #55555e; color: #9a9aa3; }
+
 /* ======================= PORTALS: NPCS + LOCATIONS ======================= */
 /* dark mode */
 html.theme-dark .detail-msg:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-top-color: #2c2c33; }
@@ -617,6 +623,13 @@ html.theme-dark .hq-log:where(body.page-portal, body.page-player, body.page-port
 html.theme-dark .hq-log:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) li > b { color: #4ade80; }
 html.theme-dark .hq-log:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) li > b.is-neg { color: #ff4d52; }
 html.theme-dark .hq-log-date:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { color: #8a8a94; }
+html.theme-dark .sub-box:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #18181c; border-color: #3a3a42; }
+html.theme-dark .sub-box-bar:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #0b0b0d; }
+html.theme-dark .pick-row:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-color: #2a2a30; }
+html.theme-dark .pick-main:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) small,
+html.theme-dark .link-text:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) small { color: #9a9aa3; }
+html.theme-dark .link-row:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #141417; border-color: #3a3a42; }
+html.theme-dark .gig-add.is-linked:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-color: #24583a; }
 
 /* ======================= TOP BAR + TABS (portals + home page) ======================= */
 html.theme-dark .sheet-topbar:where(body.page-portal, body.page-player, body.page-home, body.page-portal *, body.page-player *, body.page-home *) .sheet-tabs-desktop { box-shadow: none; }

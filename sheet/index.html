@@ -148,6 +148,23 @@
     </div>
   </div>
 
+  <!-- Add a campaign NPC to Contacts (from the Player Portal) -->
+  <div id="contactImportModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4" onclick="if (event.target === this) closeContactImport()">
+    <div class="red-box max-w-md w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)]">
+      <div class="section-bar">
+        <span>ADD CONTACT</span>
+        <span id="contactImportCampaign"></span>
+      </div>
+      <div class="p-4 space-y-4">
+        <p id="contactImportText" class="text-xs font-bold text-netred-ink leading-relaxed"></p>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeContactImport()" class="btn-outline">CANCEL</button>
+          <button type="button" onclick="confirmContactImport()" class="btn-red">ADD CONTACT</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Custom Cyberware Creator Modal -->
   <div id="customCyberwareModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4">
     <div class="red-box max-w-lg w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)] max-h-[90vh] overflow-y-auto">
@@ -3888,10 +3905,121 @@
             </select></div>
             <button type="button" onclick="removeContact('${c.id}')" class="btn-remove-x shrink-0 no-print" title="Remove contact">×</button>
           </div>
+          ${contactLinkHtml(c)}
           <div class="p-2"><textarea rows="1" placeholder="Where to find them, what they owe, notes..." oninput="updateContact('${c.id}', 'notes', this.value)" class="auto-grow field-input w-full text-[11px]">${escapeHtml(c.notes || '')}</textarea></div>
         </div>`;
       }).join('');
       enhanceAllSelects(box);
+      ensureContactLinks();
+    }
+
+    // ---------- Contacts linked to campaign NPCs ----------
+    // Two ways a contact gets linked: added from an NPC in the Player Portal (the contact keeps
+    // campaignId + campaignNpcId), or the GM made an NPC from this contact in the GM Portal.
+    // The database says which links point at NPCs the GM shares; those open the NPC in the portal.
+    const PLAYER_PORTAL_URL = 'https://annasiel.github.io/cyberpunk/player/';
+    let contactLinks = { key: '', loading: '', byContact: {} };
+    function contactLinkHtml(c) {
+      if (document.documentElement.classList.contains('gm-mode')) return '';
+      const links = (contactLinks.byContact[c.id] || []).slice();
+      if (c.campaignNpcId && !links.some(l => l.npcId === c.campaignNpcId)) links.push({ npcId: c.campaignNpcId, campaignId: c.campaignId, campaign: c.campaign, offline: true });
+      if (!links.length) return '';
+      return `<div class="contact-links no-print">${links.map(l => {
+        const label = `Campaign NPC${l.campaign ? ` · ${escapeHtml(l.campaign)}` : ''}`;
+        if (l.offline || !l.campaignId) return `<span class="contact-link is-off" title="Linked to a campaign NPC">&#9741; ${label}</span>`;
+        const href = `${PLAYER_PORTAL_URL}?c=${encodeURIComponent(l.campaignId)}&npc=${encodeURIComponent(l.npcId)}`;
+        return `<a class="contact-link" href="${escapeHtml(href)}" target="_blank" rel="noopener" title="Open in the Player Portal">&#9741; ${label} &rsaquo;</a>`;
+      }).join('')}</div>`;
+    }
+    function ensureContactLinks(force) {
+      if (document.documentElement.classList.contains('gm-mode')) return;
+      const sheetId = String(activeCloudSheetId || '');
+      const userId = currentSupabaseUser?.id || '';
+      const key = sheetId && userId && sbClient ? `${userId}|${sheetId}` : '';
+      if (!key) { if (contactLinks.key) { contactLinks = { key: '', loading: '', byContact: {} }; renderContacts(); } return; }
+      if (!force && (contactLinks.key === key || contactLinks.loading === key)) return;
+      contactLinks.loading = key;
+      Promise.resolve(sbClient.rpc('sheet_campaign_links', { p_sheet_id: sheetId })).then(({ data, error }) => {
+        if (contactLinks.loading === key) contactLinks.loading = '';
+        if (error) return; // older database: links still show from the contact itself
+        if (String(activeCloudSheetId || '') !== sheetId) return;
+        const byContact = {};
+        (Array.isArray(data) ? data : []).forEach(l => { if (l && l.contactId) (byContact[l.contactId] = byContact[l.contactId] || []).push(l); });
+        const changed = contactLinks.key !== key || JSON.stringify(byContact) !== JSON.stringify(contactLinks.byContact);
+        contactLinks = { key, loading: '', byContact };
+        if (changed) renderContacts();
+      }).catch(() => { if (contactLinks.loading === key) contactLinks.loading = ''; });
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) ensureContactLinks(true); });
+
+    // ?contact=<packed NPC> (with ?open=, from the Player Portal): offer to add a campaign NPC to Contacts
+    let sheetContactPending = (() => {
+      try {
+        const url = new URL(location.href);
+        const raw = url.searchParams.get('contact');
+        if (!raw || url.searchParams.get('gm')) return null;
+        url.searchParams.delete('contact');
+        history.replaceState(null, '', url.pathname + url.search + url.hash);
+        const n = JSON.parse(decodeURIComponent(escape(atob(raw.replace(/-/g, '+').replace(/_/g, '/')))));
+        if (!n || typeof n.npcId !== 'string' || typeof n.campaignId !== 'string') return null;
+        const txt = (v, max) => String(v || '').trim().slice(0, max);
+        return {
+          npcId: n.npcId.slice(0, 64), campaignId: n.campaignId.slice(0, 64), campaign: txt(n.campaign, 80),
+          name: txt(n.name, 120) || 'Unknown', role: txt(n.role, 80), faction: txt(n.faction, 80),
+          attitude: txt(n.attitude, 20), notes: txt(n.notes, 4000),
+          sheet: String(url.searchParams.get('open') || '').toLowerCase()
+        };
+      } catch (_) { return null; }
+    })();
+    function contactTypeForNpc(n) {
+      const role = n.role.toLowerCase();
+      if (n.attitude === 'hostile') return 'Enemy';
+      if (/\bfixer\b/.test(role)) return 'Fixer';
+      if (/\b(corp|corpo|exec)\b/.test(role)) return 'Corp';
+      if (n.attitude === 'ally' || n.attitude === 'friendly') return 'Friend';
+      return 'Contact';
+    }
+    function maybeImportContact() {
+      const n = sheetContactPending;
+      if (!n || document.documentElement.classList.contains('gm-mode')) return;
+      if (sheetOpenPending) return; // that character is still loading
+      if (n.sheet && String(activeCloudSheetId || '').toLowerCase() !== n.sheet) return;
+      if (!document.getElementById('contactImportModal')?.classList.contains('hidden')) return;
+      const handle = String(state.identity?.handle || '').trim() || 'this character';
+      const list = Array.isArray(state.contacts) ? state.contacts : [];
+      if (list.some(c => c.campaignNpcId === n.npcId) || Object.values(contactLinks.byContact).some(ls => ls.some(l => l.npcId === n.npcId))) {
+        sheetContactPending = null;
+        showSheetTab('notes');
+        showToast(`Already in ${handle}'s contacts.`);
+        return;
+      }
+      document.getElementById('contactImportCampaign').textContent = n.campaign.toUpperCase();
+      document.getElementById('contactImportText').textContent = `Add ${n.name} to ${handle}'s contacts?`;
+      document.getElementById('contactImportModal').classList.remove('hidden');
+    }
+    function closeContactImport() {
+      sheetContactPending = null;
+      document.getElementById('contactImportModal')?.classList.add('hidden');
+    }
+    function confirmContactImport() {
+      const n = sheetContactPending;
+      closeContactImport();
+      if (!n) return;
+      if (!Array.isArray(state.contacts)) state.contacts = [];
+      if (state.contacts.some(c => c.campaignNpcId === n.npcId)) return;
+      const about = [n.role, n.faction].filter(Boolean).join(' · ');
+      state.contacts.push({
+        id: `ct_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+        name: n.name, type: contactTypeForNpc(n), notes: [about, n.notes].filter(Boolean).join('\n'),
+        campaignId: n.campaignId, campaignNpcId: n.npcId, campaign: n.campaign
+      });
+      renderContacts();
+      scheduleLocalSave();
+      scheduleCloudAutosave();
+      showSheetTab('notes');
+      setTimeout(() => document.getElementById('contactsSection')?.scrollIntoView({ block: 'start' }), 50);
+      showToast(`Contact added: ${n.name}.`);
+      setTimeout(() => ensureContactLinks(true), 2500); // once the save is in, pick up the live link
     }
 
     // ---------- Reputation ----------
@@ -4990,7 +5118,7 @@
         }
         return;
       }
-      if (String(activeCloudSheetId || '').toLowerCase() === sheetOpenPending) { sheetOpenPending = ''; setTimeout(maybeImportGig, 300); return; }
+      if (String(activeCloudSheetId || '').toLowerCase() === sheetOpenPending) { sheetOpenPending = ''; setTimeout(maybeImportGig, 300); setTimeout(maybeImportContact, 300); return; }
       const id = sheetOpenPending;
       sheetOpenPending = '';
       loadSheetFromSupabase(id);
@@ -7286,6 +7414,7 @@
           if (event === 'SIGNED_IN') syncThemeWithAccount(currentSupabaseUser);
           if (event === 'SIGNED_IN' && cloudSaveDirty) setTimeout(scheduleCloudAutosave, 0);
           updateSupabaseUiStatus();
+          if (typeof ensureContactLinks === 'function') setTimeout(() => ensureContactLinks(), 0);
           if (!document.getElementById('supabaseLoadModal')?.classList.contains('hidden')) {
             renderSupabaseSheetsList();
           }
@@ -7946,6 +8075,8 @@
         closeSupabaseLoadModal();
         showToast(`LOADED SHEET: ${(data.handle || 'EDGERUNNER').toUpperCase()}`);
         if (typeof maybeImportGig === 'function') setTimeout(maybeImportGig, 400);
+        if (typeof maybeImportContact === 'function') setTimeout(maybeImportContact, 400);
+        if (typeof ensureContactLinks === 'function') setTimeout(() => ensureContactLinks(true), 200);
       } catch (err) {
         console.error('Load sheet error:', err);
         showToast(`LOAD FAILED: ${(err?.message || 'ERROR').toUpperCase()}`);

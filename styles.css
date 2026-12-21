@@ -2225,6 +2225,17 @@ button.char-swap-btn:where(body.page-netarch, body.page-netarch *) { flex-shrink
        ===================================================================== */
 .theme-toggle:where(body.page-netarch, body.page-netarch *) .tt-icon { margin-right: 5px; }
 
+/* ======================= CHARACTER SHEET: CAMPAIGN LINKS ======================= */
+/* Contacts linked to a campaign NPC */
+.contact-links:where(body.page-sheet, body.page-sheet *) { display: flex; flex-wrap: wrap; gap: 4px; padding: 5px 8px 0; }
+.contact-link:where(body.page-sheet, body.page-sheet *) {
+  display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; border: 1px solid #b20000; color: #b20000; background: #fff;
+  font-family: "Courier New", Courier, monospace; font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: .03em; text-decoration: none;
+}
+a.contact-link:hover:where(body.page-sheet, body.page-sheet *),
+a.contact-link:focus-visible:where(body.page-sheet, body.page-sheet *) { background: #b20000; color: #fff; outline: none; }
+.contact-link.is-off:where(body.page-sheet, body.page-sheet *) { border-color: #999; color: #666; }
+
 /* ======================= PORTALS: NPCS + LOCATIONS ======================= */
 /* Campaign tabs: in the top bar, after Home */
 .portal-tabs-top:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; gap: 6px; flex: 1 1 auto; min-width: 0; }
@@ -2479,6 +2490,25 @@ a.char-card:where(body.page-portal, body.page-player, body.page-portal *, body.p
   border-top-width: inherit; border-top-style: inherit; border-top-color: inherit;
   transform-origin: 0 0; transform: rotate(-45deg) translateY(calc(-100% - .6px));
 }
+/* Players' contacts picker (GM) and contact links */
+.sub-box:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border: 1.5px solid #111; background: #fff; margin-bottom: 10px; }
+.sub-box-bar:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px; background: #111; color: #fff;
+  font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .05em;
+}
+.sub-box-bar:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) b { font-size: 10px; background: #b20000; padding: 0 6px; }
+.sub-box:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .empty-note { padding: 8px; }
+.pick-list:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { list-style: none; margin: 0; padding: 0; }
+.pick-row:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-top: 1px solid #e4e4e7; }
+.pick-row:first-child:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-top: 0; }
+.pick-main:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 12px; }
+.pick-main:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) small,
+.link-text:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) small { flex-basis: 100%; display: block; font-size: 11px; color: #555; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pick-row:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .f-open { flex: 0 0 auto; padding: 2px 8px; font-size: 10px; }
+.link-list:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; flex-direction: column; gap: 6px; }
+.link-row:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; align-items: flex-start; gap: 6px; padding: 5px 6px; border: 1px solid #d4d4d8; background: #fafafa; }
+.link-text:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { flex: 1; min-width: 0; font-size: 12px; font-weight: 700; }
+.gig-add.is-linked:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-color: #8fcca3; }
 
 /* ======================= TOP BAR + TABS (portals + home page) ======================= */
 /* Top bar + tabs, built like the character sheet's (GM portal and home page) */

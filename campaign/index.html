@@ -128,6 +128,19 @@
     </div>
   </div>
 
+  <!-- Players' contacts -> NPCs -->
+  <div id="contactPicker" class="item-modal hidden" role="dialog" aria-modal="true" aria-labelledby="contactPickerTitle" onclick="if (event.target === this) closeContactPicker()">
+    <div class="red-box item-box">
+      <div class="section-bar">
+        <div class="section-bar-title"><span id="contactPickerTitle">PLAYERS' CONTACTS</span></div>
+        <div class="section-bar-meta">
+          <button type="button" onclick="closeContactPicker()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">DONE</button>
+        </div>
+      </div>
+      <div id="contactPickerBody" class="item-body"></div>
+    </div>
+  </div>
+
   <!-- Confirm / text box (in the page, like the character sheet's) -->
   <div id="portalDialog" class="portal-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="pdTitle" onclick="if (event.target === this) dialogDone(false)">
     <div class="red-box max-w-md w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)]">
@@ -375,7 +388,7 @@
       app.selectedId = id;
       try { localStorage.setItem(SELECTED_KEY, id); } catch (_) { /* storage off */ }
       app.characters = []; app.charsFor = null; app.msg = '';
-      flushSaves(); app.items = []; app.itemsFor = null; app.itemsError = '';
+      flushSaves(); app.items = []; app.itemsFor = null; app.itemsError = ''; app.playerContacts = []; app.contactsFor = null; app.contactsError = '';
       renderCampaignList();
       renderDetail();
       loadCharacters();
@@ -638,7 +651,7 @@
     const ATTITUDES = [['hostile', 'Hostile'], ['unfriendly', 'Unfriendly'], ['neutral', 'Neutral'], ['friendly', 'Friendly'], ['ally', 'Ally']];
     Object.assign(app, {
       tab: (() => { try { const t = localStorage.getItem(TAB_KEY); return TABS.some(x => x[0] === t) ? t : 'characters'; } catch (_) { return 'characters'; } })(),
-      items: [], itemsFor: null, itemsLoading: null, itemsError: '',
+      items: [], itemsFor: null, itemsLoading: null, itemsError: '', playerContacts: [], contactsFor: null, contactsLoading: null, contactsError: '',
       search: { npcs: '', locations: '', gigs: '' },
       editingId: null, saveTimers: {}, saving: {}, savePending: {}, saveFailed: {}, saveWaiters: {}, liveChannel: null, liveFor: null,
       mySheets: null, myArchs: null
@@ -711,6 +724,7 @@
           <div class="section-bar">
             <div class="section-bar-title"><span>${k.title}</span></div>
             <div class="section-bar-meta">
+              ${kind === 'npc' ? `<button type="button" onclick="openContactPicker()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">+ FROM PLAYERS</button>` : ''}
               <button type="button" onclick="addItem('${kind}')" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">+ ${k.add}</button>
             </div>
           </div>
@@ -721,7 +735,7 @@
         </section>`;
     }
     function renderTabBody() {
-      if (app.tab === 'npcs') renderNpcGrid();
+      if (app.tab === 'npcs') { renderNpcGrid(); loadPlayerContacts(); }
       else if (app.tab === 'locations') renderLocGrid();
       else if (app.tab === 'gigs') renderGigGrid();
       else if (app.tab === 'hq') renderHq();
@@ -758,7 +772,7 @@
             <div class="npc-info">
               <div class="npc-name">${escapeHtml(String(d.name || '').trim() || 'Unnamed NPC')}</div>
               ${sub ? `<div class="npc-sub">${sub}</div>` : ''}
-              <div class="npc-chips"><span class="chip chip-att">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="chip chip-st">${labelOf(NPC_STATUS, status, '')}</span>` : ''}${d.sheetId ? '<span class="chip chip-line">Sheet</span>' : ''}${d.shared === true ? '<span class="chip chip-shared">Shared</span>' : ''}</div>
+              <div class="npc-chips"><span class="chip chip-att">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="chip chip-st">${labelOf(NPC_STATUS, status, '')}</span>` : ''}${d.sheetId ? '<span class="chip chip-line">Sheet</span>' : ''}${npcContactLinks(n).length ? '<span class="chip chip-line">Contact</span>' : ''}${d.shared === true ? '<span class="chip chip-shared">Shared</span>' : ''}</div>
               ${h.max > 0 ? `<div class="npc-hp" onclick="event.stopPropagation()">
                 <button type="button" class="hp-step" onclick="npcHp('${id}', -1)" aria-label="HP down">−</button>
                 <div class="hp-bar ${h.state}"><i style="width:${h.pct}%"></i><span>${h.hp}/${h.max}</span></div>
@@ -776,6 +790,110 @@
       scheduleSave(it);
       renderNpcGrid();
       if (app.editingId === id) renderItemBody();
+    }
+
+    // ---- NPCs <-> players' contacts ----
+    // A player's contact and a campaign NPC are linked when the player added the NPC to their
+    // contacts (the contact keeps campaignNpcId), or the GM made the NPC from that contact here
+    // (the NPC keeps fromContact). Each side only ever writes its own data.
+    async function loadPlayerContacts(force) {
+      const c = selectedCampaign(); if (!c) return;
+      if (!force && (app.contactsFor === c.id || app.contactsLoading === c.id)) return;
+      app.contactsLoading = c.id;
+      let data = null, error = null;
+      try { ({ data, error } = await app.client.rpc('campaign_player_contacts', { p_campaign_id: c.id })); } catch (e) { error = e; }
+      if (app.contactsLoading === c.id) app.contactsLoading = null;
+      if (app.selectedId !== c.id) return;
+      if (error) {
+        const missing = /campaign_player_contacts|PGRST202|42883/.test(`${error.code || ''} ${error.message || ''}`);
+        app.contactsError = missing ? 'Run the latest campaign-content-setup.sql to use players\' contacts.' : errText(error);
+        app.contactsFor = c.id;
+        renderContactPicker();
+        return;
+      }
+      const list = Array.isArray(data) ? data : [];
+      const changed = app.contactsFor !== c.id || app.contactsError || JSON.stringify(list) !== JSON.stringify(app.playerContacts);
+      app.playerContacts = list; app.contactsError = ''; app.contactsFor = c.id;
+      if (!changed) return;
+      renderContactPicker();
+      if (app.tab === 'npcs') renderNpcGrid();
+      if (app.editingId && findItem(app.editingId)?.kind === 'npc') renderItemBody();
+    }
+    function npcContactLinks(npc) {
+      if (!npc || app.contactsFor !== app.selectedId) return [];
+      const fc = npc.data.fromContact || {};
+      const out = [];
+      (app.playerContacts || []).forEach(p => (p.contacts || []).forEach(ct => {
+        if (ct.campaignNpcId === npc.id || (fc.sheetId === p.sheetId && fc.contactId === ct.id)) out.push({ sheetId: p.sheetId, handle: p.handle, contact: ct });
+      }));
+      return out;
+    }
+    function contactLinkedNpc(p, ct) {
+      return npcItems().find(n => ct.campaignNpcId === n.id || ((n.data.fromContact || {}).sheetId === p.sheetId && n.data.fromContact.contactId === ct.id)) || null;
+    }
+    function npcLinksFieldHtml(npc) {
+      const links = npcContactLinks(npc);
+      if (!links.length) return '';
+      return `<div class="f-field f-wide"><span class="f-label">In players' contacts</span>
+        <div class="link-list">${links.map(l => {
+          const idx = app.characters.findIndex(ch => ch.sheetId === l.sheetId);
+          const canView = idx >= 0 && app.characters[idx].shareToken;
+          const note = String(l.contact.notes || '').trim();
+          return `<div class="link-row">
+            <span class="chip chip-line">${escapeHtml(l.handle)}</span>
+            <span class="link-text">${escapeHtml(String(l.contact.name || '').trim() || 'Unnamed')}${l.contact.type ? ` · ${escapeHtml(l.contact.type)}` : ''}${note ? `<small>${escapeHtml(note)}</small>` : ''}</span>
+            ${canView ? `<button type="button" class="btn-outline f-open" onclick="openViewer(${idx})">VIEW SHEET</button>` : ''}
+          </div>`;
+        }).join('')}</div></div>`;
+    }
+    function openContactPicker() {
+      document.getElementById('contactPicker').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      renderContactPicker();
+      loadPlayerContacts(true);
+    }
+    function closeContactPicker() {
+      document.getElementById('contactPicker').classList.add('hidden');
+      if (!app.editingId) document.body.style.overflow = '';
+    }
+    function renderContactPicker() {
+      const body = document.getElementById('contactPickerBody');
+      if (!body || document.getElementById('contactPicker').classList.contains('hidden')) return;
+      if (app.contactsFor !== app.selectedId) { body.innerHTML = '<p class="empty-note">Loading…</p>'; return; }
+      if (app.contactsError) { body.innerHTML = `<p class="portal-msg bad">${escapeHtml(app.contactsError)}</p>`; return; }
+      const players = (app.playerContacts || []);
+      if (!players.length) { body.innerHTML = '<p class="empty-note">No characters in this campaign yet.</p>'; return; }
+      body.innerHTML = players.map(p => {
+        const list = (p.contacts || []).filter(ct => String(ct.name || '').trim() || String(ct.notes || '').trim());
+        return `<section class="sub-box">
+            <div class="sub-box-bar">${escapeHtml(p.handle)}<b>${list.length}</b></div>
+            ${list.length ? `<ul class="pick-list">${list.map(ct => {
+              const npc = contactLinkedNpc(p, ct);
+              const note = String(ct.notes || '').trim();
+              return `<li class="pick-row">
+                <span class="pick-main"><b>${escapeHtml(String(ct.name || '').trim() || 'Unnamed')}</b>${ct.type ? `<span class="chip chip-line">${escapeHtml(ct.type)}</span>` : ''}${note ? `<small>${escapeHtml(note)}</small>` : ''}</span>
+                ${npc ? `<button type="button" class="btn-outline f-open" onclick="closeContactPicker(); openItem('${escapeHtml(npc.id)}')">&#10003; NPC</button>`
+                      : `<button type="button" class="btn-red f-open" onclick="addNpcFromContact('${escapeHtml(p.sheetId)}', '${escapeHtml(ct.id)}')">+ ADD</button>`}
+              </li>`;
+            }).join('')}</ul>` : '<p class="empty-note">No contacts.</p>'}
+          </section>`;
+      }).join('');
+    }
+    const CONTACT_ATTITUDE = { Enemy: 'hostile', Friend: 'friendly', Lover: 'friendly', Family: 'friendly' };
+    async function addNpcFromContact(sheetId, contactId) {
+      const p = (app.playerContacts || []).find(x => x.sheetId === sheetId);
+      const ct = p && (p.contacts || []).find(x => x.id === contactId);
+      if (!p || !ct) return;
+      if (contactLinkedNpc(p, ct)) { renderContactPicker(); return; }
+      const type = String(ct.type || '').trim();
+      closeContactPicker();
+      await addItem('npc', {
+        name: String(ct.name || '').trim(), role: ['Fixer', 'Corp', 'Gang'].includes(type) ? type : '', faction: '',
+        status: 'active', attitude: CONTACT_ATTITUDE[type] || 'neutral', stats: {}, skills: [], weapons: [],
+        notes: String(ct.notes || '').trim(), publicNotes: '',
+        fromContact: { sheetId: p.sheetId, contactId: ct.id, handle: p.handle }
+      });
+      showToast(`Added ${String(ct.name || '').trim() || 'contact'} from ${p.handle}'s contacts.`);
     }
 
     // ---- Location cards ----
@@ -1283,6 +1401,7 @@
                 ${d.sheetId ? `<a class="btn-outline f-open" href="${escapeHtml(withParam(getSheetUrl(), 'open', d.sheetId))}" target="_blank" rel="noopener">OPEN</a>` : ''}
               </div>
             </div>
+            ${npcLinksFieldHtml(findItem(app.editingId))}
           </div>
         </div>
         ${boxHtml('Stats', `<div class="stat-grid">${STATS.map(s => `<label class="stat-cell"><span>${s}</span><input class="field-input" type="number" inputmode="numeric" data-f="stats.${s}" data-num="1" value="${escapeHtml(st[s] ?? '')}" /></label>`).join('')}</div>`)}
@@ -1495,6 +1614,7 @@
     document.addEventListener('keydown', e => {
       if (dialogResolve && e.key === 'Escape') { e.preventDefault(); dialogDone(false); return; }
       if (document.getElementById('viewer').classList.contains('hidden')) {
+        if (e.key === 'Escape' && !document.getElementById('contactPicker').classList.contains('hidden')) { closeContactPicker(); return; }
         if (e.key === 'Escape' && app.editingId) { closeItem(); return; }
         if (e.key === 'Escape') closeSettings();
         return;
@@ -1527,7 +1647,7 @@
     // ---------------------------------------------------------------------
     function startRefreshing() {
       clearInterval(app.refreshTimer);
-      app.refreshTimer = setInterval(() => { if (app.user && !document.hidden) loadCharacters(true); }, 10000);
+      app.refreshTimer = setInterval(() => { if (app.user && !document.hidden) { loadCharacters(true); if (app.tab === 'npcs' || app.editingId) loadPlayerContacts(true); } }, 10000);
     }
     document.addEventListener('visibilitychange', () => {
       if (document.hidden || !app.user) return;
