@@ -491,10 +491,11 @@
         const { data, error } = await app.client.rpc('campaign_characters', { p_campaign_id: c.id });
         if (error) throw error;
         if (app.selectedId !== c.id) return; // switched campaigns meanwhile
-        app.characters = Array.isArray(data) ? data : [];
+        const list = Array.isArray(data) ? data : [];
+        if (quiet && app.charsFor === c.id && JSON.stringify(list) === JSON.stringify(app.characters)) return; // nothing new: leave the page alone
+        app.characters = list;
         app.charsFor = c.id;
         app.counts[c.id] = app.characters.length;
-      updatePortalTiles();
         updatePortalTiles();
         renderCampaignList();
       } catch (err) {
@@ -558,10 +559,9 @@
 
         <section class="red-box">
           <div class="section-bar">
-            <div class="section-bar-title"><span>CHARACTERS</span></div>
+            <div class="section-bar-title"><span>PLAYERS</span></div>
             <div class="section-bar-meta">
               <span id="charCount" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black tracking-wider">0</span>
-              <button type="button" onclick="loadCharacters()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">REFRESH</button>
             </div>
           </div>
           <div id="charGrid" class="p-3"></div>
@@ -625,11 +625,11 @@
     }
 
     // ---------------------------------------------------------------------
-    // Campaign tabs: Characters, NPCs, Locations (NPCs and Locations are GM-only rows in campaign_items)
+    // Campaign tabs: Players, NPCs, Locations (NPCs and Locations are GM-only rows in campaign_items)
     // ---------------------------------------------------------------------
     const TAB_KEY = 'cpred_portal_tab_v1';
     const DEFAULT_NET_URL = 'https://annasiel.github.io/cyberpunk/netarch/';
-    const TABS = [['characters', 'Characters'], ['npcs', 'NPCs'], ['locations', 'Locations'], ['gigs', 'Gigs'], ['hq', 'HQ']];
+    const TABS = [['characters', 'Players'], ['npcs', 'NPCs'], ['locations', 'Locations'], ['gigs', 'Gigs'], ['hq', 'HQ']];
     const GIG_STATUS = [['open', 'Available'], ['active', 'In progress'], ['completed', 'Completed'], ['failed', 'Failed']];
     // same date style as the sheet's archives (e.g. "Dec 2026")
     const gigToday = () => new Date().toLocaleString('en-US', { month: 'short', year: 'numeric' });
@@ -1527,7 +1527,7 @@
     // ---------------------------------------------------------------------
     function startRefreshing() {
       clearInterval(app.refreshTimer);
-      app.refreshTimer = setInterval(() => { if (app.user && !document.hidden) loadCharacters(true); }, 30000);
+      app.refreshTimer = setInterval(() => { if (app.user && !document.hidden) loadCharacters(true); }, 10000);
     }
     document.addEventListener('visibilitychange', () => {
       if (document.hidden || !app.user) return;
