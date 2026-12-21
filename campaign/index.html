@@ -407,9 +407,9 @@
       document.getElementById('pdKind').textContent = kind;
       document.getElementById('pdTitle').textContent = title;
       const msg = document.getElementById('pdMsg');
-      msg.textContent = message; msg.hidden = !message;
+      msg.textContent = message; msg.hidden = !message; msg.style.display = message ? '' : 'none';
       const wrap = document.getElementById('pdField'), input = document.getElementById('pdInput');
-      wrap.hidden = !field;
+      wrap.hidden = !field; wrap.style.display = field ? '' : 'none'; // [hidden] alone loses to the label's display class
       if (field) {
         document.getElementById('pdLabel').textContent = field.label || '';
         input.value = field.value || ''; input.readOnly = Boolean(field.readOnly);
@@ -417,7 +417,7 @@
       }
       document.getElementById('pdOk').textContent = ok;
       const cancelBtn = document.getElementById('pdCancel');
-      cancelBtn.textContent = cancel; cancelBtn.hidden = !cancel;
+      cancelBtn.textContent = cancel; cancelBtn.hidden = !cancel; cancelBtn.style.display = cancel ? '' : 'none';
       document.getElementById('portalDialog').classList.remove('hidden');
       setTimeout(() => { if (field) { input.focus(); input.select(); } else document.getElementById('pdOk').focus(); }, 0);
       return new Promise(resolve => { dialogResolve = resolve; });
