@@ -2515,8 +2515,7 @@ a.char-card:where(body.page-portal, body.page-player, body.page-portal *, body.p
 /* Search + occupation filter row */
 .item-tools:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .item-tools:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .item-search { flex: 1 1 200px; }
-.item-tools:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) + .npc-grid,
-.item-tools:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) + .empty-note { margin-top: 10px; }
+.item-tools:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) + .item-list { margin-top: 12px; }
 
 /* ======================= TOP BAR + TABS (portals + home page) ======================= */
 /* Top bar + tabs, built like the character sheet's (GM portal and home page) */

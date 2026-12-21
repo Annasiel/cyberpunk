@@ -498,7 +498,7 @@
     function npcGridHtml(npcs) {
       if (!npcs.length) return '<p class="empty-note">Nothing shared yet.</p>';
       return `<div class="item-tools"><input type="search" class="field-input item-search" id="npcSearch" placeholder="Search" aria-label="Search NPCs" value="${escapeHtml(app.npcSearch || '')}" oninput="app.npcSearch = this.value; renderNpcList()" /></div>
-        <div id="npcList">${npcListHtml(npcs)}</div>`;
+        <div id="npcList" class="item-list">${npcListHtml(npcs)}</div>`;
     }
     // Search: every typed word has to match the start of a word ("tech" finds Tech, not Medtech;
     // "fix" finds Fixer; "guild boss" finds "Fixers guild boss").
