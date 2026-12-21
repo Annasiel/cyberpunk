@@ -78,7 +78,7 @@
     // ---------------------------------------------------------------------
     // Where the tools live (folders next to this page). Change here if you rename one.
     // ---------------------------------------------------------------------
-    const PATHS = { sheet: 'sheet/', netarch: 'netarch/', portal: 'campaign/' };
+    const PATHS = { sheet: 'sheet/', netarch: 'netarch/', portal: 'campaign/', player: 'player/' };
 
     const SUPABASE_URL = 'https://uqunjccerypqfycyctjr.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_-esM-BG26Eaj5R82s_C_XA_nQ-TfMEv';
@@ -287,14 +287,14 @@
         try {
           const { data, error } = await home.client.rpc('campaigns_for_sheet', { p_sheet_id: s.id });
           if (error) return;
-          (Array.isArray(data) ? data : []).forEach(c => rows.push({ campaign: c.name, sheet: s }));
+          (Array.isArray(data) ? data : []).forEach(c => rows.push({ id: c.id, campaign: c.name, sheet: s }));
         } catch (_) { /* campaigns not set up */ }
       }));
       const box = document.getElementById('joinedCamps');
       if (!box || !rows.length) return;
       rows.sort((a, b) => a.campaign.localeCompare(b.campaign));
       box.innerHTML = `<div class="sub-section-bar">Your characters play in</div><ul class="list">${rows.map(r => `
-        <li><a class="row" href="${esc(link(PATHS.sheet, 'open', r.sheet.id))}">
+        <li><a class="row" href="${esc(link(PATHS.player, 'c', r.id))}" title="Open in the Player Portal">
           <span class="row-main">
             <span class="row-title">${esc(r.campaign)}</span>
             <span class="row-meta">as ${esc((r.sheet.handle || '').trim() || 'Unnamed')}</span>

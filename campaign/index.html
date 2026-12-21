@@ -745,7 +745,7 @@
             <div class="npc-info">
               <div class="npc-name">${escapeHtml(String(d.name || '').trim() || 'Unnamed NPC')}</div>
               ${sub ? `<div class="npc-sub">${sub}</div>` : ''}
-              <div class="npc-chips"><span class="chip chip-att">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="chip chip-st">${labelOf(NPC_STATUS, status, '')}</span>` : ''}${d.sheetId ? '<span class="chip chip-line">Sheet</span>' : ''}</div>
+              <div class="npc-chips"><span class="chip chip-att">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="chip chip-st">${labelOf(NPC_STATUS, status, '')}</span>` : ''}${d.sheetId ? '<span class="chip chip-line">Sheet</span>' : ''}${d.shared === true ? '<span class="chip chip-shared">Shared</span>' : ''}</div>
               ${h.max > 0 ? `<div class="npc-hp" onclick="event.stopPropagation()">
                 <button type="button" class="hp-step" onclick="npcHp('${id}', -1)" aria-label="HP down">−</button>
                 <div class="hp-bar ${h.state}"><i style="width:${h.pct}%"></i><span>${h.hp}/${h.max}</span></div>
@@ -783,7 +783,7 @@
             <div class="loc-info">
               <div class="npc-name">${escapeHtml(String(d.name || '').trim() || 'Unnamed location')}</div>
               ${String(d.area || '').trim() ? `<div class="npc-sub">${escapeHtml(d.area)}</div>` : ''}
-              <div class="npc-chips">${here ? `<span class="chip">${here} NPC${here === 1 ? '' : 'S'}</span>` : ''}${d.archId ? '<span class="chip chip-net">NET</span>' : ''}</div>
+              <div class="npc-chips">${here ? `<span class="chip">${here} NPC${here === 1 ? '' : 'S'}</span>` : ''}${d.archId ? '<span class="chip chip-net">NET</span>' : ''}${d.shared === true ? '<span class="chip chip-shared">Shared</span>' : ''}</div>
             </div>
           </div>`;
       }).join('')}</div>`;
@@ -946,6 +946,7 @@
         <div class="f-top">
           ${imageHtml(d.portrait, false)}
           <div class="f-grid">
+            <label class="pick share-pick f-wide ${d.shared === true ? 'is-on' : ''}"><input type="checkbox" data-f="shared" data-redraw="1" ${d.shared === true ? 'checked' : ''} />${d.shared === true ? 'Shared with players' : 'Hidden from players'}</label>
             ${fieldHtml('Name', 'name', d.name, { wrap: 'f-wide' })}
             ${fieldHtml('Role / occupation', 'role', d.role)}
             ${fieldHtml('Faction', 'faction', d.faction)}
@@ -988,7 +989,8 @@
             <button type="button" class="btn-remove-x" onclick="itemRemoveRow('weapons', ${i})" aria-label="Remove weapon">×</button></div>`).join('')}
           <button type="button" class="btn-outline py-0.5 px-2 text-[10px]" onclick="itemAddRow('weapons')">+ WEAPON</button>`)}
         ${fieldHtml('Cyberware &amp; gear', 'gear', d.gear, { type: 'textarea', rows: 2 })}
-        ${fieldHtml('Notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}
+        ${fieldHtml('Notes for players', 'publicNotes', d.publicNotes, { type: 'textarea', rows: 3 })}
+        ${fieldHtml('GM notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}
         ${foundAt.length ? boxHtml('Found at', `<div class="npc-chips">${foundAt.map(l => `<button type="button" class="chip chip-btn" onclick="openItem('${escapeHtml(l.id)}')">${escapeHtml(String(l.data.name || '').trim() || 'Unnamed location')}</button>`).join('')}</div>`) : ''}`;
     }
     function locFormHtml(d) {
@@ -1001,6 +1003,7 @@
         <div class="f-top f-top-wide">
           ${imageHtml(d.image, true)}
           <div class="f-grid">
+            <label class="pick share-pick f-wide ${d.shared === true ? 'is-on' : ''}"><input type="checkbox" data-f="shared" data-redraw="1" ${d.shared === true ? 'checked' : ''} />${d.shared === true ? 'Shared with players' : 'Hidden from players'}</label>
             ${fieldHtml('Name', 'name', d.name, { wrap: 'f-wide' })}
             ${fieldHtml('Area / district', 'area', d.area, { wrap: 'f-wide' })}
             <div class="f-field f-wide"><span class="f-label">NET architecture</span>
@@ -1031,8 +1034,9 @@
       const el = e.target.closest ? e.target.closest('[data-f]') : null;
       const it = findItem(app.editingId);
       if (!el || !it) return;
-      if (e.type === 'change' && el.tagName !== 'SELECT') return; // text fields already saved on input
-      const v = el.dataset.num ? (el.value === '' ? null : Number(el.value)) : el.value;
+      if (e.type === 'change' && el.tagName !== 'SELECT' && el.type !== 'checkbox') return; // text fields already saved on input
+      if (e.type === 'input' && el.type === 'checkbox') return; // checkboxes save on change
+      const v = el.type === 'checkbox' ? el.checked : el.dataset.num ? (el.value === '' ? null : Number(el.value)) : el.value;
       setPath(it.data, el.dataset.f, v);
       scheduleSave(it);
       if (el.dataset.redraw) renderItemBody();

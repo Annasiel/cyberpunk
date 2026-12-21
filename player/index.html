@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cyberpunk RED // Player Portal</title>
+  <script>
+    // Theme before first paint: same saved choice as the character sheet, else the device setting.
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('cpred_theme_v1'); } catch (e) {}
+      if (t === 'dark' || (!t && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('theme-dark');
+      }
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { mono: ['"Courier New"', 'Courier', 'monospace'] },
+          colors: {
+            netred: {
+              crimson: '#b20000', crimsonDark: '#8a0000', backdrop: '#333333', gridBg: '#dfe3e8',
+              gridLine: 'rgba(178, 0, 0, 0.05)', panel: '#ffffff', subpanel: '#f6f6f6',
+              ink: '#000000', muted: '#444444', border: '#111111'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- all styling lives in the shared site stylesheets -->
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/styles.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/dark-mode.css" />
+  <script>if (window.self !== window.top) document.documentElement.classList.add('in-frame');</script>
+</head>
+<body class="page-player blueprint-canvas min-h-screen text-netred-ink">
+  <!-- Status box (bottom right), same as the character sheet -->
+  <div id="statusToast" class="fixed bottom-4 right-4 z-[80] hidden bg-white border-2 border-netred-crimson px-4 py-2.5 shadow-[4px_4px_0px_rgba(0,0,0,0.5)] text-xs font-bold uppercase tracking-wider text-netred-ink" role="status" aria-live="polite">
+    <span id="statusToastMsg"></span>
+  </div>
+  <div class="portal-wrap space-y-3.5">
+
+    <!-- top bar: same build as the character sheet, NET builder and GM portal -->
+    <header class="sheet-topbar">
+      <div class="status-bar">
+        <div class="status-id">
+          <span class="status-id-text">
+            <span class="status-handle">Player Portal</span>
+            <span id="whoami" class="status-roles">Campaigns</span>
+          </span>
+        </div>
+        <div id="portalTiles" class="status-stats" hidden>
+          <span class="status-tile"><span class="st-label">CAMPAIGNS</span><span class="st-val"><b id="tileCamps">0</b></span></span>
+        </div>
+      </div>
+      <nav class="sheet-tabs-desktop" aria-label="Portal">
+        <a class="sheet-tab home-tab" href="https://annasiel.github.io/cyberpunk/" title="All your tools, characters and campaigns">&lsaquo; Home</a>
+        <div id="portalTabs" class="portal-tabs-top" role="tablist" aria-label="Campaign sections" hidden></div>
+        <div class="tab-actions">
+          <button type="button" id="themeToggle" onclick="toggleTheme()" class="sheet-tab tab-action theme-toggle" aria-pressed="false"><span class="tt-icon" aria-hidden="true">☾</span><span class="tt-label">DARK</span></button>
+          <button type="button" id="signOutBtn" onclick="signOut()" class="sheet-tab tab-action hidden">Sign out</button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- signed out -->
+    <section id="authBox" class="cp-auth hidden" aria-labelledby="authTitle">
+        <div class="cp-auth-bar"><h2 id="authTitle">Sign in</h2></div>
+        <form class="cp-auth-form" onsubmit="event.preventDefault(); signIn();">
+          <div><label class="cp-auth-label" for="authEmail">Email</label><input class="cp-auth-input" id="authEmail" type="email" autocomplete="email" /></div>
+          <div><label class="cp-auth-label" for="authPassword">Password</label><input class="cp-auth-input" id="authPassword" type="password" autocomplete="current-password" /></div>
+          <p id="authMsg" class="cp-auth-msg"></p>
+          <div class="cp-auth-actions">
+            <button type="button" class="cp-auth-btn cp-auth-line" onclick="signUp()">Create account</button>
+            <button type="submit" class="cp-auth-btn cp-auth-red">Sign in</button>
+          </div>
+        </form>
+      </section>
+
+    <!-- signed in -->
+    <div id="appBox" class="portal-grid hidden">
+      <section class="red-box">
+        <div class="section-bar"><div class="section-bar-title"><span>CAMPAIGNS</span></div><div class="section-bar-meta"><span id="campCount" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black tracking-wider">0</span></div></div>
+        <div id="campList"></div>
+      </section>
+      <div id="campDetail" class="space-y-3.5"></div>
+    </div>
+  </div>
+
+  <!-- NPC / Location details (read-only) -->
+  <div id="detailModal" class="item-modal hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle" onclick="if (event.target === this) closeDetail()">
+    <div class="red-box item-box">
+      <div class="section-bar">
+        <div class="section-bar-title"><span id="detailTitle">NPC</span></div>
+        <div class="section-bar-meta">
+          <button type="button" onclick="closeDetail()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black" aria-label="Close">&#10005; CLOSE</button>
+        </div>
+      </div>
+      <div id="detailBody" class="item-body"></div>
+    </div>
+  </div>
+
+  <script>
+    // ---------------------------------------------------------------------
+    // Setup: same Supabase project and login as the character sheet
+    // ---------------------------------------------------------------------
+    const SUPABASE_URL = 'https://uqunjccerypqfycyctjr.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_-esM-BG26Eaj5R82s_C_XA_nQ-TfMEv';
+    const SHEET_URL = 'https://annasiel.github.io/cyberpunk/sheet/';
+    const SELECTED_KEY = 'cpred_player_campaign_v1';
+    const TAB_KEY = 'cpred_player_tab_v1';
+    const THEME_KEY = 'cpred_theme_v1';
+    const THEME_META_KEY = 'cpred_theme';
+    const TABS = [['party', 'Party'], ['npcs', 'NPCs'], ['locations', 'Locations']];
+    const NPC_STATUS = [['active', 'Active'], ['down', 'Down'], ['dead', 'Dead'], ['missing', 'Missing']];
+    const ATTITUDES = [['hostile', 'Hostile'], ['unfriendly', 'Unfriendly'], ['neutral', 'Neutral'], ['friendly', 'Friendly'], ['ally', 'Ally']];
+
+    // ?c=<campaign id> (from the site's home page): open that campaign
+    (function takeCampaignFromLink() {
+      try {
+        const url = new URL(location.href);
+        const id = (url.searchParams.get('c') || '').trim();
+        if (!id) return;
+        if (/^[0-9a-f-]{36}$/i.test(id)) localStorage.setItem(SELECTED_KEY, id.toLowerCase());
+        url.searchParams.delete('c');
+        history.replaceState(null, '', url.pathname + url.search + url.hash);
+      } catch (_) { /* fine: the last campaign opens */ }
+    })();
+
+    const app = {
+      client: null, user: null,
+      campaigns: [], campaignsLoaded: false, campaignsError: '', selectedId: null,
+      view: null, viewFor: null, viewError: '', loadingView: null,
+      tab: (() => { try { const t = localStorage.getItem(TAB_KEY); return TABS.some(x => x[0] === t) ? t : 'party'; } catch (_) { return 'party'; } })(),
+      detail: null, refreshTimer: null
+    };
+
+    function escapeHtml(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function withParam(base, key, value) {
+      try { const url = new URL(base, location.href); url.searchParams.set(key, value); return url.toString(); }
+      catch (_) { return `${base}${base.includes('?') ? '&' : '?'}${key}=${encodeURIComponent(value)}`; }
+    }
+
+    function errText(err) {
+      const msg = String(err?.message || err || '');
+      if (err?.code === 'PGRST202' || err?.code === '42883' || /player_campaign/i.test(msg)) {
+        return 'The Player Portal isn\'t set up yet: your GM needs to run campaign-content-setup.sql in Supabase.';
+      }
+      return msg || 'Something went wrong.';
+    }
+    const isPic = v => typeof v === 'string' && v.startsWith('data:image/');
+    const labelOf = (list, key, fallback) => (list.find(x => x[0] === key) || [null, fallback])[1];
+    function initials(name) {
+      const parts = String(name || '?').trim().split(/\s+/).filter(Boolean);
+      return escapeHtml(((parts[0]?.[0] || '?') + (parts[1]?.[0] || '')).toUpperCase());
+    }
+    function roleChips(roles) {
+      const list = (Array.isArray(roles) ? roles : []).filter(r => r && r.role);
+      if (!list.length) return '<span>No role</span>';
+      return list.map(r => `<span>${escapeHtml(r.role)}${Number(r.rank) ? `<b>${Number(r.rank)}</b>` : ''}</span>`).join('');
+    }
+    const nameOr = (v, fallback) => escapeHtml(String(v || '').trim() || fallback);
+
+    // ---------------------------------------------------------------------
+    // Theme: shared with the sheet and the NET tool (device + account)
+    // ---------------------------------------------------------------------
+    function getSavedTheme() {
+      let t = null; try { t = localStorage.getItem(THEME_KEY); } catch (_) { /* storage off */ }
+      return (t === 'dark' || t === 'light') ? t : null;
+    }
+    function syncThemeToggle() {
+      const dark = document.documentElement.classList.contains('theme-dark');
+      const btn = document.getElementById('themeToggle');
+      if (!btn) return;
+      btn.querySelector('.tt-icon').textContent = dark ? '☀' : '☾';
+      btn.querySelector('.tt-label').textContent = dark ? 'LIGHT' : 'DARK';
+      btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    }
+    function applyTheme(theme, persist) {
+      document.documentElement.classList.toggle('theme-dark', theme === 'dark');
+      if (persist) { try { localStorage.setItem(THEME_KEY, theme); } catch (_) { /* storage off */ } }
+      syncThemeToggle();
+    }
+    async function saveThemeToAccount(theme) {
+      if (!app.client || !app.user) return;
+      if (app.user.user_metadata && app.user.user_metadata[THEME_META_KEY] === theme) return;
+      try {
+        const { data, error } = await app.client.auth.updateUser({ data: { [THEME_META_KEY]: theme } });
+        if (!error && data?.user) app.user = data.user;
+      } catch (_) { /* theme still applies on this device */ }
+    }
+    function syncThemeWithAccount(user) {
+      const acct = user?.user_metadata?.[THEME_META_KEY];
+      if (acct === 'dark' || acct === 'light') applyTheme(acct, true);
+      else { const local = getSavedTheme(); if (local) saveThemeToAccount(local); }
+    }
+    // The saved session can hold an old copy of the account's settings (e.g. the theme was changed on
+    // the sheet since). Ask the server for the current ones and apply the account's theme.
+    async function refreshAccountTheme() {
+      if (!app.client || !app.user) return;
+      try {
+        const { data, error } = await app.client.auth.getUser();
+        if (error || !data?.user) { syncThemeWithAccount(app.user); return; }
+        app.user = data.user;
+        syncThemeWithAccount(data.user);
+      } catch (_) {
+        syncThemeWithAccount(app.user);
+      }
+    }
+
+    function toggleTheme() {
+      const theme = document.documentElement.classList.contains('theme-dark') ? 'light' : 'dark';
+      applyTheme(theme, true);
+      saveThemeToAccount(theme);
+    }
+    window.addEventListener('storage', e => { if (e.key === THEME_KEY && (e.newValue === 'dark' || e.newValue === 'light')) applyTheme(e.newValue, false); });
+
+    // ---------------------------------------------------------------------
+    // Sign in
+    // ---------------------------------------------------------------------
+    function setAuthMsg(text, ok) {
+      const el = document.getElementById('authMsg');
+      el.textContent = text || '';
+      el.className = `cp-auth-msg ${text && ok ? 'ok' : ''}`;
+    }
+    async function signIn() {
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      if (!email || !password) { setAuthMsg('Enter your email and password.'); return; }
+      setAuthMsg('Signing in…', true);
+      const { error } = await app.client.auth.signInWithPassword({ email, password });
+      if (error) setAuthMsg(error.message || 'Sign-in failed.');
+      else document.getElementById('authPassword').value = '';
+    }
+    async function signUp() {
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      if (!email || !password) { setAuthMsg('Enter an email and a password first.'); return; }
+      const { data, error } = await app.client.auth.signUp({ email, password });
+      if (error) setAuthMsg(error.message || 'Could not create the account.');
+      else if (!data?.session) setAuthMsg('Account created. Check your email to confirm it, then sign in.', true);
+      document.getElementById('authPassword').value = '';
+    }
+    async function signOut() {
+      closeDetail();
+      await app.client.auth.signOut();
+    }
+
+    function renderAuthState() {
+      const signedIn = Boolean(app.user);
+      document.getElementById('authBox').classList.toggle('hidden', signedIn);
+      document.getElementById('appBox').classList.toggle('hidden', !signedIn);
+      document.getElementById('signOutBtn').classList.toggle('hidden', !signedIn);
+      document.getElementById('whoami').textContent = signedIn ? (app.user.email || '').toUpperCase() : 'Campaigns';
+      document.getElementById('portalTiles').hidden = !signedIn;
+      document.getElementById('tileCamps').textContent = String(app.campaigns.length);
+      renderTopTabs();
+    }
+
+    // messages go to the status box in the bottom right, like the character sheet
+    let toastTimer = null;
+    function showToast(msg, long) {
+      const el = document.getElementById('statusToast');
+      const msgEl = document.getElementById('statusToastMsg');
+      if (!el || !msgEl) return;
+      msgEl.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), long ? 5000 : 2600);
+    }
+    function flash(text, ok) { showToast(text, !ok); }
+
+    // ---------------------------------------------------------------------
+    // Campaigns you play in
+    // ---------------------------------------------------------------------
+    const selectedCampaign = () => app.campaigns.find(c => c.id === app.selectedId) || null;
+    async function loadCampaigns() {
+      try {
+        const { data, error } = await app.client.rpc('player_campaigns');
+        if (error) throw error;
+        app.campaigns = Array.isArray(data) ? data : [];
+        app.campaignsError = '';
+        let keep = app.selectedId;
+        if (!keep) { try { keep = localStorage.getItem(SELECTED_KEY); } catch (_) { keep = null; } }
+        app.selectedId = app.campaigns.some(c => c.id === keep) ? keep : (app.campaigns[0]?.id || null);
+      } catch (err) {
+        app.campaigns = []; app.selectedId = null;
+        app.campaignsError = errText(err);
+      }
+      app.campaignsLoaded = true;
+      renderAuthState();
+      renderCampaignList();
+      renderDetail();
+      loadView();
+    }
+    function renderCampaignList() {
+      document.getElementById('campCount').textContent = String(app.campaigns.length);
+      const list = document.getElementById('campList');
+      if (!app.campaignsLoaded) { list.innerHTML = '<p class="empty-note p-3">Loading…</p>'; return; }
+      if (!app.campaigns.length) {
+        list.innerHTML = `<p class="empty-note p-3">${app.campaignsError ? `<span class="portal-msg bad">${escapeHtml(app.campaignsError)}</span>` : 'No campaigns yet.'}</p>`;
+        return;
+      }
+      list.innerHTML = app.campaigns.map(c => `
+        <button type="button" class="camp-item ${c.id === app.selectedId ? 'is-sel' : ''}" onclick="selectCampaign('${escapeHtml(c.id)}')" aria-current="${c.id === app.selectedId}">
+          <b>${escapeHtml(c.name)}</b><span>${(Array.isArray(c.characters) ? c.characters : []).map(escapeHtml).join(', ')}</span>
+        </button>`).join('');
+    }
+    function selectCampaign(id) {
+      if (app.selectedId === id) return;
+      app.selectedId = id;
+      try { localStorage.setItem(SELECTED_KEY, id); } catch (_) { /* storage off */ }
+      app.view = null; app.viewFor = null; app.viewError = '';
+      renderCampaignList(); renderDetail(); loadView();
+    }
+    async function loadView(quiet) {
+      const c = selectedCampaign();
+      if (!c || app.loadingView === c.id) return;
+      app.loadingView = c.id;
+      const { data, error } = await app.client.rpc('player_campaign_view', { p_campaign_id: c.id });
+      if (app.loadingView === c.id) app.loadingView = null;
+      if (app.selectedId !== c.id) return;
+      if (error) { if (!quiet || !app.view) { app.view = null; app.viewError = errText(error); } }
+      else { app.view = data || null; app.viewError = ''; }
+      app.viewFor = c.id;
+      renderTopTabs();
+      renderBody();
+      if (app.detail) renderDetailBody();
+    }
+
+    // ---------------------------------------------------------------------
+    // Tabs: Party, NPCs, Locations
+    // ---------------------------------------------------------------------
+    function setTab(t) {
+      if (!TABS.some(x => x[0] === t)) return;
+      app.tab = t;
+      try { localStorage.setItem(TAB_KEY, t); } catch (_) { /* storage off */ }
+      renderTopTabs(); renderDetail();
+    }
+    function renderTopTabs() {
+      const el = document.getElementById('portalTabs');
+      if (!el) return;
+      const on = Boolean(app.user && selectedCampaign());
+      el.hidden = !on;
+      const v = app.viewFor === app.selectedId ? app.view : null;
+      const count = { party: v?.party?.length, npcs: v?.npcs?.length, locations: v?.locations?.length };
+      el.innerHTML = on ? TABS.map(([key, label]) => `<button type="button" class="sheet-tab" role="tab" aria-selected="${app.tab === key}" onclick="setTab('${key}')">${label}<b class="tab-count">${count[key] != null ? count[key] : ''}</b></button>`).join('') : '';
+    }
+    function renderDetail() {
+      const box = document.getElementById('campDetail');
+      const c = selectedCampaign();
+      renderTopTabs();
+      if (!c) { box.innerHTML = ''; return; }
+      const title = app.tab === 'npcs' ? 'NPCS' : app.tab === 'locations' ? 'LOCATIONS' : 'PARTY';
+      box.innerHTML = `
+        <section class="red-box">
+          <div class="section-bar">
+            <div class="section-bar-title"><span>${escapeHtml(c.name)}</span></div>
+            <div class="section-bar-meta">
+              <button type="button" onclick="loadView()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">REFRESH</button>
+            </div>
+          </div>
+        </section>
+        <section class="red-box">
+          <div class="section-bar"><div class="section-bar-title"><span>${title}</span></div><div class="section-bar-meta"></div></div>
+          <div id="tabBody" class="p-3"></div>
+        </section>`;
+      renderBody();
+    }
+    function renderBody() {
+      const body = document.getElementById('tabBody');
+      if (!body) return;
+      if (app.viewFor !== app.selectedId) { body.innerHTML = '<p class="empty-note">Loading…</p>'; return; }
+      if (app.viewError) { body.innerHTML = `<p class="portal-msg bad">${escapeHtml(app.viewError)}</p>`; return; }
+      const v = app.view || {};
+      if (app.tab === 'npcs') body.innerHTML = npcGridHtml(v.npcs || []);
+      else if (app.tab === 'locations') body.innerHTML = locGridHtml(v.locations || []);
+      else body.innerHTML = partyHtml(v.party || []);
+    }
+
+    function partyHtml(party) {
+      if (!party.length) return '<p class="empty-note">No characters yet.</p>';
+      return `<div class="char-grid">${party.map(ch => {
+        const pic = isPic(ch.portrait) ? `<img src="${escapeHtml(ch.portrait)}" alt="" loading="lazy" />` : `<span class="initials" aria-hidden="true">${initials(ch.handle)}</span>`;
+        const open = ch.mine && ch.sheetId ? withParam(SHEET_URL, 'open', ch.sheetId) : '';
+        const inner = `
+            <div class="char-portrait">${pic}</div>
+            <div class="char-info">
+              <div class="char-name">${nameOr(ch.handle, 'Edgerunner')}</div>
+              <div class="char-roles">${roleChips(ch.roles)}</div>
+              ${ch.mine ? '<div class="npc-chips"><span class="chip chip-you">You</span></div>' : ''}
+            </div>`;
+        return open
+          ? `<a class="char-card" href="${escapeHtml(open)}" title="Open your sheet">${inner}</a>`
+          : `<div class="char-card is-static">${inner}</div>`;
+      }).join('')}</div>`;
+    }
+    function npcCardHtml(n) {
+      const status = n.status || 'active', att = n.attitude || 'neutral';
+      const sub = [n.role, n.faction].map(x => String(x || '').trim()).filter(Boolean).map(escapeHtml).join(' · ');
+      const id = escapeHtml(n.id);
+      return `<div class="npc-card att-${escapeHtml(att)} st-${escapeHtml(status)}" role="button" tabindex="0" onclick="openDetail('npc', '${id}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openDetail('npc', '${id}'); }">
+          <div class="npc-pic">${isPic(n.portrait) ? `<img src="${escapeHtml(n.portrait)}" alt="" loading="lazy" />` : `<span class="initials">${initials(n.name || '?')}</span>`}</div>
+          <div class="npc-info">
+            <div class="npc-name">${nameOr(n.name, 'Unknown')}</div>
+            ${sub ? `<div class="npc-sub">${sub}</div>` : ''}
+            <div class="npc-chips"><span class="chip chip-att">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="chip chip-st">${labelOf(NPC_STATUS, status, '')}</span>` : ''}</div>
+          </div>
+        </div>`;
+    }
+    function npcGridHtml(npcs) {
+      if (!npcs.length) return '<p class="empty-note">Nothing shared yet.</p>';
+      return `<div class="npc-grid">${npcs.map(npcCardHtml).join('')}</div>`;
+    }
+    function locCardHtml(l) {
+      const id = escapeHtml(l.id);
+      const here = Array.isArray(l.npcIds) ? l.npcIds.length : 0;
+      return `<div class="loc-card" role="button" tabindex="0" onclick="openDetail('location', '${id}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openDetail('location', '${id}'); }">
+          <div class="loc-img">${isPic(l.image) ? `<img src="${escapeHtml(l.image)}" alt="" loading="lazy" />` : '<span>NO IMAGE</span>'}</div>
+          <div class="loc-info">
+            <div class="npc-name">${nameOr(l.name, 'Unknown place')}</div>
+            ${String(l.area || '').trim() ? `<div class="npc-sub">${escapeHtml(l.area)}</div>` : ''}
+            <div class="npc-chips">${here ? `<span class="chip">${here} NPC${here === 1 ? '' : 'S'}</span>` : ''}</div>
+          </div>
+        </div>`;
+    }
+    function locGridHtml(locs) {
+      if (!locs.length) return '<p class="empty-note">Nothing shared yet.</p>';
+      return `<div class="loc-grid">${locs.map(locCardHtml).join('')}</div>`;
+    }
+
+    // ---- read-only details ----
+    function openDetail(kind, id) {
+      app.detail = { kind, id };
+      renderDetailBody();
+      document.getElementById('detailModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('detailBody').scrollTop = 0;
+    }
+    function closeDetail() {
+      app.detail = null;
+      document.getElementById('detailModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+    function textBlock(label, text) {
+      const t = String(text || '').trim();
+      return t ? `<div class="f-field"><span class="f-label">${label}</span><div class="read-text">${escapeHtml(t)}</div></div>` : '';
+    }
+    function renderDetailBody() {
+      const v = app.view || {};
+      const d = app.detail;
+      const body = document.getElementById('detailBody');
+      if (!d || !body) return;
+      const npcs = v.npcs || [], locs = v.locations || [];
+      const item = (d.kind === 'npc' ? npcs : locs).find(x => x.id === d.id);
+      if (!item) { closeDetail(); return; }
+      document.getElementById('detailTitle').textContent = d.kind === 'npc' ? 'NPC' : 'LOCATION';
+      const chipBtn = (kind, x, fallback) => `<button type="button" class="chip chip-btn" onclick="openDetail('${kind}', '${escapeHtml(x.id)}')">${nameOr(x.name, fallback)}</button>`;
+      if (d.kind === 'npc') {
+        const status = item.status || 'active', att = item.attitude || 'neutral';
+        const foundAt = locs.filter(l => Array.isArray(l.npcIds) && l.npcIds.includes(item.id));
+        body.innerHTML = `
+          <div class="f-top">
+            <div class="img-pick"><div class="img-frame is-static">${isPic(item.portrait) ? `<img src="${escapeHtml(item.portrait)}" alt="" />` : `<span>${initials(item.name || '?')}</span>`}</div></div>
+            <div class="read-head att-${escapeHtml(att)}">
+              <div class="read-name">${nameOr(item.name, 'Unknown')}</div>
+              ${[item.role, item.faction].some(x => String(x || '').trim()) ? `<div class="npc-sub">${[item.role, item.faction].map(x => String(x || '').trim()).filter(Boolean).map(escapeHtml).join(' · ')}</div>` : ''}
+              <div class="npc-chips"><span class="chip chip-att">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="chip chip-st">${labelOf(NPC_STATUS, status, '')}</span>` : ''}</div>
+            </div>
+          </div>
+          ${textBlock('Notes', item.notes)}
+          ${foundAt.length ? `<div class="f-field"><span class="f-label">Found at</span><div class="npc-chips">${foundAt.map(l => chipBtn('location', l, 'Unknown place')).join('')}</div></div>` : ''}`;
+      } else {
+        const here = npcs.filter(n => Array.isArray(item.npcIds) && item.npcIds.includes(n.id));
+        body.innerHTML = `
+          ${isPic(item.image) ? `<div class="img-pick is-wide read-wide"><div class="img-frame is-static"><img src="${escapeHtml(item.image)}" alt="" /></div></div>` : ''}
+          <div class="read-head">
+            <div class="read-name">${nameOr(item.name, 'Unknown place')}</div>
+            ${String(item.area || '').trim() ? `<div class="npc-sub">${escapeHtml(item.area)}</div>` : ''}
+          </div>
+          ${textBlock('Description', item.description)}
+          ${here.length ? `<div class="f-field"><span class="f-label">NPCs here</span><div class="npc-chips">${here.map(n => chipBtn('npc', n, 'Unknown')).join('')}</div></div>` : ''}`;
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // Start
+    // ---------------------------------------------------------------------
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && app.detail) closeDetail(); });
+    function startRefreshing() {
+      clearInterval(app.refreshTimer);
+      app.refreshTimer = setInterval(() => { if (app.user && !document.hidden) loadView(true); }, 30000);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden || !app.user) return;
+      loadView(true);
+      refreshAccountTheme();
+    });
+
+    function init() {
+      syncThemeToggle();
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        document.getElementById('authBox').classList.remove('hidden');
+        setAuthMsg('Couldn\'t load the database library. Check your connection and reload.');
+        return;
+      }
+      app.client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      app.client.auth.onAuthStateChange((event, session) => {
+        const prev = app.user?.id || null;
+        app.user = session?.user || null;
+        renderAuthState();
+        if (app.user && prev !== app.user.id) {
+          setTimeout(refreshAccountTheme, 0);
+          setTimeout(loadCampaigns, 0);
+          startRefreshing();
+        }
+        if (!app.user) {
+          app.campaigns = []; app.selectedId = null; app.view = null; app.viewFor = null; app.campaignsLoaded = false;
+          clearInterval(app.refreshTimer);
+          closeDetail();
+        }
+      });
+      renderAuthState();
+      renderCampaignList();
+      app.client.auth.getSession().then(({ data }) => {
+        const u = data?.session?.user || null;
+        if (u && !app.user) {
+          app.user = u;
+          renderAuthState(); refreshAccountTheme(); loadCampaigns(); startRefreshing();
+        }
+      }).catch(() => { /* the sign-in form stays up */ });
+    }
+    init();
+  </script>
+</body>
+</html>
