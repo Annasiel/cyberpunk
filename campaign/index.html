@@ -750,6 +750,15 @@
       return '';
     }
 
+    // Search: every typed word has to match the start of a word ("tech" finds Tech, not Medtech;
+    // "fix" finds Fixer; "guild boss" finds "Fixers guild boss").
+    function searchMatch(text, q) {
+      const terms = String(q || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+      if (!terms.length) return true;
+      const t = String(text || '').toLowerCase();
+      return terms.every(term => new RegExp(`(^|[^a-z0-9])${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(t));
+    }
+
     // ---- NPC cards ----
     function npcHpInfo(d) {
       const max = numOr(d.hpMax, 0);
@@ -771,7 +780,7 @@
       const q = app.search.npcs.trim().toLowerCase();
       const all = npcItems();
       // search covers name, role, title and faction
-      const list = all.filter(n => !q || [n.data.name, npcOccupation(n.data), n.data.role, n.data.faction].join(' ').toLowerCase().includes(q));
+      const list = all.filter(n => !q || searchMatch([n.data.name, npcOccupation(n.data), n.data.role, n.data.faction].join(' '), q));
       const state = itemsStateHtml(all.length, list.length, 'No NPCs yet.');
       if (state) { grid.innerHTML = state; return; }
       grid.innerHTML = `<div class="npc-grid">${list.map(n => {
@@ -924,7 +933,7 @@
       if (!grid) return;
       const q = app.search.locations.trim().toLowerCase();
       const all = locItems();
-      const list = all.filter(l => !q || [l.data.name, l.data.area].join(' ').toLowerCase().includes(q));
+      const list = all.filter(l => !q || searchMatch([l.data.name, l.data.area].join(' '), q));
       const state = itemsStateHtml(all.length, list.length, 'No locations yet.');
       if (state) { grid.innerHTML = state; return; }
       const npcIds = new Set(npcItems().map(n => n.id));
@@ -953,7 +962,7 @@
       if (!grid) return;
       const q = app.search.gigs.trim().toLowerCase();
       const all = gigItems();
-      const list = all.filter(g => !q || [g.data.name, g.data.client].join(' ').toLowerCase().includes(q));
+      const list = all.filter(g => !q || searchMatch([g.data.name, g.data.client].join(' '), q));
       const state = itemsStateHtml(all.length, list.length, 'No gigs yet.');
       if (state) { grid.innerHTML = state; return; }
       const locName = id => { const l = locItems().find(x => x.id === id); return l ? (String(l.data.name || '').trim() || 'Unnamed location') : ''; };

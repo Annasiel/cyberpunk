@@ -500,10 +500,18 @@
       return `<div class="item-tools"><input type="search" class="field-input item-search" id="npcSearch" placeholder="Search" aria-label="Search NPCs" value="${escapeHtml(app.npcSearch || '')}" oninput="app.npcSearch = this.value; renderNpcList()" /></div>
         <div id="npcList">${npcListHtml(npcs)}</div>`;
     }
+    // Search: every typed word has to match the start of a word ("tech" finds Tech, not Medtech;
+    // "fix" finds Fixer; "guild boss" finds "Fixers guild boss").
+    function searchMatch(text, q) {
+      const terms = String(q || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+      if (!terms.length) return true;
+      const t = String(text || '').toLowerCase();
+      return terms.every(term => new RegExp(`(^|[^a-z0-9])${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(t));
+    }
     // search covers name, role, title and faction
     function npcListHtml(npcs) {
       const q = String(app.npcSearch || '').trim().toLowerCase();
-      const shown = npcs.filter(n => !q || [n.name, npcOccupation(n), n.role, n.faction].join(' ').toLowerCase().includes(q));
+      const shown = npcs.filter(n => !q || searchMatch([n.name, npcOccupation(n), n.role, n.faction].join(' '), q));
       return shown.length ? `<div class="npc-grid">${shown.map(npcCardHtml).join('')}</div>` : '<p class="empty-note">No matches.</p>';
     }
     function renderNpcList() {
