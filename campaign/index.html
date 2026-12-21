@@ -38,6 +38,10 @@
   <script>if (window.self !== window.top) document.documentElement.classList.add('in-frame');</script>
 </head>
 <body class="page-portal blueprint-canvas min-h-screen text-netred-ink">
+  <!-- Status box (bottom right), same as the character sheet -->
+  <div id="statusToast" class="fixed bottom-4 right-4 z-[80] hidden bg-white border-2 border-netred-crimson px-4 py-2.5 shadow-[4px_4px_0px_rgba(0,0,0,0.5)] text-xs font-bold uppercase tracking-wider text-netred-ink" role="status" aria-live="polite">
+    <span id="statusToastMsg"></span>
+  </div>
   <div class="portal-wrap space-y-3.5">
 
     <!-- top bar: same build as the character sheet and NET builder -->
@@ -155,7 +159,6 @@
           <label for="sheetUrlInput" class="block text-[9px] font-black uppercase mb-0.5">Character sheet address</label>
           <input id="sheetUrlInput" type="text" inputmode="url" autocomplete="off" spellcheck="false" class="field-input w-full" placeholder="https://..." />
           <p class="empty-note mt-1">Used by join links and GM views.</p>
-          <p id="settingsMsg" class="portal-msg bad mt-1"></p>
         </div>
         <div class="flex justify-between gap-2">
           <button type="button" class="btn-outline" onclick="document.getElementById('sheetUrlInput').value = DEFAULT_SHEET_URL">RESET</button>
@@ -465,13 +468,18 @@
       catch (_) { openDialog({ kind: `COPY ${label.toUpperCase()}`, field: { label, value: text, readOnly: true, maxLength: 2000 }, ok: 'DONE', cancel: '' }); }
     }
 
-    function flash(text, ok) {
-      app.msg = text; app.msgOk = ok;
-      const el = document.getElementById('detailMsg');
-      if (el) { el.textContent = text; el.className = `portal-msg ${ok ? 'ok' : 'bad'}`; }
-      clearTimeout(flash.t);
-      flash.t = setTimeout(() => { const e = document.getElementById('detailMsg'); if (e && e.textContent === text) { e.textContent = ''; app.msg = ''; } }, 4000);
+    // messages go to the status box in the bottom right, like the character sheet
+    let toastTimer = null;
+    function showToast(msg, long) {
+      const el = document.getElementById('statusToast');
+      const msgEl = document.getElementById('statusToastMsg');
+      if (!el || !msgEl) return;
+      msgEl.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), long ? 5000 : 2600);
     }
+    function flash(text, ok) { showToast(text, !ok); }
 
     // ---------------------------------------------------------------------
     // Characters in the selected campaign
@@ -568,7 +576,6 @@
               <button type="button" onclick="deleteCampaign()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">DELETE</button>
             </div>
           </div>
-          <p id="detailMsg" class="portal-msg detail-msg ${app.msg ? (app.msgOk ? 'ok' : 'bad') : ''}">${escapeHtml(app.msg)}</p>
         </section>
         ${app.tab === 'npcs' ? itemsSectionHtml('npc') : app.tab === 'locations' ? itemsSectionHtml('location') : charactersTab}`;
       renderTopTabs();
@@ -1144,7 +1151,6 @@
     // ---------------------------------------------------------------------
     function openSettings() {
       document.getElementById('sheetUrlInput').value = getSheetUrl();
-      document.getElementById('settingsMsg').textContent = '';
       document.getElementById('settingsModal').classList.remove('hidden');
     }
     function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
@@ -1153,7 +1159,7 @@
       try {
         if (!v || v === DEFAULT_SHEET_URL) localStorage.removeItem(SHEET_URL_KEY);
         else { new URL(v); localStorage.setItem(SHEET_URL_KEY, v); }
-      } catch (_) { document.getElementById('settingsMsg').textContent = 'That doesn\'t look like a web address.'; return; }
+      } catch (_) { showToast('That doesn\'t look like a web address.', true); return; }
       closeSettings();
       renderDetail();
     }
