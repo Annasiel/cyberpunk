@@ -543,10 +543,10 @@ html.theme-dark .detail-msg:where(body.page-portal, body.page-player, body.page-
 html.theme-dark .tab-count:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #000; }
 html.theme-dark .npc-card:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
 html.theme-dark .loc-card:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #18181c; border-color: #3a3a42; color: #e9e9ec; box-shadow: 3px 3px 0 #000; }
-html.theme-dark .npc-card.att-neutral:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #6b7280; }
+html.theme-dark .npc-card.att-neutral:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #3a3a42; }
 html.theme-dark .npc-card.att-hostile:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #b20000; }
-html.theme-dark .npc-card.att-unfriendly:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #d97706; }
-html.theme-dark .npc-card.att-friendly:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #2563eb; }
+html.theme-dark .npc-card.att-unfriendly:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #6e2a2a; }
+html.theme-dark .npc-card.att-friendly:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #24583a; }
 html.theme-dark .npc-card.att-ally:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #15803d; }
 html.theme-dark .npc-card:hover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
 html.theme-dark .npc-card:focus-visible:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #2b1517; border-color: #ff4d52; }
@@ -561,8 +561,8 @@ html.theme-dark .f-readout:where(body.page-portal, body.page-player, body.page-p
 html.theme-dark .chip:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #000; }
 html.theme-dark .att-hostile:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .chip-att,
 html.theme-dark .chip-net:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #b20000; }
-html.theme-dark .att-unfriendly:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .chip-att { background: #b45309; }
-html.theme-dark .att-friendly:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .chip-att { background: #1d4ed8; }
+html.theme-dark .att-unfriendly:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .chip-att { background: #3a1517; color: #ff8a8d; }
+html.theme-dark .att-friendly:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .chip-att { background: #14301f; color: #4ade80; }
 html.theme-dark .att-ally:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .chip-att { background: #15803d; }
 html.theme-dark .chip-st:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: transparent; color: #ff4d52; outline-color: #ff4d52; }
 html.theme-dark .chip-line:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: transparent; color: #a3a3ad; outline-color: #3a3a42; }
@@ -582,13 +582,13 @@ html.theme-dark .pick.share-pick.is-on:where(body.page-portal, body.page-player,
 html.theme-dark .char-card.is-static:hover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-color: #3a3a42; box-shadow: 3px 3px 0 #000; }
 html.theme-dark .img-frame.is-static:hover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #000; }
 html.theme-dark .gig-card:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #18181c; border-color: #3a3a42; color: #e9e9ec; box-shadow: 3px 3px 0 #000; }
-html.theme-dark .gig-card.gs-open:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #6b7280; }
-html.theme-dark .gig-card.gs-active:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #d97706; }
+html.theme-dark .gig-card.gs-open:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #3a3a42; }
+html.theme-dark .gig-card.gs-active:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #24583a; }
 html.theme-dark .gig-card.gs-completed:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #15803d; }
 html.theme-dark .gig-card.gs-failed:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #b20000; }
 html.theme-dark .gig-card:hover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
 html.theme-dark .gig-card:focus-visible:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #2b1517; border-color: #ff4d52; }
-html.theme-dark .gs-active:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .chip-gig { background: #b45309; }
+html.theme-dark .gs-active:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .chip-gig { background: #14301f; color: #4ade80; }
 html.theme-dark .gs-completed:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .chip-gig { background: #15803d; }
 html.theme-dark .gs-failed:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .chip-gig { background: #b20000; }
 html.theme-dark .gig-pay:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { color: #a3a3ad; }

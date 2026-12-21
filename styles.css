@@ -2245,14 +2245,14 @@ button.char-swap-btn:where(body.page-netarch, body.page-netarch *) { flex-shrink
 .npc-grid:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
 .npc-card:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) {
   position: relative; display: flex; gap: 10px; padding: 8px; background: #fff; color: inherit; cursor: pointer;
-  border: 1.5px solid #111; border-left: 6px solid #6b7280; box-shadow: 3px 3px 0 rgba(0,0,0,.25);
+  border: 1.5px solid #111; border-left: 6px solid #111; box-shadow: 3px 3px 0 rgba(0,0,0,.25);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
 }
 .npc-card:hover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
 .npc-card:focus-visible:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { outline: none; border-color: #b20000; background: #fff4f4; }
 .npc-card.att-hostile:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #b20000; }
-.npc-card.att-unfriendly:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #d97706; }
-.npc-card.att-friendly:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #2563eb; }
+.npc-card.att-unfriendly:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #e8a3a3; }
+.npc-card.att-friendly:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #8fcca3; }
 .npc-card.att-ally:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #15803d; }
 .npc-card.st-dead:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { opacity: .55; }
 .npc-card.st-dead:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .npc-name { text-decoration: line-through; }
@@ -2268,8 +2268,8 @@ button.char-swap-btn:where(body.page-netarch, body.page-netarch *) { flex-shrink
 .npc-chips:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; flex-wrap: wrap; gap: 4px; }
 .chip:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: inline-flex; align-items: center; font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; padding: 1px 5px; background: #111; color: #fff; border: 0; }
 .att-hostile:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .chip-att { background: #b20000; }
-.att-unfriendly:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .chip-att { background: #d97706; }
-.att-friendly:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .chip-att { background: #2563eb; }
+.att-unfriendly:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .chip-att { background: #f6dede; color: #8a0000; }
+.att-friendly:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .chip-att { background: #dcf1e3; color: #15803d; }
 .att-ally:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .chip-att { background: #15803d; }
 .chip-st:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #fff; color: #b20000; outline: 1px solid #b20000; outline-offset: -1px; }
 .chip-line:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: transparent; color: #555; outline: 1px solid #d4d4d8; outline-offset: -1px; }
@@ -2390,17 +2390,17 @@ a.char-card:where(body.page-portal, body.page-player, body.page-portal *, body.p
 .gig-grid:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
 .gig-card:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) {
   display: flex; flex-direction: column; gap: 5px; padding: 9px 10px 10px; background: #fff; color: inherit; cursor: pointer;
-  border: 1.5px solid #111; border-left: 6px solid #6b7280; box-shadow: 3px 3px 0 rgba(0,0,0,.25);
+  border: 1.5px solid #111; border-left: 6px solid #111; box-shadow: 3px 3px 0 rgba(0,0,0,.25);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
 }
 .gig-card:hover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
 .gig-card:focus-visible:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { outline: none; border-color: #b20000; background: #fff4f4; }
-.gig-card.gs-active:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #d97706; }
+.gig-card.gs-active:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #8fcca3; }
 .gig-card.gs-completed:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #15803d; }
 .gig-card.gs-failed:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #b20000; opacity: .7; }
 .gig-head:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .chip-gig:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { flex: 0 0 auto; }
-.gs-active:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .chip-gig { background: #d97706; }
+.gs-active:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .chip-gig { background: #dcf1e3; color: #15803d; }
 .gs-completed:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .chip-gig { background: #15803d; }
 .gs-failed:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .chip-gig { background: #b20000; }
 .gig-pay:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; align-items: baseline; gap: 6px; font-size: 10px; font-weight: 700; color: #555; text-transform: uppercase; }
