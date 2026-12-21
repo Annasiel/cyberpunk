@@ -2386,6 +2386,37 @@ a.char-card:where(body.page-portal, body.page-player, body.page-portal *, body.p
 .read-head:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .read-name:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { font-size: 18px; font-weight: 900; text-transform: uppercase; line-height: 1.1; overflow-wrap: anywhere; }
 .read-text:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { white-space: pre-wrap; line-height: 1.5; font-size: 12px; }
+/* Gig cards */
+.gig-grid:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.gig-card:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) {
+  display: flex; flex-direction: column; gap: 5px; padding: 9px 10px 10px; background: #fff; color: inherit; cursor: pointer;
+  border: 1.5px solid #111; border-left: 6px solid #6b7280; box-shadow: 3px 3px 0 rgba(0,0,0,.25);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+}
+.gig-card:hover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
+.gig-card:focus-visible:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { outline: none; border-color: #b20000; background: #fff4f4; }
+.gig-card.gs-active:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #d97706; }
+.gig-card.gs-completed:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #15803d; }
+.gig-card.gs-failed:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #b20000; opacity: .7; }
+.gig-head:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.chip-gig:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { flex: 0 0 auto; }
+.gs-active:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .chip-gig { background: #d97706; }
+.gs-completed:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .chip-gig { background: #15803d; }
+.gs-failed:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .chip-gig { background: #b20000; }
+.gig-pay:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; align-items: baseline; gap: 6px; font-size: 10px; font-weight: 700; color: #555; text-transform: uppercase; }
+.gig-pay:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) b { font-size: 15px; font-weight: 900; color: #b20000; letter-spacing: .02em; }
+.gig-extra:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { font-size: 11px; font-weight: 700; color: #111; }
+.gig-foot:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
+.gig-done:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
+.gig-add:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) {
+  flex: 0 0 auto; padding: 3px 8px; border: 1.5px solid #15803d; background: #fff; color: #15803d; cursor: pointer;
+  font-family: inherit; font-size: 10px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase;
+}
+.gig-done:hover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
+.gig-add:hover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #15803d; color: #fff; }
+.gig-add[disabled]:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-color: #d4d4d8; color: #888; background: transparent; cursor: default; }
+.gig-adds:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; flex-wrap: wrap; gap: 6px; }
+.f-grid-pay:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 /* ======================= TOP BAR + TABS (portals + home page) ======================= */
 /* Top bar + tabs, built like the character sheet's (GM portal and home page) */

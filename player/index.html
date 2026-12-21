@@ -115,7 +115,8 @@
     const TAB_KEY = 'cpred_player_tab_v1';
     const THEME_KEY = 'cpred_theme_v1';
     const THEME_META_KEY = 'cpred_theme';
-    const TABS = [['party', 'Party'], ['npcs', 'NPCs'], ['locations', 'Locations']];
+    const TABS = [['party', 'Party'], ['npcs', 'NPCs'], ['locations', 'Locations'], ['gigs', 'Gigs']];
+    const GIG_STATUS = [['open', 'Available'], ['active', 'In progress'], ['completed', 'Completed'], ['failed', 'Failed']];
     const NPC_STATUS = [['active', 'Active'], ['down', 'Down'], ['dead', 'Dead'], ['missing', 'Missing']];
     const ATTITUDES = [['hostile', 'Hostile'], ['unfriendly', 'Unfriendly'], ['neutral', 'Neutral'], ['friendly', 'Friendly'], ['ally', 'Ally']];
 
@@ -349,7 +350,7 @@
       const on = Boolean(app.user && selectedCampaign());
       el.hidden = !on;
       const v = app.viewFor === app.selectedId ? app.view : null;
-      const count = { party: v?.party?.length, npcs: v?.npcs?.length, locations: v?.locations?.length };
+      const count = { party: v?.party?.length, npcs: v?.npcs?.length, locations: v?.locations?.length, gigs: v?.gigs?.length };
       el.innerHTML = on ? TABS.map(([key, label]) => `<button type="button" class="sheet-tab" role="tab" aria-selected="${app.tab === key}" onclick="setTab('${key}')">${label}<b class="tab-count">${count[key] != null ? count[key] : ''}</b></button>`).join('') : '';
     }
     function renderDetail() {
@@ -357,7 +358,7 @@
       const c = selectedCampaign();
       renderTopTabs();
       if (!c) { box.innerHTML = ''; return; }
-      const title = app.tab === 'npcs' ? 'NPCS' : app.tab === 'locations' ? 'LOCATIONS' : 'PARTY';
+      const title = app.tab === 'npcs' ? 'NPCS' : app.tab === 'locations' ? 'LOCATIONS' : app.tab === 'gigs' ? 'GIGS' : 'PARTY';
       box.innerHTML = `
         <section class="red-box">
           <div class="section-bar">
@@ -381,6 +382,7 @@
       const v = app.view || {};
       if (app.tab === 'npcs') body.innerHTML = npcGridHtml(v.npcs || []);
       else if (app.tab === 'locations') body.innerHTML = locGridHtml(v.locations || []);
+      else if (app.tab === 'gigs') body.innerHTML = gigGridHtml(v.gigs || []);
       else body.innerHTML = partyHtml(v.party || []);
     }
 
@@ -435,6 +437,48 @@
       return `<div class="loc-grid">${locs.map(locCardHtml).join('')}</div>`;
     }
 
+    // ---- Gigs ----
+    const numOr = (v, d) => (v === '' || v == null || !isFinite(Number(v))) ? d : Number(v);
+    function gigPayoutText(g) {
+      const eb = numOr(g.eb, 0), ip = numOr(g.ip, 0);
+      return [eb ? `${eb.toLocaleString('en-US')} eb` : '', ip ? `${ip} IP` : ''].filter(Boolean).join(' · ');
+    }
+    const myCharacters = () => ((app.view && app.view.party) || []).filter(p => p.mine && p.sheetId);
+    // Adding goes through the sheet itself: it opens with the gig ready, and the sheet logs the
+    // eddies and IP the same way as a gig typed into the archives.
+    function gigAddLink(g, ch) {
+      const camp = selectedCampaign();
+      const payload = { id: g.id, name: String(g.name || '').trim() || 'Untitled gig', eb: Math.max(0, Math.round(numOr(g.eb, 0))), ip: Math.max(0, Math.round(numOr(g.ip, 0))), date: String(g.date || '').trim(), campaign: camp ? camp.name : '' };
+      const enc = btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      return withParam(withParam(SHEET_URL, 'open', ch.sheetId), 'gig', enc);
+    }
+    function gigAddButtons(g) {
+      if ((g.status || 'open') !== 'completed') return '';
+      const mine = myCharacters();
+      return `<div class="gig-adds">${mine.map(ch => {
+        const done = Array.isArray(ch.campaignGigs) && ch.campaignGigs.includes(g.id);
+        const who = escapeHtml(String(ch.handle || '').trim() || 'your sheet');
+        return done
+          ? `<button type="button" class="gig-add" disabled>&#10003; In ${who}'s archives</button>`
+          : `<a class="gig-add" href="${escapeHtml(gigAddLink(g, ch))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">+ Add to ${who}</a>`;
+      }).join('')}</div>`;
+    }
+    function gigCardHtml(g) {
+      const status = g.status || 'open'; const id = escapeHtml(g.id);
+      const pay = gigPayoutText(g);
+      return `<div class="gig-card gs-${escapeHtml(status)}" role="button" tabindex="0" onclick="openDetail('gig', '${id}')" onkeydown="if (event.target === this && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); openDetail('gig', '${id}'); }">
+          <div class="gig-head"><div class="npc-name">${nameOr(g.name, 'Untitled gig')}</div><span class="chip chip-gig">${labelOf(GIG_STATUS, status, 'Available')}</span></div>
+          ${String(g.client || '').trim() ? `<div class="npc-sub">For ${escapeHtml(g.client)}</div>` : ''}
+          <div class="gig-pay">${pay ? `<b>${escapeHtml(pay)}</b><span>each</span>` : '<span>No payout set</span>'}</div>
+          ${String(g.rewards || '').trim() ? `<div class="gig-extra">+ ${escapeHtml(g.rewards)}</div>` : ''}
+          ${gigAddButtons(g)}
+        </div>`;
+    }
+    function gigGridHtml(gigs) {
+      if (!gigs.length) return '<p class="empty-note">Nothing shared yet.</p>';
+      return `<div class="gig-grid">${gigs.map(gigCardHtml).join('')}</div>`;
+    }
+
     // ---- read-only details ----
     function openDetail(kind, id) {
       app.detail = { kind, id };
@@ -457,11 +501,30 @@
       const d = app.detail;
       const body = document.getElementById('detailBody');
       if (!d || !body) return;
-      const npcs = v.npcs || [], locs = v.locations || [];
-      const item = (d.kind === 'npc' ? npcs : locs).find(x => x.id === d.id);
+      const npcs = v.npcs || [], locs = v.locations || [], gigs = v.gigs || [];
+      const item = (d.kind === 'npc' ? npcs : d.kind === 'gig' ? gigs : locs).find(x => x.id === d.id);
       if (!item) { closeDetail(); return; }
-      document.getElementById('detailTitle').textContent = d.kind === 'npc' ? 'NPC' : 'LOCATION';
+      document.getElementById('detailTitle').textContent = d.kind === 'npc' ? 'NPC' : d.kind === 'gig' ? 'GIG' : 'LOCATION';
       const chipBtn = (kind, x, fallback) => `<button type="button" class="chip chip-btn" onclick="openDetail('${kind}', '${escapeHtml(x.id)}')">${nameOr(x.name, fallback)}</button>`;
+      if (d.kind === 'gig') {
+        const status = item.status || 'open';
+        const pay = gigPayoutText(item);
+        const loc = item.locationId ? locs.find(l => l.id === item.locationId) : null;
+        body.innerHTML = `
+          <div class="read-head gs-${escapeHtml(status)}">
+            <div class="read-name">${nameOr(item.name, 'Untitled gig')}</div>
+            ${String(item.client || '').trim() ? `<div class="npc-sub">For ${escapeHtml(item.client)}</div>` : ''}
+            <div class="npc-chips"><span class="chip chip-gig">${labelOf(GIG_STATUS, status, 'Available')}</span>${String(item.date || '').trim() ? `<span class="chip chip-line">${escapeHtml(item.date)}</span>` : ''}</div>
+          </div>
+          <div class="f-field"><span class="f-label">Payout (each)</span>
+            <div class="gig-pay">${pay ? `<b>${escapeHtml(pay)}</b>` : '<span>No payout set</span>'}</div>
+            ${String(item.rewards || '').trim() ? `<div class="gig-extra">+ ${escapeHtml(item.rewards)}</div>` : ''}
+          </div>
+          ${textBlock('Brief', item.brief)}
+          ${loc ? `<div class="f-field"><span class="f-label">Location</span><div class="npc-chips">${chipBtn('location', loc, 'Unknown place')}</div></div>` : ''}
+          ${gigAddButtons(item)}`;
+        return;
+      }
       if (d.kind === 'npc') {
         const status = item.status || 'active', att = item.attitude || 'neutral';
         const foundAt = locs.filter(l => Array.isArray(l.npcIds) && l.npcIds.includes(item.id));

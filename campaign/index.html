@@ -577,7 +577,7 @@
             </div>
           </div>
         </section>
-        ${app.tab === 'npcs' ? itemsSectionHtml('npc') : app.tab === 'locations' ? itemsSectionHtml('location') : charactersTab}`;
+        ${app.tab === 'npcs' ? itemsSectionHtml('npc') : app.tab === 'locations' ? itemsSectionHtml('location') : app.tab === 'gigs' ? itemsSectionHtml('gig') : charactersTab}`;
       renderTopTabs();
       if (app.itemsFor !== c.id) loadItems();
       renderTabBody();
@@ -630,14 +630,17 @@
     // ---------------------------------------------------------------------
     const TAB_KEY = 'cpred_portal_tab_v1';
     const DEFAULT_NET_URL = 'https://annasiel.github.io/cyberpunk/netarch/';
-    const TABS = [['characters', 'Characters'], ['npcs', 'NPCs'], ['locations', 'Locations']];
+    const TABS = [['characters', 'Characters'], ['npcs', 'NPCs'], ['locations', 'Locations'], ['gigs', 'Gigs']];
+    const GIG_STATUS = [['open', 'Available'], ['active', 'In progress'], ['completed', 'Completed'], ['failed', 'Failed']];
+    // same date style as the sheet's archives (e.g. "Dec 2026")
+    const gigToday = () => new Date().toLocaleString('en-US', { month: 'short', year: 'numeric' });
     const STATS = ['INT', 'REF', 'DEX', 'TECH', 'COOL', 'WILL', 'LUCK', 'MOVE', 'BODY', 'EMP'];
     const NPC_STATUS = [['active', 'Active'], ['down', 'Down'], ['dead', 'Dead'], ['missing', 'Missing']];
     const ATTITUDES = [['hostile', 'Hostile'], ['unfriendly', 'Unfriendly'], ['neutral', 'Neutral'], ['friendly', 'Friendly'], ['ally', 'Ally']];
     Object.assign(app, {
       tab: (() => { try { const t = localStorage.getItem(TAB_KEY); return TABS.some(x => x[0] === t) ? t : 'characters'; } catch (_) { return 'characters'; } })(),
       items: [], itemsFor: null, itemsLoading: null, itemsError: '',
-      search: { npcs: '', locations: '' },
+      search: { npcs: '', locations: '', gigs: '' },
       editingId: null, saveTimers: {}, saving: {}, savePending: {},
       mySheets: null, myArchs: null
     });
@@ -657,6 +660,7 @@
     }
     const npcItems = () => app.items.filter(i => i.kind === 'npc');
     const locItems = () => app.items.filter(i => i.kind === 'location');
+    const gigItems = () => app.items.filter(i => i.kind === 'gig');
     const findItem = id => app.items.find(i => i.id === id) || null;
     const numOr = (v, d) => (v === '' || v == null || !isFinite(Number(v))) ? d : Number(v);
     const isPic = v => typeof v === 'string' && v.startsWith('data:image/');
@@ -691,27 +695,33 @@
       set('characters', app.charsFor === app.selectedId ? String(app.characters.length) : '');
       set('npcs', ready && !app.itemsError ? String(npcItems().length) : '');
       set('locations', ready && !app.itemsError ? String(locItems().length) : '');
+      set('gigs', ready && !app.itemsError ? String(gigItems().length) : '');
     }
 
+    const KIND = {
+      npc: { key: 'npcs', title: 'NPCS', add: 'NPC', grid: 'npcGrid', render: 'renderNpcGrid', label: 'NPC', none: 'this NPC' },
+      location: { key: 'locations', title: 'LOCATIONS', add: 'LOCATION', grid: 'locGrid', render: 'renderLocGrid', label: 'LOCATION', none: 'this location' },
+      gig: { key: 'gigs', title: 'GIGS', add: 'GIG', grid: 'gigGrid', render: 'renderGigGrid', label: 'GIG', none: 'this gig' }
+    };
     function itemsSectionHtml(kind) {
-      const npc = kind === 'npc';
-      const key = npc ? 'npcs' : 'locations';
+      const k = KIND[kind];
       return `<section class="red-box">
           <div class="section-bar">
-            <div class="section-bar-title"><span>${npc ? 'NPCS' : 'LOCATIONS'}</span></div>
+            <div class="section-bar-title"><span>${k.title}</span></div>
             <div class="section-bar-meta">
-              <button type="button" onclick="addItem('${kind}')" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">+ ${npc ? 'NPC' : 'LOCATION'}</button>
+              <button type="button" onclick="addItem('${kind}')" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">+ ${k.add}</button>
             </div>
           </div>
           <div class="p-3 space-y-3">
-            <input type="search" class="field-input item-search" placeholder="Search" aria-label="Search ${key}" value="${escapeHtml(app.search[key])}" oninput="app.search.${key} = this.value; ${npc ? 'renderNpcGrid' : 'renderLocGrid'}()" />
-            <div id="${npc ? 'npcGrid' : 'locGrid'}"></div>
+            <input type="search" class="field-input item-search" placeholder="Search" aria-label="Search ${k.key}" value="${escapeHtml(app.search[k.key] || '')}" oninput="app.search.${k.key} = this.value; ${k.render}()" />
+            <div id="${k.grid}"></div>
           </div>
         </section>`;
     }
     function renderTabBody() {
       if (app.tab === 'npcs') renderNpcGrid();
       else if (app.tab === 'locations') renderLocGrid();
+      else if (app.tab === 'gigs') renderGigGrid();
     }
     function itemsStateHtml(all, shown, emptyText) {
       if (app.itemsFor !== app.selectedId) return '<p class="empty-note">Loading…</p>';
@@ -789,6 +799,49 @@
       }).join('')}</div>`;
     }
 
+    // ---- Gig cards ----
+    function gigPayoutText(d) {
+      const p = d.payout || {};
+      const eb = numOr(p.eb, 0), ip = numOr(p.ip, 0);
+      return [eb ? `${eb.toLocaleString('en-US')} eb` : '', ip ? `${ip} IP` : ''].filter(Boolean).join(' · ');
+    }
+    function renderGigGrid() {
+      const grid = document.getElementById('gigGrid');
+      if (!grid) return;
+      const q = app.search.gigs.trim().toLowerCase();
+      const all = gigItems();
+      const list = all.filter(g => !q || [g.data.name, g.data.client].join(' ').toLowerCase().includes(q));
+      const state = itemsStateHtml(all.length, list.length, 'No gigs yet.');
+      if (state) { grid.innerHTML = state; return; }
+      const locName = id => { const l = locItems().find(x => x.id === id); return l ? (String(l.data.name || '').trim() || 'Unnamed location') : ''; };
+      grid.innerHTML = `<div class="gig-grid">${list.map(g => {
+        const d = g.data; const id = escapeHtml(g.id);
+        const status = d.status || 'open';
+        const pay = gigPayoutText(d);
+        const loc = d.locationId ? locName(d.locationId) : '';
+        const done = status === 'completed' || status === 'failed';
+        return `<div class="gig-card gs-${escapeHtml(status)}" role="button" tabindex="0" onclick="openItem('${id}')" onkeydown="if (event.target === this && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); openItem('${id}'); }">
+            <div class="gig-head"><div class="npc-name">${escapeHtml(String(d.name || '').trim() || 'Untitled gig')}</div><span class="chip chip-gig">${labelOf(GIG_STATUS, status, 'Available')}</span></div>
+            ${String(d.client || '').trim() ? `<div class="npc-sub">For ${escapeHtml(d.client)}</div>` : ''}
+            <div class="gig-pay">${pay ? `<b>${escapeHtml(pay)}</b><span>each</span>` : '<span>No payout set</span>'}</div>
+            ${String(d.payout?.other || '').trim() ? `<div class="gig-extra">+ ${escapeHtml(d.payout.other)}</div>` : ''}
+            <div class="gig-foot">
+              <div class="npc-chips">${loc ? `<span class="chip chip-line">${escapeHtml(loc)}</span>` : ''}${status === 'completed' && String(d.date || '').trim() ? `<span class="chip chip-line">${escapeHtml(d.date)}</span>` : ''}${d.shared === true ? '<span class="chip chip-shared">Shared</span>' : ''}</div>
+              ${done ? '' : `<button type="button" class="gig-done" onclick="event.stopPropagation(); gigComplete('${id}')">&#10003; Complete</button>`}
+            </div>
+          </div>`;
+      }).join('')}</div>`;
+    }
+    function gigComplete(id) {
+      const it = findItem(id); if (!it || it.kind !== 'gig') return;
+      it.data.status = 'completed';
+      if (!String(it.data.date || '').trim()) it.data.date = gigToday();
+      scheduleSave(it);
+      renderGigGrid();
+      if (app.editingId === id) renderItemBody();
+      showToast(`Gig completed: ${String(it.data.name || '').trim() || 'Untitled gig'}.`);
+    }
+
     // ---- Create / duplicate / delete ----
     async function addItem(kind, data) {
       const c = selectedCampaign();
@@ -797,7 +850,9 @@
       const sort = app.items.reduce((m, i) => Math.max(m, Number(i.sort_order) || 0), 0) + 1;
       const fresh = data || (kind === 'npc'
         ? { name: '', role: '', faction: '', status: 'active', attitude: 'neutral', stats: {}, skills: [], weapons: [] }
-        : { name: '', area: '', npcIds: [] });
+        : kind === 'gig'
+          ? { name: '', client: '', status: 'open', date: '', locationId: '', payout: { eb: null, ip: null, other: '' }, brief: '', notes: '' }
+          : { name: '', area: '', npcIds: [] });
       const { data: row, error } = await app.client.from('campaign_items')
         .insert({ campaign_id: c.id, kind, data: fresh, sort_order: sort })
         .select('id, kind, data, sort_order, updated_at').single();
@@ -811,14 +866,15 @@
     function duplicateItem() {
       const it = findItem(app.editingId); if (!it) return;
       const copy = JSON.parse(JSON.stringify(it.data));
-      copy.name = `${String(copy.name || '').trim() || (it.kind === 'npc' ? 'NPC' : 'Location')} (copy)`;
+      copy.name = `${String(copy.name || '').trim() || (it.kind === 'npc' ? 'NPC' : it.kind === 'gig' ? 'Gig' : 'Location')} (copy)`;
+      if (it.kind === 'gig') { copy.status = 'open'; copy.date = ''; }
       saveItem(it.id);
       addItem(it.kind, copy);
     }
     async function deleteItem() {
       const it = findItem(app.editingId); if (!it) return;
-      const name = String(it.data.name || '').trim() || (it.kind === 'npc' ? 'this NPC' : 'this location');
-      if (!await uiConfirm(it.kind === 'npc' ? 'DELETE NPC' : 'DELETE LOCATION', `Delete ${name}? This can't be undone.`, 'DELETE')) return;
+      const name = String(it.data.name || '').trim() || KIND[it.kind].none;
+      if (!await uiConfirm(`DELETE ${KIND[it.kind].label}`, `Delete ${name}? This can't be undone.`, 'DELETE')) return;
       clearTimeout(app.saveTimers[it.id]); delete app.saveTimers[it.id];
       const { error } = await app.client.from('campaign_items').delete().eq('id', it.id);
       if (error) { flash(itemsErrText(error), false); return; }
@@ -882,7 +938,7 @@
       const it = findItem(id); if (!it) return;
       if (app.editingId && app.editingId !== id) saveItem(app.editingId);
       app.editingId = id;
-      document.getElementById('itemTitle').textContent = it.kind === 'npc' ? 'NPC' : 'LOCATION';
+      document.getElementById('itemTitle').textContent = KIND[it.kind].label;
       setSaveState('');
       renderItemBody();
       document.getElementById('itemModal').classList.remove('hidden');
@@ -930,7 +986,7 @@
       if (!it || !body) return;
       const keep = body.scrollTop;
       const d = it.data;
-      body.innerHTML = it.kind === 'npc' ? npcFormHtml(d) : locFormHtml(d);
+      body.innerHTML = it.kind === 'npc' ? npcFormHtml(d) : it.kind === 'gig' ? gigFormHtml(d) : locFormHtml(d);
       body.scrollTop = keep;
     }
     function npcFormHtml(d) {
@@ -1020,6 +1076,34 @@
         ${fieldHtml('Description', 'description', d.description, { type: 'textarea', rows: 4 })}
         ${fieldHtml('GM notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}`;
     }
+    function gigFormHtml(d) {
+      const locs = locItems();
+      const locOpts = [['', 'None']].concat(locs.map(l => [l.id, String(l.data.name || '').trim() || 'Unnamed location']));
+      const p = d.payout || {};
+      const status = d.status || 'open';
+      return `
+        <div class="f-grid">
+          <label class="pick share-pick f-wide ${d.shared === true ? 'is-on' : ''}"><input type="checkbox" data-f="shared" data-redraw="1" ${d.shared === true ? 'checked' : ''} />${d.shared === true ? 'Shared with players' : 'Hidden from players'}</label>
+          ${fieldHtml('Name', 'name', d.name, { wrap: 'f-wide' })}
+          ${fieldHtml('Client / fixer', 'client', d.client)}
+          ${selectHtml('Location', 'locationId', d.locationId || '', locOpts)}
+          ${selectHtml('Status', 'status', status, GIG_STATUS, { redraw: true })}
+          <div class="f-field"><span class="f-label">Date</span>
+            <div class="f-inline">
+              <input class="field-input" type="text" data-f="date" value="${escapeHtml(d.date ?? '')}" placeholder="${escapeHtml(gigToday())}" />
+              ${status === 'completed' || status === 'failed' ? '' : `<button type="button" class="btn-red f-open" onclick="gigComplete(app.editingId)">&#10003; COMPLETE</button>`}
+            </div>
+          </div>
+        </div>
+        ${boxHtml('Payout (each)', `
+          <div class="f-grid f-grid-pay">
+            ${fieldHtml('Eurobucks', 'payout.eb', p.eb, { num: true, min: 0 })}
+            ${fieldHtml('IP', 'payout.ip', p.ip, { num: true, min: 0 })}
+            ${fieldHtml('Other rewards', 'payout.other', p.other, { wrap: 'f-wide' })}
+          </div>`)}
+        ${fieldHtml('Brief for players', 'brief', d.brief, { type: 'textarea', rows: 4 })}
+        ${fieldHtml('GM notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}`;
+    }
     function setPath(obj, path, value) {
       const parts = path.split('.');
       let o = obj;
@@ -1038,6 +1122,7 @@
       if (e.type === 'input' && el.type === 'checkbox') return; // checkboxes save on change
       const v = el.type === 'checkbox' ? el.checked : el.dataset.num ? (el.value === '' ? null : Number(el.value)) : el.value;
       setPath(it.data, el.dataset.f, v);
+      if (it.kind === 'gig' && el.dataset.f === 'status' && v === 'completed' && !String(it.data.date || '').trim()) it.data.date = gigToday();
       scheduleSave(it);
       if (el.dataset.redraw) renderItemBody();
     }
