@@ -538,7 +538,6 @@ html.theme-dark .char-hp.is-hurt:where(body.page-netarch, body.page-netarch *) .
 
 /* ======================= GM PORTAL: NPCS + LOCATIONS ======================= */
 /* dark mode */
-html.theme-dark .portal-tabs:where(body.page-portal, body.page-portal *) { border-top-color: #3a3a42; }
 html.theme-dark .detail-msg:where(body.page-portal, body.page-portal *) { border-top-color: #2c2c33; }
 html.theme-dark .tab-count:where(body.page-portal, body.page-portal *) { background: #000; }
 html.theme-dark .npc-card:where(body.page-portal, body.page-portal *),

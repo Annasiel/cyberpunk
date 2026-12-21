@@ -56,6 +56,7 @@
       </div>
       <nav class="sheet-tabs-desktop" aria-label="Portal actions">
         <a class="sheet-tab home-tab" href="https://annasiel.github.io/cyberpunk/" title="All your tools, characters and campaigns">&lsaquo; Home</a>
+        <div id="portalTabs" class="portal-tabs-top" role="tablist" aria-label="Campaign sections" hidden></div>
         <div class="tab-actions">
           <button type="button" id="themeToggle" onclick="toggleTheme()" class="sheet-tab tab-action theme-toggle" aria-pressed="false"><span class="tt-icon" aria-hidden="true">☾</span><span class="tt-label">DARK</span></button>
           <button type="button" onclick="openSettings()" class="sheet-tab tab-action" title="Portal settings">Settings</button>
@@ -303,6 +304,7 @@
       document.getElementById('signOutBtn').classList.toggle('hidden', !signedIn);
       document.getElementById('whoami').textContent = signedIn ? (app.user.email || '').toUpperCase() : 'Campaigns';
       document.getElementById('portalTiles').hidden = !signedIn;
+      if (typeof renderTopTabs === 'function') renderTopTabs();
       updatePortalTiles();
     }
 
@@ -454,6 +456,7 @@
     function renderDetail() {
       const box = document.getElementById('campDetail');
       const c = selectedCampaign();
+      renderTopTabs();
       if (!c) {
         box.innerHTML = app.campaigns.length ? '' : `
           <section class="red-box"><div class="section-bar"><div class="section-bar-title"><span>GETTING STARTED</span></div><div class="section-bar-meta"></div></div>
@@ -511,11 +514,10 @@
               <button type="button" onclick="deleteCampaign()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">DELETE</button>
             </div>
           </div>
-          ${tabsHtml()}
           <p id="detailMsg" class="portal-msg detail-msg ${app.msg ? (app.msgOk ? 'ok' : 'bad') : ''}">${escapeHtml(app.msg)}</p>
         </section>
         ${app.tab === 'npcs' ? itemsSectionHtml('npc') : app.tab === 'locations' ? itemsSectionHtml('location') : charactersTab}`;
-      updateTabCounts();
+      renderTopTabs();
       if (app.itemsFor !== c.id) loadItems();
       renderTabBody();
       renderCharacters();
@@ -614,10 +616,13 @@
       renderTabBody();
     }
 
-    function tabsHtml() {
-      return `<nav class="sheet-tabs-desktop portal-tabs" role="tablist" aria-label="Campaign sections">
-        ${TABS.map(([key, label]) => `<button type="button" class="sheet-tab" role="tab" aria-selected="${app.tab === key}" onclick="setTab('${key}')">${label}<b class="tab-count" id="tabCount_${key}"></b></button>`).join('')}
-      </nav>`;
+    function renderTopTabs() {
+      const el = document.getElementById('portalTabs');
+      if (!el) return;
+      const on = Boolean(app.user && selectedCampaign());
+      el.hidden = !on;
+      el.innerHTML = on ? TABS.map(([key, label]) => `<button type="button" class="sheet-tab" role="tab" aria-selected="${app.tab === key}" onclick="setTab('${key}')">${label}<b class="tab-count" id="tabCount_${key}"></b></button>`).join('') : '';
+      updateTabCounts();
     }
     function updateTabCounts() {
       const ready = app.itemsFor === app.selectedId;
