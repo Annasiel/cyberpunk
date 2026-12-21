@@ -3920,7 +3920,7 @@
             <div class="contact-pick"><span>Relationship</span><select onchange="updateContact('${c.id}', 'relationship', this.value)" class="field-input w-full py-0.5 text-[11px]" aria-label="Relationship">
               ${CONTACT_RELATIONSHIPS.map(t => `<option value="${t}" ${t === rel ? 'selected' : ''}>${t}</option>`).join('')}
             </select></div>
-            <div class="contact-pick"><span>Occupation</span><select onchange="updateContact('${c.id}', 'occupation', this.value)" class="field-input w-full py-0.5 text-[11px]" aria-label="Occupation">
+            <div class="contact-pick"><span>Role</span><select onchange="updateContact('${c.id}', 'occupation', this.value)" class="field-input w-full py-0.5 text-[11px]" aria-label="Role">
               <option value="" ${occ ? '' : 'selected'}>—</option>
               ${CONTACT_OCCUPATIONS.map(t => `<option value="${t}" ${t === occ ? 'selected' : ''}>${t}</option>`).join('')}
             </select></div>

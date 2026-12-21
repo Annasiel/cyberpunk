@@ -360,7 +360,9 @@
       const body = document.getElementById('detailBody');
       const keep = body ? body.scrollTop : 0;
       const pageY = window.scrollY;
+      const typing = document.activeElement && document.activeElement.id === 'npcSearch' ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
       renderDetail(); // also redraws the tabs (the HQ tab comes and goes with the GM's HQ)
+      if (typing) { const el = document.getElementById('npcSearch'); if (el) { el.focus(); try { el.setSelectionRange(typing[0], typing[1]); } catch (_) { /* fine */ } } }
       if (app.detail) { renderDetailBody(); if (body) body.scrollTop = keep; }
       window.scrollTo(0, pageY);
     }
@@ -495,14 +497,18 @@
     }
     function npcGridHtml(npcs) {
       if (!npcs.length) return '<p class="empty-note">Nothing shared yet.</p>';
-      const occs = npcs.map(npcOccupation);
-      const want = app.npcOcc || '';
-      const counts = {}; occs.forEach(o => { counts[o] = (counts[o] || 0) + 1; });
-      const opts = [['', `All occupations (${npcs.length})`]].concat(NPC_OCCS.filter(o => counts[o] || o === want).map(o => [o, `${o} (${counts[o] || 0})`]));
-      if (counts[''] || want === '-') opts.push(['-', `Not set (${counts[''] || 0})`]);
-      const shown = npcs.filter((n, i) => !want || (want === '-' ? !occs[i] : occs[i] === want));
-      return `<div class="item-tools"><select class="field-input occ-filter" aria-label="Filter by occupation" onchange="app.npcOcc = this.value; renderBody()">${opts.map(([v, t]) => `<option value="${escapeHtml(v)}" ${v === want ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select></div>
-        ${shown.length ? `<div class="npc-grid">${shown.map(npcCardHtml).join('')}</div>` : '<p class="empty-note">No matches.</p>'}`;
+      return `<div class="item-tools"><input type="search" class="field-input item-search" id="npcSearch" placeholder="Search" aria-label="Search NPCs" value="${escapeHtml(app.npcSearch || '')}" oninput="app.npcSearch = this.value; renderNpcList()" /></div>
+        <div id="npcList">${npcListHtml(npcs)}</div>`;
+    }
+    // search covers name, role, title and faction
+    function npcListHtml(npcs) {
+      const q = String(app.npcSearch || '').trim().toLowerCase();
+      const shown = npcs.filter(n => !q || [n.name, npcOccupation(n), n.role, n.faction].join(' ').toLowerCase().includes(q));
+      return shown.length ? `<div class="npc-grid">${shown.map(npcCardHtml).join('')}</div>` : '<p class="empty-note">No matches.</p>';
+    }
+    function renderNpcList() {
+      const box = document.getElementById('npcList');
+      if (box) box.innerHTML = npcListHtml((app.view && app.view.npcs) || []);
     }
     function locCardHtml(l) {
       const id = escapeHtml(l.id);

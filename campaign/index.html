@@ -731,7 +731,6 @@
           <div class="p-3 space-y-3">
             <div class="item-tools">
               <input type="search" class="field-input item-search" placeholder="Search" aria-label="Search ${k.key}" value="${escapeHtml(app.search[k.key] || '')}" oninput="app.search.${k.key} = this.value; ${k.render}()" />
-              ${kind === 'npc' ? '<span id="npcOccFilter"></span>' : ''}
             </div>
             <div id="${k.grid}"></div>
           </div>
@@ -757,8 +756,8 @@
       const hp = Math.max(0, Math.min(max || Infinity, numOr(d.hp, max)));
       return { max, hp, pct: max > 0 ? Math.round(hp / max * 100) : 0, state: max <= 0 ? '' : hp <= 0 ? 'is-out' : hp < Math.ceil(max / 2) ? 'is-hurt' : '' };
     }
-    // Occupation: one of the ten roles or Other (same list as sheet contacts). NPCs made before the
-    // field existed get one from their Role / title text until the GM picks one.
+    // Role: one of the ten roles or Other (same list as sheet contacts; stored as "occupation"). NPCs made
+    // before the field existed get one from their Title text (stored as "role") until the GM picks one.
     const NPC_OCCS = ['Rockerboy', 'Solo', 'Netrunner', 'Tech', 'Medtech', 'Media', 'Exec', 'Lawman', 'Fixer', 'Nomad', 'Other'];
     function npcOccupation(d) {
       if (NPC_OCCS.includes(d.occupation)) return d.occupation;
@@ -766,22 +765,13 @@
       const role = String(d.role || '').toLowerCase();
       return NPC_OCCS.find(o => o !== 'Other' && new RegExp(`\\b${o.toLowerCase()}s?\\b`).test(role)) || (role.trim() ? 'Other' : '');
     }
-    function occFilterHtml(list, value, onchange) {
-      const counts = {};
-      list.forEach(o => { counts[o] = (counts[o] || 0) + 1; });
-      const opts = [['', `All occupations (${list.length})`]].concat(NPC_OCCS.filter(o => counts[o] || o === value).map(o => [o, `${o} (${counts[o] || 0})`]));
-      if (counts[''] || value === '-') opts.push(['-', `Not set (${counts[''] || 0})`]);
-      return `<select class="field-input occ-filter" aria-label="Filter by occupation" onchange="${onchange}">${opts.map(([v, t]) => `<option value="${escapeHtml(v)}" ${v === value ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select>`;
-    }
-    const occMatches = (occ, want) => !want || (want === '-' ? !occ : occ === want);
     function renderNpcGrid() {
       const grid = document.getElementById('npcGrid');
       if (!grid) return;
       const q = app.search.npcs.trim().toLowerCase();
       const all = npcItems();
-      const filterBox = document.getElementById('npcOccFilter');
-      if (filterBox) filterBox.innerHTML = all.length ? occFilterHtml(all.map(n => npcOccupation(n.data)), app.npcOcc || '', "app.npcOcc = this.value; renderNpcGrid()") : '';
-      const list = all.filter(n => (!q || [n.data.name, n.data.role, n.data.faction].join(' ').toLowerCase().includes(q)) && occMatches(npcOccupation(n.data), app.npcOcc || ''));
+      // search covers name, role, title and faction
+      const list = all.filter(n => !q || [n.data.name, npcOccupation(n.data), n.data.role, n.data.faction].join(' ').toLowerCase().includes(q));
       const state = itemsStateHtml(all.length, list.length, 'No NPCs yet.');
       if (state) { grid.innerHTML = state; return; }
       grid.innerHTML = `<div class="npc-grid">${list.map(n => {
@@ -1423,8 +1413,8 @@
           <div class="f-grid">
             <label class="pick share-pick f-wide ${d.shared === true ? 'is-on' : ''}"><input type="checkbox" data-f="shared" data-redraw="1" ${d.shared === true ? 'checked' : ''} />${d.shared === true ? 'Shared with players' : 'Hidden from players'}</label>
             ${fieldHtml('Name', 'name', d.name, { wrap: 'f-wide' })}
-            ${selectHtml('Occupation', 'occupation', npcOccupation(d), [['', '—']].concat(NPC_OCCS.map(o => [o, o])))}
-            ${fieldHtml('Role / title', 'role', d.role)}
+            ${selectHtml('Role', 'occupation', npcOccupation(d), [['', '—']].concat(NPC_OCCS.map(o => [o, o])))}
+            ${fieldHtml('Title', 'role', d.role)}
             ${fieldHtml('Faction', 'faction', d.faction, { wrap: 'f-wide' })}
             ${selectHtml('Status', 'status', d.status || 'active', NPC_STATUS, { redraw: true })}
             ${selectHtml('Attitude', 'attitude', d.attitude || 'neutral', ATTITUDES)}
