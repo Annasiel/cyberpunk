@@ -5011,7 +5011,7 @@
       const lpRows = (typeof LIFEPATH_GROUPS !== 'undefined' ? LIFEPATH_GROUPS : []).flatMap(g => g.fields)
         .map(f => [f.label, lifepathValue(f.key).trim()]).filter(([, v]) => v)
         .map(([k, v]) => `<li><span>${esc(k)}</span><b class="gm-pre">${esc(v)}</b></li>`);
-      if (lpRows.length) cards.push(gmSection('LIFEPATH', `<ul class="gm-list">${lpRows.join('')}</ul>`));
+      const lifepathCard = lpRows.length ? gmSection('LIFEPATH', `<ul class="gm-list gm-lifepath">${lpRows.join('')}</ul>`, 'gm-span') : ''; // full width, at the very bottom
 
       // contacts: who they know, enemies flagged
       const ctRows = (Array.isArray(state.contacts) ? state.contacts : []).filter(c => c && (String(c.name || '').trim() || String(c.notes || '').trim()))
@@ -5062,11 +5062,36 @@
         }).join('');
         ledgerCols.push(`<div class="gm-ledger"><div class="gm-ledger-head"><span>GIGS</span><b>${fmt(gmGigs.length)}</b></div>${months}</div>`);
       }
+      // just above the Lifepath, so there's room below to open a month without scrolling to the very bottom
       if (ledgerCols.length) cards.push(gmSection('ARCHIVES', `<div class="gm-ledgers">${ledgerCols.join('')}</div>`, 'gm-span'));
 
+      if (lifepathCard) cards.push(lifepathCard);
       root.innerHTML = `<div class="gm-wrap">${head}${vitals}<div class="gm-grid">${cards.join('')}</div></div>`;
+      packGmGrid(root.querySelector('.gm-grid'));
       gmUpdateLiveLabel();
     }
+
+    // Two columns without gaps: cards between full-width ones are dealt, in order, into whichever
+    // column is shorter (instead of grid rows, where a tall card leaves a hole beside the short one).
+    const GM_ONE_COLUMN = window.matchMedia('(max-width: 760px)');
+    function packGmGrid(grid) {
+      if (!grid || GM_ONE_COLUMN.matches) return;
+      const cards = [...grid.children];
+      grid.classList.add('is-packed');
+      let pack = null;
+      cards.forEach(card => {
+        if (card.classList.contains('gm-span')) { pack = null; grid.appendChild(card); return; }
+        if (!pack) {
+          pack = document.createElement('div');
+          pack.className = 'gm-pack';
+          pack.innerHTML = '<div class="gm-col"></div><div class="gm-col"></div>';
+          grid.appendChild(pack);
+        }
+        const [a, b] = pack.children;
+        (b.offsetHeight < a.offsetHeight ? b : a).appendChild(card);
+      });
+    }
+    GM_ONE_COLUMN.addEventListener('change', () => { if (document.documentElement.classList.contains('gm-mode')) renderGmView(); });
 
     // ---------- Campaigns: add this (or another) cloud character to a GM's campaign ----------
     // The GM Portal hands out a code (K7Q2-M9XP) or a join link (this page + ?join=K7Q2-M9XP).
