@@ -2459,6 +2459,26 @@ a.char-card:where(body.page-portal, body.page-player, body.page-portal *, body.p
   .hq-top:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { grid-template-columns: minmax(0, 1fr); }
   .hq-ip:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { justify-content: flex-start; }
 }
+/* Cut corners: draw the angled edge so the border runs all the way round.
+   The line takes the card's own border colour, width and style, so hover / dark / dashed follow along. */
+.char-card:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
+.npc-card:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
+.loc-card:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
+.gig-card:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
+.hq-card:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { --cut: 12px; --bw: 1.5px; position: relative; }
+.char-card:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
+.loc-card:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { --cut: 14px; }
+.char-card:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *)::after,
+.npc-card:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *)::after,
+.loc-card:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *)::after,
+.gig-card:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *)::after,
+.hq-card:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *)::after {
+  content: ''; position: absolute; z-index: 3; pointer-events: none; height: 0;
+  left: calc(100% + var(--bw) - var(--cut) - 1px); top: calc(100% + var(--bw) + 1px);
+  width: calc(var(--cut) * 1.4142 + 3px);
+  border-top-width: inherit; border-top-style: inherit; border-top-color: inherit;
+  transform-origin: 0 0; transform: rotate(-45deg) translateY(calc(-100% - .6px));
+}
 
 /* ======================= TOP BAR + TABS (portals + home page) ======================= */
 /* Top bar + tabs, built like the character sheet's (GM portal and home page) */
