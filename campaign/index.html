@@ -125,6 +125,27 @@
     </div>
   </div>
 
+  <!-- Confirm / text box (in the page, like the character sheet's) -->
+  <div id="portalDialog" class="portal-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="pdTitle" onclick="if (event.target === this) dialogDone(false)">
+    <div class="red-box max-w-md w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)]">
+      <div class="section-bar">
+        <span id="pdKind">CONFIRM ACTION</span>
+        <span id="pdTitle"></span>
+      </div>
+      <form class="p-4 space-y-4" onsubmit="event.preventDefault(); dialogDone(true);">
+        <p id="pdMsg" class="text-xs font-bold leading-relaxed"></p>
+        <label id="pdField" class="block" hidden>
+          <span id="pdLabel" class="block text-[9px] font-black uppercase mb-0.5"></span>
+          <input id="pdInput" type="text" maxlength="80" class="field-input w-full" autocomplete="off" />
+        </label>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="pdCancel" onclick="dialogDone(false)" class="btn-outline">CANCEL</button>
+          <button type="submit" id="pdOk" class="btn-red">OK</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- settings -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Portal settings">
     <div class="red-box max-w-lg w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)]">
@@ -132,8 +153,9 @@
       <form class="p-4 space-y-3 text-xs" onsubmit="event.preventDefault(); saveSettings();">
         <div>
           <label for="sheetUrlInput" class="block text-[9px] font-black uppercase mb-0.5">Character sheet address</label>
-          <input id="sheetUrlInput" type="url" class="field-input w-full" placeholder="https://..." />
+          <input id="sheetUrlInput" type="text" inputmode="url" autocomplete="off" spellcheck="false" class="field-input w-full" placeholder="https://..." />
           <p class="empty-note mt-1">Used by join links and GM views.</p>
+          <p id="settingsMsg" class="portal-msg bad mt-1"></p>
         </div>
         <div class="flex justify-between gap-2">
           <button type="button" class="btn-outline" onclick="document.getElementById('sheetUrlInput').value = DEFAULT_SHEET_URL">RESET</button>
@@ -375,11 +397,43 @@
       }
     }
 
+    // In-page confirm / text box (no browser pop-ups)
+    let dialogResolve = null;
+    function openDialog({ kind = 'CONFIRM ACTION', title = '', message = '', ok = 'OK', cancel = 'CANCEL', field = null }) {
+      if (dialogResolve) dialogDone(false);
+      document.getElementById('pdKind').textContent = kind;
+      document.getElementById('pdTitle').textContent = title;
+      const msg = document.getElementById('pdMsg');
+      msg.textContent = message; msg.hidden = !message;
+      const wrap = document.getElementById('pdField'), input = document.getElementById('pdInput');
+      wrap.hidden = !field;
+      if (field) {
+        document.getElementById('pdLabel').textContent = field.label || '';
+        input.value = field.value || ''; input.readOnly = Boolean(field.readOnly);
+        input.maxLength = field.maxLength || 80;
+      }
+      document.getElementById('pdOk').textContent = ok;
+      const cancelBtn = document.getElementById('pdCancel');
+      cancelBtn.textContent = cancel; cancelBtn.hidden = !cancel;
+      document.getElementById('portalDialog').classList.remove('hidden');
+      setTimeout(() => { if (field) { input.focus(); input.select(); } else document.getElementById('pdOk').focus(); }, 0);
+      return new Promise(resolve => { dialogResolve = resolve; });
+    }
+    function dialogDone(ok) {
+      const resolve = dialogResolve; dialogResolve = null;
+      document.getElementById('portalDialog').classList.add('hidden');
+      if (!resolve) return;
+      const field = !document.getElementById('pdField').hidden;
+      resolve(field ? (ok ? document.getElementById('pdInput').value : null) : ok);
+    }
+    const uiConfirm = (title, message, ok) => openDialog({ title, message, ok });
+    const uiPrompt = (title, label, value, ok) => openDialog({ kind: title, title: '', field: { label, value }, ok });
+
     function selectedCampaign() { return app.campaigns.find(c => c.id === app.selectedId) || null; }
 
     async function renameCampaign() {
       const c = selectedCampaign(); if (!c) return;
-      const name = (prompt('Campaign name', c.name) || '').trim();
+      const name = String(await uiPrompt('RENAME CAMPAIGN', 'Campaign name', c.name, 'RENAME') || '').trim();
       if (!name || name === c.name) return;
       const { error } = await app.client.from('campaigns').update({ name: name.slice(0, 80), updated_at: new Date().toISOString() }).eq('id', c.id);
       if (error) { flash(errText(error), false); return; }
@@ -389,7 +443,7 @@
 
     async function newJoinCode() {
       const c = selectedCampaign(); if (!c) return;
-      if (!confirm('Make a new join code? The old code and join link stop working. Characters already in the campaign stay in.')) return;
+      if (!await uiConfirm('NEW JOIN CODE', 'Make a new join code? The old code and join link will stop working.', 'NEW CODE')) return;
       const { data, error } = await app.client.rpc('campaign_new_code', { p_campaign_id: c.id });
       if (error) { flash(errText(error), false); return; }
       c.join_code = data;
@@ -399,7 +453,7 @@
 
     async function deleteCampaign() {
       const c = selectedCampaign(); if (!c) return;
-      if (!confirm(`Delete "${c.name}"? Its join code stops working and characters are removed from it. The players' sheets are not touched.`)) return;
+      if (!await uiConfirm('DELETE CAMPAIGN', `Delete "${c.name}"? Players' sheets aren't touched.`, 'DELETE')) return;
       const { error } = await app.client.from('campaigns').delete().eq('id', c.id);
       if (error) { flash(errText(error), false); return; }
       app.selectedId = null; app.characters = []; app.charsFor = null;
@@ -408,7 +462,7 @@
 
     async function copyText(text, label) {
       try { await navigator.clipboard.writeText(text); flash(`${label} copied.`, true); }
-      catch (_) { prompt(`Copy the ${label.toLowerCase()}:`, text); }
+      catch (_) { openDialog({ kind: `COPY ${label.toUpperCase()}`, field: { label, value: text, readOnly: true, maxLength: 2000 }, ok: 'DONE', cancel: '' }); }
     }
 
     function flash(text, ok) {
@@ -555,7 +609,7 @@
     async function removeCharacter(i) {
       const ch = app.characters[i]; const c = selectedCampaign();
       if (!ch || !c) return;
-      if (!confirm(`Remove ${ch.handle} from "${c.name}"? The player's sheet isn't touched; they can rejoin with the code.`)) return;
+      if (!await uiConfirm('REMOVE CHARACTER', `Remove ${ch.handle} from "${c.name}"?`, 'REMOVE')) return;
       const { error } = await app.client.from('campaign_members').delete().eq('campaign_id', c.id).eq('sheet_id', ch.sheetId);
       if (error) { flash(errText(error), false); return; }
       app.characters.splice(i, 1);
@@ -757,7 +811,7 @@
     async function deleteItem() {
       const it = findItem(app.editingId); if (!it) return;
       const name = String(it.data.name || '').trim() || (it.kind === 'npc' ? 'this NPC' : 'this location');
-      if (!confirm(`Delete ${name}? This can't be undone.`)) return;
+      if (!await uiConfirm(it.kind === 'npc' ? 'DELETE NPC' : 'DELETE LOCATION', `Delete ${name}? This can't be undone.`, 'DELETE')) return;
       clearTimeout(app.saveTimers[it.id]); delete app.saveTimers[it.id];
       const { error } = await app.client.from('campaign_items').delete().eq('id', it.id);
       if (error) { flash(itemsErrText(error), false); return; }
@@ -1074,6 +1128,7 @@
       app.viewerIndex = -1;
     }
     document.addEventListener('keydown', e => {
+      if (dialogResolve && e.key === 'Escape') { e.preventDefault(); dialogDone(false); return; }
       if (document.getElementById('viewer').classList.contains('hidden')) {
         if (e.key === 'Escape' && app.editingId) { closeItem(); return; }
         if (e.key === 'Escape') closeSettings();
@@ -1089,6 +1144,7 @@
     // ---------------------------------------------------------------------
     function openSettings() {
       document.getElementById('sheetUrlInput').value = getSheetUrl();
+      document.getElementById('settingsMsg').textContent = '';
       document.getElementById('settingsModal').classList.remove('hidden');
     }
     function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
@@ -1097,7 +1153,7 @@
       try {
         if (!v || v === DEFAULT_SHEET_URL) localStorage.removeItem(SHEET_URL_KEY);
         else { new URL(v); localStorage.setItem(SHEET_URL_KEY, v); }
-      } catch (_) { alert('That doesn\'t look like a web address.'); return; }
+      } catch (_) { document.getElementById('settingsMsg').textContent = 'That doesn\'t look like a web address.'; return; }
       closeSettings();
       renderDetail();
     }

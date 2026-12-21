@@ -575,6 +575,7 @@ html.theme-dark .item-box:where(body.page-portal, body.page-portal *) { box-shad
 html.theme-dark .item-body:where(body.page-portal, body.page-portal *) .field-input,
 html.theme-dark .item-search.field-input:where(body.page-portal, body.page-portal *) { background-color: #202026; }
 html.theme-dark .item-body:where(body.page-portal, body.page-portal *) .field-input:focus { background-color: #2b1517; }
+html.theme-dark #pdInput:where(body.page-portal, body.page-portal *) { background-color: #202026; }
 
 /* ======================= TOP BAR + TABS (GM portal + home page) ======================= */
 html.theme-dark .sheet-topbar:where(body.page-portal, body.page-home, body.page-portal *, body.page-home *) .sheet-tabs-desktop { box-shadow: none; }

@@ -2363,6 +2363,12 @@ button.char-swap-btn:where(body.page-netarch, body.page-netarch *) { flex-shrink
 .item-body:where(body.page-portal, body.page-portal *) .field-input:focus { background-color: #fff4f4; }
 .item-search.field-input:where(body.page-portal, body.page-portal *) { background-color: #f6f6f6; padding: 5px 7px; }
 input.item-search.field-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):where(body.page-portal, body.page-portal *) { border: 0 !important; border-bottom: 2px solid #b20000 !important; }
+/* In-page confirm / text box */
+.portal-dialog:where(body.page-portal, body.page-portal *) { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.7); }
+.portal-dialog.hidden:where(body.page-portal, body.page-portal *) { display: none; }
+.portal-dialog:where(body.page-portal, body.page-portal *) .section-bar span:last-child:empty { display: none; }
+#pdInput:where(body.page-portal, body.page-portal *) { background-color: #f6f6f6; padding: 5px 7px; }
+input#pdInput:not([type="checkbox"]):not([type="radio"]):not([type="file"]):where(body.page-portal, body.page-portal *) { border: 0 !important; border-bottom: 2px solid #b20000 !important; }
 
 /* ======================= TOP BAR + TABS (GM portal + home page) ======================= */
 /* Top bar + tabs, built like the character sheet's (GM portal and home page) */
