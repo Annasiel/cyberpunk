@@ -120,9 +120,8 @@
       <div class="section-bar">
         <div class="section-bar-title"><span id="itemTitle">NPC</span><span id="itemSave" class="item-save" aria-live="polite"></span></div>
         <div class="section-bar-meta">
-          <button type="button" onclick="duplicateItem()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">DUPLICATE</button>
           <button type="button" onclick="deleteItem()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">DELETE</button>
-          <button type="button" onclick="closeItem()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black" aria-label="Close">&#10005; CLOSE</button>
+          <button type="button" id="itemSaveBtn" onclick="saveAndCloseItem()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">SAVE</button>
         </div>
       </div>
       <div id="itemBody" class="item-body" oninput="itemInput(event)" onchange="itemInput(event)"></div>
@@ -641,7 +640,7 @@
       tab: (() => { try { const t = localStorage.getItem(TAB_KEY); return TABS.some(x => x[0] === t) ? t : 'characters'; } catch (_) { return 'characters'; } })(),
       items: [], itemsFor: null, itemsLoading: null, itemsError: '',
       search: { npcs: '', locations: '', gigs: '' },
-      editingId: null, saveTimers: {}, saving: {}, savePending: {},
+      editingId: null, saveTimers: {}, saving: {}, savePending: {}, saveFailed: {}, saveWaiters: {}, liveChannel: null, liveFor: null,
       mySheets: null, myArchs: null
     });
 
@@ -1051,7 +1050,7 @@
         ${fieldHtml('GM notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}`;
     }
 
-    // ---- Create / duplicate / delete ----
+    // ---- Create / delete ----
     async function addItem(kind, data) {
       const c = selectedCampaign();
       if (!c || app.itemsFor !== c.id) return;
@@ -1068,18 +1067,10 @@
       if (error) { flash(itemsErrText(error), false); return; }
       if (app.selectedId !== c.id) return;
       app.items.push({ ...row, data: row.data || fresh });
+      notifyPlayers();
       updateTabCounts();
       renderTabBody();
       openItem(row.id, !data || kind === 'hq');
-    }
-    function duplicateItem() {
-      const it = findItem(app.editingId); if (!it) return;
-      if (it.kind === 'hq') { showToast('A campaign has one HQ.', true); return; }
-      const copy = JSON.parse(JSON.stringify(it.data));
-      copy.name = `${String(copy.name || '').trim() || (it.kind === 'npc' ? 'NPC' : it.kind === 'gig' ? 'Gig' : 'Location')} (copy)`;
-      if (it.kind === 'gig') { copy.status = 'open'; copy.date = ''; }
-      saveItem(it.id);
-      addItem(it.kind, copy);
     }
     async function deleteItem() {
       const it = findItem(app.editingId); if (!it) return;
@@ -1089,6 +1080,8 @@
       const { error } = await app.client.from('campaign_items').delete().eq('id', it.id);
       if (error) { flash(itemsErrText(error), false); return; }
       app.items = app.items.filter(i => i.id !== it.id);
+      delete app.saveFailed[it.id];
+      notifyPlayers();
       if (it.kind === 'npc') {
         locItems().forEach(l => {
           if (Array.isArray(l.data.npcIds) && l.data.npcIds.includes(it.id)) {
@@ -1114,19 +1107,74 @@
       clearTimeout(app.saveTimers[it.id]);
       app.saveTimers[it.id] = setTimeout(() => saveItem(it.id), 600);
     }
-    async function saveItem(id) {
+    // Saves one card now. Resolves true once the database has the latest edits.
+    // A failed save keeps retrying (3s, 6s, 12s… up to 30s) until it goes through, so nothing is lost
+    // by closing the editor; edits made while a save is running are sent straight after it.
+    function saveItem(id) {
       clearTimeout(app.saveTimers[id]); delete app.saveTimers[id];
-      const it = findItem(id); if (!it) return;
-      if (app.saving[id]) { app.savePending[id] = true; return; }
+      const it = findItem(id); if (!it) return Promise.resolve(true);
+      const done = new Promise(r => (app.saveWaiters[id] = app.saveWaiters[id] || []).push(r));
+      if (app.saving[id]) { app.savePending[id] = true; return done; }
+      runSave(id);
+      return done;
+    }
+    async function runSave(id) {
+      const it = findItem(id);
+      if (!it) { settleSave(id, true); return; }
       app.saving[id] = true;
       if (id === app.editingId) setSaveState('SAVING…');
-      const { error } = await app.client.from('campaign_items').update({ data: it.data }).eq('id', id);
+      let error = null;
+      try { ({ error } = await app.client.from('campaign_items').update({ data: it.data }).eq('id', id)); }
+      catch (e) { error = { message: String(e?.message || e) }; }
       app.saving[id] = false;
-      if (id === app.editingId) setSaveState(error ? 'NOT SAVED' : 'SAVED', !error);
-      if (error) flash(itemsErrText(error), false);
-      if (app.savePending[id]) { delete app.savePending[id]; saveItem(id); }
+      if (app.savePending[id]) { delete app.savePending[id]; runSave(id); return; } // newer edits: send those
+      if (error) {
+        const tries = (app.saveFailed[id] || 0) + 1;
+        app.saveFailed[id] = tries;
+        if (id === app.editingId) setSaveState('NOT SAVED', false);
+        if (tries === 1) showToast(`Couldn't save ${itemName(it)}: ${itemsErrText(error)} Retrying…`, true);
+        app.saveTimers[id] = setTimeout(() => saveItem(id), Math.min(30000, 3000 * 2 ** (tries - 1)));
+        settleSave(id, false);
+        return;
+      }
+      if (app.saveFailed[id]) { delete app.saveFailed[id]; showToast(`${itemName(it)} saved.`); }
+      if (id === app.editingId) setSaveState('SAVED', true);
+      notifyPlayers();
+      settleSave(id, true);
+    }
+    function settleSave(id, ok) { const w = app.saveWaiters[id] || []; delete app.saveWaiters[id]; w.forEach(r => r(ok)); }
+    function itemName(it) { return String(it.data?.name || '').trim() || KIND[it.kind]?.none || 'Card'; }
+    function unsavedCount() { return new Set([...Object.keys(app.saveTimers), ...Object.keys(app.saveFailed), ...Object.keys(app.saving).filter(k => app.saving[k])]).size; }
+
+    // Players' portals reload as soon as the GM saves (a "changed" ping on the campaign's channel;
+    // it carries no card data). They also check every few seconds in case a ping is missed.
+    function liveChannelFor(campaignId) {
+      if (!campaignId || !app.client?.channel) return null;
+      if (app.liveFor !== campaignId) {
+        try { if (app.liveChannel) app.client.removeChannel(app.liveChannel); } catch (_) { /* already gone */ }
+        app.liveFor = campaignId;
+        app.liveChannel = null;
+        try { app.liveChannel = app.client.channel(`campaign-live-${campaignId}`); app.liveChannel.subscribe(); } catch (_) { app.liveChannel = null; }
+      }
+      return app.liveChannel;
+    }
+    let notifyTimer = null;
+    function notifyPlayers() {
+      clearTimeout(notifyTimer);
+      notifyTimer = setTimeout(() => {
+        const ch = liveChannelFor(app.itemsFor);
+        if (!ch) return;
+        try { Promise.resolve(ch.send({ type: 'broadcast', event: 'changed', payload: { at: Date.now() } })).catch(() => {}); } catch (_) { /* polling covers it */ }
+      }, 250);
     }
     function flushSaves() { Object.keys(app.saveTimers).forEach(saveItem); }
+    // lets a save that starts as the tab closes finish (browsers cap these at 64 KB, so big pictures go the normal way)
+    function keepaliveFetch(url, opts = {}) {
+      const body = opts.body;
+      const small = typeof body === 'string' && body.length < 60000;
+      return fetch(url, small && document.visibilityState === 'hidden' ? { ...opts, keepalive: true } : opts);
+    }
+    window.addEventListener('beforeunload', e => { if (unsavedCount()) { flushSaves(); } });
     window.addEventListener('pagehide', flushSaves);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSaves(); });
 
@@ -1149,8 +1197,6 @@
       if (app.editingId && app.editingId !== id) saveItem(app.editingId);
       app.editingId = id;
       document.getElementById('itemTitle').textContent = KIND[it.kind].label;
-      const dupBtn = document.querySelector('#itemModal button[onclick="duplicateItem()"]');
-      if (dupBtn) dupBtn.style.display = it.kind === 'hq' ? 'none' : '';
       setSaveState('');
       renderItemBody();
       document.getElementById('itemModal').classList.remove('hidden');
@@ -1158,6 +1204,17 @@
       document.getElementById('itemBody').scrollTop = 0;
       if (focusName) setTimeout(() => document.querySelector('#itemBody [data-f="name"]')?.focus(), 0);
       loadPickLists();
+    }
+    async function saveAndCloseItem() {
+      const id = app.editingId; if (!id) return;
+      const btn = document.getElementById('itemSaveBtn');
+      if (btn) btn.disabled = true;
+      const ok = await saveItem(id);
+      if (btn) btn.disabled = false;
+      if (app.editingId !== id) return;
+      if (!ok) return; // stays open; the toast says what went wrong and it keeps retrying
+      showToast(`${itemName(findItem(id) || { data: {}, kind: '' })} saved.`);
+      closeItem();
     }
     function closeItem() {
       if (app.editingId) saveItem(app.editingId);
@@ -1485,7 +1542,7 @@
         setAuthMsg('Couldn\'t load the database library. Check your connection and reload.');
         return;
       }
-      app.client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      app.client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { global: { fetch: keepaliveFetch } });
       app.client.auth.onAuthStateChange((event, session) => {
         const prev = app.user?.id || null;
         app.user = session?.user || null;

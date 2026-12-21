@@ -135,7 +135,7 @@
     const app = {
       client: null, user: null,
       campaigns: [], campaignsLoaded: false, campaignsError: '', selectedId: null,
-      view: null, viewFor: null, viewError: '', loadingView: null,
+      view: null, viewFor: null, viewError: '', loadingView: null, viewAgain: false, viewSig: '', liveChannel: null, liveFor: null,
       tab: (() => { try { const t = localStorage.getItem(TAB_KEY); return TABS.some(x => x[0] === t) || t === 'hq' ? t : 'party'; } catch (_) { return 'party'; } })(),
       detail: null, refreshTimer: null
     };
@@ -317,21 +317,55 @@
       if (app.selectedId === id) return;
       app.selectedId = id;
       try { localStorage.setItem(SELECTED_KEY, id); } catch (_) { /* storage off */ }
-      app.view = null; app.viewFor = null; app.viewError = '';
+      app.view = null; app.viewFor = null; app.viewError = ''; app.viewSig = '';
       renderCampaignList(); renderDetail(); loadView();
     }
     async function loadView(quiet) {
       const c = selectedCampaign();
-      if (!c || app.loadingView === c.id) return;
+      if (!c) return;
+      if (app.loadingView === c.id) { app.viewAgain = true; return; } // a change came in mid-load: load once more after
       app.loadingView = c.id;
-      const { data, error } = await app.client.rpc('player_campaign_view', { p_campaign_id: c.id });
+      listenFor(c.id);
+      let data = null, error = null;
+      try { ({ data, error } = await app.client.rpc('player_campaign_view', { p_campaign_id: c.id })); }
+      catch (e) { error = { message: String(e?.message || e) }; }
       if (app.loadingView === c.id) app.loadingView = null;
       if (app.selectedId !== c.id) return;
-      if (error) { if (!quiet || !app.view) { app.view = null; app.viewError = errText(error); } }
-      else { app.view = data || null; app.viewError = ''; }
+      const again = app.viewAgain; app.viewAgain = false;
+      if (error) {
+        if (!quiet || !app.view) { app.view = null; app.viewError = errText(error); app.viewSig = ''; redrawView(); }
+      } else {
+        const sig = JSON.stringify(data || null);
+        const changed = sig !== app.viewSig || app.viewFor !== c.id || app.viewError;
+        app.view = data || null; app.viewError = ''; app.viewSig = sig;
+        app.viewFor = c.id;
+        if (changed) redrawView(); // nothing changed: leave the page alone (no flicker, scroll kept)
+      }
       app.viewFor = c.id;
+      if (again) loadView(true);
+    }
+    function redrawView() {
+      const body = document.getElementById('detailBody');
+      const keep = body ? body.scrollTop : 0;
+      const pageY = window.scrollY;
       renderDetail(); // also redraws the tabs (the HQ tab comes and goes with the GM's HQ)
-      if (app.detail) renderDetailBody();
+      if (app.detail) { renderDetailBody(); if (body) body.scrollTop = keep; }
+      window.scrollTo(0, pageY);
+    }
+    // The GM's portal pings this campaign's channel each time it saves; reload straight away.
+    function listenFor(campaignId) {
+      if (app.liveFor === campaignId || !app.client?.channel) return;
+      try { if (app.liveChannel) app.client.removeChannel(app.liveChannel); } catch (_) { /* already gone */ }
+      app.liveFor = campaignId; app.liveChannel = null;
+      let t = null;
+      try {
+        app.liveChannel = app.client.channel(`campaign-live-${campaignId}`)
+          .on('broadcast', { event: 'changed' }, () => {
+            if (app.selectedId !== campaignId) return;
+            clearTimeout(t); t = setTimeout(() => loadView(true), 200);
+          });
+        app.liveChannel.subscribe();
+      } catch (_) { app.liveChannel = null; /* polling still runs */ }
     }
 
     // ---------------------------------------------------------------------
@@ -644,7 +678,7 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && app.detail) closeDetail(); });
     function startRefreshing() {
       clearInterval(app.refreshTimer);
-      app.refreshTimer = setInterval(() => { if (app.user && !document.hidden) loadView(true); }, 30000);
+      app.refreshTimer = setInterval(() => { if (app.user && !document.hidden) loadView(true); }, 8000); // backup for a missed ping, and party HP from sheets
     }
     document.addEventListener('visibilitychange', () => {
       if (document.hidden || !app.user) return;
