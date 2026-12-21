@@ -631,6 +631,11 @@ html.theme-dark .pick-main:where(body.page-portal, body.page-player, body.page-p
 html.theme-dark .link-text:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) small { color: #9a9aa3; }
 html.theme-dark .link-row:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #141417; border-color: #3a3a42; }
 html.theme-dark .gig-add.is-linked:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-color: #24583a; }
+html.theme-dark .read-sp:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { color: #9a9aa3; }
+html.theme-dark .read-sp:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) b { color: #e9e9ec; }
+html.theme-dark .read-stats:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .stat-cell { background: #141417; border-color: #3a3a42; }
+html.theme-dark .read-rows:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) li { border-color: #3a3a42; }
+html.theme-dark .read-rows:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) small { color: #9a9aa3; }
 
 /* ======================= TOP BAR + TABS (portals + home page) ======================= */
 html.theme-dark .sheet-topbar:where(body.page-portal, body.page-player, body.page-home, body.page-portal *, body.page-player *, body.page-home *) .sheet-tabs-desktop { box-shadow: none; }

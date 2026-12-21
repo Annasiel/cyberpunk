@@ -120,7 +120,9 @@
       <div class="section-bar">
         <div class="section-bar-title"><span id="itemTitle">NPC</span><span id="itemSave" class="item-save" aria-live="polite"></span></div>
         <div class="section-bar-meta">
-          <button type="button" onclick="deleteItem()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">DELETE</button>
+          <button type="button" id="itemEditBtn" onclick="setItemMode('edit')" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">EDIT</button>
+          <button type="button" id="itemCloseBtn" onclick="closeItem()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black" aria-label="Close">&#10005; CLOSE</button>
+          <button type="button" id="itemDeleteBtn" onclick="deleteItem()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">DELETE</button>
           <button type="button" id="itemSaveBtn" onclick="saveAndCloseItem()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">SAVE</button>
         </div>
       </div>
@@ -1219,7 +1221,7 @@
       notifyPlayers();
       updateTabCounts();
       renderTabBody();
-      openItem(row.id, !data || kind === 'hq');
+      openItem(row.id, !data || kind === 'hq', 'edit');
     }
     async function deleteItem() {
       const it = findItem(app.editingId); if (!it) return;
@@ -1341,18 +1343,38 @@
       if (app.myArchs === null) app.myArchs = [];
       if (app.editingId) renderItemBody();
     }
-    function openItem(id, focusName) {
+    // NPCs and locations open read-only; EDIT switches to the form. Gigs and the HQ open straight in the form,
+    // as do new cards.
+    const HAS_VIEW = { npc: true, location: true };
+    function openItem(id, focusName, mode) {
       const it = findItem(id); if (!it) return;
       if (app.editingId && app.editingId !== id) saveItem(app.editingId);
       app.editingId = id;
+      app.itemMode = HAS_VIEW[it.kind] && mode !== 'edit' && !focusName ? 'view' : 'edit';
       document.getElementById('itemTitle').textContent = KIND[it.kind].label;
       setSaveState('');
+      syncItemButtons();
       renderItemBody();
       document.getElementById('itemModal').classList.remove('hidden');
       document.body.style.overflow = 'hidden';
       document.getElementById('itemBody').scrollTop = 0;
       if (focusName) setTimeout(() => document.querySelector('#itemBody [data-f="name"]')?.focus(), 0);
       loadPickLists();
+    }
+    function syncItemButtons() {
+      const view = app.itemMode === 'view';
+      const show = (id, on) => { const el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; };
+      show('itemEditBtn', view); show('itemCloseBtn', view);
+      show('itemDeleteBtn', !view); show('itemSaveBtn', !view);
+    }
+    function setItemMode(mode) {
+      const it = findItem(app.editingId); if (!it) return;
+      app.itemMode = HAS_VIEW[it.kind] ? mode : 'edit';
+      setSaveState('');
+      syncItemButtons();
+      renderItemBody();
+      document.getElementById('itemBody').scrollTop = 0;
+      if (app.itemMode === 'edit') loadPickLists();
     }
     async function saveAndCloseItem() {
       const id = app.editingId; if (!id) return;
@@ -1363,6 +1385,7 @@
       if (app.editingId !== id) return;
       if (!ok) return; // stays open; the toast says what went wrong and it keeps retrying
       showToast(`${itemName(findItem(id) || { data: {}, kind: '' })} saved.`);
+      if (HAS_VIEW[findItem(id)?.kind]) { setItemMode('view'); renderTabBody(); return; }
       closeItem();
     }
     function closeItem() {
@@ -1395,6 +1418,63 @@
           ${isPic(src) ? '<button type="button" class="img-remove" onclick="itemImageClear()" aria-label="Remove picture">×</button>' : ''}
         </div>`;
     }
+    // ---- Read-only views (NPCs, locations) ----
+    function readText(label, text) {
+      const t = String(text || '').trim();
+      return t ? `<div class="f-field"><span class="f-label">${label}</span><div class="read-text">${escapeHtml(t)}</div></div>` : '';
+    }
+    const sharedChip = d => d.shared === true ? '<span class="chip chip-shared">Shared</span>' : '<span class="chip chip-line">Hidden from players</span>';
+    function npcViewHtml(n) {
+      const d = n.data, id = n.id;
+      const att = d.attitude || 'neutral', status = d.status || 'active';
+      const h = npcHpInfo(d), occ = npcOccupation(d);
+      const st = d.stats || {};
+      const stats = STATS.filter(s => st[s] != null && st[s] !== '');
+      const skills = (Array.isArray(d.skills) ? d.skills : []).filter(s => String(s.name || '').trim());
+      const weapons = (Array.isArray(d.weapons) ? d.weapons : []).filter(w => String(w.name || '').trim() || String(w.damage || '').trim());
+      const foundAt = locItems().filter(l => Array.isArray(l.data.npcIds) && l.data.npcIds.includes(id));
+      const sub = [d.role, d.faction].map(x => String(x || '').trim()).filter(Boolean).map(escapeHtml).join(' · ');
+      const sheetName = d.sheetId ? ((app.mySheets || []).find(x => x.id === d.sheetId)?.handle || 'Character sheet') : '';
+      const sp = [numOr(d.spHead, null) != null ? `Head <b>${numOr(d.spHead, 0)}</b>` : '', numOr(d.spBody, null) != null ? `Body <b>${numOr(d.spBody, 0)}</b>` : ''].filter(Boolean);
+      return `
+        <div class="f-top">
+          <div class="img-pick"><div class="img-frame is-static">${isPic(d.portrait) ? `<img src="${escapeHtml(d.portrait)}" alt="" />` : `<span>${initials(d.name || '?')}</span>`}</div></div>
+          <div class="read-head att-${escapeHtml(att)}">
+            <div class="read-name">${escapeHtml(String(d.name || '').trim() || 'Unnamed NPC')}</div>
+            ${sub ? `<div class="npc-sub">${sub}</div>` : ''}
+            <div class="npc-chips"><span class="chip chip-att">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="chip chip-st">${labelOf(NPC_STATUS, status, '')}</span>` : ''}${occ ? `<span class="chip chip-line">${escapeHtml(occ)}</span>` : ''}${sharedChip(d)}</div>
+            ${h.max > 0 ? `<div class="read-hp"><div class="hp-bar ${h.state}"><i style="width:${h.pct}%"></i><span>${h.hp}/${h.max} HP</span></div>${sp.length ? `<div class="read-sp">SP ${sp.join(' · ')}</div>` : ''}</div>` : (sp.length ? `<div class="read-sp">SP ${sp.join(' · ')}</div>` : '')}
+            ${d.sheetId ? `<div><a class="btn-outline f-open" href="${escapeHtml(withParam(getSheetUrl(), 'open', d.sheetId))}" target="_blank" rel="noopener">OPEN ${escapeHtml(String(sheetName).toUpperCase())}</a></div>` : ''}
+          </div>
+        </div>
+        ${stats.length ? `<div class="stat-grid read-stats">${stats.map(s => `<div class="stat-cell"><span>${s}</span><b>${escapeHtml(st[s])}</b></div>`).join('')}</div>` : ''}
+        ${skills.length ? `<div class="f-field"><span class="f-label">Skills</span><div class="npc-chips">${skills.map(s => `<span class="chip chip-line">${escapeHtml(s.name)}${s.value != null && s.value !== '' ? ` <b>${escapeHtml(s.value)}</b>` : ''}</span>`).join('')}</div></div>` : ''}
+        ${weapons.length ? `<div class="f-field"><span class="f-label">Weapons</span><ul class="read-rows">${weapons.map(w => `<li><b>${escapeHtml(String(w.name || '').trim() || 'Weapon')}</b>${String(w.damage || '').trim() ? `<span class="chip chip-line">${escapeHtml(w.damage)}</span>` : ''}${String(w.notes || '').trim() ? `<small>${escapeHtml(w.notes)}</small>` : ''}</li>`).join('')}</ul></div>` : ''}
+        ${readText('Cyberware &amp; gear', d.gear)}
+        ${readText('Notes for players', d.publicNotes)}
+        ${readText('GM notes', d.notes)}
+        ${foundAt.length ? `<div class="f-field"><span class="f-label">Found at</span><div class="npc-chips">${foundAt.map(l => `<button type="button" class="chip chip-btn" onclick="openItem('${escapeHtml(l.id)}')">${escapeHtml(String(l.data.name || '').trim() || 'Unnamed location')}</button>`).join('')}</div></div>` : ''}
+        ${npcLinksFieldHtml(n)}`;
+    }
+    function locViewHtml(l) {
+      const d = l.data;
+      const ids = Array.isArray(d.npcIds) ? d.npcIds : [];
+      const here = npcItems().filter(n => ids.includes(n.id));
+      const archName = d.archId ? ((app.myArchs || []).find(a => a.id === d.archId)?.title || 'NET architecture') : '';
+      return `
+        <div class="f-top f-top-wide">
+          <div class="img-pick is-wide"><div class="img-frame is-static">${isPic(d.image) ? `<img src="${escapeHtml(d.image)}" alt="" />` : '<span>NO IMAGE</span>'}</div></div>
+          <div class="read-head">
+            <div class="read-name">${escapeHtml(String(d.name || '').trim() || 'Unnamed location')}</div>
+            ${String(d.area || '').trim() ? `<div class="npc-sub">${escapeHtml(d.area)}</div>` : ''}
+            <div class="npc-chips">${sharedChip(d)}</div>
+            ${d.archId ? `<div><a class="btn-outline f-open" href="${escapeHtml(withParam(DEFAULT_NET_URL, 'open', d.archId))}" target="_blank" rel="noopener">OPEN ${escapeHtml(String(archName).toUpperCase())}</a></div>` : ''}
+          </div>
+        </div>
+        ${here.length ? `<div class="f-field"><span class="f-label">NPCs here</span><div class="npc-chips">${here.map(n => `<button type="button" class="chip chip-btn" onclick="openItem('${escapeHtml(n.id)}')">${escapeHtml(String(n.data.name || '').trim() || 'Unnamed NPC')}</button>`).join('')}</div></div>` : ''}
+        ${readText('Description', d.description)}
+        ${readText('GM notes', d.notes)}`;
+    }
     function boxHtml(title, inner, meta) {
       return `<div class="dark-box"><div class="sub-section-bar"><span>${title}</span>${meta ? `<span class="sub-section-bar-meta">${meta}</span>` : ''}</div><div class="p-2.5 space-y-2">${inner}</div></div>`;
     }
@@ -1404,7 +1484,8 @@
       if (!it || !body) return;
       const keep = body.scrollTop;
       const d = it.data;
-      body.innerHTML = it.kind === 'npc' ? npcFormHtml(d) : it.kind === 'gig' ? gigFormHtml(d) : it.kind === 'hq' ? hqFormHtml(d) : locFormHtml(d);
+      if (app.itemMode === 'view' && HAS_VIEW[it.kind]) body.innerHTML = it.kind === 'npc' ? npcViewHtml(it) : locViewHtml(it);
+      else body.innerHTML = it.kind === 'npc' ? npcFormHtml(d) : it.kind === 'gig' ? gigFormHtml(d) : it.kind === 'hq' ? hqFormHtml(d) : locFormHtml(d);
       body.scrollTop = keep;
     }
     function npcFormHtml(d) {

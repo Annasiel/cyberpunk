@@ -2516,6 +2516,19 @@ a.char-card:where(body.page-portal, body.page-player, body.page-portal *, body.p
 .item-tools:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .item-tools:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .item-search { flex: 1 1 200px; }
 .item-tools:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) + .item-list { margin-top: 12px; }
+/* same gap as the GM side (space-y-3) */
+/* GM read-only NPC / location window */
+.read-hp:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.read-hp:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .hp-bar { flex: 0 1 220px; min-width: 140px; }
+.read-sp:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #555; }
+.read-sp:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) b { color: #111; }
+.read-stats:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { margin: 2px 0; }
+.read-stats:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .stat-cell { border: 1px solid #d4d4d8; padding: 3px 2px; background: #fafafa; }
+.read-stats:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .stat-cell b { display: block; text-align: center; font-size: 16px; font-weight: 900; }
+.read-rows:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.read-rows:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12px; padding: 4px 6px; border: 1px solid #e4e4e7; }
+.read-rows:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) small { flex-basis: 100%; color: #555; font-size: 11px; }
+.chip:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) b { font-weight: 900; margin-left: 2px; }
 
 /* ======================= TOP BAR + TABS (portals + home page) ======================= */
 /* Top bar + tabs, built like the character sheet's (GM portal and home page) */
