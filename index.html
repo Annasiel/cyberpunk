@@ -188,7 +188,7 @@
       document.getElementById('authBox').classList.toggle('hidden', on);
       document.getElementById('listsBox').classList.toggle('is-out', !on);
       document.getElementById('signOutBtn').classList.toggle('hidden', !on);
-      document.getElementById('who').textContent = on ? String(home.user.email || '').toUpperCase() : 'Tools';
+      document.getElementById('who').textContent = 'Tools';
       document.getElementById('homeTiles').hidden = !on;
     }
 

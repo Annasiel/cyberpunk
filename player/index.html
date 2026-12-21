@@ -263,7 +263,7 @@
       document.getElementById('authBox').classList.toggle('hidden', signedIn);
       document.getElementById('appBox').classList.toggle('hidden', !signedIn);
       document.getElementById('signOutBtn').classList.toggle('hidden', !signedIn);
-      document.getElementById('whoami').textContent = signedIn ? (app.user.email || '').toUpperCase() : 'Campaigns';
+      document.getElementById('whoami').textContent = 'Campaigns';
       document.getElementById('portalTiles').hidden = !signedIn;
       document.getElementById('tileCamps').textContent = String(app.campaigns.length);
       renderTopTabs();
