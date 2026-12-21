@@ -599,6 +599,24 @@ html.theme-dark .gig-add:where(body.page-portal, body.page-player, body.page-por
 html.theme-dark .gig-done:hover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
 html.theme-dark .gig-add:hover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #15803d; color: #fff; }
 html.theme-dark .gig-add[disabled]:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-color: #3a3a42; color: #6e6e78; background: transparent; }
+html.theme-dark .hq-card:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #18181c; border-color: #3a3a42; color: #e9e9ec; box-shadow: 3px 3px 0 #000; }
+html.theme-dark .hq-card.is-owned:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #24583a; }
+html.theme-dark .hq-card.is-up:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #15803d; }
+html.theme-dark .hq-card.is-avail:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #141417; border-left-color: #3a3a42; }
+html.theme-dark .chip-hq:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #15803d; }
+html.theme-dark .hq-fx:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) b,
+html.theme-dark .hq-tiers:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) li::marker,
+html.theme-dark .hq-max:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { color: #4ade80; }
+html.theme-dark .hq-fx.is-next:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { color: #8a8a94; }
+html.theme-dark .hq-fx.is-next:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) b { color: #6e6e78; }
+html.theme-dark .hq-btn:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: transparent; color: #4ade80; border-color: #15803d; }
+html.theme-dark .hq-btn:hover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #15803d; color: #fff; }
+html.theme-dark .hq-mini:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-color: #3a3a42; color: #a3a3ad; }
+html.theme-dark .hq-mini:hover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #b20000; border-color: #b20000; color: #fff; }
+html.theme-dark .hq-log:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) li { border-bottom-color: #2c2c33; }
+html.theme-dark .hq-log:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) li > b { color: #4ade80; }
+html.theme-dark .hq-log:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) li > b.is-neg { color: #ff4d52; }
+html.theme-dark .hq-log-date:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { color: #8a8a94; }
 
 /* ======================= TOP BAR + TABS (portals + home page) ======================= */
 html.theme-dark .sheet-topbar:where(body.page-portal, body.page-player, body.page-home, body.page-portal *, body.page-player *, body.page-home *) .sheet-tabs-desktop { box-shadow: none; }

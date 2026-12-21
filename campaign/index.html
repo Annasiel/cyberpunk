@@ -577,7 +577,7 @@
             </div>
           </div>
         </section>
-        ${app.tab === 'npcs' ? itemsSectionHtml('npc') : app.tab === 'locations' ? itemsSectionHtml('location') : app.tab === 'gigs' ? itemsSectionHtml('gig') : charactersTab}`;
+        ${app.tab === 'npcs' ? itemsSectionHtml('npc') : app.tab === 'locations' ? itemsSectionHtml('location') : app.tab === 'gigs' ? itemsSectionHtml('gig') : app.tab === 'hq' ? '<div id="hqBody" class="space-y-3.5"></div>' : charactersTab}`;
       renderTopTabs();
       if (app.itemsFor !== c.id) loadItems();
       renderTabBody();
@@ -630,7 +630,7 @@
     // ---------------------------------------------------------------------
     const TAB_KEY = 'cpred_portal_tab_v1';
     const DEFAULT_NET_URL = 'https://annasiel.github.io/cyberpunk/netarch/';
-    const TABS = [['characters', 'Characters'], ['npcs', 'NPCs'], ['locations', 'Locations'], ['gigs', 'Gigs']];
+    const TABS = [['characters', 'Characters'], ['npcs', 'NPCs'], ['locations', 'Locations'], ['gigs', 'Gigs'], ['hq', 'HQ']];
     const GIG_STATUS = [['open', 'Available'], ['active', 'In progress'], ['completed', 'Completed'], ['failed', 'Failed']];
     // same date style as the sheet's archives (e.g. "Dec 2026")
     const gigToday = () => new Date().toLocaleString('en-US', { month: 'short', year: 'numeric' });
@@ -661,6 +661,7 @@
     const npcItems = () => app.items.filter(i => i.kind === 'npc');
     const locItems = () => app.items.filter(i => i.kind === 'location');
     const gigItems = () => app.items.filter(i => i.kind === 'gig');
+    const hqItem = () => app.items.find(i => i.kind === 'hq') || null;
     const findItem = id => app.items.find(i => i.id === id) || null;
     const numOr = (v, d) => (v === '' || v == null || !isFinite(Number(v))) ? d : Number(v);
     const isPic = v => typeof v === 'string' && v.startsWith('data:image/');
@@ -696,12 +697,14 @@
       set('npcs', ready && !app.itemsError ? String(npcItems().length) : '');
       set('locations', ready && !app.itemsError ? String(locItems().length) : '');
       set('gigs', ready && !app.itemsError ? String(gigItems().length) : '');
+      set('hq', ready && !app.itemsError && hqItem() ? String((hqItem().data.improvements || []).length) : '');
     }
 
     const KIND = {
       npc: { key: 'npcs', title: 'NPCS', add: 'NPC', grid: 'npcGrid', render: 'renderNpcGrid', label: 'NPC', none: 'this NPC' },
       location: { key: 'locations', title: 'LOCATIONS', add: 'LOCATION', grid: 'locGrid', render: 'renderLocGrid', label: 'LOCATION', none: 'this location' },
-      gig: { key: 'gigs', title: 'GIGS', add: 'GIG', grid: 'gigGrid', render: 'renderGigGrid', label: 'GIG', none: 'this gig' }
+      gig: { key: 'gigs', title: 'GIGS', add: 'GIG', grid: 'gigGrid', render: 'renderGigGrid', label: 'GIG', none: 'this gig' },
+      hq: { key: 'hq', title: 'HEADQUARTERS', label: 'HQ', none: 'this HQ' }
     };
     function itemsSectionHtml(kind) {
       const k = KIND[kind];
@@ -722,6 +725,7 @@
       if (app.tab === 'npcs') renderNpcGrid();
       else if (app.tab === 'locations') renderLocGrid();
       else if (app.tab === 'gigs') renderGigGrid();
+      else if (app.tab === 'hq') renderHq();
     }
     function itemsStateHtml(all, shown, emptyText) {
       if (app.itemsFor !== app.selectedId) return '<p class="empty-note">Loading…</p>';
@@ -842,6 +846,211 @@
       showToast(`Gig completed: ${String(it.data.name || '').trim() || 'Untitled gig'}.`);
     }
 
+    // ---------------------------------------------------------------------
+    // Headquarters (No Place Like Home DLC). Effects are short summaries; the DLC has the full text.
+    // Every Improvement and every Upgrade costs 40 HQ IP. HQ IP comes from completed gigs
+    // (the same amount as the gig's IP) plus any adjustments the GM makes.
+    // ---------------------------------------------------------------------
+    const HQ_COST = 40;
+    const HQ_CATALOG = [
+      { key: 'evidence_wall', name: 'Evidence Wall', base: 'Lawmen and Medias get +2 to the investigation skills it lists.', upgrade: 'Lawmen\'s bonus becomes +3. Medias add +1 to their Credibility Rank for the Believability of stories worked up here.' },
+      { key: 'garage', name: 'Garage', base: 'Comes with a Compact Groundcar the crew owns but can\'t sell.', upgrade: 'A Nomad can spend a week of downtime to re-pick their Moto Role Ability choices, if all their vehicles are repaired and running.' },
+      { key: 'lockup', name: 'Lockup', base: 'A soundproofed cell for one prisoner. Breaking out takes BODY 13 or more.', upgrade: 'Holds up to three prisoners. Lawmen get +2 to Interrogation against anyone held a day or longer.' },
+      { key: 'lounge', name: 'Lounge', base: 'Fixers get +2 to the social skills it lists during in-person meetings held here.', upgrade: 'Fixers and Medias get +2 to checks for setting up in-person meetings with their contacts and sources.' },
+      { key: 'medbay', name: 'Medbay', base: 'The crew heal as if their BODY were 2 higher. Medtechs get +2 to First Aid, Paramedic and Surgery.', upgrade: 'Medtechs can Upgrade, Fabricate and Invent street drugs with Science (Chemistry), as a Maker would.' },
+      { key: 'morale_boost', name: 'Morale Boost', base: 'Monthly Lifestyle costs 50eb less per crew member.', tiers: [
+        '1d6/2 Humanity back each month',
+        'Heal as if BODY were 1 higher (stacks with Medbay)',
+        '+1 LUCK',
+        '1d6 Humanity back each month (replaces tier 1)',
+        'Fixers +2 to Trading for pay raises; everyone else can haggle 20%',
+        'Hustles: roll twice, keep either result',
+        'Another +1 LUCK',
+        'Hustles: roll twice, collect both (replaces tier 6)',
+        '2d6, keep the highest, Humanity back each month (replaces tier 4)',
+        'A custom benefit worked out with the GM'
+      ] },
+      { key: 'rent_reduction', name: 'Rent Reduction', base: 'Rent drops one category on the Real Estate table (corp-provided rows skipped). A Cube Hotel room drops to 100eb a month. No effect on rent-free HQs.', upgrade: 'One more bed (a room with GM approval) at no extra housing cost. Can be taken again, up to double the original beds.', maxUpgrades: 20 },
+      { key: 'server_room', name: 'Server Room', base: 'The HQ gets its own NET Architecture, with 20,000eb of Home Security 2045 defenses to spend on it. No resale; unspent eb is lost.', upgrade: 'Netrunners can Upgrade, Fabricate and Invent cyberdecks, hardware and programs as a Maker, using Interface as their Expertise.' },
+      { key: 'studio', name: 'Studio', base: 'Rockerboys get +2 to the artistic skills it lists while working here.', upgrade: 'A Rockerboy can spend downtime weeks polishing one project for stacking +2s. A natural 1 on a related check wipes them.' },
+      { key: 'training_area', name: 'Training Area', base: 'Spend a week drilling one listed combat or athletic skill for +1 until the next mission\'s IP award.', upgrade: 'Solos drill two skills at once.' },
+      { key: 'workshop', name: 'Workshop', base: 'When a Tech uses Upgrade, Fabrication or Invention Expertise here, they bank the same time on a second project.', upgrade: 'A third project at once.' },
+      { key: 'workstation', name: 'Workstation', base: 'One Exec Team Member becomes a full crew member, earning IP and a pay share while the Workstation stays.', upgrade: 'That Team Member stays loyal no matter what and only leaves if betrayed. If an upgraded Workstation is lost, restoring it comes before any other spending, or they leave.' }
+    ];
+    const hqDef = key => HQ_CATALOG.find(x => x.key === key) || null;
+    const hqMaxUpgrades = def => def.tiers ? def.tiers.length : (def.maxUpgrades || 1);
+    // what one installed Improvement does at its level, as HTML lines
+    function hqEffectHtml(def, level) {
+      const lv = Math.max(0, Number(level) || 0);
+      const base = `<p class="hq-fx"><b>Base</b>${escapeHtml(def.base)}</p>`;
+      if (def.tiers) {
+        return base + (lv ? `<ol class="hq-tiers">${def.tiers.slice(0, lv).map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ol>` : '')
+          + (lv < def.tiers.length ? `<p class="hq-fx is-next"><b>Next</b>${escapeHtml(def.tiers[lv])}</p>` : '');
+      }
+      if (def.maxUpgrades > 1) {
+        return base + `<p class="hq-fx ${lv ? '' : 'is-next'}"><b>${lv ? `Upgraded ×${lv}` : 'Upgrade'}</b>${escapeHtml(def.upgrade)}</p>`;
+      }
+      return base + `<p class="hq-fx ${lv ? '' : 'is-next'}"><b>${lv ? 'Upgraded' : 'Upgrade'}</b>${escapeHtml(def.upgrade)}</p>`;
+    }
+    function hqLevelLabel(def, level) {
+      const lv = Math.max(0, Number(level) || 0);
+      if (!lv) return 'Base';
+      if (def.tiers) return `Tier ${lv}/${def.tiers.length}`;
+      if (def.maxUpgrades > 1) return `+${lv} bed${lv === 1 ? '' : 's'}`;
+      return 'Upgraded';
+    }
+
+    function hqIpInfo() {
+      const hq = hqItem();
+      const gigs = gigItems().filter(g => g.data.status === 'completed')
+        .map(g => ({ id: g.id, name: String(g.data.name || '').trim() || 'Untitled gig', amount: Math.max(0, Math.round(numOr(g.data.payout?.ip, 0))), date: String(g.data.date || '').trim() }))
+        .filter(g => g.amount > 0);
+      const adjustments = hq && Array.isArray(hq.data.adjustments) ? hq.data.adjustments : [];
+      const earned = gigs.reduce((n, g) => n + g.amount, 0);
+      const adjust = adjustments.reduce((n, a) => n + (Math.round(Number(a.amount)) || 0), 0);
+      const spent = (hq && Array.isArray(hq.data.improvements) ? hq.data.improvements : [])
+        .reduce((n, x) => n + HQ_COST * (1 + Math.max(0, Number(x.level) || 0)), 0);
+      return { gigs, adjustments, earned, adjust, spent, balance: earned + adjust - spent };
+    }
+    function renderHq() {
+      const box = document.getElementById('hqBody');
+      if (!box) return;
+      if (app.itemsFor !== app.selectedId) { box.innerHTML = '<section class="red-box"><div class="p-3"><p class="empty-note">Loading…</p></div></section>'; return; }
+      if (app.itemsError) { box.innerHTML = `<section class="red-box"><div class="p-3"><p class="portal-msg bad">${escapeHtml(app.itemsError)}</p></div></section>`; return; }
+      const hq = hqItem();
+      const ip = hqIpInfo();
+      if (!hq) {
+        box.innerHTML = `<section class="red-box">
+            <div class="section-bar"><div class="section-bar-title"><span>HEADQUARTERS</span></div>
+              <div class="section-bar-meta"><button type="button" onclick="hqCreate()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">+ CREATE HQ</button></div></div>
+            <div class="p-3"><p class="empty-note">No headquarters yet. ${ip.earned + ip.adjust} HQ IP banked.</p></div>
+          </section>`;
+        return;
+      }
+      const d = hq.data;
+      const owned = Array.isArray(d.improvements) ? d.improvements : [];
+      const ownedKeys = new Set(owned.map(x => x.key));
+      const archLink = d.archId ? `<a class="btn-outline f-open" href="${escapeHtml(withParam(DEFAULT_NET_URL, 'open', d.archId))}" target="_blank" rel="noopener">OPEN NET</a>` : '';
+      const card = (def, level, isOwned) => {
+        const max = hqMaxUpgrades(def);
+        const canUp = isOwned && level < max;
+        const k = escapeHtml(def.key);
+        return `<div class="hq-card ${isOwned ? 'is-owned' : 'is-avail'} ${isOwned && level ? 'is-up' : ''}">
+            <div class="gig-head"><div class="npc-name">${escapeHtml(def.name)}</div>${isOwned ? `<span class="chip chip-hq">${escapeHtml(hqLevelLabel(def, level))}</span>` : `<span class="chip chip-line">${HQ_COST} HQ IP</span>`}</div>
+            ${isOwned ? hqEffectHtml(def, level) : `<p class="hq-fx"><b>Base</b>${escapeHtml(def.base)}</p><p class="hq-fx is-next"><b>${def.tiers ? 'Upgrades' : 'Upgrade'}</b>${escapeHtml(def.tiers ? `${def.tiers.length} tiers, starting with: ${def.tiers[0]}` : def.upgrade)}</p>`}
+            <div class="hq-foot">
+              ${isOwned
+                ? `${canUp ? `<button type="button" class="hq-btn" onclick="hqUpgrade('${k}')">&#9650; Upgrade · ${HQ_COST}</button>` : '<span class="hq-max">Fully upgraded</span>'}
+                   <span class="hq-foot-gap"></span>
+                   ${level ? `<button type="button" class="hq-mini" onclick="hqDowngrade('${k}')" title="Undo the last upgrade (refunds ${HQ_COST} HQ IP)">&#9660;</button>` : ''}
+                   <button type="button" class="hq-mini" onclick="hqRemove('${k}')" title="Remove (refunds what it cost)" aria-label="Remove ${escapeHtml(def.name)}">&#10005;</button>`
+                : `<button type="button" class="hq-btn" onclick="hqAdd('${k}')">+ Add · ${HQ_COST}</button>`}
+            </div>
+          </div>`;
+      };
+      const avail = HQ_CATALOG.filter(def => !ownedKeys.has(def.key));
+      const log = ip.gigs.map(g => ({ amount: g.amount, text: g.name, date: g.date, kind: 'Gig' }))
+        .concat(ip.adjustments.map(a => ({ amount: Math.round(Number(a.amount)) || 0, text: a.note || 'Adjustment', date: a.date || '', kind: 'Adjust', id: a.id })));
+      box.innerHTML = `
+        <section class="red-box">
+          <div class="section-bar"><div class="section-bar-title"><span>${escapeHtml(String(d.name || '').trim() || 'HEADQUARTERS')}</span></div>
+            <div class="section-bar-meta"><button type="button" onclick="openItem('${escapeHtml(hq.id)}')" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">EDIT</button></div></div>
+          <div class="p-3 hq-top">
+            <div class="hq-about">
+              ${String(d.area || '').trim() ? `<div class="npc-sub">${escapeHtml(d.area)}</div>` : ''}
+              ${String(d.description || '').trim() ? `<div class="read-text">${escapeHtml(d.description)}</div>` : '<p class="empty-note">No description.</p>'}
+              ${archLink ? `<div>${archLink}</div>` : ''}
+            </div>
+            <div class="hq-ip">
+              <div class="status-tile is-key hq-tile-big"><span class="st-label">HQ IP</span><span class="st-val"><b>${ip.balance}</b></span></div>
+              <div class="status-tile"><span class="st-label">EARNED</span><span class="st-val"><b>${ip.earned + ip.adjust}</b></span></div>
+              <div class="status-tile"><span class="st-label">SPENT</span><span class="st-val"><b>${ip.spent}</b></span></div>
+              <button type="button" class="btn-outline py-0.5 px-2 text-[10px]" onclick="hqAdjust()">ADJUST</button>
+            </div>
+          </div>
+        </section>
+        <section class="red-box">
+          <div class="section-bar"><div class="section-bar-title"><span>IMPROVEMENTS</span></div><div class="section-bar-meta"><span class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black tracking-wider">${owned.length}</span></div></div>
+          <div class="p-3">${owned.length ? `<div class="hq-grid">${owned.map(x => { const def = hqDef(x.key); return def ? card(def, Math.max(0, Number(x.level) || 0), true) : ''; }).join('')}</div>` : '<p class="empty-note">None yet.</p>'}</div>
+        </section>
+        ${avail.length ? `<section class="red-box">
+          <div class="section-bar"><div class="section-bar-title"><span>AVAILABLE</span></div><div class="section-bar-meta"></div></div>
+          <div class="p-3"><div class="hq-grid">${avail.map(def => card(def, 0, false)).join('')}</div></div>
+        </section>` : ''}
+        <section class="red-box">
+          <div class="section-bar"><div class="section-bar-title"><span>HQ IP LOG</span></div><div class="section-bar-meta"></div></div>
+          <div class="p-3">${log.length ? `<ul class="hq-log">${log.map(e => `<li><b class="${e.amount < 0 ? 'is-neg' : ''}">${e.amount > 0 ? '+' : ''}${e.amount}</b><span class="chip ${e.kind === 'Gig' ? 'chip-shared' : 'chip-line'}">${e.kind}</span><span class="hq-log-text">${escapeHtml(e.text)}</span><span class="hq-log-date">${escapeHtml(e.date)}</span>${e.id ? `<button type="button" class="hq-mini" onclick="hqRemoveAdjust('${escapeHtml(e.id)}')" aria-label="Remove adjustment">&#10005;</button>` : ''}</li>`).join('')}</ul>` : '<p class="empty-note">Completed gigs add their IP here.</p>'}</div>
+        </section>`;
+    }
+    function hqCreate() {
+      if (hqItem()) return;
+      addItem('hq', { name: '', area: '', description: '', notes: '', archId: '', improvements: [], adjustments: [] });
+    }
+    function hqChange(fn) {
+      const hq = hqItem(); if (!hq) return;
+      if (!Array.isArray(hq.data.improvements)) hq.data.improvements = [];
+      if (!Array.isArray(hq.data.adjustments)) hq.data.adjustments = [];
+      if (fn(hq) === false) return;
+      scheduleSave(hq);
+      updateTabCounts();
+      renderHq();
+    }
+    function hqAdd(key) {
+      const def = hqDef(key); if (!def) return;
+      const ip = hqIpInfo();
+      if (ip.balance < HQ_COST) { showToast(`Not enough HQ IP: ${def.name} costs ${HQ_COST}, you have ${ip.balance}.`, true); return; }
+      hqChange(hq => { if (hq.data.improvements.some(x => x.key === key)) return false; hq.data.improvements.push({ key, level: 0 }); });
+      showToast(`${def.name} added (−${HQ_COST} HQ IP).`);
+    }
+    function hqUpgrade(key) {
+      const def = hqDef(key); if (!def) return;
+      const ip = hqIpInfo();
+      if (ip.balance < HQ_COST) { showToast(`Not enough HQ IP: the upgrade costs ${HQ_COST}, you have ${ip.balance}.`, true); return; }
+      hqChange(hq => { const x = hq.data.improvements.find(y => y.key === key); if (!x || (Number(x.level) || 0) >= hqMaxUpgrades(def)) return false; x.level = (Number(x.level) || 0) + 1; });
+      showToast(`${def.name} upgraded (−${HQ_COST} HQ IP).`);
+    }
+    function hqDowngrade(key) {
+      const def = hqDef(key); if (!def) return;
+      hqChange(hq => { const x = hq.data.improvements.find(y => y.key === key); if (!x || !(Number(x.level) > 0)) return false; x.level = Number(x.level) - 1; });
+      showToast(`${def.name}: upgrade undone (+${HQ_COST} HQ IP).`);
+    }
+    async function hqRemove(key) {
+      const def = hqDef(key); const hq = hqItem(); if (!def || !hq) return;
+      const x = (hq.data.improvements || []).find(y => y.key === key); if (!x) return;
+      const refund = HQ_COST * (1 + (Number(x.level) || 0));
+      if (!await uiConfirm('REMOVE IMPROVEMENT', `Remove ${def.name}? Refunds ${refund} HQ IP.`, 'REMOVE')) return;
+      hqChange(h => { h.data.improvements = h.data.improvements.filter(y => y.key !== key); });
+      showToast(`${def.name} removed (+${refund} HQ IP).`);
+    }
+    async function hqAdjust() {
+      const raw = await uiPrompt('ADJUST HQ IP', 'Amount (put - in front to take away)', '', 'ADD');
+      if (raw === null) return;
+      const amount = Math.round(Number(String(raw).replace(/[^0-9+-]/g, '')));
+      if (!amount) { if (String(raw).trim()) showToast('Enter a number, like 40 or -10.', true); return; }
+      hqChange(hq => { hq.data.adjustments.push({ id: `adj_${Date.now().toString(36)}`, amount, note: 'Adjustment', date: gigToday() }); });
+    }
+    function hqRemoveAdjust(id) {
+      hqChange(hq => { hq.data.adjustments = hq.data.adjustments.filter(a => a.id !== id); });
+    }
+    function hqFormHtml(d) {
+      const archs = app.myArchs;
+      const archOpts = [['', archs === null ? 'Loading…' : 'None']].concat((archs || []).map(a => [a.id, a.title || 'LOCATION']));
+      if (d.archId && !(archs || []).some(a => a.id === d.archId)) archOpts.push([d.archId, archs === null ? 'Loading…' : 'Architecture not found']);
+      return `
+        <div class="f-grid">
+          ${fieldHtml('Name', 'name', d.name, { wrap: 'f-wide' })}
+          ${fieldHtml('Area / district', 'area', d.area, { wrap: 'f-wide' })}
+          <div class="f-field f-wide"><span class="f-label">NET architecture</span>
+            <div class="f-inline">
+              <select class="field-input" data-f="archId" data-redraw="1">${archOpts.map(([v, t]) => `<option value="${escapeHtml(v)}" ${String(d.archId || '') === String(v) ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select>
+              ${d.archId ? `<a class="btn-outline f-open" href="${escapeHtml(withParam(DEFAULT_NET_URL, 'open', d.archId))}" target="_blank" rel="noopener">OPEN</a>` : ''}
+            </div>
+          </div>
+        </div>
+        ${fieldHtml('Description', 'description', d.description, { type: 'textarea', rows: 4 })}
+        ${fieldHtml('GM notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}`;
+    }
+
     // ---- Create / duplicate / delete ----
     async function addItem(kind, data) {
       const c = selectedCampaign();
@@ -861,10 +1070,11 @@
       app.items.push({ ...row, data: row.data || fresh });
       updateTabCounts();
       renderTabBody();
-      openItem(row.id, !data);
+      openItem(row.id, !data || kind === 'hq');
     }
     function duplicateItem() {
       const it = findItem(app.editingId); if (!it) return;
+      if (it.kind === 'hq') { showToast('A campaign has one HQ.', true); return; }
       const copy = JSON.parse(JSON.stringify(it.data));
       copy.name = `${String(copy.name || '').trim() || (it.kind === 'npc' ? 'NPC' : it.kind === 'gig' ? 'Gig' : 'Location')} (copy)`;
       if (it.kind === 'gig') { copy.status = 'open'; copy.date = ''; }
@@ -939,6 +1149,8 @@
       if (app.editingId && app.editingId !== id) saveItem(app.editingId);
       app.editingId = id;
       document.getElementById('itemTitle').textContent = KIND[it.kind].label;
+      const dupBtn = document.querySelector('#itemModal button[onclick="duplicateItem()"]');
+      if (dupBtn) dupBtn.style.display = it.kind === 'hq' ? 'none' : '';
       setSaveState('');
       renderItemBody();
       document.getElementById('itemModal').classList.remove('hidden');
@@ -986,7 +1198,7 @@
       if (!it || !body) return;
       const keep = body.scrollTop;
       const d = it.data;
-      body.innerHTML = it.kind === 'npc' ? npcFormHtml(d) : it.kind === 'gig' ? gigFormHtml(d) : locFormHtml(d);
+      body.innerHTML = it.kind === 'npc' ? npcFormHtml(d) : it.kind === 'gig' ? gigFormHtml(d) : it.kind === 'hq' ? hqFormHtml(d) : locFormHtml(d);
       body.scrollTop = keep;
     }
     function npcFormHtml(d) {

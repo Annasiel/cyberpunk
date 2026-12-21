@@ -2417,6 +2417,48 @@ a.char-card:where(body.page-portal, body.page-player, body.page-portal *, body.p
 .gig-add[disabled]:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-color: #d4d4d8; color: #888; background: transparent; cursor: default; }
 .gig-adds:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; flex-wrap: wrap; gap: 6px; }
 .f-grid-pay:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Headquarters */
+.hq-top:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: start; }
+.hq-about:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.hq-ip:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
+.hq-ip:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .status-tile { font-weight: 900; text-transform: uppercase; }
+.hq-tile-big:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .st-val { font-size: 22px; }
+.hq-grid:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.hq-card:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) {
+  display: flex; flex-direction: column; gap: 6px; padding: 9px 10px 10px; background: #fff; border: 1.5px solid #111; border-left: 6px solid #111;
+  box-shadow: 3px 3px 0 rgba(0,0,0,.25); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+}
+.hq-card.is-owned:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #8fcca3; }
+.hq-card.is-up:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left-color: #15803d; }
+.hq-card.is-avail:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-style: dashed; border-left-style: solid; border-left-color: #d4d4d8; background: #fafafa; }
+.chip-hq:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { flex: 0 0 auto; background: #15803d; }
+.hq-fx:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { margin: 0; font-size: 11px; line-height: 1.45; }
+.hq-fx:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) b { display: inline-block; margin-right: 6px; font-size: 9px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: #15803d; }
+.hq-fx.is-next:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { color: #777; }
+.hq-fx.is-next:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) b { color: #999; }
+.hq-tiers:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { margin: 0; padding-left: 18px; font-size: 11px; line-height: 1.45; }
+.hq-tiers:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) li::marker { font-weight: 900; color: #15803d; }
+.hq-foot:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 2px; }
+.hq-foot-gap:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { flex: 1; }
+.hq-btn:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) {
+  padding: 3px 8px; border: 1.5px solid #15803d; background: #fff; color: #15803d; cursor: pointer;
+  font-family: inherit; font-size: 10px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase;
+}
+.hq-btn:hover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #15803d; color: #fff; }
+.hq-max:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { font-size: 9px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: #15803d; }
+.hq-mini:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { width: 22px; height: 22px; padding: 0; border: 1px solid #cbd5e1; background: transparent; color: #555; font-size: 11px; font-weight: 900; line-height: 1; cursor: pointer; }
+.hq-mini:hover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #b20000; border-color: #b20000; color: #fff; }
+.hq-log:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.hq-log:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) li { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid #e4e4e7; font-size: 11px; }
+.hq-log:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) li:last-child { border-bottom: 0; }
+.hq-log:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) li > b { min-width: 42px; font-size: 13px; font-weight: 900; color: #15803d; }
+.hq-log:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) li > b.is-neg { color: #b20000; }
+.hq-log-text:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { flex: 1; min-width: 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hq-log-date:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { font-size: 10px; font-weight: 700; color: #777; }
+@media (max-width: 640px) {
+  .hq-top:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { grid-template-columns: minmax(0, 1fr); }
+  .hq-ip:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { justify-content: flex-start; }
+}
 
 /* ======================= TOP BAR + TABS (portals + home page) ======================= */
 /* Top bar + tabs, built like the character sheet's (GM portal and home page) */
