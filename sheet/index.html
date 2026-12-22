@@ -14181,8 +14181,6 @@
       const isGroundcar = NOMAD_GROUNDCAR_MODELS.includes(model);
       const isRoomVehicle = NOMAD_ROOM_MODELS.includes(model);
 
-      if (u.minMoto > rank) return { ok: false, reason: `Req Moto ${u.minMoto}` };
-
       if (!isCustom) {
         let applicable = true;
         switch (u.applies) {
@@ -14210,7 +14208,8 @@
       if (u.id === 'housing_capacity' && (model === 'Compact Groundcar' || model === 'High Performance Groundcar') && !installed.includes('heavy_chassis')) {
         return { ok: false, reason: 'Req Heavy Chassis' };
       }
-      return { ok: true, reason: '' };
+      // low Moto rank is only a warning: the upgrade can still be added
+      return { ok: true, reason: '', warn: u.minMoto > rank ? `Req Moto ${u.minMoto}` : '' };
     }
 
     function getNomadMotoRules(rank) {
@@ -14293,10 +14292,13 @@
           return `<option value="${escapeHtml(mName)}" ${modelKey === mName ? 'selected' : ''} ${(p.minMoto > nomadRank && modelKey !== mName) ? 'disabled' : ''}>${escapeHtml(mName)} (${p.category})${lockTag}</option>`;
         }).join('');
 
+        let preselected = false;
         const upgradeOptions = NOMAD_UPGRADE_CATALOG.filter(u => !u.hidden).map(u => {
           const elig = getNomadUpgradeEligibility(u, v, nomadRank);
-          const lockTag = elig.ok ? '' : ` [${elig.reason}]`;
-          return `<option value="${escapeHtml(u.id)}" ${elig.ok ? '' : 'disabled'}>${escapeHtml(u.name)}${lockTag}</option>`;
+          const note = elig.ok ? elig.warn : elig.reason;
+          const lockTag = note ? ` [${note}]` : '';
+          const preselect = elig.ok && !elig.warn && !preselected ? (preselected = true, 'selected') : '';
+          return `<option value="${escapeHtml(u.id)}" ${elig.ok ? preselect : 'disabled'}>${escapeHtml(u.name)}${lockTag}</option>`;
         }).join('');
 
         const installedUpgradesHtml = upgrades.length === 0
@@ -14309,6 +14311,7 @@
                 <div class="bg-netred-subpanel border border-gray-300 px-2 py-1 flex items-start justify-between gap-2">
                   <div class="min-w-0 flex-1">
                     <div class="font-black text-[10px] text-netred-crimson uppercase">${escapeHtml(uName)}</div>
+                    ${uDef && uDef.minMoto > nomadRank ? `<div class="text-[9px] font-black uppercase text-netred-crimson">&#9888; Requires Moto ${uDef.minMoto} (you have ${nomadRank})</div>` : ''}
                     ${uEffect ? `<div class="text-[10px] text-netred-ink leading-tight">${escapeHtml(uEffect)}</div>` : ''}
                   </div>
                   <button type="button" onclick="removeNomadVehicleUpgrade(${idx}, ${uIdx})" class="btn-remove-x shrink-0 no-print" title="Remove Upgrade">×</button>
@@ -14475,6 +14478,7 @@
         return;
       }
       vehicle.upgrades.push(upgId);
+      if (elig.warn) showToast(`WARNING: ${upgDef.name.toUpperCase()} ${elig.warn.toUpperCase()}`);
 
       const preset = NOMAD_VEHICLE_PRESETS[vehicle.model];
       if (upgId === 'heavy_chassis') {
