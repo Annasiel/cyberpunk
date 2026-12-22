@@ -25,7 +25,7 @@
         <div class="status-id">
           <span class="status-id-text">
             <span class="status-handle">Cyberpunk RED</span>
-            <span id="who" class="status-roles">Tools</span>
+            <span id="who" class="status-roles">Home</span>
           </span>
         </div>
         <div id="homeTiles" class="status-stats" hidden>
@@ -34,10 +34,7 @@
           <span class="status-tile is-key"><span class="st-label">CAMPAIGNS</span><span class="st-val"><b id="tileCamps">0</b></span></span>
         </div>
       </div>
-      <nav class="sheet-tabs-desktop" aria-label="Tools">
-          <a class="sheet-tab" id="toolSheet" href="sheet/?new=1">Character Sheet</a>
-          <a class="sheet-tab" id="toolNet" href="netarch/">NET Architecture</a>
-          <a class="sheet-tab" id="toolPortal" href="campaign/">GM Portal</a>
+      <nav class="sheet-tabs-desktop" aria-label="Home">
           <div class="tab-actions">
             <button type="button" id="themeToggle" class="sheet-tab tab-action theme-toggle" onclick="toggleTheme()" aria-pressed="false"><span class="tt-icon" aria-hidden="true">☾</span><span class="tt-label">Dark</span></button>
             <button type="button" id="signOutBtn" class="sheet-tab tab-action hidden" onclick="signOut()">Sign out</button>
@@ -86,13 +83,10 @@
     const THEME_META_KEY = 'cpred_theme';
     const home = { client: null, user: null, loading: false };
 
-    // tool links
+    // links on the + New buttons
     // both start a blank character sheet (?new=1)
-    document.getElementById('toolSheet').href = PATHS.sheet + '?new=1';
     document.getElementById('newSheet').href = PATHS.sheet + '?new=1';
-    document.getElementById('toolNet').href = PATHS.netarch;
     document.getElementById('newArch').href = PATHS.netarch;
-    document.getElementById('toolPortal').href = PATHS.portal;
     document.getElementById('newCamp').href = PATHS.portal;
 
     function esc(v) {
@@ -188,7 +182,7 @@
       document.getElementById('authBox').classList.toggle('hidden', on);
       document.getElementById('listsBox').classList.toggle('is-out', !on);
       document.getElementById('signOutBtn').classList.toggle('hidden', !on);
-      document.getElementById('who').textContent = 'Tools';
+      document.getElementById('who').textContent = 'Home';
       document.getElementById('homeTiles').hidden = !on;
     }
 
