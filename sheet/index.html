@@ -8809,6 +8809,15 @@
       } else {
         w[field] = val;
       }
+      if (['skillId', 'magMax', 'dmg'].includes(field)) {
+        const row = document.getElementById(`weaponAmmo_${idx}`);
+        if (row) row.hidden = !usesAmmo(w);
+        const cal = document.getElementById(`weaponCaliber_${idx}`);
+        if (cal && !w.caliber && cal.value !== weaponCaliber(w)) {
+          cal.value = weaponCaliber(w);
+          syncCustomSelect(cal);
+        }
+      }
       recalculateAll();
     }
 
@@ -8891,7 +8900,7 @@
             <div class="col-span-2 md:col-span-2">
               <label class="block md:hidden text-[9px] font-black uppercase text-center text-netred-ink mb-0.5">MAG (CURR / MAX)</label>
               <div class="flex items-center justify-center gap-1">
-                <input type="number" min="0" value="${Number(w.magCurr) || 0}" oninput="updateWeapon(${idx}, 'magCurr', this.value)" class="field-input w-12 md:w-9 text-center font-bold px-0.5" />
+                <input type="number" min="0" value="${Number(w.magCurr) || 0}" id="weaponMag_${idx}" oninput="updateWeapon(${idx}, 'magCurr', this.value)" class="field-input w-12 md:w-9 text-center font-bold px-0.5" />
                 <span class="font-bold">/</span>
                 <input type="number" min="0" value="${Number(w.magMax) || 0}" oninput="updateWeapon(${idx}, 'magMax', this.value)" class="field-input w-12 md:w-9 text-center font-bold px-0.5" />
               </div>
@@ -8909,6 +8918,16 @@
                 <button type="button" id="weaponAtk_${idx}" data-breakdown-trigger="true" onclick="showWeaponBreakdown(this)" class="inline-block border border-netred-crimson bg-[#fff4f4] px-2 py-1 font-black text-netred-crimson cursor-pointer hover:bg-netred-crimson hover:text-white" title="Click to view attack breakdown">+0</button>
               </div>
               ${w.cwSource ? '' : `<button type="button" onclick="removeWeapon(${idx})" class="hidden md:inline-flex btn-remove-x shrink-0 no-print" title="Remove weapon">×</button>`}
+            </div>
+          </div>
+
+          <div class="md:col-span-12" id="weaponAmmo_${idx}" ${usesAmmo(w) ? '' : 'hidden'}>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[9px] font-black uppercase text-netred-ink">AMMO</span>
+              <div class="w-40"><select id="weaponCaliber_${idx}" onchange="setWeaponAmmo(${idx}, 'caliber', this.value)" class="field-input w-full text-[11px]" aria-label="Ammunition this weapon takes">${AMMO_CALIBERS.map(v => `<option value="${v}" ${v === weaponCaliber(w) ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+              <div class="w-36"><select onchange="setWeaponAmmo(${idx}, 'ammoType', this.value)" class="field-input w-full text-[11px]" aria-label="Ammo type">${AMMO_TYPES.map(v => `<option value="${v}" ${v === (w.ammoType || 'Basic') ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+              <button type="button" onclick="fireWeapon(${idx})" class="btn-red py-0.5 px-3 text-[10px] no-print">FIRE</button>
+              <button type="button" onclick="reloadWeapon(${idx})" class="btn-outline py-0.5 px-3 text-[10px] no-print">RELOAD</button>
             </div>
           </div>
 
@@ -11379,13 +11398,6 @@
       a[field] = field === 'qty' ? Math.max(0, Number(val) || 0) : val;
       scheduleCloudAutosave();
     }
-    function stepAmmo(idx, delta) {
-      const a = state.ammo?.[idx];
-      if (!a) return;
-      updateAmmo(idx, 'qty', (Number(a.qty) || 0) + delta);
-      const el = document.getElementById(`ammoQty_${idx}`);
-      if (el) el.value = String(a.qty);
-    }
     function renderAmmo() {
       const box = document.getElementById('ammoList');
       if (!box) return;
@@ -11402,9 +11414,7 @@
           <div class="md:col-span-3">${label('TYPE')}<select onchange="updateAmmo(${idx}, 'type', this.value)" class="field-input w-full text-[11px]">${options(AMMO_TYPES, a.type)}</select></div>
           <div class="col-span-2 md:col-span-2">${label('QTY')}
             <div class="flex items-center gap-1">
-              <button type="button" onclick="stepAmmo(${idx}, -1)" class="btn-outline py-0.5 px-2 no-print" aria-label="Use one">−</button>
-              <input id="ammoQty_${idx}" type="number" min="0" value="${Number(a.qty) || 0}" oninput="updateAmmo(${idx}, 'qty', this.value)" class="field-input w-full min-w-0 text-center font-bold" />
-              <button type="button" onclick="stepAmmo(${idx}, 1)" class="btn-outline py-0.5 px-2 no-print" aria-label="Add one">+</button>
+              <input id="ammoQty_${idx}" type="number" min="0" value="${Number(a.qty) || 0}" oninput="updateAmmo(${idx}, 'qty', this.value)" class="field-input w-full text-center font-bold" />
             </div>
           </div>
           <div class="col-span-2 md:col-span-4">${label('NOTES')}
@@ -11415,6 +11425,87 @@
           </div>
         </div>`).join('');
       enhanceAllSelects(box);
+    }
+
+    // ---------- Firing and reloading from Ammo Storage ----------
+    function usesAmmo(w) {
+      return Boolean(w) && !['melee_weapon', 'brawling', 'martial_arts'].includes(w.skillId) && Number(w.magMax) > 0;
+    }
+    // Until you pick one, guess the ammunition from the skill and damage
+    function weaponCaliber(w) {
+      if (w.caliber) return w.caliber;
+      const dice = parseInt(w.dmg, 10) || 0;
+      if (w.skillId === 'archery') return 'Arrow';
+      if (w.skillId === 'heavy_weapons') return dice >= 8 ? 'Rocket' : 'Grenade';
+      if (dice >= 5) return 'Rifle';
+      if (dice === 4) return 'Very Heavy Pistol';
+      return dice === 3 ? 'Heavy Pistol' : 'Medium Pistol';
+    }
+    // what is in the magazine right now (it can differ from the pickers until the next reload)
+    function loadedAmmo(w) {
+      return w.loaded || { caliber: weaponCaliber(w), type: w.ammoType || 'Basic' };
+    }
+    function setWeaponAmmo(idx, field, val) {
+      const w = state.weapons[idx];
+      if (!w) return;
+      if (!w.loaded && Number(w.magCurr) > 0) w.loaded = loadedAmmo(w);
+      w[field] = val;
+      scheduleCloudAutosave();
+    }
+    function refreshAmmoViews(idx) {
+      const el = document.getElementById(`weaponMag_${idx}`);
+      if (el) el.value = String(Number(state.weapons[idx].magCurr) || 0);
+      renderAmmo();
+      recalculateAll();
+      scheduleCloudAutosave();
+    }
+    function fireWeapon(idx) {
+      const w = state.weapons[idx];
+      if (!w) return;
+      const rounds = w.skillId === 'autofire' ? 10 : 1;
+      const have = Number(w.magCurr) || 0;
+      if (have < rounds) {
+        showToast(have > 0 ? `AUTOFIRE NEEDS ${rounds} ROUNDS - ONLY ${have} LOADED` : 'MAGAZINE EMPTY - RELOAD');
+        return;
+      }
+      if (!w.loaded) w.loaded = loadedAmmo(w);
+      w.magCurr = have - rounds;
+      showToast(`FIRED ${rounds} ${w.loaded.type.toUpperCase()} - ${w.magCurr}/${Number(w.magMax) || 0} LEFT`);
+      refreshAmmoViews(idx);
+    }
+    function reloadWeapon(idx) {
+      const w = state.weapons[idx];
+      if (!w) return;
+      if (!Array.isArray(state.ammo)) state.ammo = [];
+      const want = { caliber: weaponCaliber(w), type: w.ammoType || 'Basic' };
+      const same = (a, b) => a.caliber === b.caliber && a.type === b.type;
+      const old = loadedAmmo(w);
+      const swapping = Number(w.magCurr) > 0 && !same(old, want);
+      const max = Number(w.magMax) || 0;
+      const need = max - (swapping ? 0 : (Number(w.magCurr) || 0));
+      if (need <= 0) { showToast('ALREADY FULL'); return; }
+      const pool = state.ammo.filter(a => same(a, want) && Number(a.qty) > 0);
+      const stock = pool.reduce((sum, a) => sum + Number(a.qty), 0);
+      if (!stock) { showToast(`NO ${want.type.toUpperCase()} ${want.caliber.toUpperCase()} AMMO IN STORAGE`); return; }
+
+      if (swapping) {
+        // unload the other ammo back into storage first
+        let home = state.ammo.find(a => same(a, old));
+        if (!home) { home = { caliber: old.caliber, type: old.type, qty: 0, notes: '' }; state.ammo.push(home); }
+        home.qty = (Number(home.qty) || 0) + Number(w.magCurr);
+        w.magCurr = 0;
+      }
+      let left = Math.min(need, stock);
+      const loaded = left;
+      pool.forEach(a => {
+        const take = Math.min(left, Number(a.qty));
+        a.qty = Number(a.qty) - take;
+        left -= take;
+      });
+      w.magCurr = (Number(w.magCurr) || 0) + loaded;
+      w.loaded = want;
+      showToast(`LOADED ${loaded} ${want.type.toUpperCase()} - ${w.magCurr}/${max}`);
+      refreshAmmoViews(idx);
     }
 
     // Netrunner Cyberdecks & Storage
