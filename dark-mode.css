@@ -663,3 +663,13 @@ html.theme-dark .tab-actions:where(body.page-sheet, body.page-portal, body.page-
 html.theme-dark .settings-group:where(body.page-sheet, body.page-portal, body.page-player, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-player *, body.page-home *, body.page-netarch *) { border-top-color: #2c2c33; }
 html.theme-dark .settings-label:where(body.page-sheet, body.page-portal, body.page-player, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-player *, body.page-home *, body.page-netarch *) { color: #ff4d52; }
 html.theme-dark .settings-x:where(body.page-sheet, body.page-portal, body.page-player, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-player *, body.page-home *, body.page-netarch *) { background: #000000; }
+
+/* ======================= PORTALS: PHONE BOTTOM TAB BAR ======================= */
+@media screen and (max-width: 639px) {
+  html.theme-dark body:is(.page-portal, .page-player) .portal-tabs-top { background: #18181c; border-top-color: #3a3a42; box-shadow: 0 -3px 0 rgba(0,0,0,.5); }
+  html.theme-dark body:is(.page-portal, .page-player) .portal-tabs-top > .sheet-tab { background: #18181c; color: #a3a3ad; }
+  html.theme-dark body:is(.page-portal, .page-player) .portal-tabs-top > .sheet-tab::before { background: transparent; }
+  html.theme-dark body:is(.page-portal, .page-player) .portal-tabs-top > .sheet-tab:hover { background: #18181c; color: #ff4d52; }
+  html.theme-dark body:is(.page-portal, .page-player) .portal-tabs-top > .sheet-tab[aria-selected="true"] { background: #2b1517; color: #ff4d52; }
+  html.theme-dark body:is(.page-portal, .page-player) .portal-tabs-top > .sheet-tab[aria-selected="true"]::before { background: #ff4d52; }
+}

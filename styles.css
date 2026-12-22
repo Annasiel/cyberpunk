@@ -2683,3 +2683,36 @@ html.in-frame .sheet-tab.home-tab:where(body.page-sheet, body.page-portal, body.
 .settings-status:where(body.page-sheet, body.page-portal, body.page-player, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-player *, body.page-home *, body.page-netarch *) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .settings-group:where(body.page-sheet, body.page-portal, body.page-player, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-player *, body.page-home *, body.page-netarch *) { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid #e4e4e7; }
 .settings-label:where(body.page-sheet, body.page-portal, body.page-player, body.page-home, body.page-netarch, body.page-sheet *, body.page-portal *, body.page-player *, body.page-home *, body.page-netarch *) { font-size: 9px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; color: #b20000; }
+
+/* ======================= PORTALS: PHONE BOTTOM TAB BAR ======================= */
+/* Same look as the character sheet's bottom bar. Home and the actions stay at the top. */
+@media screen and (max-width: 639px) {
+  /* let the fixed bar sit above page content (the top bar's z-index would trap it) */
+  body:is(.page-portal, .page-player) .sheet-topbar { z-index: auto; }
+  body:is(.page-portal, .page-player) .portal-tabs-top {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; gap: 0; background: #fff;
+    border-top: 2px solid #111; padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -3px 0 rgba(0,0,0,.12);
+    transform: translate3d(0,0,0);
+  }
+  body:is(.page-portal, .page-player) .portal-tabs-top > .sheet-tab {
+    flex: 1 1 0; min-width: 0; flex-direction: column; gap: 2px; padding: 14px 2px 15px; font-size: 9.5px; letter-spacing: .02em;
+    background: #fff; color: #555; border: 0; clip-path: none;
+  }
+  body:is(.page-portal, .page-player) .portal-tabs-top > .sheet-tab::before { inset: 0 22% auto 22%; height: 3px; z-index: 0; clip-path: none; background: transparent; }
+  body:is(.page-portal, .page-player) .portal-tabs-top > .sheet-tab:hover { background: #fff; color: #b20000; }
+  body:is(.page-portal, .page-player) .portal-tabs-top > .sheet-tab[aria-selected="true"] { background: #fff4f4; color: #b20000; }
+  body:is(.page-portal, .page-player) .portal-tabs-top > .sheet-tab[aria-selected="true"]::before { background: #b20000; }
+  body:is(.page-portal, .page-player) .portal-tabs-top > .sheet-tab:focus-visible { outline: 2px solid #b20000; outline-offset: -2px; }
+  body:is(.page-portal, .page-player) .portal-tabs-top > .sheet-tab .tab-count { margin-left: 0; }
+  body:is(.page-portal, .page-player) .portal-tabs-top > .sheet-tab[aria-selected="true"] .tab-count { background: #b20000; color: #fff; }
+  /* room so the bar never covers the end of the page or the status box
+     (!important: the phone .blueprint-canvas padding rule would otherwise win) */
+  body:is(.page-portal, .page-player):has(.portal-tabs-top:not([hidden])) { padding-bottom: calc(64px + env(safe-area-inset-bottom)) !important; }
+  body:is(.page-portal, .page-player):has(.portal-tabs-top:not([hidden])) #statusToast { bottom: calc(70px + env(safe-area-inset-bottom)); }
+}
+
+/* ======================= CHARACTER SHEET: FIREFOX ANDROID BOTTOM SPACE ======================= */
+/* Tailwind's min-h-screen (100vh) can make <body> taller than the visible screen, so its end can't be scrolled into view. */
+@media screen and (max-width: 639px) {
+  html.ff-android body.page-sheet { min-height: 0; }
+}
