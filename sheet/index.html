@@ -8790,7 +8790,7 @@
 
     function addWeapon() {
       if (!Array.isArray(state.weapons)) state.weapons = [];
-      state.weapons.push({ name: '', skillId: 'handgun', dmg: '2d6', rof: 2, magCurr: 12, magMax: 12, mod: 0, desc: '' });
+      state.weapons.push({ name: '', skillId: 'handgun', dmg: '2d6', rof: 2, magCurr: 0, magMax: 12, mod: 0, desc: '' });
       renderWeapons();
       recalculateAll();
     }
@@ -8844,7 +8844,7 @@
           skillId: WEAPON_SKILL_IDS.includes(cfg.skillId) ? cfg.skillId : 'melee_weapon',
           dmg: String(cfg.dmg),
           rof: Math.max(1, Number(cfg.rof) || 1),
-          magCurr: mag,
+          magCurr: 0,
           magMax: mag,
           mod: Number(cfg.mod) || 0,
           cwSource: name
@@ -8900,7 +8900,7 @@
             <div class="col-span-2 md:col-span-2">
               <label class="block md:hidden text-[9px] font-black uppercase text-center text-netred-ink mb-0.5">MAG (CURR / MAX)</label>
               <div class="flex items-center justify-center gap-1">
-                <input type="number" min="0" value="${Number(w.magCurr) || 0}" id="weaponMag_${idx}" oninput="updateWeapon(${idx}, 'magCurr', this.value)" class="field-input w-12 md:w-9 text-center font-bold px-0.5" />
+                <input type="number" min="0" value="${Number(w.magCurr) || 0}" id="weaponMag_${idx}" readonly tabindex="-1" title="Rounds loaded: use Reload to add more" class="field-input w-12 md:w-9 text-center font-bold px-0.5 cursor-default" />
                 <span class="font-bold">/</span>
                 <input type="number" min="0" value="${Number(w.magMax) || 0}" oninput="updateWeapon(${idx}, 'magMax', this.value)" class="field-input w-12 md:w-9 text-center font-bold px-0.5" />
               </div>
