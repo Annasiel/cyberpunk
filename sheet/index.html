@@ -4871,7 +4871,7 @@
       const skillRows = [];
       SKILL_CATEGORIES.forEach(cat => {
         const rows = [];
-        catalog.filter(s => s.category === cat && !s.isSubskill).forEach(sk => {
+        catalog.filter(s => s.category === cat && !s.isSubskill).sort((a, b) => String(a.name).localeCompare(String(b.name))).forEach(sk => {
           const lvl = lvlOf(sk);
           const subs = catalog.filter(sub => sub.isSubskill && sub.parentId === sk.id);
           if (lvl > 0) rows.push(`<li${gmBreakdownAttrs(`skillBase_${sk.id}`)}><span>${esc(sk.name)}${sk.x2 ? ' <i>×2</i>' : ''}</span><em>${lvl}</em><b>${esc(gmText(`skillBase_${sk.id}`))}</b></li>`);
@@ -8931,7 +8931,7 @@
       const customSkillIds = new Set((Array.isArray(state.customSkills) ? state.customSkills : []).map(s => s.id));
       const allSkills = getAllSkillsCatalog();
       SKILL_CATEGORIES.forEach(cat => {
-        const catSkills = allSkills.filter(s => s.category === cat && !s.isSubskill);
+        const catSkills = allSkills.filter(s => s.category === cat && !s.isSubskill).sort((a, b) => String(a.name).localeCompare(String(b.name)));
         if (catSkills.length === 0) return;
 
         const group = document.createElement('div');
