@@ -1369,6 +1369,21 @@
         </div>
       </section>
 
+      <!-- AMMO STORAGE (spare rounds; magazines are tracked on each weapon) -->
+      <section class="red-box" id="ammoSection">
+        <div class="section-bar">
+          <div class="section-bar-title">
+            <span>AMMO STORAGE</span>
+          </div>
+          <div class="section-bar-meta">
+            <button type="button" onclick="addAmmo()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black no-print">+ ADD AMMO</button>
+          </div>
+        </div>
+        <div class="p-3">
+          <div id="ammoList" class="space-y-2"></div>
+        </div>
+      </section>
+
       <!-- TECH GEAR (worn rigs, frames, cyberchairs, scanners: gear that changes stats or holds cyberware options) -->
       <section class="red-box" id="cybergearSection">
         <div class="section-bar">
@@ -2643,6 +2658,7 @@
         acpas: [],
         acpaHours: 0,
         gear: [],
+        ammo: [],
         injuries: [],
         notes: { lifepath: '', general: '' },
         lifepath: {}
@@ -4864,7 +4880,7 @@
         cards.push(gmSection('WEAPONS', `<table class="gm-table"><thead><tr><th>WEAPON</th><th>ATK</th><th>DMG</th><th>ROF</th><th>MAG</th></tr></thead><tbody>${weapons.map(w => {
           const idx = state.weapons.indexOf(w);
           const sk = catalog.find(s => s.id === w.skillId);
-          return `<tr><td><b>${esc(w.name || '—')}</b>${sk ? `<em>${esc(sk.name)}</em>` : ''}</td><td class="gm-num"${gmBreakdownAttrs(`weaponAtk_${idx}`)}>${esc(gmText(`weaponAtk_${idx}`) || '')}</td><td class="gm-num">${esc(w.dmg || '')}</td><td class="gm-num">${esc(String(w.rof ?? ''))}</td><td class="gm-num">${Number(w.magMax) ? `${Number(w.magCurr) || 0}/${Number(w.magMax)}` : '—'}</td></tr>`;
+          return `<tr><td><b>${esc(w.name || '—')}</b>${sk ? `<em>${esc(sk.name)}</em>` : ''}${w.desc ? `<em>${esc(w.desc)}</em>` : ''}</td><td class="gm-num"${gmBreakdownAttrs(`weaponAtk_${idx}`)}>${esc(gmText(`weaponAtk_${idx}`) || '')}</td><td class="gm-num">${esc(w.dmg || '')}</td><td class="gm-num">${esc(String(w.rof ?? ''))}</td><td class="gm-num">${Number(w.magMax) ? `${Number(w.magCurr) || 0}/${Number(w.magMax)}` : '—'}</td></tr>`;
         }).join('')}</tbody></table>`, 'gm-span'));
       }
 
@@ -4961,6 +4977,10 @@
       // ACPA
       const suits = (state.acpas || []).map(a => ({ a, b: getAcpaBuild(a) })).filter(x => x.b);
       if (suits.length) cards.push(gmSection('ACPA', `<ul class="gm-list">${suits.map(({ a, b }) => `<li class="${a.inSuit ? 'is-warn' : ''}"><span>${esc(b.label)}${a.inSuit ? ' <i>piloting</i>' : ''}</span><b>HP ${b.curHp}/${b.hp} · SP ${b.curSp}/${b.sp} · ${esc(fmtMods(b.mods))}</b></li>`).join('')}</ul>`));
+
+      // ammo in storage
+      const ammo = (state.ammo || []).filter(a => a && Number(a.qty) > 0);
+      if (ammo.length) cards.push(gmSection('AMMO', `<ul class="gm-list">${ammo.map(a => `<li><span>${esc(`${a.caliber} · ${a.type}`)}${a.notes ? ` <i>${esc(a.notes)}</i>` : ''}</span><b>${Number(a.qty)}</b></li>`).join('')}</ul>`));
 
       // gear
       const gearRaw = [];
@@ -7051,6 +7071,7 @@
         acpas: normalizeAcpaList(incoming),
         acpaHours: getIncomingAcpaHours(incoming),
         gear: Array.isArray(incoming.gear) ? incoming.gear : [],
+        ammo: Array.isArray(incoming.ammo) ? incoming.ammo : [],
         injuries: Array.isArray(incoming.injuries) ? incoming.injuries : [],
         notes: { ...fresh.notes, ...(incoming.notes || {}) }
       };
@@ -7486,6 +7507,7 @@
           acpas: normalizeAcpaList(incoming),
           acpaHours: getIncomingAcpaHours(incoming),
           gear: Array.isArray(incoming.gear) ? incoming.gear : [],
+          ammo: Array.isArray(incoming.ammo) ? incoming.ammo : [],
           injuries: Array.isArray(incoming.injuries) ? incoming.injuries : [],
           notes: { ...fresh.notes, ...(incoming.notes || {}) }
         };
@@ -8768,7 +8790,7 @@
 
     function addWeapon() {
       if (!Array.isArray(state.weapons)) state.weapons = [];
-      state.weapons.push({ name: '', skillId: 'handgun', dmg: '2d6', rof: 2, magCurr: 12, magMax: 12, mod: 0 });
+      state.weapons.push({ name: '', skillId: 'handgun', dmg: '2d6', rof: 2, magCurr: 12, magMax: 12, mod: 0, desc: '' });
       renderWeapons();
       recalculateAll();
     }
@@ -8888,6 +8910,10 @@
               </div>
               ${w.cwSource ? '' : `<button type="button" onclick="removeWeapon(${idx})" class="hidden md:inline-flex btn-remove-x shrink-0 no-print" title="Remove weapon">×</button>`}
             </div>
+          </div>
+
+          <div class="md:col-span-12">
+            <textarea rows="1" placeholder="Description..." aria-label="Weapon description" oninput="updateWeapon(${idx}, 'desc', this.value)" class="field-input auto-grow w-full">${escapeHtml(w.desc || '')}</textarea>
           </div>
         `;
         container.appendChild(card);
@@ -11311,6 +11337,7 @@
     }
 
     function renderGear() {
+      renderAmmo();
       const tbody = document.getElementById('gearBody');
       if (!tbody) return;
       tbody.innerHTML = '';
@@ -11330,6 +11357,64 @@
         `;
         tbody.appendChild(tr);
       });
+    }
+
+    // ---------- Ammo storage ----------
+    const AMMO_CALIBERS = ['Medium Pistol', 'Heavy Pistol', 'Very Heavy Pistol', 'Shotgun Slug', 'Shotgun Shell', 'Rifle', 'Arrow', 'Grenade', 'Rocket', 'Other'];
+    const AMMO_TYPES = ['Basic', 'Armor-Piercing', 'Biotoxin', 'EMP', 'Expansive', 'Flashbang', 'Incendiary', 'Poison', 'Rubber', 'Sleep', 'Smart', 'Smoke', 'Teargas', 'Other'];
+    function addAmmo() {
+      if (!Array.isArray(state.ammo)) state.ammo = [];
+      state.ammo.push({ caliber: 'Medium Pistol', type: 'Basic', qty: 10, notes: '' });
+      renderAmmo();
+      scheduleCloudAutosave();
+    }
+    function removeAmmo(idx) {
+      state.ammo.splice(idx, 1);
+      renderAmmo();
+      scheduleCloudAutosave();
+    }
+    function updateAmmo(idx, field, val) {
+      const a = state.ammo?.[idx];
+      if (!a) return;
+      a[field] = field === 'qty' ? Math.max(0, Number(val) || 0) : val;
+      scheduleCloudAutosave();
+    }
+    function stepAmmo(idx, delta) {
+      const a = state.ammo?.[idx];
+      if (!a) return;
+      updateAmmo(idx, 'qty', (Number(a.qty) || 0) + delta);
+      const el = document.getElementById(`ammoQty_${idx}`);
+      if (el) el.value = String(a.qty);
+    }
+    function renderAmmo() {
+      const box = document.getElementById('ammoList');
+      if (!box) return;
+      const list = Array.isArray(state.ammo) ? state.ammo : [];
+      if (list.length === 0) {
+        box.innerHTML = '<div class="py-4 text-center text-xs text-netred-muted italic border border-dashed border-gray-300">No spare ammo.</div>';
+        return;
+      }
+      const options = (values, chosen) => values.map(v => `<option value="${v}" ${v === chosen ? 'selected' : ''}>${v}</option>`).join('');
+      const label = (text) => `<label class="block text-[9px] font-black uppercase text-netred-ink mb-0.5">${text}</label>`;
+      box.innerHTML = list.map((a, idx) => `
+        <div class="grid grid-cols-2 md:grid-cols-12 gap-1.5 items-end text-xs border-b border-gray-300 pb-2">
+          <div class="md:col-span-3">${label('AMMO')}<select onchange="updateAmmo(${idx}, 'caliber', this.value)" class="field-input w-full text-[11px]">${options(AMMO_CALIBERS, a.caliber)}</select></div>
+          <div class="md:col-span-3">${label('TYPE')}<select onchange="updateAmmo(${idx}, 'type', this.value)" class="field-input w-full text-[11px]">${options(AMMO_TYPES, a.type)}</select></div>
+          <div class="col-span-2 md:col-span-2">${label('QTY')}
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="stepAmmo(${idx}, -1)" class="btn-outline py-0.5 px-2 no-print" aria-label="Use one">−</button>
+              <input id="ammoQty_${idx}" type="number" min="0" value="${Number(a.qty) || 0}" oninput="updateAmmo(${idx}, 'qty', this.value)" class="field-input w-full min-w-0 text-center font-bold" />
+              <button type="button" onclick="stepAmmo(${idx}, 1)" class="btn-outline py-0.5 px-2 no-print" aria-label="Add one">+</button>
+            </div>
+          </div>
+          <div class="col-span-2 md:col-span-4">${label('NOTES')}
+            <div class="flex items-center gap-1.5">
+              <input type="text" value="${escapeHtml(a.notes || '')}" placeholder="Notes..." oninput="updateAmmo(${idx}, 'notes', this.value)" class="field-input flex-1 min-w-0" />
+              <button type="button" onclick="removeAmmo(${idx})" class="btn-remove-x shrink-0 no-print" title="Remove ammo">×</button>
+            </div>
+          </div>
+        </div>`).join('');
+      enhanceAllSelects(box);
     }
 
     // Netrunner Cyberdecks & Storage
