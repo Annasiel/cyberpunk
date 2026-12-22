@@ -2716,3 +2716,17 @@ html.in-frame .sheet-tab.home-tab:where(body.page-sheet, body.page-portal, body.
 @media screen and (max-width: 639px) {
   html.ff-android body.page-sheet { min-height: 0; }
 }
+
+/* ======================= PORTALS: FIREFOX ANDROID BOTTOM BAR ======================= */
+/* Same two workarounds as the character sheet (the ff-android class is set in each page's <head>). */
+@media screen and (max-width: 639px) {
+  /* address bar sliding in/out makes bottom bars jump (Mozilla bug 1797964): scroll inside <body> instead */
+  html.ff-android:where(:has(> body:is(.page-portal, .page-player))),
+  html.ff-android body:is(.page-portal, .page-player) { height: 100%; overflow: hidden; }
+  html.ff-android body:is(.page-portal, .page-player) { min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; }
+  /* Firefox over-reports the bottom safe area (Mozilla bug 2057232), which doubles the bar's height */
+  html.ff-android body:is(.page-portal, .page-player) .portal-tabs-top { padding-bottom: 0; }
+  html.ff-android body:is(.page-portal, .page-player):has(.portal-tabs-top:not([hidden])) { padding-bottom: 64px !important; }
+  html.ff-android body:is(.page-portal, .page-player):has(.portal-tabs-top:not([hidden])) #statusToast { bottom: 70px; }
+  body:is(.page-portal, .page-player) .portal-tabs-top { backface-visibility: hidden; will-change: transform; contain: layout paint; }
+}
