@@ -5215,6 +5215,9 @@
         none.className = 'cp-select-none';
         none.textContent = 'No matches';
         none.hidden = true;
+        // same text size as the items in this list
+        const sample = menu.querySelector('.cp-select-item');
+        if (sample) input.style.fontSize = getComputedStyle(sample).fontSize;
         menu.prepend(input);
         menu.append(none);
         return input;
