@@ -696,3 +696,7 @@ html.theme-dark #cloud-modal button.btn-dark:hover:not(:disabled) { background: 
 html.theme-dark #cloud-modal button.cloud-danger { border-color: #b20000; color: #ff4d52; }
 html.theme-dark #cloud-modal button.cloud-danger:hover:not(:disabled) { background: #b20000; border-color: #b20000; color: #fff; }
 html.theme-dark #cloud-modal button.cloud-close, html.theme-dark #cloud-modal button.cloud-close:hover:not(:disabled) { background: #000; color: #fff; }
+
+/* ======================= DROPDOWNS: TYPE TO SEARCH ======================= */
+html.theme-dark .cp-select-menu .cp-select-search { background: #0e0e11; color: #e9e9ec; }
+html.theme-dark .cp-select-menu .cp-select-item.is-active { background: #b20000; color: #fff; }

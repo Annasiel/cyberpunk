@@ -2770,3 +2770,11 @@ html.in-frame .sheet-tab.home-tab:where(body.page-sheet, body.page-portal, body.
 #cloud-modal button.btn-dark:hover:not(:disabled) { background: #8a0000; border-color: #8a0000; color: #fff; }
 #cloud-modal button.cloud-close { padding: 3px 8px; background: #111; border: 0; color: #fff; font-size: 10px; font-weight: 900; letter-spacing: .06em; }
 #cloud-modal button.cloud-close:hover, #cloud-modal button.cloud-close:focus-visible { background: #000; color: #fff; }
+
+/* ======================= DROPDOWNS: TYPE TO SEARCH ======================= */
+.cp-select-menu .cp-select-search { position: sticky; top: 0; z-index: 3; display: block; box-sizing: border-box; width: 100%; height: 34px; padding: 4px 8px; border: 0; border-bottom: 2px solid #b20000; border-radius: 0; outline: 0; background: #fff; color: #111; font-family: inherit; font-size: 13px; font-weight: 700; }
+.cp-select-menu .cp-select-search ~ .cp-select-group-label { top: 34px; }
+.cp-select-menu [hidden] { display: none !important; }
+.cp-select-menu .cp-select-item.is-active { background: #b20000; color: #fff; }
+.cp-select-menu .cp-select-none { padding: 7px 8px; font-size: 11px; font-weight: 700; color: #777; }
+@media (max-width: 640px) { .cp-select-menu .cp-select-search { font-size: 16px; height: 40px; } .cp-select-menu .cp-select-search ~ .cp-select-group-label { top: 40px; } }
