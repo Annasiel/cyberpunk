@@ -416,6 +416,54 @@
         rez: 20,
         cost: 500,
         effect: 'Custom GM Black ICE program.'
+      },
+      {
+        id: 'gremlin',
+        name: 'Gremlin',
+        iceClass: 'Anti-Personnel',
+        per: 2,
+        spd: 6,
+        atk: 2,
+        def: 2,
+        rez: 15,
+        cost: 100,
+        effect: 'On the target Netrunner\'s next Turn they cannot Slide, and whenever they activate a Program, a random Program from their Cyberdeck is chosen. If it is rezzed or was already activated this Round, it is deactivated; otherwise it is activated as normal.'
+      },
+      {
+        id: 'shade',
+        name: 'Shade',
+        iceClass: 'Anti-Personnel',
+        per: 6,
+        spd: 6,
+        atk: 6,
+        def: 4,
+        rez: 15,
+        cost: 500,
+        effect: 'Derezzes all Booster Programs the enemy Netrunner has Rezzed, and they can\'t Jack Out safely or activate/deactivate Black ICE Programs during their next Turn. Can\'t be detected by a Pathfinder Check lower than 14.'
+      },
+      {
+        id: 'typhoid_mary',
+        name: 'Typhoid Mary',
+        iceClass: 'Anti-Personnel',
+        per: 0,
+        spd: 0,
+        atk: 0,
+        def: 0,
+        rez: 1,
+        cost: 200,
+        effect: 'Disguised as another Black ICE, chosen by the Netrunner who activates it. All its Checks are made by the GM with that ICE\'s stats, but automatically fail. When Derezzed it explodes, destroying the Program that Derezzed it. If Derezzed by a Zap, it destroys a random Program on the attacking Netrunner\'s Cyberdeck, or a random piece of Hardware if no Program is left.'
+      },
+      {
+        id: 'watcher',
+        name: 'Watcher',
+        iceClass: 'Anti-Personnel',
+        per: 9,
+        spd: 1,
+        atk: 1,
+        def: 0,
+        rez: 15,
+        cost: 100,
+        effect: 'Does 1d6 damage direct to an enemy Netrunner\'s HP, and on their next Turn they cannot Slide. Counts as a Watcher with Interface Rank 5 for detecting Netrunners in Stealth as they Jack In.'
       }
     ];
 
@@ -2740,7 +2788,9 @@
             } else {
               const stats = document.createElement('div');
               stats.className = 'ice-item-stats';
-              stats.textContent = `PER ${ice.per} | SPD ${ice.spd} | ATK ${ice.atk} | DEF ${ice.def}`;
+              stats.textContent = ice.dbId === 'typhoid_mary'
+                ? 'PER ? | SPD ? | ATK ? | DEF ? (USES DISGUISE)'
+                : `PER ${ice.per} | SPD ${ice.spd} | ATK ${ice.atk} | DEF ${ice.def}`;
               item.appendChild(stats);
 
               const effect = document.createElement('div');
@@ -3595,7 +3645,7 @@
         const cat = String(prog.category || '').toLowerCase().replace(/[^a-z]+/g, '-');
         const bits = [];
         if (prog.category) bits.push(prog.category);
-        if (prog.category !== 'Hardware') bits.push(`ATK ${Number(prog.atk) || 0}`, `DEF ${Number(prog.def) || 0}`, `REZ ${Number(prog.rez) || 0}`);
+        if (prog.category !== 'Hardware') bits.push(`ATK ${prog.atk === '?' ? '?' : Number(prog.atk) || 0}`, `DEF ${prog.def === '?' ? '?' : Number(prog.def) || 0}`, `REZ ${Number(prog.rez) || 0}`);
         return `<span class="char-program cat-${escapeHtml(cat)}" title="${escapeHtml(bits.join(' | '))}">${escapeHtml(prog.name || 'Program')}</span>`;
       };
       // The active deck shows each program's state on its chip. The player clicks a chip to rez / derez it
@@ -3610,7 +3660,7 @@
           const rezzed = !destroyed && Boolean(prog.rezzed);
           const stateCls = destroyed ? 'is-destroyed' : rezzed ? 'is-rezzed' : 'is-derezzed';
           const stateText = destroyed ? 'DESTROYED' : rezzed ? 'REZZED' : 'DEREZZED';
-          const stats = `${prog.category || 'Program'} | ATK ${Number(prog.atk) || 0} | DEF ${Number(prog.def) || 0} | REZ ${Number(prog.rez) || 0}`;
+          const stats = `${prog.category || 'Program'} | ATK ${prog.atk === '?' ? '?' : Number(prog.atk) || 0} | DEF ${prog.def === '?' ? '?' : Number(prog.def) || 0} | REZ ${Number(prog.rez) || 0}`;
           const name = escapeHtml(prog.name || 'Program');
           const id = escapeHtml(prog.id);
           if (swap !== 'player') {
