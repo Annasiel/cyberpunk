@@ -8544,6 +8544,12 @@
       } else {
         state.armor[loc][field] = Number(val) || 0;
       }
+      if (field === 'maxSp') {
+        // a new max means fresh armor: current SP starts full
+        state.armor[loc].currSp = state.armor[loc].maxSp;
+        const currEl = document.getElementById(`armor${loc.charAt(0).toUpperCase() + loc.slice(1)}CurrSp`);
+        if (currEl) currEl.value = String(state.armor[loc].currSp);
+      }
       recalculateAll();
     }
 
