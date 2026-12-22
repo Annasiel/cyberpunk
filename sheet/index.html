@@ -240,7 +240,7 @@
             <div class="flex items-center gap-1">
               <button type="button" onclick="addCustomCwStatBonusRow()" class="btn-dark py-0.5 px-2 text-[9px]">+ STAT</button>
               <button type="button" onclick="addCustomCwSkillBonusRow()" class="btn-dark py-0.5 px-2 text-[9px]">+ SKILL</button>
-              <button type="button" onclick="addCustomCwSubskillBonusRow()" class="btn-dark py-0.5 px-2 text-[9px]" title="Pick a base skill and name a new subskill">+ SUBSKILL</button>
+              <button type="button" onclick="addCustomCwSubskillBonusRow()" class="btn-dark py-0.5 px-2 text-[9px]" title="Pick a base skill and name a new circumstantial bonus">+ CIRCUMSTANTIAL BONUS</button>
             </div>
           </div>
           <div id="customCwStatBonusesList" class="space-y-1"></div>
@@ -392,7 +392,7 @@
             <div class="flex items-center gap-1">
               <button type="button" onclick="addCustomDrugBonusRow('customDrugPrimaryStatsList', 'stat')" class="btn-dark py-0.5 px-2 text-[9px]">+ STAT</button>
               <button type="button" onclick="addCustomDrugBonusRow('customDrugPrimarySkillsList', 'skill')" class="btn-dark py-0.5 px-2 text-[9px]">+ SKILL</button>
-              <button type="button" onclick="addCustomDrugBonusRow('customDrugPrimarySkillsList', 'subskill')" class="btn-dark py-0.5 px-2 text-[9px]" title="Pick a base skill and name a new subskill">+ SUBSKILL</button>
+              <button type="button" onclick="addCustomDrugBonusRow('customDrugPrimarySkillsList', 'subskill')" class="btn-dark py-0.5 px-2 text-[9px]" title="Pick a base skill and name a new circumstantial bonus">+ CIRCUMSTANTIAL BONUS</button>
             </div>
           </div>
           <div id="customDrugPrimaryStatsList" class="space-y-1"></div>
@@ -405,7 +405,7 @@
             <div class="flex items-center gap-1">
               <button type="button" onclick="addCustomDrugBonusRow('customDrugAddictedStatsList', 'stat', -2)" class="btn-dark py-0.5 px-2 text-[9px]">+ STAT</button>
               <button type="button" onclick="addCustomDrugBonusRow('customDrugAddictedSkillsList', 'skill', -2)" class="btn-dark py-0.5 px-2 text-[9px]">+ SKILL</button>
-              <button type="button" onclick="addCustomDrugBonusRow('customDrugAddictedSkillsList', 'subskill', -2)" class="btn-dark py-0.5 px-2 text-[9px]" title="Pick a base skill and name a new subskill">+ SUBSKILL</button>
+              <button type="button" onclick="addCustomDrugBonusRow('customDrugAddictedSkillsList', 'subskill', -2)" class="btn-dark py-0.5 px-2 text-[9px]" title="Pick a base skill and name a new circumstantial bonus">+ CIRCUMSTANTIAL BONUS</button>
             </div>
           </div>
           <div id="customDrugAddictedStatsList" class="space-y-1"></div>
@@ -561,7 +561,7 @@
             <div class="flex items-center gap-1">
               <button type="button" onclick="addCustomCwStatBonusRow('BODY', 1, '', 'customCgStatBonusesList')" class="btn-dark py-0.5 px-2 text-[9px]">+ STAT</button>
               <button type="button" onclick="addCustomCwSkillBonusRow('perception', 2, '', 'customCgSkillBonusesList')" class="btn-dark py-0.5 px-2 text-[9px]">+ SKILL</button>
-              <button type="button" onclick="addCustomCwSubskillBonusRow('', 2, '', 'customCgSubskillBonusesList')" class="btn-dark py-0.5 px-2 text-[9px]" title="Pick a base skill and name a new subskill">+ SUBSKILL</button>
+              <button type="button" onclick="addCustomCwSubskillBonusRow('', 2, '', 'customCgSubskillBonusesList')" class="btn-dark py-0.5 px-2 text-[9px]" title="Pick a base skill and name a new circumstantial bonus">+ CIRCUMSTANTIAL BONUS</button>
             </div>
           </div>
           <div id="customCgStatBonusesList" class="space-y-1"></div>
@@ -639,7 +639,7 @@
         <div class="border border-gray-300 bg-netred-subpanel p-2 space-y-2">
           <label class="flex items-center gap-2 cursor-pointer font-bold text-[11px] uppercase">
             <input id="customSkillIsSubskill" type="checkbox" onchange="onCustomSkillSubskillToggle()" class="accent-[#b20000]" />
-            <span>CREATE AS SUBSKILL (NESTED UNDER PARENT SKILL)</span>
+            <span>CREATE AS CIRCUMSTANTIAL BONUS (NESTED UNDER PARENT SKILL)</span>
           </label>
           <div id="customSkillParentWrap" class="hidden space-y-2 pt-1 border-t border-gray-300">
             <div>
@@ -647,8 +647,8 @@
               <select id="customSkillParentId" class="field-input"></select>
             </div>
             <div>
-              <label for="customSkillBonus" class="block text-[10px] font-black uppercase text-netred-ink mb-1">SUBSKILL MODIFIER (+/-)</label>
-              <input id="customSkillBonus" type="number" value="0" class="field-input text-center font-bold" title="Bonus or penalty applied to this subskill's total" />
+              <label for="customSkillBonus" class="block text-[10px] font-black uppercase text-netred-ink mb-1">CIRCUMSTANTIAL BONUS (+/-)</label>
+              <input id="customSkillBonus" type="number" value="0" class="field-input text-center font-bold" title="Bonus or penalty applied to this circumstantial bonus's total" />
             </div>
           </div>
         </div>
@@ -2843,10 +2843,10 @@
       const catalog = getAllSkillsCatalog();
       const allSkills = catalog.filter(sk => !sk.isSubskill);
       CYBERWARE_GRANTABLE_SKILLS.forEach(g => { if (!allSkills.some(sk => sk.id === g.id)) allSkills.push(g); });
-      const subs = catalog.filter(sk => sk.isSubskill).map(d => ({ id: d.id, name: `${d.name} [Subskill]`, isSubskill: true }));
+      const subs = catalog.filter(sk => sk.isSubskill).map(d => ({ id: d.id, name: `${d.name} [Circumstantial Bonus]`, isSubskill: true }));
       if (selectedId && !allSkills.some(sk => sk.id === selectedId) && !subs.some(sk => sk.id === selectedId)) {
         const def = getSubskillDefById(selectedId);
-        if (def) subs.push({ id: def.id, name: `${def.name} [Subskill]`, isSubskill: true });
+        if (def) subs.push({ id: def.id, name: `${def.name} [Circumstantial Bonus]`, isSubskill: true });
       }
       return [...allSkills, ...subs];
     }
@@ -6819,7 +6819,7 @@
         if (lookupId === 'surgery' && Number(d.surgeryBonus)) breakdownParts.push(`Cyberware (Surgery): +${Number(d.surgeryBonus)}`);
         if (sk.isSubskill) {
           if (customSubBonus !== 0) {
-            breakdownParts.push(`Subskill Mod: ${customSubBonus >= 0 ? '+' : ''}${customSubBonus}`);
+            breakdownParts.push(`Circumstantial Bonus: ${customSubBonus >= 0 ? '+' : ''}${customSubBonus}`);
           }
           (d.cwSubskillSources?.[sk.id] || []).forEach(src => breakdownParts.push(`${src.name}: ${src.bonus >= 0 ? '+' : ''}${src.bonus}`));
           (d.injuryEffects?.subskillSources?.[sk.id] || []).forEach(src => breakdownParts.push(`${src.name}: ${src.bonus >= 0 ? '+' : ''}${src.bonus}`));
@@ -8989,7 +8989,7 @@
               <div class="flex items-center gap-1.5 shrink-0">
                 <span class="text-[9px] font-bold text-netred-muted uppercase">PARENT LVL</span>
                 <button type="button" id="skillBase_${sub.id}" data-breakdown-trigger="true" class="border border-netred-crimson bg-white w-9 py-0.5 text-center font-black text-netred-crimson text-xs cursor-pointer hover:bg-netred-crimson hover:text-white">0</button>
-                ${isUserCustomSub ? `<button type="button" onclick="removeCustomSkill('${escapeHtml(sub.id)}')" class="btn-remove-x no-print" title="Remove custom subskill">×</button>` : ''}
+                ${isUserCustomSub ? `<button type="button" onclick="removeCustomSkill('${escapeHtml(sub.id)}')" class="btn-remove-x no-print" title="Remove custom circumstantial bonus">×</button>` : ''}
               </div>
             `;
             const subBtn = subRow.querySelector(`#skillBase_${sub.id}`);
@@ -12557,7 +12557,7 @@
       row.className = 'flex flex-wrap sm:flex-nowrap items-center gap-1.5';
       row.innerHTML = `
         ${subskillParentSelectHtml('cw-custom-subskill-parent', parentId)}
-        <input type="text" value="${escapeHtml(bare)}" placeholder="Subskill name, e.g. Hearing" class="cw-custom-subskill-name field-input flex-1 min-w-[6rem] py-0.5 text-[11px]" />
+        <input type="text" value="${escapeHtml(bare)}" placeholder="Circumstance, e.g. Hearing" class="cw-custom-subskill-name field-input flex-1 min-w-[6rem] py-0.5 text-[11px]" />
         <input type="number" value="${val}" class="cw-custom-subskill-val field-input w-14 text-center font-bold py-0.5 text-[11px]" title="Bonus" />
         <input type="number" min="1" max="30" value="${maxCap}" placeholder="Cap" class="cw-custom-subskill-cap field-input w-14 text-center font-bold py-0.5 text-[11px]" title="Optional Max Total Base Cap (blank = no cap)" />
         <button type="button" onclick="this.parentElement.remove()" class="btn-remove-x shrink-0">×</button>
@@ -12590,7 +12590,7 @@
         const nm = String(row.querySelector('.cw-custom-subskill-name')?.value || '').trim();
         const v = Number(row.querySelector('.cw-custom-subskill-val')?.value) || 0;
         const capRaw = String(row.querySelector('.cw-custom-subskill-cap')?.value || '').trim();
-        if (!nm) { if (v !== 0) invalid = 'Name each subskill, or remove the empty row.'; return; }
+        if (!nm) { if (v !== 0) invalid = 'Name each circumstantial bonus, or remove the empty row.'; return; }
         if (v === 0) return;
         const made = makeBuilderSubskill(parentId, nm, sourceTag);
         if (!made) return;
@@ -13125,7 +13125,7 @@
       const isSubRow = kind === 'subskill';
       const subDef = isSubRow && selectedKey ? getSubskillDefById(selectedKey) : null;
       const keyHtml = isSubRow
-        ? `${subskillParentSelectHtml('drug-sub-parent', subDef?.parentId || 'perception')}<input type="text" value="${escapeHtml(subDef ? subskillBareName(subDef) : '')}" placeholder="Subskill name, e.g. Hearing" class="drug-sub-name field-input flex-1 min-w-[6rem] py-0.5 text-[11px]" />`
+        ? `${subskillParentSelectHtml('drug-sub-parent', subDef?.parentId || 'perception')}<input type="text" value="${escapeHtml(subDef ? subskillBareName(subDef) : '')}" placeholder="Circumstance, e.g. Hearing" class="drug-sub-name field-input flex-1 min-w-[6rem] py-0.5 text-[11px]" />`
         : `<select class="drug-mod-key field-input flex-1 py-0.5 text-[11px]">${optionsHtml}</select>`;
       row.innerHTML = `
         ${keyHtml}
@@ -13160,7 +13160,7 @@
           const subParent = row.querySelector('.drug-sub-parent');
           if (subParent) {
             const nm = String(row.querySelector('.drug-sub-name')?.value || '').trim();
-            if (!nm) { if (Number(row.querySelector('.drug-mod-val')?.value)) drugSubInvalid = 'Name each subskill, or remove the empty row.'; return; }
+            if (!nm) { if (Number(row.querySelector('.drug-mod-val')?.value)) drugSubInvalid = 'Name each circumstantial bonus, or remove the empty row.'; return; }
             const made = makeBuilderSubskill(subParent.value, nm, 'DRUG');
             if (!made) return;
             if (made.def) drugSubskillDefs[made.id] = made.def;
