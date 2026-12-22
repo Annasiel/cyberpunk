@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cyberpunk RED // Player Portal</title>
+  <title>Cyberpunk RED // GM Portal</title>
   <script>
     // Firefox for Android: lets the stylesheet keep the bottom tab bar steady (same check as the character sheet).
     if (/Android/i.test(navigator.userAgent) && /Firefox\//.test(navigator.userAgent)) {
@@ -43,31 +43,33 @@
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/dark-mode.css" />
   <script>if (window.self !== window.top) document.documentElement.classList.add('in-frame');</script>
 </head>
-<body class="page-player blueprint-canvas min-h-screen text-netred-ink">
+<body class="page-portal blueprint-canvas min-h-screen text-netred-ink">
   <!-- Status box (bottom right), same as the character sheet -->
   <div id="statusToast" class="fixed bottom-4 right-4 z-[80] hidden bg-white border-2 border-netred-crimson px-4 py-2.5 shadow-[4px_4px_0px_rgba(0,0,0,0.5)] text-xs font-bold uppercase tracking-wider text-netred-ink" role="status" aria-live="polite">
     <span id="statusToastMsg"></span>
   </div>
   <div class="portal-wrap space-y-3.5">
 
-    <!-- top bar: same build as the character sheet, NET builder and GM portal -->
+    <!-- top bar: same build as the character sheet and NET builder -->
     <header class="sheet-topbar">
       <div class="status-bar">
         <div class="status-id">
           <span class="status-id-text">
-            <span class="status-handle">Player Portal</span>
+            <span class="status-handle">GM Portal</span>
             <span id="whoami" class="status-roles">Campaigns</span>
           </span>
         </div>
         <div id="portalTiles" class="status-stats" hidden>
           <span class="status-tile"><span class="st-label">CAMPAIGNS</span><span class="st-val"><b id="tileCamps">0</b></span></span>
+          <span class="status-tile is-key"><span class="st-label">PCS</span><span class="st-val"><b id="tilePcs">0</b></span></span>
         </div>
       </div>
-      <nav class="sheet-tabs-desktop" aria-label="Portal">
+      <nav class="sheet-tabs-desktop" aria-label="Portal actions">
         <a class="sheet-tab home-tab" href="https://annasiel.github.io/cyberpunk/" title="All your tools, characters and campaigns">&lsaquo; Home</a>
         <div id="portalTabs" class="portal-tabs-top" role="tablist" aria-label="Campaign sections" hidden></div>
         <div class="tab-actions">
           <button type="button" id="themeToggle" onclick="toggleTheme()" class="sheet-tab tab-action theme-toggle" aria-pressed="false"><span class="tt-icon" aria-hidden="true">☾</span><span class="tt-label">DARK</span></button>
+          <button type="button" onclick="openSettings()" class="sheet-tab tab-action" title="Portal settings">Settings</button>
           <button type="button" id="signOutBtn" onclick="signOut()" class="sheet-tab tab-action hidden">Sign out</button>
         </div>
       </nav>
@@ -89,24 +91,100 @@
 
     <!-- signed in -->
     <div id="appBox" class="portal-grid hidden">
+      <!-- campaigns -->
       <section class="red-box">
         <div class="section-bar"><div class="section-bar-title"><span>CAMPAIGNS</span></div><div class="section-bar-meta"><span id="campCount" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black tracking-wider">0</span></div></div>
+        <form class="p-2.5 flex gap-1.5 border-b border-gray-300" onsubmit="event.preventDefault(); createCampaign();">
+          <input id="newCampName" type="text" maxlength="80" placeholder="New campaign name" class="field-input flex-1 min-w-0 text-xs" aria-label="New campaign name" />
+          <button type="submit" class="btn-red py-1 px-2 text-[10px]">+ NEW</button>
+        </form>
         <div id="campList"></div>
       </section>
+
+      <!-- selected campaign -->
       <div id="campDetail" class="space-y-3.5"></div>
     </div>
   </div>
 
-  <!-- NPC / Location details (read-only) -->
-  <div id="detailModal" class="item-modal hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle" onclick="if (event.target === this) closeDetail()">
+  <!-- GM view of a character -->
+  <div id="viewer" class="viewer hidden" role="dialog" aria-modal="true" aria-label="Character GM view">
+    <div class="viewer-box">
+      <div class="viewer-bar">
+        <button type="button" id="viewerPrev" onclick="stepViewer(-1)" aria-label="Previous character">&lsaquo;</button>
+        <h2 id="viewerTitle">Character</h2>
+        <button type="button" id="viewerNext" onclick="stepViewer(1)" aria-label="Next character">&rsaquo;</button>
+        <a id="viewerOpen" href="#" target="_blank" rel="noopener" class="hide-sm">NEW TAB</a>
+        <button type="button" onclick="closeViewer()" aria-label="Close">CLOSE ×</button>
+      </div>
+      <iframe id="viewerFrame" title="Character GM view" referrerpolicy="no-referrer"></iframe>
+    </div>
+  </div>
+
+  <!-- NPC / Location editor -->
+  <div id="itemModal" class="item-modal hidden" role="dialog" aria-modal="true" aria-labelledby="itemTitle" onclick="if (event.target === this) closeItem()">
     <div class="red-box item-box">
       <div class="section-bar">
-        <div class="section-bar-title"><span id="detailTitle">NPC</span></div>
+        <div class="section-bar-title"><span id="itemTitle">NPC</span><span id="itemSave" class="item-save" aria-live="polite"></span></div>
         <div class="section-bar-meta">
-          <button type="button" onclick="closeDetail()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black" aria-label="Close">&#10005; CLOSE</button>
+          <button type="button" id="itemEditBtn" onclick="setItemMode('edit')" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">EDIT</button>
+          <button type="button" id="itemCloseBtn" onclick="closeItem()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black" aria-label="Close">&#10005; CLOSE</button>
+          <button type="button" id="itemDeleteBtn" onclick="deleteItem()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">DELETE</button>
+          <button type="button" id="itemSaveBtn" onclick="saveAndCloseItem()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">SAVE</button>
         </div>
       </div>
-      <div id="detailBody" class="item-body"></div>
+      <div id="itemBody" class="item-body" oninput="itemInput(event)" onchange="itemInput(event)"></div>
+    </div>
+  </div>
+
+  <!-- Players' contacts -> NPCs -->
+  <div id="contactPicker" class="item-modal hidden" role="dialog" aria-modal="true" aria-labelledby="contactPickerTitle" onclick="if (event.target === this) closeContactPicker()">
+    <div class="red-box item-box">
+      <div class="section-bar">
+        <div class="section-bar-title"><span id="contactPickerTitle">PLAYERS' CONTACTS</span></div>
+        <div class="section-bar-meta">
+          <button type="button" onclick="closeContactPicker()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">DONE</button>
+        </div>
+      </div>
+      <div id="contactPickerBody" class="item-body"></div>
+    </div>
+  </div>
+
+  <!-- Confirm / text box (in the page, like the character sheet's) -->
+  <div id="portalDialog" class="portal-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="pdTitle" onclick="if (event.target === this) dialogDone(false)">
+    <div class="red-box max-w-md w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)]">
+      <div class="section-bar">
+        <span id="pdKind">CONFIRM ACTION</span>
+        <span id="pdTitle"></span>
+      </div>
+      <form class="p-4 space-y-4" onsubmit="event.preventDefault(); dialogDone(true);">
+        <p id="pdMsg" class="text-xs font-bold leading-relaxed"></p>
+        <label id="pdField" class="block" hidden>
+          <span id="pdLabel" class="block text-[9px] font-black uppercase mb-0.5"></span>
+          <input id="pdInput" type="text" maxlength="80" class="field-input w-full" autocomplete="off" />
+        </label>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="pdCancel" onclick="dialogDone(false)" class="btn-outline">CANCEL</button>
+          <button type="submit" id="pdOk" class="btn-red">OK</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- settings -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Portal settings">
+    <div class="red-box max-w-lg w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)]">
+      <div class="section-bar"><span>SETTINGS</span><button type="button" onclick="closeSettings()" class="text-white font-black px-1" aria-label="Close">×</button></div>
+      <form class="p-4 space-y-3 text-xs" onsubmit="event.preventDefault(); saveSettings();">
+        <div>
+          <label for="sheetUrlInput" class="block text-[9px] font-black uppercase mb-0.5">Character sheet address</label>
+          <input id="sheetUrlInput" type="text" inputmode="url" autocomplete="off" spellcheck="false" class="field-input w-full" placeholder="https://..." />
+          <p class="empty-note mt-1">Used by join links and GM views.</p>
+        </div>
+        <div class="flex justify-between gap-2">
+          <button type="button" class="btn-outline" onclick="document.getElementById('sheetUrlInput').value = DEFAULT_SHEET_URL">RESET</button>
+          <button type="submit" class="btn-red">SAVE</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -116,27 +194,18 @@
     // ---------------------------------------------------------------------
     const SUPABASE_URL = 'https://uqunjccerypqfycyctjr.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_-esM-BG26Eaj5R82s_C_XA_nQ-TfMEv';
-    const SHEET_URL = 'https://annasiel.github.io/cyberpunk/sheet/';
-    const SELECTED_KEY = 'cpred_player_campaign_v1';
-    const TAB_KEY = 'cpred_player_tab_v1';
+    const DEFAULT_SHEET_URL = 'https://annasiel.github.io/cyberpunk/sheet/';
+    const SHEET_URL_KEY = 'cpred_portal_sheet_url_v1';
+    const SELECTED_KEY = 'cpred_portal_campaign_v1';
     const THEME_KEY = 'cpred_theme_v1';
     const THEME_META_KEY = 'cpred_theme';
-    const TABS = [['party', 'Party'], ['npcs', 'NPCs'], ['locations', 'Locations'], ['gigs', 'Gigs']];
-    const GIG_STATUS = [['open', 'Available'], ['active', 'In progress'], ['completed', 'Completed'], ['failed', 'Failed']];
-    const NPC_STATUS = [['active', 'Active'], ['down', 'Down'], ['dead', 'Dead'], ['missing', 'Missing']];
-    const ATTITUDES = [['hostile', 'Hostile'], ['unfriendly', 'Unfriendly'], ['neutral', 'Neutral'], ['friendly', 'Friendly'], ['ally', 'Ally']];
 
-    // ?c=<campaign id> (from the site's home page): open that campaign
-    // ?npc=<id> as well (from a linked contact on a sheet): open that NPC
-    let npcFromLink = '';
+    // ?c=<campaign id> (from the site's home page): select that campaign
     (function takeCampaignFromLink() {
       try {
         const url = new URL(location.href);
         const id = (url.searchParams.get('c') || '').trim();
-        const npc = (url.searchParams.get('npc') || '').trim();
-        if (/^[0-9a-f-]{36}$/i.test(npc)) npcFromLink = npc.toLowerCase();
-        url.searchParams.delete('npc');
-        if (!id) { history.replaceState(null, '', url.pathname + url.search + url.hash); return; }
+        if (!id) return;
         if (/^[0-9a-f-]{36}$/i.test(id)) localStorage.setItem(SELECTED_KEY, id.toLowerCase());
         url.searchParams.delete('c');
         history.replaceState(null, '', url.pathname + url.search + url.hash);
@@ -145,39 +214,41 @@
 
     const app = {
       client: null, user: null,
-      campaigns: [], campaignsLoaded: false, campaignsError: '', selectedId: null,
-      view: null, viewFor: null, viewError: '', loadingView: null, viewAgain: false, viewSig: '', liveChannel: null, liveFor: null,
-      tab: (() => { try { const t = localStorage.getItem(TAB_KEY); return TABS.some(x => x[0] === t) || t === 'hq' ? t : 'party'; } catch (_) { return 'party'; } })(),
-      detail: null, refreshTimer: null
+      campaigns: [], counts: {}, selectedId: null,
+      characters: [], charsFor: null, loadingChars: false,
+      msg: '', msgOk: false, viewerIndex: -1, refreshTimer: null
     };
 
     function escapeHtml(v) {
       return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
+    function errText(err) {
+      const msg = String(err?.message || err || '');
+      if (err?.code === 'PGRST202' || err?.code === '42P01' || /campaign_create|campaign_characters|relation .*campaign/i.test(msg)) {
+        return 'Campaigns aren\'t set up yet: run campaign-setup.sql in your Supabase SQL editor (once).';
+      }
+      return msg || 'Something went wrong.';
+    }
+    function getSheetUrl() {
+      let u = '';
+      try { u = localStorage.getItem(SHEET_URL_KEY) || ''; } catch (_) { /* storage off */ }
+      return u || DEFAULT_SHEET_URL;
+    }
     function withParam(base, key, value) {
       try { const url = new URL(base, location.href); url.searchParams.set(key, value); return url.toString(); }
       catch (_) { return `${base}${base.includes('?') ? '&' : '?'}${key}=${encodeURIComponent(value)}`; }
     }
-
-    function errText(err) {
-      const msg = String(err?.message || err || '');
-      if (err?.code === 'PGRST202' || err?.code === '42883' || /player_campaign/i.test(msg)) {
-        return 'The Player Portal isn\'t set up yet: your GM needs to run campaign-content-setup.sql in Supabase.';
-      }
-      return msg || 'Something went wrong.';
+    function joinLinkFor(code) { return withParam(getSheetUrl(), 'join', code); }
+    function gmViewFor(token) { return withParam(getSheetUrl(), 'gm', token); }
+    function timeAgo(iso) {
+      const t = Date.parse(iso || '');
+      if (!t) return '';
+      const s = Math.max(0, (Date.now() - t) / 1000);
+      if (s < 90) return 'just now';
+      if (s < 3600) return `${Math.round(s / 60)} min ago`;
+      if (s < 86400) return `${Math.round(s / 3600)} h ago`;
+      return `${Math.round(s / 86400)} d ago`;
     }
-    const isPic = v => typeof v === 'string' && v.startsWith('data:image/');
-    const labelOf = (list, key, fallback) => (list.find(x => x[0] === key) || [null, fallback])[1];
-    function initials(name) {
-      const parts = String(name || '?').trim().split(/\s+/).filter(Boolean);
-      return escapeHtml(((parts[0]?.[0] || '?') + (parts[1]?.[0] || '')).toUpperCase());
-    }
-    function roleChips(roles) {
-      const list = (Array.isArray(roles) ? roles : []).filter(r => r && r.role);
-      if (!list.length) return '<span>No role</span>';
-      return list.map(r => `<span>${escapeHtml(r.role)}${Number(r.rank) ? `<b>${Number(r.rank)}</b>` : ''}</span>`).join('');
-    }
-    const nameOr = (v, fallback) => escapeHtml(String(v || '').trim() || fallback);
 
     // ---------------------------------------------------------------------
     // Theme: shared with the sheet and the NET tool (device + account)
@@ -260,8 +331,15 @@
       document.getElementById('authPassword').value = '';
     }
     async function signOut() {
-      closeDetail();
+      closeViewer();
       await app.client.auth.signOut();
+    }
+
+    function updatePortalTiles() {
+      const camps = document.getElementById('tileCamps');
+      const pcs = document.getElementById('tilePcs');
+      if (camps) camps.textContent = String((app.campaigns || []).length);
+      if (pcs) pcs.textContent = String(Object.values(app.counts || {}).reduce((n, v) => n + (Number(v) || 0), 0));
     }
 
     function renderAuthState() {
@@ -271,8 +349,143 @@
       document.getElementById('signOutBtn').classList.toggle('hidden', !signedIn);
       document.getElementById('whoami').textContent = 'Campaigns';
       document.getElementById('portalTiles').hidden = !signedIn;
-      document.getElementById('tileCamps').textContent = String(app.campaigns.length);
-      renderTopTabs();
+      if (typeof renderTopTabs === 'function') renderTopTabs();
+      updatePortalTiles();
+    }
+
+    // ---------------------------------------------------------------------
+    // Campaigns
+    // ---------------------------------------------------------------------
+    async function loadCampaigns() {
+      try {
+        const { data, error } = await app.client.from('campaigns').select('id, name, join_code, created_at').order('created_at', { ascending: true });
+        if (error) throw error;
+        app.campaigns = Array.isArray(data) ? data : [];
+        const { data: mem } = await app.client.from('campaign_members').select('campaign_id');
+        app.counts = {};
+        (mem || []).forEach(m => { app.counts[m.campaign_id] = (app.counts[m.campaign_id] || 0) + 1; });
+        let keep = app.selectedId;
+        if (!keep) { try { keep = localStorage.getItem(SELECTED_KEY); } catch (_) { keep = null; } }
+        app.selectedId = app.campaigns.some(c => c.id === keep) ? keep : (app.campaigns[0]?.id || null);
+        app.msg = '';
+      } catch (err) {
+        app.campaigns = []; app.selectedId = null;
+        app.msg = errText(err); app.msgOk = false;
+      }
+      renderCampaignList();
+      renderDetail();
+      loadCharacters();
+    }
+
+    function renderCampaignList() {
+      document.getElementById('campCount').textContent = String(app.campaigns.length);
+      updatePortalTiles();
+      const list = document.getElementById('campList');
+      if (!app.campaigns.length) {
+        list.innerHTML = `<p class="empty-note p-3">${app.msg && !app.msgOk ? `<span class="portal-msg bad">${escapeHtml(app.msg)}</span>` : 'No campaigns yet.'}</p>`;
+        return;
+      }
+      list.innerHTML = app.campaigns.map(c => `
+        <button type="button" class="camp-item ${c.id === app.selectedId ? 'is-sel' : ''}" onclick="selectCampaign('${escapeHtml(c.id)}')" aria-current="${c.id === app.selectedId}">
+          <b>${escapeHtml(c.name)}</b><span>${app.counts[c.id] || 0} PC${(app.counts[c.id] || 0) === 1 ? '' : 'S'}</span>
+        </button>`).join('');
+    }
+
+    function selectCampaign(id) {
+      if (app.selectedId === id) return;
+      app.selectedId = id;
+      try { localStorage.setItem(SELECTED_KEY, id); } catch (_) { /* storage off */ }
+      app.characters = []; app.charsFor = null; app.msg = '';
+      flushSaves(); app.items = []; app.itemsFor = null; app.itemsError = ''; app.playerContacts = []; app.contactsFor = null; app.contactsError = '';
+      renderCampaignList();
+      renderDetail();
+      loadCharacters();
+    }
+
+    async function createCampaign() {
+      const input = document.getElementById('newCampName');
+      const name = input.value.trim();
+      if (!name) { input.focus(); return; }
+      try {
+        const { data, error } = await app.client.rpc('campaign_create', { p_name: name });
+        if (error) throw error;
+        input.value = '';
+        app.selectedId = data?.id || app.selectedId;
+        try { localStorage.setItem(SELECTED_KEY, app.selectedId); } catch (_) { /* storage off */ }
+        app.characters = []; app.charsFor = null;
+        await loadCampaigns();
+      } catch (err) {
+        app.msg = errText(err); app.msgOk = false;
+        renderCampaignList(); renderDetail();
+      }
+    }
+
+    // In-page confirm / text box (no browser pop-ups)
+    let dialogResolve = null;
+    function openDialog({ kind = 'CONFIRM ACTION', title = '', message = '', ok = 'OK', cancel = 'CANCEL', field = null }) {
+      if (dialogResolve) dialogDone(false);
+      document.getElementById('pdKind').textContent = kind;
+      document.getElementById('pdTitle').textContent = title;
+      const msg = document.getElementById('pdMsg');
+      msg.textContent = message; msg.hidden = !message; msg.style.display = message ? '' : 'none';
+      const wrap = document.getElementById('pdField'), input = document.getElementById('pdInput');
+      wrap.hidden = !field; wrap.style.display = field ? '' : 'none'; // [hidden] alone loses to the label's display class
+      if (field) {
+        document.getElementById('pdLabel').textContent = field.label || '';
+        input.value = field.value || ''; input.readOnly = Boolean(field.readOnly);
+        input.maxLength = field.maxLength || 80;
+      }
+      document.getElementById('pdOk').textContent = ok;
+      const cancelBtn = document.getElementById('pdCancel');
+      cancelBtn.textContent = cancel; cancelBtn.hidden = !cancel; cancelBtn.style.display = cancel ? '' : 'none';
+      document.getElementById('portalDialog').classList.remove('hidden');
+      setTimeout(() => { if (field) { input.focus(); input.select(); } else document.getElementById('pdOk').focus(); }, 0);
+      return new Promise(resolve => { dialogResolve = resolve; });
+    }
+    function dialogDone(ok) {
+      const resolve = dialogResolve; dialogResolve = null;
+      document.getElementById('portalDialog').classList.add('hidden');
+      if (!resolve) return;
+      const field = !document.getElementById('pdField').hidden;
+      resolve(field ? (ok ? document.getElementById('pdInput').value : null) : ok);
+    }
+    const uiConfirm = (title, message, ok) => openDialog({ title, message, ok });
+    const uiPrompt = (title, label, value, ok) => openDialog({ kind: title, title: '', field: { label, value }, ok });
+
+    function selectedCampaign() { return app.campaigns.find(c => c.id === app.selectedId) || null; }
+
+    async function renameCampaign() {
+      const c = selectedCampaign(); if (!c) return;
+      const name = String(await uiPrompt('RENAME CAMPAIGN', 'Campaign name', c.name, 'RENAME') || '').trim();
+      if (!name || name === c.name) return;
+      const { error } = await app.client.from('campaigns').update({ name: name.slice(0, 80), updated_at: new Date().toISOString() }).eq('id', c.id);
+      if (error) { flash(errText(error), false); return; }
+      c.name = name.slice(0, 80);
+      renderCampaignList(); renderDetail();
+    }
+
+    async function newJoinCode() {
+      const c = selectedCampaign(); if (!c) return;
+      if (!await uiConfirm('NEW JOIN CODE', 'Make a new join code? The old code and join link will stop working.', 'NEW CODE')) return;
+      const { data, error } = await app.client.rpc('campaign_new_code', { p_campaign_id: c.id });
+      if (error) { flash(errText(error), false); return; }
+      c.join_code = data;
+      renderDetail();
+      flash('New code ready.', true);
+    }
+
+    async function deleteCampaign() {
+      const c = selectedCampaign(); if (!c) return;
+      if (!await uiConfirm('DELETE CAMPAIGN', `Delete "${c.name}"? Players' sheets aren't touched.`, 'DELETE')) return;
+      const { error } = await app.client.from('campaigns').delete().eq('id', c.id);
+      if (error) { flash(errText(error), false); return; }
+      app.selectedId = null; app.characters = []; app.charsFor = null;
+      await loadCampaigns();
+    }
+
+    async function copyText(text, label) {
+      try { await navigator.clipboard.writeText(text); flash(`${label} copied.`, true); }
+      catch (_) { openDialog({ kind: `COPY ${label.toUpperCase()}`, field: { label, value: text, readOnly: true, maxLength: 2000 }, ok: 'DONE', cancel: '' }); }
     }
 
     // messages go to the status box in the bottom right, like the character sheet
@@ -289,225 +502,262 @@
     function flash(text, ok) { showToast(text, !ok); }
 
     // ---------------------------------------------------------------------
-    // Campaigns you play in
+    // Characters in the selected campaign
     // ---------------------------------------------------------------------
-    const selectedCampaign = () => app.campaigns.find(c => c.id === app.selectedId) || null;
-    async function loadCampaigns() {
-      try {
-        const { data, error } = await app.client.rpc('player_campaigns');
-        if (error) throw error;
-        app.campaigns = Array.isArray(data) ? data : [];
-        app.campaignsError = '';
-        let keep = app.selectedId;
-        if (!keep) { try { keep = localStorage.getItem(SELECTED_KEY); } catch (_) { keep = null; } }
-        app.selectedId = app.campaigns.some(c => c.id === keep) ? keep : (app.campaigns[0]?.id || null);
-      } catch (err) {
-        app.campaigns = []; app.selectedId = null;
-        app.campaignsError = errText(err);
-      }
-      app.campaignsLoaded = true;
-      renderAuthState();
-      renderCampaignList();
-      renderDetail();
-      loadView();
-    }
-    function renderCampaignList() {
-      document.getElementById('campCount').textContent = String(app.campaigns.length);
-      const list = document.getElementById('campList');
-      if (!app.campaignsLoaded) { list.innerHTML = '<p class="empty-note p-3">Loading…</p>'; return; }
-      if (!app.campaigns.length) {
-        list.innerHTML = `<p class="empty-note p-3">${app.campaignsError ? `<span class="portal-msg bad">${escapeHtml(app.campaignsError)}</span>` : 'No campaigns yet.'}</p>`;
-        return;
-      }
-      list.innerHTML = app.campaigns.map(c => `
-        <button type="button" class="camp-item ${c.id === app.selectedId ? 'is-sel' : ''}" onclick="selectCampaign('${escapeHtml(c.id)}')" aria-current="${c.id === app.selectedId}">
-          <b>${escapeHtml(c.name)}</b><span>${(Array.isArray(c.characters) ? c.characters : []).map(escapeHtml).join(', ')}</span>
-        </button>`).join('');
-    }
-    function selectCampaign(id) {
-      if (app.selectedId === id) return;
-      app.selectedId = id;
-      try { localStorage.setItem(SELECTED_KEY, id); } catch (_) { /* storage off */ }
-      app.view = null; app.viewFor = null; app.viewError = ''; app.viewSig = '';
-      renderCampaignList(); renderDetail(); loadView();
-    }
-    async function loadView(quiet) {
+    async function loadCharacters(quiet) {
       const c = selectedCampaign();
       if (!c) return;
-      if (app.loadingView === c.id) { app.viewAgain = true; return; } // a change came in mid-load: load once more after
-      app.loadingView = c.id;
-      listenFor(c.id);
-      let data = null, error = null;
-      try { ({ data, error } = await app.client.rpc('player_campaign_view', { p_campaign_id: c.id })); }
-      catch (e) { error = { message: String(e?.message || e) }; }
-      if (app.loadingView === c.id) app.loadingView = null;
-      if (app.selectedId !== c.id) return;
-      const again = app.viewAgain; app.viewAgain = false;
-      if (error) {
-        if (!quiet || !app.view) { app.view = null; app.viewError = errText(error); app.viewSig = ''; redrawView(); }
-      } else {
-        const sig = JSON.stringify(data || null);
-        const changed = sig !== app.viewSig || app.viewFor !== c.id || app.viewError;
-        app.view = data || null; app.viewError = ''; app.viewSig = sig;
-        app.viewFor = c.id;
-        if (changed) redrawView(); // nothing changed: leave the page alone (no flicker, scroll kept)
-        if (npcFromLink) {
-          const want = npcFromLink; npcFromLink = '';
-          if ((app.view?.npcs || []).some(n => String(n.id).toLowerCase() === want)) {
-            const n = app.view.npcs.find(x => String(x.id).toLowerCase() === want);
-            setTab('npcs'); openDetail('npc', n.id);
-          } else showToast('That NPC isn\'t shared with you.');
-        }
-      }
-      app.viewFor = c.id;
-      if (again) loadView(true);
-    }
-    function redrawView() {
-      const body = document.getElementById('detailBody');
-      const keep = body ? body.scrollTop : 0;
-      const pageY = window.scrollY;
-      const bodyY = document.body.scrollTop;
-      const typing = document.activeElement && document.activeElement.id === 'npcSearch' ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
-      renderDetail(); // also redraws the tabs (the HQ tab comes and goes with the GM's HQ)
-      if (typing) { const el = document.getElementById('npcSearch'); if (el) { el.focus(); try { el.setSelectionRange(typing[0], typing[1]); } catch (_) { /* fine */ } } }
-      if (app.detail) { renderDetailBody(); if (body) body.scrollTop = keep; }
-      window.scrollTo(0, pageY);
-      document.body.scrollTop = bodyY;
-    }
-    // The GM's portal pings this campaign's channel each time it saves; reload straight away.
-    function listenFor(campaignId) {
-      if (app.liveFor === campaignId || !app.client?.channel) return;
-      try { if (app.liveChannel) app.client.removeChannel(app.liveChannel); } catch (_) { /* already gone */ }
-      app.liveFor = campaignId; app.liveChannel = null;
-      let t = null;
+      if (!quiet) { app.loadingChars = true; renderCharacters(); }
       try {
-        app.liveChannel = app.client.channel(`campaign-live-${campaignId}`)
-          .on('broadcast', { event: 'changed' }, () => {
-            if (app.selectedId !== campaignId) return;
-            clearTimeout(t); t = setTimeout(() => loadView(true), 200);
-          });
-        app.liveChannel.subscribe();
-      } catch (_) { app.liveChannel = null; /* polling still runs */ }
+        const { data, error } = await app.client.rpc('campaign_characters', { p_campaign_id: c.id });
+        if (error) throw error;
+        if (app.selectedId !== c.id) return; // switched campaigns meanwhile
+        const list = Array.isArray(data) ? data : [];
+        if (quiet && app.charsFor === c.id && JSON.stringify(list) === JSON.stringify(app.characters)) return; // nothing new: leave the page alone
+        app.characters = list;
+        app.charsFor = c.id;
+        app.counts[c.id] = app.characters.length;
+        updatePortalTiles();
+        renderCampaignList();
+      } catch (err) {
+        if (!quiet) flash(errText(err), false);
+      }
+      app.loadingChars = false;
+      renderCharacters();
+    }
+
+    function roleChips(roles) {
+      const list = (Array.isArray(roles) ? roles : []).filter(r => r && r.role);
+      if (!list.length) return '<span>No role</span>';
+      return list.map(r => `<span>${escapeHtml(r.role)}${Number(r.rank) ? `<b>${Number(r.rank)}</b>` : ''}</span>`).join('');
+    }
+    function initials(name) {
+      const parts = String(name || '?').trim().split(/\s+/).filter(Boolean);
+      return escapeHtml(((parts[0]?.[0] || '?') + (parts[1]?.[0] || '')).toUpperCase());
+    }
+
+    function renderDetail() {
+      const box = document.getElementById('campDetail');
+      const c = selectedCampaign();
+      renderTopTabs();
+      if (!c) {
+        box.innerHTML = app.campaigns.length ? '' : `
+          <section class="red-box"><div class="section-bar"><div class="section-bar-title"><span>GETTING STARTED</span></div><div class="section-bar-meta"></div></div>
+            <div class="p-3 empty-note space-y-1.5">
+              <p>1. Make a campaign.</p>
+              <p>2. Share its link or code.</p>
+              <p>3. Click a character to view it.</p>
+              ${app.msg && !app.msgOk ? `<p class="portal-msg bad">${escapeHtml(app.msg)}</p>` : ''}
+            </div></section>`;
+        return;
+      }
+      const link = joinLinkFor(c.join_code);
+      const charactersTab = `
+        <section class="red-box">
+          <div class="section-bar"><div class="section-bar-title"><span>JOIN</span></div><div class="section-bar-meta"></div></div>
+          <div class="p-3 grid gap-3 md:grid-cols-[auto_minmax(0,1fr)] items-start text-xs">
+            <div class="dark-box">
+              <div class="sub-section-bar"><span>JOIN CODE</span></div>
+              <div class="p-2.5 flex items-center gap-3">
+                <span class="code-big" aria-label="Join code">${escapeHtml(c.join_code)}</span>
+                <div class="flex flex-col gap-1">
+                  <button type="button" class="btn-outline py-0.5 px-2 text-[10px]" onclick="copyText('${escapeHtml(c.join_code)}', 'Code')">COPY</button>
+                  <button type="button" class="btn-outline py-0.5 px-2 text-[10px]" onclick="newJoinCode()" title="The old code and link stop working">NEW CODE</button>
+                </div>
+              </div>
+            </div>
+            <div class="dark-box">
+              <div class="sub-section-bar"><span>JOIN LINK</span></div>
+              <div class="p-2.5 space-y-1.5">
+                <div class="copy-row">
+                  <input type="text" readonly value="${escapeHtml(link)}" class="field-input" aria-label="Join link" onclick="this.select()" />
+                  <button type="button" class="btn-red" onclick="copyText(${escapeHtml(JSON.stringify(link))}, 'Join link')">COPY</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="red-box">
+          <div class="section-bar">
+            <div class="section-bar-title"><span>PLAYERS</span></div>
+            <div class="section-bar-meta">
+              <span id="charCount" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black tracking-wider">0</span>
+            </div>
+          </div>
+          <div id="charGrid" class="p-3"></div>
+        </section>`;
+      box.innerHTML = `
+        <section class="red-box">
+          <div class="section-bar">
+            <div class="section-bar-title"><span>${escapeHtml(c.name)}</span></div>
+            <div class="section-bar-meta">
+              <button type="button" onclick="renameCampaign()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">RENAME</button>
+              <button type="button" onclick="deleteCampaign()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">DELETE</button>
+            </div>
+          </div>
+        </section>
+        ${app.tab === 'npcs' ? itemsSectionHtml('npc') : app.tab === 'locations' ? itemsSectionHtml('location') : app.tab === 'gigs' ? itemsSectionHtml('gig') : app.tab === 'hq' ? '<div id="hqBody" class="space-y-3.5"></div>' : charactersTab}`;
+      renderTopTabs();
+      if (app.itemsFor !== c.id) loadItems();
+      renderTabBody();
+      renderCharacters();
+    }
+
+    function renderCharacters() {
+      const grid = document.getElementById('charGrid');
+      if (!grid) return;
+      const count = document.getElementById('charCount');
+      const ready = app.charsFor === app.selectedId;
+      if (count) count.textContent = ready ? String(app.characters.length) : '…';
+      updateTabCounts();
+      if (!ready) { grid.innerHTML = '<p class="empty-note">Loading characters…</p>'; return; }
+      if (!app.characters.length) {
+        grid.innerHTML = '<p class="empty-note">No characters yet.</p>';
+        return;
+      }
+      grid.innerHTML = `<div class="char-grid">${app.characters.map((ch, i) => {
+        const on = Boolean(ch.shareToken);
+        const pic = typeof ch.portrait === 'string' && ch.portrait.startsWith('data:image/')
+          ? `<img src="${escapeHtml(ch.portrait)}" alt="" loading="lazy" />`
+          : `<span class="initials" aria-hidden="true">${initials(ch.handle)}</span>`;
+        return `<div class="char-card ${on ? '' : 'is-off'}" ${on ? `role="button" tabindex="0" onclick="openViewer(${i})" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openViewer(${i}); }"` : ''} aria-label="${escapeHtml(ch.handle)}${on ? ': open GM view' : ''}">
+            <div class="char-portrait">${pic}</div>
+            <div class="char-info">
+              <div class="char-name">${escapeHtml(ch.handle)}</div>
+              <div class="char-roles">${roleChips(ch.roles)}</div>
+              ${on ? `<div class="char-meta">Updated ${escapeHtml(timeAgo(ch.updatedAt))}</div>` : '<div class="char-off-note">Player stopped sharing</div>'}
+            </div>
+            <button type="button" class="char-remove" onclick="event.stopPropagation(); removeCharacter(${i});" aria-label="Remove ${escapeHtml(ch.handle)} from this campaign" title="Remove from campaign">×</button>
+          </div>`;
+      }).join('')}</div>`;
+    }
+
+    async function removeCharacter(i) {
+      const ch = app.characters[i]; const c = selectedCampaign();
+      if (!ch || !c) return;
+      if (!await uiConfirm('REMOVE CHARACTER', `Remove ${ch.handle} from "${c.name}"?`, 'REMOVE')) return;
+      const { error } = await app.client.from('campaign_members').delete().eq('campaign_id', c.id).eq('sheet_id', ch.sheetId);
+      if (error) { flash(errText(error), false); return; }
+      app.characters.splice(i, 1);
+      app.counts[c.id] = app.characters.length;
+      renderCampaignList(); renderCharacters();
+      flash(`${ch.handle} removed.`, true);
     }
 
     // ---------------------------------------------------------------------
-    // Tabs: Party, NPCs, Locations
+    // Campaign tabs: Players, NPCs, Locations (NPCs and Locations are GM-only rows in campaign_items)
     // ---------------------------------------------------------------------
+    const TAB_KEY = 'cpred_portal_tab_v1';
+    const DEFAULT_NET_URL = 'https://annasiel.github.io/cyberpunk/netarch/';
+    const TABS = [['characters', 'Players'], ['npcs', 'NPCs'], ['locations', 'Locations'], ['gigs', 'Gigs'], ['hq', 'HQ']];
+    const GIG_STATUS = [['open', 'Available'], ['active', 'In progress'], ['completed', 'Completed'], ['failed', 'Failed']];
+    // same date style as the sheet's archives (e.g. "Dec 2026")
+    const gigToday = () => new Date().toLocaleString('en-US', { month: 'short', year: 'numeric' });
+    const STATS = ['INT', 'REF', 'DEX', 'TECH', 'COOL', 'WILL', 'LUCK', 'MOVE', 'BODY', 'EMP'];
+    const NPC_STATUS = [['active', 'Active'], ['down', 'Down'], ['dead', 'Dead'], ['missing', 'Missing']];
+    const ATTITUDES = [['hostile', 'Hostile'], ['unfriendly', 'Unfriendly'], ['neutral', 'Neutral'], ['friendly', 'Friendly'], ['ally', 'Ally']];
+    Object.assign(app, {
+      tab: (() => { try { const t = localStorage.getItem(TAB_KEY); return TABS.some(x => x[0] === t) ? t : 'characters'; } catch (_) { return 'characters'; } })(),
+      items: [], itemsFor: null, itemsLoading: null, itemsError: '', playerContacts: [], contactsFor: null, contactsLoading: null, contactsError: '',
+      search: { npcs: '', locations: '', gigs: '' },
+      editingId: null, saveTimers: {}, saving: {}, savePending: {}, saveFailed: {}, saveWaiters: {}, liveChannel: null, liveFor: null,
+      mySheets: null, myArchs: null
+    });
+
     function setTab(t) {
-      if (!TABS.some(x => x[0] === t) && t !== 'hq') return;
+      if (!TABS.some(x => x[0] === t)) return;
       app.tab = t;
       try { localStorage.setItem(TAB_KEY, t); } catch (_) { /* storage off */ }
-      renderTopTabs(); renderDetail();
+      renderDetail();
     }
+    function itemsErrText(err) {
+      const msg = String(err?.message || err || '');
+      if (err?.code === '42P01' || err?.code === 'PGRST205' || /campaign_items/i.test(msg)) {
+        return 'NPCs and Locations aren\'t set up yet: run campaign-content-setup.sql in your Supabase SQL editor (once).';
+      }
+      return msg || 'Something went wrong.';
+    }
+    const npcItems = () => app.items.filter(i => i.kind === 'npc');
+    const locItems = () => app.items.filter(i => i.kind === 'location');
+    const gigItems = () => app.items.filter(i => i.kind === 'gig');
+    const hqItem = () => app.items.find(i => i.kind === 'hq') || null;
+    const findItem = id => app.items.find(i => i.id === id) || null;
+    const numOr = (v, d) => (v === '' || v == null || !isFinite(Number(v))) ? d : Number(v);
+    const isPic = v => typeof v === 'string' && v.startsWith('data:image/');
+    const labelOf = (list, key, fallback) => (list.find(x => x[0] === key) || [null, fallback])[1];
+
+    async function loadItems() {
+      const c = selectedCampaign();
+      if (!c || app.itemsLoading === c.id) return;
+      app.itemsLoading = c.id;
+      const { data, error } = await app.client.from('campaign_items')
+        .select('id, kind, data, sort_order, updated_at').eq('campaign_id', c.id).order('sort_order', { ascending: true });
+      if (app.itemsLoading === c.id) app.itemsLoading = null;
+      if (app.selectedId !== c.id) return;
+      if (error) { app.items = []; app.itemsError = itemsErrText(error); }
+      else { app.items = (data || []).map(r => ({ ...r, data: r.data && typeof r.data === 'object' ? r.data : {} })); app.itemsError = ''; }
+      app.itemsFor = c.id;
+      updateTabCounts();
+      renderTabBody();
+    }
+
     function renderTopTabs() {
       const el = document.getElementById('portalTabs');
       if (!el) return;
       const on = Boolean(app.user && selectedCampaign());
       el.hidden = !on;
-      const v = app.viewFor === app.selectedId ? app.view : null;
-      const count = { party: v?.party?.length, npcs: v?.npcs?.length, locations: v?.locations?.length, gigs: v?.gigs?.length, hq: v?.hq ? (v.hq.improvements || []).length : null };
-      // the HQ tab only shows once the GM has made one
-      const tabs = TABS.concat(v && v.hq ? [['hq', 'HQ']] : []);
-      if (v && app.tab === 'hq' && !v.hq) app.tab = 'party';
-      el.innerHTML = on ? tabs.map(([key, label]) => `<button type="button" class="sheet-tab" role="tab" aria-selected="${app.tab === key}" onclick="setTab('${key}')">${label}<b class="tab-count">${count[key] != null ? count[key] : ''}</b></button>`).join('') : '';
+      el.innerHTML = on ? TABS.map(([key, label]) => `<button type="button" class="sheet-tab" role="tab" aria-selected="${app.tab === key}" onclick="setTab('${key}')">${label}<b class="tab-count" id="tabCount_${key}"></b></button>`).join('') : '';
+      updateTabCounts();
     }
-    function renderDetail() {
-      const box = document.getElementById('campDetail');
-      const c = selectedCampaign();
-      renderTopTabs();
-      if (!c) { box.innerHTML = ''; return; }
-      const title = app.tab === 'npcs' ? 'NPCS' : app.tab === 'locations' ? 'LOCATIONS' : app.tab === 'gigs' ? 'GIGS' : app.tab === 'hq' ? 'HEADQUARTERS' : 'PARTY';
-      box.innerHTML = `
-        <section class="red-box">
-          <div class="section-bar">
-            <div class="section-bar-title"><span>${escapeHtml(c.name)}</span></div>
-            <div class="section-bar-meta"></div>
-          </div>
-        </section>
-        <section class="red-box">
-          <div class="section-bar"><div class="section-bar-title"><span>${title}</span></div><div class="section-bar-meta"></div></div>
-          <div id="tabBody" class="p-3"></div>
-        </section>`;
-      renderBody();
-    }
-    function renderBody() {
-      const body = document.getElementById('tabBody');
-      if (!body) return;
-      if (app.viewFor !== app.selectedId) { body.innerHTML = '<p class="empty-note">Loading…</p>'; return; }
-      if (app.viewError) { body.innerHTML = `<p class="portal-msg bad">${escapeHtml(app.viewError)}</p>`; return; }
-      const v = app.view || {};
-      if (app.tab === 'npcs') body.innerHTML = npcGridHtml(v.npcs || []);
-      else if (app.tab === 'locations') body.innerHTML = locGridHtml(v.locations || []);
-      else if (app.tab === 'gigs') body.innerHTML = gigGridHtml(v.gigs || []);
-      else if (app.tab === 'hq' && v.hq) body.innerHTML = hqHtml(v.hq);
-      else body.innerHTML = partyHtml(v.party || []);
+    function updateTabCounts() {
+      const ready = app.itemsFor === app.selectedId;
+      const set = (k, v) => { const el = document.getElementById(`tabCount_${k}`); if (el) el.textContent = v; };
+      set('characters', app.charsFor === app.selectedId ? String(app.characters.length) : '');
+      set('npcs', ready && !app.itemsError ? String(npcItems().length) : '');
+      set('locations', ready && !app.itemsError ? String(locItems().length) : '');
+      set('gigs', ready && !app.itemsError ? String(gigItems().length) : '');
+      set('hq', ready && !app.itemsError && hqItem() ? String((hqItem().data.improvements || []).length) : '');
     }
 
-    function partyHtml(party) {
-      if (!party.length) return '<p class="empty-note">No characters yet.</p>';
-      return `<div class="char-grid">${party.map(ch => {
-        const pic = isPic(ch.portrait) ? `<img src="${escapeHtml(ch.portrait)}" alt="" loading="lazy" />` : `<span class="initials" aria-hidden="true">${initials(ch.handle)}</span>`;
-        const open = ch.mine && ch.sheetId ? withParam(SHEET_URL, 'open', ch.sheetId) : '';
-        const inner = `
-            <div class="char-portrait">${pic}</div>
-            <div class="char-info">
-              <div class="char-name">${nameOr(ch.handle, 'Edgerunner')}</div>
-              <div class="char-roles">${roleChips(ch.roles)}</div>
-              ${ch.mine ? '<div class="npc-chips"><span class="chip chip-you">You</span></div>' : ''}
-            </div>`;
-        return open
-          ? `<a class="char-card" href="${escapeHtml(open)}" title="Open your sheet">${inner}</a>`
-          : `<div class="char-card is-static">${inner}</div>`;
-      }).join('')}</div>`;
-    }
-    function npcCardHtml(n) {
-      const status = n.status || 'active', att = n.attitude || 'neutral';
-      const sub = [n.role, n.faction].map(x => String(x || '').trim()).filter(Boolean).map(escapeHtml).join(' · ');
-      const id = escapeHtml(n.id);
-      return `<div class="npc-card att-${escapeHtml(att)} st-${escapeHtml(status)}" role="button" tabindex="0" onclick="openDetail('npc', '${id}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openDetail('npc', '${id}'); }">
-          <div class="npc-pic">${isPic(n.portrait) ? `<img src="${escapeHtml(n.portrait)}" alt="" loading="lazy" />` : `<span class="initials">${initials(n.name || '?')}</span>`}</div>
-          <div class="npc-info">
-            <div class="npc-name">${nameOr(n.name, 'Unknown')}</div>
-            ${sub ? `<div class="npc-sub">${sub}</div>` : ''}
-            <div class="npc-chips"><span class="chip chip-att">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="chip chip-st">${labelOf(NPC_STATUS, status, '')}</span>` : ''}${npcOccupation(n) ? `<span class="chip chip-line">${escapeHtml(npcOccupation(n))}</span>` : ''}${myCharacters().some(ch => npcLinkedTo(n, ch)) ? '<span class="chip chip-shared">Contact</span>' : ''}</div>
+    const KIND = {
+      npc: { key: 'npcs', title: 'NPCS', add: 'NPC', grid: 'npcGrid', render: 'renderNpcGrid', label: 'NPC', none: 'this NPC' },
+      location: { key: 'locations', title: 'LOCATIONS', add: 'LOCATION', grid: 'locGrid', render: 'renderLocGrid', label: 'LOCATION', none: 'this location' },
+      gig: { key: 'gigs', title: 'GIGS', add: 'GIG', grid: 'gigGrid', render: 'renderGigGrid', label: 'GIG', none: 'this gig' },
+      hq: { key: 'hq', title: 'HEADQUARTERS', label: 'HQ', none: 'this HQ' }
+    };
+    function itemsSectionHtml(kind) {
+      const k = KIND[kind];
+      return `<section class="red-box">
+          <div class="section-bar">
+            <div class="section-bar-title"><span>${k.title}</span></div>
+            <div class="section-bar-meta">
+              ${kind === 'npc' ? `<button type="button" onclick="openContactPicker()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">+ FROM PLAYERS</button>` : ''}
+              <button type="button" onclick="addItem('${kind}')" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">+ ${k.add}</button>
+            </div>
           </div>
-        </div>`;
+          <div class="p-3 space-y-3">
+            <div class="item-tools">
+              <input type="search" class="field-input item-search" placeholder="Search" aria-label="Search ${k.key}" value="${escapeHtml(app.search[k.key] || '')}" oninput="app.search.${k.key} = this.value; ${k.render}()" />
+            </div>
+            <div id="${k.grid}"></div>
+          </div>
+        </section>`;
     }
-    // ---- NPCs <-> your characters' contacts ----
-    // Linked when you added the NPC to a character's contacts here, or the GM made the NPC
-    // from one of that character's contacts.
-    function npcLinkedTo(n, ch) {
-      return (Array.isArray(ch.contactNpcs) && ch.contactNpcs.includes(n.id)) || (n.fromSheetId && n.fromSheetId === ch.sheetId);
+    function renderTabBody() {
+      if (app.tab === 'npcs') { renderNpcGrid(); loadPlayerContacts(); }
+      else if (app.tab === 'locations') renderLocGrid();
+      else if (app.tab === 'gigs') renderGigGrid();
+      else if (app.tab === 'hq') renderHq();
     }
-    function contactAddLink(n, ch) {
-      const camp = selectedCampaign();
-      const payload = { npcId: n.id, campaignId: camp ? camp.id : app.selectedId, campaign: camp ? camp.name : '', name: String(n.name || '').trim() || 'Unknown',
-        role: String(n.role || '').trim(), occupation: npcOccupation(n), faction: String(n.faction || '').trim(), attitude: String(n.attitude || ''), notes: String(n.notes || '').trim() };
-      const enc = btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      return withParam(withParam(SHEET_URL, 'open', ch.sheetId), 'contact', enc);
+    function itemsStateHtml(all, shown, emptyText) {
+      if (app.itemsFor !== app.selectedId) return '<p class="empty-note">Loading…</p>';
+      if (app.itemsError) return `<p class="portal-msg bad">${escapeHtml(app.itemsError)}</p>`;
+      if (!all) return `<p class="empty-note">${emptyText}</p>`;
+      if (!shown) return '<p class="empty-note">No matches.</p>';
+      return '';
     }
-    function npcContactButtons(n) {
-      const mine = myCharacters();
-      if (!mine.length) return '';
-      return `<div class="f-field"><span class="f-label">Contacts</span><div class="gig-adds">${mine.map(ch => {
-        const who = escapeHtml(String(ch.handle || '').trim() || 'your sheet');
-        return npcLinkedTo(n, ch)
-          ? `<a class="gig-add is-linked" href="${escapeHtml(withParam(SHEET_URL, 'open', ch.sheetId) + '#notes')}" target="_blank" rel="noopener">&#9741; In ${who}'s contacts &rsaquo;</a>`
-          : `<a class="gig-add" href="${escapeHtml(contactAddLink(n, ch))}" target="_blank" rel="noopener">+ Add to ${who}'s contacts</a>`;
-      }).join('')}</div></div>`;
-    }
-    const NPC_OCCS = ['Rockerboy', 'Solo', 'Netrunner', 'Tech', 'Medtech', 'Media', 'Exec', 'Lawman', 'Fixer', 'Nomad', 'Other'];
-    function npcOccupation(n) {
-      if (NPC_OCCS.includes(n.occupation)) return n.occupation;
-      if (n.occupation === '') return '';
-      const role = String(n.role || '').toLowerCase();
-      return NPC_OCCS.find(o => o !== 'Other' && new RegExp(`\\b${o.toLowerCase()}s?\\b`).test(role)) || (role.trim() ? 'Other' : '');
-    }
-    function npcGridHtml(npcs) {
-      if (!npcs.length) return '<p class="empty-note">Nothing shared yet.</p>';
-      return `<div class="item-tools"><input type="search" class="field-input item-search" id="npcSearch" placeholder="Search" aria-label="Search NPCs" value="${escapeHtml(app.npcSearch || '')}" oninput="app.npcSearch = this.value; renderNpcList()" /></div>
-        <div id="npcList" class="item-list">${npcListHtml(npcs)}</div>`;
-    }
+
     // Search: every typed word has to match the start of a word ("tech" finds Tech, not Medtech;
     // "fix" finds Fixer; "guild boss" finds "Fixers guild boss").
     function searchMatch(text, q) {
@@ -516,73 +766,240 @@
       const t = String(text || '').toLowerCase();
       return terms.every(term => new RegExp(`(^|[^a-z0-9])${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(t));
     }
-    // search covers name, role, title and faction
-    function npcListHtml(npcs) {
-      const q = String(app.npcSearch || '').trim().toLowerCase();
-      const shown = npcs.filter(n => !q || searchMatch([n.name, npcOccupation(n), n.role, n.faction].join(' '), q));
-      return shown.length ? `<div class="npc-grid">${shown.map(npcCardHtml).join('')}</div>` : '<p class="empty-note">No matches.</p>';
-    }
-    function renderNpcList() {
-      const box = document.getElementById('npcList');
-      if (box) box.innerHTML = npcListHtml((app.view && app.view.npcs) || []);
-    }
-    function locCardHtml(l) {
-      const id = escapeHtml(l.id);
-      const here = Array.isArray(l.npcIds) ? l.npcIds.length : 0;
-      return `<div class="loc-card" role="button" tabindex="0" onclick="openDetail('location', '${id}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openDetail('location', '${id}'); }">
-          <div class="loc-img">${isPic(l.image) ? `<img src="${escapeHtml(l.image)}" alt="" loading="lazy" />` : '<span>NO IMAGE</span>'}</div>
-          <div class="loc-info">
-            <div class="npc-name">${nameOr(l.name, 'Unknown place')}</div>
-            ${String(l.area || '').trim() ? `<div class="npc-sub">${escapeHtml(l.area)}</div>` : ''}
-            <div class="npc-chips">${here ? `<span class="chip">${here} NPC${here === 1 ? '' : 'S'}</span>` : ''}</div>
-          </div>
-        </div>`;
-    }
-    function locGridHtml(locs) {
-      if (!locs.length) return '<p class="empty-note">Nothing shared yet.</p>';
-      return `<div class="loc-grid">${locs.map(locCardHtml).join('')}</div>`;
-    }
 
-    // ---- Gigs ----
-    const numOr = (v, d) => (v === '' || v == null || !isFinite(Number(v))) ? d : Number(v);
-    function gigPayoutText(g) {
-      const eb = numOr(g.eb, 0), ip = numOr(g.ip, 0);
-      return [eb ? `${eb.toLocaleString('en-US')} eb` : '', ip ? `${ip} IP` : ''].filter(Boolean).join(' · ');
+    // ---- NPC cards ----
+    function npcHpInfo(d) {
+      const max = numOr(d.hpMax, 0);
+      const hp = Math.max(0, Math.min(max || Infinity, numOr(d.hp, max)));
+      return { max, hp, pct: max > 0 ? Math.round(hp / max * 100) : 0, state: max <= 0 ? '' : hp <= 0 ? 'is-out' : hp < Math.ceil(max / 2) ? 'is-hurt' : '' };
     }
-    const myCharacters = () => ((app.view && app.view.party) || []).filter(p => p.mine && p.sheetId);
-    // Adding goes through the sheet itself: it opens with the gig ready, and the sheet logs the
-    // eddies and IP the same way as a gig typed into the archives.
-    function gigAddLink(g, ch) {
-      const camp = selectedCampaign();
-      const payload = { id: g.id, name: String(g.name || '').trim() || 'Untitled gig', eb: Math.max(0, Math.round(numOr(g.eb, 0))), ip: Math.max(0, Math.round(numOr(g.ip, 0))), date: String(g.date || '').trim(), campaign: camp ? camp.name : '' };
-      const enc = btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      return withParam(withParam(SHEET_URL, 'open', ch.sheetId), 'gig', enc);
+    // Role: one of the ten roles or Other (same list as sheet contacts; stored as "occupation"). NPCs made
+    // before the field existed get one from their Title text (stored as "role") until the GM picks one.
+    const NPC_OCCS = ['Rockerboy', 'Solo', 'Netrunner', 'Tech', 'Medtech', 'Media', 'Exec', 'Lawman', 'Fixer', 'Nomad', 'Other'];
+    function npcOccupation(d) {
+      if (NPC_OCCS.includes(d.occupation)) return d.occupation;
+      if (d.occupation === '') return '';
+      const role = String(d.role || '').toLowerCase();
+      return NPC_OCCS.find(o => o !== 'Other' && new RegExp(`\\b${o.toLowerCase()}s?\\b`).test(role)) || (role.trim() ? 'Other' : '');
     }
-    function gigAddButtons(g) {
-      if ((g.status || 'open') !== 'completed') return '';
-      const mine = myCharacters();
-      return `<div class="gig-adds">${mine.map(ch => {
-        const done = Array.isArray(ch.campaignGigs) && ch.campaignGigs.includes(g.id);
-        const who = escapeHtml(String(ch.handle || '').trim() || 'your sheet');
-        return done
-          ? `<button type="button" class="gig-add" disabled>&#10003; In ${who}'s archives</button>`
-          : `<a class="gig-add" href="${escapeHtml(gigAddLink(g, ch))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">+ Add to ${who}</a>`;
+    function renderNpcGrid() {
+      const grid = document.getElementById('npcGrid');
+      if (!grid) return;
+      const q = app.search.npcs.trim().toLowerCase();
+      const all = npcItems();
+      // search covers name, role, title and faction
+      const list = all.filter(n => !q || searchMatch([n.data.name, npcOccupation(n.data), n.data.role, n.data.faction].join(' '), q));
+      const state = itemsStateHtml(all.length, list.length, 'No NPCs yet.');
+      if (state) { grid.innerHTML = state; return; }
+      grid.innerHTML = `<div class="npc-grid">${list.map(n => {
+        const d = n.data; const id = escapeHtml(n.id);
+        const status = d.status || 'active'; const att = d.attitude || 'neutral';
+        const h = npcHpInfo(d);
+        const sub = [d.role, d.faction].map(x => String(x || '').trim()).filter(Boolean).map(escapeHtml).join(' · ');
+        return `<div class="npc-card att-${escapeHtml(att)} st-${escapeHtml(status)}" role="button" tabindex="0" onclick="openItem('${id}')" onkeydown="if (event.target === this && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); openItem('${id}'); }">
+            <div class="npc-pic">${isPic(d.portrait) ? `<img src="${escapeHtml(d.portrait)}" alt="" loading="lazy" />` : `<span class="initials">${initials(d.name || '?')}</span>`}</div>
+            <div class="npc-info">
+              <div class="npc-name">${escapeHtml(String(d.name || '').trim() || 'Unnamed NPC')}</div>
+              ${sub ? `<div class="npc-sub">${sub}</div>` : ''}
+              <div class="npc-chips"><span class="chip chip-att">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="chip chip-st">${labelOf(NPC_STATUS, status, '')}</span>` : ''}${npcOccupation(d) ? `<span class="chip chip-line">${escapeHtml(npcOccupation(d))}</span>` : ''}${d.sheetId ? '<span class="chip chip-line">Sheet</span>' : ''}${npcContactLinks(n).length ? '<span class="chip chip-line">Contact</span>' : ''}${d.shared === true ? '<span class="chip chip-shared">Shared</span>' : ''}</div>
+              ${h.max > 0 ? `<div class="npc-hp" onclick="event.stopPropagation()">
+                <button type="button" class="hp-step" onclick="npcHp('${id}', -1)" aria-label="HP down">−</button>
+                <div class="hp-bar ${h.state}"><i style="width:${h.pct}%"></i><span>${h.hp}/${h.max}</span></div>
+                <button type="button" class="hp-step" onclick="npcHp('${id}', 1)" aria-label="HP up">+</button>
+              </div>` : ''}
+            </div>
+          </div>`;
       }).join('')}</div>`;
     }
-    function gigCardHtml(g) {
-      const status = g.status || 'open'; const id = escapeHtml(g.id);
-      const pay = gigPayoutText(g);
-      return `<div class="gig-card gs-${escapeHtml(status)}" role="button" tabindex="0" onclick="openDetail('gig', '${id}')" onkeydown="if (event.target === this && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); openDetail('gig', '${id}'); }">
-          <div class="gig-head"><div class="npc-name">${nameOr(g.name, 'Untitled gig')}</div><span class="chip chip-gig">${labelOf(GIG_STATUS, status, 'Available')}</span></div>
-          ${String(g.client || '').trim() ? `<div class="npc-sub">For ${escapeHtml(g.client)}</div>` : ''}
-          <div class="gig-pay">${pay ? `<b>${escapeHtml(pay)}</b><span>each</span>` : '<span>No payout set</span>'}</div>
-          ${String(g.rewards || '').trim() ? `<div class="gig-extra">+ ${escapeHtml(g.rewards)}</div>` : ''}
-          ${gigAddButtons(g)}
-        </div>`;
+    function npcHp(id, delta) {
+      const it = findItem(id); if (!it) return;
+      const h = npcHpInfo(it.data);
+      if (h.max <= 0) return;
+      it.data.hp = Math.max(0, Math.min(h.max, h.hp + delta));
+      scheduleSave(it);
+      renderNpcGrid();
+      if (app.editingId === id) renderItemBody();
     }
-    function gigGridHtml(gigs) {
-      if (!gigs.length) return '<p class="empty-note">Nothing shared yet.</p>';
-      return `<div class="gig-grid">${gigs.map(gigCardHtml).join('')}</div>`;
+
+    // ---- NPCs <-> players' contacts ----
+    // A player's contact and a campaign NPC are linked when the player added the NPC to their
+    // contacts (the contact keeps campaignNpcId), or the GM made the NPC from that contact here
+    // (the NPC keeps fromContact). Each side only ever writes its own data.
+    async function loadPlayerContacts(force) {
+      const c = selectedCampaign(); if (!c) return;
+      if (!force && (app.contactsFor === c.id || app.contactsLoading === c.id)) return;
+      app.contactsLoading = c.id;
+      let data = null, error = null;
+      try { ({ data, error } = await app.client.rpc('campaign_player_contacts', { p_campaign_id: c.id })); } catch (e) { error = e; }
+      if (app.contactsLoading === c.id) app.contactsLoading = null;
+      if (app.selectedId !== c.id) return;
+      if (error) {
+        const missing = /campaign_player_contacts|PGRST202|42883/.test(`${error.code || ''} ${error.message || ''}`);
+        app.contactsError = missing ? 'Run the latest campaign-content-setup.sql to use players\' contacts.' : errText(error);
+        app.contactsFor = c.id;
+        renderContactPicker();
+        return;
+      }
+      const list = Array.isArray(data) ? data : [];
+      const changed = app.contactsFor !== c.id || app.contactsError || JSON.stringify(list) !== JSON.stringify(app.playerContacts);
+      app.playerContacts = list; app.contactsError = ''; app.contactsFor = c.id;
+      if (!changed) return;
+      renderContactPicker();
+      if (app.tab === 'npcs') renderNpcGrid();
+      if (app.editingId && findItem(app.editingId)?.kind === 'npc') renderItemBody();
+    }
+    function npcContactLinks(npc) {
+      if (!npc || app.contactsFor !== app.selectedId) return [];
+      const fc = npc.data.fromContact || {};
+      const out = [];
+      (app.playerContacts || []).forEach(p => (p.contacts || []).forEach(ct => {
+        if (ct.campaignNpcId === npc.id || (fc.sheetId === p.sheetId && fc.contactId === ct.id)) out.push({ sheetId: p.sheetId, handle: p.handle, contact: ct });
+      }));
+      return out;
+    }
+    function contactLinkedNpc(p, ct) {
+      return npcItems().find(n => ct.campaignNpcId === n.id || ((n.data.fromContact || {}).sheetId === p.sheetId && n.data.fromContact.contactId === ct.id)) || null;
+    }
+    function npcLinksFieldHtml(npc) {
+      const links = npcContactLinks(npc);
+      if (!links.length) return '';
+      return `<div class="f-field f-wide"><span class="f-label">In players' contacts</span>
+        <div class="link-list">${links.map(l => {
+          const idx = app.characters.findIndex(ch => ch.sheetId === l.sheetId);
+          const canView = idx >= 0 && app.characters[idx].shareToken;
+          const note = String(l.contact.notes || '').trim();
+          return `<div class="link-row">
+            <span class="chip chip-line">${escapeHtml(l.handle)}</span>
+            <span class="link-text">${escapeHtml(String(l.contact.name || '').trim() || 'Unnamed')} · ${escapeHtml(contactKindText(l.contact))}${note ? `<small>${escapeHtml(note)}</small>` : ''}</span>
+            ${canView ? `<button type="button" class="btn-outline f-open" onclick="openViewer(${idx})">VIEW SHEET</button>` : ''}
+          </div>`;
+        }).join('')}</div></div>`;
+    }
+    function openContactPicker() {
+      document.getElementById('contactPicker').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      renderContactPicker();
+      loadPlayerContacts(true);
+    }
+    function closeContactPicker() {
+      document.getElementById('contactPicker').classList.add('hidden');
+      if (!app.editingId) document.body.style.overflow = '';
+    }
+    function renderContactPicker() {
+      const body = document.getElementById('contactPickerBody');
+      if (!body || document.getElementById('contactPicker').classList.contains('hidden')) return;
+      if (app.contactsFor !== app.selectedId) { body.innerHTML = '<p class="empty-note">Loading…</p>'; return; }
+      if (app.contactsError) { body.innerHTML = `<p class="portal-msg bad">${escapeHtml(app.contactsError)}</p>`; return; }
+      const players = (app.playerContacts || []);
+      if (!players.length) { body.innerHTML = '<p class="empty-note">No characters in this campaign yet.</p>'; return; }
+      body.innerHTML = players.map(p => {
+        const list = (p.contacts || []).filter(ct => String(ct.name || '').trim() || String(ct.notes || '').trim());
+        return `<section class="sub-box">
+            <div class="sub-box-bar">${escapeHtml(p.handle)}<b>${list.length}</b></div>
+            ${list.length ? `<ul class="pick-list">${list.map(ct => {
+              const npc = contactLinkedNpc(p, ct);
+              const note = String(ct.notes || '').trim();
+              return `<li class="pick-row">
+                <span class="pick-main"><b>${escapeHtml(String(ct.name || '').trim() || 'Unnamed')}</b><span class="chip chip-line">${escapeHtml(contactKindText(ct))}</span>${note ? `<small>${escapeHtml(note)}</small>` : ''}</span>
+                ${npc ? `<button type="button" class="btn-outline f-open" onclick="closeContactPicker(); openItem('${escapeHtml(npc.id)}')">&#10003; NPC</button>`
+                      : `<button type="button" class="btn-red f-open" onclick="addNpcFromContact('${escapeHtml(p.sheetId)}', '${escapeHtml(ct.id)}')">+ ADD</button>`}
+              </li>`;
+            }).join('')}</ul>` : '<p class="empty-note">No contacts.</p>'}
+          </section>`;
+      }).join('');
+    }
+    const CONTACT_ATTITUDE = { Enemy: 'hostile', Friend: 'friendly', Lover: 'friendly', Family: 'friendly' };
+    const CONTACT_RELS = ['Contact', 'Friend', 'Enemy', 'Lover', 'Family', 'Associate', 'Gang', 'Other'];
+    const CONTACT_OCCS = ['Rockerboy', 'Solo', 'Netrunner', 'Tech', 'Medtech', 'Media', 'Exec', 'Lawman', 'Fixer', 'Nomad', 'Other'];
+    // sheets saved before contacts had Relationship + Occupation have one "type" (Fixer, Corp, Friend…)
+    function contactKind(ct) {
+      const old = { Fixer: ['Contact', 'Fixer'], Corp: ['Contact', 'Exec'] }[ct.type];
+      const relationship = CONTACT_RELS.includes(ct.relationship) ? ct.relationship : old ? old[0] : CONTACT_RELS.includes(ct.type) ? ct.type : 'Contact';
+      const occupation = CONTACT_OCCS.includes(ct.occupation) ? ct.occupation : (!ct.relationship && old) ? old[1] : '';
+      return { relationship, occupation };
+    }
+    const contactKindText = ct => { const k = contactKind(ct); return [k.relationship, k.occupation].filter(Boolean).join(' · '); };
+    async function addNpcFromContact(sheetId, contactId) {
+      const p = (app.playerContacts || []).find(x => x.sheetId === sheetId);
+      const ct = p && (p.contacts || []).find(x => x.id === contactId);
+      if (!p || !ct) return;
+      if (contactLinkedNpc(p, ct)) { renderContactPicker(); return; }
+      const k = contactKind(ct);
+      closeContactPicker();
+      await addItem('npc', {
+        name: String(ct.name || '').trim(), occupation: k.occupation, role: '', faction: '',
+        status: 'active', attitude: CONTACT_ATTITUDE[k.relationship] || 'neutral', stats: {}, skills: [], weapons: [],
+        notes: String(ct.notes || '').trim(), publicNotes: '',
+        fromContact: { sheetId: p.sheetId, contactId: ct.id, handle: p.handle }
+      });
+      showToast(`Added ${String(ct.name || '').trim() || 'contact'} from ${p.handle}'s contacts.`);
+    }
+
+    // ---- Location cards ----
+    function renderLocGrid() {
+      const grid = document.getElementById('locGrid');
+      if (!grid) return;
+      const q = app.search.locations.trim().toLowerCase();
+      const all = locItems();
+      const list = all.filter(l => !q || searchMatch([l.data.name, l.data.area].join(' '), q));
+      const state = itemsStateHtml(all.length, list.length, 'No locations yet.');
+      if (state) { grid.innerHTML = state; return; }
+      const npcIds = new Set(npcItems().map(n => n.id));
+      grid.innerHTML = `<div class="loc-grid">${list.map(l => {
+        const d = l.data; const id = escapeHtml(l.id);
+        const here = (Array.isArray(d.npcIds) ? d.npcIds : []).filter(x => npcIds.has(x)).length;
+        return `<div class="loc-card" role="button" tabindex="0" onclick="openItem('${id}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openItem('${id}'); }">
+            <div class="loc-img">${isPic(d.image) ? `<img src="${escapeHtml(d.image)}" alt="" loading="lazy" />` : '<span>NO IMAGE</span>'}</div>
+            <div class="loc-info">
+              <div class="npc-name">${escapeHtml(String(d.name || '').trim() || 'Unnamed location')}</div>
+              ${String(d.area || '').trim() ? `<div class="npc-sub">${escapeHtml(d.area)}</div>` : ''}
+              <div class="npc-chips">${here ? `<span class="chip">${here} NPC${here === 1 ? '' : 'S'}</span>` : ''}${d.archId ? '<span class="chip chip-net">NET</span>' : ''}${d.shared === true ? '<span class="chip chip-shared">Shared</span>' : ''}</div>
+            </div>
+          </div>`;
+      }).join('')}</div>`;
+    }
+
+    // ---- Gig cards ----
+    function gigPayoutText(d) {
+      const p = d.payout || {};
+      const eb = numOr(p.eb, 0), ip = numOr(p.ip, 0);
+      return [eb ? `${eb.toLocaleString('en-US')} eb` : '', ip ? `${ip} IP` : ''].filter(Boolean).join(' · ');
+    }
+    function renderGigGrid() {
+      const grid = document.getElementById('gigGrid');
+      if (!grid) return;
+      const q = app.search.gigs.trim().toLowerCase();
+      const all = gigItems();
+      const list = all.filter(g => !q || searchMatch([g.data.name, g.data.client].join(' '), q));
+      const state = itemsStateHtml(all.length, list.length, 'No gigs yet.');
+      if (state) { grid.innerHTML = state; return; }
+      const locName = id => { const l = locItems().find(x => x.id === id); return l ? (String(l.data.name || '').trim() || 'Unnamed location') : ''; };
+      grid.innerHTML = `<div class="gig-grid">${list.map(g => {
+        const d = g.data; const id = escapeHtml(g.id);
+        const status = d.status || 'open';
+        const pay = gigPayoutText(d);
+        const loc = d.locationId ? locName(d.locationId) : '';
+        const done = status === 'completed' || status === 'failed';
+        return `<div class="gig-card gs-${escapeHtml(status)}" role="button" tabindex="0" onclick="openItem('${id}')" onkeydown="if (event.target === this && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); openItem('${id}'); }">
+            <div class="gig-head"><div class="npc-name">${escapeHtml(String(d.name || '').trim() || 'Untitled gig')}</div><span class="chip chip-gig">${labelOf(GIG_STATUS, status, 'Available')}</span></div>
+            ${String(d.client || '').trim() ? `<div class="npc-sub">For ${escapeHtml(d.client)}</div>` : ''}
+            <div class="gig-pay">${pay ? `<b>${escapeHtml(pay)}</b><span>each</span>` : '<span>No payout set</span>'}</div>
+            ${String(d.payout?.other || '').trim() ? `<div class="gig-extra">+ ${escapeHtml(d.payout.other)}</div>` : ''}
+            <div class="gig-foot">
+              <div class="npc-chips">${loc ? `<span class="chip chip-line">${escapeHtml(loc)}</span>` : ''}${status === 'completed' && String(d.date || '').trim() ? `<span class="chip chip-line">${escapeHtml(d.date)}</span>` : ''}${d.shared === true ? '<span class="chip chip-shared">Shared</span>' : ''}</div>
+              ${done ? '' : `<button type="button" class="gig-done" onclick="event.stopPropagation(); gigComplete('${id}')">&#10003; Complete</button>`}
+            </div>
+          </div>`;
+      }).join('')}</div>`;
+    }
+    function gigComplete(id) {
+      const it = findItem(id); if (!it || it.kind !== 'gig') return;
+      it.data.status = 'completed';
+      if (!String(it.data.date || '').trim()) it.data.date = gigToday();
+      scheduleSave(it);
+      renderGigGrid();
+      if (app.editingId === id) renderItemBody();
+      showToast(`Gig completed: ${String(it.data.name || '').trim() || 'Untitled gig'}.`);
     }
 
     // ---------------------------------------------------------------------
@@ -639,121 +1056,722 @@
       return 'Upgraded';
     }
 
-    function hqHtml(hq) {
-      const ip = hq.ip || {};
-      const earned = Math.round(Number(ip.earned) || 0), spent = Math.round(Number(ip.spent) || 0);
-      const owned = (Array.isArray(hq.improvements) ? hq.improvements : []).filter(x => hqDef(x.key));
+    function hqIpInfo() {
+      const hq = hqItem();
+      const gigs = gigItems().filter(g => g.data.status === 'completed')
+        .map(g => ({ id: g.id, name: String(g.data.name || '').trim() || 'Untitled gig', amount: Math.max(0, Math.round(numOr(g.data.payout?.ip, 0))), date: String(g.data.date || '').trim() }))
+        .filter(g => g.amount > 0);
+      const adjustments = hq && Array.isArray(hq.data.adjustments) ? hq.data.adjustments : [];
+      const earned = gigs.reduce((n, g) => n + g.amount, 0);
+      const adjust = adjustments.reduce((n, a) => n + (Math.round(Number(a.amount)) || 0), 0);
+      const spent = (hq && Array.isArray(hq.data.improvements) ? hq.data.improvements : [])
+        .reduce((n, x) => n + HQ_COST * (1 + Math.max(0, Number(x.level) || 0)), 0);
+      return { gigs, adjustments, earned, adjust, spent, balance: earned + adjust - spent };
+    }
+    function renderHq() {
+      const box = document.getElementById('hqBody');
+      if (!box) return;
+      if (app.itemsFor !== app.selectedId) { box.innerHTML = '<section class="red-box"><div class="p-3"><p class="empty-note">Loading…</p></div></section>'; return; }
+      if (app.itemsError) { box.innerHTML = `<section class="red-box"><div class="p-3"><p class="portal-msg bad">${escapeHtml(app.itemsError)}</p></div></section>`; return; }
+      const hq = hqItem();
+      const ip = hqIpInfo();
+      if (!hq) {
+        box.innerHTML = `<section class="red-box">
+            <div class="section-bar"><div class="section-bar-title"><span>HEADQUARTERS</span></div>
+              <div class="section-bar-meta"><button type="button" onclick="hqCreate()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">+ CREATE HQ</button></div></div>
+            <div class="p-3"><p class="empty-note">No headquarters yet. ${ip.earned + ip.adjust} HQ IP banked.</p></div>
+          </section>`;
+        return;
+      }
+      const d = hq.data;
+      const owned = Array.isArray(d.improvements) ? d.improvements : [];
       const ownedKeys = new Set(owned.map(x => x.key));
-      const card = (def, level, isOwned) => `<div class="hq-card ${isOwned ? 'is-owned' : 'is-avail'} ${isOwned && level ? 'is-up' : ''}">
-          <div class="gig-head"><div class="npc-name">${escapeHtml(def.name)}</div>${isOwned ? `<span class="chip chip-hq">${escapeHtml(hqLevelLabel(def, level))}</span>` : `<span class="chip chip-line">${HQ_COST} HQ IP</span>`}</div>
-          ${isOwned ? hqEffectHtml(def, level) : `<p class="hq-fx"><b>Base</b>${escapeHtml(def.base)}</p>`}
-        </div>`;
+      const archLink = d.archId ? `<a class="btn-outline f-open" href="${escapeHtml(withParam(DEFAULT_NET_URL, 'open', d.archId))}" target="_blank" rel="noopener">OPEN NET</a>` : '';
+      const card = (def, level, isOwned) => {
+        const max = hqMaxUpgrades(def);
+        const canUp = isOwned && level < max;
+        const k = escapeHtml(def.key);
+        return `<div class="hq-card ${isOwned ? 'is-owned' : 'is-avail'} ${isOwned && level ? 'is-up' : ''}">
+            <div class="gig-head"><div class="npc-name">${escapeHtml(def.name)}</div>${isOwned ? `<span class="chip chip-hq">${escapeHtml(hqLevelLabel(def, level))}</span>` : `<span class="chip chip-line">${HQ_COST} HQ IP</span>`}</div>
+            ${isOwned ? hqEffectHtml(def, level) : `<p class="hq-fx"><b>Base</b>${escapeHtml(def.base)}</p><p class="hq-fx is-next"><b>${def.tiers ? 'Upgrades' : 'Upgrade'}</b>${escapeHtml(def.tiers ? `${def.tiers.length} tiers, starting with: ${def.tiers[0]}` : def.upgrade)}</p>`}
+            <div class="hq-foot">
+              ${isOwned
+                ? `${canUp ? `<button type="button" class="hq-btn" onclick="hqUpgrade('${k}')">&#9650; Upgrade · ${HQ_COST}</button>` : '<span class="hq-max">Fully upgraded</span>'}
+                   <span class="hq-foot-gap"></span>
+                   ${level ? `<button type="button" class="hq-mini" onclick="hqDowngrade('${k}')" title="Undo the last upgrade (refunds ${HQ_COST} HQ IP)">&#9660;</button>` : ''}
+                   <button type="button" class="hq-mini" onclick="hqRemove('${k}')" title="Remove (refunds what it cost)" aria-label="Remove ${escapeHtml(def.name)}">&#10005;</button>`
+                : `<button type="button" class="hq-btn" onclick="hqAdd('${k}')">+ Add · ${HQ_COST}</button>`}
+            </div>
+          </div>`;
+      };
       const avail = HQ_CATALOG.filter(def => !ownedKeys.has(def.key));
-      return `
-        <div class="hq-top">
-          <div class="hq-about">
-            <div class="read-name">${nameOr(hq.name, 'Headquarters')}</div>
-            ${String(hq.area || '').trim() ? `<div class="npc-sub">${escapeHtml(hq.area)}</div>` : ''}
-            ${String(hq.description || '').trim() ? `<div class="read-text">${escapeHtml(hq.description)}</div>` : ''}
+      const log = ip.gigs.map(g => ({ amount: g.amount, text: g.name, date: g.date, kind: 'Gig' }))
+        .concat(ip.adjustments.map(a => ({ amount: Math.round(Number(a.amount)) || 0, text: a.note || 'Adjustment', date: a.date || '', kind: 'Adjust', id: a.id })));
+      box.innerHTML = `
+        <section class="red-box">
+          <div class="section-bar"><div class="section-bar-title"><span>${escapeHtml(String(d.name || '').trim() || 'HEADQUARTERS')}</span></div>
+            <div class="section-bar-meta"><button type="button" onclick="openItem('${escapeHtml(hq.id)}')" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">EDIT</button></div></div>
+          <div class="p-3 hq-top">
+            <div class="hq-about">
+              ${String(d.area || '').trim() ? `<div class="npc-sub">${escapeHtml(d.area)}</div>` : ''}
+              ${String(d.description || '').trim() ? `<div class="read-text">${escapeHtml(d.description)}</div>` : '<p class="empty-note">No description.</p>'}
+              ${archLink ? `<div>${archLink}</div>` : ''}
+            </div>
+            <div class="hq-ip">
+              <div class="status-tile is-key hq-tile-big"><span class="st-label">HQ IP</span><span class="st-val"><b>${ip.balance}</b></span></div>
+              <div class="status-tile"><span class="st-label">EARNED</span><span class="st-val"><b>${ip.earned + ip.adjust}</b></span></div>
+              <div class="status-tile"><span class="st-label">SPENT</span><span class="st-val"><b>${ip.spent}</b></span></div>
+              <button type="button" class="btn-outline py-0.5 px-2 text-[10px]" onclick="hqAdjust()">ADJUST</button>
+            </div>
           </div>
-          <div class="hq-ip">
-            <div class="status-tile is-key hq-tile-big"><span class="st-label">HQ IP</span><span class="st-val"><b>${earned - spent}</b></span></div>
-            <div class="status-tile"><span class="st-label">EARNED</span><span class="st-val"><b>${earned}</b></span></div>
-            <div class="status-tile"><span class="st-label">SPENT</span><span class="st-val"><b>${spent}</b></span></div>
+        </section>
+        <section class="red-box">
+          <div class="section-bar"><div class="section-bar-title"><span>IMPROVEMENTS</span></div><div class="section-bar-meta"><span class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black tracking-wider">${owned.length}</span></div></div>
+          <div class="p-3">${owned.length ? `<div class="hq-grid">${owned.map(x => { const def = hqDef(x.key); return def ? card(def, Math.max(0, Number(x.level) || 0), true) : ''; }).join('')}</div>` : '<p class="empty-note">None yet.</p>'}</div>
+        </section>
+        ${avail.length ? `<section class="red-box">
+          <div class="section-bar"><div class="section-bar-title"><span>AVAILABLE</span></div><div class="section-bar-meta"></div></div>
+          <div class="p-3"><div class="hq-grid">${avail.map(def => card(def, 0, false)).join('')}</div></div>
+        </section>` : ''}
+        <section class="red-box">
+          <div class="section-bar"><div class="section-bar-title"><span>HQ IP LOG</span></div><div class="section-bar-meta"></div></div>
+          <div class="p-3">${log.length ? `<ul class="hq-log">${log.map(e => `<li><b class="${e.amount < 0 ? 'is-neg' : ''}">${e.amount > 0 ? '+' : ''}${e.amount}</b><span class="chip ${e.kind === 'Gig' ? 'chip-shared' : 'chip-line'}">${e.kind}</span><span class="hq-log-text">${escapeHtml(e.text)}</span><span class="hq-log-date">${escapeHtml(e.date)}</span>${e.id ? `<button type="button" class="hq-mini" onclick="hqRemoveAdjust('${escapeHtml(e.id)}')" aria-label="Remove adjustment">&#10005;</button>` : ''}</li>`).join('')}</ul>` : '<p class="empty-note">Completed gigs add their IP here.</p>'}</div>
+        </section>`;
+    }
+    function hqCreate() {
+      if (hqItem()) return;
+      addItem('hq', { name: '', area: '', description: '', notes: '', archId: '', improvements: [], adjustments: [] });
+    }
+    function hqChange(fn) {
+      const hq = hqItem(); if (!hq) return;
+      if (!Array.isArray(hq.data.improvements)) hq.data.improvements = [];
+      if (!Array.isArray(hq.data.adjustments)) hq.data.adjustments = [];
+      if (fn(hq) === false) return;
+      scheduleSave(hq);
+      updateTabCounts();
+      renderHq();
+    }
+    function hqAdd(key) {
+      const def = hqDef(key); if (!def) return;
+      const ip = hqIpInfo();
+      if (ip.balance < HQ_COST) { showToast(`Not enough HQ IP: ${def.name} costs ${HQ_COST}, you have ${ip.balance}.`, true); return; }
+      hqChange(hq => { if (hq.data.improvements.some(x => x.key === key)) return false; hq.data.improvements.push({ key, level: 0 }); });
+      showToast(`${def.name} added (−${HQ_COST} HQ IP).`);
+    }
+    function hqUpgrade(key) {
+      const def = hqDef(key); if (!def) return;
+      const ip = hqIpInfo();
+      if (ip.balance < HQ_COST) { showToast(`Not enough HQ IP: the upgrade costs ${HQ_COST}, you have ${ip.balance}.`, true); return; }
+      hqChange(hq => { const x = hq.data.improvements.find(y => y.key === key); if (!x || (Number(x.level) || 0) >= hqMaxUpgrades(def)) return false; x.level = (Number(x.level) || 0) + 1; });
+      showToast(`${def.name} upgraded (−${HQ_COST} HQ IP).`);
+    }
+    function hqDowngrade(key) {
+      const def = hqDef(key); if (!def) return;
+      hqChange(hq => { const x = hq.data.improvements.find(y => y.key === key); if (!x || !(Number(x.level) > 0)) return false; x.level = Number(x.level) - 1; });
+      showToast(`${def.name}: upgrade undone (+${HQ_COST} HQ IP).`);
+    }
+    async function hqRemove(key) {
+      const def = hqDef(key); const hq = hqItem(); if (!def || !hq) return;
+      const x = (hq.data.improvements || []).find(y => y.key === key); if (!x) return;
+      const refund = HQ_COST * (1 + (Number(x.level) || 0));
+      if (!await uiConfirm('REMOVE IMPROVEMENT', `Remove ${def.name}? Refunds ${refund} HQ IP.`, 'REMOVE')) return;
+      hqChange(h => { h.data.improvements = h.data.improvements.filter(y => y.key !== key); });
+      showToast(`${def.name} removed (+${refund} HQ IP).`);
+    }
+    async function hqAdjust() {
+      const raw = await uiPrompt('ADJUST HQ IP', 'Amount (put - in front to take away)', '', 'ADD');
+      if (raw === null) return;
+      const amount = Math.round(Number(String(raw).replace(/[^0-9+-]/g, '')));
+      if (!amount) { if (String(raw).trim()) showToast('Enter a number, like 40 or -10.', true); return; }
+      hqChange(hq => { hq.data.adjustments.push({ id: `adj_${Date.now().toString(36)}`, amount, note: 'Adjustment', date: gigToday() }); });
+    }
+    function hqRemoveAdjust(id) {
+      hqChange(hq => { hq.data.adjustments = hq.data.adjustments.filter(a => a.id !== id); });
+    }
+    function hqFormHtml(d) {
+      const archs = app.myArchs;
+      const archOpts = [['', archs === null ? 'Loading…' : 'None']].concat((archs || []).map(a => [a.id, a.title || 'LOCATION']));
+      if (d.archId && !(archs || []).some(a => a.id === d.archId)) archOpts.push([d.archId, archs === null ? 'Loading…' : 'Architecture not found']);
+      return `
+        <div class="f-grid">
+          ${fieldHtml('Name', 'name', d.name, { wrap: 'f-wide' })}
+          ${fieldHtml('Area / district', 'area', d.area, { wrap: 'f-wide' })}
+          <div class="f-field f-wide"><span class="f-label">NET architecture</span>
+            <div class="f-inline">
+              <select class="field-input" data-f="archId" data-redraw="1">${archOpts.map(([v, t]) => `<option value="${escapeHtml(v)}" ${String(d.archId || '') === String(v) ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select>
+              ${d.archId ? `<a class="btn-outline f-open" href="${escapeHtml(withParam(DEFAULT_NET_URL, 'open', d.archId))}" target="_blank" rel="noopener">OPEN</a>` : ''}
+            </div>
           </div>
         </div>
-        <div class="sub-section-bar -mx-3 px-3 mt-3"><span>IMPROVEMENTS</span><span class="sub-section-bar-meta">${owned.length}</span></div>
-        <div class="pt-3">${owned.length ? `<div class="hq-grid">${owned.map(x => card(hqDef(x.key), Math.max(0, Number(x.level) || 0), true)).join('')}</div>` : '<p class="empty-note">None yet.</p>'}</div>
-        ${avail.length ? `<div class="sub-section-bar -mx-3 px-3 mt-3"><span>AVAILABLE</span><span class="sub-section-bar-meta">${HQ_COST} HQ IP EACH</span></div>
-        <div class="pt-3"><div class="hq-grid">${avail.map(def => card(def, 0, false)).join('')}</div></div>` : ''}`;
+        ${fieldHtml('Description', 'description', d.description, { type: 'textarea', rows: 4 })}
+        ${fieldHtml('GM notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}`;
     }
 
-    // ---- read-only details ----
-    function openDetail(kind, id) {
-      app.detail = { kind, id };
-      renderDetailBody();
-      document.getElementById('detailModal').classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
-      document.getElementById('detailBody').scrollTop = 0;
+    // ---- Create / delete ----
+    async function addItem(kind, data) {
+      const c = selectedCampaign();
+      if (!c || app.itemsFor !== c.id) return;
+      if (app.itemsError) { flash(app.itemsError, false); return; }
+      const sort = app.items.reduce((m, i) => Math.max(m, Number(i.sort_order) || 0), 0) + 1;
+      const fresh = data || (kind === 'npc'
+        ? { name: '', role: '', faction: '', status: 'active', attitude: 'neutral', stats: {}, skills: [], weapons: [] }
+        : kind === 'gig'
+          ? { name: '', client: '', status: 'open', date: '', locationId: '', payout: { eb: null, ip: null, other: '' }, brief: '', notes: '' }
+          : { name: '', area: '', npcIds: [] });
+      const { data: row, error } = await app.client.from('campaign_items')
+        .insert({ campaign_id: c.id, kind, data: fresh, sort_order: sort })
+        .select('id, kind, data, sort_order, updated_at').single();
+      if (error) { flash(itemsErrText(error), false); return; }
+      if (app.selectedId !== c.id) return;
+      app.items.push({ ...row, data: row.data || fresh });
+      notifyPlayers();
+      updateTabCounts();
+      renderTabBody();
+      openItem(row.id, !data || kind === 'hq', 'edit');
     }
-    function closeDetail() {
-      app.detail = null;
-      document.getElementById('detailModal').classList.add('hidden');
+    async function deleteItem() {
+      const it = findItem(app.editingId); if (!it) return;
+      const name = String(it.data.name || '').trim() || KIND[it.kind].none;
+      if (!await uiConfirm(`DELETE ${KIND[it.kind].label}`, `Delete ${name}? This can't be undone.`, 'DELETE')) return;
+      clearTimeout(app.saveTimers[it.id]); delete app.saveTimers[it.id];
+      const { error } = await app.client.from('campaign_items').delete().eq('id', it.id);
+      if (error) { flash(itemsErrText(error), false); return; }
+      app.items = app.items.filter(i => i.id !== it.id);
+      delete app.saveFailed[it.id];
+      notifyPlayers();
+      if (it.kind === 'npc') {
+        locItems().forEach(l => {
+          if (Array.isArray(l.data.npcIds) && l.data.npcIds.includes(it.id)) {
+            l.data.npcIds = l.data.npcIds.filter(x => x !== it.id);
+            scheduleSave(l);
+          }
+        });
+      }
+      app.editingId = null;
+      document.getElementById('itemModal').classList.add('hidden');
       document.body.style.overflow = '';
+      updateTabCounts();
+      renderTabBody();
     }
-    function textBlock(label, text) {
+
+    // ---- Saving (each card saves on its own, a moment after the last change) ----
+    function setSaveState(text, ok) {
+      const el = document.getElementById('itemSave');
+      if (el) { el.textContent = text; el.classList.toggle('is-bad', ok === false); }
+    }
+    function scheduleSave(it) {
+      if (it.id === app.editingId) setSaveState('…');
+      clearTimeout(app.saveTimers[it.id]);
+      app.saveTimers[it.id] = setTimeout(() => saveItem(it.id), 600);
+    }
+    // Saves one card now. Resolves true once the database has the latest edits.
+    // A failed save keeps retrying (3s, 6s, 12s… up to 30s) until it goes through, so nothing is lost
+    // by closing the editor; edits made while a save is running are sent straight after it.
+    function saveItem(id) {
+      clearTimeout(app.saveTimers[id]); delete app.saveTimers[id];
+      const it = findItem(id); if (!it) return Promise.resolve(true);
+      const done = new Promise(r => (app.saveWaiters[id] = app.saveWaiters[id] || []).push(r));
+      if (app.saving[id]) { app.savePending[id] = true; return done; }
+      runSave(id);
+      return done;
+    }
+    async function runSave(id) {
+      const it = findItem(id);
+      if (!it) { settleSave(id, true); return; }
+      app.saving[id] = true;
+      if (id === app.editingId) setSaveState('SAVING…');
+      let error = null;
+      try { ({ error } = await app.client.from('campaign_items').update({ data: it.data }).eq('id', id)); }
+      catch (e) { error = { message: String(e?.message || e) }; }
+      app.saving[id] = false;
+      if (app.savePending[id]) { delete app.savePending[id]; runSave(id); return; } // newer edits: send those
+      if (error) {
+        const tries = (app.saveFailed[id] || 0) + 1;
+        app.saveFailed[id] = tries;
+        if (id === app.editingId) setSaveState('NOT SAVED', false);
+        if (tries === 1) showToast(`Couldn't save ${itemName(it)}: ${itemsErrText(error)} Retrying…`, true);
+        app.saveTimers[id] = setTimeout(() => saveItem(id), Math.min(30000, 3000 * 2 ** (tries - 1)));
+        settleSave(id, false);
+        return;
+      }
+      if (app.saveFailed[id]) { delete app.saveFailed[id]; showToast(`${itemName(it)} saved.`); }
+      if (id === app.editingId) setSaveState('SAVED', true);
+      notifyPlayers();
+      settleSave(id, true);
+    }
+    function settleSave(id, ok) { const w = app.saveWaiters[id] || []; delete app.saveWaiters[id]; w.forEach(r => r(ok)); }
+    function itemName(it) { return String(it.data?.name || '').trim() || KIND[it.kind]?.none || 'Card'; }
+    function unsavedCount() { return new Set([...Object.keys(app.saveTimers), ...Object.keys(app.saveFailed), ...Object.keys(app.saving).filter(k => app.saving[k])]).size; }
+
+    // Players' portals reload as soon as the GM saves (a "changed" ping on the campaign's channel;
+    // it carries no card data). They also check every few seconds in case a ping is missed.
+    function liveChannelFor(campaignId) {
+      if (!campaignId || !app.client?.channel) return null;
+      if (app.liveFor !== campaignId) {
+        try { if (app.liveChannel) app.client.removeChannel(app.liveChannel); } catch (_) { /* already gone */ }
+        app.liveFor = campaignId;
+        app.liveChannel = null;
+        try { app.liveChannel = app.client.channel(`campaign-live-${campaignId}`); app.liveChannel.subscribe(); } catch (_) { app.liveChannel = null; }
+      }
+      return app.liveChannel;
+    }
+    let notifyTimer = null;
+    function notifyPlayers() {
+      clearTimeout(notifyTimer);
+      notifyTimer = setTimeout(() => {
+        const ch = liveChannelFor(app.itemsFor);
+        if (!ch) return;
+        try { Promise.resolve(ch.send({ type: 'broadcast', event: 'changed', payload: { at: Date.now() } })).catch(() => {}); } catch (_) { /* polling covers it */ }
+      }, 250);
+    }
+    function flushSaves() { Object.keys(app.saveTimers).forEach(saveItem); }
+    // lets a save that starts as the tab closes finish (browsers cap these at 64 KB, so big pictures go the normal way)
+    function keepaliveFetch(url, opts = {}) {
+      const body = opts.body;
+      const small = typeof body === 'string' && body.length < 60000;
+      return fetch(url, small && document.visibilityState === 'hidden' ? { ...opts, keepalive: true } : opts);
+    }
+    window.addEventListener('beforeunload', e => { if (unsavedCount()) { flushSaves(); } });
+    window.addEventListener('pagehide', flushSaves);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSaves(); });
+
+    // ---- Editor ----
+    async function loadPickLists() {
+      if (!app.user) return;
+      const jobs = [];
+      if (app.mySheets === null) jobs.push(Promise.resolve(app.client.from('character_sheets').select('id, handle').eq('user_id', app.user.id))
+        .then(({ data }) => { app.mySheets = (data || []).sort((a, b) => String(a.handle || '').localeCompare(String(b.handle || ''))); }));
+      if (app.myArchs === null) jobs.push(Promise.resolve(app.client.from('net_architectures').select('id, title').eq('user_id', app.user.id))
+        .then(({ data, error }) => { app.myArchs = error ? [] : (data || []).sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''))); }));
+      if (!jobs.length) return;
+      await Promise.all(jobs.map(j => j.catch(() => {})));
+      if (app.mySheets === null) app.mySheets = [];
+      if (app.myArchs === null) app.myArchs = [];
+      if (app.editingId) renderItemBody();
+    }
+    // NPCs and locations open read-only; EDIT switches to the form. Gigs and the HQ open straight in the form,
+    // as do new cards.
+    const HAS_VIEW = { npc: true, location: true };
+    function openItem(id, focusName, mode) {
+      const it = findItem(id); if (!it) return;
+      if (app.editingId && app.editingId !== id) saveItem(app.editingId);
+      app.editingId = id;
+      app.itemMode = HAS_VIEW[it.kind] && mode !== 'edit' && !focusName ? 'view' : 'edit';
+      document.getElementById('itemTitle').textContent = KIND[it.kind].label;
+      setSaveState('');
+      syncItemButtons();
+      renderItemBody();
+      document.getElementById('itemModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('itemBody').scrollTop = 0;
+      if (focusName) setTimeout(() => document.querySelector('#itemBody [data-f="name"]')?.focus(), 0);
+      loadPickLists();
+    }
+    function syncItemButtons() {
+      const view = app.itemMode === 'view';
+      const show = (id, on) => { const el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; };
+      show('itemEditBtn', view); show('itemCloseBtn', view);
+      show('itemDeleteBtn', !view); show('itemSaveBtn', !view);
+    }
+    function setItemMode(mode) {
+      const it = findItem(app.editingId); if (!it) return;
+      app.itemMode = HAS_VIEW[it.kind] ? mode : 'edit';
+      setSaveState('');
+      syncItemButtons();
+      renderItemBody();
+      document.getElementById('itemBody').scrollTop = 0;
+      if (app.itemMode === 'edit') loadPickLists();
+    }
+    async function saveAndCloseItem() {
+      const id = app.editingId; if (!id) return;
+      const btn = document.getElementById('itemSaveBtn');
+      if (btn) btn.disabled = true;
+      const ok = await saveItem(id);
+      if (btn) btn.disabled = false;
+      if (app.editingId !== id) return;
+      if (!ok) return; // stays open; the toast says what went wrong and it keeps retrying
+      showToast(`${itemName(findItem(id) || { data: {}, kind: '' })} saved.`);
+      if (HAS_VIEW[findItem(id)?.kind]) { setItemMode('view'); renderTabBody(); return; }
+      closeItem();
+    }
+    function closeItem() {
+      if (app.editingId) saveItem(app.editingId);
+      app.editingId = null;
+      document.getElementById('itemModal').classList.add('hidden');
+      document.body.style.overflow = '';
+      renderTabBody();
+    }
+    function fieldHtml(label, path, value, opts = {}) {
+      const type = opts.type || 'text';
+      const attrs = `data-f="${path}" ${opts.num ? 'data-num="1"' : ''} ${opts.min != null ? `min="${opts.min}"` : ''} ${opts.place ? `placeholder="${escapeHtml(opts.place)}"` : ''}`;
+      const input = type === 'textarea'
+        ? `<textarea class="field-input" rows="${opts.rows || 3}" ${attrs}>${escapeHtml(value ?? '')}</textarea>`
+        : `<input class="field-input ${opts.cls || ''}" type="${opts.num ? 'number' : 'text'}" ${opts.num ? 'inputmode="numeric"' : ''} value="${escapeHtml(value ?? '')}" ${attrs} />`;
+      return `<label class="f-field ${opts.wrap || ''}"><span class="f-label">${label}</span>${input}</label>`;
+    }
+    function selectHtml(label, path, value, options, opts = {}) {
+      return `<label class="f-field ${opts.wrap || ''}"><span class="f-label">${label}</span>
+        <select class="field-input" data-f="${path}" ${opts.redraw ? 'data-redraw="1"' : ''}>
+          ${options.map(([v, t]) => `<option value="${escapeHtml(v)}" ${String(value ?? '') === String(v) ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}
+        </select></label>`;
+    }
+    function imageHtml(src, wide) {
+      return `<div class="img-pick ${wide ? 'is-wide' : ''}">
+          <button type="button" class="img-frame" onclick="this.parentNode.querySelector('input').click()" aria-label="${src ? 'Change' : 'Add'} picture">
+            ${isPic(src) ? `<img src="${escapeHtml(src)}" alt="" />` : '<span>+ PICTURE</span>'}
+          </button>
+          <input type="file" accept="image/*" hidden onchange="itemImage(this, ${wide ? 'true' : 'false'})" />
+          ${isPic(src) ? '<button type="button" class="img-remove" onclick="itemImageClear()" aria-label="Remove picture">×</button>' : ''}
+        </div>`;
+    }
+    // ---- Read-only views (NPCs, locations) ----
+    function readText(label, text) {
       const t = String(text || '').trim();
       return t ? `<div class="f-field"><span class="f-label">${label}</span><div class="read-text">${escapeHtml(t)}</div></div>` : '';
     }
-    function renderDetailBody() {
-      const v = app.view || {};
-      const d = app.detail;
-      const body = document.getElementById('detailBody');
-      if (!d || !body) return;
-      const npcs = v.npcs || [], locs = v.locations || [], gigs = v.gigs || [];
-      const item = (d.kind === 'npc' ? npcs : d.kind === 'gig' ? gigs : locs).find(x => x.id === d.id);
-      if (!item) { closeDetail(); return; }
-      document.getElementById('detailTitle').textContent = d.kind === 'npc' ? 'NPC' : d.kind === 'gig' ? 'GIG' : 'LOCATION';
-      const chipBtn = (kind, x, fallback) => `<button type="button" class="chip chip-btn" onclick="openDetail('${kind}', '${escapeHtml(x.id)}')">${nameOr(x.name, fallback)}</button>`;
-      if (d.kind === 'gig') {
-        const status = item.status || 'open';
-        const pay = gigPayoutText(item);
-        const loc = item.locationId ? locs.find(l => l.id === item.locationId) : null;
-        body.innerHTML = `
-          <div class="read-head gs-${escapeHtml(status)}">
-            <div class="read-name">${nameOr(item.name, 'Untitled gig')}</div>
-            ${String(item.client || '').trim() ? `<div class="npc-sub">For ${escapeHtml(item.client)}</div>` : ''}
-            <div class="npc-chips"><span class="chip chip-gig">${labelOf(GIG_STATUS, status, 'Available')}</span>${String(item.date || '').trim() ? `<span class="chip chip-line">${escapeHtml(item.date)}</span>` : ''}</div>
+    const sharedChip = d => d.shared === true ? '<span class="chip chip-shared">Shared</span>' : '<span class="chip chip-line">Hidden from players</span>';
+    function npcViewHtml(n) {
+      const d = n.data, id = n.id;
+      const att = d.attitude || 'neutral', status = d.status || 'active';
+      const h = npcHpInfo(d), occ = npcOccupation(d);
+      const st = d.stats || {};
+      const stats = STATS.filter(s => st[s] != null && st[s] !== '');
+      const skills = (Array.isArray(d.skills) ? d.skills : []).filter(s => String(s.name || '').trim());
+      const weapons = (Array.isArray(d.weapons) ? d.weapons : []).filter(w => String(w.name || '').trim() || String(w.damage || '').trim());
+      const foundAt = locItems().filter(l => Array.isArray(l.data.npcIds) && l.data.npcIds.includes(id));
+      const sub = [d.role, d.faction].map(x => String(x || '').trim()).filter(Boolean).map(escapeHtml).join(' · ');
+      const sheetName = d.sheetId ? ((app.mySheets || []).find(x => x.id === d.sheetId)?.handle || 'Character sheet') : '';
+      const sp = [numOr(d.spHead, null) != null ? `Head <b>${numOr(d.spHead, 0)}</b>` : '', numOr(d.spBody, null) != null ? `Body <b>${numOr(d.spBody, 0)}</b>` : ''].filter(Boolean);
+      return `
+        <div class="f-top">
+          <div class="img-pick"><div class="img-frame is-static">${isPic(d.portrait) ? `<img src="${escapeHtml(d.portrait)}" alt="" />` : `<span>${initials(d.name || '?')}</span>`}</div></div>
+          <div class="read-head att-${escapeHtml(att)}">
+            <div class="read-name">${escapeHtml(String(d.name || '').trim() || 'Unnamed NPC')}</div>
+            ${sub ? `<div class="npc-sub">${sub}</div>` : ''}
+            <div class="npc-chips"><span class="chip chip-att">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="chip chip-st">${labelOf(NPC_STATUS, status, '')}</span>` : ''}${occ ? `<span class="chip chip-line">${escapeHtml(occ)}</span>` : ''}${sharedChip(d)}</div>
+            ${h.max > 0 ? `<div class="read-hp"><div class="hp-bar ${h.state}"><i style="width:${h.pct}%"></i><span>${h.hp}/${h.max} HP</span></div>${sp.length ? `<div class="read-sp">SP ${sp.join(' · ')}</div>` : ''}</div>` : (sp.length ? `<div class="read-sp">SP ${sp.join(' · ')}</div>` : '')}
+            ${d.sheetId ? `<div><a class="btn-outline f-open" href="${escapeHtml(withParam(getSheetUrl(), 'open', d.sheetId))}" target="_blank" rel="noopener">OPEN ${escapeHtml(String(sheetName).toUpperCase())}</a></div>` : ''}
           </div>
-          <div class="f-field"><span class="f-label">Payout (each)</span>
-            <div class="gig-pay">${pay ? `<b>${escapeHtml(pay)}</b>` : '<span>No payout set</span>'}</div>
-            ${String(item.rewards || '').trim() ? `<div class="gig-extra">+ ${escapeHtml(item.rewards)}</div>` : ''}
+        </div>
+        ${stats.length ? `<div class="stat-grid read-stats">${stats.map(s => `<div class="stat-cell"><span>${s}</span><b>${escapeHtml(st[s])}</b></div>`).join('')}</div>` : ''}
+        ${skills.length ? `<div class="f-field"><span class="f-label">Skills</span><div class="npc-chips">${skills.map(s => `<span class="chip chip-line">${escapeHtml(s.name)}${s.value != null && s.value !== '' ? ` <b>${escapeHtml(s.value)}</b>` : ''}</span>`).join('')}</div></div>` : ''}
+        ${weapons.length ? `<div class="f-field"><span class="f-label">Weapons</span><ul class="read-rows">${weapons.map(w => `<li><b>${escapeHtml(String(w.name || '').trim() || 'Weapon')}</b>${String(w.damage || '').trim() ? `<span class="chip chip-line">${escapeHtml(w.damage)}</span>` : ''}${String(w.notes || '').trim() ? `<small>${escapeHtml(w.notes)}</small>` : ''}</li>`).join('')}</ul></div>` : ''}
+        ${readText('Cyberware &amp; gear', d.gear)}
+        ${readText('Notes for players', d.publicNotes)}
+        ${readText('GM notes', d.notes)}
+        ${foundAt.length ? `<div class="f-field"><span class="f-label">Found at</span><div class="npc-chips">${foundAt.map(l => `<button type="button" class="chip chip-btn" onclick="openItem('${escapeHtml(l.id)}')">${escapeHtml(String(l.data.name || '').trim() || 'Unnamed location')}</button>`).join('')}</div></div>` : ''}
+        ${npcLinksFieldHtml(n)}`;
+    }
+    function locViewHtml(l) {
+      const d = l.data;
+      const ids = Array.isArray(d.npcIds) ? d.npcIds : [];
+      const here = npcItems().filter(n => ids.includes(n.id));
+      const archName = d.archId ? ((app.myArchs || []).find(a => a.id === d.archId)?.title || 'NET architecture') : '';
+      return `
+        <div class="f-top f-top-wide">
+          <div class="img-pick is-wide"><div class="img-frame is-static">${isPic(d.image) ? `<img src="${escapeHtml(d.image)}" alt="" />` : '<span>NO IMAGE</span>'}</div></div>
+          <div class="read-head">
+            <div class="read-name">${escapeHtml(String(d.name || '').trim() || 'Unnamed location')}</div>
+            ${String(d.area || '').trim() ? `<div class="npc-sub">${escapeHtml(d.area)}</div>` : ''}
+            <div class="npc-chips">${sharedChip(d)}</div>
+            ${d.archId ? `<div><a class="btn-outline f-open" href="${escapeHtml(withParam(DEFAULT_NET_URL, 'open', d.archId))}" target="_blank" rel="noopener">OPEN ${escapeHtml(String(archName).toUpperCase())}</a></div>` : ''}
           </div>
-          ${textBlock('Brief', item.brief)}
-          ${loc ? `<div class="f-field"><span class="f-label">Location</span><div class="npc-chips">${chipBtn('location', loc, 'Unknown place')}</div></div>` : ''}
-          ${gigAddButtons(item)}`;
-        return;
-      }
-      if (d.kind === 'npc') {
-        const status = item.status || 'active', att = item.attitude || 'neutral';
-        const foundAt = locs.filter(l => Array.isArray(l.npcIds) && l.npcIds.includes(item.id));
-        body.innerHTML = `
-          <div class="f-top">
-            <div class="img-pick"><div class="img-frame is-static">${isPic(item.portrait) ? `<img src="${escapeHtml(item.portrait)}" alt="" />` : `<span>${initials(item.name || '?')}</span>`}</div></div>
-            <div class="read-head att-${escapeHtml(att)}">
-              <div class="read-name">${nameOr(item.name, 'Unknown')}</div>
-              ${[item.role, item.faction].some(x => String(x || '').trim()) ? `<div class="npc-sub">${[item.role, item.faction].map(x => String(x || '').trim()).filter(Boolean).map(escapeHtml).join(' · ')}</div>` : ''}
-              <div class="npc-chips"><span class="chip chip-att">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="chip chip-st">${labelOf(NPC_STATUS, status, '')}</span>` : ''}</div>
+        </div>
+        ${here.length ? `<div class="f-field"><span class="f-label">NPCs here</span><div class="npc-chips">${here.map(n => `<button type="button" class="chip chip-btn" onclick="openItem('${escapeHtml(n.id)}')">${escapeHtml(String(n.data.name || '').trim() || 'Unnamed NPC')}</button>`).join('')}</div></div>` : ''}
+        ${readText('Description', d.description)}
+        ${readText('GM notes', d.notes)}`;
+    }
+    function boxHtml(title, inner, meta) {
+      return `<div class="dark-box"><div class="sub-section-bar"><span>${title}</span>${meta ? `<span class="sub-section-bar-meta">${meta}</span>` : ''}</div><div class="p-2.5 space-y-2">${inner}</div></div>`;
+    }
+    function renderItemBody() {
+      const it = findItem(app.editingId);
+      const body = document.getElementById('itemBody');
+      if (!it || !body) return;
+      const keep = body.scrollTop;
+      const d = it.data;
+      if (app.itemMode === 'view' && HAS_VIEW[it.kind]) body.innerHTML = it.kind === 'npc' ? npcViewHtml(it) : locViewHtml(it);
+      else body.innerHTML = it.kind === 'npc' ? npcFormHtml(d) : it.kind === 'gig' ? gigFormHtml(d) : it.kind === 'hq' ? hqFormHtml(d) : locFormHtml(d);
+      body.scrollTop = keep;
+    }
+    function npcFormHtml(d) {
+      const st = d.stats || {};
+      const h = npcHpInfo(d);
+      const sheets = app.mySheets;
+      const sheetOpts = [['', sheets === null ? 'Loading…' : 'None']].concat((sheets || []).map(s => [s.id, s.handle || 'Unnamed']));
+      if (d.sheetId && !(sheets || []).some(s => s.id === d.sheetId)) sheetOpts.push([d.sheetId, sheets === null ? 'Loading…' : 'Sheet not found']);
+      const foundAt = locItems().filter(l => Array.isArray(l.data.npcIds) && l.data.npcIds.includes(app.editingId));
+      const skills = Array.isArray(d.skills) ? d.skills : [];
+      const weapons = Array.isArray(d.weapons) ? d.weapons : [];
+      return `
+        <div class="f-top">
+          ${imageHtml(d.portrait, false)}
+          <div class="f-grid">
+            <label class="pick share-pick f-wide ${d.shared === true ? 'is-on' : ''}"><input type="checkbox" data-f="shared" data-redraw="1" ${d.shared === true ? 'checked' : ''} />${d.shared === true ? 'Shared with players' : 'Hidden from players'}</label>
+            ${fieldHtml('Name', 'name', d.name, { wrap: 'f-wide' })}
+            ${selectHtml('Role', 'occupation', npcOccupation(d), [['', '—']].concat(NPC_OCCS.map(o => [o, o])))}
+            ${fieldHtml('Title', 'role', d.role)}
+            ${fieldHtml('Faction', 'faction', d.faction, { wrap: 'f-wide' })}
+            ${selectHtml('Status', 'status', d.status || 'active', NPC_STATUS, { redraw: true })}
+            ${selectHtml('Attitude', 'attitude', d.attitude || 'neutral', ATTITUDES)}
+            <div class="f-field f-wide"><span class="f-label">Character sheet</span>
+              <div class="f-inline">
+                <select class="field-input" data-f="sheetId" data-redraw="1">${sheetOpts.map(([v, t]) => `<option value="${escapeHtml(v)}" ${String(d.sheetId || '') === String(v) ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select>
+                ${d.sheetId ? `<a class="btn-outline f-open" href="${escapeHtml(withParam(getSheetUrl(), 'open', d.sheetId))}" target="_blank" rel="noopener">OPEN</a>` : ''}
+              </div>
+            </div>
+            ${npcLinksFieldHtml(findItem(app.editingId))}
+          </div>
+        </div>
+        ${boxHtml('Stats', `<div class="stat-grid">${STATS.map(s => `<label class="stat-cell"><span>${s}</span><input class="field-input" type="number" inputmode="numeric" data-f="stats.${s}" data-num="1" value="${escapeHtml(st[s] ?? '')}" /></label>`).join('')}</div>`)}
+        ${boxHtml('Combat', `
+          <div class="f-grid f-grid-tight">
+            <div class="f-field"><span class="f-label">HP</span>
+              <div class="f-inline">
+                <input class="field-input text-center" type="number" inputmode="numeric" min="0" data-f="hp" data-num="1" value="${escapeHtml(d.hp ?? '')}" placeholder="${h.max || ''}" aria-label="Current HP" />
+                <span class="f-of">/</span>
+                <input class="field-input text-center" type="number" inputmode="numeric" min="0" data-f="hpMax" data-num="1" value="${escapeHtml(d.hpMax ?? '')}" aria-label="Max HP" />
+                <button type="button" class="btn-outline f-open" onclick="npcAutoHp()" title="10 + 5 × (BODY + WILL) ÷ 2, rounded up">AUTO</button>
+              </div>
+            </div>
+            ${fieldHtml('SP head', 'spHead', d.spHead, { num: true, min: 0 })}
+            ${fieldHtml('SP body', 'spBody', d.spBody, { num: true, min: 0 })}
+          </div>
+          ${h.max > 0 ? `<div class="f-readout">Seriously wounded below <b>${Math.ceil(h.max / 2)}</b> · Death save <b>${numOr(st.BODY, 0)}</b></div>` : ''}`)}
+        ${boxHtml('Skills', `
+          ${skills.map((s, i) => `<div class="f-row f-row-skill">
+            <input class="field-input" type="text" data-f="skills.${i}.name" value="${escapeHtml(s.name ?? '')}" placeholder="Skill" aria-label="Skill" />
+            <input class="field-input text-center" type="number" inputmode="numeric" data-f="skills.${i}.value" data-num="1" value="${escapeHtml(s.value ?? '')}" placeholder="Base" aria-label="Skill base" />
+            <button type="button" class="btn-remove-x" onclick="itemRemoveRow('skills', ${i})" aria-label="Remove skill">×</button></div>`).join('')}
+          <button type="button" class="btn-outline py-0.5 px-2 text-[10px]" onclick="itemAddRow('skills')">+ SKILL</button>`)}
+        ${boxHtml('Weapons', `
+          ${weapons.map((w, i) => `<div class="f-row f-row-weapon">
+            <input class="field-input" type="text" data-f="weapons.${i}.name" value="${escapeHtml(w.name ?? '')}" placeholder="Weapon" aria-label="Weapon" />
+            <input class="field-input text-center" type="text" data-f="weapons.${i}.damage" value="${escapeHtml(w.damage ?? '')}" placeholder="3d6" aria-label="Damage" />
+            <input class="field-input" type="text" data-f="weapons.${i}.notes" value="${escapeHtml(w.notes ?? '')}" placeholder="Notes" aria-label="Weapon notes" />
+            <button type="button" class="btn-remove-x" onclick="itemRemoveRow('weapons', ${i})" aria-label="Remove weapon">×</button></div>`).join('')}
+          <button type="button" class="btn-outline py-0.5 px-2 text-[10px]" onclick="itemAddRow('weapons')">+ WEAPON</button>`)}
+        ${fieldHtml('Cyberware &amp; gear', 'gear', d.gear, { type: 'textarea', rows: 2 })}
+        ${fieldHtml('Notes for players', 'publicNotes', d.publicNotes, { type: 'textarea', rows: 3 })}
+        ${fieldHtml('GM notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}
+        ${foundAt.length ? boxHtml('Found at', `<div class="npc-chips">${foundAt.map(l => `<button type="button" class="chip chip-btn" onclick="openItem('${escapeHtml(l.id)}')">${escapeHtml(String(l.data.name || '').trim() || 'Unnamed location')}</button>`).join('')}</div>`) : ''}`;
+    }
+    function locFormHtml(d) {
+      const archs = app.myArchs;
+      const archOpts = [['', archs === null ? 'Loading…' : 'None']].concat((archs || []).map(a => [a.id, a.title || 'LOCATION']));
+      if (d.archId && !(archs || []).some(a => a.id === d.archId)) archOpts.push([d.archId, archs === null ? 'Loading…' : 'Architecture not found']);
+      const ids = Array.isArray(d.npcIds) ? d.npcIds : [];
+      const npcs = npcItems();
+      return `
+        <div class="f-top f-top-wide">
+          ${imageHtml(d.image, true)}
+          <div class="f-grid">
+            <label class="pick share-pick f-wide ${d.shared === true ? 'is-on' : ''}"><input type="checkbox" data-f="shared" data-redraw="1" ${d.shared === true ? 'checked' : ''} />${d.shared === true ? 'Shared with players' : 'Hidden from players'}</label>
+            ${fieldHtml('Name', 'name', d.name, { wrap: 'f-wide' })}
+            ${fieldHtml('Area / district', 'area', d.area, { wrap: 'f-wide' })}
+            <div class="f-field f-wide"><span class="f-label">NET architecture</span>
+              <div class="f-inline">
+                <select class="field-input" data-f="archId" data-redraw="1">${archOpts.map(([v, t]) => `<option value="${escapeHtml(v)}" ${String(d.archId || '') === String(v) ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select>
+                ${d.archId ? `<a class="btn-outline f-open" href="${escapeHtml(withParam(DEFAULT_NET_URL, 'open', d.archId))}" target="_blank" rel="noopener">OPEN</a>` : ''}
+              </div>
             </div>
           </div>
-          ${textBlock('Notes', item.notes)}
-          ${foundAt.length ? `<div class="f-field"><span class="f-label">Found at</span><div class="npc-chips">${foundAt.map(l => chipBtn('location', l, 'Unknown place')).join('')}</div></div>` : ''}
-          ${npcContactButtons(item)}`;
-      } else {
-        const here = npcs.filter(n => Array.isArray(item.npcIds) && item.npcIds.includes(n.id));
-        body.innerHTML = `
-          ${isPic(item.image) ? `<div class="img-pick is-wide read-wide"><div class="img-frame is-static"><img src="${escapeHtml(item.image)}" alt="" /></div></div>` : ''}
-          <div class="read-head">
-            <div class="read-name">${nameOr(item.name, 'Unknown place')}</div>
-            ${String(item.area || '').trim() ? `<div class="npc-sub">${escapeHtml(item.area)}</div>` : ''}
+        </div>
+        ${boxHtml('NPCs here', npcs.length
+          ? `<div class="npc-chips">${npcs.map(n => `<label class="pick ${ids.includes(n.id) ? 'is-on' : ''}"><input type="checkbox" ${ids.includes(n.id) ? 'checked' : ''} onchange="locToggleNpc('${escapeHtml(n.id)}', this.checked)" />${escapeHtml(String(n.data.name || '').trim() || 'Unnamed NPC')}</label>`).join('')}</div>`
+          : '<p class="empty-note">No NPCs in this campaign yet.</p>', ids.filter(x => npcs.some(n => n.id === x)).length || '')}
+        ${fieldHtml('Description', 'description', d.description, { type: 'textarea', rows: 4 })}
+        ${fieldHtml('GM notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}`;
+    }
+    function gigFormHtml(d) {
+      const locs = locItems();
+      const locOpts = [['', 'None']].concat(locs.map(l => [l.id, String(l.data.name || '').trim() || 'Unnamed location']));
+      const p = d.payout || {};
+      const status = d.status || 'open';
+      return `
+        <div class="f-grid">
+          <label class="pick share-pick f-wide ${d.shared === true ? 'is-on' : ''}"><input type="checkbox" data-f="shared" data-redraw="1" ${d.shared === true ? 'checked' : ''} />${d.shared === true ? 'Shared with players' : 'Hidden from players'}</label>
+          ${fieldHtml('Name', 'name', d.name, { wrap: 'f-wide' })}
+          ${fieldHtml('Client / fixer', 'client', d.client)}
+          ${selectHtml('Location', 'locationId', d.locationId || '', locOpts)}
+          ${selectHtml('Status', 'status', status, GIG_STATUS, { redraw: true })}
+          <div class="f-field"><span class="f-label">Date</span>
+            <div class="f-inline">
+              <input class="field-input" type="text" data-f="date" value="${escapeHtml(d.date ?? '')}" placeholder="${escapeHtml(gigToday())}" />
+              ${status === 'completed' || status === 'failed' ? '' : `<button type="button" class="btn-red f-open" onclick="gigComplete(app.editingId)">&#10003; COMPLETE</button>`}
+            </div>
           </div>
-          ${textBlock('Description', item.description)}
-          ${here.length ? `<div class="f-field"><span class="f-label">NPCs here</span><div class="npc-chips">${here.map(n => chipBtn('npc', n, 'Unknown')).join('')}</div></div>` : ''}`;
+        </div>
+        ${boxHtml('Payout (each)', `
+          <div class="f-grid f-grid-pay">
+            ${fieldHtml('Eurobucks', 'payout.eb', p.eb, { num: true, min: 0 })}
+            ${fieldHtml('IP', 'payout.ip', p.ip, { num: true, min: 0 })}
+            ${fieldHtml('Other rewards', 'payout.other', p.other, { wrap: 'f-wide' })}
+          </div>`)}
+        ${fieldHtml('Brief for players', 'brief', d.brief, { type: 'textarea', rows: 4 })}
+        ${fieldHtml('GM notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}`;
+    }
+    function setPath(obj, path, value) {
+      const parts = path.split('.');
+      let o = obj;
+      for (let i = 0; i < parts.length - 1; i++) {
+        const k = /^\d+$/.test(parts[i]) ? Number(parts[i]) : parts[i];
+        if (o[k] == null || typeof o[k] !== 'object') o[k] = /^\d+$/.test(parts[i + 1]) ? [] : {};
+        o = o[k];
       }
+      o[parts[parts.length - 1]] = value;
+    }
+    function itemInput(e) {
+      const el = e.target.closest ? e.target.closest('[data-f]') : null;
+      const it = findItem(app.editingId);
+      if (!el || !it) return;
+      if (e.type === 'change' && el.tagName !== 'SELECT' && el.type !== 'checkbox') return; // text fields already saved on input
+      if (e.type === 'input' && el.type === 'checkbox') return; // checkboxes save on change
+      const v = el.type === 'checkbox' ? el.checked : el.dataset.num ? (el.value === '' ? null : Number(el.value)) : el.value;
+      setPath(it.data, el.dataset.f, v);
+      if (it.kind === 'gig' && el.dataset.f === 'status' && v === 'completed' && !String(it.data.date || '').trim()) it.data.date = gigToday();
+      scheduleSave(it);
+      if (el.dataset.redraw) renderItemBody();
+    }
+    function itemAddRow(key) {
+      const it = findItem(app.editingId); if (!it) return;
+      if (!Array.isArray(it.data[key])) it.data[key] = [];
+      it.data[key].push(key === 'skills' ? { name: '', value: null } : { name: '', damage: '', notes: '' });
+      scheduleSave(it);
+      renderItemBody();
+      const rows = document.querySelectorAll(`#itemBody [data-f^="${key}."][data-f$=".name"]`);
+      rows[rows.length - 1]?.focus();
+    }
+    function itemRemoveRow(key, i) {
+      const it = findItem(app.editingId); if (!it || !Array.isArray(it.data[key])) return;
+      it.data[key].splice(i, 1);
+      scheduleSave(it);
+      renderItemBody();
+    }
+    function npcAutoHp() {
+      const it = findItem(app.editingId); if (!it) return;
+      const st = it.data.stats || {};
+      const max = 10 + 5 * Math.ceil((numOr(st.BODY, 0) + numOr(st.WILL, 0)) / 2);
+      const wasFull = it.data.hp == null || numOr(it.data.hp, 0) >= numOr(it.data.hpMax, 0);
+      it.data.hpMax = max;
+      if (wasFull || numOr(it.data.hp, 0) > max) it.data.hp = max;
+      scheduleSave(it);
+      renderItemBody();
+    }
+    function locToggleNpc(npcId, on) {
+      const it = findItem(app.editingId); if (!it) return;
+      const ids = new Set(Array.isArray(it.data.npcIds) ? it.data.npcIds : []);
+      if (on) ids.add(npcId); else ids.delete(npcId);
+      it.data.npcIds = [...ids];
+      scheduleSave(it);
+      renderItemBody();
+    }
+    // pictures are cropped to fit and stored with the card (square for NPCs, 16:9 for locations)
+    function itemImage(input, wide) {
+      const file = input.files && input.files[0];
+      input.value = '';
+      const it = findItem(app.editingId);
+      if (!file || !it) return;
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const W = wide ? 640 : 320, H = wide ? 360 : 320;
+        const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+        const sw = W / scale, sh = H / scale;
+        const canvas = document.createElement('canvas');
+        canvas.width = W; canvas.height = H;
+        canvas.getContext('2d').drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, 0, 0, W, H);
+        URL.revokeObjectURL(url);
+        it.data[wide ? 'image' : 'portrait'] = canvas.toDataURL('image/jpeg', 0.82);
+        scheduleSave(it);
+        renderItemBody();
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); flash('That file isn\'t a picture this browser can open.', false); };
+      img.src = url;
+    }
+    function itemImageClear() {
+      const it = findItem(app.editingId); if (!it) return;
+      delete it.data[it.kind === 'npc' ? 'portrait' : 'image'];
+      scheduleSave(it);
+      renderItemBody();
+    }
+
+    // ---------------------------------------------------------------------
+    // GM view (the sheet's own read-only view, live)
+    // ---------------------------------------------------------------------
+    function viewable() { return app.characters.map((ch, i) => ({ ch, i })).filter(x => x.ch.shareToken); }
+    function openViewer(i) {
+      const ch = app.characters[i];
+      if (!ch || !ch.shareToken) return;
+      app.viewerIndex = i;
+      const url = gmViewFor(ch.shareToken);
+      document.getElementById('viewerTitle').textContent = ch.handle;
+      document.getElementById('viewerOpen').href = url;
+      const frame = document.getElementById('viewerFrame');
+      if (frame.getAttribute('src') !== url) frame.setAttribute('src', url);
+      const list = viewable();
+      const pos = list.findIndex(x => x.i === i);
+      document.getElementById('viewerPrev').disabled = list.length < 2;
+      document.getElementById('viewerNext').disabled = list.length < 2;
+      document.getElementById('viewer').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      if (pos < 0) closeViewer();
+    }
+    function stepViewer(dir) {
+      const list = viewable();
+      if (list.length < 2) return;
+      const pos = list.findIndex(x => x.i === app.viewerIndex);
+      const next = list[(pos + dir + list.length) % list.length];
+      openViewer(next.i);
+    }
+    function closeViewer() {
+      document.getElementById('viewer').classList.add('hidden');
+      document.getElementById('viewerFrame').removeAttribute('src');
+      document.body.style.overflow = '';
+      app.viewerIndex = -1;
+    }
+    document.addEventListener('keydown', e => {
+      if (dialogResolve && e.key === 'Escape') { e.preventDefault(); dialogDone(false); return; }
+      if (document.getElementById('viewer').classList.contains('hidden')) {
+        if (e.key === 'Escape' && !document.getElementById('contactPicker').classList.contains('hidden')) { closeContactPicker(); return; }
+        if (e.key === 'Escape' && app.editingId) { closeItem(); return; }
+        if (e.key === 'Escape') closeSettings();
+        return;
+      }
+      if (e.key === 'Escape') closeViewer();
+      else if (e.key === 'ArrowLeft' && !/input|textarea/i.test(e.target.tagName)) stepViewer(-1);
+      else if (e.key === 'ArrowRight' && !/input|textarea/i.test(e.target.tagName)) stepViewer(1);
+    });
+
+    // ---------------------------------------------------------------------
+    // Settings
+    // ---------------------------------------------------------------------
+    function openSettings() {
+      document.getElementById('sheetUrlInput').value = getSheetUrl();
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+    function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
+    function saveSettings() {
+      const v = document.getElementById('sheetUrlInput').value.trim();
+      try {
+        if (!v || v === DEFAULT_SHEET_URL) localStorage.removeItem(SHEET_URL_KEY);
+        else { new URL(v); localStorage.setItem(SHEET_URL_KEY, v); }
+      } catch (_) { showToast('That doesn\'t look like a web address.', true); return; }
+      closeSettings();
+      renderDetail();
     }
 
     // ---------------------------------------------------------------------
     // Start
     // ---------------------------------------------------------------------
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && app.detail) closeDetail(); });
     function startRefreshing() {
       clearInterval(app.refreshTimer);
-      app.refreshTimer = setInterval(() => { if (app.user && !document.hidden) loadView(true); }, 8000); // backup for a missed ping, and party HP from sheets
+      app.refreshTimer = setInterval(() => { if (app.user && !document.hidden) { loadCharacters(true); if (app.tab === 'npcs' || app.editingId) loadPlayerContacts(true); } }, 10000);
     }
     document.addEventListener('visibilitychange', () => {
       if (document.hidden || !app.user) return;
-      loadView(true);
-      refreshAccountTheme();
+      loadCharacters(true);
+      refreshAccountTheme(); // picks up a theme change made on the sheet in another tab or site
     });
 
     function init() {
@@ -763,24 +1781,23 @@
         setAuthMsg('Couldn\'t load the database library. Check your connection and reload.');
         return;
       }
-      app.client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      app.client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { global: { fetch: keepaliveFetch } });
       app.client.auth.onAuthStateChange((event, session) => {
         const prev = app.user?.id || null;
         app.user = session?.user || null;
         renderAuthState();
         if (app.user && prev !== app.user.id) {
-          setTimeout(refreshAccountTheme, 0);
+          setTimeout(refreshAccountTheme, 0); // not awaited inside the auth callback
           setTimeout(loadCampaigns, 0);
           startRefreshing();
         }
         if (!app.user) {
-          app.campaigns = []; app.selectedId = null; app.view = null; app.viewFor = null; app.campaignsLoaded = false;
+          app.campaigns = []; app.characters = []; app.selectedId = null; app.charsFor = null;
           clearInterval(app.refreshTimer);
-          closeDetail();
         }
       });
       renderAuthState();
-      renderCampaignList();
+      // in case the first sign-in event was missed
       app.client.auth.getSession().then(({ data }) => {
         const u = data?.session?.user || null;
         if (u && !app.user) {

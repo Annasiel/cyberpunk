@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cyberpunk RED // Player Portal</title>
   <script>
+    // Firefox for Android: lets the stylesheet keep the bottom tab bar steady (same check as the character sheet).
+    if (/Android/i.test(navigator.userAgent) && /Firefox\//.test(navigator.userAgent)) {
+      document.documentElement.classList.add('ff-android');
+    }
+  </script>
+  <script>
     // Theme before first paint: same saved choice as the character sheet, else the device setting.
     (function () {
       var t = null;
@@ -360,11 +366,13 @@
       const body = document.getElementById('detailBody');
       const keep = body ? body.scrollTop : 0;
       const pageY = window.scrollY;
+      const bodyY = document.body.scrollTop;
       const typing = document.activeElement && document.activeElement.id === 'npcSearch' ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
       renderDetail(); // also redraws the tabs (the HQ tab comes and goes with the GM's HQ)
       if (typing) { const el = document.getElementById('npcSearch'); if (el) { el.focus(); try { el.setSelectionRange(typing[0], typing[1]); } catch (_) { /* fine */ } } }
       if (app.detail) { renderDetailBody(); if (body) body.scrollTop = keep; }
       window.scrollTo(0, pageY);
+      document.body.scrollTop = bodyY;
     }
     // The GM's portal pings this campaign's channel each time it saves; reload straight away.
     function listenFor(campaignId) {
