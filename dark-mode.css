@@ -673,3 +673,26 @@ html.theme-dark .settings-x:where(body.page-sheet, body.page-portal, body.page-p
   html.theme-dark body:is(.page-portal, .page-player) .portal-tabs-top > .sheet-tab[aria-selected="true"] { background: #2b1517; color: #ff4d52; }
   html.theme-dark body:is(.page-portal, .page-player) .portal-tabs-top > .sheet-tab[aria-selected="true"]::before { background: #ff4d52; }
 }
+
+/* ======================= CHARACTER SHEET: SETTINGS ======================= */
+html.theme-dark #sheetSettingsModal .cloud-note { color: #a3a3ad; }
+html.theme-dark #sheetSettingsModal .cloud-note b { color: #ececf0; }
+html.theme-dark #sheetSettingsModal .cloud-msg { color: #ff4d52; }
+html.theme-dark #sheetSettingsModal button { background: #1c1c21; color: #ececf0; border-color: #55555f; }
+html.theme-dark #sheetSettingsModal button:hover:not(:disabled) { background: #ececf0; color: #111; border-color: #ececf0; }
+html.theme-dark #sheetSettingsModal button.btn-primary { background: #b20000; border-color: #b20000; color: #fff; }
+html.theme-dark #sheetSettingsModal button.btn-primary:hover:not(:disabled) { background: #8a0000; border-color: #8a0000; color: #fff; }
+html.theme-dark #sheetSettingsModal button.cloud-danger { border-color: #b20000; color: #ff4d52; }
+html.theme-dark #sheetSettingsModal button.cloud-danger:hover:not(:disabled) { background: #b20000; border-color: #b20000; color: #fff; }
+html.theme-dark #sheetSettingsModal button.cloud-close, html.theme-dark #sheetSettingsModal button.cloud-close:hover:not(:disabled) { background: #000; color: #fff; }
+html.theme-dark #sheetSettingsModal .cloud-list-item { background: #18181c; border-color: #3a3a42; border-left-color: #6b6b75; }
+html.theme-dark #sheetSettingsModal .cloud-list-item:nth-child(even) { background: #1f1f24; }
+html.theme-dark #sheetSettingsModal .cloud-list-item.is-current { background: #2b1517; border-left-color: #b20000; }
+html.theme-dark #sheetSettingsModal .cloud-list-meta { color: #8a8a94; }
+
+/* ======================= NET ARCHITECTURE: SETTINGS BUTTONS ======================= */
+html.theme-dark #cloud-modal button.btn-dark { background: #b20000; border-color: #b20000; color: #fff; }
+html.theme-dark #cloud-modal button.btn-dark:hover:not(:disabled) { background: #8a0000; border-color: #8a0000; color: #fff; }
+html.theme-dark #cloud-modal button.cloud-danger { border-color: #b20000; color: #ff4d52; }
+html.theme-dark #cloud-modal button.cloud-danger:hover:not(:disabled) { background: #b20000; border-color: #b20000; color: #fff; }
+html.theme-dark #cloud-modal button.cloud-close, html.theme-dark #cloud-modal button.cloud-close:hover:not(:disabled) { background: #000; color: #fff; }

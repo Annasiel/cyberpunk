@@ -783,35 +783,51 @@
 
   <!-- Sheet settings (opened from SETTINGS in the tab row) -->
   <div id="sheetSettingsModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4 no-print" data-no-autosave="true" role="dialog" aria-modal="true" aria-labelledby="sheetSettingsTitle" onclick="if (event.target === this) closeSheetSettings()">
-    <div class="red-box max-w-lg w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)] max-h-[92vh] overflow-y-auto">
+    <div class="red-box set-box">
       <div class="section-bar">
-        <span id="sheetSettingsTitle">SHEET SETTINGS</span>
-        <button type="button" onclick="closeSheetSettings()" class="settings-x" aria-label="Close">&#10005; CLOSE</button>
+        <span id="sheetSettingsTitle">SETTINGS</span>
+        <button type="button" onclick="closeSheetSettings()" class="cloud-close" aria-label="Close">&#10005; CLOSE</button>
       </div>
-      <div class="p-4 space-y-3 text-xs">
-        <div class="settings-status">
-          <span id="sbStatusPill" class="bg-white border border-netred-border px-1.5 py-0.5 text-[9px] font-black uppercase text-netred-muted">CONNECTING...</span>
-          <span id="sbCurrentSheetBanner" class="text-[10px] font-bold text-netred-muted truncate">NOT IN CLOUD (SAVED ON THIS DEVICE)</span>
-        </div>
-        <div class="settings-group">
-          <div class="settings-label">Cloud</div>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" id="sbSaveBtn" onclick="saveToSupabase(false)" class="btn-red py-1 px-2 text-[10px]">CLOUD SAVE</button>
-            <button type="button" id="sbLoadBtn" onclick="closeSheetSettings(); openSupabaseLoadModal()" class="btn-outline py-1 px-2 text-[10px]">CLOUD LOAD</button>
-            <button type="button" id="sbDeleteActiveBtn" onclick="requestDeleteActiveCloudSheet()" class="btn-outline py-1 px-2 text-[10px] text-netred-crimson border-netred-crimson hidden" title="Delete currently linked cloud sheet">DELETE</button>
+      <div class="set-body">
+        <p id="setDbWarning" class="cloud-msg" hidden></p>
+        <div class="dark-box">
+          <div class="sub-section-bar"><span>THIS DEVICE</span></div>
+          <div class="dark-box-body">
+            <div class="cloud-row">
+              <button type="button" class="cloud-danger" onclick="closeSheetSettings(); openConfirmModal()" title="Start a blank sheet and clear the copy saved on this device">Clear Sheet</button>
+            </div>
           </div>
         </div>
-        <div class="settings-group">
-          <div class="settings-label">Share</div>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="closeSheetSettings(); openGmLinkModal()" class="btn-outline py-1 px-2 text-[10px]" title="Read-only, auto-updating link for your GM">GM LINK</button>
-            <button type="button" onclick="closeSheetSettings(); openCampaignModal()" class="btn-outline py-1 px-2 text-[10px]" title="Add this character to your GM's campaign">CAMPAIGNS</button>
+        <div id="setSignInBox" class="dark-box" hidden>
+          <div class="sub-section-bar"><span>CLOUD</span><span class="sub-section-bar-meta">SIGNED OUT</span></div>
+          <div class="dark-box-body">
+            <div class="cloud-row"><button type="button" class="btn-primary" onclick="closeSheetSettings(); openSupabaseConfigModal()">Sign In</button></div>
           </div>
         </div>
-        <div class="settings-group">
-          <div class="settings-label">This device</div>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="closeSheetSettings(); openConfirmModal()" class="btn-outline py-1 px-2 text-[10px] text-netred-crimson border-netred-crimson" title="Start a blank sheet and clear the copy saved on this device">CLEAR SHEET</button>
+        <div id="setSheetBox" class="dark-box">
+          <div class="sub-section-bar"><span>THIS CHARACTER</span><span id="sbCurrentSheetBanner" class="sub-section-bar-meta">LOCAL ONLY</span></div>
+          <div class="dark-box-body">
+            <p class="cloud-note">On screen: <b id="setSheetName">EDGERUNNER</b>.</p>
+            <div class="cloud-row">
+              <button type="button" id="sbSaveBtn" class="btn-primary" onclick="saveToSupabase(false)">Save To Cloud</button>
+              <button type="button" id="sbSaveNewBtn" onclick="saveToSupabase(true)" title="Save what's on screen as a separate cloud sheet">Save As Copy</button>
+            </div>
+          </div>
+        </div>
+        <div id="setShareBox" class="dark-box">
+          <div class="sub-section-bar"><span>SHARE</span></div>
+          <div class="dark-box-body">
+            <p id="setShareNote" class="cloud-note">Save to the cloud first, then you can share a GM link.</p>
+            <div class="cloud-row">
+              <button type="button" id="setGmLinkBtn" onclick="closeSheetSettings(); openGmLinkModal()" title="Read-only, auto-updating link for your GM">GM Link</button>
+              <button type="button" onclick="closeSheetSettings(); openCampaignModal()" title="Add this character to your GM's campaign">Campaigns</button>
+            </div>
+          </div>
+        </div>
+        <div id="setListBox" class="dark-box">
+          <div class="sub-section-bar"><span>MY CLOUD SHEETS</span><span id="sbLoadCountBadge" class="sub-section-bar-meta"></span></div>
+          <div class="dark-box-body">
+            <div id="sbSheetsListContainer" class="cloud-list"><p class="cloud-note">Loading...</p></div>
           </div>
         </div>
       </div>
@@ -832,32 +848,6 @@
           </div>
         </form>
       </section>
-  </div>
-
-  <!-- Supabase Cloud Load / Manage Sheets Modal -->
-  <div id="supabaseLoadModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4">
-    <div class="red-box max-w-2xl w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)] max-h-[88vh] flex flex-col">
-      <div class="section-bar">
-        <span>CLOUD CHARACTER SHEETS</span>
-        <span id="sbLoadCountBadge">0 SAVED</span>
-      </div>
-      <div class="p-3 space-y-2.5 flex-1 overflow-y-auto text-xs">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-300 pb-2">
-          <input id="sbSearchInput" type="text" placeholder="Filter by Handle or Role..." oninput="renderSupabaseSheetsList()" class="field-input flex-1 min-w-[180px] py-1" />
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="fetchSupabaseSheets()" class="btn-outline py-1 px-2 text-[10px]">REFRESH</button>
-            <button id="sbSaveNewBtn" type="button" onclick="saveToSupabase(true)" class="btn-red py-1 px-2 text-[10px]">+ SAVE AS NEW</button>
-          </div>
-        </div>
-        <div id="sbSheetsListContainer" class="space-y-1.5">
-          <div class="py-6 text-center text-netred-muted italic">Loading cloud sheets...</div>
-        </div>
-      </div>
-      <div class="p-3 border-t border-gray-300 flex items-center justify-between gap-2 bg-netred-subpanel">
-        <span id="sbActiveCloudLabel" class="text-[10px] font-black uppercase text-netred-muted truncate">NO ACTIVE CLOUD RECORD</span>
-        <button type="button" onclick="closeSupabaseLoadModal()" class="btn-outline">CLOSE</button>
-      </div>
-    </div>
   </div>
 
   <!-- Outer Blueprint Container -->
@@ -7206,8 +7196,7 @@
       clearTimeout(autosaveDebounceTimer);
       const banner = document.getElementById('sbCurrentSheetBanner');
       if (banner) {
-        const shortId = String(activeCloudSheetId).slice(0, 8);
-        banner.textContent = `LINKED: ${shortId}... [UNSAVED CHANGES — AUTOSAVING...]`;
+        banner.textContent = 'SAVING...';
       }
 
       autosaveDebounceTimer = setTimeout(() => {
@@ -7532,7 +7521,7 @@
           if (event === 'SIGNED_IN' && cloudSaveDirty) setTimeout(scheduleCloudAutosave, 0);
           updateSupabaseUiStatus();
           if (typeof ensureContactLinks === 'function') setTimeout(() => ensureContactLinks(), 0);
-          if (!document.getElementById('supabaseLoadModal')?.classList.contains('hidden')) {
+          if (!document.getElementById('sheetSettingsModal')?.classList.contains('hidden')) {
             renderSupabaseSheetsList();
           }
           // a home-page link to one of your characters
@@ -7562,33 +7551,46 @@
     }
 
     function updateCloudSheetBanner() {
-      const banner = document.getElementById('sbCurrentSheetBanner');
-      const modalLabel = document.getElementById('sbActiveCloudLabel');
-      const deleteActiveBtn = document.getElementById('sbDeleteActiveBtn');
-
-      let text = 'NOT IN CLOUD (SAVED ON THIS DEVICE)';
-      const canDeleteActive = Boolean(activeCloudSheetId && isActiveSheetOwnedByCurrentUser());
-
-      if (activeCloudSheetId) {
-        const shortId = String(activeCloudSheetId).slice(0, 8);
-        const liveDot = isRealtimeSubscribed
-          ? ' • LIVE SYNC'
-          : (activeCloudPollTimer ? ' • LIVE POLLING' : '');
-        const modeTag = String(activeCloudSheetId).startsWith('local_')
-          ? 'THIS BROWSER ONLY • AUTOSAVE ON'
-          : (isActiveSheetOwnedByCurrentUser()
-              ? `AUTOSAVE ON${liveDot}`
-              : (currentSupabaseUser ? `READ-ONLY SHARED${liveDot}` : `READ-ONLY${liveDot}`));
-        text = `CLOUD SHEET [${modeTag}]`;
+      const signedIn = Boolean(currentSupabaseUser);
+      const linked = Boolean(activeCloudSheetId);
+      const isLocal = linked && String(activeCloudSheetId).startsWith('local_');
+      let text = 'LOCAL ONLY';
+      if (linked) {
+        const live = isRealtimeSubscribed ? ' \u2022 LIVE SYNC' : (activeCloudPollTimer ? ' \u2022 LIVE POLLING' : '');
+        text = isLocal
+          ? 'THIS BROWSER ONLY'
+          : (isActiveSheetOwnedByCurrentUser() ? `AUTOSAVE ON${live}` : `READ-ONLY${live}`);
       }
 
+      const byId = (id) => document.getElementById(id);
+      const show = (id, on) => { const el = byId(id); if (el) el.hidden = !on; };
+      const banner = byId('sbCurrentSheetBanner');
       if (banner) banner.textContent = text;
-      if (modalLabel) modalLabel.textContent = text;
-      if (deleteActiveBtn) {
-        deleteActiveBtn.classList.toggle('hidden', !canDeleteActive);
-        if (!canDeleteActive) {
-          deleteActiveBtn.textContent = 'DELETE';
-        }
+      const name = byId('setSheetName');
+      if (name) name.textContent = String(state?.identity?.handle || '').trim() || 'Edgerunner';
+      const saveBtn = byId('sbSaveBtn');
+      if (saveBtn) {
+        saveBtn.textContent = linked ? 'Save Now' : 'Save To Cloud';
+      }
+      show('sbSaveNewBtn', linked);
+
+      const canShare = gmLinkReady();
+      show('setShareNote', !canShare);
+      const gmBtn = byId('setGmLinkBtn');
+      if (gmBtn) gmBtn.disabled = !canShare;
+
+      const offline = !sbClient;
+      show('setSignInBox', !signedIn && !offline);
+      show('setSheetBox', signedIn || offline);
+      show('setShareBox', signedIn);
+      show('setListBox', signedIn || offline || getLocalFallbackSheets().length > 0);
+
+      const warning = byId('setDbWarning');
+      if (warning) {
+        warning.textContent = offline
+          ? 'Couldn\u2019t reach the cloud service. Check your connection and reload.'
+          : (supabaseSchemaWarning ? 'The cloud database reported a permission error.' : '');
+        warning.hidden = !warning.textContent;
       }
     }
 
@@ -7647,10 +7649,18 @@
     }
 
     function openSheetSettings() {
+      pendingDeleteCloudId = null;
       updateSupabaseUiStatus();
       document.getElementById('sheetSettingsModal')?.classList.remove('hidden');
+      if (sbClient) {
+        fetchSupabaseSheets();
+      } else {
+        cachedCloudSheets = getLocalFallbackSheets();
+        renderSupabaseSheetsList();
+      }
     }
     function closeSheetSettings() {
+      pendingDeleteCloudId = null;
       document.getElementById('sheetSettingsModal')?.classList.add('hidden');
     }
     // SIGN IN / SIGN OUT tab
@@ -7901,7 +7911,7 @@
         }
         supabaseSchemaWarning = false;
         updateSupabaseUiStatus();
-        if (!document.getElementById('supabaseLoadModal')?.classList.contains('hidden')) {
+        if (!document.getElementById('sheetSettingsModal')?.classList.contains('hidden')) {
           await fetchSupabaseSheets();
         }
         if (!isAutosave) {
@@ -7938,16 +7948,12 @@
       }
     }
 
-    async function openSupabaseLoadModal() {
-      pendingDeleteCloudId = null;
-      updateSupabaseUiStatus();
-      document.getElementById('supabaseLoadModal')?.classList.remove('hidden');
-      await fetchSupabaseSheets();
+    function openSupabaseLoadModal() {
+      openSheetSettings();
     }
 
     function closeSupabaseLoadModal() {
-      pendingDeleteCloudId = null;
-      document.getElementById('supabaseLoadModal')?.classList.add('hidden');
+      closeSheetSettings();
     }
 
     function requestDeleteCloudSheet(sheetId) {
@@ -8013,7 +8019,7 @@
     async function fetchSupabaseSheets() {
       const container = document.getElementById('sbSheetsListContainer');
       if (!sbClient || !container) return;
-      container.innerHTML = `<div class="py-6 text-center text-netred-muted italic">Querying Supabase...</div>`;
+      if (!container.querySelector('.cloud-list-item')) container.innerHTML = '<p class="cloud-note">Loading...</p>';
 
       const cfg = getSavedSupabaseConfig();
       const localRows = getLocalFallbackSheets().map(r => ({
@@ -8053,7 +8059,7 @@
           renderSupabaseSheetsList();
         } else {
           console.error('Supabase fetch error:', err);
-          container.innerHTML = `<div class="py-4 px-3 border border-netred-crimson bg-[#fff4f4] text-netred-crimson font-bold text-center">Failed to load sheets: ${escapeHtml(msg || 'Verify RLS policies.')}</div>`;
+          container.innerHTML = `<p class="cloud-msg">Failed to load sheets: ${escapeHtml(msg || 'Verify RLS policies.')}</p>`;
         }
       }
     }
@@ -8063,65 +8069,30 @@
       const countBadge = document.getElementById('sbLoadCountBadge');
       if (!container) return;
 
-      const query = String(document.getElementById('sbSearchInput')?.value || '').trim().toLowerCase();
-      const filtered = cachedCloudSheets.filter(row => {
-        if (!query) return true;
-        return String(row.handle || '').toLowerCase().includes(query) ||
-               String(row.role || '').toLowerCase().includes(query);
-      });
-
-      filtered.sort((a, b) => {
-        const aMine = currentSupabaseUser && a.user_id === currentSupabaseUser.id ? 1 : 0;
-        const bMine = currentSupabaseUser && b.user_id === currentSupabaseUser.id ? 1 : 0;
-        if (aMine !== bMine) return bMine - aMine;
-        return new Date(b.updated_at || 0) - new Date(a.updated_at || 0);
-      });
-
-      if (countBadge) countBadge.textContent = `${filtered.length} SAVED`;
-
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="py-6 text-center text-netred-muted italic">No matching character sheets found.</div>`;
+      const rows = [...cachedCloudSheets].sort((a, b) => new Date(b.updated_at || 0) - new Date(a.updated_at || 0));
+      if (countBadge) countBadge.textContent = String(rows.length);
+      if (rows.length === 0) {
+        container.innerHTML = '<p class="cloud-note">No cloud sheets yet.</p>';
         return;
       }
 
-      container.innerHTML = filtered.map(row => {
+      container.innerHTML = rows.map(row => {
+        const id = escapeHtml(row.id);
         const isLocal = String(row.id).startsWith('local_');
-        const isMine = !isLocal && currentSupabaseUser && row.user_id === currentSupabaseUser.id;
-        const isActive = activeCloudSheetId === row.id;
-        const isPendingDelete = pendingDeleteCloudId === row.id;
-        const updatedText = row.updated_at ? new Date(row.updated_at).toLocaleString() : 'Unknown';
-        const badgeHtml = isLocal
-          ? `<span class="bg-netred-border text-white px-1.5 py-0.5 text-[9px] font-black uppercase">LOCAL</span>`
-          : (isMine
-              ? `<span class="bg-netred-crimson text-white px-1.5 py-0.5 text-[9px] font-black uppercase">YOUR SHEET</span>`
-              : `<span class="bg-gray-200 text-netred-ink px-1.5 py-0.5 text-[9px] font-black uppercase">SHARED</span>`);
-
-        const actionButtonsHtml = isPendingDelete
-          ? `
-            <button type="button" onclick="requestDeleteCloudSheet('${escapeHtml(row.id)}')" class="btn-red py-1 px-2 text-[10px]">CONFIRM DELETE</button>
-            <button type="button" onclick="cancelDeleteCloudSheet()" class="btn-outline py-1 px-2 text-[10px]">CANCEL</button>
-          `
-          : `
-            <button type="button" onclick="loadSheetFromSupabase('${escapeHtml(row.id)}')" class="btn-red py-1 px-2.5 text-[10px]">LOAD</button>
-            ${(isMine || isLocal) ? `<button type="button" onclick="requestDeleteCloudSheet('${escapeHtml(row.id)}')" class="btn-outline py-1 px-2 text-[10px] text-netred-crimson border-netred-crimson">DELETE</button>` : ''}
-          `;
-
+        const isCurrent = activeCloudSheetId === row.id;
+        const confirmDelete = pendingDeleteCloudId === row.id;
+        const updated = row.updated_at ? new Date(row.updated_at).toLocaleString() : 'UNKNOWN';
+        const meta = [isCurrent ? 'ON SCREEN' : '', isLocal ? 'THIS BROWSER ONLY' : '', row.role || 'Solo', `UPDATED ${updated}`]
+          .filter(Boolean).join(' \u00b7 ').toUpperCase();
         return `
-          <div class="border ${isActive ? 'border-netred-crimson bg-[#fff5f5]' : 'border-netred-border bg-white'} p-2.5 flex flex-wrap items-center justify-between gap-2">
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="font-black text-xs uppercase text-netred-ink">${escapeHtml(row.handle || 'Edgerunner')}</span>
-                ${badgeHtml}
-                ${isActive ? '<span class="text-[9px] font-black uppercase text-netred-crimson">[ACTIVE]</span>' : ''}
-              </div>
-              <div class="text-[11px] font-bold text-netred-crimson truncate">${escapeHtml(row.role || 'Solo')}</div>
-              <div class="text-[10px] text-netred-muted">ID: ${escapeHtml(String(row.id).slice(0, 12))}... &bull; Updated: ${escapeHtml(updatedText)}</div>
+          <div class="cloud-list-item${isCurrent ? ' is-current' : ''}">
+            <div class="cloud-list-main">
+              <div class="cloud-list-title">${escapeHtml(row.handle || 'Edgerunner')}</div>
+              <div class="cloud-list-meta">${escapeHtml(meta)}</div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              ${actionButtonsHtml}
-            </div>
-          </div>
-        `;
+            ${isCurrent ? '' : `<button type="button" onclick="loadSheetFromSupabase('${id}')">Load</button>`}
+            <button type="button" class="${confirmDelete ? 'btn-primary' : 'cloud-danger'}" onclick="requestDeleteCloudSheet('${id}')">${confirmDelete ? 'Confirm Delete' : 'Delete'}</button>
+          </div>`;
       }).join('');
     }
 
