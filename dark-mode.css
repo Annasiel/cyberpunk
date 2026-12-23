@@ -704,7 +704,10 @@ html.theme-dark .cp-select-menu .cp-select-item.is-active { background: #b20000;
 /* ======================= CHARACTER SHEET: WEAPON CARDS ======================= */
 html.theme-dark #weaponsBody > .wpn-card.dark-box, html.theme-dark #weaponsBody > .wpn-card.dark-box:nth-child(even) { background: var(--dm-panel); border-color: var(--dm-line); }
 html.theme-dark .wpn-line { background: var(--dm-panel); border-color: var(--dm-line-soft); }
-html.theme-dark .wpn-label, html.theme-dark .wpn-preview, html.theme-dark .wpn-source { color: var(--dm-muted); }
+html.theme-dark .wpn-label, html.theme-dark .wpn-source { color: var(--dm-muted); }
 html.theme-dark #weaponsBody textarea.field-input.wpn-notes { background: var(--dm-field); }
-html.theme-dark #weaponsBody .wpn-options .wpn-box { border-color: var(--dm-line-soft) !important; }
+html.theme-dark #weaponsBody .wpn-options input.field-input.wpn-box { background: var(--dm-field); border-color: var(--dm-line-soft) !important; }
+html.theme-dark .wpn-options { border-color: #4a2428; }
 html.theme-dark .wpn-check { color: var(--dm-ink); }
+html.theme-dark .wpn-adv { background: #1a1214; border-color: var(--dm-red); }
+html.theme-dark .wpn-adv .adv-head { color: #ff4d52; }

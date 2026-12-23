@@ -2793,11 +2793,24 @@ html.in-frame .sheet-tab.home-tab:where(body.page-sheet, body.page-portal, body.
 #weaponsBody .wpn-atk:hover { background: #fff; color: #b20000; }
 .wpn-body { display: flex; flex-direction: column; gap: 6px; padding: 8px; }
 .wpn-line { display: flex; flex-direction: column; gap: 6px; padding: 6px; background: #fff; border: 1px solid #d1d5db; min-width: 0; }
+.wpn-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.wpn-top .wpn-tabs { flex: 1; min-width: 0; }
+.wpn-adv { border: 1px solid #b20000; background: #fff5f5; }
+.wpn-adv .adv-head { padding: 7px 8px; color: #b20000; font-size: 10px; font-weight: 900; letter-spacing: .03em; }
+.wpn-options { display: flex; flex-direction: column; gap: 8px; padding: 8px; border-top: 1px solid #f0caca; }
+.wpn-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.wpn-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+#weaponsBody .wpn-options input.field-input.wpn-box { width: 100%; height: 30px; margin: 0; padding: 0 8px; border: 1px solid #d1d5db !important; background: #fff; font-size: 12px; font-weight: 700; }
+.wpn-check { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 900; text-transform: uppercase; cursor: pointer; }
+.wpn-check input { width: 14px; height: 14px; margin: 0; accent-color: #b20000; }
+.wpn-mode-actions { display: flex; align-items: stretch; gap: 6px; }
+.wpn-mode-actions .cp-select-wrap, .wpn-mode-actions .cp-select-btn { width: 100%; }
+#weaponsBody .wpn-mode-actions .cp-select-btn, #weaponsBody .wpn-mode-actions button.btn-outline { height: 30px; min-height: 30px; margin: 0; font-size: 10px; text-transform: uppercase; }
+#weaponsBody .wpn-mode-actions button.btn-outline { padding: 0 10px; white-space: nowrap; }
 .wpn-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
 #weaponsBody .wpn-tab { padding: 3px 10px; font-size: 10px; }
 .wpn-row { display: flex; align-items: center; gap: 6px; }
 .wpn-grow { flex: 1 1 0; min-width: 0; }
-#weaponsBody .wpn-toggle { flex: 0 0 auto; padding: 4px 6px; font-size: 9px; }
 .wpn-inc { flex: 0 0 auto; width: auto !important; padding: 2px 5px !important; font-size: 9px; opacity: .65; cursor: default; }
 .wpn-stats { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; }
 .wpn-stat { display: flex; align-items: center; gap: 4px; }
@@ -2806,14 +2819,8 @@ html.in-frame .sheet-tab.home-tab:where(body.page-sheet, body.page-portal, body.
 #weaponsBody input.field-input.wpn-in.wpn-dmg { width: 44px; }
 #weaponsBody input.field-input.wpn-in[readonly] { cursor: default; }
 #weaponsBody textarea.field-input.wpn-notes { width: 100%; min-width: 0; padding: 4px 6px; font-size: 11px; background: #f8f8f8; }
-.wpn-preview, .wpn-source { font-size: 10px; line-height: 1.4; color: #6b6b72; }
+.wpn-source { font-size: 10px; line-height: 1.4; color: #6b6b72; }
 .wpn-magrow { flex-wrap: wrap; row-gap: 6px; }
 .wpn-actions { display: flex; gap: 4px; margin-left: auto; }
 #weaponsBody .wpn-actions button { padding: 4px 10px; font-size: 10px; }
-.wpn-options > .wpn-row > .wpn-label { min-width: 70px; }
-.wpn-options textarea { width: 100%; }
-#weaponsBody .wpn-options .wpn-box { border: 1px solid #d1d5db !important; }
-.wpn-card .field-input.wpn-short { width: 64px; text-align: center; font-weight: 700; }
-.wpn-check { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 900; text-transform: uppercase; cursor: pointer; }
-.wpn-check input { accent-color: #b20000; }
 @media (max-width: 640px) { #weaponsBody input.field-input.wpn-in { padding: 6px 2px; font-size: 12px; } #weaponsBody textarea.field-input.wpn-notes { font-size: 12px; } }
