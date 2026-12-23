@@ -723,7 +723,7 @@ html.theme-dark body.page-netarch .cp-select-wrap .cp-select-btn:hover:not(:disa
 html.theme-dark body.page-netarch .cp-select-wrap .cp-select-btn:disabled { background: #26262c; }
 
 /* ======================= CHARACTER SHEET: STANDARD STYLE ======================= */
-html.theme-dark body.page-sheet .dark-box:not(.skill-group):not(#_) { background: #2a2a31; border-color: var(--dm-line); }
+html.theme-dark body.page-sheet .dark-box:not(.skill-group):not(#_) { background: var(--dm-panel); border-color: var(--dm-line); }
 html.theme-dark body.page-sheet .dark-box .cw-row:not(#_), html.theme-dark body.page-sheet #weaponsBody .wpn-line:not(#_) { background: transparent; border: 0; }
 html.theme-dark body.page-sheet .dark-box:not(.skill-group) input:not([type="checkbox"]):not([type="radio"]):not(#_),
 html.theme-dark body.page-sheet .dark-box:not(.skill-group) textarea:not(#_),
@@ -744,3 +744,13 @@ html.theme-dark body.page-sheet .tab-panel #initiativeDisplay:not(#_) { backgrou
 html.theme-dark body.page-sheet .tab-panel [data-breakdown-trigger="true"]:hover:not(#_),
 html.theme-dark body.page-sheet .tab-panel #initiativeDisplay:hover:not(#_) { background: #b20000 !important; color: #fff !important; }
 html.theme-dark body.page-sheet .tab-panel #currentLuckInput:not(#_) { background: #141418 !important; border: 0 !important; }
+
+/* typed fields, value tiles and dropdowns blend into the box */
+html.theme-dark body.page-sheet .tab-panel input:not([type="checkbox"]):not([type="radio"]):not(.skill-group input):not(#_):not(#__),
+html.theme-dark body.page-sheet .tab-panel textarea:not(#_):not(#__),
+html.theme-dark body.page-sheet #weaponsBody .wpn-stat:not(#_):not(#__),
+html.theme-dark body.page-sheet .tab-panel .cp-select-wrap .cp-select-btn:not(#_):not(#__) { background-color: transparent !important; }
+html.theme-dark body.page-sheet .tab-panel input:not([type="checkbox"]):not([type="radio"]):not([readonly]):not(.skill-group input):focus:not(#_):not(#__),
+html.theme-dark body.page-sheet .tab-panel textarea:not([readonly]):focus:not(#_):not(#__),
+html.theme-dark body.page-sheet .tab-panel .cp-select-wrap .cp-select-btn:hover:not(:disabled):not(#_):not(#__),
+html.theme-dark body.page-sheet .tab-panel .cp-select-wrap.open .cp-select-btn:not(#_):not(#__) { background-color: #2a1417 !important; }

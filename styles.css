@@ -2838,8 +2838,8 @@ body.page-netarch .cp-select-wrap .cp-select-btn:disabled { background: #e6e6e8;
 body.page-netarch .cp-select-wrap .cp-select-btn:focus-visible { border-color: #b20000; }
 
 /* ======================= CHARACTER SHEET: STANDARD STYLE ======================= */
-/* Light grey cards, white controls, no lines on small things. Skills stay white / grey striped. */
-body.page-sheet .dark-box:not(.skill-group):not(#_) { background: #e4e4e9; border: 1px solid #111; }
+/* White cards, white dropdowns, light grey fields and tiles. Skills stay white / grey striped. */
+body.page-sheet .dark-box:not(.skill-group):not(#_) { background: #fff; border: 1px solid #111; }
 body.page-sheet .dark-box:not(#_) > .sub-section-bar { border-bottom: 0; }
 
 /* rows inside cards: no white boxes, no outlines */
@@ -2847,23 +2847,19 @@ body.page-sheet .dark-box .cw-row, body.page-sheet #weaponsBody .wpn-line { back
 body.page-sheet .dark-box .cyberware-dropdown-container > * + * { margin-top: 10px; }
 body.page-sheet #weaponsBody .wpn-body { gap: 10px; }
 
-/* fields and dropdowns are white on grey cards */
+/* typed fields are light grey so they show on white cards; dropdowns are white */
 body.page-sheet .dark-box:not(.skill-group) input:not([type="checkbox"]):not([type="radio"]):not(#_),
-body.page-sheet .dark-box:not(.skill-group) textarea:not(#_),
-body.page-sheet .dark-box:not(.skill-group) .cp-select-wrap .cp-select-btn:not(#_) { background-color: #fff; }
-body.page-sheet .dark-box:not(.skill-group) .cp-select-wrap .cp-select-btn:hover:not(:disabled):not(#_),
-body.page-sheet .dark-box:not(.skill-group) .cp-select-wrap.open .cp-select-btn:not(#_) { background-color: #fff0f0; }
-body.page-sheet .dark-box:not(.skill-group) .cp-select-wrap .cp-select-btn:disabled:not(#_) { background-color: #f2f2f4; }
+body.page-sheet .dark-box:not(.skill-group) textarea:not(#_) { background-color: #f2f2f4; }
 body.page-sheet #weaponsBody .wpn-head input.wpn-name:not(#_) { background: transparent !important; }
 
 /* secondary buttons: flat fill, no outline */
 body.page-sheet .tab-panel .btn-outline { border-color: transparent; background-color: #ececef; }
-body.page-sheet .tab-panel .dark-box .btn-outline { background-color: #fff; }
+body.page-sheet .tab-panel .dark-box .btn-outline { background-color: #ececef; }
 body.page-sheet .tab-panel .btn-outline:hover:not(:disabled) { background-color: #111; color: #fff; }
 
 /* weapon values as tiles */
 body.page-sheet #weaponsBody .wpn-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); gap: 8px; }
-body.page-sheet #weaponsBody .wpn-stat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 44px; padding: 3px 4px; background: #fff; min-width: 0; }
+body.page-sheet #weaponsBody .wpn-stat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 44px; padding: 3px 4px; background: #f2f2f4; min-width: 0; }
 body.page-sheet #weaponsBody .wpn-stat .wpn-label { color: #b20000; font-size: 10px; letter-spacing: .1em; }
 body.page-sheet #weaponsBody .wpn-stat input.field-input.wpn-in:not(#_) { width: 100%; padding: 0; background: transparent; font-size: 16px; font-weight: 900; }
 body.page-sheet #weaponsBody .wpn-magrow { flex-wrap: nowrap; align-items: stretch; }
@@ -2891,4 +2887,19 @@ body.page-sheet .tab-panel #initiativeDisplay:not(#_) { background: #fff0f0 !imp
 body.page-sheet .tab-panel [data-breakdown-trigger="true"]:hover:not(#_),
 body.page-sheet .tab-panel #initiativeDisplay:hover:not(#_) { background: #b20000 !important; color: #fff !important; }
 /* current LUCK is typed, not tapped, so it looks like any other field */
-body.page-sheet .tab-panel #currentLuckInput:not(#_) { background: #fff !important; border: 0 !important; }
+body.page-sheet .tab-panel #currentLuckInput:not(#_) { background: #f2f2f4 !important; border: 0 !important; }
+
+/* every dropdown is white (sheet and NET Architecture builder) */
+html:not(.theme-dark) body.page-sheet .cp-select-wrap .cp-select-btn:not(#_):not(#__),
+html:not(.theme-dark) body.page-netarch .cp-select-wrap .cp-select-btn:not(#_):not(#__) { background-color: #fff; }
+html:not(.theme-dark) body.page-sheet .cp-select-wrap .cp-select-btn:hover:not(:disabled):not(#_):not(#__),
+html:not(.theme-dark) body.page-sheet .cp-select-wrap.open .cp-select-btn:not(#_):not(#__),
+html:not(.theme-dark) body.page-netarch .cp-select-wrap .cp-select-btn:hover:not(:disabled):not(#_):not(#__),
+html:not(.theme-dark) body.page-netarch .cp-select-wrap.open .cp-select-btn:not(#_):not(#__) { background-color: #fff0f0; }
+
+/* typed fields, value tiles and dropdowns have no fill of their own: they disappear into the box */
+body.page-sheet .tab-panel input:not([type="checkbox"]):not([type="radio"]):not(.skill-group input):not(#_):not(#__),
+body.page-sheet .tab-panel textarea:not(#_):not(#__),
+body.page-sheet #weaponsBody .wpn-stat:not(#_):not(#__) { background-color: transparent !important; }
+body.page-sheet .tab-panel input:not([type="checkbox"]):not([type="radio"]):not([readonly]):not(.skill-group input):focus:not(#_):not(#__),
+body.page-sheet .tab-panel textarea:not([readonly]):focus:not(#_):not(#__) { background-color: #fff0f0 !important; }
