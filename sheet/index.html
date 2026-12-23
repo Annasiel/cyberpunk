@@ -4879,8 +4879,17 @@
       if (weapons.length) {
         cards.push(gmSection('WEAPONS', `<table class="gm-table"><thead><tr><th>WEAPON</th><th>ATK</th><th>DMG</th><th>ROF</th><th>MAG</th></tr></thead><tbody>${weapons.map(w => {
           const idx = state.weapons.indexOf(w);
-          const sk = catalog.find(s => s.id === w.skillId);
-          return `<tr><td><b>${esc(w.name || '—')}</b>${sk ? `<em>${esc(sk.name)}</em>` : ''}${w.desc ? `<em>${esc(w.desc)}</em>` : ''}</td><td class="gm-num"${gmBreakdownAttrs(`weaponAtk_${idx}`)}>${esc(gmText(`weaponAtk_${idx}`) || '')}</td><td class="gm-num">${esc(w.dmg || '')}</td><td class="gm-num">${esc(String(w.rof ?? ''))}</td><td class="gm-num">${Number(w.magMax) ? `${Number(w.magCurr) || 0}/${Number(w.magMax)}` : '—'}</td></tr>`;
+          let atks = [];
+          try { atks = JSON.parse(document.getElementById(`weaponAtk_${idx}`)?.dataset.modeAtks || '[]'); } catch (_) { atks = []; }
+          const modes = weaponModes(w);
+          return modes.map((mode, i) => {
+            const sk = catalog.find(s => s.id === mode.skillId);
+            const mag = mode !== w && mode.own ? mode : w;
+            const active = mode === activeMode(w);
+            const title = modes.length > 1 ? `${w.name || '\u2014'} \u00b7 ${modeLabel(w, i)}` : (w.name || '\u2014');
+            const notes = [modes.length > 1 ? mode.notes : '', i === 0 ? w.desc : ''].filter(Boolean).map(t => `<em>${esc(t)}</em>`).join('');
+            return `<tr><td><b>${esc(title)}</b>${sk ? `<em>${esc(sk.name)}</em>` : ''}${notes}</td><td class="gm-num"${active ? gmBreakdownAttrs(`weaponAtk_${idx}`) : ''}>${esc((active ? gmText(`weaponAtk_${idx}`) : atks[i]) || '')}</td><td class="gm-num">${esc(mode.dmg || '')}</td><td class="gm-num">${esc(String(mode.rof ?? ''))}</td><td class="gm-num">${Number(mag.magMax) ? `${Number(mag.magCurr) || 0}/${Number(mag.magMax)}` : '\u2014'}</td></tr>`;
+          }).join('');
         }).join('')}</tbody></table>`, 'gm-span'));
       }
 
@@ -6882,7 +6891,7 @@
       (state.weapons || []).forEach((w, idx) => {
         const atkEl = document.getElementById(`weaponAtk_${idx}`);
         if (!atkEl) return;
-        const skDef = getAllSkillsCatalog().find(s => s.id === w.skillId);
+        const skDef = getAllSkillsCatalog().find(s => s.id === activeMode(w).skillId);
         const statVal = skDef ? (d.effectiveStats[skDef.stat] || 0) : 0;
         const rawLvl = skDef ? (Number(state.skills[skDef.id]) || 0) : 0;
         const hasSkillChip = skDef && (d.installedSkillChips || []).some(c => c.skillId === skDef.id);
@@ -6892,6 +6901,16 @@
         const weapMod = Number(w.mod) || 0;
         const totalAtk = statVal + effLvl + cwBonus + drugBonus + soloPrecisionBonus + weapMod + d.woundPenalty;
         atkEl.textContent = totalAtk >= 0 ? `+${totalAtk}` : String(totalAtk);
+        atkEl.dataset.modeAtks = JSON.stringify(weaponModes(w).map(mode => {
+          const sk = getAllSkillsCatalog().find(s => s.id === mode.skillId);
+          let total = weapMod + soloPrecisionBonus + d.woundPenalty;
+          if (sk) {
+            const lvl = Number(state.skills[sk.id]) || 0;
+            const chip = (d.installedSkillChips || []).some(c => c.skillId === sk.id);
+            total += (d.effectiveStats[sk.stat] || 0) + (chip ? Math.max(lvl, 3) : lvl) + (d.cwSkillBonuses[sk.id] || 0) + (d.drugEffects?.skillMods?.[sk.id] || 0);
+          }
+          return total >= 0 ? `+${total}` : String(total);
+        }));
 
         // same breakdown pop-up as the skills
         const sgn = n => `${n >= 0 ? '+' : ''}${n}`;
@@ -8497,7 +8516,6 @@
             <div class="text-[8px] font-black uppercase tracking-wider text-netred-crimson mb-0.5">CURR</div>
             ${stat === 'LUCK' ? `<div class="flex gap-1">
               <input id="currentLuckInput" type="number" min="0" max="10" value="${Number(state.currentLuck) || 0}" oninput="updateCurrentLuck(this.value)" class="w-full min-w-0 border-[1.5px] border-netred-crimson bg-[#fff4f4] py-1.5 text-center font-black text-lg text-netred-crimson px-0.5 leading-none outline-none" title="Current Luck (spend during play)" />
-              <button type="button" onclick="resetCurrentLuck()" class="btn-outline px-1 text-[9px] no-print" title="Refill to your LUCK stat">MAX</button>
             </div>` : `<button type="button" id="statEff_${stat}" data-breakdown-trigger="true" class="w-full border-[1.5px] border-netred-crimson bg-[#fff4f4] py-2 text-lg font-black text-netred-crimson leading-none flex items-center justify-center cursor-pointer hover:bg-netred-crimson hover:text-white transition-colors" title="Click to view ${stat} breakdown">0</button>`}
           </div>
           <div class="w-full mt-1.5 flex items-center justify-start gap-1">
@@ -8804,19 +8822,23 @@
     function updateWeapon(idx, field, val) {
       const w = state.weapons[idx];
       if (!w) return;
-      if (['rof', 'magCurr', 'magMax', 'mod'].includes(field)) {
-        w[field] = Number(val) || 0;
+      // name, mod and description belong to the weapon; the rest to the mode or magazine in use
+      const m = activeMode(w);
+      const target = ['skillId', 'dmg', 'rof', 'rounds', 'notes'].includes(field) ? m
+        : (['magCurr', 'magMax'].includes(field) ? magOf(w) : w);
+      if (['rof', 'magCurr', 'magMax', 'mod', 'rounds'].includes(field)) {
+        target[field] = Number(val) || 0;
+      } else if (field === 'modeName') {
+        if (m === w) w.modeName = val; else m.name = val;
+        const chip = document.getElementById(`weaponMode_${idx}_${Number(w.mode) || 0}`);
+        if (chip) chip.textContent = modeLabel(w, Number(w.mode) || 0);
       } else {
-        w[field] = val;
+        target[field] = val;
       }
-      if (['skillId', 'magMax', 'dmg'].includes(field)) {
+      if (field === 'skillId' || field === 'magMax') {
         const row = document.getElementById(`weaponAmmo_${idx}`);
         if (row) row.hidden = !usesAmmo(w);
-        const cal = document.getElementById(`weaponCaliber_${idx}`);
-        if (cal && !w.caliber && cal.value !== weaponCaliber(w)) {
-          cal.value = weaponCaliber(w);
-          syncCustomSelect(cal);
-        }
+        refreshWeaponAmmoSelects();
       }
       recalculateAll();
     }
@@ -8866,11 +8888,13 @@
 
       const allSkills = getAllSkillsCatalog();
       weapons.forEach((w, idx) => {
+        const m = activeMode(w);
+        const mag = magOf(w);
         const card = document.createElement('div');
         card.className = 'dark-box md:border-0 md:border-b md:border-gray-300 bg-netred-subpanel md:bg-transparent p-2.5 md:p-0 md:pb-1.5 space-y-2 md:space-y-0 md:grid md:grid-cols-12 md:gap-1.5 md:items-center text-xs';
         const skillOptions = WEAPON_SKILL_IDS.map(skId => {
           const def = allSkills.find(s => s.id === skId);
-          return `<option value="${skId}" ${w.skillId === skId ? 'selected' : ''}>${def ? def.name : skId}</option>`;
+          return `<option value="${skId}" ${m.skillId === skId ? 'selected' : ''}>${def ? def.name : skId}</option>`;
         }).join('');
 
         card.innerHTML = `
@@ -8891,18 +8915,18 @@
           <div class="grid grid-cols-4 gap-1.5 md:contents">
             <div class="md:col-span-1">
               <label class="block md:hidden text-[9px] font-black uppercase text-center text-netred-ink mb-0.5">DMG</label>
-              <input type="text" value="${escapeHtml(w.dmg)}" oninput="updateWeapon(${idx}, 'dmg', this.value)" class="field-input w-full text-center font-bold" />
+              <input type="text" value="${escapeHtml(m.dmg)}" oninput="updateWeapon(${idx}, 'dmg', this.value)" class="field-input w-full text-center font-bold" />
             </div>
             <div class="md:col-span-1">
               <label class="block md:hidden text-[9px] font-black uppercase text-center text-netred-ink mb-0.5">ROF</label>
-              <input type="number" min="1" value="${Number(w.rof) || 1}" oninput="updateWeapon(${idx}, 'rof', this.value)" class="field-input w-full text-center font-bold" />
+              <input type="number" min="1" value="${Number(m.rof) || 1}" oninput="updateWeapon(${idx}, 'rof', this.value)" class="field-input w-full text-center font-bold" />
             </div>
             <div class="col-span-2 md:col-span-2">
               <label class="block md:hidden text-[9px] font-black uppercase text-center text-netred-ink mb-0.5">MAG (CURR / MAX)</label>
               <div class="flex items-center justify-center gap-1">
-                <input type="number" min="0" value="${Number(w.magCurr) || 0}" id="weaponMag_${idx}" readonly tabindex="-1" title="Rounds loaded: use Reload to add more" class="field-input w-12 md:w-9 text-center font-bold px-0.5 cursor-default" />
+                <input type="number" min="0" value="${Number(mag.magCurr) || 0}" id="weaponMag_${idx}" readonly tabindex="-1" title="Rounds loaded: use Reload to add more" class="field-input w-12 md:w-9 text-center font-bold px-0.5 cursor-default" />
                 <span class="font-bold">/</span>
-                <input type="number" min="0" value="${Number(w.magMax) || 0}" oninput="updateWeapon(${idx}, 'magMax', this.value)" class="field-input w-12 md:w-9 text-center font-bold px-0.5" />
+                <input type="number" min="0" value="${Number(mag.magMax) || 0}" oninput="updateWeapon(${idx}, 'magMax', this.value)" class="field-input w-12 md:w-9 text-center font-bold px-0.5" />
               </div>
             </div>
           </div>
@@ -8921,11 +8945,12 @@
             </div>
           </div>
 
+          <div class="md:col-span-12">${weaponModesHtml(w, idx)}</div>
+
           <div class="md:col-span-12" id="weaponAmmo_${idx}" ${usesAmmo(w) ? '' : 'hidden'}>
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-[9px] font-black uppercase text-netred-ink">AMMO</span>
-              <div class="w-40"><select id="weaponCaliber_${idx}" onchange="setWeaponAmmo(${idx}, 'caliber', this.value)" class="field-input w-full text-[11px]" aria-label="Ammunition this weapon takes">${AMMO_CALIBERS.map(v => `<option value="${v}" ${v === weaponCaliber(w) ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
-              <div class="w-36"><select onchange="setWeaponAmmo(${idx}, 'ammoType', this.value)" class="field-input w-full text-[11px]" aria-label="Ammo type">${AMMO_TYPES.map(v => `<option value="${v}" ${v === (w.ammoType || 'Basic') ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+              <div class="flex-1 min-w-[12rem] max-w-xs"><select id="weaponAmmoSel_${idx}" onchange="chooseWeaponAmmo(${idx}, this.value)" class="field-input w-full text-[11px]" aria-label="Ammo from storage">${weaponAmmoOptions(w)}</select></div>
               <button type="button" onclick="fireWeapon(${idx})" class="btn-red py-0.5 px-3 text-[10px] no-print">FIRE</button>
               <button type="button" onclick="reloadWeapon(${idx})" class="btn-outline py-0.5 px-3 text-[10px] no-print">RELOAD</button>
             </div>
@@ -11396,12 +11421,14 @@
       const a = state.ammo?.[idx];
       if (!a) return;
       a[field] = field === 'qty' ? Math.max(0, Number(val) || 0) : val;
+      refreshWeaponAmmoSelects();
       scheduleCloudAutosave();
     }
     function renderAmmo() {
       const box = document.getElementById('ammoList');
       if (!box) return;
       const list = Array.isArray(state.ammo) ? state.ammo : [];
+      refreshWeaponAmmoSelects();
       if (list.length === 0) {
         box.innerHTML = '<div class="py-4 text-center text-xs text-netred-muted italic border border-dashed border-gray-300">No spare ammo.</div>';
         return;
@@ -11427,85 +11454,193 @@
       enhanceAllSelects(box);
     }
 
-    // ---------- Firing and reloading from Ammo Storage ----------
-    function usesAmmo(w) {
-      return Boolean(w) && !['melee_weapon', 'brawling', 'martial_arts'].includes(w.skillId) && Number(w.magMax) > 0;
+    // ---------- Firing modes ----------
+    // The weapon's own fields are its first mode; extra modes live in weapon.modes.
+    // A mode draws from the weapon's magazine unless it has its own (mode.own).
+    const MODE_PRESETS = {
+      autofire: { name: 'Autofire', skillId: 'autofire', dmg: '2d6', rof: 1, rounds: 10, notes: 'Multiply damage by how much you beat the DV, up to 3 (SMG) or 4 (assault rifle).' },
+      suppressive: { name: 'Suppressive', skillId: 'autofire', dmg: '\u2014', rof: 1, rounds: 10, notes: 'Everyone on foot within 25 m, out of cover and in your view rolls WILL + Concentration + 1d10 against your REF + Autofire + 1d10, or must use their next Move to get into cover.' },
+      underbarrel: { name: 'Underbarrel', skillId: 'heavy_weapons', dmg: '6d6', rof: 1, rounds: 1, own: true, magCurr: 0, magMax: 1, notes: 'Grenade launcher.' },
+      custom: {}
+    };
+    function weaponModes(w) { return [w, ...(Array.isArray(w.modes) ? w.modes : [])]; }
+    function activeMode(w) { return weaponModes(w)[Number(w.mode) || 0] || w; }
+    function magOf(w) { const m = activeMode(w); return m !== w && m.own ? m : w; }
+    function roundsPerShot(m) { return Number(m.rounds) > 0 ? Number(m.rounds) : (m.skillId === 'autofire' ? 10 : 1); }
+    function modeLabel(w, i) { return i === 0 ? (w.modeName || 'Standard') : (w.modes[i - 1].name || `Mode ${i + 1}`); }
+    function redrawWeapons() {
+      renderWeapons();
+      recalculateAll();
+      scheduleCloudAutosave();
     }
-    // Until you pick one, guess the ammunition from the skill and damage
-    function weaponCaliber(w) {
-      if (w.caliber) return w.caliber;
-      const dice = parseInt(w.dmg, 10) || 0;
-      if (w.skillId === 'archery') return 'Arrow';
-      if (w.skillId === 'heavy_weapons') return dice >= 8 ? 'Rocket' : 'Grenade';
-      if (dice >= 5) return 'Rifle';
-      if (dice === 4) return 'Very Heavy Pistol';
-      return dice === 3 ? 'Heavy Pistol' : 'Medium Pistol';
-    }
-    // what is in the magazine right now (it can differ from the pickers until the next reload)
-    function loadedAmmo(w) {
-      return w.loaded || { caliber: weaponCaliber(w), type: w.ammoType || 'Basic' };
-    }
-    function setWeaponAmmo(idx, field, val) {
+    function setWeaponMode(idx, i) {
       const w = state.weapons[idx];
       if (!w) return;
-      if (!w.loaded && Number(w.magCurr) > 0) w.loaded = loadedAmmo(w);
-      w[field] = val;
-      scheduleCloudAutosave();
+      w.mode = i;
+      redrawWeapons();
+    }
+    function addWeaponMode(idx, key) {
+      const w = state.weapons[idx];
+      if (!w || !MODE_PRESETS[key]) return;
+      if (!Array.isArray(w.modes)) w.modes = [];
+      const base = { name: `Mode ${w.modes.length + 2}`, skillId: w.skillId, dmg: w.dmg, rof: w.rof, rounds: 1, notes: '' };
+      w.modes.push({ ...base, ...MODE_PRESETS[key] });
+      w.mode = w.modes.length;
+      redrawWeapons();
+    }
+    // Put a separate magazine's rounds back into storage before it goes away
+    function unloadMagazine(mag) {
+      const n = Number(mag.magCurr) || 0;
+      if (n && mag.loaded) {
+        if (!Array.isArray(state.ammo)) state.ammo = [];
+        let home = state.ammo.find(a => ammoKey(a) === ammoKey(mag.loaded));
+        if (!home) { home = { caliber: mag.loaded.caliber, type: mag.loaded.type, qty: 0, notes: '' }; state.ammo.push(home); }
+        home.qty = (Number(home.qty) || 0) + n;
+      }
+      mag.magCurr = 0;
+      delete mag.loaded;
+    }
+    function removeWeaponMode(idx) {
+      const w = state.weapons[idx];
+      const i = Number(w?.mode) || 0;
+      if (!w || i < 1) return;
+      if (w.modes[i - 1].own) unloadMagazine(w.modes[i - 1]);
+      w.modes.splice(i - 1, 1);
+      w.mode = 0;
+      renderAmmo();
+      redrawWeapons();
+    }
+    function setModeOwnMagazine(idx, on) {
+      const w = state.weapons[idx];
+      const m = w && activeMode(w);
+      if (!m || m === w) return;
+      if (on) { m.magCurr = 0; m.magMax = Number(m.magMax) || 1; } else unloadMagazine(m);
+      m.own = Boolean(on);
+      renderAmmo();
+      redrawWeapons();
+    }
+    function weaponModesHtml(w, idx) {
+      const modes = weaponModes(w);
+      const i = modes.indexOf(activeMode(w));
+      const m = modes[i];
+      const many = modes.length > 1;
+      const chips = !many ? '' : modes.map((_, n) => `<button type="button" id="weaponMode_${idx}_${n}" onclick="setWeaponMode(${idx}, ${n})" aria-pressed="${n === i}" class="${n === i ? 'btn-red' : 'btn-outline'} py-0.5 px-2 text-[10px]">${escapeHtml(modeLabel(w, n))}</button>`).join('');
+      const add = `<div class="w-32 no-print"><select onchange="addWeaponMode(${idx}, this.value)" class="field-input w-full text-[10px]" aria-label="Add a firing mode">
+          <option value="" selected disabled>+ Add mode</option><option value="autofire">Autofire</option><option value="suppressive">Suppressive</option><option value="underbarrel">Underbarrel</option><option value="custom">Custom</option>
+        </select></div>`;
+      const editor = !many ? '' : `
+        <div class="flex flex-wrap items-center gap-1.5 no-print">
+          <span class="text-[9px] font-black uppercase text-netred-ink">MODE</span>
+          <input type="text" value="${escapeHtml(i === 0 ? (w.modeName || '') : (m.name || ''))}" placeholder="${i === 0 ? 'Standard' : 'Mode name'}" oninput="updateWeapon(${idx}, 'modeName', this.value)" class="field-input w-32" aria-label="Mode name" />
+          <span class="text-[9px] font-black uppercase text-netred-ink">ROUNDS / SHOT</span>
+          <input type="number" min="1" value="${roundsPerShot(m)}" oninput="updateWeapon(${idx}, 'rounds', this.value)" class="field-input w-14 text-center font-bold" aria-label="Rounds per shot" />
+          ${i === 0 ? '' : `<label class="flex items-center gap-1 text-[9px] font-black uppercase text-netred-ink cursor-pointer"><input type="checkbox" ${m.own ? 'checked' : ''} onchange="setModeOwnMagazine(${idx}, this.checked)" class="accent-[#b20000]" /> Own magazine</label>
+          <button type="button" onclick="removeWeaponMode(${idx})" class="btn-outline py-0.5 px-2 text-[9px]">Remove mode</button>`}
+        </div>`;
+      const notes = !many ? '' : `<textarea rows="1" placeholder="Mode qualities and rules..." aria-label="Mode notes" oninput="updateWeapon(${idx}, 'notes', this.value)" class="field-input auto-grow w-full">${escapeHtml(m.notes || '')}</textarea>`;
+      return `<div class="space-y-1.5"><div class="flex flex-wrap items-center gap-1">${chips}${add}</div>${editor}${notes}</div>`;
+    }
+
+    // ---------- Firing and reloading from Ammo Storage ----------
+    function usesAmmo(w) {
+      return Boolean(w) && !['melee_weapon', 'brawling', 'martial_arts'].includes(activeMode(w).skillId) && Number(magOf(w).magMax) > 0;
+    }
+    // Ammo a weapon's skill can take ('Other' is always allowed)
+    const AMMO_BY_SKILL = {
+      handgun: ['Medium Pistol', 'Heavy Pistol', 'Very Heavy Pistol'],
+      shoulder_arms: ['Rifle', 'Shotgun Slug', 'Shotgun Shell'],
+      autofire: ['Medium Pistol', 'Heavy Pistol', 'Very Heavy Pistol', 'Rifle'],
+      heavy_weapons: ['Grenade', 'Rocket'],
+      archery: ['Arrow']
+    };
+    const ammoKey = (a) => `${a.caliber}|${a.type}`;
+    // Only ammo that is in storage (plus whatever is already in the magazine), with how many are left
+    function weaponAmmoOptions(weapon) {
+      const w = magOf(weapon); // the magazine in use
+      const fits = AMMO_BY_SKILL[w.skillId];
+      const stock = new Map();
+      (Array.isArray(state.ammo) ? state.ammo : []).forEach(a => {
+        if (fits && a.caliber !== 'Other' && !fits.includes(a.caliber)) return;
+        stock.set(ammoKey(a), (stock.get(ammoKey(a)) || 0) + (Number(a.qty) || 0));
+      });
+      const current = w.loaded ? ammoKey(w.loaded) : '';
+      const keys = [...stock.keys()].filter(k => stock.get(k) > 0 || (k === current && Number(w.magCurr) > 0));
+      if (current && Number(w.magCurr) > 0 && !keys.includes(current)) keys.unshift(current);
+      const opts = keys.map(k => `<option value="${escapeHtml(k)}" ${k === current ? 'selected' : ''}>${escapeHtml(k.replace('|', ' \u00b7 '))} (${stock.get(k) || 0})</option>`);
+      if (!keys.includes(current)) {
+        opts.unshift(`<option value="" selected disabled>${keys.length ? 'Select ammo...' : 'No ammo in storage'}</option>`);
+      }
+      return opts.join('');
+    }
+    function refreshWeaponAmmoSelects() {
+      (state.weapons || []).forEach((w, idx) => {
+        const sel = document.getElementById(`weaponAmmoSel_${idx}`);
+        if (!sel) return;
+        sel.innerHTML = weaponAmmoOptions(w);
+        syncCustomSelect(sel);
+      });
     }
     function refreshAmmoViews(idx) {
       const el = document.getElementById(`weaponMag_${idx}`);
-      if (el) el.value = String(Number(state.weapons[idx].magCurr) || 0);
+      if (el) el.value = String(Number(magOf(state.weapons[idx]).magCurr) || 0);
       renderAmmo();
       recalculateAll();
       scheduleCloudAutosave();
     }
     function fireWeapon(idx) {
-      const w = state.weapons[idx];
-      if (!w) return;
-      const rounds = w.skillId === 'autofire' ? 10 : 1;
+      const weapon = state.weapons[idx];
+      if (!weapon) return;
+      const w = magOf(weapon);
+      const rounds = roundsPerShot(activeMode(weapon));
       const have = Number(w.magCurr) || 0;
       if (have < rounds) {
-        showToast(have > 0 ? `AUTOFIRE NEEDS ${rounds} ROUNDS - ONLY ${have} LOADED` : 'MAGAZINE EMPTY - RELOAD');
+        showToast(have > 0 ? `NEEDS ${rounds} ROUNDS - ONLY ${have} LOADED` : 'MAGAZINE EMPTY - RELOAD');
         return;
       }
-      if (!w.loaded) w.loaded = loadedAmmo(w);
       w.magCurr = have - rounds;
-      showToast(`FIRED ${rounds} ${w.loaded.type.toUpperCase()} - ${w.magCurr}/${Number(w.magMax) || 0} LEFT`);
+      showToast(`FIRED ${rounds}${w.loaded ? ` ${w.loaded.type.toUpperCase()}` : ''} - ${w.magCurr}/${Number(w.magMax) || 0} LEFT`);
       refreshAmmoViews(idx);
     }
-    function reloadWeapon(idx) {
-      const w = state.weapons[idx];
-      if (!w) return;
+    // Fill the magazine with the chosen ammo; any other ammo in it goes back to storage first
+    function loadWeapon(idx, want) {
+      if (!state.weapons[idx]) return;
+      const w = magOf(state.weapons[idx]);
       if (!Array.isArray(state.ammo)) state.ammo = [];
-      const want = { caliber: weaponCaliber(w), type: w.ammoType || 'Basic' };
-      const same = (a, b) => a.caliber === b.caliber && a.type === b.type;
-      const old = loadedAmmo(w);
-      const swapping = Number(w.magCurr) > 0 && !same(old, want);
+      const same = (a, b) => ammoKey(a) === ammoKey(b);
       const max = Number(w.magMax) || 0;
-      const need = max - (swapping ? 0 : (Number(w.magCurr) || 0));
-      if (need <= 0) { showToast('ALREADY FULL'); return; }
-      const pool = state.ammo.filter(a => same(a, want) && Number(a.qty) > 0);
-      const stock = pool.reduce((sum, a) => sum + Number(a.qty), 0);
-      if (!stock) { showToast(`NO ${want.type.toUpperCase()} ${want.caliber.toUpperCase()} AMMO IN STORAGE`); return; }
 
-      if (swapping) {
-        // unload the other ammo back into storage first
+      if (w.loaded && !same(w.loaded, want) && Number(w.magCurr) > 0) {
+        const old = w.loaded;
         let home = state.ammo.find(a => same(a, old));
         if (!home) { home = { caliber: old.caliber, type: old.type, qty: 0, notes: '' }; state.ammo.push(home); }
         home.qty = (Number(home.qty) || 0) + Number(w.magCurr);
         w.magCurr = 0;
       }
-      let left = Math.min(need, stock);
-      const loaded = left;
-      pool.forEach(a => {
-        const take = Math.min(left, Number(a.qty));
-        a.qty = Number(a.qty) - take;
+      w.loaded = { caliber: want.caliber, type: want.type };
+
+      let left = Math.max(0, max - (Number(w.magCurr) || 0));
+      let loaded = 0;
+      state.ammo.filter(a => same(a, want)).forEach(a => {
+        const take = Math.min(left, Number(a.qty) || 0);
+        a.qty = (Number(a.qty) || 0) - take;
         left -= take;
+        loaded += take;
       });
       w.magCurr = (Number(w.magCurr) || 0) + loaded;
-      w.loaded = want;
-      showToast(`LOADED ${loaded} ${want.type.toUpperCase()} - ${w.magCurr}/${max}`);
+      showToast(loaded
+        ? `LOADED ${loaded} ${want.type.toUpperCase()} - ${w.magCurr}/${max}`
+        : (w.magCurr >= max ? 'ALREADY FULL' : `NO ${want.type.toUpperCase()} ${want.caliber.toUpperCase()} AMMO LEFT`));
       refreshAmmoViews(idx);
+    }
+    function chooseWeaponAmmo(idx, key) {
+      const [caliber, type] = String(key || '').split('|');
+      if (caliber && type) loadWeapon(idx, { caliber, type });
+    }
+    function reloadWeapon(idx) {
+      if (!state.weapons[idx]) return;
+      const w = magOf(state.weapons[idx]);
+      if (!w.loaded) { showToast('SELECT AMMO FIRST'); return; }
+      loadWeapon(idx, w.loaded);
     }
 
     // Netrunner Cyberdecks & Storage
