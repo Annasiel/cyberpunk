@@ -892,46 +892,36 @@
 
     <!-- TAB: CHARACTER -->
     <div class="tab-panel space-y-3.5" data-tab-panel="character" role="tabpanel">
-        <div class="red-box flex flex-col">
-          <div class="sub-section-bar">
-            <span>CYBERPUNK RED // CHARACTER SHEET</span>
-            <span id="headerRoleTag" class="hidden">NO ROLE SELECTED</span>
-          </div>
-          <div class="p-3 flex-1 flex flex-col justify-between space-y-2.5">
-            <div class="flex items-end gap-3">
-              <div class="portrait-wrap">
-                <button type="button" id="portraitFrame" class="portrait-frame" onclick="pickPortraitFile()" aria-label="Add portrait" title="Add or change portrait">
-                  <img alt="Character portrait" hidden />
-                  <span class="portrait-empty" aria-hidden="true"><b>+</b>PHOTO</span>
-                </button>
-                <button type="button" id="portraitRemove" class="portrait-remove no-print" onclick="removePortrait()" aria-label="Remove portrait" title="Remove portrait" hidden>×</button>
-              </div>
-              <div class="flex-1 min-w-0">
-              <label for="charHandle" class="block text-[10px] font-black uppercase tracking-wider text-netred-ink mb-0.5">HANDLE</label>
-              <input
-                id="charHandle"
-                type="text"
-                placeholder="Enter Handle..."
-                oninput="updateIdentityField('handle', this.value)"
-                class="w-full text-xl sm:text-2xl font-black uppercase tracking-tight text-netred-ink bg-transparent border-b-[2px] border-netred-border focus:border-netred-crimson outline-none py-0.5"
-              />
-              </div>
-            </div>
-
-          </div>
-        </div>
-
-    <!-- ROLES -->
+    <!-- PROFILE -->
     <section class="red-box">
       <div class="section-bar">
         <div class="section-bar-title">
-          <span>ROLES &amp; ROLE ABILITIES</span>
+          <span>PROFILE</span>
         </div>
         <div class="section-bar-meta">
           <button type="button" onclick="addRoleSlot()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black no-print">+ ROLE</button>
         </div>
       </div>
       <div class="p-3 space-y-2 text-xs">
+        <div class="flex items-end gap-3">
+          <div class="portrait-wrap">
+            <button type="button" id="portraitFrame" class="portrait-frame" onclick="pickPortraitFile()" aria-label="Add portrait" title="Add or change portrait">
+              <img alt="Character portrait" hidden />
+              <span class="portrait-empty" aria-hidden="true"><b>+</b>PHOTO</span>
+            </button>
+            <button type="button" id="portraitRemove" class="portrait-remove no-print" onclick="removePortrait()" aria-label="Remove portrait" title="Remove portrait" hidden>×</button>
+          </div>
+          <div class="flex-1 min-w-0">
+          <label for="charHandle" class="block text-[10px] font-black uppercase tracking-wider text-netred-ink mb-0.5">HANDLE</label>
+          <input
+            id="charHandle"
+            type="text"
+            placeholder="Enter Handle..."
+            oninput="updateIdentityField('handle', this.value)"
+            class="w-full text-xl sm:text-2xl font-black uppercase tracking-tight text-netred-ink bg-transparent border-b-[2px] border-netred-border focus:border-netred-crimson outline-none py-0.5"
+          />
+          </div>
+        </div>
         <div id="rolesList" class="space-y-1.5"></div>
               <div class="flex flex-wrap items-center justify-end gap-2 pt-1.5 border-t border-netred-border">
                 <div class="flex flex-wrap items-center gap-3">
