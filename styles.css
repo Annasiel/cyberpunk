@@ -2903,3 +2903,11 @@ body.page-sheet .tab-panel textarea:not(#_):not(#__),
 body.page-sheet #weaponsBody .wpn-stat:not(#_):not(#__) { background-color: transparent !important; }
 body.page-sheet .tab-panel input:not([type="checkbox"]):not([type="radio"]):not([readonly]):not(.skill-group input):focus:not(#_):not(#__),
 body.page-sheet .tab-panel textarea:not([readonly]):focus:not(#_):not(#__) { background-color: #fff0f0 !important; }
+
+/* MAG label sits on its own line, so FIRE / RELOAD only match the x / x row */
+body.page-sheet #weaponsBody .wpn-magrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; row-gap: 0; }
+body.page-sheet #weaponsBody .wpn-magtile:not(#_):not(#__) { display: contents; }
+body.page-sheet #weaponsBody .wpn-magtile > .wpn-label { grid-column: 1; grid-row: 1; text-align: center; }
+body.page-sheet #weaponsBody .wpn-magnums { grid-column: 1; grid-row: 2; min-height: 30px; }
+body.page-sheet #weaponsBody .wpn-actions { grid-column: 2; grid-row: 2; }
+body.page-sheet #weaponsBody .wpn-actions button { height: 30px; min-height: 30px; padding: 0 14px; }

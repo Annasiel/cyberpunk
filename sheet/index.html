@@ -918,17 +918,21 @@
               </div>
             </div>
 
-            <div class="border-[1.5px] border-netred-border bg-[#f5f5f5] p-2 space-y-2 text-xs">
-              <div class="space-y-1.5">
-                <div class="flex flex-wrap items-center justify-between gap-1.5 border-b border-netred-border pb-1">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="font-black text-netred-ink uppercase text-[11px]">ROLES &amp; ROLE ABILITIES</span>
-                  </div>
-                  <button type="button" onclick="addRoleSlot()" class="btn-dark py-0.5 px-2 text-[10px] shrink-0 no-print">+ ROLE</button>
-                </div>
-                <div id="rolesList" class="space-y-1.5"></div>
-              </div>
+          </div>
+        </div>
 
+    <!-- ROLES -->
+    <section class="red-box">
+      <div class="section-bar">
+        <div class="section-bar-title">
+          <span>ROLES &amp; ROLE ABILITIES</span>
+        </div>
+        <div class="section-bar-meta">
+          <button type="button" onclick="addRoleSlot()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black no-print">+ ROLE</button>
+        </div>
+      </div>
+      <div class="p-3 space-y-2 text-xs">
+        <div id="rolesList" class="space-y-1.5"></div>
               <div class="flex flex-wrap items-center justify-end gap-2 pt-1.5 border-t border-netred-border">
                 <div class="flex flex-wrap items-center gap-3">
                   <label class="flex items-center gap-1 text-[11px] font-black uppercase">
@@ -941,9 +945,8 @@
                   </label>
                 </div>
               </div>
-            </div>
-          </div>
-        </div>
+      </div>
+    </section>
 
     <!-- ATTRIBUTES -->
     <section class="red-box">
@@ -8328,11 +8331,10 @@
           const used = (ca.threatDetection || 0) + (ca.precisionAttack || 0) + (ca.initiativeReaction || 0) +
                        (ca.spotWeakness || 0) + (ca.damageDeflection || 0) + (ca.fumbleRecovery || 0);
           const soloBox = document.createElement('div');
-          soloBox.className = 'border border-netred-crimson bg-white p-2 mt-1 space-y-1.5 text-[10px]';
+          soloBox.className = 'mt-1 space-y-1.5 text-[10px]';
           soloBox.innerHTML = `
-            <div class="flex items-center justify-between font-black uppercase text-netred-crimson">
-              <span>COMBAT AWARENESS ALLOCATION</span>
-              <span>${used} / ${soloRank} PTS</span>
+            <div class="flex items-center justify-end font-black uppercase text-netred-crimson">
+                            <span>${used} / ${soloRank} PTS</span>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 font-bold">
               <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
@@ -8369,11 +8371,10 @@
           const ts = state.identity.techSpecialties || {};
           const used = (ts.field || 0) + (ts.upgrade || 0) + (ts.fabrication || 0) + (ts.invention || 0);
           const techBox = document.createElement('div');
-          techBox.className = 'border border-netred-crimson bg-white p-2 mt-1 space-y-1.5 text-[10px]';
+          techBox.className = 'mt-1 space-y-1.5 text-[10px]';
           techBox.innerHTML = `
-            <div class="flex items-center justify-between font-black uppercase text-netred-crimson">
-              <span>MAKER SPECIALTIES</span>
-              <span>${used} / ${techRank * 2} PTS</span>
+            <div class="flex items-center justify-end font-black uppercase text-netred-crimson">
+                            <span>${used} / ${techRank * 2} PTS</span>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 font-bold">
               <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
@@ -8402,10 +8403,10 @@
           const ms = state.identity.medtechSpecialties || {};
           const used = (ms.surgery || 0) + (ms.pharmaceuticals || 0) + (ms.cryosystem || 0);
           const medBox = document.createElement('div');
-          medBox.className = 'border border-netred-crimson bg-white p-2 mt-1 space-y-1.5 text-[10px]';
+          medBox.className = 'mt-1 space-y-1.5 text-[10px]';
           medBox.innerHTML = `
             <div class="flex items-center justify-between font-black uppercase text-netred-crimson">
-              <span>MEDICINE SPECIALTIES (${used}/${medRank} PTS)</span>
+              <span>${used} / ${medRank} PTS</span>
               <span>SURGERY <strong id="medtechSurgeryBaseDisplay">0</strong> &bull; MEDICAL TECH <strong id="medtechMedicalTechBaseDisplay">0</strong></span>
             </div>
             <div class="grid grid-cols-3 gap-1.5 font-bold">
