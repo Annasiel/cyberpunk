@@ -711,3 +711,13 @@ html.theme-dark .wpn-options { border-color: #4a2428; }
 html.theme-dark .wpn-check { color: var(--dm-ink); }
 html.theme-dark .wpn-adv { background: #1a1214; border-color: var(--dm-red); }
 html.theme-dark .wpn-adv .adv-head { color: #ff4d52; }
+
+/* ======================= CHARACTER SHEET: BORDERLESS DROPDOWNS ======================= */
+html.theme-dark body.page-sheet .cp-select-wrap .cp-select-btn { background-color: var(--dm-field); }
+html.theme-dark body.page-sheet .cp-select-wrap .cp-select-btn:hover:not(:disabled), html.theme-dark body.page-sheet .cp-select-wrap.open .cp-select-btn { background-color: #1c1012; }
+html.theme-dark body.page-sheet .cp-select-wrap .cp-select-btn:disabled { background-color: #26262c; }
+
+/* ======================= NET ARCH: BORDERLESS DROPDOWNS ======================= */
+html.theme-dark body.page-netarch .cp-select-wrap .cp-select-btn { background: var(--dm-field); }
+html.theme-dark body.page-netarch .cp-select-wrap .cp-select-btn:hover:not(:disabled), html.theme-dark body.page-netarch .cp-select-wrap.open .cp-select-btn { background: #1c1012; }
+html.theme-dark body.page-netarch .cp-select-wrap .cp-select-btn:disabled { background: #26262c; }

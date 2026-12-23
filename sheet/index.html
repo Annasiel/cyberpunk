@@ -8771,7 +8771,7 @@
           const hint = f.hint ? ` <span class="normal-case font-bold text-netred-crimson">&middot; ${escapeHtml(f.hint)}</span>` : '';
           const input = g.long
             ? `<textarea id="${id}" rows="2" placeholder="${escapeHtml(f.ph || '')}" oninput="updateLifepath('${f.key}', this.value)" class="auto-grow field-input w-full text-[11px] resize-y">${val}</textarea>`
-            : `<input id="${id}" type="text" value="${val}" placeholder="${escapeHtml(f.ph || '')}"${f.max ? ` maxlength="${f.max}"` : ''} oninput="updateLifepath('${f.key}', this.value)" class="field-input w-full py-1 text-[11px]" />`;
+            : `<textarea id="${id}" rows="1" placeholder="${escapeHtml(f.ph || '')}"${f.max ? ` maxlength="${f.max}"` : ''} onkeydown="if(event.key==='Enter')event.preventDefault()" oninput="if(/[\\r\\n]/.test(this.value))this.value=this.value.replace(/[\\r\\n]+/g,' ');updateLifepath('${f.key}', this.value)" class="auto-grow field-input w-full py-1 text-[11px]">${val}</textarea>`;
           return `<div class="min-w-0"><label for="${id}" class="${lbl}">${escapeHtml(f.label)}${hint}</label>${input}</div>`;
         }).join('');
         return `<div class="dark-box">
