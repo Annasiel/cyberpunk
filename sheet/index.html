@@ -8929,10 +8929,11 @@
                 <select id="weaponAmmoSel_${idx}" onchange="chooseWeaponAmmo(${idx}, this.value)" class="field-input w-full" aria-label="Ammo from storage">${weaponAmmoOptions(w)}</select>
               </div>
               <div class="wpn-row wpn-magrow">
-                <span class="wpn-label">MAG</span>
+                <span class="wpn-stat wpn-magtile"><span class="wpn-label">MAG</span><span class="wpn-magnums">
                 <input type="number" value="${Number(mag.magCurr) || 0}" id="weaponMag_${idx}" readonly tabindex="-1" aria-label="Rounds loaded" title="Rounds loaded: use Reload to add more" class="field-input wpn-in" />
                 <span class="wpn-label">/</span>
                 <input type="number" min="0" value="${Number(mag.magMax) || 0}" aria-label="Magazine size" oninput="updateWeapon(${idx}, 'magMax', this.value)" class="field-input wpn-in" />
+                </span></span>
                 ${usesAmmo(w) ? `<span class="wpn-actions no-print"><button type="button" onclick="fireWeapon(${idx})" class="btn-red">FIRE</button><button type="button" onclick="reloadWeapon(${idx})" class="btn-outline">RELOAD</button></span>` : ''}
               </div>
             </div>`}
