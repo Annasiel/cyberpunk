@@ -702,15 +702,9 @@ html.theme-dark .cp-select-menu .cp-select-search { background: #0e0e11; color: 
 html.theme-dark .cp-select-menu .cp-select-item.is-active { background: #b20000; color: #fff; }
 
 /* ======================= CHARACTER SHEET: WEAPON CARDS ======================= */
-html.theme-dark #weaponsBody > .wpn-card.dark-box, html.theme-dark #weaponsBody > .wpn-card.dark-box:nth-child(even) { background: #18181c; border-color: #3a3a42; }
-html.theme-dark .wpn-head { background: #0e0e11; }
-html.theme-dark .wpn-head .wpn-name { background: transparent; color: #ececf0; }
-html.theme-dark .wpn-tabs, html.theme-dark .wpn-toggle, html.theme-dark .wpn-options { border-color: #3a3a42; }
-html.theme-dark .wpn-tab, html.theme-dark .wpn-label, html.theme-dark .wpn-preview, html.theme-dark .wpn-toggle { color: #a3a3ad; }
-html.theme-dark .wpn-tab[aria-pressed="true"] { color: #ff4d52; border-bottom-color: #ff4d52; }
-html.theme-dark .wpn-card .field-input.wpn-in, html.theme-dark .wpn-card .field-input.wpn-box { background: #0e0e11; border-color: #3a3a42 !important; color: #ececf0; }
-html.theme-dark .wpn-card .field-input.wpn-in[readonly] { background: #222228; }
-html.theme-dark .wpn-atk { background: #2b1517; border-color: #ff4d52; color: #ff4d52; }
-html.theme-dark .wpn-atk:hover { background: #b20000; color: #fff; }
-html.theme-dark .wpn-options { background: #1f1f24; }
-html.theme-dark .wpn-check { color: #ececf0; }
+html.theme-dark #weaponsBody > .wpn-card.dark-box, html.theme-dark #weaponsBody > .wpn-card.dark-box:nth-child(even) { background: var(--dm-panel); border-color: var(--dm-line); }
+html.theme-dark .wpn-line { background: var(--dm-panel); border-color: var(--dm-line-soft); }
+html.theme-dark .wpn-label, html.theme-dark .wpn-preview, html.theme-dark .wpn-source { color: var(--dm-muted); }
+html.theme-dark #weaponsBody textarea.field-input.wpn-notes { background: var(--dm-field); }
+html.theme-dark #weaponsBody .wpn-options .wpn-box { border-color: var(--dm-line-soft) !important; }
+html.theme-dark .wpn-check { color: var(--dm-ink); }

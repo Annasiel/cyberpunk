@@ -8883,7 +8883,7 @@
         const m = activeMode(w);
         const mag = magOf(w);
         const card = document.createElement('div');
-        card.className = 'dark-box wpn-card';
+        card.className = 'dark-box bg-netred-subpanel wpn-card';
         const skillOptions = WEAPON_SKILL_IDS.map(skId => {
           const def = allSkills.find(s => s.id === skId);
           return `<option value="${skId}" ${m.skillId === skId ? 'selected' : ''}>${def ? def.name : skId}</option>`;
@@ -8891,48 +8891,49 @@
 
         const modes = weaponModes(w);
         const at = modes.indexOf(m);
-        const tabs = modes.length < 2 ? '' : `<div class="wpn-tabs" role="group" aria-label="Firing mode">${modes.map((_, n) =>
-          `<button type="button" id="weaponMode_${idx}_${n}" class="wpn-tab" onclick="setWeaponMode(${idx}, ${n})" aria-pressed="${n === at}">${escapeHtml(modeLabel(w, n))}</button>`).join('')}</div>`;
-        const stat = (label, inner, cls = '') => `<div class="wpn-stat ${cls}"><span class="wpn-label">${label}</span>${inner}</div>`;
+        const tabs = `<div class="wpn-tabs no-print" role="group" aria-label="Firing mode">${modes.map((_, n) =>
+          `<button type="button" id="weaponMode_${idx}_${n}" class="wpn-tab ${n === at ? 'btn-red' : 'btn-outline'}" onclick="setWeaponMode(${idx}, ${n})" aria-pressed="${n === at}">${escapeHtml(modeLabel(w, n))}</button>`).join('')}</div>`;
+        const stat = (label, inner) => `<span class="wpn-stat"><span class="wpn-label">${label}</span>${inner}</span>`;
         const open = openWeapons.has(w);
-        const preview = [modes.length > 1 ? m.notes : '', w.desc].filter(t => String(t || '').trim()).map(t => `<p>${escapeHtml(t)}</p>`).join('');
+        const modeNotes = modes.length > 1 && !open ? String(m.notes || '').trim() : '';
 
         card.innerHTML = `
-          <div class="wpn-head">
-            <input type="text" value="${escapeHtml(w.name)}" placeholder="Weapon Name..." aria-label="Weapon name" oninput="updateWeapon(${idx}, 'name', this.value)" class="field-input wpn-name" />
-            ${w.cwSource ? '' : `<button type="button" onclick="removeWeapon(${idx})" class="btn-remove-x shrink-0 no-print" title="Remove weapon">×</button>`}
+          <div class="sub-section-bar wpn-head">
+            <input type="text" value="${escapeHtml(w.name)}" placeholder="Weapon Name..." aria-label="Weapon name" oninput="updateWeapon(${idx}, 'name', this.value)" class="wpn-name" />
+            <span class="wpn-atk-badge"><span>ATK</span><button type="button" id="weaponAtk_${idx}" data-breakdown-trigger="true" onclick="showWeaponBreakdown(this)" class="sub-section-badge wpn-atk" title="Click to view attack breakdown">+0</button></span>
           </div>
-          ${w.cwSource ? `<div class="wpn-source" title="Added automatically while this cyberware is installed">From cyberware: ${escapeHtml(w.cwSource)}</div>` : ''}
-          ${tabs}
           <div class="wpn-body">
-            <div class="wpn-stats">
-              ${stat('ATTACK', `<button type="button" id="weaponAtk_${idx}" data-breakdown-trigger="true" onclick="showWeaponBreakdown(this)" class="wpn-atk" title="Click to view attack breakdown">+0</button>`)}
-              ${stat('DAMAGE', `<input type="text" value="${escapeHtml(m.dmg)}" aria-label="Damage" oninput="updateWeapon(${idx}, 'dmg', this.value)" class="field-input wpn-in" />`)}
-              ${hasMultiplier(m) ? stat('MAX MULT', `<div class="wpn-mult"><span>×</span><input type="number" min="1" value="${multiplierOf(m)}" aria-label="Maximum damage multiplier" oninput="updateWeapon(${idx}, 'mult', this.value)" class="field-input wpn-in" /></div>`) : ''}
-              ${stat('ROF', `<input type="number" min="1" value="${Number(m.rof) || 1}" aria-label="Rate of fire" oninput="updateWeapon(${idx}, 'rof', this.value)" class="field-input wpn-in" />`)}
-              ${stat('MOD', `<input type="number" value="${Number(w.mod) || 0}" aria-label="Attack modifier" oninput="updateWeapon(${idx}, 'mod', this.value)" class="field-input wpn-in" />`)}
-              ${['melee_weapon', 'brawling', 'martial_arts'].includes(m.skillId) ? '' : stat('MAG', `<div class="wpn-mag"><input type="number" value="${Number(mag.magCurr) || 0}" id="weaponMag_${idx}" readonly tabindex="-1" aria-label="Rounds loaded" title="Rounds loaded: use Reload to add more" class="field-input wpn-in" /><span>/</span><input type="number" min="0" value="${Number(mag.magMax) || 0}" aria-label="Magazine size" oninput="updateWeapon(${idx}, 'magMax', this.value)" class="field-input wpn-in" /></div>`, hasMultiplier(m) ? 'wpn-stat-full' : 'wpn-stat-mag')}
-            </div>
-            <div class="wpn-row">
-              <span class="wpn-label">SKILL</span>
-              <div class="wpn-grow"><select onchange="updateWeapon(${idx}, 'skillId', this.value)" class="field-input w-full" aria-label="Weapon skill">${skillOptions}</select></div>
-            </div>
-            <div id="weaponAmmo_${idx}" ${usesAmmo(w) ? '' : 'hidden'}>
+            ${tabs}
+            <div class="wpn-line">
               <div class="wpn-row">
-                <span class="wpn-label">AMMO</span>
-                <div class="wpn-grow"><select id="weaponAmmoSel_${idx}" onchange="chooseWeaponAmmo(${idx}, this.value)" class="field-input w-full" aria-label="Ammo from storage">${weaponAmmoOptions(w)}</select></div>
+                <div class="wpn-grow"><select onchange="updateWeapon(${idx}, 'skillId', this.value)" class="field-input w-full" aria-label="Weapon skill">${skillOptions}</select></div>
+                <button type="button" class="btn-outline wpn-toggle no-print" onclick="toggleWeaponOptions(${idx})" aria-expanded="${open}" title="Firing modes and magazine options">MODES ${open ? '\u25b4' : '\u25be'}</button>
+                ${w.cwSource ? `<span class="btn-remove-x wpn-inc" title="Added automatically while ${escapeHtml(w.cwSource)} is installed">INC</span>` : `<button type="button" onclick="removeWeapon(${idx})" class="btn-remove-x shrink-0 no-print" title="Remove weapon">\u00d7</button>`}
               </div>
-              <div class="wpn-actions no-print">
-                <button type="button" onclick="fireWeapon(${idx})" class="btn-red">FIRE</button>
-                <button type="button" onclick="reloadWeapon(${idx})" class="btn-outline">RELOAD</button>
+              <div class="wpn-stats">
+                ${stat('DMG', `<input type="text" value="${escapeHtml(m.dmg)}" aria-label="Damage" oninput="updateWeapon(${idx}, 'dmg', this.value)" class="field-input wpn-in wpn-dmg" />`)}
+                ${hasMultiplier(m) ? stat('\u00d7 MAX', `<input type="number" min="1" value="${multiplierOf(m)}" aria-label="Maximum damage multiplier" oninput="updateWeapon(${idx}, 'mult', this.value)" class="field-input wpn-in" />`) : ''}
+                ${stat('ROF', `<input type="number" min="1" value="${Number(m.rof) || 1}" aria-label="Rate of fire" oninput="updateWeapon(${idx}, 'rof', this.value)" class="field-input wpn-in" />`)}
+                ${stat('MOD', `<input type="number" value="${Number(w.mod) || 0}" aria-label="Attack modifier" oninput="updateWeapon(${idx}, 'mod', this.value)" class="field-input wpn-in" />`)}
               </div>
+              <textarea rows="1" placeholder="Notes" aria-label="Weapon description" oninput="updateWeapon(${idx}, 'desc', this.value)" class="field-input auto-grow wpn-notes">${escapeHtml(w.desc || '')}</textarea>
+              ${modeNotes ? `<div class="wpn-preview">${escapeHtml(modeNotes)}</div>` : ''}
+              ${w.cwSource ? `<div class="wpn-source">From cyberware: ${escapeHtml(w.cwSource)}</div>` : ''}
             </div>
-            ${!open && preview ? `<div class="wpn-preview">${preview}</div>` : ''}
+            ${['melee_weapon', 'brawling', 'martial_arts'].includes(m.skillId) ? '' : `<div class="wpn-line">
+              <div id="weaponAmmo_${idx}" ${usesAmmo(w) ? '' : 'hidden'}>
+                <select id="weaponAmmoSel_${idx}" onchange="chooseWeaponAmmo(${idx}, this.value)" class="field-input w-full" aria-label="Ammo from storage">${weaponAmmoOptions(w)}</select>
+              </div>
+              <div class="wpn-row wpn-magrow">
+                <span class="wpn-label">MAG</span>
+                <input type="number" value="${Number(mag.magCurr) || 0}" id="weaponMag_${idx}" readonly tabindex="-1" aria-label="Rounds loaded" title="Rounds loaded: use Reload to add more" class="field-input wpn-in" />
+                <span class="wpn-label">/</span>
+                <input type="number" min="0" value="${Number(mag.magMax) || 0}" aria-label="Magazine size" oninput="updateWeapon(${idx}, 'magMax', this.value)" class="field-input wpn-in" />
+                ${usesAmmo(w) ? `<span class="wpn-actions no-print"><button type="button" onclick="fireWeapon(${idx})" class="btn-red">FIRE</button><button type="button" onclick="reloadWeapon(${idx})" class="btn-outline">RELOAD</button></span>` : ''}
+              </div>
+            </div>`}
+            ${open ? `<div class="wpn-line wpn-options">${weaponModesHtml(w, idx)}</div>` : ''}
           </div>
-          <button type="button" class="wpn-toggle no-print" onclick="toggleWeaponOptions(${idx})" aria-expanded="${open}">${open ? 'Close ▴' : 'Edit details ▾'}</button>
-          ${open ? `<div class="wpn-options">${weaponModesHtml(w, idx)}
-            <textarea rows="1" placeholder="Weapon description..." aria-label="Weapon description" oninput="updateWeapon(${idx}, 'desc', this.value)" class="field-input auto-grow wpn-box">${escapeHtml(w.desc || '')}</textarea>
-          </div>` : ''}
         `;
         container.appendChild(card);
       });
@@ -11432,16 +11433,19 @@
     // The weapon's own fields are its first mode; extra modes live in weapon.modes.
     // A mode draws from the weapon's magazine unless it has its own (mode.own).
     const MODE_PRESETS = {
-      autofire: { name: 'Autofire', skillId: 'autofire', dmg: '2d6', mult: 3, rof: 1, rounds: 10, notes: 'Multiply damage by how much you beat the DV, up to the max multiplier (usually 3 for SMGs, 4 for assault rifles).' },
+      autofire: { name: 'Auto', skillId: 'autofire', dmg: '2d6', mult: 3, rof: 1, rounds: 10, notes: 'Multiply damage by how much you beat the DV, up to the max multiplier (usually 3 for SMGs, 4 for assault rifles).' },
       suppressive: { name: 'Suppressive', skillId: 'autofire', dmg: '\u2014', rof: 1, rounds: 10, notes: 'Everyone on foot within 25 m, out of cover and in your view rolls WILL + Concentration + 1d10 against your REF + Autofire + 1d10, or must use their next Move to get into cover.' },
-      underbarrel: { name: 'Underbarrel', skillId: 'heavy_weapons', dmg: '6d6', rof: 1, rounds: 1, own: true, magCurr: 0, magMax: 1, notes: 'Grenade launcher.' },
-      custom: {}
+      custom: { name: 'Custom' }
     };
     function weaponModes(w) { return [w, ...(Array.isArray(w.modes) ? w.modes : [])]; }
     function activeMode(w) { return weaponModes(w)[Number(w.mode) || 0] || w; }
     function magOf(w) { const m = activeMode(w); return m !== w && m.own ? m : w; }
     function roundsPerShot(m) { return Number(m.rounds) > 0 ? Number(m.rounds) : (m.skillId === 'autofire' ? 10 : 1); }
-    function modeLabel(w, i) { return i === 0 ? (w.modeName || 'Standard') : (w.modes[i - 1].name || `Mode ${i + 1}`); }
+    function modeLabel(w, i) {
+      if (i === 0) return w.modeName || 'Single';
+      const name = w.modes[i - 1].name || `Mode ${i + 1}`;
+      return name === 'Autofire' ? 'Auto' : name; // name used by earlier saves
+    }
     function redrawWeapons() {
       renderWeapons();
       recalculateAll();
@@ -11455,8 +11459,15 @@
     }
     function addWeaponMode(idx, key) {
       const w = state.weapons[idx];
-      if (!w || !MODE_PRESETS[key]) return;
+      if (!w) return;
+      // Single is the weapon's own first tab; Auto and Suppressive are added once
+      if (key === 'single') return setWeaponMode(idx, 0);
+      if (!MODE_PRESETS[key]) return;
       if (!Array.isArray(w.modes)) w.modes = [];
+      if (key !== 'custom') {
+        const have = w.modes.findIndex((_, n) => modeLabel(w, n + 1) === MODE_PRESETS[key].name);
+        if (have >= 0) return setWeaponMode(idx, have + 1);
+      }
       const base = { name: `Mode ${w.modes.length + 2}`, skillId: w.skillId, dmg: w.dmg, rof: w.rof, rounds: 1, notes: '' };
       w.modes.push({ ...base, ...MODE_PRESETS[key] });
       w.mode = w.modes.length;
@@ -11511,13 +11522,13 @@
       const many = modes.length > 1;
       const field = (label, inner) => `<div class="wpn-row"><span class="wpn-label">${label}</span>${inner}</div>`;
       return `
-        ${many ? field('MODE NAME', `<input type="text" value="${escapeHtml(i === 0 ? (w.modeName || '') : (m.name || ''))}" placeholder="${i === 0 ? 'Standard' : 'Mode name'}" oninput="updateWeapon(${idx}, 'modeName', this.value)" class="field-input wpn-box wpn-grow" aria-label="Mode name" />`) : ''}
+        ${many ? field('MODE NAME', `<input type="text" value="${escapeHtml(i === 0 ? (w.modeName || '') : (m.name || ''))}" placeholder="${i === 0 ? 'Single' : 'Mode name'}" oninput="updateWeapon(${idx}, 'modeName', this.value)" class="field-input wpn-box wpn-grow" aria-label="Mode name" />`) : ''}
         ${field('ROUNDS / SHOT', `<input type="number" min="1" value="${roundsPerShot(m)}" oninput="updateWeapon(${idx}, 'rounds', this.value)" class="field-input wpn-box wpn-short" aria-label="Rounds per shot" />`)}
         ${i === 0 ? '' : `<label class="wpn-check"><input type="checkbox" ${m.own ? 'checked' : ''} onchange="setModeOwnMagazine(${idx}, this.checked)" /> This mode has its own magazine</label>`}
         ${many ? `<textarea rows="1" placeholder="Mode qualities and rules..." aria-label="Mode notes" oninput="updateWeapon(${idx}, 'notes', this.value)" class="field-input auto-grow wpn-box">${escapeHtml(m.notes || '')}</textarea>` : ''}
         <div class="wpn-row no-print">
           <div class="wpn-grow"><select onchange="addWeaponMode(${idx}, this.value)" class="field-input w-full" aria-label="Add a firing mode">
-            <option value="" selected disabled>+ Add mode</option><option value="autofire">Autofire</option><option value="suppressive">Suppressive</option><option value="underbarrel">Underbarrel</option><option value="custom">Custom</option>
+            <option value="" selected disabled>+ Add mode</option><option value="single">Single</option><option value="autofire">Auto</option><option value="suppressive">Suppressive</option><option value="custom">Custom</option>
           </select></div>
           ${i === 0 ? '' : `<button type="button" onclick="removeWeaponMode(${idx})" class="btn-outline">Remove mode</button>`}
         </div>`;
