@@ -754,3 +754,5 @@ html.theme-dark body.page-sheet .tab-panel input:not([type="checkbox"]):not([typ
 html.theme-dark body.page-sheet .tab-panel textarea:not([readonly]):focus:not(#_):not(#__),
 html.theme-dark body.page-sheet .tab-panel .cp-select-wrap .cp-select-btn:hover:not(:disabled):not(#_):not(#__),
 html.theme-dark body.page-sheet .tab-panel .cp-select-wrap.open .cp-select-btn:not(#_):not(#__) { background-color: #2a1417 !important; }
+html.theme-dark body.page-sheet .dark-box .cyberware-dropdown-container > * + *:not(#_):not(#__),
+html.theme-dark body.page-sheet #rolesList > * ~ .role-slot-row:not(#_) { border-top: 1px solid #2e2e36; }
