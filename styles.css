@@ -3060,3 +3060,6 @@ body.page-sheet .tab-panel [data-breakdown-trigger="true"]:not(#_):not(#__):not(
 body.page-sheet .skill-group .truncate { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; }
 body.page-sheet .fixed:not(#sheetSettingsModal) .btn-outline:not(#_) { background-color: #ececef; border-color: transparent; }
 @media (max-width: 640px) { body.page-sheet .tab-panel button:is(.btn-red, .btn-dark, .btn-outline):not(.step-btn):not(#_):not(#__):not(#___) { padding-left: 6px; padding-right: 6px; letter-spacing: .02em; } }
+
+/* faint line between a weapon's numbers / notes and its ammo */
+body.page-sheet #weaponsBody .wpn-line + .wpn-line:not(#_):not(#__) { border-top: 1px solid #e2e2e6; padding-top: 10px; }
