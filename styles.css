@@ -3096,8 +3096,12 @@ body.page-sheet #weaponsBody .wpn-stat .wpn-atk:not(#_):not(#__):not(#___) { hei
 
 /* number boxes: narrow and centered. text boxes: left-aligned, full width of their space */
 body.page-sheet input.f-num:not(.skill-group input):not(.wpn-stat input):not(#statusBar input):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { max-width: 80px; text-align: center !important; padding-left: 4px; padding-right: 4px; }
-body.page-sheet .tab-panel input.f-num:not(.wpn-magnums input):not(#_):not(#__) { margin-left: auto; margin-right: auto; }
+body.page-sheet .tab-panel input.f-num:not(.wpn-magnums input):not(.cw-row input):not(#_):not(#__) { margin-left: auto; margin-right: auto; }
 body.page-sheet input.f-txt:not(.wpn-stat input):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { text-align: left !important; padding-left: 6px; }
 
 /* Advanced section in the custom item popups: no box around it */
 body.page-sheet #customCwAdvanced:not(#_), body.page-sheet #customCgAdvanced:not(#_), body.page-sheet #customDrugAdvanced:not(#_) { border: 0; background: transparent; padding-left: 0; padding-right: 0; }
+
+/* cyberware descriptions read as plain text, like chipware */
+body.page-sheet .cw-row textarea.cw-notes:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { background: transparent !important; border: 0 !important; outline: 0 !important; box-shadow: none !important; padding: 0 0 0 4px; min-height: 0; resize: none; overflow: hidden; font-size: 11px; line-height: 1.45; font-weight: 400; cursor: default; }
+body.page-sheet .cw-row textarea.cw-notes:placeholder-shown:not(#_):not(#__) { display: none !important; }

@@ -9473,7 +9473,11 @@
       const notesInp = document.createElement('textarea');
       notesInp.rows = 1;
       notesInp.placeholder = 'Notes';
-      notesInp.className = 'cw-notes auto-grow field-input w-full py-1 px-1.5 text-[11px] bg-[#f8f8f8] text-netred-muted';
+      // the description is reference text, like chipware: shown, not edited
+      notesInp.className = 'cw-notes auto-grow w-full text-[11px] text-netred-muted';
+      notesInp.readOnly = true;
+      notesInp.tabIndex = -1;
+      notesInp.setAttribute('aria-label', 'Description');
 
       const rmBtn = document.createElement('button');
       rmBtn.type = 'button';
@@ -14983,10 +14987,12 @@
       return tidy(hit ? hit[1] : guess(el));
     }
     // number boxes are narrow, so their hints are a single short word
-    const SHORT = {"hlDice": "Dice", "maxCopies": "No limit", "minCopies": "Copies", "init": "Bonus", "armorPen": "Penalty", "surgery": "Bonus", "armHead": "SP", "armBody": "SP", "armRegen": "Regen", "shieldHp": "HP", "wDmg": "Damage", "wRof": "ROF", "wMag": "Mag", "wMod": "Mod", "setThreshold": "Pieces", "comboBonus": "Bonus", "armSlots": "Slots", "primaryDv": "DV", "durValue": "Time", "initOn": "Bonus", "initWd": "Penalty", "deathSave": "Penalty", "allActions": "Mod", "hlDose": "Dice", "hlSec": "Dice", "odAmount": "Amount", "odMin": "HP", "slots": "Slots", "secSlots": "Slots", "maxCost": "Any", "setBody": "BODY", "bodyBonus": "Bonus", "bodyCap": "Cap", "setMove": "MOVE", "Hl": "HL", "MaxHum": "HUM", "Slots": "Slots", "DrugDv": "DV", "DrugCost": "Cost", "CgCost": "Cost", "SkillBonus": "Bonus"};
+    const SHORT = {"cwCol1": "HL", "hlDice": "Dice", "maxCopies": "No limit", "minCopies": "Copies", "init": "Bonus", "armorPen": "Penalty", "surgery": "Bonus", "armHead": "SP", "armBody": "SP", "armRegen": "Regen", "shieldHp": "HP", "wDmg": "Damage", "wRof": "ROF", "wMag": "Mag", "wMod": "Mod", "setThreshold": "Pieces", "comboBonus": "Bonus", "armSlots": "Slots", "primaryDv": "DV", "durValue": "Time", "initOn": "Bonus", "initWd": "Penalty", "deathSave": "Penalty", "allActions": "Mod", "hlDose": "Dice", "hlSec": "Dice", "odAmount": "Amount", "odMin": "HP", "slots": "Slots", "secSlots": "Slots", "maxCost": "Any", "setBody": "BODY", "bodyBonus": "Bonus", "bodyCap": "Cap", "setMove": "MOVE", "Hl": "HL", "MaxHum": "HUM", "Slots": "Slots", "DrugDv": "DV", "DrugCost": "Cost", "CgCost": "Cost", "SkillBonus": "Bonus"};
     function numHint(el) {
       const k = (el.id || '').replace(/^(cwA|cdA|cgA)_|^custom(Cw|(?=Drug|Cg|Skill))/, '');
       if (SHORT[k]) return SHORT[k];
+      if (/^Humanity/.test(el.title)) return 'HL';
+      if (/^Max Humanity/.test(el.title)) return 'HUM';
       const h = hintFor(el);
       return h.length > 9 ? h.split(' ').pop().replace(/^./, c => c.toUpperCase()) : h;
     }
@@ -15007,7 +15013,7 @@
         if (el.dataset.ghost || SKIP.test(el.type)) return;
         el.dataset.ghost = '1';
         const id = el.id + '|' + (el.getAttribute('oninput') || '');
-        const isNum = el.tagName === 'INPUT' && (el.type === 'number' || /hlDice|wDmg|DrugCost|CgCost|hlDose|hlSec|'dmg'/.test(id));
+        const isNum = el.tagName === 'INPUT' && (el.type === 'number' || /^(Max )?Humanity/.test(el.title) || /hlDice|wDmg|DrugCost|CgCost|hlDose|hlSec|'dmg'/.test(id));
         el.classList.add(isNum ? 'f-num' : 'f-txt');
         el.setAttribute('placeholder', isNum ? numHint(el) : hintFor(el));
       });
