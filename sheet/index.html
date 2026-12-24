@@ -97,7 +97,7 @@
     <div class="red-box max-w-lg w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)]">
       <div class="section-bar">
         <span>GM LINK</span>
-        <button type="button" onclick="closeGmLinkModal()" class="text-white font-black px-1" aria-label="Close">×</button>
+        <button type="button" onclick="closeGmLinkModal()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black" aria-label="Close">&#10005; CLOSE</button>
       </div>
       <div id="gmLinkBody" class="p-4 space-y-3"></div>
     </div>
@@ -106,7 +106,7 @@
     <div class="red-box max-w-lg w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)] max-h-[90vh] flex flex-col">
       <div class="section-bar">
         <span>CAMPAIGNS</span>
-        <button type="button" onclick="closeCampaignModal()" class="text-white font-black px-1" aria-label="Close">×</button>
+        <button type="button" onclick="closeCampaignModal()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black" aria-label="Close">&#10005; CLOSE</button>
       </div>
       <div id="campaignBody" class="p-4 space-y-3 overflow-y-auto"></div>
     </div>
@@ -1021,7 +1021,7 @@
           <span>SKILLS</span>
         </div>
         <div class="section-bar-meta">
-          <button type="button" onclick="openCustomSkillModal()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD CUSTOM</button>
+          <button type="button" onclick="openCustomSkillModal()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
           <span class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">
             TOTAL SKILL PTS: <span id="totalSkillPtsDisplay" class="text-[#ffcccc]">0</span>
           </span>
@@ -1166,7 +1166,7 @@
             <label class="flex items-center gap-1 text-[11px] font-black uppercase cursor-pointer no-print" title="Full Body Conversion: doubles foundationware option slots and the Internal, External and Fashionware limits (not Sensor Array / MonoVision slots)">
               <input id="cwFbcToggle" type="checkbox" class="accent-[#b20000]" onchange="setFbcMode(this.checked)" /><span>FBC</span>
             </label>
-            <button type="button" onclick="openCustomCyberwareModal()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD CUSTOM</button>
+            <button type="button" onclick="openCustomCyberwareModal()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
           </div>
         </div>
         <div class="p-3 bg-white space-y-3">
@@ -1380,7 +1380,7 @@
           </div>
           <div class="section-bar-meta">
             <span id="cybergearCountBadge" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">0 EQUIPPED</span>
-            <button type="button" onclick="openCustomCybergearModal()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD CUSTOM</button>
+            <button type="button" onclick="openCustomCybergearModal()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
             <button type="button" onclick="addCybergearEntry()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD</button>
           </div>
         </div>
@@ -1393,11 +1393,11 @@
       <section class="red-box" id="drugsSection">
         <div class="section-bar">
           <div class="section-bar-title">
-            <span>STREET DRUGS &amp; ADDICTIONS</span>
+            <span>STREET DRUGS<span class="bar-long"> &amp; ADDICTIONS</span></span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="openCustomDrugModal()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD CUSTOM</button>
-            <button type="button" onclick="addDrugEntry()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD DRUG</button>
+            <button type="button" onclick="openCustomDrugModal()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
+            <button type="button" onclick="addDrugEntry()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>DRUG</button>
           </div>
         </div>
         <div class="p-3 space-y-2">
@@ -1426,13 +1426,13 @@
       <section class="red-box hidden" id="netrunnerSection">
         <div class="section-bar">
           <div class="section-bar-title">
-            <span>NETRUNNER // CYBERDECK, PROGRAMS &amp; HARDWARE</span>
+            <span>NETRUNNER<span class="bar-long"> // CYBERDECK, PROGRAMS &amp; HARDWARE</span></span>
           </div>
           <div class="section-bar-meta">
             <span class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">
               INTERFACE: <span id="netrunnerInterfaceDisplay" class="text-[#ffcccc]">0</span> &bull; NET ACTIONS: <span id="netrunnerActionsDisplay" class="text-[#ffcccc]">0</span>
             </span>
-            <button type="button" onclick="addCyberdeck()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD CYBERDECK</button>
+            <button type="button" onclick="addCyberdeck()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>CYBERDECK</button>
           </div>
         </div>
         <div class="p-3 bg-white">
@@ -1441,7 +1441,7 @@
             <div class="xl:col-span-5">
               <div id="netrunnerStorageDropZone" class="dark-box bg-netred-subpanel flex flex-col transition-all">
                 <div class="sub-section-bar">
-                  <span>PROGRAM &amp; HARDWARE STORAGE</span>
+                  <span>PROGRAM<span class="bar-long"> &amp; HARDWARE STORAGE</span></span>
                   <div class="flex items-center gap-1.5">
                     <span id="netrunnerStorageCount" class="sub-section-badge">0 ITEMS</span>
                     <button type="button" onclick="addNetrunnerStorageItem()" class="bg-netred-crimson text-white px-1.5 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD ITEM</button>
@@ -1461,7 +1461,7 @@
       <section class="red-box hidden" id="execSection">
         <div class="section-bar">
           <div class="section-bar-title">
-            <span>EXEC // TEAMWORK &amp; CORPORATE TEAM MEMBERS</span>
+            <span>EXEC<span class="bar-long"> // TEAMWORK &amp; CORPORATE TEAM MEMBERS</span></span>
           </div>
           <div class="section-bar-meta">
             <span class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">
@@ -1483,7 +1483,7 @@
       <section class="red-box hidden" id="nomadSection">
         <div class="section-bar">
           <div class="section-bar-title">
-            <span>NOMAD // MOTO &amp; FAMILY MOTORPOOL</span>
+            <span>NOMAD<span class="bar-long"> // MOTO &amp; FAMILY MOTORPOOL</span></span>
           </div>
           <div class="section-bar-meta">
             <span class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">
@@ -4006,7 +4006,7 @@
       const list = Array.isArray(state.contacts) ? state.contacts : [];
       const count = document.getElementById('contactsCount');
       if (count) count.textContent = String(list.length);
-      if (!list.length) { box.innerHTML = '<div class="text-[11px] text-netred-muted italic">No contacts.</div>'; return; }
+      if (!list.length) { box.innerHTML = '<div class="empty-line">No contacts.</div>'; return; }
       box.innerHTML = list.map(c => {
         normalizeContact(c);
         const rel = c.relationship, occ = c.occupation;
@@ -4198,7 +4198,7 @@
       if (dateEl && !dateEl.value) dateEl.value = ledgerToday();
       const box = document.getElementById('repEventsList');
       if (!box) return;
-      if (!r.events.length) { box.innerHTML = '<div class="text-[11px] text-netred-muted italic">No events logged.</div>'; return; }
+      if (!r.events.length) { box.innerHTML = '<div class="empty-line">No events logged.</div>'; return; }
       box.innerHTML = r.events.slice().reverse().map(e => `<div class="ledger-row">
           <input type="text" value="${escapeHtml(e.date || '')}" oninput="updateRepEvent('${e.id}', 'date', this.value)" class="lg-date field-input w-[6.5rem] py-0.5 text-[11px] text-netred-muted" title="Date" />
           <input type="text" value="${escapeHtml(e.note || '')}" oninput="updateRepEvent('${e.id}', 'note', this.value)" class="lg-note field-input flex-1 min-w-[8rem] py-0.5 text-[11px]" title="What happened" />
@@ -4380,7 +4380,7 @@
       const itemList = (kind, title) => {
         const list = a[kind];
         const rows = list.length === 0
-          ? `<div class="text-[11px] text-netred-muted italic py-1">None.</div>`
+          ? `<div class="empty-line">None.</div>`
           : list.map((it, j) => `
             <div class="flex items-center gap-1.5 p-0.5">
               <input type="text" value="${escapeHtml(it.name)}" placeholder="Name" data-acpa-item="${i}-${kind}" oninput="updateAcpaItem(${i}, '${kind}', ${j}, 'name', this.value)" class="field-input flex-1 min-w-0 text-[13px] font-bold" />
@@ -4482,7 +4482,7 @@
       if (!body) return;
       const list = getAcpaList();
       if (list.length === 0) {
-        body.innerHTML = `<div class="py-3 text-center text-[13px] text-netred-muted italic border border-dashed border-gray-300">No ACPA.</div>`;
+        body.innerHTML = `<div class="empty-line">No ACPA.</div>`;
         updateAcpaDerived();
         return;
       }
@@ -8897,7 +8897,7 @@
       container.innerHTML = '';
       const weapons = Array.isArray(state.weapons) ? state.weapons : [];
       if (weapons.length === 0) {
-        container.innerHTML = `<div class="py-4 text-center text-[13px] text-netred-muted italic border border-dashed border-gray-300">No weapons.</div>`;
+        container.innerHTML = `<div class="empty-line">No weapons.</div>`;
         return;
       }
 
@@ -10390,7 +10390,7 @@
       list.innerHTML = '';
       const chips = Array.isArray(state.skillChips) ? state.skillChips : [];
       if (chips.length === 0) {
-        list.innerHTML = `<div class="text-[11px] text-netred-muted italic text-center py-2">No chips.</div>`;
+        list.innerHTML = `<div class="empty-line">No chips.</div>`;
         return;
       }
 
@@ -10656,7 +10656,7 @@
       list.innerHTML = '';
       const entries = Array.isArray(state.drugs) ? state.drugs : [];
       if (entries.length === 0) {
-        list.innerHTML = `<div class="text-[13px] text-netred-muted italic text-center py-3">No drugs.</div>`;
+        list.innerHTML = `<div class="empty-line">No drugs.</div>`;
         renderCombatDrugs(); return;
       }
 
@@ -11211,7 +11211,7 @@
 
       list.innerHTML = '';
       if (entries.length === 0) {
-        list.innerHTML = `<div class="text-[11px] text-netred-muted italic text-center py-2">No tech gear.</div>`;
+        list.innerHTML = `<div class="empty-line">No tech gear.</div>`;
         return;
       }
 
@@ -11367,7 +11367,7 @@
       tbody.innerHTML = '';
       const gearList = Array.isArray(state.gear) ? state.gear : [];
       if (gearList.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-netred-muted italic">No gear.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" class="empty-line">No gear.</td></tr>`;
         return;
       }
 
@@ -11410,25 +11410,23 @@
       const list = Array.isArray(state.ammo) ? state.ammo : [];
       refreshWeaponAmmoSelects();
       if (list.length === 0) {
-        box.innerHTML = '<div class="py-4 text-center text-[13px] text-netred-muted italic border border-dashed border-gray-300">No spare ammo.</div>';
+        box.innerHTML = '<div class="empty-line">No spare ammo.</div>';
         return;
       }
       const options = (values, chosen) => values.map(v => `<option value="${v}" ${v === chosen ? 'selected' : ''}>${v}</option>`).join('');
       const label = (text) => `<label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">${text}</label>`;
       box.innerHTML = list.map((a, idx) => `
-        <div class="grid grid-cols-2 md:grid-cols-12 gap-1.5 items-end text-[13px] border-b border-gray-300 pb-2">
-          <div class="md:col-span-3">${label('AMMO')}<select onchange="updateAmmo(${idx}, 'caliber', this.value)" class="field-input w-full text-[11px]">${options(AMMO_CALIBERS, a.caliber)}</select></div>
-          <div class="md:col-span-3">${label('TYPE')}<select onchange="updateAmmo(${idx}, 'type', this.value)" class="field-input w-full text-[11px]">${options(AMMO_TYPES, a.type)}</select></div>
-          <div class="col-span-2 md:col-span-2">${label('QTY')}
-            <div class="flex items-center gap-1">
-              <input id="ammoQty_${idx}" type="number" min="0" value="${Number(a.qty) || 0}" oninput="updateAmmo(${idx}, 'qty', this.value)" class="field-input w-full text-center font-bold" />
-            </div>
+        <div class="dark-box item-card">
+          <div class="sub-section-bar item-head">
+            <select onchange="updateAmmo(${idx}, 'caliber', this.value)" class="field-input flex-1 w-full" aria-label="Ammo">${options(AMMO_CALIBERS, a.caliber)}</select>
+            <button type="button" onclick="removeAmmo(${idx})" class="${CARD_X_CLASS}" title="Remove ammo" aria-label="Remove ammo">\u00d7</button>
           </div>
-          <div class="col-span-2 md:col-span-4">${label('NOTES')}
-            <div class="flex items-center gap-1.5">
-              <input type="text" value="${escapeHtml(a.notes || '')}" placeholder="Notes..." oninput="updateAmmo(${idx}, 'notes', this.value)" class="field-input flex-1 min-w-0" />
-              <button type="button" onclick="removeAmmo(${idx})" class="btn-remove-x shrink-0 no-print" title="Remove ammo">×</button>
+          <div class="item-body">
+            <div class="ammo-line">
+              <div>${label('TYPE')}<select onchange="updateAmmo(${idx}, 'type', this.value)" class="field-input w-full text-[11px]" aria-label="Ammo type">${options(AMMO_TYPES, a.type)}</select></div>
+              <div>${label('QTY')}<input id="ammoQty_${idx}" type="number" min="0" value="${Number(a.qty) || 0}" oninput="updateAmmo(${idx}, 'qty', this.value)" class="field-input w-full text-center font-bold" /></div>
             </div>
+            <div><input type="text" value="${escapeHtml(a.notes || '')}" placeholder="Notes..." aria-label="Notes" oninput="updateAmmo(${idx}, 'notes', this.value)" class="field-input w-full" /></div>
           </div>
         </div>`).join('');
       enhanceAllSelects(box);
@@ -11986,7 +11984,7 @@
 
       storageContainer.innerHTML = '';
       if (availableStorageEntries.length === 0) {
-        storageContainer.innerHTML = `<div class="text-[11px] text-netred-muted italic text-center py-3">${storage.length === 0 ? 'Storage empty.' : 'Everything is installed.'}</div>`;
+        storageContainer.innerHTML = `<div class="empty-line">${storage.length === 0 ? 'Storage empty.' : 'Everything is installed.'}</div>`;
       } else {
         const groupedStorage = [];
         const groupMap = new Map();
@@ -12079,7 +12077,7 @@
 
       decksContainer.innerHTML = '';
       if (decks.length === 0) {
-        decksContainer.innerHTML = `<div class="dark-box p-4 text-center text-[13px] text-netred-muted italic">No cyberdecks.</div>`;
+        decksContainer.innerHTML = `<div class="empty-line">No cyberdecks.</div>`;
         return;
       }
 
@@ -12323,18 +12321,12 @@
       list.innerHTML = '';
       const entries = Array.isArray(state.injuries) ? state.injuries : [];
       if (entries.length === 0) {
-        list.innerHTML = `<div class="text-[13px] text-netred-muted italic text-center py-4">No injuries.</div>`;
+        list.innerHTML = `<div class="empty-line">No injuries.</div>`;
         return;
       }
 
       entries.forEach((entry, idx) => {
         const def = CRITICAL_INJURIES_CATALOG.find(i => i.id === entry.injuryId) || CRITICAL_INJURIES_CATALOG[0];
-        const card = document.createElement('div');
-        card.className = 'dark-box p-2.5 bg-netred-subpanel space-y-1.5 text-[13px]';
-
-        const top = document.createElement('div');
-        top.className = 'wrap-select-mobile flex flex-wrap items-center justify-between gap-2';
-
         const sel = document.createElement('select');
         sel.className = 'field-input flex-1 min-w-[160px] py-1 text-[13px] font-bold';
         CRITICAL_INJURIES_CATALOG.forEach(inj => {
@@ -12345,9 +12337,7 @@
           sel.appendChild(opt);
         });
         sel.onchange = () => updateInjury(idx, 'injuryId', sel.value);
-
-        const right = document.createElement('div');
-        right.className = 'flex items-center gap-2 shrink-0';
+        const { card, body } = makeItemCard(sel, () => removeInjury(idx), 'Remove injury');
 
         const qfLbl = document.createElement('label');
         qfLbl.className = 'flex items-center gap-1 text-[11px] font-black uppercase cursor-pointer';
@@ -12359,25 +12349,15 @@
         qfLbl.appendChild(chk);
         qfLbl.appendChild(document.createTextNode('QUICK FIXED'));
 
-        const rmBtn = document.createElement('button');
-        rmBtn.type = 'button';
-        rmBtn.className = 'btn-remove-x no-print';
-        rmBtn.textContent = '×';
-        rmBtn.onclick = () => removeInjury(idx);
-
-        right.appendChild(qfLbl);
-        right.appendChild(rmBtn);
-        top.appendChild(sel);
-        top.appendChild(right);
-        card.appendChild(top);
+        body.appendChild(qfLbl);
 
         const info = document.createElement('div');
-        info.className = 'text-[11px] bg-white border border-gray-300 p-2 space-y-0.5 text-netred-ink';
+        info.className = 'text-[11px] space-y-0.5 text-netred-ink';
         info.innerHTML = `
           <div><strong class="text-netred-crimson uppercase">EFFECT:</strong> ${escapeHtml(def.effect)}</div>
           <div class="text-[11px] text-netred-muted"><strong>QUICK FIX:</strong> ${escapeHtml(def.quickFix)} &bull; <strong>TREATMENT:</strong> ${escapeHtml(def.treatment)}</div>
         `;
-        card.appendChild(info);
+        body.appendChild(info);
 
         list.appendChild(card);
         enhanceSelect(sel);
@@ -13986,7 +13966,7 @@
       container.innerHTML = '';
 
       if (members.length === 0) {
-        container.innerHTML = `<div class="lg:col-span-2 py-4 text-center text-[13px] text-netred-muted italic border border-dashed border-gray-300">${rules.maxMembers === 0 ? 'No team members until Teamwork Rank 3.' : 'No team members.'}</div>`;
+        container.innerHTML = `<div class="lg:col-span-2 empty-line">${rules.maxMembers === 0 ? 'No team members until Teamwork Rank 3.' : 'No team members.'}</div>`;
         return;
       }
 
@@ -14409,7 +14389,7 @@
       container.innerHTML = '';
 
       if (vehicles.length === 0) {
-        container.innerHTML = `<div class="lg:col-span-2 py-4 text-center text-[13px] text-netred-muted italic border border-dashed border-gray-300">No vehicles.</div>`;
+        container.innerHTML = `<div class="lg:col-span-2 empty-line">No vehicles.</div>`;
         return;
       }
 
@@ -14444,7 +14424,7 @@
         }).join('');
 
         const installedUpgradesHtml = upgrades.length === 0
-          ? `<div class="text-[11px] text-netred-muted italic py-1">No upgrades.</div>`
+          ? `<div class="empty-line">No upgrades.</div>`
           : upgrades.map((uId, uIdx) => {
               const uDef = NOMAD_UPGRADE_CATALOG.find(u => u.id === uId);
               const uName = uDef ? uDef.name : uId;

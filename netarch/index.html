@@ -2374,7 +2374,7 @@
           delBtn.type = 'button';
           delBtn.className = 'card-mini-btn';
           delBtn.title = 'Delete Floor';
-          delBtn.textContent = 'X';
+          delBtn.textContent = '×';
           delBtn.onclick = (e) => deleteNode(node.id, e);
           actions.appendChild(delBtn);
         }
@@ -2726,7 +2726,7 @@
             const rmBtn = document.createElement('button');
             rmBtn.type = 'button';
             rmBtn.className = 'ice-remove-btn';
-            rmBtn.textContent = 'X';
+            rmBtn.textContent = '×';
             rmBtn.onclick = () => removeBlackIceFromFloor(ice.instanceId);
 
             top.appendChild(title);
@@ -2868,7 +2868,7 @@
             const rmBtn = document.createElement('button');
             rmBtn.type = 'button';
             rmBtn.className = 'ice-remove-btn';
-            rmBtn.textContent = 'X';
+            rmBtn.textContent = '×';
             rmBtn.onclick = (e) => removeDemon(d.id, e);
 
             top.appendChild(title);
@@ -2951,7 +2951,7 @@
             const rmBtn = document.createElement('button');
             rmBtn.type = 'button';
             rmBtn.className = 'ice-remove-btn';
-            rmBtn.textContent = 'X';
+            rmBtn.textContent = '×';
             rmBtn.onclick = (e) => removeEnemyNetrunner(eRunner.id, e);
 
             top.appendChild(title);

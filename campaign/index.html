@@ -93,10 +93,10 @@
     <div id="appBox" class="portal-grid hidden">
       <!-- campaigns -->
       <section class="red-box">
-        <div class="section-bar"><div class="section-bar-title"><span>CAMPAIGNS</span></div><div class="section-bar-meta"><span id="campCount" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black tracking-wider">0</span></div></div>
+        <div class="section-bar"><div class="section-bar-title"><span>CAMPAIGNS</span></div><div class="section-bar-meta"><span id="campCount" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">0</span></div></div>
         <form class="p-2.5 flex gap-1.5 border-b border-gray-300" onsubmit="event.preventDefault(); createCampaign();">
           <input id="newCampName" type="text" maxlength="80" placeholder="New campaign name" class="field-input flex-1 min-w-0 text-xs" aria-label="New campaign name" />
-          <button type="submit" class="btn-red py-1 px-2 text-[10px]">+ NEW</button>
+          <button type="submit" class="btn-red py-1 px-2 text-[11px]">+ NEW</button>
         </form>
         <div id="campList"></div>
       </section>
@@ -126,10 +126,10 @@
       <div class="section-bar">
         <div class="section-bar-title"><span id="itemTitle">NPC</span><span id="itemSave" class="item-save" aria-live="polite"></span></div>
         <div class="section-bar-meta">
-          <button type="button" id="itemEditBtn" onclick="setItemMode('edit')" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">EDIT</button>
-          <button type="button" id="itemCloseBtn" onclick="closeItem()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black" aria-label="Close">&#10005; CLOSE</button>
-          <button type="button" id="itemDeleteBtn" onclick="deleteItem()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">DELETE</button>
-          <button type="button" id="itemSaveBtn" onclick="saveAndCloseItem()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">SAVE</button>
+          <button type="button" id="itemEditBtn" onclick="setItemMode('edit')" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black">EDIT</button>
+          <button type="button" id="itemCloseBtn" onclick="closeItem()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black" aria-label="Close">&#10005; CLOSE</button>
+          <button type="button" id="itemDeleteBtn" onclick="deleteItem()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black">DELETE</button>
+          <button type="button" id="itemSaveBtn" onclick="saveAndCloseItem()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black">SAVE</button>
         </div>
       </div>
       <div id="itemBody" class="item-body" oninput="itemInput(event)" onchange="itemInput(event)"></div>
@@ -142,7 +142,7 @@
       <div class="section-bar">
         <div class="section-bar-title"><span id="contactPickerTitle">PLAYERS' CONTACTS</span></div>
         <div class="section-bar-meta">
-          <button type="button" onclick="closeContactPicker()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">DONE</button>
+          <button type="button" onclick="closeContactPicker()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black">DONE</button>
         </div>
       </div>
       <div id="contactPickerBody" class="item-body"></div>
@@ -159,7 +159,7 @@
       <form class="p-4 space-y-4" onsubmit="event.preventDefault(); dialogDone(true);">
         <p id="pdMsg" class="text-xs font-bold leading-relaxed"></p>
         <label id="pdField" class="block" hidden>
-          <span id="pdLabel" class="block text-[9px] font-black uppercase mb-0.5"></span>
+          <span id="pdLabel" class="block text-[11px] font-black uppercase mb-0.5"></span>
           <input id="pdInput" type="text" maxlength="80" class="field-input w-full" autocomplete="off" />
         </label>
         <div class="flex justify-end gap-2">
@@ -173,10 +173,10 @@
   <!-- settings -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Portal settings">
     <div class="red-box max-w-lg w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)]">
-      <div class="section-bar"><span>SETTINGS</span><button type="button" onclick="closeSettings()" class="text-white font-black px-1" aria-label="Close">×</button></div>
+      <div class="section-bar"><span>SETTINGS</span><button type="button" onclick="closeSettings()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black" aria-label="Close">&#10005; CLOSE</button></div>
       <form class="p-4 space-y-3 text-xs" onsubmit="event.preventDefault(); saveSettings();">
         <div>
-          <label for="sheetUrlInput" class="block text-[9px] font-black uppercase mb-0.5">Character sheet address</label>
+          <label for="sheetUrlInput" class="block text-[11px] font-black uppercase mb-0.5">Character sheet address</label>
           <input id="sheetUrlInput" type="text" inputmode="url" autocomplete="off" spellcheck="false" class="field-input w-full" placeholder="https://..." />
           <p class="empty-note mt-1">Used by join links and GM views.</p>
         </div>
@@ -561,8 +561,8 @@
               <div class="p-2.5 flex items-center gap-3">
                 <span class="code-big" aria-label="Join code">${escapeHtml(c.join_code)}</span>
                 <div class="flex flex-col gap-1">
-                  <button type="button" class="btn-outline py-0.5 px-2 text-[10px]" onclick="copyText('${escapeHtml(c.join_code)}', 'Code')">COPY</button>
-                  <button type="button" class="btn-outline py-0.5 px-2 text-[10px]" onclick="newJoinCode()" title="The old code and link stop working">NEW CODE</button>
+                  <button type="button" class="btn-outline py-0.5 px-2 text-[11px]" onclick="copyText('${escapeHtml(c.join_code)}', 'Code')">COPY</button>
+                  <button type="button" class="btn-outline py-0.5 px-2 text-[11px]" onclick="newJoinCode()" title="The old code and link stop working">NEW CODE</button>
                 </div>
               </div>
             </div>
@@ -582,7 +582,7 @@
           <div class="section-bar">
             <div class="section-bar-title"><span>PLAYERS</span></div>
             <div class="section-bar-meta">
-              <span id="charCount" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black tracking-wider">0</span>
+              <span id="charCount" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">0</span>
             </div>
           </div>
           <div id="charGrid" class="p-3"></div>
@@ -592,8 +592,8 @@
           <div class="section-bar">
             <div class="section-bar-title"><span>${escapeHtml(c.name)}</span></div>
             <div class="section-bar-meta">
-              <button type="button" onclick="renameCampaign()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">RENAME</button>
-              <button type="button" onclick="deleteCampaign()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">DELETE</button>
+              <button type="button" onclick="renameCampaign()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black">RENAME</button>
+              <button type="button" onclick="deleteCampaign()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black">DELETE</button>
             </div>
           </div>
         </section>
@@ -732,8 +732,8 @@
           <div class="section-bar">
             <div class="section-bar-title"><span>${k.title}</span></div>
             <div class="section-bar-meta">
-              ${kind === 'npc' ? `<button type="button" onclick="openContactPicker()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">+ FROM PLAYERS</button>` : ''}
-              <button type="button" onclick="addItem('${kind}')" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">+ ${k.add}</button>
+              ${kind === 'npc' ? `<button type="button" onclick="openContactPicker()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black">+ FROM PLAYERS</button>` : ''}
+              <button type="button" onclick="addItem('${kind}')" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black">+ ${k.add}</button>
             </div>
           </div>
           <div class="p-3 space-y-3">
@@ -1078,7 +1078,7 @@
       if (!hq) {
         box.innerHTML = `<section class="red-box">
             <div class="section-bar"><div class="section-bar-title"><span>HEADQUARTERS</span></div>
-              <div class="section-bar-meta"><button type="button" onclick="hqCreate()" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">+ CREATE HQ</button></div></div>
+              <div class="section-bar-meta"><button type="button" onclick="hqCreate()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black">+ CREATE HQ</button></div></div>
             <div class="p-3"><p class="empty-note">No headquarters yet. ${ip.earned + ip.adjust} HQ IP banked.</p></div>
           </section>`;
         return;
@@ -1110,7 +1110,7 @@
       box.innerHTML = `
         <section class="red-box">
           <div class="section-bar"><div class="section-bar-title"><span>${escapeHtml(String(d.name || '').trim() || 'HEADQUARTERS')}</span></div>
-            <div class="section-bar-meta"><button type="button" onclick="openItem('${escapeHtml(hq.id)}')" class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black uppercase hover:bg-black">EDIT</button></div></div>
+            <div class="section-bar-meta"><button type="button" onclick="openItem('${escapeHtml(hq.id)}')" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black">EDIT</button></div></div>
           <div class="p-3 hq-top">
             <div class="hq-about">
               ${String(d.area || '').trim() ? `<div class="npc-sub">${escapeHtml(d.area)}</div>` : ''}
@@ -1121,12 +1121,12 @@
               <div class="status-tile is-key hq-tile-big"><span class="st-label">HQ IP</span><span class="st-val"><b>${ip.balance}</b></span></div>
               <div class="status-tile"><span class="st-label">EARNED</span><span class="st-val"><b>${ip.earned + ip.adjust}</b></span></div>
               <div class="status-tile"><span class="st-label">SPENT</span><span class="st-val"><b>${ip.spent}</b></span></div>
-              <button type="button" class="btn-outline py-0.5 px-2 text-[10px]" onclick="hqAdjust()">ADJUST</button>
+              <button type="button" class="btn-outline py-0.5 px-2 text-[11px]" onclick="hqAdjust()">ADJUST</button>
             </div>
           </div>
         </section>
         <section class="red-box">
-          <div class="section-bar"><div class="section-bar-title"><span>IMPROVEMENTS</span></div><div class="section-bar-meta"><span class="bg-netred-border text-white px-2 py-0.5 text-[10px] font-black tracking-wider">${owned.length}</span></div></div>
+          <div class="section-bar"><div class="section-bar-title"><span>IMPROVEMENTS</span></div><div class="section-bar-meta"><span class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">${owned.length}</span></div></div>
           <div class="p-3">${owned.length ? `<div class="hq-grid">${owned.map(x => { const def = hqDef(x.key); return def ? card(def, Math.max(0, Number(x.level) || 0), true) : ''; }).join('')}</div>` : '<p class="empty-note">None yet.</p>'}</div>
         </section>
         ${avail.length ? `<section class="red-box">
@@ -1543,14 +1543,14 @@
             <input class="field-input" type="text" data-f="skills.${i}.name" value="${escapeHtml(s.name ?? '')}" placeholder="Skill" aria-label="Skill" />
             <input class="field-input text-center" type="number" inputmode="numeric" data-f="skills.${i}.value" data-num="1" value="${escapeHtml(s.value ?? '')}" placeholder="Base" aria-label="Skill base" />
             <button type="button" class="btn-remove-x" onclick="itemRemoveRow('skills', ${i})" aria-label="Remove skill">×</button></div>`).join('')}
-          <button type="button" class="btn-outline py-0.5 px-2 text-[10px]" onclick="itemAddRow('skills')">+ SKILL</button>`)}
+          <button type="button" class="btn-outline py-0.5 px-2 text-[11px]" onclick="itemAddRow('skills')">+ SKILL</button>`)}
         ${boxHtml('Weapons', `
           ${weapons.map((w, i) => `<div class="f-row f-row-weapon">
             <input class="field-input" type="text" data-f="weapons.${i}.name" value="${escapeHtml(w.name ?? '')}" placeholder="Weapon" aria-label="Weapon" />
             <input class="field-input text-center" type="text" data-f="weapons.${i}.damage" value="${escapeHtml(w.damage ?? '')}" placeholder="3d6" aria-label="Damage" />
             <input class="field-input" type="text" data-f="weapons.${i}.notes" value="${escapeHtml(w.notes ?? '')}" placeholder="Notes" aria-label="Weapon notes" />
             <button type="button" class="btn-remove-x" onclick="itemRemoveRow('weapons', ${i})" aria-label="Remove weapon">×</button></div>`).join('')}
-          <button type="button" class="btn-outline py-0.5 px-2 text-[10px]" onclick="itemAddRow('weapons')">+ WEAPON</button>`)}
+          <button type="button" class="btn-outline py-0.5 px-2 text-[11px]" onclick="itemAddRow('weapons')">+ WEAPON</button>`)}
         ${fieldHtml('Cyberware &amp; gear', 'gear', d.gear, { type: 'textarea', rows: 2 })}
         ${fieldHtml('Notes for players', 'publicNotes', d.publicNotes, { type: 'textarea', rows: 3 })}
         ${fieldHtml('GM notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}
