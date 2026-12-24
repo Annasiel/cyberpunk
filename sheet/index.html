@@ -3978,6 +3978,28 @@
       scheduleLocalSave();
     }
 
+    // Drug, tech gear and contact cards share the weapon card's layout:
+    // a black title bar with a red remove button, then sections split by rules.
+    const CARD_X_CLASS = 'inline-flex items-center justify-center w-4 h-4 shrink-0 rounded-sm bg-netred-crimson text-white text-[11px] font-bold leading-none hover:bg-black no-print';
+    function makeItemCard(title, onRemove, removeLabel) {
+      const card = document.createElement('div');
+      card.className = 'dark-box item-card';
+      const head = document.createElement('div');
+      head.className = 'sub-section-bar item-head';
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.className = CARD_X_CLASS;
+      x.textContent = '\u00d7';
+      x.title = removeLabel;
+      x.setAttribute('aria-label', removeLabel);
+      x.onclick = onRemove;
+      head.append(title, x);
+      const body = document.createElement('div');
+      body.className = 'item-body';
+      card.append(head, body);
+      return { card, body };
+    }
+
     function renderContacts() {
       const box = document.getElementById('contactsList');
       if (!box) return;
@@ -3988,20 +4010,24 @@
       box.innerHTML = list.map(c => {
         normalizeContact(c);
         const rel = c.relationship, occ = c.occupation;
-        return `<div class="contact-card t-${rel.toLowerCase()}">
-          <div class="contact-head">
-            <input type="text" value="${escapeHtml(c.name || '')}" placeholder="Name / handle" oninput="updateContact('${c.id}', 'name', this.value)" class="contact-name field-input flex-1 min-w-[8rem] py-0.5 text-[13px] font-black" />
-            <div class="contact-pick"><span>Relationship</span><select onchange="updateContact('${c.id}', 'relationship', this.value)" class="field-input w-full py-0.5 text-[11px]" aria-label="Relationship">
-              ${CONTACT_RELATIONSHIPS.map(t => `<option value="${t}" ${t === rel ? 'selected' : ''}>${t}</option>`).join('')}
-            </select></div>
-            <div class="contact-pick"><span>Role</span><select onchange="updateContact('${c.id}', 'occupation', this.value)" class="field-input w-full py-0.5 text-[11px]" aria-label="Role">
-              <option value="" ${occ ? '' : 'selected'}>—</option>
-              ${CONTACT_OCCUPATIONS.map(t => `<option value="${t}" ${t === occ ? 'selected' : ''}>${t}</option>`).join('')}
-            </select></div>
-            <button type="button" onclick="removeContact('${c.id}')" class="btn-remove-x shrink-0 no-print" title="Remove contact">×</button>
+        return `<div class="dark-box item-card contact-card">
+          <div class="sub-section-bar item-head">
+            <input type="text" value="${escapeHtml(c.name || '')}" placeholder="Name / handle" aria-label="Contact name" oninput="updateContact('${c.id}', 'name', this.value)" class="contact-name item-name" />
+            <button type="button" onclick="removeContact('${c.id}')" class="${CARD_X_CLASS}" title="Remove contact" aria-label="Remove contact">\u00d7</button>
           </div>
-          ${contactLinkHtml(c)}
-          <div class="p-2"><textarea rows="1" placeholder="Where to find them, what they owe, notes..." oninput="updateContact('${c.id}', 'notes', this.value)" class="auto-grow field-input w-full text-[11px]">${escapeHtml(c.notes || '')}</textarea></div>
+          <div class="item-body">
+            <div class="item-pair">
+              <div class="contact-pick"><span>Relationship</span><select onchange="updateContact('${c.id}', 'relationship', this.value)" class="field-input w-full py-0.5 text-[11px]" aria-label="Relationship">
+                ${CONTACT_RELATIONSHIPS.map(t => `<option value="${t}" ${t === rel ? 'selected' : ''}>${t}</option>`).join('')}
+              </select></div>
+              <div class="contact-pick"><span>Role</span><select onchange="updateContact('${c.id}', 'occupation', this.value)" class="field-input w-full py-0.5 text-[11px]" aria-label="Role">
+                <option value="" ${occ ? '' : 'selected'}>—</option>
+                ${CONTACT_OCCUPATIONS.map(t => `<option value="${t}" ${t === occ ? 'selected' : ''}>${t}</option>`).join('')}
+              </select></div>
+            </div>
+            ${contactLinkHtml(c)}
+            <div><textarea rows="1" placeholder="Where to find them, what they owe, notes..." oninput="updateContact('${c.id}', 'notes', this.value)" class="auto-grow field-input w-full text-[11px]">${escapeHtml(c.notes || '')}</textarea></div>
+          </div>
         </div>`;
       }).join('');
       enhanceAllSelects(box);
@@ -10637,12 +10663,6 @@
       const catalog = getAllDrugsCatalog();
       entries.forEach((entry, idx) => {
         const def = catalog.find(d => d.id === entry.drugId) || catalog[0];
-        const card = document.createElement('div');
-        card.className = 'dark-box p-2.5 bg-netred-subpanel space-y-1.5 text-[13px]';
-
-        const topRow = document.createElement('div');
-        topRow.className = 'wrap-select-mobile flex flex-wrap items-center justify-between gap-2';
-
         const sel = document.createElement('select');
         sel.className = 'field-input flex-1 min-w-[160px] py-1 text-[13px] font-bold';
         catalog.forEach(d => {
@@ -10653,9 +10673,10 @@
           sel.appendChild(opt);
         });
         sel.onchange = () => updateDrugEntry(idx, 'drugId', sel.value);
+        const { card, body } = makeItemCard(sel, () => removeDrugEntry(idx), 'Remove drug');
 
         const toggles = document.createElement('div');
-        toggles.className = 'flex flex-wrap items-center gap-3 shrink-0';
+        toggles.className = 'flex flex-wrap items-center gap-3';
 
         const qtyWrap = document.createElement('div');
         qtyWrap.className = 'drug-qty flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink';
@@ -10706,27 +10727,17 @@
         addLbl.appendChild(addChk);
         addLbl.appendChild(document.createTextNode('ADDICTED'));
 
-        const rmBtn = document.createElement('button');
-        rmBtn.type = 'button';
-        rmBtn.className = 'btn-remove-x no-print';
-        rmBtn.textContent = '×';
-        rmBtn.onclick = () => removeDrugEntry(idx);
-
         toggles.appendChild(onLbl);
         if (def?.addictive !== false) toggles.appendChild(addLbl);
-        toggles.appendChild(rmBtn);
-
-        topRow.appendChild(sel);
-        topRow.appendChild(toggles);
-        card.appendChild(topRow);
+        body.appendChild(toggles);
 
         const descDiv = document.createElement('div');
-        descDiv.className = 'text-[11px] text-netred-ink bg-white border border-gray-300 p-2 space-y-0.5';
+        descDiv.className = 'text-[11px] text-netred-ink space-y-0.5';
         descDiv.innerHTML = `
           <div><strong class="text-netred-crimson uppercase">PRIMARY:</strong> ${escapeHtml(trimDrugSummary(def, def?.primarySummary, 'primary'))}</div>
           <div><strong class="text-netred-ink uppercase">SECONDARY${def?.dv ? ` (DV${def.dv})` : ''}:</strong> ${escapeHtml(trimDrugSummary(def, def?.secondarySummary, 'secondary'))}</div>
         `;
-        card.appendChild(descDiv);
+        body.appendChild(descDiv);
 
         // --- structured details: duration, resist DV, status badges, HL, ongoing damage ---
         const info = document.createElement('div');
@@ -10775,11 +10786,11 @@
           dmgBtn.onclick = () => applyDrugOngoingDamage(idx);
           info.appendChild(dmgBtn);
         }
-        if (info.childNodes.length) card.appendChild(info);
+        if (info.childNodes.length) body.appendChild(info);
 
         if (def?.hl && (def.hl.dose || def.hl.secondary)) {
           const hlRow = document.createElement('div');
-          hlRow.className = 'flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold uppercase border-t border-gray-200 pt-1';
+          hlRow.className = 'flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold uppercase';
           const hlTitle = document.createElement('span');
           hlTitle.className = 'text-netred-crimson font-black';
           hlTitle.textContent = 'HUMANITY LOSS';
@@ -10823,7 +10834,7 @@
             hlRow.appendChild(rf);
           }
           if (def.hl.secondary) hlRow.appendChild(mkHl('secondary', def.hl.secondary, 'hlSecondary', 'SECONDARY'));
-          card.appendChild(hlRow);
+          body.appendChild(hlRow);
         }
 
         list.appendChild(card);
@@ -11206,12 +11217,6 @@
 
       entries.forEach((entry, idx) => {
         const def = CYBERGEAR_CATALOG.find(c => c.id === entry.itemId) || CYBERGEAR_CATALOG[0];
-        const card = document.createElement('div');
-        card.className = 'bg-white border border-netred-border p-2 space-y-1.5 text-[13px]';
-
-        const top = document.createElement('div');
-        top.className = 'wrap-select-mobile flex flex-wrap items-center justify-between gap-2';
-
         const sel = document.createElement('select');
         sel.className = 'field-input flex-1 min-w-[180px] py-1 text-[13px] font-bold';
         CYBERGEAR_CATALOG.forEach(c => {
@@ -11222,9 +11227,7 @@
           sel.appendChild(opt);
         });
         sel.onchange = () => updateCybergearEntry(idx, 'itemId', sel.value);
-
-        const rightControls = document.createElement('div');
-        rightControls.className = 'flex items-center gap-2 shrink-0';
+        const { card, body } = makeItemCard(sel, () => removeCybergearEntry(idx), 'Remove tech gear');
 
         const eqLbl = document.createElement('label');
         eqLbl.className = 'flex items-center gap-1 text-[11px] font-black uppercase cursor-pointer text-netred-crimson';
@@ -11236,22 +11239,15 @@
         eqLbl.appendChild(chk);
         eqLbl.appendChild(document.createTextNode('EQUIPPED'));
 
-        const rmBtn = document.createElement('button');
-        rmBtn.type = 'button';
-        rmBtn.className = 'btn-remove-x no-print';
-        rmBtn.textContent = '×';
-        rmBtn.onclick = () => removeCybergearEntry(idx);
-
-        rightControls.appendChild(eqLbl);
-        rightControls.appendChild(rmBtn);
-        top.appendChild(sel);
-        top.appendChild(rightControls);
-        card.appendChild(top);
+        const about = document.createElement('div');
+        about.className = 'space-y-1.5';
+        about.appendChild(eqLbl);
+        body.appendChild(about);
 
         const sumDiv = document.createElement('div');
         sumDiv.className = 'text-[11px] text-netred-muted leading-snug';
         sumDiv.textContent = def.summary || '';
-        card.appendChild(sumDiv);
+        about.appendChild(sumDiv);
 
         if (def.optionCategory && Number(def.optionSlots) > 0) {
           const allowed = getAllowedOptionsForCybergear(def, def.optionCategory);
@@ -11269,7 +11265,7 @@
           const catLabel = (Array.isArray(def.optionCategories) ? def.optionCategories : [def.optionCategory]).join('/').toUpperCase();
           const overCap = usedSlots > totalSlots;
           const optBox = document.createElement('div');
-          optBox.className = 'border-t border-gray-200 pt-1.5 space-y-1';
+          optBox.className = 'space-y-1';
           optBox.innerHTML = `<div class="text-[11px] font-black uppercase text-netred-crimson">${catLabel} OPTIONS &bull; ${usedSlots}/${totalSlots} ${def.slotUnit === 'SLOT' ? 'SLOTS' : (def.slotUnit || 'SLOTS')}${overCap ? ' &bull; OVER CAPACITY' : ''}</div>`;
 
           for (let s = 0; s < def.optionSlots; s++) {
@@ -11307,13 +11303,13 @@
             optBox.appendChild(oSel);
             enhanceSelect(oSel);
           }
-          card.appendChild(optBox);
+          body.appendChild(optBox);
         }
 
         if (def.secondaryOptionCategory && Number(def.secondaryOptionSlots) > 0) {
           const allowedSec = getAllowedOptionsForCybergear(def, def.secondaryOptionCategory);
           const secBox = document.createElement('div');
-          secBox.className = 'border-t border-gray-200 pt-1.5 space-y-1';
+          secBox.className = 'space-y-1';
           secBox.innerHTML = `<div class="text-[11px] font-black uppercase text-netred-ink">${def.secondaryOptionCategory.toUpperCase()} OPTIONS &bull; ${def.secondaryOptionSlots} ${def.secondarySlotUnit || 'SLOTS'}</div>`;
           const secArr = Array.isArray(entry.secondaryOptions) ? entry.secondaryOptions : [];
           for (let s = 0; s < def.secondaryOptionSlots; s++) {
@@ -11335,7 +11331,7 @@
             secBox.appendChild(oSel);
             enhanceSelect(oSel);
           }
-          card.appendChild(secBox);
+          body.appendChild(secBox);
         }
 
         list.appendChild(card);
