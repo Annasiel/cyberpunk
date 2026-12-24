@@ -3244,3 +3244,19 @@ html body .btn-remove-x.cw-remove-btn:disabled:not(#_):not(#__):not(#___):not(#_
 /* Reputation: a compact stepper, same as the role specialties */
 body.page-sheet .rep-level .spec-step { margin-left: 0; }
 body.page-sheet #repLevel:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { width: 44px !important; margin: 0 !important; }
+
+/* Regular buttons: cut bottom-right corner */
+body :is(.btn-red,.btn-outline,.btn-dark,.btn-primary,.bar-btn,.wpn-tab,.acpa-opt,.cloud-close,.cp-auth-x,.cp-auth-red,
+  button.bg-netred-border.text-white,button.bg-netred-crimson.text-white:not(.rounded-sm),.cloud-row button,.entity-add-group button,.card-quick-actions button):not(.sheet-tab):not(.btn-remove-x) {
+  border-radius: 0 !important;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%) !important;
+}
+/* a border breaks at the cut corner, so outlined buttons get the grey fill instead */
+html:not(.theme-dark) body :is(.btn-outline,.cloud-row button:not([class]),.acpa-opt:not(.sel)):not(:hover):not(#_):not(#__):not(#___) { background: #ececef !important; border: 0 !important; }
+html body :is(.btn-outline,.cloud-row button:not([class]),.acpa-opt):not(#_):not(#__):not(#___) { border: 0 !important; }
+html:not(.theme-dark) body .cloud-danger:not(:hover):not(#_):not(#__):not(#___) { background: #fff0f0 !important; }
+html.theme-dark body .cloud-danger:not(:hover):not(#_):not(#__):not(#___) { background: #331518 !important; }
+html body .cloud-danger:not(#_):not(#__):not(#___) { border: 0 !important; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%) !important; border-radius: 0 !important; }
+html:not(.theme-dark) body :is(.cloud-list-item button:not([class]),.cp-auth-line):not(:hover):not(#_):not(#__):not(#___) { background: #ececef !important; }
+html.theme-dark body :is(.cloud-list-item button:not([class]),.cp-auth-line):not(:hover):not(#_):not(#__):not(#___) { background: #34343c !important; }
+html body :is(.cloud-list-item button:not(.cloud-danger),.cp-auth-line):not(#_):not(#__):not(#___) { border: 0 !important; border-radius: 0 !important; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%) !important; }
