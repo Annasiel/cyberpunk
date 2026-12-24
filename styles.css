@@ -3105,3 +3105,9 @@ body.page-sheet #customCwAdvanced:not(#_), body.page-sheet #customCgAdvanced:not
 /* cyberware descriptions read as plain text, like chipware */
 body.page-sheet .cw-row textarea.cw-notes:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { background: transparent !important; border: 0 !important; outline: 0 !important; box-shadow: none !important; padding: 0 0 0 4px; min-height: 0; resize: none; overflow: hidden; font-size: 11px; line-height: 1.45; font-weight: 400; cursor: default; }
 body.page-sheet .cw-row textarea.cw-notes:placeholder-shown:not(#_):not(#__) { display: none !important; }
+
+/* Titles sit centered over their centered number boxes */
+body.page-sheet .wpn-field:has(> input.f-num) > .wpn-label,
+body.page-sheet label:has(+ input.f-num),
+body.page-sheet label:has(+ div > input.f-num:only-child) { display: block; width: 100%; text-align: center !important; }
+body.page-sheet label + input.f-num:not(#_):not(#__):not(#___) { display: block; margin-left: auto !important; margin-right: auto !important; }
