@@ -3063,3 +3063,17 @@ body.page-sheet .fixed:not(#sheetSettingsModal) .btn-outline:not(#_) { backgroun
 
 /* faint line between a weapon's numbers / notes and its ammo */
 body.page-sheet #weaponsBody .wpn-line + .wpn-line:not(#_):not(#__) { border-top: 1px solid #e2e2e6; padding-top: 10px; }
+
+/* PROFILE: portrait and handle on the left, roles on the right */
+body.page-sheet .prof-grid { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; }
+body.page-sheet .prof-id { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+body.page-sheet .prof-id .portrait-wrap, body.page-sheet .prof-id .portrait-frame:not(#_) { width: 200px; height: 200px; }
+body.page-sheet .prof-roles { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+body.page-sheet .prof-money { margin-top: auto; border-top: 1px solid #e2e2e6; }
+body.page-sheet .prof-roles #rolesList .grid:not(#_) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+@media (max-width: 640px) {
+  body.page-sheet .prof-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  body.page-sheet .prof-id { flex-direction: row; align-items: flex-end; gap: 12px; }
+  body.page-sheet .prof-id .portrait-wrap, body.page-sheet .prof-id .portrait-frame:not(#_) { width: 110px; height: 110px; }
+  body.page-sheet .prof-handle { flex: 1; min-width: 0; }
+}

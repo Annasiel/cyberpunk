@@ -903,7 +903,8 @@
         </div>
       </div>
       <div class="p-3 space-y-2 text-[13px]">
-        <div class="flex items-end gap-3">
+        <div class="prof-grid">
+        <div class="prof-id">
           <div class="portrait-wrap">
             <button type="button" id="portraitFrame" class="portrait-frame" onclick="pickPortraitFile()" aria-label="Add portrait" title="Add or change portrait">
               <img alt="Character portrait" hidden />
@@ -911,7 +912,7 @@
             </button>
             <button type="button" id="portraitRemove" class="portrait-remove no-print" onclick="removePortrait()" aria-label="Remove portrait" title="Remove portrait" hidden>×</button>
           </div>
-          <div class="flex-1 min-w-0">
+          <div class="prof-handle">
           <label for="charHandle" class="block text-[11px] font-black uppercase tracking-wider text-netred-ink mb-0.5">HANDLE</label>
           <input
             id="charHandle"
@@ -922,8 +923,9 @@
           />
           </div>
         </div>
+        <div class="prof-roles">
         <div id="rolesList" class="space-y-1.5"></div>
-              <div class="flex flex-wrap items-center justify-end gap-2 pt-1.5 border-t border-netred-border">
+              <div class="prof-money flex flex-wrap items-center justify-end gap-2 pt-2">
                 <div class="flex flex-wrap items-center gap-3">
                   <label class="flex items-center gap-1 text-[11px] font-black uppercase">
                     <span>IP:</span>
@@ -935,6 +937,8 @@
                   </label>
                 </div>
               </div>
+        </div>
+        </div>
       </div>
     </section>
 

@@ -758,3 +758,4 @@ html.theme-dark body.page-sheet .dark-box .cyberware-dropdown-container > * + *:
 html.theme-dark body.page-sheet #rolesList > * ~ .role-slot-row:not(#_) { border-top: 1px solid #2e2e36; }
 html.theme-dark body.page-sheet .fixed:not(#sheetSettingsModal) .btn-outline:not(#_):not(#__) { background-color: #34343c; color: #ececf0; }
 html.theme-dark body.page-sheet #weaponsBody .wpn-line + .wpn-line:not(#_):not(#__) { border-top: 1px solid #2e2e36; }
+html.theme-dark body.page-sheet .prof-money { border-top-color: #2e2e36; }
