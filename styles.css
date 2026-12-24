@@ -3240,3 +3240,7 @@ html.theme-dark body #breakdownPopover button:not(#_):not(#__):not(#___):not(#__
 /* the "INC" (included) marker is a label, not an X */
 html body .wpn-inc:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________),
 html body .btn-remove-x.cw-remove-btn:disabled:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) { font-size: 11px !important; }
+
+/* Reputation: a compact stepper, same as the role specialties */
+body.page-sheet .rep-level .spec-step { margin-left: 0; }
+body.page-sheet #repLevel:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { width: 44px !important; margin: 0 !important; }

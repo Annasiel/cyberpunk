@@ -1537,9 +1537,11 @@
           <div class="p-3 space-y-3">
             <div class="rep-level">
               <span class="rep-level-label">REP</span>
-              <button type="button" onclick="changeReputation(-1)" class="btn-outline px-2 py-0.5 text-[13px] no-print" aria-label="Lower reputation">−</button>
-              <input id="repLevel" type="number" min="0" max="10" oninput="setReputation(this.value)" class="rep-level-input" aria-label="Reputation level" />
-              <button type="button" onclick="changeReputation(1)" class="btn-outline px-2 py-0.5 text-[13px] no-print" aria-label="Raise reputation">+</button>
+              <span class="spec-step">
+                <button type="button" onclick="changeReputation(-1)" class="step-btn no-print" aria-label="Lower reputation">−</button>
+                <input id="repLevel" type="number" min="0" max="10" oninput="setReputation(this.value)" class="rep-level-input" aria-label="Reputation level" />
+                <button type="button" onclick="changeReputation(1)" class="step-btn is-plus no-print" aria-label="Raise reputation">+</button>
+              </span>
               <div id="repPips" class="rep-pips" aria-hidden="true"></div>
             </div>
             <div class="dark-box bg-netred-subpanel p-2.5 space-y-2 no-print">
