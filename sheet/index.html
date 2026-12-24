@@ -12249,12 +12249,12 @@
             const isDestroyed = !isHardware && Boolean(it.destroyed);
             const isRezzed = !isHardware && !isDestroyed && Boolean(it.rezzed);
             const itemIdJs = escapeHtml(JSON.stringify(String(it.id)));
-            // The state tag is the switch: click REZZED / DEREZZED to flip it, DESTROYED to restore; the small × destroys.
+            // The state tag is the switch: click REZZED / DEREZZED to flip it, DESTROYED to restore; DESTROY destroys.
             const stateTagCls = isDestroyed ? 'bg-black text-white border-black'
               : (isRezzed ? 'bg-netred-crimson text-white border-netred-crimson' : 'bg-white text-netred-muted border-gray-400');
             const stateBadge = isHardware ? ''
-              : `<span class="inline-flex items-stretch">
-                  <button type="button" onclick="setNetrunnerProgramState(${itemIdJs}, '${isDestroyed ? 'restore' : (isRezzed ? 'derez' : 'rez')}')" class="border ${stateTagCls} px-1.5 py-0.2 text-[11px] font-black uppercase cursor-pointer hover:opacity-80" title="${isDestroyed ? 'Destroyed. Click to restore' : (isRezzed ? 'Rezzed (running). Click to derez' : 'Derezzed (off). Click to rez')}">${isDestroyed ? 'DESTROYED' : (isRezzed ? 'REZZED' : 'DEREZZED')}</button>${isDestroyed ? '' : `<button type="button" onclick="setNetrunnerProgramState(${itemIdJs}, 'destroy')" class="border border-l-0 ${stateTagCls} px-1 py-0.2 text-[11px] font-black leading-none cursor-pointer hover:bg-black hover:text-white hover:border-black no-print" title="Destroy this program" aria-label="Destroy ${escapeHtml(it.name || 'program')}">×</button>`}
+              : `<span class="inline-flex items-stretch gap-1.5">
+                  <button type="button" onclick="setNetrunnerProgramState(${itemIdJs}, '${isDestroyed ? 'restore' : (isRezzed ? 'derez' : 'rez')}')" class="border ${stateTagCls} px-1.5 py-0.2 text-[11px] font-black uppercase cursor-pointer hover:opacity-80" title="${isDestroyed ? 'Destroyed. Click to restore' : (isRezzed ? 'Rezzed (running). Click to derez' : 'Derezzed (off). Click to rez')}">${isDestroyed ? 'DESTROYED' : (isRezzed ? 'REZZED' : 'DEREZZED')}</button>${isDestroyed ? '' : `<button type="button" onclick="setNetrunnerProgramState(${itemIdJs}, 'destroy')" class="btn-dark prog-destroy px-2 py-0.5 text-[11px] no-print" title="Destroy the program" aria-label="Destroy ${escapeHtml(it.name || 'program')}">DESTROY</button>`}
                 </span>`;
 
             const row = document.createElement('div');
@@ -12284,7 +12284,7 @@
                 ${statLine ? `<div class="text-[11px] font-bold text-netred-muted">${escapeHtml(statLine)}</div>` : ''}
                 ${it.effect ? `<div class="text-[11px] text-netred-ink leading-snug">${escapeHtml(it.effect)}</div>` : ''}
               </div>
-              <button type="button" onclick="uninstallNetrunnerItemFromDeck(${dIdx}, ${itemIdJs})" class="btn-outline py-0.5 px-1.5 text-[11px] shrink-0 no-print" title="Uninstall back to storage (or drag out)">UNINSTALL</button>
+              <button type="button" onclick="uninstallNetrunnerItemFromDeck(${dIdx}, ${itemIdJs})" class="btn-remove-x shrink-0 no-print" title="Remove from deck (back to storage)" aria-label="Remove ${escapeHtml(it.name || 'item')} from deck">×</button>
             `;
             instWrap.appendChild(row);
           });
