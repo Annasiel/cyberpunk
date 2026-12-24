@@ -759,3 +759,8 @@ html.theme-dark body.page-sheet #rolesList > * ~ .role-slot-row:not(#_) { border
 html.theme-dark body.page-sheet .fixed:not(#sheetSettingsModal) .btn-outline:not(#_):not(#__) { background-color: #34343c; color: #ececf0; }
 html.theme-dark body.page-sheet #weaponsBody .wpn-line + .wpn-line:not(#_):not(#__) { border-top: 1px solid #2e2e36; }
 html.theme-dark body.page-sheet .prof-money { border-top-color: #2e2e36; }
+
+/* every typed field: no border at rest, grey on hover, red while editing */
+html.theme-dark body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]), textarea):not(#_):not(#__):not(#___) { border-color: transparent !important; outline: 1px solid transparent; outline-offset: -1px; box-shadow: none !important; }
+@media (hover: hover) { html.theme-dark body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]), textarea):not(#_):not(#__):not(#___):not([readonly]):not([disabled]):hover { outline-color: #55555f; } }
+html.theme-dark body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]), textarea):not(#_):not(#__):not(#___):not([readonly]):not([disabled]):focus { outline: 1px solid #ff6a6f; outline-offset: -1px; background-color: #2a1417 !important; }

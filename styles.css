@@ -3077,3 +3077,8 @@ body.page-sheet .prof-roles #rolesList .grid:not(#_) { grid-template-columns: mi
   body.page-sheet .prof-id .portrait-wrap, body.page-sheet .prof-id .portrait-frame:not(#_) { width: 110px; height: 110px; }
   body.page-sheet .prof-handle { flex: 1; min-width: 0; }
 }
+
+/* every typed field: no border at rest, grey on hover, red while editing */
+body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]), textarea):not(#_):not(#__):not(#___) { border-color: transparent !important; outline: 1px solid transparent; outline-offset: -1px; box-shadow: none !important; }
+@media (hover: hover) { body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]), textarea):not(#_):not(#__):not(#___):not([readonly]):not([disabled]):hover { outline-color: #b9b9c2; } }
+body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]), textarea):not(#_):not(#__):not(#___):not([readonly]):not([disabled]):focus { outline: 1px solid #b20000; outline-offset: -1px; background-color: #fff0f0 !important; }
