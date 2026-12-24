@@ -14945,7 +14945,7 @@
       [/updateSkillLevel/, 'Lvl'], [/updateBaseStat/, 'Stat'],
       [/^currentLuckInput|^statusLuck/, 'Luck'], [/^currentHp|^statusHp/, 'HP'], [/^manualHlOffset/, 'Therapy'],
       [/^charHandle/, 'Handle'], [/^charIp/, 'IP'], [/^charEb/, 'Eddies'],
-      [/^armor\w+Name\|/, 'Armor type'], [/^armor\w+(Max|Curr)Sp/, 'SP'], [/^armor\w+Penalty/, 'Pen'],
+      [/^armor\w+Name\|/, 'Armor'], [/^armor\w+(Max|Curr)Sp/, 'SP'], [/^armor\w+Penalty/, 'Pen'],
       [/updateWeapon\([^)]*'name'/, 'Weapon name'], [/updateWeapon\([^)]*'mult'/, 'Max'], [/^weaponMag|updateWeapon\([^)]*'magMax'/, 'Mag'],
       [/updateGear\([^)]*'qty'/, 'Qty'], [/updateContact\([^)]*'notes'/, 'Notes'],
       [/^lifepath_valueMost/, 'Top value'], [/^lifepath_feelAboutPeople/, 'Your view'],
@@ -14982,6 +14982,14 @@
       const hit = HINTS.find(h => h[0].test(key));
       return tidy(hit ? hit[1] : guess(el));
     }
+    // number boxes are narrow, so their hints are a single short word
+    const SHORT = {"hlDice": "Dice", "maxCopies": "No limit", "minCopies": "Copies", "init": "Bonus", "armorPen": "Penalty", "surgery": "Bonus", "armHead": "SP", "armBody": "SP", "armRegen": "Regen", "shieldHp": "HP", "wDmg": "Damage", "wRof": "ROF", "wMag": "Mag", "wMod": "Mod", "setThreshold": "Pieces", "comboBonus": "Bonus", "armSlots": "Slots", "primaryDv": "DV", "durValue": "Time", "initOn": "Bonus", "initWd": "Penalty", "deathSave": "Penalty", "allActions": "Mod", "hlDose": "Dice", "hlSec": "Dice", "odAmount": "Amount", "odMin": "HP", "slots": "Slots", "secSlots": "Slots", "maxCost": "Any", "setBody": "BODY", "bodyBonus": "Bonus", "bodyCap": "Cap", "setMove": "MOVE", "Hl": "HL", "MaxHum": "HUM", "Slots": "Slots", "DrugDv": "DV", "DrugCost": "Cost", "CgCost": "Cost", "SkillBonus": "Bonus"};
+    function numHint(el) {
+      const k = (el.id || '').replace(/^(cwA|cdA|cgA)_|^custom(Cw|(?=Drug|Cg|Skill))/, '');
+      if (SHORT[k]) return SHORT[k];
+      const h = hintFor(el);
+      return h.length > 9 ? h.split(' ').pop().replace(/^./, c => c.toUpperCase()) : h;
+    }
     const tidy = t => t.replace(/\b(hp|sp|hl|hum|sdp|dv|dmg|rof|ip|int|ref|dex|emp)\b/gi, w => w.toUpperCase());
     function guess(el) {
       const own = el.getAttribute('placeholder') || '';
@@ -14998,7 +15006,10 @@
       list.forEach(el => {
         if (el.dataset.ghost || SKIP.test(el.type)) return;
         el.dataset.ghost = '1';
-        el.setAttribute('placeholder', hintFor(el));
+        const id = el.id + '|' + (el.getAttribute('oninput') || '');
+        const isNum = el.tagName === 'INPUT' && (el.type === 'number' || /hlDice|wDmg|DrugCost|CgCost|hlDose|hlSec|'dmg'/.test(id));
+        el.classList.add(isNum ? 'f-num' : 'f-txt');
+        el.setAttribute('placeholder', isNum ? numHint(el) : hintFor(el));
       });
     }
     const start = () => {
