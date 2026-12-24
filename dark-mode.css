@@ -756,3 +756,4 @@ html.theme-dark body.page-sheet .tab-panel .cp-select-wrap .cp-select-btn:hover:
 html.theme-dark body.page-sheet .tab-panel .cp-select-wrap.open .cp-select-btn:not(#_):not(#__) { background-color: #2a1417 !important; }
 html.theme-dark body.page-sheet .dark-box .cyberware-dropdown-container > * + *:not(#_):not(#__),
 html.theme-dark body.page-sheet #rolesList > * ~ .role-slot-row:not(#_) { border-top: 1px solid #2e2e36; }
+html.theme-dark body.page-sheet .fixed:not(#sheetSettingsModal) .btn-outline:not(#_):not(#__) { background-color: #34343c; color: #ececf0; }

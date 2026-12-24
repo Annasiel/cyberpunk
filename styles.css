@@ -2915,3 +2915,148 @@ body.page-sheet #weaponsBody .wpn-actions button { height: 30px; min-height: 30p
 /* faint line between entries: roles and cyberware */
 body.page-sheet .dark-box .cyberware-dropdown-container > * + *:not(#_):not(#__) { margin-top: 8px; padding-top: 8px; border-top: 1px solid #e2e2e6; }
 body.page-sheet #rolesList > * ~ .role-slot-row:not(#_) { padding-top: 8px; border-top: 1px solid #e2e2e6; }
+
+/* ATK sits in the row of weapon numbers */
+body.page-sheet #weaponsBody .wpn-stat .wpn-atk:not(#_) { width: 100%; height: 20px; padding: 0; font-size: 16px; line-height: 1; }
+
+/* ======================= CHARACTER SHEET: SHEET-WIDE TYPE, HEADERS, BUTTONS ======================= */
+/* three text sizes: 16 titles and values, 13 regular text, 11 labels and badges */
+.section-collapse-icon:where(body.page-sheet, body.page-sheet *):not(#_),
+.sub-section-bar-meta:where(body.page-sheet, body.page-sheet *):not(#_),
+.sub-section-badge:where(body.page-sheet, body.page-sheet *):not(#_),
+.cp-select-btn:where(body.page-sheet, body.page-sheet *):not(#_)::after,
+.cp-select-group-label:where(body.page-sheet, body.page-sheet *):not(#_),
+.st-label:where(body.page-sheet, body.page-sheet *):not(#_),
+.rep-level-label:where(body.page-sheet, body.page-sheet *):not(#_),
+.ledger-row:where(body.page-sheet, body.page-sheet *) .lg-bal:not(#_),
+.lg-tab:where(body.page-sheet, body.page-sheet *) span:not(#_),
+.lg-chip:where(body.page-sheet, body.page-sheet *):not(#_),
+.gig-in-amt:where(body.page-sheet, body.page-sheet *) small:not(#_),
+.lg-tag:where(body.page-sheet, body.page-sheet *):not(#_),
+.lg-mode:where(body.page-sheet, body.page-sheet *) button:not(#_),
+.imp-group:where(body.page-sheet, body.page-sheet *):not(#_),
+.lgg-arrow:where(body.page-sheet, body.page-sheet *):not(#_),
+.lgg-count:where(body.page-sheet, body.page-sheet *):not(#_),
+.lgg-bal:where(body.page-sheet, body.page-sheet *):not(#_),
+.lg-edit-bal:where(body.page-sheet, body.page-sheet *):not(#_),
+.acpa-tune-name:where(body.page-sheet, body.page-sheet *):not(#_),
+.acpa-opt:where(body.page-sheet, body.page-sheet *):not(#_),
+.acpa-cond:where(body.page-sheet, body.page-sheet *):not(#_),
+.acpa-check:where(body.page-sheet, body.page-sheet *):not(#_),
+.gm-badge:where(body.page-sheet, body.page-sheet *):not(#_),
+.gm-live:where(body.page-sheet, body.page-sheet *):not(#_),
+.gm-tile:where(body.page-sheet, body.page-sheet *) > span:not(#_),
+.gm-tile:where(body.page-sheet, body.page-sheet *) em:not(#_),
+.gm-card:where(body.page-sheet, body.page-sheet *) h2 small:not(#_),
+.gm-stat:where(body.page-sheet, body.page-sheet *) span:not(#_),
+.gm-stat:where(body.page-sheet, body.page-sheet *) em:not(#_),
+.gm-table:where(body.page-sheet, body.page-sheet *) th:not(#_),
+.gm-table:where(body.page-sheet, body.page-sheet *) td em:not(#_),
+.gm-skills:where(body.page-sheet, body.page-sheet *) li span i:not(#_),
+.gm-skills:where(body.page-sheet, body.page-sheet *) li.gm-cat:not(#_),
+.gm-res:where(body.page-sheet, body.page-sheet *) span:not(#_),
+.gm-res:where(body.page-sheet, body.page-sheet *) b small:not(#_),
+.gm-ledger-head:where(body.page-sheet, body.page-sheet *) span:not(#_),
+.gm-ledger-head:where(body.page-sheet, body.page-sheet *) b small:not(#_),
+.gm-month:where(body.page-sheet, body.page-sheet *) summary:not(#_)::before,
+.gm-month-n:where(body.page-sheet, body.page-sheet *):not(#_),
+.gm-foot:where(body.page-sheet, body.page-sheet *):not(#_),
+.contact-link:where(body.page-sheet, body.page-sheet *):not(#_),
+.contact-pick:where(body.page-sheet, body.page-sheet *) > span:not(#_),
+body.page-sheet #sheetSettingsModal .cloud-list-meta:not(#_),
+body.page-sheet .wpn-atk-badge:not(#_),
+body.page-sheet .wpn-adv .adv-head:not(#_),
+body.page-sheet .wpn-check:not(#_),
+body.page-sheet #weaponsBody .wpn-mode-actions .cp-select-btn:not(#_),
+body.page-sheet #weaponsBody .wpn-mode-actions button.btn-outline:not(#_),
+body.page-sheet #weaponsBody .wpn-tab:not(#_),
+body.page-sheet .wpn-inc:not(#_),
+body.page-sheet .wpn-label:not(#_),
+body.page-sheet .wpn-source:not(#_),
+body.page-sheet #weaponsBody .wpn-actions button:not(#_),
+body.page-sheet #weaponsBody .wpn-stat .wpn-label:not(#_) { font-size: 11px; }
+.field-input:where(body.page-sheet, body.page-sheet *):not(#_),
+.red-input:where(body.page-sheet, body.page-sheet *):not(#_),
+.cp-select-btn:where(body.page-sheet, body.page-sheet *):not(#_),
+.lg-form:where(body.page-sheet, body.page-sheet *) .field-input:not(#_),
+.lg-gigform:where(body.page-sheet, body.page-sheet *) .field-input:not(#_),
+.lg-improve:where(body.page-sheet, body.page-sheet *) .field-input:not(#_),
+.imp-opt:where(body.page-sheet, body.page-sheet *):not(#_),
+.lgg-grip:where(body.page-sheet, body.page-sheet *):not(#_),
+.lg-line-note:where(body.page-sheet, body.page-sheet *):not(#_),
+.lg-line-amt:where(body.page-sheet, body.page-sheet *):not(#_),
+.lg-edit:where(body.page-sheet, body.page-sheet *) .field-input:not(#_),
+.gm-card-body:where(body.page-sheet, body.page-sheet *):not(#_),
+.gm-month:where(body.page-sheet, body.page-sheet *) li:not(#_),
+.gm-link-note:where(body.page-sheet, body.page-sheet *):not(#_),
+.gm-link-row:where(body.page-sheet, body.page-sheet *) .field-input:not(#_),
+body.page-sheet #sheetSettingsModal .cloud-list-title:not(#_),
+body.page-sheet #weaponsBody .wpn-atk:not(#_),
+body.page-sheet #weaponsBody .wpn-options input.field-input.wpn-box:not(#_),
+body.page-sheet .skill-group input.field-input[type="number"]:not(#_):not(#_),
+body.page-sheet .skill-group [id^="skillBase_"]:not(#_):not(#_) { font-size: 13px; }
+@media (max-width: 640px) {
+.section-bar:where(body.page-sheet, body.page-sheet *):not(#_),
+.cw-row:where(body.page-sheet, body.page-sheet *) .cp-select-btn:not(#_),
+.cw-row:where(body.page-sheet, body.page-sheet *) .cw-col1:not(#_),
+.cw-row:where(body.page-sheet, body.page-sheet *) .cw-col2:not(#_),
+.cw-row:where(body.page-sheet, body.page-sheet *) .cw-notes:not(#_),
+.role-slot-row:where(body.page-sheet, body.page-sheet *) .cp-select-btn:not(#_),
+body.page-sheet #weaponsBody input.field-input.wpn-in:not(#_),
+body.page-sheet #weaponsBody textarea.field-input.wpn-notes:not(#_) { font-size: 13px; }
+}
+@media (max-width: 640px) {
+.sub-section-bar:where(body.page-sheet, body.page-sheet *):not(#_),
+.btn-red:where(body.page-sheet, body.page-sheet *):not(#_),
+.btn-dark:where(body.page-sheet, body.page-sheet *):not(#_),
+.btn-outline:where(body.page-sheet, body.page-sheet *):not(#_) { font-size: 11px; }
+}
+#repLevel.rep-level-input:where(body.page-sheet, body.page-sheet *):not(#_),
+.lg-tab:where(body.page-sheet, body.page-sheet *) b:not(#_),
+.gm-tile:where(body.page-sheet, body.page-sheet *) b:not(#_),
+.gm-stat:where(body.page-sheet, body.page-sheet *) b:not(#_) { font-size: 16px; }
+@media (max-width: 639px) {
+.lg-tab:where(body.page-sheet, body.page-sheet *) span:not(#_),
+.st-label:where(body.page-sheet, body.page-sheet *):not(#_) { font-size: 11px; }
+}
+@media (max-width: 639px) {
+.lg-tab:where(body.page-sheet, body.page-sheet *) b:not(#_),
+.st-val:where(body.page-sheet, body.page-sheet *):not(#_) { font-size: 13px; }
+}
+@media (max-width: 760px) {
+.gm-id:where(body.page-sheet, body.page-sheet *) h1:not(#_) { font-size: 16px; }
+}
+
+/* typed text and dropdowns are regular text (phones keep 16px so inputs don't zoom) */
+@media (min-width: 641px) {
+  body.page-sheet .tab-panel input:not([type="checkbox"]):not([type="radio"]):not(.wpn-in):not(.text-\[16px\]):not(.text-2xl):not(.sm\:text-2xl):not(#charHandle):not(.skill-group input):not(#_):not(#__),
+  body.page-sheet .tab-panel textarea:not(#_):not(#__),
+  body.page-sheet .cp-select-wrap .cp-select-btn:not(#_):not(#__),
+  body.page-sheet .cp-select-menu .cp-select-item:not(#_):not(#__),
+  body.page-sheet .fixed input:not([type="checkbox"]):not([type="radio"]):not(#_):not(#__),
+  body.page-sheet .fixed textarea:not(#_):not(#__) { font-size: 13px; }
+}
+
+/* headers */
+body.page-sheet .red-box > .section-bar:not(#_) { min-height: 40px; padding-top: 4px; padding-bottom: 4px; letter-spacing: .06em; }
+body.page-sheet .red-box > .section-bar:not(#_), body.page-sheet .red-box > .section-bar .section-bar-title:not(#_), body.page-sheet .red-box > .section-bar .section-bar-title span:not(.section-collapse-icon):not(#_), body.page-sheet .red-box > .section-bar > span:not(#_) { font-size: 16px; }
+body.page-sheet .sub-section-bar:not(#_) { min-height: 36px; letter-spacing: .04em; font-size: 13px; }
+body.page-sheet .sub-section-bar > span:not([class*="text-["]):not(.wpn-atk-badge):not(.sub-section-bar-meta):not(.sub-section-badge):not(#_), body.page-sheet #weaponsBody .wpn-head input.wpn-name:not(#_) { font-size: 13px; }
+body.page-sheet .tab-panel thead th:not(#_) { font-size: 11px; }
+
+/* buttons: flat rectangles, one height, no outline */
+body.page-sheet :is(.tab-panel, .fixed) button:is(.btn-red, .btn-dark, .btn-outline, .btn-primary):not(.step-btn):not(#_):not(#__),
+body.page-sheet .tab-panel .section-bar-meta > button:not(#_):not(#__) { min-height: 32px; padding-left: 12px; padding-right: 12px; border-color: transparent; border-radius: 0; font-size: 11px; font-weight: 900; letter-spacing: .08em; }
+body.page-sheet :is(.section-bar, .sub-section-bar) :is(button, .section-bar-meta > span, .sub-section-badge):not(.step-btn):not(.btn-remove-x):not(.w-4):not(.cloud-close):not([aria-label="Close"]):not(#_):not(#__) { min-height: 28px; font-size: 11px; }
+body.page-sheet :is(.section-bar, .sub-section-bar) :is(.section-bar-meta > span, .sub-section-badge):not(button):not(.hidden):not(#_):not(#__) { display: inline-block; line-height: 20px; padding-top: 4px; padding-bottom: 4px; }
+body.page-sheet :is(.section-bar, .sub-section-bar) .hidden:not(#_):not(#__):not(#___) { display: none; }
+body.page-sheet .tab-panel .btn-red:not(.step-btn):not(#_) { background-color: #b20000; color: #fff; }
+body.page-sheet .portrait-empty:not(#_):not(#__), body.page-sheet #portraitModal span:not(#_):not(#__), body.page-sheet .cloud-close:not(#_):not(#__) { font-size: 11px; }
+
+/* a size set directly on an element wins over the general rules above */
+body.page-sheet [class~="text-[16px]"]:not(#_):not(#__):not(#___) { font-size: 16px; }
+body.page-sheet .tab-panel [data-breakdown-trigger="true"]:not(#_):not(#__):not(#___), body.page-sheet #initiativeDisplay:not(#_):not(#__):not(#___) { font-size: 16px; }
+/* long skill names wrap instead of being cut off */
+body.page-sheet .skill-group .truncate { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; }
+body.page-sheet .fixed:not(#sheetSettingsModal) .btn-outline:not(#_) { background-color: #ececef; border-color: transparent; }
+@media (max-width: 640px) { body.page-sheet .tab-panel button:is(.btn-red, .btn-dark, .btn-outline):not(.step-btn):not(#_):not(#__):not(#___) { padding-left: 6px; padding-right: 6px; letter-spacing: .02em; } }
