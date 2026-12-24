@@ -3165,8 +3165,6 @@ html body .ice-remove-btn:not(#_):not(#__):not(#___):not(#____):not(#_____):not(
 html body button.char-prog-x:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________),
 html body .hq-mini:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________),
 html body .char-remove:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________),
-html body .img-remove:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________),
-html body .portrait-remove:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________),
 html body .lg-line-del:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________),
 html body button[title="Destroy this program"]:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________),
 html body #breakdownPopover button:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________),
@@ -3176,8 +3174,6 @@ html body .ice-remove-btn:not(#_):not(#__):not(#___):not(#____):not(#_____):not(
 html body button.char-prog-x:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):hover:not(:disabled),
 html body .hq-mini:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):hover:not(:disabled),
 html body .char-remove:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):hover:not(:disabled),
-html body .img-remove:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):hover:not(:disabled),
-html body .portrait-remove:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):hover:not(:disabled),
 html body .lg-line-del:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):hover:not(:disabled),
 html body button[title="Destroy this program"]:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):hover:not(:disabled),
 html body #breakdownPopover button:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):hover:not(:disabled),
@@ -3187,8 +3183,6 @@ html body .ice-remove-btn:not(#_):not(#__):not(#___):not(#____):not(#_____):not(
 html body button.char-prog-x:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):focus-visible,
 html body .hq-mini:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):focus-visible,
 html body .char-remove:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):focus-visible,
-html body .img-remove:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):focus-visible,
-html body .portrait-remove:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):focus-visible,
 html body .lg-line-del:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):focus-visible,
 html body button[title="Destroy this program"]:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):focus-visible,
 html body #breakdownPopover button:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):focus-visible {
@@ -3203,8 +3197,6 @@ html body .ice-remove-btn:not(#_):not(#__):not(#___):not(#____):not(#_____):not(
 html body button.char-prog-x:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):hover:not(:disabled),
 html body .hq-mini:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):hover:not(:disabled),
 html body .char-remove:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):hover:not(:disabled),
-html body .img-remove:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):hover:not(:disabled),
-html body .portrait-remove:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):hover:not(:disabled),
 html body .lg-line-del:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):hover:not(:disabled),
 html body button[title="Destroy this program"]:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):hover:not(:disabled),
 html body #breakdownPopover button:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):hover:not(:disabled),
@@ -3214,8 +3206,6 @@ html body .ice-remove-btn:not(#_):not(#__):not(#___):not(#____):not(#_____):not(
 html body button.char-prog-x:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):focus-visible,
 html body .hq-mini:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):focus-visible,
 html body .char-remove:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):focus-visible,
-html body .img-remove:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):focus-visible,
-html body .portrait-remove:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):focus-visible,
 html body .lg-line-del:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):focus-visible,
 html body button[title="Destroy this program"]:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):focus-visible,
 html body #breakdownPopover button:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):focus-visible { color: #b20000 !important; }
@@ -3225,8 +3215,6 @@ html.theme-dark body .ice-remove-btn:not(#_):not(#__):not(#___):not(#____):not(#
 html.theme-dark body button.char-prog-x:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________),
 html.theme-dark body .hq-mini:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________),
 html.theme-dark body .char-remove:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________),
-html.theme-dark body .img-remove:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________),
-html.theme-dark body .portrait-remove:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________),
 html.theme-dark body .lg-line-del:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________),
 html.theme-dark body button[title="Destroy this program"]:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________),
 html.theme-dark body #breakdownPopover button:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________) { color: #a3a3ad !important; }
@@ -3236,8 +3224,6 @@ html.theme-dark body .ice-remove-btn:not(#_):not(#__):not(#___):not(#____):not(#
 html.theme-dark body button.char-prog-x:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):hover:not(:disabled),
 html.theme-dark body .hq-mini:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):hover:not(:disabled),
 html.theme-dark body .char-remove:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):hover:not(:disabled),
-html.theme-dark body .img-remove:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):hover:not(:disabled),
-html.theme-dark body .portrait-remove:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):hover:not(:disabled),
 html.theme-dark body .lg-line-del:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):hover:not(:disabled),
 html.theme-dark body button[title="Destroy this program"]:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):hover:not(:disabled),
 html.theme-dark body #breakdownPopover button:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):hover:not(:disabled),
@@ -3247,8 +3233,10 @@ html.theme-dark body .ice-remove-btn:not(#_):not(#__):not(#___):not(#____):not(#
 html.theme-dark body button.char-prog-x:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):focus-visible,
 html.theme-dark body .hq-mini:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):focus-visible,
 html.theme-dark body .char-remove:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):focus-visible,
-html.theme-dark body .img-remove:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):focus-visible,
-html.theme-dark body .portrait-remove:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):focus-visible,
 html.theme-dark body .lg-line-del:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):focus-visible,
 html.theme-dark body button[title="Destroy this program"]:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):focus-visible,
 html.theme-dark body #breakdownPopover button:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):focus-visible { color: #ff6a6f !important; }
+
+/* the "INC" (included) marker is a label, not an X */
+html body .wpn-inc:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________),
+html body .btn-remove-x.cw-remove-btn:disabled:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________):not(#_________):not(#__________) { font-size: 11px !important; }
