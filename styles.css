@@ -3111,3 +3111,80 @@ body.page-sheet .wpn-field:has(> input.f-num) > .wpn-label,
 body.page-sheet label:has(+ input.f-num),
 body.page-sheet label:has(+ div > input.f-num:only-child) { display: block; width: 100%; text-align: center !important; }
 body.page-sheet label + input.f-num:not(#_):not(#__):not(#___) { display: block; margin-left: auto !important; margin-right: auto !important; }
+
+/* ---------- Buttons: one set of hover colours across every page ----------
+   white tabs: light red, deep red when active   grey: black   black: red   red: black */
+html body .sheet-tab[aria-selected="true"]:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______),
+html body .lg-tab.sel:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______),
+html body .wpn-tab.btn-red:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______),
+html body .acpa-opt.sel:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______),
+html body .lg-dir button.sel:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) { color: #fff !important; }
+html body .sheet-tab[aria-selected="true"]:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______), html body .sheet-tab[aria-selected="true"]:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled) { background: #b20000 !important; color: #fff !important; }
+html body .sheet-tab[aria-selected="true"]:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______)::before,
+html body .lg-tab.sel:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______)::before, html body .sheet-tab[aria-selected="true"]:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled)::before { background: #b20000 !important; }
+html body .sheet-tab[aria-selected="true"] .tab-count:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) { background: #fff !important; color: #b20000 !important; }
+@media (hover: hover) {
+html body .sheet-tab:not(.home-tab):not([aria-selected="true"]):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .lg-tab:not(.sel):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled) { color: #b20000 !important; }
+html body .sheet-tab:not(.home-tab):not([aria-selected="true"]):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled)::before,
+html body .lg-tab:not(.sel):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled)::before { background: #fff0f0 !important; }
+html body .lg-tab:not(.sel):hover b:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______),
+html body .lg-tab:not(.sel):hover span:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) { color: #b20000 !important; }
+html body .btn-outline:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .acpa-opt:not(.sel):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .lg-mode button:not(.sel):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .lg-dir button:not(.sel):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .cp-auth-line:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .inspector-close:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .cloud-row button:not([class]):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .entity-add-group button:not([class]):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .card-quick-actions button:not([class]):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled) { background: #000 !important; border-color: #000 !important; color: #fff !important; }
+html body .btn-dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .bg-netred-border.text-white:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .cp-auth-x:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .cloud-close:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .portrait-remove:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .bar-btn:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled) { background: #b20000 !important; border-color: #b20000 !important; color: #fff !important; }
+html body .sheet-tab.home-tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled), html body .sheet-tab.home-tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled)::before { background: #b20000 !important; color: #fff !important; }
+html body .btn-red:not(.wpn-tab):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .btn-primary:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .bg-netred-crimson.text-white:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .cp-auth-red:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled) { background: #000 !important; border-color: #000 !important; color: #fff !important; }
+/* a thin edge so a button does not vanish into a bar of its hover colour */
+html body .section-bar .btn-dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .section-bar .bg-netred-border.text-white:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .section-bar .cp-auth-x:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .section-bar .cloud-close:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .section-bar .portrait-remove:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .section-bar .bar-btn:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .section-bar-meta .btn-dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .section-bar-meta .bg-netred-border.text-white:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .section-bar-meta .cp-auth-x:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .section-bar-meta .cloud-close:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .section-bar-meta .portrait-remove:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .section-bar-meta .bar-btn:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled) { box-shadow: inset 0 0 0 1px #fff !important; }
+html body .sub-section-bar .btn-red:not(.wpn-tab):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .sub-section-bar .btn-primary:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .sub-section-bar .bg-netred-crimson.text-white:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body .sub-section-bar .cp-auth-red:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled) { box-shadow: inset 0 0 0 1px #fff !important; }
+html.theme-dark body .sheet-tab:not(.home-tab):not([aria-selected="true"]):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html.theme-dark body .lg-tab:not(.sel):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled) { color: #fff !important; }
+html.theme-dark body .sheet-tab:not(.home-tab):not([aria-selected="true"]):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled)::before,
+html.theme-dark body .lg-tab:not(.sel):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled)::before { background: #4a1b20 !important; }
+html.theme-dark body .lg-tab:not(.sel):hover b:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______),
+html.theme-dark body .lg-tab:not(.sel):hover span:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) { color: #fff !important; }
+/* dark mode: black needs a grey edge to show against the dark panels */
+html.theme-dark body .btn-outline:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html.theme-dark body .acpa-opt:not(.sel):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html.theme-dark body .lg-mode button:not(.sel):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html.theme-dark body .lg-dir button:not(.sel):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html.theme-dark body .cp-auth-line:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html.theme-dark body .inspector-close:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html.theme-dark body .cloud-row button:not([class]):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html.theme-dark body .entity-add-group button:not([class]):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html.theme-dark body .card-quick-actions button:not([class]):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html.theme-dark body .btn-red:not(.wpn-tab):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html.theme-dark body .btn-primary:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html.theme-dark body .bg-netred-crimson.text-white:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html.theme-dark body .cp-auth-red:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled) { border-color: #8a8a93 !important; box-shadow: inset 0 0 0 1px #8a8a93 !important; }
+}
