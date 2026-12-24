@@ -14935,5 +14935,79 @@
       }, true);
     })();
   </script>
+<script>
+  /* Ghost text: every typed field gets a one or two word hint that shows while it is empty. */
+  (function () {
+    // Matched against "id|class|aria-label|title|handler", first hit wins.
+    const HINTS = [
+      [/skillsPlus/, 'Skills'], [/updateExecTeamMember\([^)]*'gear'/, 'Gear'], [/speedNarrative/, 'Top speed'],
+      [/updateNomadVehicle\([^)]*'notes'/, 'Notes'], [/joinCampaign|K7Q2|Campaign code/i, 'Campaign code'],
+      [/updateSkillLevel/, 'Lvl'], [/updateBaseStat/, 'Stat'],
+      [/^currentLuckInput|^statusLuck/, 'Luck'], [/^currentHp|^statusHp/, 'HP'], [/^manualHlOffset/, 'Therapy'],
+      [/^charHandle/, 'Handle'], [/^charIp/, 'IP'], [/^charEb/, 'Eddies'],
+      [/^armor\w+Name\|/, 'Armor type'], [/^armor\w+(Max|Curr)Sp/, 'SP'], [/^armor\w+Penalty/, 'Pen'],
+      [/updateWeapon\([^)]*'name'/, 'Weapon name'], [/updateWeapon\([^)]*'mult'/, 'Max'], [/^weaponMag|updateWeapon\([^)]*'magMax'/, 'Mag'],
+      [/updateGear\([^)]*'qty'/, 'Qty'], [/updateContact\([^)]*'notes'/, 'Notes'],
+      [/^lifepath_valueMost/, 'Top value'], [/^lifepath_feelAboutPeople/, 'Your view'],
+      [/^lifepath_valuedPerson/, 'Valued person'], [/^lifepath_valuedPossession/, 'Valued item'],
+      [/^lifepath_roleLifepath/, 'Role history'], [/^improveSearch/, 'Search skills'],
+      [/^customCwHl/, 'HL'], [/^customCwMaxHum/, 'Max HUM'], [/^cwA_hlDice/, 'HL dice'], [/^cwA_maxCopies/, 'No limit'],
+      [/^cwA_armHead/, 'Head SP'], [/^cwA_armBody/, 'Body SP'], [/^cwA_armRegen/, 'SP regen'], [/^cwA_shieldHp/, 'Shield HP'],
+      [/^cwA_wRof/, 'ROF'], [/^cwA_setKey/, 'Set name'], [/^cwA_setThreshold/, 'Pieces needed'],
+      [/^cwA_comboPartner/, 'Partner item'], [/^cwA_comboBonus/, 'Combo bonus'], [/^cwA_armSlots/, 'Option slots'],
+      [/^customDrugDv/, 'Secondary DV'], [/^cdA_primaryDv/, 'DV'], [/^cdA_durValue/, 'Duration'],
+      [/^cdA_initOn/, 'Init bonus'], [/^cdA_initWd/, 'Init penalty'], [/^cdA_exempt/, 'Exempt items'],
+      [/^cdA_hlDose/, 'Dose HL'], [/^cdA_hlSec/, 'Secondary HL'], [/^cdA_odAmount/, 'Amount'], [/^cdA_odPer/, 'Per'],
+      [/^cgA_(sec)?[Uu]nit/, 'Slot unit'], [/^cgA_maxCost/, 'Max cost'], [/^cgA_setBody/, 'Set BODY'],
+      [/^cgA_bodyCap/, 'BODY cap'], [/^cgA_setMove/, 'Set MOVE'], [/^nrModalCustomName/, 'Name'],
+    ];
+    const SKIP = /^(checkbox|radio|file|hidden|range|color|button|submit)$/i;
+    const words = t => String(t || '')
+      .replace(/\([^)]*\)?/g, ' ').replace(/e\.g\.,?/gi, ' ').replace(/[*:…]|\.\.\./g, ' ')
+      .split(/[,•·\/—–]| - /)[0].trim().split(/\s+/).filter(Boolean);
+    function labelFor(el) {
+      let lab = el.id && document.querySelector('label[for="' + el.id + '"]');
+      if (!lab) lab = el.closest('label');
+      if (!lab) lab = el.previousElementSibling;
+      if (!lab && el.parentElement) lab = el.parentElement.previousElementSibling;
+      if (!lab || /INPUT|TEXTAREA|SELECT|BUTTON/.test(lab.tagName) || lab.querySelector('input,textarea,select,button')) {
+        if (!lab || lab.tagName !== 'LABEL') return '';
+      }
+      const c = lab.cloneNode(true);
+      c.querySelectorAll('input,textarea,select,button,.cp-select-wrap').forEach(n => n.remove());
+      return c.textContent;
+    }
+    function hintFor(el) {
+      const key = [el.id, el.className, el.getAttribute('aria-label'), el.title, el.getAttribute('oninput'), el.getAttribute('onchange')].join('|');
+      const hit = HINTS.find(h => h[0].test(key));
+      return tidy(hit ? hit[1] : guess(el));
+    }
+    const tidy = t => t.replace(/\b(hp|sp|hl|hum|sdp|dv|dmg|rof|ip|int|ref|dex|emp)\b/gi, w => w.toUpperCase());
+    function guess(el) {
+      const own = el.getAttribute('placeholder') || '';
+      const w = words(own);
+      if (/^[A-Za-z]/.test(own.trim()) && !/^e\.g/i.test(own) && own.trim().split(/\s+/).length <= 2) return own.trim().replace(/(\.\.\.|…)$/, '').replace(/ Name$/, ' name');
+      let l = words(labelFor(el));
+      if (!l.length) l = words(el.getAttribute('aria-label') || el.title);
+      if (!l.length) l = w;
+      const text = l.slice(0, 2).join(' ').toLowerCase();
+      return text ? text.charAt(0).toUpperCase() + text.slice(1) : 'Value';
+    }
+    function apply(root) {
+      const list = root.matches && root.matches('input,textarea') ? [root] : (root.querySelectorAll ? root.querySelectorAll('input,textarea') : []);
+      list.forEach(el => {
+        if (el.dataset.ghost || SKIP.test(el.type)) return;
+        el.dataset.ghost = '1';
+        el.setAttribute('placeholder', hintFor(el));
+      });
+    }
+    const start = () => {
+      apply(document.body);
+      new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) apply(n); })))
+        .observe(document.body, { childList: true, subtree: true });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  })();
+</script>
 </body>
 </html>
