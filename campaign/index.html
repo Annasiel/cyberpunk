@@ -21,6 +21,8 @@
     })();
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+  <!-- open the database connection while the page is still loading -->
+  <link rel="preconnect" href="https://uqunjccerypqfycyctjr.supabase.co" crossorigin />
   <!-- all styling lives in the shared site stylesheets -->
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/styles.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/dark-mode.css" />
@@ -317,6 +319,7 @@
     }
     async function signOut() {
       closeViewer();
+      try { localStorage.removeItem(CACHE_KEY); } catch (_) { /* storage off */ }
       await app.client.auth.signOut();
     }
 
@@ -343,10 +346,15 @@
     // ---------------------------------------------------------------------
     async function loadCampaigns() {
       try {
-        const { data, error } = await app.client.from('campaigns').select('id, name, join_code, created_at').order('created_at', { ascending: true });
+        // the campaign list and the player counts don't depend on each other: ask for both at once,
+        // and start on the last-open campaign's characters and cards while they come back
+        prefetchCampaign(app.selectedId || (() => { try { return localStorage.getItem(SELECTED_KEY); } catch (_) { return null; } })());
+        const [{ data, error }, { data: mem }] = await Promise.all([
+          app.client.from('campaigns').select('id, name, join_code, created_at').order('created_at', { ascending: true }),
+          app.client.from('campaign_members').select('campaign_id')
+        ]);
         if (error) throw error;
         app.campaigns = Array.isArray(data) ? data : [];
-        const { data: mem } = await app.client.from('campaign_members').select('campaign_id');
         app.counts = {};
         (mem || []).forEach(m => { app.counts[m.campaign_id] = (app.counts[m.campaign_id] || 0) + 1; });
         let keep = app.selectedId;
@@ -360,6 +368,57 @@
       renderCampaignList();
       renderDetail();
       loadCharacters();
+      if (app.cached) loadItems(true); // the cards on screen came from the cache: fetch the real ones
+      saveCache();
+    }
+
+    // ---- Requests started early (see loadCampaigns) ----
+    const prefetched = {};
+    function prefetchCampaign(id) {
+      if (!id || !/^[0-9a-f-]{36}$/i.test(id) || prefetched[id]) return;
+      prefetched[id] = {
+        chars: app.client.rpc('campaign_characters', { p_campaign_id: id }),
+        items: app.client.from('campaign_items').select('id, kind, data, sort_order, updated_at').eq('campaign_id', id).order('sort_order', { ascending: true })
+      };
+    }
+    function takePrefetch(id, key) {
+      const p = prefetched[id] && prefetched[id][key];
+      if (p) prefetched[id][key] = null;
+      return p ? Promise.resolve(p) : null;
+    }
+
+    // ---- Instant start: the last data this browser saw, shown while the real data loads ----
+    // Look-only: until fresh cards arrive nothing can be opened, edited or saved (body.is-stale blocks
+    // the page, and saves refuse to run), so a cached copy can never be written back over newer data.
+    const CACHE_KEY = 'cp_portal_cache_v1';
+    function saveCache() {
+      if (!app.user || app.cached) return;
+      clearTimeout(saveCache.t);
+      saveCache.t = setTimeout(() => {
+        const entry = { user: app.user.id, at: Date.now(), campaigns: app.campaigns, counts: app.counts, selectedId: app.selectedId,
+          chars: app.charsFor === app.selectedId ? app.characters : null,
+          items: app.itemsFor === app.selectedId && !app.itemsError ? app.items : null };
+        const put = v => { try { localStorage.setItem(CACHE_KEY, JSON.stringify(v)); return true; } catch (_) { return false; } };
+        // pictures can be big: if the whole lot doesn't fit, keep everything but them
+        if (!put(entry)) put(JSON.parse(JSON.stringify(entry, (k, v) => (typeof v === 'string' && v.startsWith('data:image/') ? '' : v))));
+      }, 400);
+    }
+    function showCache(userId) {
+      let c = null;
+      try { c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (_) { c = null; }
+      if (!c || c.user !== userId || !Array.isArray(c.campaigns) || Date.now() - (Number(c.at) || 0) > 14 * 864e5) return false;
+      app.campaigns = c.campaigns; app.counts = c.counts || {};
+      app.selectedId = c.campaigns.some(x => x.id === c.selectedId) ? c.selectedId : (c.campaigns[0]?.id || null);
+      if (Array.isArray(c.chars) && app.selectedId === c.selectedId) { app.characters = c.chars; app.charsFor = app.selectedId; }
+      if (Array.isArray(c.items) && app.selectedId === c.selectedId) { app.items = c.items; app.itemsFor = app.selectedId; app.itemsError = ''; }
+      setCached(true);
+      renderCampaignList();
+      renderDetail();
+      return true;
+    }
+    function setCached(on) {
+      app.cached = on;
+      document.body.classList.toggle('is-stale', on);
     }
 
     function renderCampaignList() {
@@ -377,7 +436,7 @@
     }
 
     function selectCampaign(id) {
-      if (app.selectedId === id) return;
+      if (app.selectedId === id || app.cached) return;
       app.selectedId = id;
       try { localStorage.setItem(SELECTED_KEY, id); } catch (_) { /* storage off */ }
       app.characters = []; app.charsFor = null; app.msg = '';
@@ -494,16 +553,18 @@
       if (!c) return;
       if (!quiet) { app.loadingChars = true; renderCharacters(); }
       try {
-        const { data, error } = await app.client.rpc('campaign_characters', { p_campaign_id: c.id });
+        const { data, error } = await (takePrefetch(c.id, 'chars') || app.client.rpc('campaign_characters', { p_campaign_id: c.id }));
         if (error) throw error;
         if (app.selectedId !== c.id) return; // switched campaigns meanwhile
         const list = Array.isArray(data) ? data : [];
+        if (app.cached) quiet = false;
         if (quiet && app.charsFor === c.id && JSON.stringify(list) === JSON.stringify(app.characters)) return; // nothing new: leave the page alone
         app.characters = list;
         app.charsFor = c.id;
         app.counts[c.id] = app.characters.length;
         updatePortalTiles();
         renderCampaignList();
+        saveCache();
       } catch (err) {
         if (!quiet) flash(errText(err), false);
       }
@@ -672,20 +733,27 @@
     const isPic = v => typeof v === 'string' && v.startsWith('data:image/');
     const labelOf = (list, key, fallback) => (list.find(x => x[0] === key) || [null, fallback])[1];
 
-    async function loadItems() {
+    async function loadItems(fromCache) {
       const c = selectedCampaign();
-      if (!c || app.itemsLoading === c.id) return;
+      if (!c) { if (fromCache) setCached(false); return; }
+      if (app.itemsLoading === c.id) return;
       app.itemsLoading = c.id;
-      const { data, error } = await app.client.from('campaign_items')
-        .select('id, kind, data, sort_order, updated_at').eq('campaign_id', c.id).order('sort_order', { ascending: true });
+      let data = null, error = null;
+      try {
+        ({ data, error } = await (takePrefetch(c.id, 'items') || app.client.from('campaign_items')
+          .select('id, kind, data, sort_order, updated_at').eq('campaign_id', c.id).order('sort_order', { ascending: true })));
+      } catch (e) { error = { message: String(e?.message || e) }; }
       if (app.itemsLoading === c.id) app.itemsLoading = null;
       if (app.selectedId !== c.id) return;
       if (error) { app.items = []; app.itemsError = itemsErrText(error); }
       else { app.items = (data || []).map(r => ({ ...r, data: r.data && typeof r.data === 'object' ? r.data : {} })); app.itemsError = ''; }
       app.itemsFor = c.id;
       liveChannelFor(c.id); // hear players' token moves
+      const wasCached = app.cached;
+      if (wasCached) { setCached(false); app.bm = null; } // the real cards are in: editing is back on (and the map is rebuilt from them)
       updateTabCounts();
-      renderTabBody();
+      if (wasCached) renderDetail(); else renderTabBody();
+      saveCache();
     }
 
     function renderTopTabs() {
@@ -1815,6 +1883,7 @@
       if (el) { el.textContent = text; el.classList.toggle('is-bad', ok === false); }
     }
     function scheduleSave(it) {
+      if (app.cached) return; // never save the cached copy
       if (it.id === app.editingId) setSaveState('…');
       clearTimeout(app.saveTimers[it.id]);
       app.saveTimers[it.id] = setTimeout(() => saveItem(it.id), 600);
@@ -1832,13 +1901,22 @@
     }
     async function runSave(id) {
       const it = findItem(id);
-      if (!it) { settleSave(id, true); return; }
+      if (!it || app.cached) { settleSave(id, !app.cached); return; }
       app.saving[id] = true;
       if (id === app.editingId) setSaveState('SAVING…');
-      let error = null;
-      try { ({ error } = await app.client.from('campaign_items').update({ data: it.data }).eq('id', id)); }
-      catch (e) { error = { message: String(e?.message || e) }; }
+      // Only save over the version this page loaded: if the card changed since (another tab or device
+      // saved it), nothing is written and the newer version is shown instead. Maps skip this check:
+      // players' moves change them all the time, and the database merges those (campaign_map_merge).
+      const guard = it.kind !== 'map' && it.updated_at ? it.updated_at : null;
+      let error = null, rows = null;
+      try {
+        let q = app.client.from('campaign_items').update({ data: it.data }).eq('id', id);
+        if (guard) q = q.eq('updated_at', guard);
+        ({ data: rows, error } = await q.select('updated_at'));
+      } catch (e) { error = { message: String(e?.message || e) }; }
       app.saving[id] = false;
+      if (!error && Array.isArray(rows) && rows[0] && rows[0].updated_at) it.updated_at = rows[0].updated_at;
+      if (!error && guard && Array.isArray(rows) && !rows.length) { delete app.savePending[id]; await takeNewerVersion(it); settleSave(id, false); return; }
       if (app.savePending[id]) { delete app.savePending[id]; runSave(id); return; } // newer edits: send those
       if (error) {
         const tries = (app.saveFailed[id] || 0) + 1;
@@ -1852,7 +1930,26 @@
       if (app.saveFailed[id]) { delete app.saveFailed[id]; showToast(`${itemName(it)} saved.`); }
       if (id === app.editingId) setSaveState('SAVED', true);
       notifyPlayers();
+      saveCache();
       settleSave(id, true);
+    }
+    // a save was refused because the card changed somewhere else: load that version
+    async function takeNewerVersion(it) {
+      clearTimeout(app.saveTimers[it.id]); delete app.saveTimers[it.id]; delete app.saveFailed[it.id];
+      let row = null;
+      try { ({ data: row } = await app.client.from('campaign_items').select('id, kind, data, sort_order, updated_at').eq('id', it.id).maybeSingle()); } catch (_) { row = undefined; }
+      if (row === undefined) { showToast(`Couldn't save ${itemName(it)}: it was changed somewhere else. Reload to see the newer version.`, true); return; }
+      if (!row) {
+        app.items = app.items.filter(i => i.id !== it.id);
+        if (app.editingId === it.id) { app.editingId = null; document.getElementById('itemModal').classList.add('hidden'); document.body.style.overflow = ''; }
+        showToast(`${itemName(it)} was deleted somewhere else.`, true);
+      } else {
+        it.data = row.data && typeof row.data === 'object' ? row.data : {};
+        it.updated_at = row.updated_at; it.sort_order = row.sort_order;
+        if (app.editingId === it.id) { setSaveState(''); renderItemBody(); }
+        showToast(`${itemName(it)} was changed somewhere else, so your last edit wasn't saved. Showing the newer version.`, true);
+      }
+      updateTabCounts(); renderTabBody(); saveCache();
     }
     function settleSave(id, ok) { const w = app.saveWaiters[id] || []; delete app.saveWaiters[id]; w.forEach(r => r(ok)); }
     function itemName(it) { return String(it.data?.name || '').trim() || KIND[it.kind]?.none || 'Card'; }
@@ -2292,7 +2389,7 @@
     document.addEventListener('keydown', e => {
       if (dialogResolve && e.key === 'Escape') { e.preventDefault(); dialogDone(false); return; }
       // map: Delete removes what's selected, Escape clears the ruler / selection
-      if (app.tab === 'map' && app.bm && !app.editingId && !dialogResolve && !e.target.closest('input, textarea, select')) {
+      if (app.tab === 'map' && app.bm && !app.cached && !app.editingId && !dialogResolve && !e.target.closest('input, textarea, select')) {
         if ((e.key === 'Delete' || e.key === 'Backspace') && app.bm.deleteSelected()) { e.preventDefault(); return; }
         if (e.key === 'Escape' && (app.bm.selected() || app.bm.tool() === 'ruler')) { app.bm.clearRuler(); app.bm.select(null); return; }
       }
@@ -2352,11 +2449,13 @@
         renderAuthState();
         if (app.user && prev !== app.user.id) {
           setTimeout(refreshAccountTheme, 0); // not awaited inside the auth callback
+          if (!prev) showCache(app.user.id);
           setTimeout(loadCampaigns, 0);
           startRefreshing();
         }
         if (!app.user) {
           app.campaigns = []; app.characters = []; app.selectedId = null; app.charsFor = null;
+          app.items = []; app.itemsFor = null; setCached(false);
           clearInterval(app.refreshTimer);
         }
       });
@@ -2366,7 +2465,7 @@
         const u = data?.session?.user || null;
         if (u && !app.user) {
           app.user = u;
-          renderAuthState(); refreshAccountTheme(); loadCampaigns(); startRefreshing();
+          renderAuthState(); refreshAccountTheme(); showCache(u.id); loadCampaigns(); startRefreshing();
         }
       }).catch(() => { /* the sign-in form stays up */ });
     }

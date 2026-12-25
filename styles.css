@@ -3542,3 +3542,7 @@ html body.page-sheet #weaponsBody .wpn-fields > .wpn-field:only-child > input.f-
 }
 /* map tool buttons: same 32px control height as every other button and field */
 .bm-tool:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { box-sizing: border-box; height: 32px; min-height: 32px; display: inline-flex; align-items: center; justify-content: center; padding: 0 10px; font-size: 11px; }
+/* Showing the cached copy (a moment after reload): visible but look-only until the real data arrives */
+body.page-portal.is-stale #campDetail, body.page-portal.is-stale #campList, body.page-portal.is-stale #newCampName, body.page-portal.is-stale #newCampName + button,
+body.page-player.is-stale #campDetail, body.page-player.is-stale #campList { pointer-events: none; }
+body.page-portal.is-stale, body.page-player.is-stale { cursor: progress; }

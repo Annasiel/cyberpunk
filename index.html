@@ -15,6 +15,8 @@
     })();
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+  <!-- open the database connection while the page is still loading -->
+  <link rel="preconnect" href="https://uqunjccerypqfycyctjr.supabase.co" crossorigin />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/styles.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/dark-mode.css" />
 </head>
@@ -196,6 +198,26 @@
       // "Your characters play in" starts right away instead of waiting for the character list
       await Promise.all([home.sheetsReady, loadArchs(), loadCampaigns(), loadJoinedCampaigns()]);
       home.loading = false;
+      saveHomeCache();
+    }
+
+    // Instant start: the lists as this browser last saw them (they're only links, so nothing can be
+    // saved from them), replaced as soon as the real ones load.
+    const HOME_CACHE = 'cp_home_cache_v1';
+    const HOME_PARTS = ['charsBody', 'charsCount', 'archsBody', 'archsCount', 'campsBody', 'campsCount', 'tileChars', 'tileArchs', 'tileCamps'];
+    function saveHomeCache() {
+      if (!home.user) return;
+      const parts = {};
+      HOME_PARTS.forEach(id => { const el = document.getElementById(id); if (el) parts[id] = el.innerHTML; });
+      if (/Loading…/.test(parts.charsBody + parts.archsBody + parts.campsBody)) return; // only a finished set
+      try { localStorage.setItem(HOME_CACHE, JSON.stringify({ user: home.user.id, at: Date.now(), parts })); }
+      catch (_) { /* full or off: no instant start */ }
+    }
+    function showHomeCache(userId) {
+      let c = null;
+      try { c = JSON.parse(localStorage.getItem(HOME_CACHE) || 'null'); } catch (_) { c = null; }
+      if (!c || c.user !== userId || !c.parts || Date.now() - (Number(c.at) || 0) > 14 * 864e5) return;
+      Object.keys(c.parts).forEach(id => { const el = document.getElementById(id); if (el && HOME_PARTS.includes(id)) el.innerHTML = c.parts[id]; });
     }
 
     async function loadCharacters() {
@@ -342,9 +364,11 @@
       renderAuth();
       if ((home.user?.id || null) !== prev) { home.gm = null; home.joined = null; home.sheets = []; } // a different account: forget the old lists
       if (home.user && prev !== home.user.id) {
+        if (!prev) showHomeCache(home.user.id);
         setTimeout(refreshAccountTheme, 0);
         setTimeout(loadAll, 0);
       }
+      if (!home.user) { try { localStorage.removeItem(HOME_CACHE); } catch (_) { /* storage off */ } }
     }
     document.addEventListener('visibilitychange', () => { if (!document.hidden && home.user) { loadAll(); refreshAccountTheme(); } });
 
