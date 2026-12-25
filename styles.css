@@ -3331,6 +3331,18 @@ body.page-netarch .field-line .field-label:not(#_#_#_#_#_#_#_#_#_#_) { flex: 0 1
   body.page-sheet #cybergearCountBadge:not(#_#_#_#_#_#_#_#_#_#_) { display: none; }
 }
 
+/* ---------- Portal dropdowns: same as the sheet's (flat fill, pink while hovered or open, red edge on keyboard focus) ---------- */
+html body:is(.page-portal,.page-player) .cp-select-wrap .cp-select-btn:not(#_#_) { border: 1px solid transparent; background-color: #efeff2; font-size: 13px; }
+html body:is(.page-portal,.page-player) .cp-select-wrap .cp-select-btn:hover:not(:disabled):not(#_#_),
+html body:is(.page-portal,.page-player) .cp-select-wrap.open .cp-select-btn:not(#_#_) { border-color: transparent; background-color: #fff0f0; }
+html body:is(.page-portal,.page-player) .cp-select-wrap .cp-select-btn:focus-visible:not(#_#_) { border-color: #b20000; }
+html body:is(.page-portal,.page-player) .cp-select-wrap .cp-select-btn:disabled:not(#_#_) { background-color: #e6e6e8; }
+html.theme-dark body:is(.page-portal,.page-player) .cp-select-wrap .cp-select-btn:not(#_#_) { background-color: #26262d; }
+html.theme-dark body:is(.page-portal,.page-player) .cp-select-wrap .cp-select-btn:hover:not(:disabled):not(#_#_),
+html.theme-dark body:is(.page-portal,.page-player) .cp-select-wrap.open .cp-select-btn:not(#_#_) { background-color: #2a1417; border-color: #b20000; }
+html.theme-dark body:is(.page-portal,.page-player) .cp-select-wrap .cp-select-btn:focus-visible:not(#_#_) { border-color: #b20000; }
+html.theme-dark body:is(.page-portal,.page-player) .cp-select-wrap .cp-select-btn:disabled:not(#_#_) { background-color: #26262c; }
+
 /* ---------- Portal fields: same flat fill as the sheet ---------- */
 html body:is(.page-portal,.page-player) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not(.cp-select-search),textarea,select):not(#_#_#_#_#_#_#_#_#_#_) { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background-color: #efeff2 !important; min-height: 28px; font-size: 13px !important; }
 html body:is(.page-portal,.page-player) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not(.cp-select-search),textarea,select):hover:not(#_#_#_#_#_#_#_#_#_#_) { outline: 1px solid #9ca3af; outline-offset: -1px; }
