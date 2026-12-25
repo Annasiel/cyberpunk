@@ -3417,3 +3417,6 @@ html body.page-home a.row:not(#_):not(#__):not(#___):not(#____):not(#_____):not(
 .saved-warning { display: block; font-size: 11px; color: #b20000; }
 html.theme-dark .saved-custom, html.theme-dark .saved-row { border-color: var(--dm-line); }
 html.theme-dark .saved-title, html.theme-dark .saved-warning { color: #ff4d52; }
+
+/* derezzed switch stays visible on the dark card */
+html.theme-dark body.page-sheet .prog-state.btn-outline:not(:hover):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) { background: #34343c !important; color: #d4d4d8 !important; }
