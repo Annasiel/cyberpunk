@@ -24,10 +24,11 @@
   <!-- open the database connection while the page is still loading -->
   <link rel="preconnect" href="https://uqunjccerypqfycyctjr.supabase.co" crossorigin />
   <!-- all styling lives in the shared site stylesheets -->
+  <!-- Tailwind base reset, then the site CSS, then Tailwind utilities (utilities always win); built by GitHub Actions -->
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/tailwind-base.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/styles.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/dark-mode.css" />
-  <!-- built from tailwind.config.js by GitHub Actions; loads last, as the old CDN styles did -->
-  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/tailwind.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/tailwind-utilities.css" />
   <script>if (window.self !== window.top) document.documentElement.classList.add('in-frame');</script>
 </head>
 <body class="page-portal blueprint-canvas min-h-screen text-netred-ink">
@@ -697,7 +698,8 @@
     // ---------------------------------------------------------------------
     const TAB_KEY = 'cpred_portal_tab_v1';
     const DEFAULT_NET_URL = 'https://annasiel.github.io/cyberpunk/netarch/';
-    const TABS = [['characters', 'Players'], ['npcs', 'NPCs'], ['locations', 'Locations'], ['gigs', 'Gigs'], ['hq', 'HQ'], ['map', 'Map']];
+    // [key, label, short label for the phone bottom bar]
+    const TABS = [['characters', 'Players', 'PCs'], ['npcs', 'NPCs', 'NPCs'], ['locations', 'Locations', 'Locs'], ['gigs', 'Gigs', 'Gigs'], ['hq', 'HQ', 'HQ'], ['map', 'Map', 'Map']];
     const GIG_STATUS = [['open', 'Available'], ['active', 'In progress'], ['completed', 'Completed'], ['failed', 'Failed']];
     // same date style as the sheet's archives (e.g. "Dec 2026")
     const gigToday = () => new Date().toLocaleString('en-US', { month: 'short', year: 'numeric' });
@@ -762,7 +764,7 @@
       if (!el) return;
       const on = Boolean(app.user && selectedCampaign());
       el.hidden = !on;
-      el.innerHTML = on ? TABS.map(([key, label]) => `<button type="button" class="sheet-tab" role="tab" aria-selected="${app.tab === key}" onclick="setTab('${key}')">${label}<b class="tab-count" id="tabCount_${key}"></b></button>`).join('') : '';
+      el.innerHTML = on ? TABS.map(([key, label, short]) => `<button type="button" class="sheet-tab" role="tab" aria-label="${label}" aria-selected="${app.tab === key}" onclick="setTab('${key}')"><span class="tab-long">${label}</span><span class="tab-short">${short}</span><b class="tab-count" id="tabCount_${key}"></b></button>`).join('') : '';
       updateTabCounts();
     }
     function updateTabCounts() {
@@ -2541,7 +2543,7 @@
         if (!isAlreadyOpen) {
           syncCustomSelect(selectEl);
           const rect = btn.getBoundingClientRect();
-          const isMobile = window.innerWidth <= 640;
+          const isMobile = window.innerWidth < 640;
           const viewportPad = 8;
           const desiredMin = isMobile ? Math.max(rect.width, window.innerWidth - viewportPad * 2) : Math.max(rect.width, 280);
           const finalWidth = Math.min(desiredMin, window.innerWidth - viewportPad * 2);

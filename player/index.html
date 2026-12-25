@@ -24,10 +24,11 @@
   <!-- open the database connection while the page is still loading -->
   <link rel="preconnect" href="https://uqunjccerypqfycyctjr.supabase.co" crossorigin />
   <!-- all styling lives in the shared site stylesheets -->
+  <!-- Tailwind base reset, then the site CSS, then Tailwind utilities (utilities always win); built by GitHub Actions -->
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/tailwind-base.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/styles.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/dark-mode.css" />
-  <!-- built from tailwind.config.js by GitHub Actions; loads last, as the old CDN styles did -->
-  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/tailwind.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/tailwind-utilities.css" />
   <script>if (window.self !== window.top) document.documentElement.classList.add('in-frame');</script>
 </head>
 <body class="page-player blueprint-canvas min-h-screen text-netred-ink">
@@ -108,7 +109,8 @@
     const TAB_KEY = 'cpred_player_tab_v1';
     const THEME_KEY = 'cpred_theme_v1';
     const THEME_META_KEY = 'cpred_theme';
-    const TABS = [['party', 'Party'], ['npcs', 'NPCs'], ['locations', 'Locations'], ['gigs', 'Gigs']];
+    // [key, label, short label for the phone bottom bar]
+    const TABS = [['party', 'Party', 'Party'], ['npcs', 'NPCs', 'NPCs'], ['locations', 'Locations', 'Locs'], ['gigs', 'Gigs', 'Gigs']];
     const GIG_STATUS = [['open', 'Available'], ['active', 'In progress'], ['completed', 'Completed'], ['failed', 'Failed']];
     const NPC_STATUS = [['active', 'Active'], ['down', 'Down'], ['dead', 'Dead'], ['missing', 'Missing']];
     const ATTITUDES = [['hostile', 'Hostile'], ['unfriendly', 'Unfriendly'], ['neutral', 'Neutral'], ['friendly', 'Friendly'], ['ally', 'Ally']];
@@ -439,10 +441,10 @@
       const v = app.viewFor === app.selectedId ? app.view : null;
       const count = { party: v?.party?.length, npcs: v?.npcs?.length, locations: v?.locations?.length, gigs: v?.gigs?.length, hq: v?.hq ? (v.hq.improvements || []).length : null, map: null };
       // the HQ tab only shows once the GM has made one; the Map tab while the GM is showing a map
-      const tabs = TABS.concat(v && v.hq ? [['hq', 'HQ']] : [], v && v.map ? [['map', 'Map']] : []);
+      const tabs = TABS.concat(v && v.hq ? [['hq', 'HQ', 'HQ']] : [], v && v.map ? [['map', 'Map', 'Map']] : []);
       if (v && app.tab === 'hq' && !v.hq) app.tab = 'party';
       if (v && app.tab === 'map' && !v.map) app.tab = 'party';
-      el.innerHTML = on ? tabs.map(([key, label]) => `<button type="button" class="sheet-tab" role="tab" aria-selected="${app.tab === key}" onclick="setTab('${key}')">${label}<b class="tab-count">${count[key] != null ? count[key] : ''}</b></button>`).join('') : '';
+      el.innerHTML = on ? tabs.map(([key, label, short]) => `<button type="button" class="sheet-tab" role="tab" aria-label="${label}" aria-selected="${app.tab === key}" onclick="setTab('${key}')"><span class="tab-long">${label}</span><span class="tab-short">${short}</span><b class="tab-count">${count[key] != null ? count[key] : ''}</b></button>`).join('') : '';
     }
     function renderDetail() {
       const box = document.getElementById('campDetail');
@@ -1230,7 +1232,7 @@
         if (!isAlreadyOpen) {
           syncCustomSelect(selectEl);
           const rect = btn.getBoundingClientRect();
-          const isMobile = window.innerWidth <= 640;
+          const isMobile = window.innerWidth < 640;
           const viewportPad = 8;
           const desiredMin = isMobile ? Math.max(rect.width, window.innerWidth - viewportPad * 2) : Math.max(rect.width, 280);
           const finalWidth = Math.min(desiredMin, window.innerWidth - viewportPad * 2);

@@ -6,10 +6,17 @@
   <title>Cyberpunk RED // NET Architecture</title>
   <!-- open the database connection while the page is still loading -->
   <link rel="preconnect" href="https://uqunjccerypqfycyctjr.supabase.co" crossorigin />
+  <!-- Tailwind base reset, then the site CSS, then Tailwind utilities (utilities always win); built by GitHub Actions -->
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/tailwind-base.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/styles.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/dark-mode.css" />
-  <!-- built from tailwind.config.js by GitHub Actions; layered so this page's own styles keep priority over Tailwind's base styles -->
-  <style>@import url("https://annasiel.github.io/cyberpunk/tailwind.css") layer(tailwind);</style>
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/tailwind-utilities.css" />
+  <script>
+    // Firefox for Android: its address bar sliding in/out makes bottom-pinned bars jump (Mozilla bug 1797964).
+    if (/Android/i.test(navigator.userAgent) && /Firefox\//.test(navigator.userAgent)) {
+      document.documentElement.classList.add('ff-android');
+    }
+  </script>
   <script>
     // Theme before first paint: same saved choice as the character sheet, else the device setting.
     (function () {
@@ -42,8 +49,10 @@
         </div>
         <nav class="sheet-tabs-desktop" aria-label="Perspective and file actions">
           <a class="sheet-tab home-tab" href="https://annasiel.github.io/cyberpunk/" title="All your tools, characters and campaigns">&lsaquo; Home</a>
-          <button id="btn-mode-gm" type="button" class="sheet-tab view-tab gm-only" role="tab" aria-selected="true" onclick="setViewMode('gm')">GM View</button>
-          <button id="btn-mode-player" type="button" class="sheet-tab view-tab" role="tab" aria-selected="false" onclick="setViewMode('player')">Player View</button>
+          <div class="view-tabs" role="tablist" aria-label="Perspective">
+            <button id="btn-mode-gm" type="button" class="sheet-tab view-tab gm-only" role="tab" aria-selected="true" onclick="setViewMode('gm')">GM View</button>
+            <button id="btn-mode-player" type="button" class="sheet-tab view-tab" role="tab" aria-selected="false" onclick="setViewMode('player')">Player View</button>
+          </div>
           <span class="sheet-tab-sep gm-only" aria-hidden="true"></span>
           <input id="load-arch-file" type="file" accept=".json,application/json" style="display: none;" onchange="handleLoadArchitectureJson(event)" />
           <button id="btn-viewer-jack" type="button" class="sheet-tab viewer-only" onclick="viewerJackToggle()">Jack In</button>
@@ -2785,7 +2794,7 @@
               const savePresetBar = document.createElement('div');
               savePresetBar.className = 'custom-preset-bar';
               savePresetBar.innerHTML = `
-                <span style="font-size: 0.68em; font-weight: bold; color: #555555;">CUSTOM TEMPLATE</span>
+                <span class="text-[11px] font-bold text-netred-muted">CUSTOM TEMPLATE</span>
                 <div class="custom-preset-btns">
                   <button type="button" class="ice-mini-btn" onclick="saveCustomBlackIcePreset('${ice.instanceId}')">Save Custom ICE</button>
                 </div>
@@ -2909,7 +2918,7 @@
               const saveDemonBar = document.createElement('div');
               saveDemonBar.className = 'custom-preset-bar';
               saveDemonBar.innerHTML = `
-                <span style="font-size: 0.68em; font-weight: bold; color: #555555;">CUSTOM TEMPLATE</span>
+                <span class="text-[11px] font-bold text-netred-muted">CUSTOM TEMPLATE</span>
                 <div class="custom-preset-btns">
                   <button type="button" class="ice-mini-btn" onclick="saveCustomDemonPreset('${d.id}')">Save Custom Demon</button>
                 </div>
@@ -5205,7 +5214,7 @@
         menu.dataset.above = btn && menu.getBoundingClientRect().top < btn.getBoundingClientRect().top ? '1' : '0';
         input = document.createElement('input');
         input.type = 'text';
-        input.className = 'cp-select-search sticky top-0 z-[3] block box-border w-full h-[34px] max-sm:h-[40px] m-0 px-2 py-0 border-0 border-b-2 border-solid border-netred-crimson rounded-none outline-none shadow-none bg-inherit text-black font-mono text-[11px] min-[641px]:text-[13px] max-sm:text-[16px] font-bold leading-[1.3] placeholder:text-black/35 [.theme-dark_&]:text-[#e9e9ec] [.theme-dark_&]:placeholder:text-[#e9e9ec]/35';
+        input.className = 'cp-select-search sticky top-0 z-[3] block box-border w-full h-[34px] max-sm:h-[40px] m-0 px-2 py-0 border-0 border-b-2 border-solid border-netred-crimson rounded-none outline-none shadow-none bg-inherit text-black font-mono text-[11px] sm:text-[13px] max-sm:text-[16px] font-bold leading-[1.3] placeholder:text-black/35 [.theme-dark_&]:text-[#e9e9ec] [.theme-dark_&]:placeholder:text-[#e9e9ec]/35';
         input.placeholder = 'Type to search\u2026';
         input.autocomplete = 'off';
         input.spellcheck = false;

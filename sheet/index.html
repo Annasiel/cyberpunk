@@ -26,10 +26,11 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
   <!-- open the database connection while the page is still loading -->
   <link rel="preconnect" href="https://uqunjccerypqfycyctjr.supabase.co" crossorigin />
+  <!-- Tailwind base reset, then the site CSS, then Tailwind utilities (utilities always win); built by GitHub Actions -->
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/tailwind-base.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/styles.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/dark-mode.css" />
-  <!-- built from tailwind.config.js by GitHub Actions; loads last, as the old CDN styles did -->
-  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/tailwind.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/tailwind-utilities.css" />
   <script>if (window.self !== window.top) document.documentElement.classList.add('in-frame');</script>
 </head>
 <body class="page-sheet min-h-screen">
@@ -146,88 +147,88 @@
   <!-- Custom Cyberware Creator Modal -->
   <div id="customCyberwareModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4"></div>
   <template id="customCwAdvancedTpl">
-        <div id="customCwAdvanced" class="adv-collapsible adv-collapsed border border-netred-crimson bg-[#fff5f5] p-2 space-y-2.5">
+        <div id="customCwAdvanced" class="adv-collapsible adv-collapsed border border-netred-crimson space-y-2.5 py-2">
           <div class="adv-head text-[11px] font-black uppercase text-netred-crimson" role="button" tabindex="0" aria-expanded="false" onclick="toggleAdvSection('customCwAdvanced')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAdvSection('customCwAdvanced');}"><span class="adv-chev">&#9656;</span><span>ADVANCED</span></div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 items-end">
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">HL DICE</label><input id="cwA_hlDice" type="text" placeholder="e.g., 2d6" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
-            <div><button type="button" onclick="rollCustomCwHl()" class="btn-dark w-full py-1 px-2 text-[11px]">ROLL HL</button></div>
-            <div><button type="button" onclick="autoCustomCwMaxHum()" class="btn-outline w-full py-1 px-2 text-[11px]" title="Rule: 2 per piece with HL, 4 for borgware, 0 when HL is 0">AUTO MAX HUM</button></div>
-            <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_borgware" type="checkbox"  class="accent-[#b20000]" /><span>BORGWARE (MAX HUM 4)</span></label>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">HL DICE</label><input id="cwA_hlDice" type="text" placeholder="e.g., 2d6" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
+            <div><button type="button" onclick="rollCustomCwHl()" class="btn-dark w-full py-1 text-[11px]">ROLL HL</button></div>
+            <div><button type="button" onclick="autoCustomCwMaxHum()" class="btn-outline w-full py-1 text-[11px]" title="Rule: 2 per piece with HL, 4 for borgware, 0 when HL is 0">AUTO MAX HUM</button></div>
+            <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_borgware" type="checkbox"  class="accent-netred-crimson" /><span>BORGWARE (MAX HUM 4)</span></label>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">MAX COPIES COUNTED</label><input id="cwA_maxCopies" type="number" min="1" max="10" placeholder="no limit" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">COPIES REQUIRED</label><input id="cwA_minCopies" type="number" min="1" max="10" placeholder="1" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">INITIATIVE BONUS</label><input id="cwA_init" type="number"  placeholder="0" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">ARMOR PENALTY</label><input id="cwA_armorPen" type="number" max="0" placeholder="0" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">MAX COPIES COUNTED</label><input id="cwA_maxCopies" type="number" min="1" max="10" placeholder="no limit" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">COPIES REQUIRED</label><input id="cwA_minCopies" type="number" min="1" max="10" placeholder="1" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">INITIATIVE BONUS</label><input id="cwA_init" type="number"  placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">ARMOR PENALTY</label><input id="cwA_armorPen" type="number" max="0" placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SURGERY BONUS</label><input id="cwA_surgery" type="number"  placeholder="0" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
-            <div class="pt-3"><label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_paired" type="checkbox"  class="accent-[#b20000]" /><span>REQUIRES PAIR (2X)</span></label></div>
-            <div class="pt-3 col-span-2"><label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_ignoreWound" type="checkbox"  class="accent-[#b20000]" /><span>IGNORE WOUND PENALTIES</span></label></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SURGERY BONUS</label><input id="cwA_surgery" type="number"  placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
+            <div class="pt-3"><label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_paired" type="checkbox"  class="accent-netred-crimson" /><span>REQUIRES PAIR (2X)</span></label></div>
+            <div class="pt-3 col-span-2"><label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_ignoreWound" type="checkbox"  class="accent-netred-crimson" /><span>IGNORE WOUND PENALTIES</span></label></div>
           </div>
 
           <div class="space-y-1">
             <div class="flex items-center justify-between"><span class="text-[11px] font-black uppercase text-netred-ink">SET STAT TO (OVERRIDES)</span>
-              <button type="button" onclick="addCustomCwOverrideRow()" class="btn-dark py-0.5 px-2 text-[11px]">+ OVERRIDE</button></div>
+              <button type="button" onclick="addCustomCwOverrideRow()" class="btn-dark py-0.5 text-[11px]">+ OVERRIDE</button></div>
             <div id="cwA_overrideList" class="space-y-1"></div>
           </div>
-          <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_noHp" type="checkbox"  class="accent-[#b20000]" /><span>BODY / WILL BONUSES AND OVERRIDES DO NOT COUNT TOWARD HP OR DEATH SAVE</span></label>
+          <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_noHp" type="checkbox"  class="accent-netred-crimson" /><span>BODY / WILL BONUSES AND OVERRIDES DO NOT COUNT TOWARD HP OR DEATH SAVE</span></label>
 
           <div class="border-t border-gray-300 pt-2 text-[11px] font-black uppercase text-netred-crimson">ACTIVATION</div>
           <div class="grid grid-cols-3 gap-2">
             <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">MODE</label>
-              <select id="cwA_actMode" class="field-input py-0.5 text-[11px]"><option value="always">Always on</option><option value="toggle">Toggle (Active switch)</option></select></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">DURATION</label><input id="cwA_actDuration" type="text" placeholder="e.g., 1 minute" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">COOLDOWN</label><input id="cwA_actCooldown" type="text" placeholder="e.g., 1 hour" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
+              <select id="cwA_actMode" class="field-input py-0.5"><option value="always">Always on</option><option value="toggle">Toggle (Active switch)</option></select></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">DURATION</label><input id="cwA_actDuration" type="text" placeholder="e.g., 1 minute" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">COOLDOWN</label><input id="cwA_actCooldown" type="text" placeholder="e.g., 1 hour" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
           </div>
 
           <div class="border-t border-gray-300 pt-2 text-[11px] font-black uppercase text-netred-crimson">ARMOR &amp; SHIELD</div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">HEAD SP</label><input id="cwA_armHead" type="number" min="0" max="30" placeholder="none" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">BODY SP</label><input id="cwA_armBody" type="number" min="0" max="30" placeholder="none" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SP REGEN / DAY</label><input id="cwA_armRegen" type="number" min="0" max="10" placeholder="0" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SHIELD HP</label><input id="cwA_shieldHp" type="number" min="0" max="60" placeholder="none" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">HEAD SP</label><input id="cwA_armHead" type="number" min="0" max="30" placeholder="none" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">BODY SP</label><input id="cwA_armBody" type="number" min="0" max="30" placeholder="none" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SP REGEN / DAY</label><input id="cwA_armRegen" type="number" min="0" max="10" placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SHIELD HP</label><input id="cwA_shieldHp" type="number" min="0" max="60" placeholder="none" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
           </div>
 
           <div class="border-t border-gray-300 pt-2 text-[11px] font-black uppercase text-netred-crimson">WEAPON</div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">NAME</label><input id="cwA_wName" type="text" placeholder="(item name)" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">DAMAGE</label><input id="cwA_wDmg" type="text" placeholder="e.g., 3d6" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">ROF</label><input id="cwA_wRof" type="number" min="1" max="10" placeholder="2" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">MAGAZINE</label><input id="cwA_wMag" type="number" min="0" max="200" placeholder="0" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">NAME</label><input id="cwA_wName" type="text" placeholder="(item name)" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">DAMAGE</label><input id="cwA_wDmg" type="text" placeholder="e.g., 3d6" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">ROF</label><input id="cwA_wRof" type="number" min="1" max="10" placeholder="2" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">MAGAZINE</label><input id="cwA_wMag" type="number" min="0" max="200" placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
           </div>
           <div class="grid grid-cols-3 gap-2 items-end">
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5" title="Attack modifier, e.g. +1 for Excellent Quality">ATTACK MOD</label><input id="cwA_wMod" type="number" min="-10" max="10" placeholder="0" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5" title="Attack modifier, e.g. +1 for Excellent Quality">ATTACK MOD</label><input id="cwA_wMod" type="number" min="-10" max="10" placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
             <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">ATTACK SKILL</label>
-              <select id="cwA_wSkill" class="field-input py-0.5 text-[11px]"><option value="handgun">Handgun</option><option value="shoulder_arms">Shoulder Arms</option><option value="heavy_weapons">Heavy Weapons</option><option value="autofire">Autofire</option><option value="archery">Archery</option><option value="melee_weapon">Melee Weapon</option><option value="brawling">Brawling</option><option value="martial_arts">Martial Arts</option></select></div>
-            <div class="pb-1"><label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_wAdd" type="checkbox"  class="accent-[#b20000]" /><span>ADD TO WEAPONS LIST</span></label></div>
+              <select id="cwA_wSkill" class="field-input py-0.5"><option value="handgun">Handgun</option><option value="shoulder_arms">Shoulder Arms</option><option value="heavy_weapons">Heavy Weapons</option><option value="autofire">Autofire</option><option value="archery">Archery</option><option value="melee_weapon">Melee Weapon</option><option value="brawling">Brawling</option><option value="martial_arts">Martial Arts</option></select></div>
+            <div class="pb-1"><label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_wAdd" type="checkbox"  class="accent-netred-crimson" /><span>ADD TO WEAPONS LIST</span></label></div>
           </div>
 
           <div class="border-t border-gray-300 pt-2 text-[11px] font-black uppercase text-netred-crimson">SET BONUS &amp; COMBO</div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SET GROUP KEY</label><input id="cwA_setKey" type="text" placeholder="none" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SET THRESHOLD</label><input id="cwA_setThreshold" type="number" min="2" max="10" placeholder="3" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">COMBO PARTNER</label><input id="cwA_comboPartner" type="text" placeholder="none" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">COMBO GROOMING +</label><input id="cwA_comboBonus" type="number"  placeholder="0" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SET GROUP KEY</label><input id="cwA_setKey" type="text" placeholder="none" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SET THRESHOLD</label><input id="cwA_setThreshold" type="number" min="2" max="10" placeholder="3" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">COMBO PARTNER</label><input id="cwA_comboPartner" type="text" placeholder="none" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">COMBO GROOMING +</label><input id="cwA_comboBonus" type="number"  placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
           </div>
 
           <div class="border-t border-gray-300 pt-2 text-[11px] font-black uppercase text-netred-crimson">OTHER</div>
           <div class="grid grid-cols-2 gap-2">
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">RANGE (ADDED TO NOTES)</label><input id="cwA_range" type="text" placeholder="e.g., 100 m" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
-            <div id="cwA_armSlotsWrap" class="hidden"><div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">ARM OPTION SLOTS USED (HANDS)</label><input id="cwA_armSlots" type="number" min="0" max="4" placeholder="0" class="field-input text-center font-bold py-0.5 text-[11px]" /></div></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">RANGE (ADDED TO NOTES)</label><input id="cwA_range" type="text" placeholder="e.g., 100 m" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
+            <div id="cwA_armSlotsWrap" class="hidden"><div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">ARM OPTION SLOTS USED (HANDS)</label><input id="cwA_armSlots" type="number" min="0" max="4" placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" /></div></div>
           </div>
 
           <div id="cwA_neuroWrap" class="hidden border-t border-gray-300 pt-2 space-y-1">
-            <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_npOn" type="checkbox"  class="accent-[#b20000]" /><span>INSTALLS A NEUROPORT-STYLE PACKAGE</span></label>
+            <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_npOn" type="checkbox"  class="accent-netred-crimson" /><span>INSTALLS A NEUROPORT-STYLE PACKAGE</span></label>
             <div class="grid grid-cols-2 gap-x-3 gap-y-1">
-              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_np_plugs" type="checkbox" checked class="accent-[#b20000]" /><span>INTERFACE PLUGS</span></label>
-              <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">CHIPWARE SOCKETS</label><input id="cwA_np_sockets" type="number" min="0" max="4" placeholder="2" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
-              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_np_chyron" type="checkbox" checked class="accent-[#b20000]" /><span>CHYRON (EYE)</span></label>
-              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_np_virtuality" type="checkbox" checked class="accent-[#b20000]" /><span>VIRTUALITY (EYE)</span></label>
-              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_np_holophone" type="checkbox" checked class="accent-[#b20000]" /><span>HOLOPHONE</span></label>
-              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_np_biomonitor" type="checkbox" checked class="accent-[#b20000]" /><span>BIOMONITOR</span></label>
+              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_np_plugs" type="checkbox" checked class="accent-netred-crimson" /><span>INTERFACE PLUGS</span></label>
+              <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">CHIPWARE SOCKETS</label><input id="cwA_np_sockets" type="number" min="0" max="4" placeholder="2" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
+              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_np_chyron" type="checkbox" checked class="accent-netred-crimson" /><span>CHYRON (EYE)</span></label>
+              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_np_virtuality" type="checkbox" checked class="accent-netred-crimson" /><span>VIRTUALITY (EYE)</span></label>
+              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_np_holophone" type="checkbox" checked class="accent-netred-crimson" /><span>HOLOPHONE</span></label>
+              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_np_biomonitor" type="checkbox" checked class="accent-netred-crimson" /><span>BIOMONITOR</span></label>
             </div>
           </div>
         </div>
@@ -236,24 +237,24 @@
   <!-- Custom Drug Creator Modal -->
   <div id="customDrugModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4"></div>
   <template id="customDrugAdvancedTpl">
-        <div id="customDrugAdvanced" class="adv-collapsible adv-collapsed border border-netred-crimson bg-[#fff5f5] p-2 space-y-2.5">
+        <div id="customDrugAdvanced" class="adv-collapsible adv-collapsed border border-netred-crimson space-y-2.5 py-2">
           <div class="adv-head text-[11px] font-black uppercase text-netred-crimson" role="button" tabindex="0" aria-expanded="false" onclick="toggleAdvSection('customDrugAdvanced')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAdvSection('customDrugAdvanced');}"><span class="adv-chev">&#9656;</span><span>ADVANCED</span></div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink pt-3 cursor-pointer col-span-2 sm:col-span-1">
-              <input id="cdA_addictive" type="checkbox" checked class="accent-[#b20000]" /><span>ADDICTIVE</span>
+              <input id="cdA_addictive" type="checkbox" checked class="accent-netred-crimson" /><span>ADDICTIVE</span>
             </label>
             <div>
               <label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5" title="DV of the Resist Torture/Drugs check for the Primary Effect (separate from the addiction DV)">PRIMARY DV</label>
-              <input id="cdA_primaryDv" type="number" min="0" max="35" placeholder="none" class="field-input text-center font-bold py-0.5 text-[11px]" />
+              <input id="cdA_primaryDv" type="number" min="0" max="35" placeholder="none" class="field-input text-center font-bold py-0.5 text-[13px]" />
             </div>
             <div>
               <label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">DURATION</label>
-              <input id="cdA_durValue" type="number" min="0" placeholder="none" class="field-input text-center font-bold py-0.5 text-[11px]" />
+              <input id="cdA_durValue" type="number" min="0" placeholder="none" class="field-input text-center font-bold py-0.5 text-[13px]" />
             </div>
             <div>
               <label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">UNIT</label>
-              <select id="cdA_durUnit" class="field-input py-0.5 text-[11px]">
+              <select id="cdA_durUnit" class="field-input py-0.5">
                 <option value="s">seconds</option><option value="round">rounds</option><option value="min">minutes</option>
                 <option value="h" selected>hours</option><option value="day">days</option><option value="month">months</option>
               </select>
@@ -262,67 +263,67 @@
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">INITIATIVE (WHEN ON)</label>
-              <input id="cdA_initOn" type="number" placeholder="0" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
+              <input id="cdA_initOn" type="number" placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
             <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">INITIATIVE (WITHDRAWAL)</label>
-              <input id="cdA_initWd" type="number" placeholder="0" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
+              <input id="cdA_initWd" type="number" placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
             <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">DEATH SAVE PEN. (ADDICTED)</label>
-              <input id="cdA_deathSave" type="number" min="0" placeholder="0" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
+              <input id="cdA_deathSave" type="number" min="0" placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
             <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">ALL-ACTIONS MODIFIER</label>
-              <input id="cdA_allActions" type="number" placeholder="0" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
+              <input id="cdA_allActions" type="number" placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
           </div>
           <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer">
-            <input id="cdA_allActionsAuto" type="checkbox" class="accent-[#b20000]" /><span>APPLY ALL-ACTIONS MODIFIER AUTOMATICALLY TO EVERY CHECK (OFF = REMINDER ONLY)</span>
+            <input id="cdA_allActionsAuto" type="checkbox" class="accent-netred-crimson" /><span>APPLY ALL-ACTIONS MODIFIER AUTOMATICALLY TO EVERY CHECK (OFF = REMINDER ONLY)</span>
           </label>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1">
-            <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cdA_ignoreSw" type="checkbox" class="accent-[#b20000]" /><span>IGNORE SERIOUSLY WOUNDED PENALTY</span></label>
-            <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cdA_halveWound" type="checkbox" class="accent-[#b20000]" /><span>HALVE WOUND PENALTIES</span></label>
-            <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cdA_noWillHp" type="checkbox" class="accent-[#b20000]" /><span>WILL BONUS DOES NOT ADD HP</span></label>
-            <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cdA_minMoveRef" type="checkbox" class="accent-[#b20000]" /><span>MIN MOVE &amp; REF 1</span></label>
+            <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cdA_ignoreSw" type="checkbox" class="accent-netred-crimson" /><span>IGNORE SERIOUSLY WOUNDED PENALTY</span></label>
+            <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cdA_halveWound" type="checkbox" class="accent-netred-crimson" /><span>HALVE WOUND PENALTIES</span></label>
+            <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cdA_noWillHp" type="checkbox" class="accent-netred-crimson" /><span>WILL BONUS DOES NOT ADD HP</span></label>
+            <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cdA_minMoveRef" type="checkbox" class="accent-netred-crimson" /><span>MIN MOVE &amp; REF 1</span></label>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">IGNORE SERIOUSLY WOUNDED UNLESS ADDICTED TO</label>
-              <select id="cdA_unlessAddicted" class="field-input py-0.5 text-[11px]"></select></div>
+              <select id="cdA_unlessAddicted" class="field-input py-0.5"></select></div>
             <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">ADDICTION COUNTS AS ADDICTION TO</label>
-              <select id="cdA_addictedAs" class="field-input py-0.5 text-[11px]"></select></div>
+              <select id="cdA_addictedAs" class="field-input py-0.5"></select></div>
           </div>
 
           <div class="space-y-1">
             <div class="flex items-center justify-between"><span class="text-[11px] font-black uppercase text-netred-ink">WHILE ON, SUPPRESS WITHDRAWAL OF</span>
-              <button type="button" onclick="addCustomDrugDrugRow('cdA_suppressList')" class="btn-dark py-0.5 px-2 text-[11px]">+ DRUG</button></div>
+              <button type="button" onclick="addCustomDrugDrugRow('cdA_suppressList')" class="btn-dark py-0.5 text-[11px]">+ DRUG</button></div>
             <div id="cdA_suppressList" class="space-y-1"></div>
           </div>
           <div class="space-y-1">
             <div class="flex items-center justify-between"><span class="text-[11px] font-black uppercase text-netred-ink">PRIMARY EFFECT ENDS IF THESE ARE ACTIVE</span>
-              <button type="button" onclick="addCustomDrugDrugRow('cdA_endsList')" class="btn-dark py-0.5 px-2 text-[11px]">+ DRUG</button></div>
+              <button type="button" onclick="addCustomDrugDrugRow('cdA_endsList')" class="btn-dark py-0.5 text-[11px]">+ DRUG</button></div>
             <div id="cdA_endsList" class="space-y-1"></div>
           </div>
           <div class="space-y-1">
             <div class="flex items-center justify-between"><span class="text-[11px] font-black uppercase text-netred-ink">STAT FLOORS (A PENALTY CAN'T LOWER THE STAT BELOW)</span>
-              <button type="button" onclick="addCustomDrugFloorRow()" class="btn-dark py-0.5 px-2 text-[11px]">+ FLOOR</button></div>
+              <button type="button" onclick="addCustomDrugFloorRow()" class="btn-dark py-0.5 text-[11px]">+ FLOOR</button></div>
             <div id="cdA_floorList" class="space-y-1"></div>
           </div>
 
           <div>
             <label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5" title="Comma-separated cyberware names. If any is installed, the Primary Effect penalties are skipped.">EXEMPT IF INSTALLED (COMMA-SEPARATED CYBERWARE)</label>
-            <input id="cdA_exempt" type="text" placeholder="e.g., Pain Editor, Kerenzikov" class="field-input py-0.5 text-[11px]" />
+            <input id="cdA_exempt" type="text" placeholder="e.g., Pain Editor, Kerenzikov" class="field-input py-0.5" />
           </div>
 
           <div class="border-t border-gray-300 pt-2 space-y-1.5">
             <div class="text-[11px] font-black uppercase text-netred-crimson">HUMANITY LOSS</div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">ON DOSE (DICE)</label>
-                <input id="cdA_hlDose" type="text" placeholder="e.g., 2d6" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
-              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink pt-3 cursor-pointer"><input id="cdA_hlRefund" type="checkbox" class="accent-[#b20000]" /><span>REFUNDABLE</span></label>
-              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink pt-3 cursor-pointer"><input id="cdA_hlTemp" type="checkbox" class="accent-[#b20000]" /><span>TEMPORARY</span></label>
-              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink pt-3 cursor-pointer"><input id="cdA_hlSkip" type="checkbox" class="accent-[#b20000]" /><span>SKIP IF ADDICTED</span></label>
+                <input id="cdA_hlDose" type="text" placeholder="e.g., 2d6" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
+              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink pt-3 cursor-pointer"><input id="cdA_hlRefund" type="checkbox" class="accent-netred-crimson" /><span>REFUNDABLE</span></label>
+              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink pt-3 cursor-pointer"><input id="cdA_hlTemp" type="checkbox" class="accent-netred-crimson" /><span>TEMPORARY</span></label>
+              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink pt-3 cursor-pointer"><input id="cdA_hlSkip" type="checkbox" class="accent-netred-crimson" /><span>SKIP IF ADDICTED</span></label>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">ON SECONDARY EFFECT (DICE)</label>
-                <input id="cdA_hlSec" type="text" placeholder="e.g., 1d6" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
+                <input id="cdA_hlSec" type="text" placeholder="e.g., 1d6" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
               <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SECONDARY ONLY IF ADDICTED TO</label>
-                <select id="cdA_hlSecOnly" class="field-input py-0.5 text-[11px]"></select></div>
+                <select id="cdA_hlSecOnly" class="field-input py-0.5"></select></div>
             </div>
           </div>
 
@@ -330,11 +331,11 @@
             <div class="text-[11px] font-black uppercase text-netred-crimson mb-1">ONGOING DAMAGE (WHILE ON)</div>
             <div class="grid grid-cols-3 gap-2">
               <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">DAMAGE</label>
-                <input id="cdA_odAmount" type="number" min="0" placeholder="none" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
+                <input id="cdA_odAmount" type="number" min="0" placeholder="none" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
               <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">PER</label>
-                <input id="cdA_odPer" type="text" placeholder="Turn" class="field-input text-center py-0.5 text-[11px]" /></div>
+                <input id="cdA_odPer" type="text" placeholder="Turn" class="field-input text-center py-0.5 text-[13px]" /></div>
               <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">NEVER BELOW HP</label>
-                <input id="cdA_odMin" type="number" min="0" placeholder="0" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
+                <input id="cdA_odMin" type="number" min="0" placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
             </div>
           </div>
         </div>
@@ -343,48 +344,48 @@
   <!-- Custom Cyber-Gear Builder Modal -->
   <div id="customCybergearModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4"></div>
   <template id="customCgAdvancedTpl">
-        <div id="customCgAdvanced" class="adv-collapsible adv-collapsed border border-netred-crimson bg-[#fff5f5] p-2 space-y-2.5">
+        <div id="customCgAdvanced" class="adv-collapsible adv-collapsed border border-netred-crimson space-y-2.5 py-2">
           <div class="adv-head text-[11px] font-black uppercase text-netred-crimson" role="button" tabindex="0" aria-expanded="false" onclick="toggleAdvSection('customCgAdvanced')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAdvSection('customCgAdvanced');}"><span class="adv-chev">&#9656;</span><span>ADVANCED</span></div>
 
         <div class="border border-netred-border bg-white p-2 space-y-2">
           <div class="text-[11px] font-black uppercase text-netred-crimson">CYBERWARE OPTION SLOTS</div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 items-end">
-            <div class="col-span-2"><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">OPTION CATEGORY</label><select id="cgA_cat" class="field-input py-0.5 text-[11px]" onchange="onCustomCgCategoryChange()"><option value="">— None —</option><option value="arm">Cyberarm</option><option value="leg">Cyberleg</option><option value="hand">Cyberhand</option><option value="eye">Cybereye</option><option value="cyberaudio">Cyberaudio</option><option value="neural">Neuralware</option><option value="internal">Internal</option><option value="external">External</option><option value="fashionware">Fashionware</option></select></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SLOTS</label><input id="cgA_slots" type="number" min="0" max="12" placeholder="0" class="field-input text-center font-bold py-0.5 text-[11px]" oninput="onCustomCgCategoryChange()" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SLOT LABEL</label><input id="cgA_unit" type="text" placeholder="SLOTS" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
+            <div class="col-span-2"><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">OPTION CATEGORY</label><select id="cgA_cat" class="field-input py-0.5" onchange="onCustomCgCategoryChange()"><option value="">— None —</option><option value="arm">Cyberarm</option><option value="leg">Cyberleg</option><option value="hand">Cyberhand</option><option value="eye">Cybereye</option><option value="cyberaudio">Cyberaudio</option><option value="neural">Neuralware</option><option value="internal">Internal</option><option value="external">External</option><option value="fashionware">Fashionware</option></select></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SLOTS</label><input id="cgA_slots" type="number" min="0" max="12" placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" oninput="onCustomCgCategoryChange()" /></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SLOT LABEL</label><input id="cgA_unit" type="text" placeholder="SLOTS" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
           </div>
-          <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">ALSO ACCEPTS OPTIONS FROM</label><div id="cgA_extraCats" class="flex flex-wrap gap-x-3 gap-y-1"><label class="flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input type="checkbox" class="cg-extra-cat accent-[#b20000]" value="arm" /><span>Cyberarm</span></label><label class="flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input type="checkbox" class="cg-extra-cat accent-[#b20000]" value="leg" /><span>Cyberleg</span></label><label class="flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input type="checkbox" class="cg-extra-cat accent-[#b20000]" value="hand" /><span>Cyberhand</span></label><label class="flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input type="checkbox" class="cg-extra-cat accent-[#b20000]" value="eye" /><span>Cybereye</span></label><label class="flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input type="checkbox" class="cg-extra-cat accent-[#b20000]" value="cyberaudio" /><span>Cyberaudio</span></label><label class="flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input type="checkbox" class="cg-extra-cat accent-[#b20000]" value="neural" /><span>Neuralware</span></label><label class="flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input type="checkbox" class="cg-extra-cat accent-[#b20000]" value="internal" /><span>Internal</span></label><label class="flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input type="checkbox" class="cg-extra-cat accent-[#b20000]" value="external" /><span>External</span></label><label class="flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input type="checkbox" class="cg-extra-cat accent-[#b20000]" value="fashionware" /><span>Fashionware</span></label></div></div>
+          <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">ALSO ACCEPTS OPTIONS FROM</label><div id="cgA_extraCats" class="flex flex-wrap gap-x-3 gap-y-1"><label class="flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input type="checkbox" class="cg-extra-cat accent-netred-crimson" value="arm" /><span>Cyberarm</span></label><label class="flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input type="checkbox" class="cg-extra-cat accent-netred-crimson" value="leg" /><span>Cyberleg</span></label><label class="flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input type="checkbox" class="cg-extra-cat accent-netred-crimson" value="hand" /><span>Cyberhand</span></label><label class="flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input type="checkbox" class="cg-extra-cat accent-netred-crimson" value="eye" /><span>Cybereye</span></label><label class="flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input type="checkbox" class="cg-extra-cat accent-netred-crimson" value="cyberaudio" /><span>Cyberaudio</span></label><label class="flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input type="checkbox" class="cg-extra-cat accent-netred-crimson" value="neural" /><span>Neuralware</span></label><label class="flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input type="checkbox" class="cg-extra-cat accent-netred-crimson" value="internal" /><span>Internal</span></label><label class="flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input type="checkbox" class="cg-extra-cat accent-netred-crimson" value="external" /><span>External</span></label><label class="flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input type="checkbox" class="cg-extra-cat accent-netred-crimson" value="fashionware" /><span>Fashionware</span></label></div></div>
           <div class="grid grid-cols-2 gap-2 items-end">
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5" title="Blank = any size">MAX SLOTS PER OPTION</label><input id="cgA_maxCost" type="number" min="1" max="5" placeholder="any" class="field-input text-center font-bold py-0.5 text-[11px]" oninput="onCustomCgCategoryChange()" /></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5" title="Blank = any size">MAX SLOTS PER OPTION</label><input id="cgA_maxCost" type="number" min="1" max="5" placeholder="any" class="field-input text-center font-bold py-0.5 text-[13px]" oninput="onCustomCgCategoryChange()" /></div>
             <div class="space-y-1 pb-0.5">
-              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer" title="Each option counts as a matched pair (e.g., Smart Glasses, Spider Cyberchair)"><input id="cgA_autoPair" type="checkbox" class="accent-[#b20000]" /><span>OPTIONS COUNT AS PAIRED</span></label>
-              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cgA_noCoverings" type="checkbox" class="accent-[#b20000]" onchange="onCustomCgCategoryChange()" /><span>NO COVERINGS</span></label>
+              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer" title="Each option counts as a matched pair (e.g., Smart Glasses, Spider Cyberchair)"><input id="cgA_autoPair" type="checkbox" class="accent-netred-crimson" /><span>OPTIONS COUNT AS PAIRED</span></label>
+              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cgA_noCoverings" type="checkbox" class="accent-netred-crimson" onchange="onCustomCgCategoryChange()" /><span>NO COVERINGS</span></label>
             </div>
           </div>
-          <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5" title="Comma-separated option names. Blank = every option in the category is allowed">ALLOWED OPTIONS ONLY (BLANK = ALL)</label><input id="cgA_allowed" type="text" placeholder="e.g., Anti-Dazzle, TeleOptics" class="field-input py-0.5 text-[11px]" oninput="onCustomCgCategoryChange()" /></div>
+          <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5" title="Comma-separated option names. Blank = every option in the category is allowed">ALLOWED OPTIONS ONLY (BLANK = ALL)</label><input id="cgA_allowed" type="text" placeholder="e.g., Anti-Dazzle, TeleOptics" class="field-input py-0.5" oninput="onCustomCgCategoryChange()" /></div>
           <div>
-            <div class="flex items-center justify-between"><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">COMES WITH (PREINSTALLED)</label><button type="button" onclick="addCustomCgPreRow()" class="btn-outline py-0.5 px-1.5 text-[11px]">+ ADD</button></div>
+            <div class="flex items-center justify-between"><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">COMES WITH (PREINSTALLED)</label><button type="button" onclick="addCustomCgPreRow()" class="btn-outline py-0.5 text-[11px]">+ ADD</button></div>
             <div id="cgA_preList" class="space-y-1"></div>
-            <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer mt-1"><input id="cgA_preRemovable" type="checkbox" class="accent-[#b20000]" /><span>PREINSTALLED OPTIONS CAN BE REMOVED</span></label>
+            <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer mt-1"><input id="cgA_preRemovable" type="checkbox" class="accent-netred-crimson" /><span>PREINSTALLED OPTIONS CAN BE REMOVED</span></label>
           </div>
         </div>
 
         <div class="border border-netred-border bg-white p-2 space-y-2">
           <div class="text-[11px] font-black uppercase text-netred-crimson">SECOND OPTION AREA (OPTIONAL)</div>
           <div class="grid grid-cols-3 gap-2 items-end">
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">CATEGORY</label><select id="cgA_secCat" class="field-input py-0.5 text-[11px]"><option value="">— None —</option><option value="arm">Cyberarm</option><option value="leg">Cyberleg</option><option value="hand">Cyberhand</option><option value="eye">Cybereye</option><option value="cyberaudio">Cyberaudio</option><option value="neural">Neuralware</option><option value="internal">Internal</option><option value="external">External</option><option value="fashionware">Fashionware</option></select></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SLOTS</label><input id="cgA_secSlots" type="number" min="0" max="12" placeholder="0" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SLOT LABEL</label><input id="cgA_secUnit" type="text" placeholder="SLOTS" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">CATEGORY</label><select id="cgA_secCat" class="field-input py-0.5"><option value="">— None —</option><option value="arm">Cyberarm</option><option value="leg">Cyberleg</option><option value="hand">Cyberhand</option><option value="eye">Cybereye</option><option value="cyberaudio">Cyberaudio</option><option value="neural">Neuralware</option><option value="internal">Internal</option><option value="external">External</option><option value="fashionware">Fashionware</option></select></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SLOTS</label><input id="cgA_secSlots" type="number" min="0" max="12" placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SLOT LABEL</label><input id="cgA_secUnit" type="text" placeholder="SLOTS" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
           </div>
         </div>
 
         <div class="border border-netred-border bg-white p-2 space-y-2">
           <div class="text-[11px] font-black uppercase text-netred-crimson">BODY &amp; MOVE WHILE EQUIPPED (NONE OF THESE CHANGE HP OR DEATH SAVE)</div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 items-end">
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5" title="Like External Linear Frames">SET BODY TO</label><input id="cgA_setBody" type="number" min="1" max="20" placeholder="—" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5" title="Like the Hydraulic Underjack; doesn't stack with other BODY increases">BODY BONUS</label><input id="cgA_bodyBonus" type="number" min="1" max="10" placeholder="—" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">BONUS CAP</label><input id="cgA_bodyCap" type="number" min="1" max="20" placeholder="none" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5" title="Like the Cyberchairs">SET MOVE TO</label><input id="cgA_setMove" type="number" min="0" max="20" placeholder="—" class="field-input text-center font-bold py-0.5 text-[11px]" /></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5" title="Like External Linear Frames">SET BODY TO</label><input id="cgA_setBody" type="number" min="1" max="20" placeholder="—" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5" title="Like the Hydraulic Underjack; doesn't stack with other BODY increases">BODY BONUS</label><input id="cgA_bodyBonus" type="number" min="1" max="10" placeholder="—" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">BONUS CAP</label><input id="cgA_bodyCap" type="number" min="1" max="20" placeholder="none" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
+            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5" title="Like the Cyberchairs">SET MOVE TO</label><input id="cgA_setMove" type="number" min="0" max="20" placeholder="—" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
           </div>
         </div>
 
@@ -474,7 +475,7 @@
   </div>
 
   <!-- Sheet settings (opened from SETTINGS in the tab row) -->
-  <div id="sheetSettingsModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4 no-print" data-no-autosave="true" role="dialog" aria-modal="true" aria-labelledby="sheetSettingsTitle" onclick="if (event.target === this) closeSheetSettings()">
+  <div id="sheetSettingsModal" class="fixed inset-0 z-50 hidden bg-black/70 flex justify-center sm:items-center sm:p-4 no-print" data-no-autosave="true" role="dialog" aria-modal="true" aria-labelledby="sheetSettingsTitle" onclick="if (event.target === this) closeSheetSettings()">
     <div class="red-box set-box">
       <div class="section-bar">
         <span id="sheetSettingsTitle">SETTINGS</span>
@@ -591,7 +592,7 @@
           <span>PROFILE</span>
         </div>
         <div class="section-bar-meta">
-          <button type="button" onclick="addRoleSlot()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ROLE</button>
+          <button type="button" onclick="addRoleSlot()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ROLE</button>
         </div>
       </div>
       <div class="p-3 space-y-2 text-[13px]">
@@ -611,7 +612,7 @@
             type="text"
             placeholder="Enter Handle..."
             oninput="updateIdentityField('handle', this.value)"
-            class="w-full text-xl sm:text-2xl font-black uppercase tracking-tight text-netred-ink bg-transparent border-b-[2px] border-netred-border focus:border-netred-crimson outline-none py-0.5"
+            class="w-full text-xl sm:text-2xl font-black uppercase tracking-tight text-netred-ink bg-transparent border-b-[2px] border-netred-border focus:border-netred-crimson py-0.5"
           />
           </div>
         </div>
@@ -641,8 +642,8 @@
           <span>ATTRIBUTES</span>
         </div>
         <div class="section-bar-meta">
-          <span class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">
-            TOTAL ATTRIBUTE PTS: <span id="totalAttributePtsDisplay" class="text-[#ffcccc]">0</span>
+          <span class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">
+            TOTAL ATTRIBUTE PTS: <span id="totalAttributePtsDisplay" class="text-netred-blush">0</span>
           </span>
         </div>
       </div>
@@ -650,10 +651,10 @@
         <div id="statsGrid" class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-2"></div>
 
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-1">
-          <div class="md:col-span-5 dark-box p-2.5 bg-netred-subpanel grid grid-cols-2 sm:grid-cols-4 gap-2 items-end text-center">
+          <div class="md:col-span-5 dark-box p-2.5 grid grid-cols-2 sm:grid-cols-4 gap-2 items-end text-center">
             <div class="flex flex-col justify-between h-full">
               <div class="text-[11px] font-bold uppercase text-netred-muted leading-tight">CURRENT HP</div>
-              <input id="currentHp" type="number" min="0" value="0" oninput="updateCurrentHp(this.value)" class="red-input w-full h-[36px] text-center font-black text-[16px] mt-1.5 text-netred-crimson" />
+              <input id="currentHp" type="number" min="0" value="0" oninput="updateCurrentHp(this.value)" class="red-input w-full h-[36px] text-center font-black text-[16px] mt-1.5 text-netred-crimson dark:text-netred-ink" />
             </div>
             <div class="flex flex-col justify-between h-full">
               <div class="text-[11px] font-bold uppercase text-netred-muted leading-tight">MAX HP</div>
@@ -669,7 +670,7 @@
             </div>
           </div>
 
-          <div class="md:col-span-5 dark-box p-2.5 bg-netred-subpanel grid grid-cols-2 sm:grid-cols-4 gap-2 items-end text-center">
+          <div class="md:col-span-5 dark-box p-2.5 grid grid-cols-2 sm:grid-cols-4 gap-2 items-end text-center">
             <div class="flex flex-col justify-between h-full">
               <div class="text-[11px] font-bold uppercase text-netred-muted leading-tight">CURRENT HUM</div>
               <div id="currentHumDisplay" class="bg-white h-[36px] flex items-center justify-center text-[16px] font-black mt-1.5 text-netred-crimson">0</div>
@@ -688,9 +689,9 @@
             </div>
           </div>
 
-          <div class="md:col-span-2 dark-box p-2.5 bg-netred-subpanel flex flex-col justify-between items-center text-center">
+          <div class="md:col-span-2 dark-box p-2.5 flex flex-col justify-between items-center text-center">
             <div class="text-[11px] font-bold uppercase text-netred-muted leading-tight">INITIATIVE</div>
-            <button type="button" id="initiativeDisplay" class="bg-white w-full h-[36px] flex items-center justify-center text-[16px] font-black mt-1.5 text-netred-crimson cursor-pointer hover:bg-[#fff4f4]" title="Click to view Initiative breakdown">0</button>
+            <button type="button" id="initiativeDisplay" class="bg-white w-full h-[36px] flex items-center justify-center text-[16px] font-black mt-1.5 text-netred-crimson cursor-pointer hover:bg-netred-tint" title="Click to view Initiative breakdown">0</button>
           </div>
         </div>
 
@@ -713,9 +714,9 @@
           <span>SKILLS</span>
         </div>
         <div class="section-bar-meta">
-          <button type="button" onclick="skillModal.open()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
-          <span class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">
-            TOTAL SKILL PTS: <span id="totalSkillPtsDisplay" class="text-[#ffcccc]">0</span>
+          <button type="button" onclick="skillModal.open()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
+          <span class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">
+            TOTAL SKILL PTS: <span id="totalSkillPtsDisplay" class="text-netred-blush">0</span>
           </span>
         </div>
       </div>
@@ -769,7 +770,7 @@
                     <input id="armorHeadMaxSp" type="number" min="0" value="0" oninput="updateArmor('head', 'maxSp', this.value)" class="field-input text-center font-bold" />
                   </td>
                   <td class="py-2 px-1">
-                    <input id="armorHeadCurrSp" type="number" min="0" value="0" oninput="updateArmor('head', 'currSp', this.value)" class="field-input text-center font-bold text-netred-crimson" />
+                    <input id="armorHeadCurrSp" type="number" min="0" value="0" oninput="updateArmor('head', 'currSp', this.value)" class="field-input text-center font-bold text-netred-crimson dark:text-netred-ink" />
                   </td>
                   <td class="py-2 pl-1">
                     <input id="armorHeadPenalty" type="number" value="0" oninput="updateArmor('head', 'penalty', this.value)" class="field-input text-center font-bold" />
@@ -784,7 +785,7 @@
                     <input id="armorBodyMaxSp" type="number" min="0" value="0" oninput="updateArmor('body', 'maxSp', this.value)" class="field-input text-center font-bold" />
                   </td>
                   <td class="py-2 px-1">
-                    <input id="armorBodyCurrSp" type="number" min="0" value="0" oninput="updateArmor('body', 'currSp', this.value)" class="field-input text-center font-bold text-netred-crimson" />
+                    <input id="armorBodyCurrSp" type="number" min="0" value="0" oninput="updateArmor('body', 'currSp', this.value)" class="field-input text-center font-bold text-netred-crimson dark:text-netred-ink" />
                   </td>
                   <td class="py-2 pl-1">
                     <input id="armorBodyPenalty" type="number" value="0" oninput="updateArmor('body', 'penalty', this.value)" class="field-input text-center font-bold" />
@@ -799,7 +800,7 @@
                     <input id="armorShieldMaxSp" type="number" min="0" value="0" oninput="updateArmor('shield', 'maxSp', this.value)" class="field-input text-center font-bold" />
                   </td>
                   <td class="py-2 px-1">
-                    <input id="armorShieldCurrSp" type="number" min="0" value="0" oninput="updateArmor('shield', 'currSp', this.value)" class="field-input text-center font-bold text-netred-crimson" />
+                    <input id="armorShieldCurrSp" type="number" min="0" value="0" oninput="updateArmor('shield', 'currSp', this.value)" class="field-input text-center font-bold text-netred-crimson dark:text-netred-ink" />
                   </td>
                   <td class="py-2 pl-1 text-center text-[11px] text-netred-muted">—</td>
                 </tr>
@@ -809,9 +810,9 @@
           <div id="cwArmorBox" class="hidden pt-2 border-t border-gray-300 space-y-1.5 text-[11px]"></div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-300 text-[11px]">
             <div class="flex gap-1.5 no-print">
-              <button type="button" onclick="ablateArmor('head')" class="btn-outline py-0.5 px-2 text-[11px]">ABLATE HEAD (&minus;1)</button>
-              <button type="button" onclick="ablateArmor('body')" class="btn-outline py-0.5 px-2 text-[11px]">ABLATE BODY (&minus;1)</button>
-              <button type="button" onclick="repairAllArmor()" class="btn-dark py-0.5 px-2 text-[11px]">REPAIR ALL</button>
+              <button type="button" onclick="ablateArmor('head')" class="btn-outline py-0.5 text-[11px]">ABLATE HEAD (&minus;1)</button>
+              <button type="button" onclick="ablateArmor('body')" class="btn-outline py-0.5 text-[11px]">ABLATE BODY (&minus;1)</button>
+              <button type="button" onclick="repairAllArmor()" class="btn-dark py-0.5 text-[11px]">REPAIR ALL</button>
             </div>
           </div>
         </div>
@@ -823,7 +824,7 @@
             <span>WEAPONS</span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="addWeapon()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD WEAPON</button>
+            <button type="button" onclick="addWeapon()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD WEAPON</button>
           </div>
         </div>
         <div class="p-3 flex-1 flex flex-col justify-between space-y-2">
@@ -838,7 +839,7 @@
               <span>CRITICAL INJURIES</span>
             </div>
             <div class="section-bar-meta">
-              <button type="button" onclick="addInjury()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD INJURY</button>
+              <button type="button" onclick="addInjury()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD INJURY</button>
             </div>
           </div>
           <div class="p-3 space-y-2 flex-1">
@@ -856,9 +857,9 @@
           </div>
           <div class="section-bar-meta">
             <label class="flex items-center gap-1 text-[11px] font-black uppercase cursor-pointer no-print" title="Full Body Conversion: doubles foundationware option slots and the Internal, External and Fashionware limits (not Sensor Array / MonoVision slots)">
-              <input id="cwFbcToggle" type="checkbox" class="accent-[#b20000]" onchange="setFbcMode(this.checked)" /><span>FBC</span>
+              <input id="cwFbcToggle" type="checkbox" class="accent-netred-crimson" onchange="setFbcMode(this.checked)" /><span>FBC</span>
             </label>
-            <button type="button" onclick="cyberwareModal.open()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
+            <button type="button" onclick="cyberwareModal.open()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
           </div>
         </div>
         <div class="p-3 bg-white space-y-3">
@@ -867,7 +868,7 @@
             <div class="xl:col-span-8 space-y-3 xl:pr-3 xl:border-r-2 xl:border-netred-border">
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
                 <div class="space-y-3">
-                  <div class="dark-box bg-netred-subpanel flex flex-col cyberware-block" data-category="cyberaudio">
+                  <div class="dark-box flex flex-col cyberware-block" data-category="cyberaudio">
                     <div class="sub-section-bar">
                       <span>CYBERAUDIO SUITE</span>
                       <span class="cw-slot-counter sub-section-badge badge-muted">EMPTY</span>
@@ -877,7 +878,7 @@
 
                   <div id="sensorArrayHost" class="space-y-3 empty:hidden"></div>
 
-                  <div class="dark-box bg-netred-subpanel flex flex-col cyberware-block" data-category="neural">
+                  <div class="dark-box flex flex-col cyberware-block" data-category="neural">
                     <div class="sub-section-bar">
                       <span>NEURALWARE</span>
                       <span class="cw-slot-counter sub-section-badge badge-muted">EMPTY</span>
@@ -887,8 +888,8 @@
                 </div>
 
                 <div class="space-y-3">
-                  <div class="dark-box bg-netred-subpanel flex flex-col" id="skillChipsBlock">
-                    <div class="sub-section-bar flex-wrap gap-1.5 px-2">
+                  <div class="dark-box flex flex-col" id="skillChipsBlock">
+                    <div class="sub-section-bar flex-wrap px-2">
                       <span class="whitespace-nowrap">CHIPWARE &amp; CHIPS</span>
                       <div class="flex items-center gap-1 shrink-0">
                         <button type="button" onclick="addSkillChip('chipware')" class="bg-netred-crimson text-white px-1.5 py-0.5 text-[11px] font-black uppercase whitespace-nowrap hover:bg-black no-print">+ CHIPWARE</button>
@@ -902,7 +903,7 @@
               </div>
 
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
-                <div class="dark-box bg-netred-subpanel flex flex-col cyberware-block" data-category="eye" data-side="right">
+                <div class="dark-box flex flex-col cyberware-block" data-category="eye" data-side="right">
                   <div class="sub-section-bar">
                     <span>RIGHT EYE</span>
                     <span class="cw-slot-counter sub-section-badge badge-muted">EMPTY</span>
@@ -910,7 +911,7 @@
                   <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
                 </div>
 
-                <div class="dark-box bg-netred-subpanel flex flex-col cyberware-block" data-category="eye" data-side="left">
+                <div class="dark-box flex flex-col cyberware-block" data-category="eye" data-side="left">
                   <div class="sub-section-bar">
                     <span>LEFT EYE</span>
                     <span class="cw-slot-counter sub-section-badge badge-muted">EMPTY</span>
@@ -923,7 +924,7 @@
               <div id="multiOpticHost" class="space-y-3 empty:hidden"></div>
 
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
-                <div class="dark-box bg-netred-subpanel flex flex-col cyberware-block" data-category="arm" data-side="right">
+                <div class="dark-box flex flex-col cyberware-block" data-category="arm" data-side="right">
                   <div class="sub-section-bar">
                     <span>RIGHT ARM</span>
                     <span class="cw-slot-counter sub-section-badge badge-muted">EMPTY</span>
@@ -931,7 +932,7 @@
                   <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
                 </div>
 
-                <div class="dark-box bg-netred-subpanel flex flex-col cyberware-block" data-category="arm" data-side="left">
+                <div class="dark-box flex flex-col cyberware-block" data-category="arm" data-side="left">
                   <div class="sub-section-bar">
                     <span>LEFT ARM</span>
                     <span class="cw-slot-counter sub-section-badge badge-muted">EMPTY</span>
@@ -941,7 +942,7 @@
               </div>
 
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
-                <div class="dark-box bg-netred-subpanel flex flex-col cyberware-block" data-category="hand" data-side="right">
+                <div class="dark-box flex flex-col cyberware-block" data-category="hand" data-side="right">
                   <div class="sub-section-bar">
                     <span>RIGHT HAND</span>
                     <span class="cw-slot-counter sub-section-badge badge-muted">EMPTY</span>
@@ -949,7 +950,7 @@
                   <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
                 </div>
 
-                <div class="dark-box bg-netred-subpanel flex flex-col cyberware-block" data-category="hand" data-side="left">
+                <div class="dark-box flex flex-col cyberware-block" data-category="hand" data-side="left">
                   <div class="sub-section-bar">
                     <span>LEFT HAND</span>
                     <span class="cw-slot-counter sub-section-badge badge-muted">EMPTY</span>
@@ -961,14 +962,14 @@
               <div id="extraLimbsHost" class="space-y-3 empty:hidden"></div>
 
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
-                <div class="dark-box bg-netred-subpanel flex flex-col cyberware-block" data-category="leg" data-side="right">
+                <div class="dark-box flex flex-col cyberware-block" data-category="leg" data-side="right">
                   <div class="sub-section-bar">
                     <span>RIGHT LEG</span>
                     <span class="cw-slot-counter sub-section-badge badge-muted">EMPTY</span>
                   </div>
                   <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
                 </div>
-                <div class="dark-box bg-netred-subpanel flex flex-col cyberware-block" data-category="leg" data-side="left">
+                <div class="dark-box flex flex-col cyberware-block" data-category="leg" data-side="left">
                   <div class="sub-section-bar">
                     <span>LEFT LEG</span>
                     <span class="cw-slot-counter sub-section-badge badge-muted">EMPTY</span>
@@ -981,7 +982,7 @@
             </div>
 
             <div class="xl:col-span-4 flex flex-col space-y-3">
-              <div class="dark-box bg-netred-subpanel flex flex-col cyberware-block" data-category="internal">
+              <div class="dark-box flex flex-col cyberware-block" data-category="internal">
                 <div class="sub-section-bar">
                   <span>INTERNAL CYBERWARE</span>
                   <span class="cw-slot-counter sub-section-badge">0/7 SLOTS</span>
@@ -989,7 +990,7 @@
                 <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
               </div>
 
-              <div class="dark-box bg-netred-subpanel flex flex-col cyberware-block" data-category="external">
+              <div class="dark-box flex flex-col cyberware-block" data-category="external">
                 <div class="sub-section-bar">
                   <span>EXTERNAL CYBERWARE</span>
                   <span class="cw-slot-counter sub-section-badge">0/7 SLOTS</span>
@@ -997,7 +998,7 @@
                 <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
               </div>
 
-              <div class="dark-box bg-netred-subpanel flex flex-col cyberware-block" data-category="fashionware">
+              <div class="dark-box flex flex-col cyberware-block" data-category="fashionware">
                 <div class="sub-section-bar">
                   <span>FASHIONWARE</span>
                   <span class="cw-slot-counter sub-section-badge">0/7 SLOTS</span>
@@ -1005,7 +1006,7 @@
                 <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
               </div>
 
-              <div class="dark-box bg-netred-subpanel flex flex-col cyberware-block" data-category="linear-frame">
+              <div class="dark-box flex flex-col cyberware-block" data-category="linear-frame">
                 <div class="sub-section-bar">
                   <span>BORGWARE</span>
                   <span class="cw-slot-counter sub-section-badge">INSTALLED</span>
@@ -1029,7 +1030,7 @@
             <span>GEAR</span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="addGear()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD GEAR</button>
+            <button type="button" onclick="addGear()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD GEAR</button>
           </div>
         </div>
         <div class="p-3 flex-1 flex flex-col justify-between space-y-3">
@@ -1056,7 +1057,7 @@
             <span>AMMO STORAGE</span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="addAmmo()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD AMMO</button>
+            <button type="button" onclick="addAmmo()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD AMMO</button>
           </div>
         </div>
         <div class="p-3">
@@ -1071,9 +1072,9 @@
             <span>TECH GEAR</span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="gearModal.open()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
-            <button type="button" onclick="addCybergearEntry()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD</button>
-            <span id="cybergearCountBadge" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">0 EQUIPPED</span>
+            <button type="button" onclick="gearModal.open()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
+            <button type="button" onclick="addCybergearEntry()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD</button>
+            <span id="cybergearCountBadge" class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">0 EQUIPPED</span>
           </div>
         </div>
         <div class="p-3">
@@ -1088,8 +1089,8 @@
             <span>STREET DRUGS<span class="bar-long"> &amp; ADDICTIONS</span></span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="drugModal.open()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
-            <button type="button" onclick="addDrugEntry()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>DRUG</button>
+            <button type="button" onclick="drugModal.open()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
+            <button type="button" onclick="addDrugEntry()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>DRUG</button>
           </div>
         </div>
         <div class="p-3 space-y-2">
@@ -1104,8 +1105,8 @@
             <span>ACPA</span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="addAcpa()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD ACPA</button>
-            <span id="acpaBadge" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">NONE</span>
+            <button type="button" onclick="addAcpa()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD ACPA</button>
+            <span id="acpaBadge" class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">NONE</span>
           </div>
         </div>
         <div class="p-3" id="acpaBody"></div>
@@ -1121,9 +1122,9 @@
             <span>NETRUNNER<span class="bar-long"> // CYBERDECK, PROGRAMS &amp; HARDWARE</span></span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="addCyberdeck()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>CYBERDECK</button>
-            <span class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">
-              INTERFACE: <span id="netrunnerInterfaceDisplay" class="text-[#ffcccc]">0</span> &bull; NET ACTIONS: <span id="netrunnerActionsDisplay" class="text-[#ffcccc]">0</span>
+            <button type="button" onclick="addCyberdeck()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>CYBERDECK</button>
+            <span class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">
+              INTERFACE: <span id="netrunnerInterfaceDisplay" class="text-netred-blush">0</span> &bull; NET ACTIONS: <span id="netrunnerActionsDisplay" class="text-netred-blush">0</span>
             </span>
           </div>
         </div>
@@ -1131,10 +1132,10 @@
           <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
             <div class="xl:col-span-7 space-y-3 xl:pr-3 xl:border-r-2 xl:border-netred-border" id="cyberdecksContainer"></div>
             <div class="xl:col-span-5">
-              <div id="netrunnerStorageDropZone" class="dark-box bg-netred-subpanel flex flex-col transition-all">
+              <div id="netrunnerStorageDropZone" class="dark-box flex flex-col transition-all">
                 <div class="sub-section-bar">
                   <span>PROGRAM<span class="bar-long"> &amp; HARDWARE STORAGE</span></span>
-                  <div class="flex items-center gap-1.5">
+                  <div class="flex items-center gap-x-1.5 gap-y-1">
                     <button type="button" onclick="addNetrunnerStorageItem()" class="bg-netred-crimson text-white px-1.5 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD ITEM</button>
                     <span id="netrunnerStorageCount" class="sub-section-badge">0 ITEMS</span>
                   </div>
@@ -1156,9 +1157,9 @@
             <span>EXEC<span class="bar-long"> // TEAMWORK &amp; CORPORATE TEAM MEMBERS</span></span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="addExecTeamMember()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD TEAM MEMBER</button>
-            <span class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">
-              TEAMWORK: <span id="execTeamworkDisplay" class="text-[#ffcccc]">0</span><span id="execMaxMembersDisplay" class="hidden">0</span>
+            <button type="button" onclick="addExecTeamMember()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD TEAM MEMBER</button>
+            <span class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">
+              TEAMWORK: <span id="execTeamworkDisplay" class="text-netred-blush">0</span><span id="execMaxMembersDisplay" class="hidden">0</span>
             </span>
           </div>
         </div>
@@ -1178,9 +1179,9 @@
             <span>NOMAD<span class="bar-long"> // MOTO &amp; FAMILY MOTORPOOL</span></span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="addNomadVehicle()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD VEHICLE</button>
-            <span class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">
-              MOTO: <span id="nomadMotoDisplay" class="text-[#ffcccc]">0</span><span id="nomadMaxAllocDisplay" class="hidden">0</span>
+            <button type="button" onclick="addNomadVehicle()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD VEHICLE</button>
+            <span class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">
+              MOTO: <span id="nomadMotoDisplay" class="text-netred-blush">0</span><span id="nomadMaxAllocDisplay" class="hidden">0</span>
             </span>
           </div>
         </div>
@@ -1213,8 +1214,8 @@
               <span>CONTACTS</span>
             </div>
             <div class="section-bar-meta">
-              <button type="button" onclick="addContact()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD CONTACT</button>
-              <span id="contactsCount" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">0</span>
+              <button type="button" onclick="addContact()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD CONTACT</button>
+              <span id="contactsCount" class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">0</span>
             </div>
           </div>
           <div id="contactsList" class="p-3 space-y-2"></div>
@@ -1236,14 +1237,14 @@
               </span>
               <div id="repPips" class="rep-pips" aria-hidden="true"></div>
             </div>
-            <div class="dark-box bg-netred-subpanel p-2.5 space-y-2 no-print">
+            <div class="dark-box p-2.5 space-y-2 no-print">
               <div class="text-[11px] font-black uppercase text-netred-crimson">LOG A REP EVENT</div>
               <div class="flex flex-wrap items-end gap-2">
                 <div class="w-[8rem]"><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">DATE</label>
-                  <input id="repEventDate" type="text" placeholder="Session / date" class="field-input w-full py-0.5 text-[11px]" /></div>
+                  <input id="repEventDate" type="text" placeholder="Session / date" class="field-input w-full py-0.5 text-[13px]" /></div>
                 <div class="flex-1 min-w-[10rem]"><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">WHAT HAPPENED</label>
-                  <input id="repEventNote" type="text" placeholder="What happened" class="field-input w-full py-0.5 text-[11px]" onkeydown="if(event.key==='Enter'){event.preventDefault();addRepEvent();}" /></div>
-                <button type="button" onclick="addRepEvent()" class="btn-red py-1 px-3 text-[11px]">+ LOG</button>
+                  <input id="repEventNote" type="text" placeholder="What happened" class="field-input w-full py-0.5 text-[13px]" onkeydown="if(event.key==='Enter'){event.preventDefault();addRepEvent();}" /></div>
+                <button type="button" onclick="addRepEvent()" class="btn-red py-1 text-[11px]">+ LOG</button>
               </div>
             </div>
             <div id="repEventsList" class="space-y-1.5"></div>
@@ -1273,7 +1274,7 @@
             <span>ARCHIVES</span>
           </div>
           <div class="section-bar-meta">
-            <span id="ledgerCount" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">0 ENTRIES</span>
+            <span id="ledgerCount" class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">0 ENTRIES</span>
           </div>
         </div>
         <div class="p-3 space-y-3">
@@ -3338,7 +3339,7 @@
                   <span class="lg-edit-amt is-gain">+<input type="number" min="0" value="${Number(g.eb) || 0}" onchange="updateGig('${g.id}', 'eb', this.value)" class="field-input" aria-label="Eddies" /><small class="lg-unit">eb</small></span>
                   <span class="lg-edit-amt is-gain">+<input type="number" min="0" value="${Number(g.ip) || 0}" onchange="updateGig('${g.id}', 'ip', this.value)" class="field-input gig-edit-ip" aria-label="IP" /><small class="lg-unit">IP</small></span>
                   <input type="text" value="${escapeHtml(g.date || '')}" onchange="updateGig('${g.id}', 'date', this.value)" class="lg-edit-date field-input" aria-label="Date" title="Date (moves it to that bundle)" />
-                  <button type="button" onclick="toggleGigEdit('${g.id}')" class="btn-outline py-0.5 px-2 text-[11px]">DONE</button>
+                  <button type="button" onclick="toggleGigEdit('${g.id}')" class="btn-outline py-0.5 text-[11px]">DONE</button>
                 </div>` : ''}`;
             }).join('')}</div>
           </div>`;
@@ -3603,7 +3604,7 @@
             <span class="lg-edit-amt ${gain ? 'is-gain' : 'is-spend'}">${gain ? '+' : '−'}<input type="number" min="0" value="${Math.abs(e.amount)}" onchange="updateLedgerEntry('${e.id}', 'amount', this.value)" class="field-input" aria-label="Amount" /></span>
             <input type="text" value="${escapeHtml(e.date || '')}" onchange="updateLedgerEntry('${e.id}', 'dateDone', this.value)" class="lg-edit-date field-input" aria-label="Date" title="Date (moves it to that bundle)" />
             <span class="lg-edit-bal">bal ${fmtN(balAfter[e.id] ?? 0)}</span>
-            <button type="button" onclick="toggleLedgerEdit('${e.id}')" class="btn-outline py-0.5 px-2 text-[11px]">DONE</button>
+            <button type="button" onclick="toggleLedgerEdit('${e.id}')" class="btn-outline py-0.5 text-[11px]">DONE</button>
           </div>` : ''}`;
       };
       // Bundle by date text, in the order the bundles were created (or the order the player dragged them into)
@@ -3704,17 +3705,17 @@
       box.innerHTML = list.map(c => {
         normalizeContact(c);
         const rel = c.relationship, occ = c.occupation;
-        return `<div class="dark-box item-card contact-card">
+        return `<div class="dark-box item-card contact-card t-${String(rel || 'contact').toLowerCase()}">
           <div class="sub-section-bar item-head">
             <input type="text" value="${escapeHtml(c.name || '')}" placeholder="Name / handle" aria-label="Contact name" oninput="updateContact('${c.id}', 'name', this.value)" class="contact-name item-name" />
             <button type="button" onclick="removeContact('${c.id}')" class="${CARD_X_CLASS}" title="Remove contact" aria-label="Remove contact">\u00d7</button>
           </div>
           <div class="item-body">
             <div class="item-pair">
-              <div class="contact-pick"><span>Relationship</span><select onchange="updateContact('${c.id}', 'relationship', this.value)" class="field-input w-full py-0.5 text-[11px]" aria-label="Relationship">
+              <div class="contact-pick"><span>Relationship</span><select onchange="updateContact('${c.id}', 'relationship', this.value)" class="field-input w-full py-0.5 text-[13px]" aria-label="Relationship">
                 ${CONTACT_RELATIONSHIPS.map(t => `<option value="${t}" ${t === rel ? 'selected' : ''}>${t}</option>`).join('')}
               </select></div>
-              <div class="contact-pick"><span>Role</span><select onchange="updateContact('${c.id}', 'occupation', this.value)" class="field-input w-full py-0.5 text-[11px]" aria-label="Role">
+              <div class="contact-pick"><span>Role</span><select onchange="updateContact('${c.id}', 'occupation', this.value)" class="field-input w-full py-0.5 text-[13px]" aria-label="Role">
                 <option value="" ${occ ? '' : 'selected'}>—</option>
                 ${CONTACT_OCCUPATIONS.map(t => `<option value="${t}" ${t === occ ? 'selected' : ''}>${t}</option>`).join('')}
               </select></div>
@@ -5127,7 +5128,7 @@
             <input name="code" type="text" value="${escapeHtml(campaignUi.code)}" placeholder="K7Q2-M9XP" maxlength="12" autocomplete="off" spellcheck="false" class="field-input uppercase tracking-widest font-black" aria-label="Campaign code" />
             <button type="submit" class="btn-red" ${campaignUi.busy ? 'disabled' : ''}>${campaignUi.busy && !p ? 'CHECKING…' : 'CHECK'}</button>
           </form>
-          ${campaignUi.msg ? `<p class="gm-link-note font-bold ${campaignUi.msgOk ? 'text-[#0f6b2f]' : 'text-netred-crimson'}">${escapeHtml(campaignUi.msg)}</p>` : ''}
+          ${campaignUi.msg ? `<p class="gm-link-note font-bold ${campaignUi.msgOk ? 'text-netred-green' : 'text-netred-crimson'}">${escapeHtml(campaignUi.msg)}</p>` : ''}
           ${p ? `<p class="gm-link-note">Campaign: <b>${escapeHtml(p.name)}</b>. Pick the character to add:</p>${sheetRows}` : ''}
         </div>
         <div class="space-y-2 pt-1">
@@ -5649,7 +5650,7 @@
         if (!isAlreadyOpen) {
           syncCustomSelect(selectEl);
           const rect = btn.getBoundingClientRect();
-          const isMobile = window.innerWidth <= 640;
+          const isMobile = window.innerWidth < 640;
           const viewportPad = 8;
           const desiredMin = isMobile ? Math.max(rect.width, window.innerWidth - viewportPad * 2) : Math.max(rect.width, 280);
           const finalWidth = Math.min(desiredMin, window.innerWidth - viewportPad * 2);
@@ -6437,13 +6438,11 @@
       const banner = document.getElementById('woundBanner');
       banner.textContent = d.woundState;
       if (d.woundState === 'MORTALLY WOUNDED' || d.woundState === 'SERIOUSLY WOUNDED') {
-        banner.style.backgroundColor = '#b20000';
-        banner.style.color = '#ffffff';
-        banner.style.borderColor = '#b20000';
+        banner.classList.remove('bg-netred-border', 'border-netred-border');
+        banner.classList.add('bg-netred-crimson', 'border-netred-crimson');
       } else {
-        banner.style.backgroundColor = '#111111';
-        banner.style.color = '#ffffff';
-        banner.style.borderColor = '#111111';
+        banner.classList.remove('bg-netred-crimson', 'border-netred-crimson');
+        banner.classList.add('bg-netred-border', 'border-netred-border');
       }
 
       let totalAttrPts = 0;
@@ -7377,7 +7376,7 @@
       } else if (supabaseSchemaWarning) {
         if (pill) {
           pill.textContent = 'DATABASE ERROR';
-          pill.className = 'bg-[#fff4f4] border border-netred-crimson px-1.5 py-0.5 text-[11px] font-black uppercase text-netred-crimson';
+          pill.className = 'bg-netred-tint border border-netred-crimson px-1.5 py-0.5 text-[11px] font-black uppercase text-netred-crimson';
         }
         if (connBadge) connBadge.textContent = 'DB ERROR';
       } else if (currentSupabaseUser) {
@@ -8217,18 +8216,18 @@
       grid.innerHTML = '';
       STAT_KEYS.forEach(stat => {
         const card = document.createElement('div');
-        card.className = 'dark-box p-2 bg-netred-subpanel flex flex-col items-center text-center';
+        card.className = 'dark-box p-2 flex flex-col items-center text-center';
         card.innerHTML = `
           <div class="text-[11px] font-black uppercase tracking-wider text-netred-ink">${stat}</div>
           <div class="w-full mt-1">
             <div class="text-[11px] font-black uppercase tracking-wider text-netred-crimson mb-0.5">CURR</div>
             ${stat === 'LUCK' ? `<div class="flex gap-1">
-              <input id="currentLuckInput" type="number" min="0" max="10" value="${Number(state.currentLuck) || 0}" oninput="updateCurrentLuck(this.value)" class="w-full min-w-0 border-[1.5px] border-netred-crimson bg-[#fff4f4] py-1.5 text-center font-black text-[16px] text-netred-crimson px-0.5 leading-none outline-none" title="Current Luck (spend during play)" />
-            </div>` : `<button type="button" id="statEff_${stat}" data-breakdown-trigger="true" class="w-full border-[1.5px] border-netred-crimson bg-[#fff4f4] py-2 text-[16px] font-black text-netred-crimson leading-none flex items-center justify-center cursor-pointer hover:bg-netred-crimson hover:text-white transition-colors" title="Click to view ${stat} breakdown">0</button>`}
+              <input id="currentLuckInput" type="number" min="0" max="10" value="${Number(state.currentLuck) || 0}" oninput="updateCurrentLuck(this.value)" class="w-full min-w-0 border-[1.5px] border-netred-crimson bg-netred-tint py-1.5 text-center font-black text-[16px] text-netred-crimson px-0.5 leading-none" title="Current Luck (spend during play)" />
+            </div>` : `<button type="button" id="statEff_${stat}" data-breakdown-trigger="true" class="w-full border-[1.5px] border-netred-crimson bg-netred-tint py-2 text-[16px] font-black text-netred-crimson leading-none flex items-center justify-center cursor-pointer hover:bg-netred-crimson hover:text-white transition-colors" title="Click to view ${stat} breakdown">0</button>`}
           </div>
           <div class="w-full mt-1.5 flex items-center justify-start gap-1">
             <span class="text-[11px] font-black uppercase text-netred-muted">STAT</span>
-            <input type="number" min="0" max="10" value="${Number(state.stats[stat]) || 0}" oninput="updateBaseStat('${stat}', this.value)" class="field-input w-10 text-center font-bold py-0.5 px-0.5 text-[11px]" />
+            <input type="number" min="0" max="10" value="${Number(state.stats[stat]) || 0}" oninput="updateBaseStat('${stat}', this.value)" class="field-input w-10 text-center font-bold py-0.5 px-0.5 text-[13px]" />
           </div>
         `;
         const effBtn = card.querySelector(`#statEff_${stat}`);
@@ -8487,8 +8486,8 @@
           const id = `lifepath_${f.key}`;
           const hint = f.hint ? ` <span class="normal-case font-bold text-netred-crimson">&middot; ${escapeHtml(f.hint)}</span>` : '';
           const input = g.long
-            ? `<textarea id="${id}" rows="2" placeholder="${escapeHtml(f.ph || '')}" oninput="updateLifepath('${f.key}', this.value)" class="auto-grow field-input w-full text-[11px] resize-y">${val}</textarea>`
-            : `<textarea id="${id}" rows="1" placeholder="${escapeHtml(f.ph || '')}"${f.max ? ` maxlength="${f.max}"` : ''} onkeydown="if(event.key==='Enter')event.preventDefault()" oninput="if(/[\\r\\n]/.test(this.value))this.value=this.value.replace(/[\\r\\n]+/g,' ');updateLifepath('${f.key}', this.value)" class="auto-grow field-input w-full py-1 text-[11px]">${val}</textarea>`;
+            ? `<textarea id="${id}" rows="2" placeholder="${escapeHtml(f.ph || '')}" oninput="updateLifepath('${f.key}', this.value)" class="auto-grow field-input w-full text-[13px]">${val}</textarea>`
+            : `<textarea id="${id}" rows="1" placeholder="${escapeHtml(f.ph || '')}"${f.max ? ` maxlength="${f.max}"` : ''} onkeydown="if(event.key==='Enter')event.preventDefault()" oninput="if(/[\\r\\n]/.test(this.value))this.value=this.value.replace(/[\\r\\n]+/g,' ');updateLifepath('${f.key}', this.value)" class="auto-grow field-input w-full py-1 text-[13px]">${val}</textarea>`;
           return `<div class="min-w-0"><label for="${id}" class="${lbl}">${escapeHtml(f.label)}${hint}</label>${input}</div>`;
         }).join('');
         return `<div class="dark-box">
@@ -8654,7 +8653,7 @@
                 ${usesAmmo(w) ? `<span class="wpn-actions no-print"><button type="button" onclick="fireWeapon(${idx})" class="btn-red">FIRE</button><button type="button" onclick="reloadWeapon(${idx})" class="btn-outline">RELOAD</button></span>` : ''}
               </div>
             </div>`}
-            <div class="adv-collapsible wpn-adv ${open ? '' : 'adv-collapsed'} border border-netred-crimson bg-[#fff5f5] no-print">
+            <div class="adv-collapsible wpn-adv ${open ? '' : 'adv-collapsed'} border border-netred-crimson bg-netred-tint no-print">
               <div class="adv-head text-[11px] font-black uppercase text-netred-crimson" role="button" tabindex="0" aria-expanded="${open}" onclick="toggleWeaponOptions(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleWeaponOptions(${idx});}"><span class="adv-chev">&#9656;</span><span>SETTINGS</span></div>
               ${open ? `<div class="wpn-options">${weaponModesHtml(w, idx)}</div>` : ''}
             </div>
@@ -8726,10 +8725,10 @@
         catSkills.forEach(sk => {
           const isUserCustom = customSkillIds.has(sk.id);
           const row = document.createElement('div');
-          row.className = 'px-2 py-1 flex items-center justify-between gap-2 text-[13px] hover:bg-[#fff9f9]';
+          row.className = 'px-2 py-1 flex items-center justify-between gap-2 text-[13px] hover:bg-netred-tint';
           row.innerHTML = `
             <div class="min-w-0 flex-1 flex items-center gap-1.5">
-              <span class="font-bold text-netred-ink truncate">${escapeHtml(sk.name)}${sk.x2 ? ' <span class="text-netred-crimson font-black">(x2)</span>' : ''}</span>
+              <span class="skill-name font-bold text-netred-ink">${escapeHtml(sk.name)}${sk.x2 ? ' <span class="text-netred-crimson font-black">(x2)</span>' : ''}</span>
               <span class="text-[11px] font-black uppercase text-netred-muted">(${sk.stat})</span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
@@ -8740,8 +8739,8 @@
               </div>
               ${sk.roleSkill
                 ? `<span class="bg-netred-border text-white px-1 text-[11px] font-black uppercase" title="Set by the Medicine specialties">${escapeHtml(sk.roleSkill)}</span><span id="skillRoleLvl_${sk.id}" class="w-11 text-center font-black text-[13px] py-0.5" title="Set by the Medicine specialties">${getRoleSkillLevel(sk.id)}</span>`
-                : `<input type="number" min="0" max="10" value="${Number(state.skills[sk.id]) || 0}" oninput="updateSkillLevel('${sk.id}', this.value)" class="field-input w-11 text-center font-bold py-0.5 px-1 text-[13px]" />`}
-              <button type="button" id="skillBase_${sk.id}" data-breakdown-trigger="true" class="border border-netred-crimson bg-[#fff4f4] w-9 py-0.5 text-center font-black text-netred-crimson text-[13px] cursor-pointer hover:bg-netred-crimson hover:text-white">0</button>
+                : `<input type="number" min="0" max="10" value="${Number(state.skills[sk.id]) || 0}" oninput="updateSkillLevel('${sk.id}', this.value)" class="field-input w-[46px] text-center font-black py-0.5 px-1 text-[13px]" />`}
+              <button type="button" id="skillBase_${sk.id}" data-breakdown-trigger="true" class="border border-netred-crimson bg-netred-tint w-[46px] text-center font-black text-netred-crimson cursor-pointer hover:bg-netred-crimson hover:text-white">0</button>
               ${isUserCustom ? `<button type="button" onclick="removeCustomSkill('${escapeHtml(sk.id)}')" class="btn-remove-x no-print" title="Remove custom skill">×</button>` : ''}
             </div>
           `;
@@ -8757,16 +8756,16 @@
           subskills.forEach(sub => {
             const isUserCustomSub = customSkillIds.has(sub.id);
             const subRow = document.createElement('div');
-            subRow.className = 'pl-5 pr-2 py-1 flex items-center justify-between gap-2 text-[11px] bg-[#fafafa] border-t border-dashed border-gray-200';
+            subRow.className = 'pl-5 pr-2 py-1 flex items-center justify-between gap-2 text-[11px] bg-netred-subpanel border-t border-dashed border-gray-200';
             subRow.innerHTML = `
               <div class="min-w-0 flex-1 flex items-center gap-1.5">
                 <span class="text-netred-crimson font-black">&rdsh;</span>
-                <span class="font-bold text-netred-ink truncate">${escapeHtml(sub.name)}</span>
+                <span class="font-bold text-netred-ink">${escapeHtml(sub.name)}</span>
                 ${sub.sourceTag ? `<span class="bg-netred-border text-white px-1 text-[11px] font-black uppercase">${escapeHtml(sub.sourceTag)}</span>` : ''}
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 <span class="text-[11px] font-bold text-netred-muted uppercase">PARENT LVL</span>
-                <button type="button" id="skillBase_${sub.id}" data-breakdown-trigger="true" class="border border-netred-crimson bg-white w-9 py-0.5 text-center font-black text-netred-crimson text-[13px] cursor-pointer hover:bg-netred-crimson hover:text-white">0</button>
+                <button type="button" id="skillBase_${sub.id}" data-breakdown-trigger="true" class="border border-netred-crimson bg-white w-[46px] py-0.5 text-center font-black text-netred-crimson text-[13px] cursor-pointer hover:bg-netred-crimson hover:text-white">0</button>
                 ${isUserCustomSub ? `<button type="button" onclick="removeCustomSkill('${escapeHtml(sub.id)}')" class="btn-remove-x no-print" title="Remove custom circumstantial bonus">×</button>` : ''}
               </div>
             `;
@@ -8824,7 +8823,7 @@
 
     function createDynamicCyberwareBlock(dynKey, category, titleText, extraProps = {}) {
       const block = document.createElement('div');
-      block.className = 'dark-box bg-netred-subpanel flex flex-col cyberware-block';
+      block.className = 'dark-box flex flex-col cyberware-block';
       block.dataset.category = category;
       block.dataset.dynKey = dynKey;
       if (extraProps.side) block.dataset.side = extraProps.side;
@@ -9158,14 +9157,14 @@
       const category = block.dataset.category;
 
       const row = document.createElement('div');
-      row.className = 'cw-row flex flex-col gap-1.5 bg-white border border-gray-300 p-2 sm:p-1.5';
+      row.className = 'cw-row flex flex-col gap-1.5 border border-gray-300';
       if (isLockedPreinstalled) row.dataset.preinstalled = 'true';
 
       const topLine = document.createElement('div');
       topLine.className = 'flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:gap-1 w-full';
 
       const sel = document.createElement('select');
-      sel.className = 'cw-select field-input w-full sm:w-auto sm:flex-1 min-w-0 py-1 text-[11px]';
+      sel.className = 'cw-select field-input w-full sm:w-auto sm:flex-1 sm:min-w-0 py-1';
       populateCyberwareSelectOptions(sel, category, selectedName);
       if (isLockedPreinstalled) sel.disabled = true;
 
@@ -9179,7 +9178,7 @@
       const col1Inp = document.createElement('input');
       col1Inp.type = 'text';
       col1Inp.placeholder = '0';
-      col1Inp.className = 'cw-col1 field-input w-11 sm:w-10 text-center font-bold py-1 px-0.5 text-[11px] shrink-0';
+      col1Inp.className = 'cw-col1 field-input w-11 sm:w-10 text-center font-bold py-1 px-0.5 text-[13px] shrink-0';
       col1Inp.title = 'Humanity Loss';
 
       const humLbl = document.createElement('span');
@@ -9189,7 +9188,7 @@
       const col2Inp = document.createElement('input');
       col2Inp.type = 'text';
       col2Inp.placeholder = '0';
-      col2Inp.className = 'cw-col2 field-input w-11 sm:w-10 text-center font-bold py-1 px-0.5 text-[11px] shrink-0';
+      col2Inp.className = 'cw-col2 field-input w-11 sm:w-10 text-center font-bold py-1 px-0.5 text-[13px] shrink-0';
       col2Inp.title = 'Max Humanity Reduction';
 
       const notesInp = document.createElement('textarea');
@@ -9286,7 +9285,7 @@
       metaGroup.appendChild(col2Inp);
       const activeBtn = document.createElement('button');
       activeBtn.type = 'button';
-      activeBtn.className = 'cw-active-btn btn-outline py-0.5 px-1.5 text-[11px] font-black uppercase shrink-0 no-print';
+      activeBtn.className = 'cw-active-btn btn-outline py-0.5 text-[11px] font-black uppercase shrink-0 no-print';
       activeBtn.style.display = 'none';
       activeBtn.onclick = () => {
         row.dataset.active = row.dataset.active === 'false' ? 'true' : 'false';
@@ -9316,7 +9315,7 @@
 
       enhanceSelect(sel);
       if (sel._cpWrap) {
-        sel._cpWrap.classList.add('w-full', 'sm:w-auto', 'sm:flex-1', 'min-w-0');
+        sel._cpWrap.classList.add('w-full', 'sm:w-auto', 'sm:flex-1', 'sm:min-w-0');
       }
       return row;
     }
@@ -10175,7 +10174,7 @@
         const chk = document.createElement('input');
         chk.type = 'checkbox';
         chk.checked = Boolean(chip.installed);
-        chk.className = 'accent-[#b20000]';
+        chk.className = 'accent-netred-crimson';
         chk.onchange = () => updateSkillChip(idx, 'installed', chk.checked);
         instLbl.appendChild(chk);
         instLbl.appendChild(document.createTextNode('SLOT'));
@@ -10406,7 +10405,7 @@
         const onChk = document.createElement('input');
         onChk.type = 'checkbox';
         onChk.checked = Boolean(entry.on);
-        onChk.className = 'accent-[#b20000]';
+        onChk.className = 'accent-netred-crimson';
         onChk.onchange = () => updateDrugEntry(idx, 'on', onChk.checked);
         onLbl.appendChild(onChk);
         onLbl.appendChild(document.createTextNode('ON (HIGH)'));
@@ -10416,7 +10415,7 @@
         const addChk = document.createElement('input');
         addChk.type = 'checkbox';
         addChk.checked = Boolean(entry.addicted);
-        addChk.className = 'accent-[#111111]';
+        addChk.className = 'accent-netred-border';
         addChk.onchange = () => updateDrugEntry(idx, 'addicted', addChk.checked);
         addLbl.appendChild(addChk);
         addLbl.appendChild(document.createTextNode('ADDICTED'));
@@ -10839,7 +10838,7 @@
         const chk = document.createElement('input');
         chk.type = 'checkbox';
         chk.checked = Boolean(entry.equipped);
-        chk.className = 'accent-[#b20000]';
+        chk.className = 'accent-netred-crimson';
         chk.onchange = () => updateCybergearEntry(idx, 'equipped', chk.checked);
         eqLbl.appendChild(chk);
         eqLbl.appendChild(document.createTextNode('EQUIPPED'));
@@ -10880,7 +10879,7 @@
             const ownCost = curDef ? optionCost(curDef) : 0;
             const remaining = totalSlots - usedSlots;
             const oSel = document.createElement('select');
-            oSel.className = 'field-input py-0.5 text-[11px]';
+            oSel.className = 'field-input py-0.5';
             oSel.disabled = isPre;
             const bOpt = document.createElement('option');
             bOpt.value = '';
@@ -10920,7 +10919,7 @@
           for (let s = 0; s < def.secondaryOptionSlots; s++) {
             const curVal = secArr[s] || '';
             const oSel = document.createElement('select');
-            oSel.className = 'field-input py-0.5 text-[11px]';
+            oSel.className = 'field-input py-0.5';
             const bOpt = document.createElement('option');
             bOpt.value = '';
             bOpt.textContent = '— Empty Finger Slot —';
@@ -11545,16 +11544,16 @@
         storageDropZone.dataset.dropBound = 'true';
         storageDropZone.ondragover = (e) => {
           e.preventDefault();
-          storageDropZone.classList.add('ring-2', 'ring-[#b20000]');
+          storageDropZone.classList.add('ring-2', 'ring-netred-crimson');
         };
         storageDropZone.ondragleave = (e) => {
           if (!storageDropZone.contains(e.relatedTarget)) {
-            storageDropZone.classList.remove('ring-2', 'ring-[#b20000]');
+            storageDropZone.classList.remove('ring-2', 'ring-netred-crimson');
           }
         };
         storageDropZone.ondrop = (e) => {
           e.preventDefault();
-          storageDropZone.classList.remove('ring-2', 'ring-[#b20000]');
+          storageDropZone.classList.remove('ring-2', 'ring-netred-crimson');
           let payload = draggedNetrunnerPayload;
           if (!payload && e.dataTransfer) {
             try {
@@ -11709,23 +11708,20 @@
         const usedSlots = installedItems.reduce((sum, it) => sum + getNetrunnerItemSlotCost(it, installedItems), 0);
 
         const deckBox = document.createElement('div');
-        deckBox.className = 'dark-box bg-netred-subpanel flex flex-col';
-        if (isActiveDeck) {
-          deckBox.style.borderColor = '#b20000';
-          deckBox.style.boxShadow = '3px 3px 0 rgba(178, 0, 0, 0.35)';
-        }
+        deckBox.className = 'dark-box flex flex-col';
+        if (isActiveDeck) deckBox.classList.add('border-netred-crimson', 'shadow-[3px_3px_0_rgba(178,0,0,0.35)]');
         deckBox.ondragover = (e) => {
           e.preventDefault();
-          deckBox.classList.add('ring-2', 'ring-[#b20000]');
+          deckBox.classList.add('ring-2', 'ring-netred-crimson');
         };
         deckBox.ondragleave = (e) => {
           if (!deckBox.contains(e.relatedTarget)) {
-            deckBox.classList.remove('ring-2', 'ring-[#b20000]');
+            deckBox.classList.remove('ring-2', 'ring-netred-crimson');
           }
         };
         deckBox.ondrop = (e) => {
           e.preventDefault();
-          deckBox.classList.remove('ring-2', 'ring-[#b20000]');
+          deckBox.classList.remove('ring-2', 'ring-netred-crimson');
           let payload = draggedNetrunnerPayload;
           if (!payload && e.dataTransfer) {
             try {
@@ -11859,7 +11855,7 @@
 
             const row = document.createElement('div');
             row.className = 'bg-white border border-gray-300 p-2 flex items-start justify-between gap-2 text-[13px] cursor-grab active:cursor-grabbing';
-            if (isRezzed) row.style.boxShadow = 'inset 3px 0 0 #b20000';
+            if (isRezzed) row.classList.add('shadow-[inset_3px_0_0_#b20000]');
             row.draggable = true;
             row.ondragstart = (e) => {
               const payload = { source: 'deck', deckIdx: dIdx, itemId: it.id };
@@ -11949,7 +11945,7 @@
         const chk = document.createElement('input');
         chk.type = 'checkbox';
         chk.checked = Boolean(entry.quickFixed);
-        chk.className = 'accent-[#b20000]';
+        chk.className = 'accent-netred-crimson';
         chk.onchange = () => updateInjury(idx, 'quickFixed', chk.checked);
         qfLbl.appendChild(chk);
         qfLbl.appendChild(document.createTextNode('QUICK FIXED'));
@@ -12499,7 +12495,7 @@
       row.innerHTML = `
         ${keyHtml}
         <input type="number" value="${defaultVal}" class="drug-mod-val field-input w-14 text-center font-bold py-0.5 text-[11px]" />
-        ${isAddictedList ? `<label class="flex items-center gap-1 text-[11px] font-black uppercase shrink-0 cursor-pointer" title="Check if this addiction penalty applies even while currently high (ON)"><input type="checkbox" ${alwaysActive ? 'checked' : ''} class="drug-mod-always accent-[#b20000]" /><span>ALWAYS</span></label>` : ''}
+        ${isAddictedList ? `<label class="flex items-center gap-1 text-[11px] font-black uppercase shrink-0 cursor-pointer" title="Check if this addiction penalty applies even while currently high (ON)"><input type="checkbox" ${alwaysActive ? 'checked' : ''} class="drug-mod-always accent-netred-crimson" /><span>ALWAYS</span></label>` : ''}
         <button type="button" onclick="this.parentElement.remove()" class="btn-remove-x shrink-0">×</button>
       `;
       list.appendChild(row);
@@ -12609,11 +12605,11 @@
       }
       render_checkbox(f) {
         return `<label class="flex items-center gap-2 cursor-pointer font-bold text-[11px] uppercase">
-          <input id="${f.id}" type="checkbox" class="accent-[#b20000]" /><span>${f.label}</span></label>`;
+          <input id="${f.id}" type="checkbox" class="accent-netred-crimson" /><span>${f.label}</span></label>`;
       }
       render_extras(f) {
         this.extras = f;
-        return `<div id="${f.id}" class="hidden border border-netred-crimson bg-[#fff5f5] p-2 ${f.class}">
+        return `<div id="${f.id}" class="hidden border border-netred-crimson bg-netred-tint p-2 ${f.class}">
           <div class="text-[11px] font-black uppercase text-netred-crimson">BASELINE SPECIAL MECHANIC PARAMETERS</div>
           <div id="${f.fieldsId}" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div></div>`;
       }
@@ -12622,7 +12618,7 @@
         const buttons = f.buttons.map(([text, onClick, title]) => {
           const n = this.actions.push(onClick) - 1;
           const tip = title ? ` title="${title}"` : '';
-          return `<button type="button" data-action="${n}" class="btn-dark py-0.5 px-2 text-[11px]"${tip}>${text}</button>`;
+          return `<button type="button" data-action="${n}" class="btn-dark py-0.5 text-[11px]"${tip}>${text}</button>`;
         }).join('');
         return `<div class="${FormModal.BOX} space-y-1.5">
           <div class="flex items-center justify-between flex-wrap gap-1">
@@ -13258,7 +13254,7 @@
               specials.push(`
                 <div>
                   <label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">EX-DISK HARDWARE SLOTS</label>
-                  <input type="number" min="1" max="10" value="1" data-cw-special="exDiskHardwareSlots" class="field-input text-center font-bold py-0.5 text-[11px]" />
+                  <input type="number" min="1" max="10" value="1" data-cw-special="exDiskHardwareSlots" class="field-input text-center font-bold py-0.5 text-[13px]" />
                 </div>
               `);
             }
@@ -13267,7 +13263,7 @@
               specials.push(`
                 <div>
                   <label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">CHIPWARE SOCKETS GRANTED</label>
-                  <input type="number" min="1" max="10" value="1" data-cw-special="chipwareSocketsGranted" class="field-input text-center font-bold py-0.5 text-[11px]" />
+                  <input type="number" min="1" max="10" value="1" data-cw-special="chipwareSocketsGranted" class="field-input text-center font-bold py-0.5 text-[13px]" />
                 </div>
               `);
             }
@@ -13276,7 +13272,7 @@
               specials.push(`
                 <div>
                   <label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">INTEGRATED DECK BONUS SLOTS</label>
-                  <input type="number" min="0" max="10" value="1" data-cw-special="integratedDeckBonusSlots" class="field-input text-center font-bold py-0.5 text-[11px]" />
+                  <input type="number" min="0" max="10" value="1" data-cw-special="integratedDeckBonusSlots" class="field-input text-center font-bold py-0.5 text-[13px]" />
                 </div>
               `);
             }
@@ -13285,7 +13281,7 @@
               specials.push(`
                 <div>
                   <label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">UPGRADE BONUS SLOTS</label>
-                  <input type="number" min="1" max="10" value="1" data-cw-special="upgradeBonusSlots" class="field-input text-center font-bold py-0.5 text-[11px]" />
+                  <input type="number" min="1" max="10" value="1" data-cw-special="upgradeBonusSlots" class="field-input text-center font-bold py-0.5 text-[13px]" />
                 </div>
               `);
             }
@@ -13293,11 +13289,11 @@
             if (cat === 'arm') {
               specials.push(`
                 <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink pt-2 cursor-pointer">
-                  <input type="checkbox" ${def.grantsFreeHand ? 'checked' : ''} data-cw-special="grantsFreeHand" class="accent-[#b20000]" />
+                  <input type="checkbox" ${def.grantsFreeHand ? 'checked' : ''} data-cw-special="grantsFreeHand" class="accent-netred-crimson" />
                   <span>INCLUDES FREE CYBERHAND</span>
                 </label>
                 <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink pt-2 cursor-pointer">
-                  <input type="checkbox" ${def.disablesPairedHand ? 'checked' : ''} data-cw-special="disablesPairedHand" class="accent-[#b20000]" />
+                  <input type="checkbox" ${def.disablesPairedHand ? 'checked' : ''} data-cw-special="disablesPairedHand" class="accent-netred-crimson" />
                   <span>REPLACES / DISABLES HAND</span>
                 </label>
               `);
@@ -13316,7 +13312,7 @@
                 specials.push(`
                   <div>
                     <label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">BORGWARE SLOT GENERATOR</label>
-                    <select data-cw-special="borgwareGenerator" class="field-input py-0.5 text-[11px]">
+                    <select data-cw-special="borgwareGenerator" class="field-input py-0.5">
                       <option value="">None</option>
                       <option value="sensor_array" ${defaultGen === 'sensor_array' ? 'selected' : ''}>Audio Option Slots</option>
                       <option value="monovision" ${defaultGen === 'monovision' ? 'selected' : ''}>Paired Visor Optic Slots</option>
@@ -13326,7 +13322,7 @@
                   </div>
                   <div>
                     <label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">GENERATOR SLOTS / PAIRS</label>
-                    <input type="number" min="1" max="10" value="${defaultGenCount}" data-cw-special="borgwareGeneratorCount" class="field-input text-center font-bold py-0.5 text-[11px]" />
+                    <input type="number" min="1" max="10" value="${defaultGenCount}" data-cw-special="borgwareGeneratorCount" class="field-input text-center font-bold py-0.5 text-[13px]" />
                   </div>
                 `);
               }
@@ -14482,7 +14478,7 @@
               </div>
               <div class="sm:col-span-6 pt-3">
                 <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer">
-                  <input type="checkbox" ${v.isPersonalPurchase ? 'checked' : ''} onchange="updateNomadVehicle(${idx}, 'isPersonalPurchase', this.checked)" class="accent-[#b20000]" />
+                  <input type="checkbox" ${v.isPersonalPurchase ? 'checked' : ''} onchange="updateNomadVehicle(${idx}, 'isPersonalPurchase', this.checked)" class="accent-netred-crimson" />
                   <span>BOUGHT WITH EB (0 MOTO PTS)</span>
                 </label>
               </div>
@@ -14814,7 +14810,7 @@
         menu.dataset.above = btn && menu.getBoundingClientRect().top < btn.getBoundingClientRect().top ? '1' : '0';
         input = document.createElement('input');
         input.type = 'text';
-        input.className = 'cp-select-search sticky top-0 z-[3] block box-border w-full h-[34px] max-sm:h-[40px] m-0 px-2 py-0 border-0 border-b-2 border-solid border-netred-crimson rounded-none outline-none shadow-none bg-inherit text-black font-mono text-[11px] min-[641px]:text-[13px] font-bold leading-[1.3] placeholder:text-black/35 [.theme-dark_&]:text-[#e9e9ec] [.theme-dark_&]:placeholder:text-[#e9e9ec]/35'; // same look as the list items (Tailwind)
+        input.className = 'cp-select-search sticky top-0 z-[3] block box-border w-full h-[34px] max-sm:h-[40px] m-0 px-2 py-0 border-0 border-b-2 border-solid border-netred-crimson rounded-none outline-none shadow-none bg-inherit text-black font-mono text-[11px] sm:text-[13px] font-bold leading-[1.3] placeholder:text-black/35 [.theme-dark_&]:text-[#e9e9ec] [.theme-dark_&]:placeholder:text-[#e9e9ec]/35'; // same look as the list items (Tailwind)
         input.placeholder = 'Type to search\u2026';
         input.autocomplete = 'off';
         input.spellcheck = false;

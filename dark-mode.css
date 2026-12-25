@@ -9,6 +9,8 @@
    Every rule needs <html class="theme-dark">. Load after styles.css.
    ========================================================================= */
 
+@layer tw-base, site, tw-utilities;
+@layer site {
 /* ======================= SHARED BASE (character sheet + portals + home page) ======================= */
 /* =========================================================================
    Cyberpunk RED sheet — dark mode
@@ -17,6 +19,20 @@
    ========================================================================= */
 @media screen {
   html.theme-dark:where(:has(> body:is(.page-sheet, .page-portal, .page-player, .page-home))) {
+    /* theme colours used by Tailwind utilities */
+    --c-ink: 233 233 236;
+    --c-muted: 163 163 173;
+    --c-red-text: 255 77 82;
+    --c-green-text: 74 222 128;
+    --c-panel: 24 24 28;
+    --c-gray-200-bg: 42 42 49;
+    --c-sub: 32 32 38;
+    --c-tint: 43 21 23;
+    --c-bar: 0 0 0;
+    --c-gray-200: 44 44 51;
+    --c-gray-300: 44 44 51;
+    --c-gray-400: 44 44 51;
+    --c-line: 58 58 66;
     color-scheme: dark;
       --dm-bg: #0b0b0d;
       --dm-canvas: #111114;
@@ -65,7 +81,7 @@ html.theme-dark textarea:focus:where(body:is(.page-sheet,.page-portal,.page-play
   html.theme-dark .btn-outline:hover:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: var(--dm-ink); color: #111; border-color: var(--dm-ink); }
   html.theme-dark .btn-dark:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: #2a2a31; border-color: #2a2a31; }
   html.theme-dark .btn-dark:hover:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: var(--dm-red); border-color: var(--dm-red); }
-  html.theme-dark .btn-remove-x:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { border-color: #4a4a55 !important; color: var(--dm-muted); }
+  html.theme-dark .btn-remove-x:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { border-color: #4a4a55; color: var(--dm-muted); }
   /* ---- custom dropdowns ---- */
   html.theme-dark .cp-select-btn:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: var(--dm-field); border-color: var(--dm-line); color: var(--dm-ink); }
   html.theme-dark .cp-select-btn:hover:not(:disabled):where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
@@ -78,35 +94,9 @@ html.theme-dark .cp-select-wrap.open:where(body:is(.page-sheet,.page-portal,.pag
   html.theme-dark .cp-select-item.disabled:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: #1c1c21; color: #66666f; }
   html.theme-dark .cp-select-item:hover:not(.disabled):where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
 html.theme-dark .cp-select-item.selected:hover:not(.disabled):where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: var(--dm-red); color: #fff; }
-  /* ---- colour utilities used throughout the sheet ---- */
-  html.theme-dark .text-netred-ink:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-html.theme-dark .text-black:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: var(--dm-ink); }
-  html.theme-dark .text-netred-muted:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: var(--dm-muted); }
-  html.theme-dark .text-netred-crimson:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: var(--dm-red-text); }
-  html.theme-dark .text-\[\#0f6b2f\]:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: var(--dm-green); }
-  html.theme-dark .bg-white:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: var(--dm-panel); }
-  html.theme-dark .bg-netred-subpanel:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-html.theme-dark .bg-\[\#f5f5f5\]:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-html.theme-dark .bg-\[\#f8f8f8\]:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-html.theme-dark .bg-\[\#fafafa\]:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-html.theme-dark .bg-gray-100:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: var(--dm-sub); }
-  html.theme-dark .bg-gray-200:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: #2a2a31; }
-  html.theme-dark .bg-\[\#fff4f4\]:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-html.theme-dark .bg-\[\#fff5f5\]:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-html.theme-dark .hover\:bg-\[\#fff4f4\]:hover:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-html.theme-dark .hover\:bg-\[\#fff9f9\]:hover:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: var(--dm-tint); }
-  html.theme-dark .bg-netred-border:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: #000; }
-  html.theme-dark .border-netred-border:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { border-color: var(--dm-line); }
-  html.theme-dark .border-gray-200:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-html.theme-dark .border-gray-300:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-html.theme-dark .border-gray-400:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-html.theme-dark .divide-gray-200:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > * + *,
-html.theme-dark .divide-gray-300:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > * + * { border-color: var(--dm-line-soft); }
-  /* red-outlined boxes keep their red edge but get readable text */
-  html.theme-dark .border-netred-crimson:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { border-color: var(--dm-red); }
   /* ---- status bar + tabs ---- */
   html.theme-dark .sheet-topbar:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, .7)); }
-  @media (max-width: 639px) {
+  @media (max-width: 639.98px) {
     html.theme-dark .sheet-topbar:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { filter: none; }
     html.theme-dark .sheet-topbar:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .status-bar { box-shadow: 3px 3px 0 rgba(0, 0, 0, .7); }
   }
@@ -131,24 +121,14 @@ html.theme-dark #statusLuck:where(body:is(.page-sheet,.page-portal,.page-player,
   html.theme-dark .sheet-tab:hover:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *)::before { background: var(--dm-tint); }
   html.theme-dark .sheet-tab[aria-selected="true"]:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: var(--dm-red); color: #fff; }
   html.theme-dark .sheet-tab[aria-selected="true"]:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *)::before { background: var(--dm-red); }
-  html.theme-dark .sheet-tabs-mobile:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: var(--dm-panel); border-top-color: var(--dm-line); box-shadow: 0 -3px 0 rgba(0, 0, 0, .5); }
-  html.theme-dark .sheet-tabs-mobile:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .sheet-tab { background: var(--dm-panel); color: var(--dm-muted); }
-  html.theme-dark .sheet-tabs-mobile:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .sheet-tab::before { background: transparent; }
-  html.theme-dark .sheet-tabs-mobile:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .sheet-tab:hover { background: var(--dm-panel); color: var(--dm-red-text); }
-  html.theme-dark .sheet-tabs-mobile:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .sheet-tab[aria-selected="true"] { background: var(--dm-tint); color: var(--dm-red-text); }
-  html.theme-dark .sheet-tabs-mobile:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .sheet-tab[aria-selected="true"]::before { background: var(--dm-red-text); }
   @media (hover: none) {
     html.theme-dark .sheet-tab:hover:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: var(--dm-ink); }
     html.theme-dark .sheet-tab[aria-selected="true"]:hover:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: #fff; }
     html.theme-dark .sheet-tab:hover:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *)::before { background: var(--dm-panel); }
-    html.theme-dark .sheet-tabs-mobile:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .sheet-tab:hover::before { background: transparent; }
-    html.theme-dark .sheet-tabs-mobile:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .sheet-tab[aria-selected="true"]:hover::before { background: var(--dm-red-text); }
     html.theme-dark .sheet-tab[aria-selected="true"]:hover:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *)::before { background: var(--dm-red); }
-    html.theme-dark .sheet-tabs-mobile:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .sheet-tab:hover { color: var(--dm-muted); }
-    html.theme-dark .sheet-tabs-mobile:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .sheet-tab[aria-selected="true"]:hover { color: var(--dm-red-text); }
   }
   /* ---- theme toggle ---- */
-  html.theme-dark .theme-toggle:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .tt-icon { color: #ffd36b; }
+  html.theme-dark .theme-toggle:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .tt-icon { color: #e9e9ec; }
   /* ---- ACPA ---- */
   html.theme-dark .acpa-opt:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: var(--dm-field); color: var(--dm-ink); border-color: var(--dm-line); }
   html.theme-dark .acpa-opt:hover:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { border-color: var(--dm-red-text); }
@@ -384,6 +364,20 @@ html.theme-dark .tag.red:where(body.page-home, body.page-home *) { background: #
 /* ======================= NET ARCHITECTURE BUILDER ======================= */
 @media screen {
   html.theme-dark:where(:has(> body.page-netarch)) {
+    /* theme colours used by Tailwind utilities */
+    --c-ink: 233 233 236;
+    --c-muted: 163 163 173;
+    --c-red-text: 255 77 82;
+    --c-green-text: 74 222 128;
+    --c-panel: 24 24 28;
+    --c-gray-200-bg: 42 42 49;
+    --c-sub: 32 32 38;
+    --c-tint: 43 21 23;
+    --c-bar: 0 0 0;
+    --c-gray-200: 44 44 51;
+    --c-gray-300: 44 44 51;
+    --c-gray-400: 44 44 51;
+    --c-line: 58 58 66;
     color-scheme: dark;
           --dm-bg: #0b0b0d; --dm-canvas: #111114; --dm-panel: #18181c; --dm-sub: #202026; --dm-field: #0e0e11;
           --dm-line: #3a3a42; --dm-line-soft: #2c2c33; --dm-ink: #e9e9ec; --dm-muted: #a3a3ad;
@@ -398,7 +392,7 @@ html.theme-dark .tag.red:where(body.page-home, body.page-home *) { background: #
             linear-gradient(to right, rgba(255, 60, 60, 0.07) 1px, transparent 1px),
             linear-gradient(to bottom, rgba(255, 60, 60, 0.07) 1px, transparent 1px);
   }
-  html.theme-dark .theme-toggle:where(body.page-netarch, body.page-netarch *) .tt-icon { color: #ffd36b; }
+  html.theme-dark .theme-toggle:where(body.page-netarch, body.page-netarch *) .tt-icon { color: #e9e9ec; }
   /* fields + buttons */
   html.theme-dark :where(input:not(.cp-select-search), select, textarea):where(body.page-netarch, body.page-netarch *) { background: var(--dm-field); color: var(--dm-ink); }
   html.theme-dark :where(input:not(.cp-select-search), textarea):focus:where(body.page-netarch, body.page-netarch *) { background: #1c1012; box-shadow: inset 0 -2px 0 var(--dm-red-text); }
@@ -663,15 +657,6 @@ html.theme-dark .settings-group:where(body:is(.page-sheet,.page-portal,.page-pla
 html.theme-dark .settings-label:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { color: #ff4d52; }
 html.theme-dark .settings-x:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { background: #000000; }
 
-/* ======================= PORTALS: PHONE BOTTOM TAB BAR ======================= */
-@media screen and (max-width: 639px) {
-  html.theme-dark body:is(.page-portal, .page-player) .portal-tabs-top { background: #18181c; border-top-color: #3a3a42; box-shadow: 0 -3px 0 rgba(0,0,0,.5); }
-  html.theme-dark body:is(.page-portal, .page-player) .portal-tabs-top > .sheet-tab { background: #18181c; color: #a3a3ad; }
-  html.theme-dark body:is(.page-portal, .page-player) .portal-tabs-top > .sheet-tab::before { background: transparent; }
-  html.theme-dark body:is(.page-portal, .page-player) .portal-tabs-top > .sheet-tab:hover { background: #18181c; color: #ff4d52; }
-  html.theme-dark body:is(.page-portal, .page-player) .portal-tabs-top > .sheet-tab[aria-selected="true"] { background: #2b1517; color: #ff4d52; }
-  html.theme-dark body:is(.page-portal, .page-player) .portal-tabs-top > .sheet-tab[aria-selected="true"]::before { background: #ff4d52; }
-}
 
 /* ======================= CHARACTER SHEET: SETTINGS ======================= */
 html.theme-dark #sheetSettingsModal .cloud-note { color: #a3a3ad; }
@@ -704,7 +689,7 @@ html.theme-dark #weaponsBody > .wpn-card.dark-box, html.theme-dark #weaponsBody 
 html.theme-dark .wpn-line { background: var(--dm-panel); border-color: var(--dm-line-soft); }
 html.theme-dark .wpn-label, html.theme-dark .wpn-source { color: var(--dm-muted); }
 html.theme-dark #weaponsBody textarea.field-input.wpn-notes { background: var(--dm-field); }
-html.theme-dark #weaponsBody .wpn-options input.field-input.wpn-box { background: var(--dm-field); border-color: var(--dm-line-soft) !important; }
+html.theme-dark #weaponsBody .wpn-options input.field-input.wpn-box { background: var(--dm-field); border-color: var(--dm-line-soft); }
 html.theme-dark .wpn-options { border-color: #4a2428; }
 html.theme-dark .wpn-check { color: var(--dm-ink); }
 html.theme-dark .wpn-adv { background: #1a1214; border-color: var(--dm-red); }
@@ -728,19 +713,19 @@ html.theme-dark body.page-sheet .dark-box:not(.skill-group) textarea:not(#_),
 html.theme-dark body.page-sheet .dark-box:not(.skill-group) .cp-select-wrap .cp-select-btn:not(#_) { background-color: #141418; }
 html.theme-dark body.page-sheet .dark-box:not(.skill-group) .cp-select-wrap .cp-select-btn:hover:not(:disabled):not(#_),
 html.theme-dark body.page-sheet .dark-box:not(.skill-group) .cp-select-wrap.open .cp-select-btn:not(#_) { background-color: #2a1417; }
-html.theme-dark body.page-sheet #weaponsBody .wpn-head input.wpn-name:not(#_) { background: transparent !important; }
-html.theme-dark body.page-sheet .tab-panel .btn-outline:not(#_) { border-color: transparent; background-color: #34343c; color: #ececf0; }
-html.theme-dark body.page-sheet .tab-panel .dark-box .btn-outline:not(#_) { background-color: #141418; }
-html.theme-dark body.page-sheet .tab-panel .btn-outline:hover:not(:disabled):not(#_) { background-color: #ececf0; color: #111; }
-html.theme-dark body.page-sheet #weaponsBody .wpn-stat:not(#_) { background: #141418; }
+html.theme-dark body.page-sheet #weaponsBody .wpn-head input.wpn-name { background: transparent; }
+html.theme-dark body.page-sheet .tab-panel .btn-outline { border-color: transparent; background-color: #34343c; color: #ececf0; }
+html.theme-dark body.page-sheet .tab-panel .dark-box .btn-outline { background-color: #141418; }
+html.theme-dark body.page-sheet .tab-panel .btn-outline:hover:not(:disabled) { background-color: #ececf0; color: #111; }
+html.theme-dark body.page-sheet #weaponsBody .wpn-stat { background: #141418; }
 html.theme-dark body.page-sheet #weaponsBody .wpn-stat .wpn-label { color: #ff5a5f; }
-html.theme-dark body.page-sheet #weaponsBody .wpn-stat input.field-input.wpn-in:not(#_) { background: transparent; }
-html.theme-dark body.page-sheet #weaponsBody .wpn-adv:not(#_) { background: transparent; }
-html.theme-dark body.page-sheet .skill-group input.field-input[type="number"]:not(#_) { background: #2a2a31; }
+html.theme-dark body.page-sheet #weaponsBody .wpn-stat input.field-input.wpn-in { background: transparent; }
+html.theme-dark body.page-sheet #weaponsBody .wpn-adv { background: transparent; }
+html.theme-dark body.page-sheet .skill-group input.field-input[type="number"] { background: #2a2a31; }
 html.theme-dark body.page-sheet .tab-panel [data-breakdown-trigger="true"]:not(#_),
 html.theme-dark body.page-sheet .tab-panel #initiativeDisplay:not(#_) { background: #331518 !important; color: #ff6a6f !important; }
-html.theme-dark body.page-sheet .tab-panel [data-breakdown-trigger="true"]:hover:not(#_),
-html.theme-dark body.page-sheet .tab-panel #initiativeDisplay:hover:not(#_) { background: #b20000 !important; color: #fff !important; }
+html.theme-dark body.page-sheet .tab-panel [data-breakdown-trigger="true"]:hover,
+html.theme-dark body.page-sheet .tab-panel #initiativeDisplay:hover { background: #b20000; color: #fff; }
 html.theme-dark body.page-sheet .tab-panel #currentLuckInput:not(#_) { background: #141418 !important; border: 0 !important; }
 
 /* typed fields, value tiles and dropdowns blend into the box */
@@ -752,16 +737,16 @@ html.theme-dark body.page-sheet .tab-panel input:not([type="checkbox"]):not([typ
 html.theme-dark body.page-sheet .tab-panel textarea:not([readonly]):focus:not(#_#_),
 html.theme-dark body.page-sheet .tab-panel .cp-select-wrap .cp-select-btn:hover:not(:disabled):not(#_#_),
 html.theme-dark body.page-sheet .tab-panel .cp-select-wrap.open .cp-select-btn:not(#_#_) { background-color: #2a1417 !important; }
-html.theme-dark body.page-sheet .dark-box .cyberware-dropdown-container > * + *:not(#_#_),
-html.theme-dark body.page-sheet #rolesList > * ~ .role-slot-row:not(#_) { border-top: 1px solid #2e2e36; }
+html.theme-dark body.page-sheet .dark-box .cyberware-dropdown-container > * + *,
+html.theme-dark body.page-sheet #rolesList > * ~ .role-slot-row { border-top: 1px solid #2e2e36; }
 html.theme-dark body.page-sheet .fixed:not(#sheetSettingsModal) .btn-outline:not(#_#_) { background-color: #34343c; color: #ececf0; }
-html.theme-dark body.page-sheet #weaponsBody .wpn-line + .wpn-line:not(#_#_) { border-top: 1px solid #2e2e36; }
+html.theme-dark body.page-sheet #weaponsBody .wpn-line + .wpn-line { border-top: 1px solid #2e2e36; }
 html.theme-dark body.page-sheet .prof-money { border-top-color: #2e2e36; }
 
 /* every typed field: no border at rest, grey on hover, red while editing */
 html.theme-dark body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.cp-select-search), textarea):not(#_#_#_) { border-color: transparent !important; outline: 1px solid transparent; outline-offset: -1px; box-shadow: none !important; }
-@media (hover: hover) { html.theme-dark body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.cp-select-search), textarea):not(#_#_#_):not([readonly]):not([disabled]):hover { outline-color: #55555f; } }
-html.theme-dark body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.cp-select-search), textarea):not(#_#_#_):not([readonly]):not([disabled]):focus { outline: 1px solid #ff6a6f; outline-offset: -1px; background-color: #2a1417 !important; }
+@media (hover: hover) { html.theme-dark body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.cp-select-search), textarea):not([readonly]):not([disabled]):hover { outline-color: #55555f; } }
+html.theme-dark body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.cp-select-search), textarea):not([readonly]):not([disabled]):focus { outline: 1px solid #ff6a6f; outline-offset: -1px; background-color: #2a1417; }
 
 /* flat fill on text fields and dropdowns (weapon name and floating bar excluded) */
 html.theme-dark body.page-sheet :is(.tab-panel, .fixed) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]), textarea):not([readonly]):not([disabled]):not(.wpn-name):not(.sub-section-bar input):not(:focus):not(#_#_#_#_#_) { background-color: #26262d !important; border-radius: 0; padding-left: 6px; }
@@ -803,3 +788,18 @@ html.theme-dark .bm-panel-body:where(body.page-portal, body.page-player, body.pa
 html.theme-dark .bm-size:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) input.field-input { background: #0e0e11; color: #e9e9ec; border-color: #3a3a42; }
 html.theme-dark .bm-toolbar:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-size input.field-input { border-color: #55555e; background: #0e0e11; }
 html.theme-dark .bm-hp-bg:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #111; stroke: #e9e9ec; }
+
+/* ======================= PHONE BOTTOM TAB BAR (every page) ======================= */
+@media screen and (max-width: 639.98px) {
+  html.theme-dark :is(body.page-sheet .sheet-tabs-mobile, body:is(.page-portal, .page-player) .portal-tabs-top, body.page-netarch .view-tabs) { background: #18181c; border-top-color: #3a3a42; box-shadow: 0 -3px 0 rgba(0,0,0,.5); }
+  html.theme-dark :is(body.page-sheet .sheet-tabs-mobile, body:is(.page-portal, .page-player) .portal-tabs-top, body.page-netarch .view-tabs) > .sheet-tab { background: #18181c; color: #a3a3ad; }
+  html.theme-dark :is(body.page-sheet .sheet-tabs-mobile, body:is(.page-portal, .page-player) .portal-tabs-top, body.page-netarch .view-tabs) > .sheet-tab::before { background: transparent; }
+  html.theme-dark :is(body.page-sheet .sheet-tabs-mobile, body:is(.page-portal, .page-player) .portal-tabs-top, body.page-netarch .view-tabs) > .sheet-tab:hover { background: #18181c; color: #ff4d52; }
+  html.theme-dark :is(body.page-sheet .sheet-tabs-mobile, body:is(.page-portal, .page-player) .portal-tabs-top, body.page-netarch .view-tabs) > .sheet-tab[aria-selected="true"] { background: #b20000; color: #fff; }
+  html.theme-dark :is(body.page-sheet .sheet-tabs-mobile, body:is(.page-portal, .page-player) .portal-tabs-top, body.page-netarch .view-tabs) > .sheet-tab[aria-selected="true"]::before { background: transparent; }
+}
+@media (hover: none) and (max-width: 639.98px) {
+  html.theme-dark :is(body.page-sheet .sheet-tabs-mobile, body:is(.page-portal, .page-player) .portal-tabs-top, body.page-netarch .view-tabs) > .sheet-tab:hover { color: #a3a3ad; }
+  html.theme-dark :is(body.page-sheet .sheet-tabs-mobile, body:is(.page-portal, .page-player) .portal-tabs-top, body.page-netarch .view-tabs) > .sheet-tab[aria-selected="true"]:hover { color: #fff; }
+}
+}
