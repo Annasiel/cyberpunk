@@ -3407,3 +3407,13 @@ html body.page-home a.row:not(#_):not(#__):not(#___):not(#____):not(#_____):not(
 /* Advanced sections of the custom modals are switched off for now.
    Delete this rule to bring them back. */
 #customCwAdvanced, #customDrugAdvanced, #customCgAdvanced { display: none !important; }
+
+/* Saved custom items, listed in their creation popup */
+.saved-custom { border-top: 1px solid #d1d5db; padding-top: 12px; }
+.saved-title { font-size: 11px; font-weight: 900; text-transform: uppercase; color: #b20000; margin-bottom: 4px; }
+.saved-row { display: flex; align-items: center; gap: 8px; min-height: 40px; border-bottom: 1px solid #e5e7eb; }
+.saved-row:last-child { border-bottom: 0; }
+.saved-name { flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+.saved-warning { display: block; font-size: 11px; color: #b20000; }
+html.theme-dark .saved-custom, html.theme-dark .saved-row { border-color: var(--dm-line); }
+html.theme-dark .saved-title, html.theme-dark .saved-warning { color: #ff4d52; }
