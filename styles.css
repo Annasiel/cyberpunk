@@ -3424,3 +3424,9 @@ html.theme-dark body.page-sheet .prog-state.btn-outline:not(:hover):not(#_#_#_#_
 /* the small title bar X keeps a bigger tap area than it shows */
 body button.rounded-sm.w-4 { position: relative; }
 body button.rounded-sm.w-4::after { content: ""; position: absolute; inset: -6px; }
+
+/* number boxes: equal padding on both sides so the value sits dead centre */
+html body.page-sheet input.f-num:not(#_#_#_#_#_#_#_#_#_#_#_#_) { padding-left: 0 !important; padding-right: 0 !important; }
+/* a lone weapon setting (rounds per shot) lines up with the left edge of the dropdown below it */
+html body.page-sheet #weaponsBody .wpn-fields > .wpn-field:only-child > .wpn-label:not(#_#_#_#_#_#_#_#_#_#_#_#_) { text-align: left !important; }
+html body.page-sheet #weaponsBody .wpn-fields > .wpn-field:only-child > input.f-num:not(#_#_#_#_#_#_#_#_#_#_#_#_) { margin-left: 0 !important; margin-right: auto !important; }
