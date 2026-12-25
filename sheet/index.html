@@ -638,7 +638,7 @@
 
         <div class="border border-gray-300 bg-netred-subpanel p-2 space-y-2">
           <label class="flex items-center gap-2 cursor-pointer font-bold text-[11px] uppercase">
-            <input id="customSkillIsSubskill" type="checkbox" onchange="onCustomSkillSubskillToggle()" class="accent-[#b20000]" />
+            <input id="customSkillIsSubskill" type="checkbox" onchange="skillModal.syncType()" class="accent-[#b20000]" />
             <span>CREATE AS CIRCUMSTANTIAL BONUS (NESTED UNDER PARENT SKILL)</span>
           </label>
           <div id="customSkillParentWrap" class="hidden space-y-2 pt-1 border-t border-gray-300">
@@ -695,8 +695,8 @@
         </div>
 
         <div class="flex justify-end gap-2 pt-2 border-t border-gray-300">
-          <button type="button" onclick="closeCustomSkillModal()" class="btn-outline">CANCEL</button>
-          <button type="button" onclick="saveCustomSkill()" class="btn-red">SAVE SKILL</button>
+          <button type="button" onclick="skillModal.close()" class="btn-outline">CANCEL</button>
+          <button type="button" onclick="skillModal.save()" class="btn-red">SAVE SKILL</button>
         </div>
       </div>
     </div>
@@ -1021,7 +1021,7 @@
           <span>SKILLS</span>
         </div>
         <div class="section-bar-meta">
-          <button type="button" onclick="openCustomSkillModal()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
+          <button type="button" onclick="skillModal.open()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
           <span class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">
             TOTAL SKILL PTS: <span id="totalSkillPtsDisplay" class="text-[#ffcccc]">0</span>
           </span>
@@ -13545,19 +13545,55 @@
     }
 
     // Custom Skill Modal
-    function openCustomSkillModal() {
-      const nameEl = document.getElementById('customSkillName');
-      const subChk = document.getElementById('customSkillIsSubskill');
-      const parentSel = document.getElementById('customSkillParentId');
-      const bonusEl = document.getElementById('customSkillBonus');
-      const x2Chk = document.getElementById('customSkillX2');
+    // ---------- Custom item modals ----------
+    // CustomModal owns the steps every "add custom ..." popup shares: open, close,
+    // validate, save. A subclass only describes what is different about its form.
+    //   reset()     put the form back to blank (and fill any dropdowns)
+    //   read()      return the form's values as an object with a `name`
+    //   store(data) add it to the character
+    //   refresh()   redraw whatever shows it
+    class CustomModal {
+      constructor(id) { this.id = id; }
+      get el() { return document.getElementById(this.id); }
+      $(fieldId) { return this.el.querySelector('#' + fieldId); }
+      text(fieldId) { return String(this.$(fieldId)?.value || '').trim(); }
 
-      if (nameEl) nameEl.value = '';
-      if (subChk) subChk.checked = false;
-      if (bonusEl) bonusEl.value = '0';
-      if (x2Chk) x2Chk.checked = false;
+      open() {
+        if (!this.el) return;
+        this.reset();
+        enhanceAllSelects(this.el);
+        this.el.classList.remove('hidden');
+      }
+      close() {
+        closeAllCustomSelects();
+        this.el?.classList.add('hidden');
+      }
+      save() {
+        const data = this.read();
+        const error = this.validate(data);
+        if (error) { showToast(error); return; }
+        this.store(data);
+        this.refresh();
+        this.close();
+        showToast(this.savedMessage(data));
+      }
 
-      if (parentSel) {
+      reset() {}
+      read() { return {}; }
+      validate(data) { return data.name ? '' : 'ENTER A NAME'; }
+      store() {}
+      refresh() {}
+      savedMessage(data) { return `SAVED: ${data.name.toUpperCase()}`; }
+    }
+
+    class CustomSkillModal extends CustomModal {
+      reset() {
+        this.$('customSkillName').value = '';
+        this.$('customSkillIsSubskill').checked = false;
+        this.$('customSkillBonus').value = '0';
+        this.$('customSkillX2').checked = false;
+
+        const parentSel = this.$('customSkillParentId');
         parentSel.innerHTML = '';
         getAllSkillsCatalog().filter(s => !s.isSubskill).forEach(sk => {
           const opt = document.createElement('option');
@@ -13565,73 +13601,62 @@
           opt.textContent = `${sk.name} (${sk.stat})`;
           parentSel.appendChild(opt);
         });
+        this.syncType();
       }
 
-      onCustomSkillSubskillToggle();
-      const modal = document.getElementById('customSkillModal');
-      if (modal) {
-        enhanceAllSelects(modal);
-        modal.classList.remove('hidden');
-      }
-    }
-
-    function closeCustomSkillModal() {
-      closeAllCustomSelects();
-      document.getElementById('customSkillModal')?.classList.add('hidden');
-    }
-
-    function onCustomSkillSubskillToggle() {
-      const isSub = Boolean(document.getElementById('customSkillIsSubskill')?.checked);
-      document.getElementById('customSkillParentWrap')?.classList.toggle('hidden', !isSub);
-      document.getElementById('customSkillStandaloneFields')?.classList.toggle('hidden', isSub);
-    }
-
-    function saveCustomSkill() {
-      const name = String(document.getElementById('customSkillName')?.value || '').trim();
-      if (!name) {
-        showToast('ENTER SKILL NAME');
-        return;
-      }
-      const isSubskill = Boolean(document.getElementById('customSkillIsSubskill')?.checked);
-      if (!Array.isArray(state.customSkills)) state.customSkills = [];
-
-      if (isSubskill) {
-        const parentId = document.getElementById('customSkillParentId')?.value || 'perception';
-        const parentDef = getAllSkillsCatalog().find(s => s.id === parentId) || SKILL_DEFINITIONS[0];
-        const subskillBonus = Number(document.getElementById('customSkillBonus')?.value) || 0;
-        state.customSkills.push({
-          id: `custom_sub_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-          parentId: parentDef.id,
-          name,
-          stat: parentDef.stat,
-          category: parentDef.category,
-          x2: false,
-          isSubskill: true,
-          subskillBonus,
-          sourceTag: 'CUSTOM'
-        });
-      } else {
-        const category = document.getElementById('customSkillCategory')?.value || 'Education Skills';
-        const stat = document.getElementById('customSkillStat')?.value || 'INT';
-        const x2 = Boolean(document.getElementById('customSkillX2')?.checked);
-        const newId = `custom_sk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-        state.customSkills.push({
-          id: newId,
-          name,
-          stat,
-          category,
-          x2,
-          isSubskill: false
-        });
-        state.skills[newId] = 0;
+      // a circumstantial bonus shows a parent picker instead of the skill fields
+      syncType() {
+        const isSub = this.$('customSkillIsSubskill').checked;
+        this.$('customSkillParentWrap').classList.toggle('hidden', !isSub);
+        this.$('customSkillStandaloneFields').classList.toggle('hidden', isSub);
       }
 
-      renderSkills();
-      renderSkillChips();
-      recalculateAll();
-      closeCustomSkillModal();
-      showToast(`ADDED CUSTOM SKILL: ${name.toUpperCase()}`);
+      read() {
+        return {
+          name: this.text('customSkillName'),
+          isSubskill: this.$('customSkillIsSubskill').checked,
+          parentId: this.$('customSkillParentId').value || 'perception',
+          bonus: Number(this.$('customSkillBonus').value) || 0,
+          category: this.$('customSkillCategory').value || 'Education Skills',
+          stat: this.$('customSkillStat').value || 'INT',
+          x2: this.$('customSkillX2').checked
+        };
+      }
+      validate(data) { return data.name ? '' : 'ENTER SKILL NAME'; }
+
+      store(data) {
+        if (!Array.isArray(state.customSkills)) state.customSkills = [];
+        const unique = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const { name } = data;
+        if (data.isSubskill) {
+          const parent = getAllSkillsCatalog().find(s => s.id === data.parentId) || SKILL_DEFINITIONS[0];
+          state.customSkills.push({
+            id: `custom_sub_${unique}`,
+            parentId: parent.id,
+            name,
+            stat: parent.stat,
+            category: parent.category,
+            x2: false,
+            isSubskill: true,
+            subskillBonus: data.bonus,
+            sourceTag: 'CUSTOM'
+          });
+        } else {
+          const id = `custom_sk_${unique}`;
+          state.customSkills.push({ id, name, stat: data.stat, category: data.category, x2: data.x2, isSubskill: false });
+          state.skills[id] = 0;
+        }
+      }
+
+      refresh() {
+        renderSkills();
+        renderSkillChips();
+        recalculateAll();
+      }
+      savedMessage(data) { return `ADDED CUSTOM SKILL: ${data.name.toUpperCase()}`; }
     }
+
+    const skillModal = new CustomSkillModal('customSkillModal');
 
     // Netrunner Deck & Program/Hardware Modal Helpers
     function addCyberdeck() {
@@ -14660,10 +14685,7 @@
     window.applyCustomDrugBaseline = applyCustomDrugBaseline;
     window.addCustomDrugBonusRow = addCustomDrugBonusRow;
     window.saveCustomDrug = saveCustomDrug;
-    window.openCustomSkillModal = openCustomSkillModal;
-    window.closeCustomSkillModal = closeCustomSkillModal;
-    window.onCustomSkillSubskillToggle = onCustomSkillSubskillToggle;
-    window.saveCustomSkill = saveCustomSkill;
+    window.skillModal = skillModal;
     window.addCyberdeck = addCyberdeck;
     window.removeCyberdeck = removeCyberdeck;
     window.addNetrunnerStorageItem = addNetrunnerStorageItem;
