@@ -3025,6 +3025,14 @@ body.page-sheet #weaponsBody textarea.field-input.wpn-notes:not(#_) { font-size:
 .gm-id:where(body.page-sheet, body.page-sheet *) h1:not(#_) { font-size: 16px; }
 }
 
+/* NET Architecture builder: typed text and dropdowns are regular text too, the same 13px as the sheet (phones keep 16px) */
+@media (min-width: 641px) {
+  body.page-netarch input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.status-handle):not(.key-input):not(.cp-select-search):not(#_#_),
+  body.page-netarch textarea:not(#_#_),
+  body.page-netarch .cp-select-wrap .cp-select-btn:not(#_#_),
+  body.page-netarch .cp-select-menu .cp-select-item:not(#_#_) { font-size: 13px; }
+}
+
 /* typed text and dropdowns are regular text (phones keep 16px so inputs don't zoom) */
 @media (min-width: 641px) {
   body.page-sheet .tab-panel input:not([type="checkbox"]):not([type="radio"]):not(.wpn-in):not(.text-\[16px\]):not(.text-2xl):not(.sm\:text-2xl):not(#charHandle):not(.skill-group input):not(#_#_),
