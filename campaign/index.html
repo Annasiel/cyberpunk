@@ -98,11 +98,11 @@
   <div id="viewer" class="viewer hidden" role="dialog" aria-modal="true" aria-label="Character GM view">
     <div class="viewer-box">
       <div class="viewer-bar">
-        <button type="button" id="viewerPrev" onclick="stepViewer(-1)" aria-label="Previous character">&lsaquo;</button>
+        <button type="button" id="viewerPrev" onclick="stepViewer(-1)" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase whitespace-nowrap no-underline cursor-pointer hover:bg-netred-ember disabled:opacity-40 disabled:cursor-default disabled:hover:bg-netred-border" aria-label="Previous character">&lsaquo;</button>
         <h2 id="viewerTitle">Character</h2>
-        <button type="button" id="viewerNext" onclick="stepViewer(1)" aria-label="Next character">&rsaquo;</button>
-        <a id="viewerOpen" href="#" target="_blank" rel="noopener" class="hide-sm">NEW TAB</a>
-        <button type="button" onclick="closeViewer()" aria-label="Close">CLOSE ×</button>
+        <button type="button" id="viewerNext" onclick="stepViewer(1)" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase whitespace-nowrap no-underline cursor-pointer hover:bg-netred-ember disabled:opacity-40 disabled:cursor-default disabled:hover:bg-netred-border" aria-label="Next character">&rsaquo;</button>
+        <a id="viewerOpen" href="#" target="_blank" rel="noopener" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase whitespace-nowrap no-underline cursor-pointer hover:bg-netred-ember disabled:opacity-40 disabled:cursor-default disabled:hover:bg-netred-border hide-sm">NEW TAB</a>
+        <button type="button" onclick="closeViewer()" aria-label="Close" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase whitespace-nowrap no-underline cursor-pointer hover:bg-netred-ember disabled:opacity-40 disabled:cursor-default disabled:hover:bg-netred-border">CLOSE ×</button>
       </div>
       <iframe id="viewerFrame" title="Character GM view" referrerpolicy="no-referrer"></iframe>
     </div>
@@ -114,10 +114,10 @@
       <div class="section-bar">
         <div class="section-bar-title"><span id="itemTitle">NPC</span><span id="itemSave" class="item-save" aria-live="polite"></span></div>
         <div class="section-bar-meta">
-          <button type="button" id="itemEditBtn" onclick="setItemMode('edit')" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black">EDIT</button>
-          <button type="button" id="itemCloseBtn" onclick="closeItem()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black" aria-label="Close">&#10005; CLOSE</button>
-          <button type="button" id="itemDeleteBtn" onclick="deleteItem()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black">DELETE</button>
-          <button type="button" id="itemSaveBtn" onclick="saveAndCloseItem()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black">SAVE</button>
+          <button type="button" id="itemEditBtn" onclick="setItemMode('edit')" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember">EDIT</button>
+          <button type="button" id="itemCloseBtn" onclick="closeItem()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember" aria-label="Close">&#10005; CLOSE</button>
+          <button type="button" id="itemDeleteBtn" onclick="deleteItem()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember">DELETE</button>
+          <button type="button" id="itemSaveBtn" onclick="saveAndCloseItem()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember">SAVE</button>
         </div>
       </div>
       <div id="itemBody" class="item-body" oninput="itemInput(event)" onchange="itemInput(event)"></div>
@@ -130,7 +130,7 @@
       <div class="section-bar">
         <div class="section-bar-title"><span id="contactPickerTitle">PLAYERS' CONTACTS</span></div>
         <div class="section-bar-meta">
-          <button type="button" onclick="closeContactPicker()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black">DONE</button>
+          <button type="button" onclick="closeContactPicker()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember">DONE</button>
         </div>
       </div>
       <div id="contactPickerBody" class="item-body"></div>
@@ -161,7 +161,7 @@
   <!-- settings -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Portal settings">
     <div class="red-box max-w-lg w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)]">
-      <div class="section-bar"><span>SETTINGS</span><button type="button" onclick="closeSettings()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black" aria-label="Close">&#10005; CLOSE</button></div>
+      <div class="section-bar"><span>SETTINGS</span><button type="button" onclick="closeSettings()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember" aria-label="Close">&#10005; CLOSE</button></div>
       <form class="p-4 space-y-3 text-xs" onsubmit="event.preventDefault(); saveSettings();">
         <div>
           <label for="sheetUrlInput" class="block text-[11px] font-black uppercase mb-0.5">Character sheet address</label>
@@ -640,8 +640,8 @@
           <div class="section-bar">
             <div class="section-bar-title"><span>${escapeHtml(c.name)}</span></div>
             <div class="section-bar-meta">
-              <button type="button" onclick="renameCampaign()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black">RENAME</button>
-              <button type="button" onclick="deleteCampaign()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black">DELETE</button>
+              <button type="button" onclick="renameCampaign()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember">RENAME</button>
+              <button type="button" onclick="deleteCampaign()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember">DELETE</button>
             </div>
           </div>
         </section>
@@ -790,8 +790,8 @@
           <div class="section-bar">
             <div class="section-bar-title"><span>${k.title}</span></div>
             <div class="section-bar-meta">
-              ${kind === 'npc' ? `<button type="button" onclick="openContactPicker()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black">+ FROM PLAYERS</button>` : ''}
-              <button type="button" onclick="addItem('${kind}')" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black">+ ${k.add}</button>
+              ${kind === 'npc' ? `<button type="button" onclick="openContactPicker()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember">+ FROM PLAYERS</button>` : ''}
+              <button type="button" onclick="addItem('${kind}')" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember">+ ${k.add}</button>
             </div>
           </div>
           <div class="p-3 space-y-3">
@@ -1120,11 +1120,24 @@
       try { const all = JSON.parse(localStorage.getItem(MAP_KEY) || '{}'); all[app.selectedId] = id; localStorage.setItem(MAP_KEY, JSON.stringify(all)); } catch (_) { /* storage off */ }
       renderMapTab(true);
     }
+    // the weapon a character is showing on the map (picked by its player; the first one until then)
+    function mapWeaponHtml(w) {
+      if (!w) return '<p class="bm-weapon-none">No weapons on the sheet.</p>';
+      const stat = (label, v) => `<div class="bm-weapon-stat"><span>${label}</span><b>${escapeHtml(String(v || '\u2014'))}</b></div>`;
+      return `<div class="bm-weapon">
+          <div class="bm-weapon-name">${escapeHtml(w.name || 'Weapon')}${w.mode ? ` <em>${escapeHtml(w.mode)}</em>` : ''}</div>
+          ${w.skill ? `<div class="bm-weapon-skill">${escapeHtml(w.skill)}</div>` : ''}
+          <div class="bm-weapon-stats">${stat('ATK', w.atk)}${stat('DMG', w.dmg)}${stat('ROF', w.rof)}${stat('MAG', w.mag)}</div>
+        </div>`;
+    }
     function mapTokenInfo(t) {
       if (t.kind === 'pc') {
         const ch = app.characters.find(c => c.sheetId === t.sheetId);
         const hp = (app.partyHp || {})[t.sheetId] || {};
-        return { name: ch ? ch.handle : 'Character', hp: hp.hp, hpMax: hp.hpMax };
+        const weapons = hp.weapons || [];
+        const pickData = currentMap()?.data?.weaponPick?.[t.id];
+        const pick = Number.isInteger(pickData?.i) && pickData.i >= 0 && pickData.i < weapons.length ? pickData.i : 0;
+        return { name: ch ? ch.handle : 'Character', hp: hp.hp, hpMax: hp.hpMax, weapon: weapons[pick] || null };
       }
       if (t.kind === 'npc') {
         const n = findItem(t.npcId);
@@ -1140,7 +1153,7 @@
       if (app.itemsFor !== app.selectedId) { box.innerHTML = '<section class="red-box"><div class="p-3"><p class="empty-note">Loading…</p></div></section>'; return; }
       if (app.itemsError) { box.innerHTML = `<section class="red-box"><div class="p-3"><p class="portal-msg bad">${escapeHtml(app.itemsError)}</p></div></section>`; return; }
       const m = currentMap();
-      const btn = 'class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black"';
+      const btn = 'class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember"';
       if (!m) {
         app.bm = null;
         box.innerHTML = `<section class="red-box">
@@ -1184,7 +1197,7 @@
     function renderMapBar() {
       const m = currentMap(); const el = document.getElementById('mapBarMeta');
       if (!m || !el) return;
-      const btn = 'class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black"';
+      const btn = 'class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember"';
       el.innerHTML = `${m.data.live === true
           ? `<button type="button" onclick="setMapLive(false)" class="map-live is-on" title="Players can see this map">&#9679; LIVE</button>`
           : `<button type="button" onclick="setMapLive(true)" class="map-live">SHOW TO PLAYERS</button>`}
@@ -1236,7 +1249,8 @@
         const link = t.kind === 'pc' ? `<div class="bm-link"><span class="chip chip-line">Player</span> ${escapeHtml(info.name)}</div>`
           : t.kind === 'npc' ? `<div class="bm-link"><span class="chip chip-line">NPC</span> ${findItem(t.npcId) ? `<button type="button" class="chip chip-btn" onclick="openItem('${escapeHtml(t.npcId)}')">${escapeHtml(info.name)}</button>` : escapeHtml(info.name)}</div>` : '';
         const hp = Number(info.hpMax) > 0 ? `<div class="bm-hpline"><div class="hp-bar ${(Number(info.hp) || 0) <= 0 ? 'is-down' : (Number(info.hp) || 0) < Number(info.hpMax) / 2 ? 'is-low' : ''}"><i style="width:${Math.max(0, Math.min(100, (Number(info.hp) || 0) / Number(info.hpMax) * 100))}%"></i><span>${Number(info.hp) || 0}/${Number(info.hpMax)} HP</span></div></div>` : '';
-        el.innerHTML = panel('TOKEN', `${link}${hp}
+        const weaponBox = t.kind === 'pc' ? panel('WEAPON', mapWeaponHtml(info.weapon)) : '';
+        el.innerHTML = weaponBox + panel('TOKEN', `${link}${hp}
           ${field(t.kind === 'other' ? 'Name' : 'Label (optional)', `<input type="text" class="field-input" value="${escapeHtml(t.label || '')}" placeholder="${escapeHtml(t.kind === 'other' ? 'Token' : info.name || '')}" oninput="mapEditSel('label', this.value)" />`)}
           <div class="bm-two">
             ${field('Shape', `<select class="field-input" onchange="mapEditSel('shape', this.value)">${opts(Battlemap.SHAPES, t.shape || Battlemap.defaultShape(t.kind))}</select>`)}
@@ -1356,7 +1370,7 @@
         const { data, error } = await app.client.rpc('campaign_party_hp', { p_campaign_id: c.id });
         if (error || app.selectedId !== c.id) return;
         const next = {};
-        (Array.isArray(data) ? data : []).forEach(r => { if (r && r.sheetId) next[r.sheetId] = { hp: r.hp, hpMax: r.hpMax }; });
+        (Array.isArray(data) ? data : []).forEach(r => { if (r && r.sheetId) next[r.sheetId] = { hp: r.hp, hpMax: r.hpMax, weapons: Array.isArray(r.weapons) ? r.weapons : [] }; });
         const changed = JSON.stringify(next) !== JSON.stringify(app.partyHp || {});
         app.partyHp = next;
         if (changed && app.bm) { app.bm.render(); renderMapSide(); }
@@ -1372,12 +1386,16 @@
         if (error || app.selectedId !== c.id) return;
         let changed = false;
         (data || []).forEach(row => {
-          const m = findItem(row.id); const remote = row.data && row.data.playerPos;
-          if (!m || !remote || typeof remote !== 'object') return;
-          m.data.playerPos = m.data.playerPos && typeof m.data.playerPos === 'object' ? m.data.playerPos : {};
-          Object.keys(remote).forEach(k => {
-            const mine = m.data.playerPos[k];
-            if (!mine || (Number(remote[k].at) || 0) > (Number(mine.at) || 0)) { m.data.playerPos[k] = remote[k]; changed = true; }
+          const m = findItem(row.id); if (!m || !row.data) return;
+          // players' moves (playerPos) and weapon picks (weaponPick): take the newer entry per token
+          ['playerPos', 'weaponPick'].forEach(key => {
+            const remote = row.data[key];
+            if (!remote || typeof remote !== 'object') return;
+            m.data[key] = m.data[key] && typeof m.data[key] === 'object' ? m.data[key] : {};
+            Object.keys(remote).forEach(k => {
+              const mine = m.data[key][k];
+              if (!mine || (Number(remote[k].at) || 0) > (Number(mine.at) || 0)) { m.data[key][k] = remote[k]; changed = true; }
+            });
           });
         });
         if (changed && app.bm && !app.bm.busy()) { app.bm.setData(currentMap().data); renderMapSide(); }
@@ -1704,7 +1722,7 @@
       if (!hq) {
         box.innerHTML = `<section class="red-box">
             <div class="section-bar"><div class="section-bar-title"><span>HEADQUARTERS</span></div>
-              <div class="section-bar-meta"><button type="button" onclick="hqCreate()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black">+ CREATE HQ</button></div></div>
+              <div class="section-bar-meta"><button type="button" onclick="hqCreate()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember">+ CREATE HQ</button></div></div>
             <div class="p-3"><p class="empty-note">No headquarters yet. ${ip.earned + ip.adjust} HQ IP banked.</p></div>
           </section>`;
         return;
@@ -1736,7 +1754,7 @@
       box.innerHTML = `
         <section class="red-box">
           <div class="section-bar"><div class="section-bar-title"><span>${escapeHtml(String(d.name || '').trim() || 'HEADQUARTERS')}</span></div>
-            <div class="section-bar-meta"><button type="button" onclick="openItem('${escapeHtml(hq.id)}')" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black">EDIT</button></div></div>
+            <div class="section-bar-meta"><button type="button" onclick="openItem('${escapeHtml(hq.id)}')" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember">EDIT</button></div></div>
           <div class="p-3 hq-top">
             <div class="hq-about">
               ${String(d.area || '').trim() ? `<div class="npc-sub">${escapeHtml(d.area)}</div>` : ''}

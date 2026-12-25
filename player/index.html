@@ -91,7 +91,7 @@
       <div class="section-bar">
         <div class="section-bar-title"><span id="detailTitle">NPC</span></div>
         <div class="section-bar-meta">
-          <button type="button" onclick="closeDetail()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black" aria-label="Close">&#10005; CLOSE</button>
+          <button type="button" onclick="closeDetail()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember" aria-label="Close">&#10005; CLOSE</button>
         </div>
       </div>
       <div id="detailBody" class="item-body"></div>
@@ -394,8 +394,11 @@
       // on the Map tab, update the map where it is (keeps zoom, tool and the ruler)
       if (app.tab === 'map' && app.view && app.view.map && app.bm && app.bmFor === app.view.map.id && document.getElementById('bmHost')) {
         renderTopTabs();
-        if (!app.bm.busy()) app.bm.setData(app.view.map);
-        return;
+        if (Boolean(document.getElementById('pmSide')) === playerMapHasSide(app.view.map)) {
+          if (!app.bm.busy()) app.bm.setData(app.view.map);
+          renderPlayerMapSide(app.view.map);
+          return;
+        }
       }
       const body = document.getElementById('detailBody');
       const keep = body ? body.scrollTop : 0;
@@ -490,8 +493,58 @@
               <button type="button" class="step-btn is-plus" onclick="playerMapZoom(1)" aria-label="Zoom in">+</button>
             </div>
           </div>
-          <div class="bm-layout no-side"><div id="bmHost" class="bm-host"></div></div>
+          ${playerMapHasSide(map)
+            ? '<div class="bm-layout"><div id="bmHost" class="bm-host"></div><div class="bm-side" id="pmSide"></div></div>'
+            : '<div class="bm-layout no-side"><div id="bmHost" class="bm-host"></div></div>'}
         </div>`;
+    }
+    // Side box: your character's weapon (pick which one shows), and the weapons the rest of the party are showing
+    const pcTokens = map => (map.tokens || []).filter(t => t.kind === 'pc');
+    function playerMapHasSide(map) { return pcTokens(map).length > 0; }
+    function mapWeaponHtml(w) {
+      if (!w) return '<p class="bm-weapon-none">No weapons on the sheet.</p>';
+      const stat = (label, v) => `<div class="bm-weapon-stat"><span>${label}</span><b>${escapeHtml(String(v || '\u2014'))}</b></div>`;
+      return `<div class="bm-weapon">
+          <div class="bm-weapon-name">${escapeHtml(w.name || 'Weapon')}${w.mode ? ` <em>${escapeHtml(w.mode)}</em>` : ''}</div>
+          ${w.skill ? `<div class="bm-weapon-skill">${escapeHtml(w.skill)}</div>` : ''}
+          <div class="bm-weapon-stats">${stat('ATK', w.atk)}${stat('DMG', w.dmg)}${stat('ROF', w.rof)}${stat('MAG', w.mag)}</div>
+        </div>`;
+    }
+    function renderPlayerMapSide(map) {
+      const el = document.getElementById('pmSide'); if (!el) return;
+      // choosing in a dropdown: don't redraw under it
+      if (el.contains(document.activeElement) && document.activeElement.closest('.cp-select-wrap.open, select')) return;
+      const panel = (title, body) => `<div class="bm-panel"><div class="bm-panel-bar">${title}</div><div class="bm-panel-body">${body}</div></div>`;
+      const nameOf = t => String(t.label || '').trim() || t.name || 'Character';
+      const mine = pcTokens(map).filter(t => t.mine), others = pcTokens(map).filter(t => !t.mine);
+      const html = mine.map(t => {
+        const list = Array.isArray(t.weapons) ? t.weapons : [];
+        const pick = Number.isInteger(t.weaponPick) ? t.weaponPick : 0;
+        const select = list.length > 1
+          ? `<label class="f-field"><span class="f-label">Showing</span><select class="field-input" aria-label="Weapon showing on the map" onchange="pickMapWeapon('${escapeHtml(t.id)}', this.value)" ${app.cached ? 'disabled' : ''}>${list.map((w, i) => `<option value="${i}" ${i === pick ? 'selected' : ''}>${escapeHtml(w.name || 'Weapon')}${w.mode ? ` (${escapeHtml(w.mode)})` : ''}</option>`).join('')}</select></label>`
+          : '';
+        return panel(mine.length > 1 ? `WEAPON · ${escapeHtml(nameOf(t))}` : 'YOUR WEAPON', select + mapWeaponHtml(t.weapon || list[pick]));
+      }).join('') + (others.length ? panel('PARTY', `<ul class="bm-party-weapons">${others.map(t => `<li><b>${escapeHtml(nameOf(t))}</b><span>${t.weapon ? `${escapeHtml(t.weapon.name || 'Weapon')}${t.weapon.atk ? ` · ${escapeHtml(t.weapon.atk)}` : ''}` : '\u2014'}</span></li>`).join('')}</ul>`) : '');
+      if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
+    }
+    async function pickMapWeapon(tokenId, value) {
+      const map = app.view && app.view.map; if (!map || app.cached) return;
+      const t = (map.tokens || []).find(x => x.id === tokenId); if (!t || !Array.isArray(t.weapons)) return;
+      const i = Number(value); if (!Number.isInteger(i) || !t.weapons[i]) return;
+      const prev = { pick: t.weaponPick, weapon: t.weapon };
+      t.weaponPick = i; t.weapon = t.weapons[i];
+      renderPlayerMapSide(map);
+      let error = null;
+      try { ({ error } = await app.client.rpc('player_pick_weapon', { p_campaign_id: app.selectedId, p_map_id: map.id, p_token_id: tokenId, p_index: i })); }
+      catch (e) { error = { message: String(e?.message || e) }; }
+      if (error) {
+        t.weaponPick = prev.pick; t.weapon = prev.weapon;
+        renderPlayerMapSide(map);
+        showToast(errText(error), true);
+        return;
+      }
+      app.viewSig = ''; // our own copy changed; take the next load as new
+      try { if (app.liveChannel) Promise.resolve(app.liveChannel.send({ type: 'broadcast', event: 'changed', payload: { map: true } })).catch(() => {}); } catch (_) { /* the 8s check covers it */ }
     }
     function renderPlayerMapTools() {
       const el = document.getElementById('pmTools'); if (!el || !app.bm) return;
@@ -512,6 +565,7 @@
       app.bm.setData(map);
       if (app.mapTool) app.bm.setTool(app.mapTool);
       renderPlayerMapTools();
+      renderPlayerMapSide(map);
     }
     async function movePlayerToken(map, t, x, y, prev) {
       const camp = app.selectedId;

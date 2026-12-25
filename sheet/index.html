@@ -76,7 +76,7 @@
     <div class="red-box max-w-lg w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)]">
       <div class="section-bar">
         <span>GM LINK</span>
-        <button type="button" onclick="closeGmLinkModal()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black" aria-label="Close">&#10005; CLOSE</button>
+        <button type="button" onclick="closeGmLinkModal()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember" aria-label="Close">&#10005; CLOSE</button>
       </div>
       <div id="gmLinkBody" class="p-4 space-y-3"></div>
     </div>
@@ -85,7 +85,7 @@
     <div class="red-box max-w-lg w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)] max-h-[90vh] flex flex-col">
       <div class="section-bar">
         <span>CAMPAIGNS</span>
-        <button type="button" onclick="closeCampaignModal()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black" aria-label="Close">&#10005; CLOSE</button>
+        <button type="button" onclick="closeCampaignModal()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember" aria-label="Close">&#10005; CLOSE</button>
       </div>
       <div id="campaignBody" class="p-4 space-y-3 overflow-y-auto"></div>
     </div>
@@ -592,7 +592,7 @@
           <span>PROFILE</span>
         </div>
         <div class="section-bar-meta">
-          <button type="button" onclick="addRoleSlot()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ROLE</button>
+          <button type="button" onclick="addRoleSlot()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ ROLE</button>
         </div>
       </div>
       <div class="p-3 space-y-2 text-[13px]">
@@ -714,7 +714,7 @@
           <span>SKILLS</span>
         </div>
         <div class="section-bar-meta">
-          <button type="button" onclick="skillModal.open()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
+          <button type="button" onclick="skillModal.open()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
           <span class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">
             TOTAL SKILL PTS: <span id="totalSkillPtsDisplay" class="text-netred-blush">0</span>
           </span>
@@ -824,7 +824,7 @@
             <span>WEAPONS</span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="addWeapon()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD WEAPON</button>
+            <button type="button" onclick="addWeapon()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ ADD WEAPON</button>
           </div>
         </div>
         <div class="p-3 flex-1 flex flex-col justify-between space-y-2">
@@ -839,7 +839,7 @@
               <span>CRITICAL INJURIES</span>
             </div>
             <div class="section-bar-meta">
-              <button type="button" onclick="addInjury()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD INJURY</button>
+              <button type="button" onclick="addInjury()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ ADD INJURY</button>
             </div>
           </div>
           <div class="p-3 space-y-2 flex-1">
@@ -859,7 +859,7 @@
             <label class="flex items-center gap-1 text-[11px] font-black uppercase cursor-pointer no-print" title="Full Body Conversion: doubles foundationware option slots and the Internal, External and Fashionware limits (not Sensor Array / MonoVision slots)">
               <input id="cwFbcToggle" type="checkbox" class="accent-netred-crimson" onchange="setFbcMode(this.checked)" /><span>FBC</span>
             </label>
-            <button type="button" onclick="cyberwareModal.open()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
+            <button type="button" onclick="cyberwareModal.open()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
           </div>
         </div>
         <div class="p-3 bg-white space-y-3">
@@ -1030,7 +1030,7 @@
             <span>GEAR</span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="addGear()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD GEAR</button>
+            <button type="button" onclick="addGear()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ ADD GEAR</button>
           </div>
         </div>
         <div class="p-3 flex-1 flex flex-col justify-between space-y-3">
@@ -1057,7 +1057,7 @@
             <span>AMMO STORAGE</span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="addAmmo()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD AMMO</button>
+            <button type="button" onclick="addAmmo()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ ADD AMMO</button>
           </div>
         </div>
         <div class="p-3">
@@ -1072,8 +1072,8 @@
             <span>TECH GEAR</span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="gearModal.open()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
-            <button type="button" onclick="addCybergearEntry()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD</button>
+            <button type="button" onclick="gearModal.open()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
+            <button type="button" onclick="addCybergearEntry()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ ADD</button>
             <span id="cybergearCountBadge" class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">0 EQUIPPED</span>
           </div>
         </div>
@@ -1089,8 +1089,8 @@
             <span>STREET DRUGS<span class="bar-long"> &amp; ADDICTIONS</span></span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="drugModal.open()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
-            <button type="button" onclick="addDrugEntry()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>DRUG</button>
+            <button type="button" onclick="drugModal.open()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
+            <button type="button" onclick="addDrugEntry()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ <span class="bar-long">Add </span>DRUG</button>
           </div>
         </div>
         <div class="p-3 space-y-2">
@@ -1105,7 +1105,7 @@
             <span>ACPA</span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="addAcpa()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD ACPA</button>
+            <button type="button" onclick="addAcpa()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ ADD ACPA</button>
             <span id="acpaBadge" class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">NONE</span>
           </div>
         </div>
@@ -1122,7 +1122,7 @@
             <span>NETRUNNER<span class="bar-long"> // CYBERDECK, PROGRAMS &amp; HARDWARE</span></span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="addCyberdeck()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>CYBERDECK</button>
+            <button type="button" onclick="addCyberdeck()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ <span class="bar-long">Add </span>CYBERDECK</button>
             <span class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">
               INTERFACE: <span id="netrunnerInterfaceDisplay" class="text-netred-blush">0</span> &bull; NET ACTIONS: <span id="netrunnerActionsDisplay" class="text-netred-blush">0</span>
             </span>
@@ -1157,7 +1157,7 @@
             <span>EXEC<span class="bar-long"> // TEAMWORK &amp; CORPORATE TEAM MEMBERS</span></span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="addExecTeamMember()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD TEAM MEMBER</button>
+            <button type="button" onclick="addExecTeamMember()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ ADD TEAM MEMBER</button>
             <span class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">
               TEAMWORK: <span id="execTeamworkDisplay" class="text-netred-blush">0</span><span id="execMaxMembersDisplay" class="hidden">0</span>
             </span>
@@ -1179,7 +1179,7 @@
             <span>NOMAD<span class="bar-long"> // MOTO &amp; FAMILY MOTORPOOL</span></span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="addNomadVehicle()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD VEHICLE</button>
+            <button type="button" onclick="addNomadVehicle()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ ADD VEHICLE</button>
             <span class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">
               MOTO: <span id="nomadMotoDisplay" class="text-netred-blush">0</span><span id="nomadMaxAllocDisplay" class="hidden">0</span>
             </span>
@@ -1214,7 +1214,7 @@
               <span>CONTACTS</span>
             </div>
             <div class="section-bar-meta">
-              <button type="button" onclick="addContact()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD CONTACT</button>
+              <button type="button" onclick="addContact()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ ADD CONTACT</button>
               <span id="contactsCount" class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">0</span>
             </div>
           </div>
@@ -6639,6 +6639,28 @@
         atkEl.dataset.breakdownTitle = `${(w.name || '').trim() || 'Weapon'} (${atkEl.textContent})`;
         atkEl.dataset.breakdownLines = JSON.stringify(parts);
       });
+
+      // keep a short copy of each weapon in the saved sheet, so the campaign battlemap can show it
+      if (!document.documentElement.classList.contains('gm-mode')) {
+        const catalog = getAllSkillsCatalog();
+        const summary = (state.weapons || []).map((w, idx) => {
+          if (!w || !(String(w.name || '').trim() || w.dmg)) return null;
+          const mode = activeMode(w), mag = magOf(w);
+          const modes = weaponModes(w);
+          const sk = catalog.find(x => x.id === mode.skillId);
+          const magMax = Number(mag.magMax) || 0;
+          return {
+            name: String(w.name || '').trim().slice(0, 80) || 'Weapon',
+            mode: modes.length > 1 ? modeLabel(w, modes.indexOf(mode)) : '',
+            skill: sk ? sk.name : '',
+            atk: document.getElementById(`weaponAtk_${idx}`)?.textContent || '',
+            dmg: String(mode.dmg || w.dmg || '').slice(0, 20),
+            rof: String(mode.rof ?? w.rof ?? '').slice(0, 6),
+            mag: magMax > 0 ? `${Number(mag.magCurr) || 0}/${magMax}` : ''
+          };
+        }).filter(Boolean).slice(0, 20);
+        if (JSON.stringify(state.mapWeapons || []) !== JSON.stringify(summary)) { state.mapWeapons = summary; scheduleLocalSave(); }
+      }
     }
 
     function showWeaponBreakdown(btn) {

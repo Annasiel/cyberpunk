@@ -1164,11 +1164,6 @@ body:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player
 .viewer-box:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { width: min(1280px, 100%); display: flex; flex-direction: column; background: #fff; border: 2px solid #111; box-shadow: 8px 8px 0 rgba(0,0,0,.6); }
 .viewer-bar:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; background: #b20000; color: #fff; }
 .viewer-bar:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) h2 { flex: 1; min-width: 0; font-size: 16px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.viewer-bar:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) button,
-.viewer-bar:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) a { background: transparent; color: #fff; border: 1.5px solid #fff; font: inherit; font-size: 11px; font-weight: 900; padding: 3px 8px; cursor: pointer; text-decoration: none; text-transform: uppercase; white-space: nowrap; }
-.viewer-bar:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) button:hover,
-.viewer-bar:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) a:hover { background: #fff; color: #b20000; }
-.viewer-bar:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) button[disabled] { opacity: .4; cursor: default; }
 .viewer:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) iframe { flex: 1; width: 100%; border: 0; background: #dfe3e8; }
 @media (max-width: 639.98px) {
   .viewer:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { padding: 0; }
@@ -3094,7 +3089,6 @@ html body .cloud-row button:not([class]):hover:not(:disabled),
 html body .entity-add-group button:not([class]):hover:not(:disabled),
 html body .card-quick-actions button:not([class]):hover:not(:disabled) { background: #000; border-color: #000; color: #fff; }
 html body .btn-dark:hover:not(:disabled),
-html body button.bg-netred-border.text-white:hover:not(:disabled),
 html body .cp-auth-x:hover:not(:disabled),
 html body .cloud-close:hover:not(:disabled),
 html body .portrait-remove:hover:not(:disabled),
@@ -3373,9 +3367,9 @@ html.theme-dark .saved-title, html.theme-dark .saved-warning { color: #ff4d52; }
 /* derezzed switch stays visible on the dark card */
 html.theme-dark body.page-sheet .prog-state.btn-outline:not(:hover) { background: #34343c; color: #d4d4d8; }
 
-/* black buttons on red title bars: a darker red on hover, so they don't blend into the bar */
+/* site buttons on red title bars: a darker red on hover, so they don't blend into the bar (utility buttons use hover:bg-netred-ember) */
 @media (hover: hover) {
-  html body .section-bar :is(button.bg-netred-border.text-white, .btn-dark, .bar-btn, .cloud-close, .inspector-close):hover:not(:disabled) { background: #6e0000; border-color: #6e0000; color: #fff; }
+  html body .section-bar :is(.btn-dark, .bar-btn, .cloud-close, .inspector-close):hover:not(:disabled) { background: #6e0000; border-color: #6e0000; color: #fff; }
 }
 
 /* the small title bar X keeps a bigger tap area than it shows */
@@ -3569,4 +3563,20 @@ body:is(.page-portal, .page-player) .portal-tabs-top .tab-short { display: none;
 @media print {
   :is(body.page-portal, body.page-player) .portal-tabs-top, body.page-netarch .view-tabs { display: none !important; }
 }
+
+/* battlemap side box: the weapon a character is showing */
+.bm-weapon:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; flex-direction: column; gap: 4px; }
+.bm-weapon-name:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { font-size: 13px; font-weight: 900; text-transform: uppercase; line-height: 1.25; word-break: break-word; }
+.bm-weapon-name:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) em { font-style: normal; font-size: 11px; color: #b20000; }
+.bm-weapon-skill:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { font-size: 11px; font-weight: 700; color: #444; text-transform: uppercase; }
+.bm-weapon-stats:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 2px; }
+.bm-weapon-stat:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border: 1.5px solid #111; padding: 3px 2px; text-align: center; min-width: 0; }
+.bm-weapon-stat:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) span { display: block; font-size: 11px; font-weight: 900; color: #b20000; letter-spacing: .06em; }
+.bm-weapon-stat:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) b { display: block; font-size: 13px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bm-weapon-none:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { margin: 0; font-size: 11px; font-weight: 700; color: #444; }
+.bm-party-weapons:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.bm-party-weapons:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) li { display: flex; flex-direction: column; gap: 1px; padding: 5px 0; border-top: 1px solid #e4e4e7; font-size: 11px; }
+.bm-party-weapons:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) li:first-child { border-top: 0; padding-top: 0; }
+.bm-party-weapons:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) li b { font-weight: 900; text-transform: uppercase; }
+.bm-party-weapons:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) li span { font-weight: 700; color: #444; }
 }

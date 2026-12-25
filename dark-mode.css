@@ -802,4 +802,13 @@ html.theme-dark .bm-hp-bg:where(body.page-portal, body.page-player, body.page-po
   html.theme-dark :is(body.page-sheet .sheet-tabs-mobile, body:is(.page-portal, .page-player) .portal-tabs-top, body.page-netarch .view-tabs) > .sheet-tab:hover { color: #a3a3ad; }
   html.theme-dark :is(body.page-sheet .sheet-tabs-mobile, body:is(.page-portal, .page-player) .portal-tabs-top, body.page-netarch .view-tabs) > .sheet-tab[aria-selected="true"]:hover { color: #fff; }
 }
+
+/* battlemap side box: weapon */
+@media screen {
+  html.theme-dark .bm-weapon-name:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) em { color: #ff4d52; }
+  html.theme-dark .bm-weapon-skill:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *), html.theme-dark .bm-weapon-none:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *), html.theme-dark .bm-party-weapons:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) li span { color: #a3a3ad; }
+  html.theme-dark .bm-weapon-stat:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-color: #3a3a42; }
+  html.theme-dark .bm-weapon-stat:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) span { color: #ff4d52; }
+  html.theme-dark .bm-party-weapons:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) li { border-top-color: #2c2c33; }
+}
 }
