@@ -2993,7 +2993,7 @@
       const note = document.getElementById('ledgerNote');
       if (note) note.placeholder = LEDGER_NOTE_HINT[ledgerView];
       const amt = document.getElementById('ledgerAmount');
-      if (amt) amt.placeholder = ledgerView === 'dt' ? 'Days' : 'Amount';
+      if (amt) { amt.placeholder = ledgerView === 'dt' ? 'Days' : 'Amount'; amt.min = ledgerView === 'dt' ? '0' : '1'; }
       document.querySelectorAll('#ledgerSection .lg-tab').forEach(t => {
         const on = t.dataset.lg === ledgerView;
         t.classList.toggle('sel', on);
@@ -3110,6 +3110,9 @@
       if (el) el.value = String(state.identity[key]);
     }
 
+    // a 0 entry has no sign, so it keeps its direction in e.dir
+    function ledgerIsGain(e) { return e.amount ? e.amount > 0 : e.dir !== 'spend'; }
+
     function addLedgerEntry(type) {
       type = normLedgerType(type || ledgerView);
       const amtEl = document.getElementById('ledgerAmount');
@@ -3120,12 +3123,13 @@
       const note = String(noteEl?.value || '').trim();
       const typedDate = String(dateEl?.value || '').trim();
       const date = typedDate || defaultLedgerDate();
-      if (!amount) { showToast('Enter an amount.'); amtEl?.focus(); return; }
+      // downtime can log 0 days; eddies and IP need an amount
+      if (type === 'dt' ? String(amtEl?.value ?? '').trim() === '' : !amount) { showToast(type === 'dt' ? 'Enter the days.' : 'Enter an amount.'); amtEl?.focus(); return; }
       const have = getLedgerBalance(type);
       if (dir === 'spend' && amount > have) { showToast(`Only ${have.toLocaleString('en-US')} ${LEDGER_UNIT[type]} available.`); return; }
       const signed = dir === 'gain' ? amount : -amount;
       if (!Array.isArray(state.ledger)) state.ledger = [];
-      state.ledger.push({ id: `lg_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, date, type, amount: signed, note });
+      state.ledger.push({ id: `lg_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, date, type, amount: signed, note, ...(amount ? {} : { dir }) });
       ledgerGroupOpen[`${type}|${date}`] = true;
       setLedgerDate(typedDate);
       applyLedgerDelta(type, signed);
@@ -3141,8 +3145,9 @@
       if (!e) return;
       if (field === 'amount') {
         const mag = Math.round(Math.abs(Number(value) || 0));
-        const signed = e.amount < 0 ? -mag : mag;
+        const signed = ledgerIsGain(e) ? mag : -mag;
         applyLedgerDelta(e.type, signed - e.amount);
+        if (signed) delete e.dir; else e.dir = ledgerIsGain(e) ? 'gain' : 'spend';   // a 0 entry keeps its direction
         e.amount = signed;
         renderLedger();
       } else if (field === 'note' || field === 'date') {
@@ -3578,15 +3583,15 @@
       if (!mine.length) { box.innerHTML = '<div class="lg-empty">No entries yet.</div>'; ledgerGroupKeys[type] = []; return; }
       const fmtN = n => Number(n).toLocaleString('en-US');
       const u = `<small class="lg-unit">${LEDGER_SHORT_UNIT[type]}</small>`;
-      const signed = n => `${n >= 0 ? '+' : '−'}${fmtN(Math.abs(n))}${u}`;
+      const signed = (n, gain = n >= 0) => `${gain ? '+' : '−'}${fmtN(Math.abs(n))}${u}`;
       const lineHtml = e => {
-        const gain = e.amount > 0;
+        const gain = ledgerIsGain(e);
         if (e.gigId) {   // part of a gig: edited from the Gigs view
           return `<div class="lg-line" data-id="${e.id}">
             <button type="button" class="lg-line-main" onclick="openGigFromEntry('${e.gigId}')" title="Open this gig">
               <span class="lg-tag">GIG</span>
               <span class="lg-line-note">${escapeHtml(String(e.note || '').replace(/^Gig: /, '') || '—')}</span>
-              <span class="lg-line-amt ${gain ? 'is-gain' : 'is-spend'}">${signed(e.amount)}</span>
+              <span class="lg-line-amt ${gain ? 'is-gain' : 'is-spend'}">${signed(e.amount, gain)}</span>
             </button>
             <span class="lg-line-del" aria-hidden="true"></span>
           </div>`;
@@ -3595,7 +3600,7 @@
         return `<div class="lg-line ${editing ? 'is-editing' : ''}" data-id="${e.id}">
             <button type="button" class="lg-line-main" onclick="toggleLedgerEdit('${e.id}')" aria-expanded="${editing}" title="Edit">
               <span class="lg-line-note">${escapeHtml(e.note || '—')}</span>
-              <span class="lg-line-amt ${gain ? 'is-gain' : 'is-spend'}">${signed(e.amount)}</span>
+              <span class="lg-line-amt ${gain ? 'is-gain' : 'is-spend'}">${signed(e.amount, gain)}</span>
             </button>
             <button type="button" onclick="deleteLedgerEntry('${e.id}')" class="lg-line-del no-print" title="Delete (reverses its amount)" aria-label="Delete entry">×</button>
           </div>
@@ -4780,14 +4785,14 @@
         const mine = (state.ledger || []).filter(e => e && e.type === type);
         if (!mine.length) return '';
         const unit = LEDGER_UNIT[type];
-        const signed = n => `${n >= 0 ? '+' : '−'}${fmt(Math.abs(n))}<small class="lg-unit">${LEDGER_SHORT_UNIT[type]}</small>`;
+        const signed = (n, gain = n >= 0) => `${gain ? '+' : '−'}${fmt(Math.abs(n))}<small class="lg-unit">${LEDGER_SHORT_UNIT[type]}</small>`;
         const groups = bundleByDate(mine, type).map(g => ({ date: g.date, entries: g.items }));
         const months = groups.map(g => {
           const net = g.entries.reduce((a, e) => a + e.amount, 0);
           const key = `${type}|${g.date}`;
           return `<details class="gm-month" data-key="${esc(key)}"${gmOpenMonths.has(key) ? ' open' : ''}>
               <summary><span class="gm-month-date">${esc(g.date || 'No date')}</span><span class="gm-month-n">${g.entries.length}</span><b class="${net >= 0 ? 'is-gain' : 'is-spend'}">${signed(net)}</b></summary>
-              <ul>${g.entries.map(e => `<li><span>${esc(e.note || '—')}</span><b class="${e.amount > 0 ? 'is-gain' : 'is-spend'}">${signed(e.amount)}</b></li>`).join('')}</ul>
+              <ul>${g.entries.map(e => `<li><span>${esc(e.note || '—')}</span><b class="${ledgerIsGain(e) ? 'is-gain' : 'is-spend'}">${signed(e.amount, ledgerIsGain(e))}</b></li>`).join('')}</ul>
             </details>`;
         }).join('');
         const bal = type === 'dt' ? Number(state.downtimeDays) || 0 : Number(id[type]) || 0;
