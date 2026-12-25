@@ -3316,7 +3316,7 @@ body.page-sheet #statsGrid button[id^="statEff_"]:not(#_#_#_#_#_#_#_#_#_#_) { he
 body.page-netarch .control-grid:not(#_#_#_#_#_#_#_#_#_#_) { align-items: stretch; }
 body.page-netarch .control-grid > .dark-box:not(#_#_#_#_#_#_#_#_#_#_) { display: flex; flex-direction: column; }
 body.page-netarch .control-grid > .dark-box > .dark-box-body:not(#_#_#_#_#_#_#_#_#_#_) { flex: 1; }
-body.page-netarch .field-line .field-label:not(#_#_#_#_#_#_#_#_#_#_) { flex: 0 0 11rem; }
+body.page-netarch .field-line .field-label:not(#_#_#_#_#_#_#_#_#_#_) { flex: 0 1 11rem; min-width: 0; }
 @media (max-width: 640px) {
   body.page-netarch .field-line .field-label:not(#_#_#_#_#_#_#_#_#_#_) { flex: 1 1 auto; }
   body.page-portal .img-pick:not(.is-wide):not(#_#_#_#_#_#_#_#_#_#_) { justify-self: center; margin-left: auto; margin-right: auto; }
