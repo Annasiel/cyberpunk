@@ -3430,3 +3430,115 @@ html body.page-sheet input.f-num:not(#_#_#_#_#_#_#_#_#_#_#_#_) { padding-left: 0
 /* a lone weapon setting (rounds per shot) lines up with the left edge of the dropdown below it */
 html body.page-sheet #weaponsBody .wpn-fields > .wpn-field:only-child > .wpn-label:not(#_#_#_#_#_#_#_#_#_#_#_#_) { text-align: left !important; }
 html body.page-sheet #weaponsBody .wpn-fields > .wpn-field:only-child > input.f-num:not(#_#_#_#_#_#_#_#_#_#_#_#_) { margin-left: 0 !important; margin-right: auto !important; }
+
+/* =========================================================================
+   BATTLEMAP (GM Portal + Player Portal)
+   ========================================================================= */
+/* ---------- Battlemap (GM + Player) ---------- */
+.map-box:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .section-bar-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.map-live:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { padding: 2px 8px; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; border: 1px solid #fff; color: #fff; background: transparent; }
+.map-live:hover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #fff; color: #111; }
+.map-live.is-on:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #15803d; border-color: #15803d; color: #fff; }
+.map-live.is-on:hover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #0f5f2c; }
+.bm-toolbar:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; padding: 8px 10px; border-bottom: 1.5px solid #111; }
+.bm-tools:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.bm-tool:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { min-width: 30px; padding: 3px 8px; border: 1.5px solid #111; background: #fff; color: #111; font-size: 11px; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; }
+.bm-tool:hover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-color: #b20000; color: #b20000; }
+.bm-tool.is-on:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #111; color: #fff; border-color: #111; }
+.bm-size:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; font-size: 11px; font-weight: 900; letter-spacing: .05em; }
+.bm-size:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) input { width: 3.4rem; padding: 2px 4px; border: 1.5px solid #111; font: 700 12px "Courier New", Courier, monospace; background: #fff; color: #111; }
+.bm-layout:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 0; }
+.bm-layout.no-side:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { grid-template-columns: minmax(0, 1fr); }
+.bm-host:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { min-width: 0; background: #f4f4f5; }
+.bm-scroll:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { overflow: auto; max-height: min(72vh, 760px); padding: 10px; }
+.bm-svg:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+.bm-svg[data-tool="wall"]:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
+.bm-svg[data-tool="cover"]:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
+.bm-svg[data-tool="erase"]:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
+.bm-svg[data-tool="rect"]:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
+.bm-svg[data-tool="label"]:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
+.bm-svg[data-tool="ruler"]:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { cursor: crosshair; }
+.bm-bg:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #fff; }
+.bm-gridline:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { stroke: #e2e2e6; stroke-width: 1; }
+.bm-wall:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #1c1c1f; }
+.bm-cover-bg:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #f2f2f4; }
+.bm-cover-line:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { stroke: #9a9aa3; stroke-width: 2.5; }
+.bm-cover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { stroke: #9a9aa3; stroke-width: 1; }
+.bm-shape:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { cursor: default; }
+.bm-svg[data-tool="select"]:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-shape,
+.bm-svg[data-tool="select"]:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-label { cursor: move; }
+.bm-shape.is-sel:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) rect { stroke-dasharray: 6 3; }
+.bm-shape-text:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { font: 900 11px "Courier New", Courier, monospace; text-transform: uppercase; letter-spacing: .04em; pointer-events: none; }
+.bm-label:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { font: 900 12px "Courier New", Courier, monospace; fill: #111; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.bm-label.is-sel:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #b20000; }
+.bm-token:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-tok-body { stroke: #fff; stroke-width: 2; }
+.bm-token.can-move:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { cursor: grab; }
+.bm-token.can-move:active:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { cursor: grabbing; }
+.bm-tok-text:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #fff; font-family: "Courier New", Courier, monospace; font-weight: 900; pointer-events: none; }
+.bm-token.is-hidden:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { opacity: .45; }
+.bm-token.is-hidden:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-tok-body { stroke: #111; stroke-dasharray: 3 2; }
+.bm-token.is-down:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-tok-body { fill-opacity: .45; }
+.bm-token.is-mine:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-tok-body { stroke: #111; stroke-width: 2.5; }
+.bm-ring:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: none; stroke: #b20000; stroke-width: 2; stroke-dasharray: 4 2; }
+.bm-hp-bg:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #d4d4d8; }
+.bm-hp:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #15803d; }
+.bm-hp.is-low:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #b20000; }
+.bm-preview:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: rgba(17, 17, 17, .05); stroke: #111; stroke-width: 2; stroke-dasharray: 6 3; }
+.bm-ruler:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) line { stroke: #b20000; stroke-width: 2.5; stroke-dasharray: 6 3; }
+.bm-ruler:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) circle { fill: #b20000; }
+.bm-ruler-box:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #b20000; }
+.bm-ruler:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) text { fill: #fff; font: 900 11px "Courier New", Courier, monospace; }
+.bm-side:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left: 1.5px solid #111; padding: 10px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.bm-panel:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border: 1.5px solid #111; background: #fff; }
+.bm-panel-bar:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; justify-content: space-between; align-items: center; padding: 3px 8px; background: #111; color: #fff; font-size: 11px; font-weight: 900; letter-spacing: .06em; }
+.bm-panel-bar:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) b { background: #b20000; padding: 0 5px; }
+.bm-panel-body:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+.bm-panel-body:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .f-field { display: flex; flex-direction: column; gap: 2px; }
+.bm-panel-body:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .field-input { width: 100%; padding: 3px 6px; font-size: 12px; }
+.bm-two:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.bm-check:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
+.bm-actions:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; justify-content: flex-end; }
+.bm-link:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
+.bm-hpline:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .hp-bar { width: 100%; }
+.bm-add:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; gap: 6px; }
+.bm-add:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .field-input { flex: 1; min-width: 0; }
+.bm-tok-list:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; max-height: 260px; overflow: auto; }
+.bm-tok-row:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { width: 100%; display: flex; align-items: center; gap: 6px; padding: 4px 4px; border: 0; border-top: 1px solid #e4e4e7; background: none; text-align: left; font-size: 12px; font-weight: 700; color: #111; }
+.bm-tok-list:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) li:first-child .bm-tok-row { border-top: 0; }
+.bm-tok-row:hover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { color: #b20000; }
+.bm-tok-dot:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { width: 10px; height: 10px; flex: 0 0 auto; background: #111; }
+.bm-tok-dot.k-pc:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #15803d; border-radius: 50%; }
+.bm-tok-dot.k-npc:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #6b6b75; }
+.bm-tok-dot.k-other:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #111; transform: rotate(45deg) scale(.8); }
+@media (max-width: 860px) {
+  .bm-layout:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { grid-template-columns: minmax(0, 1fr); }
+  .bm-side:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left: 0; border-top: 1.5px solid #111; }
+}
+.bm-svg:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { --bm-ink: #111; }
+.bm-size:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) input.field-input { width: 3.6rem; padding: 2px 4px; }
+.bm-toolbar:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-size input.field-input { border: 1.5px solid #111; background: #fff; }
+/* HP bar sits on the token: dark track with a white edge so it shows on any token colour */
+.bm-hp-bg:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #111; stroke: #fff; stroke-width: 1; }
+.bm-hp:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #4ade80; }
+.bm-hp.is-low:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #ff4d52; }
+/* map picker: sits where the map tabs were */
+.bm-maps:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; padding: 8px 10px 0; }
+.bm-map-select.field-input:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { width: auto; min-width: 14rem; max-width: 100%; }
+/* −/+ steppers: same as the character sheet's (tinted square, CSS icon) */
+.step-btn:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) {
+  position: relative; display: inline-block; flex: 0 0 auto; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 0;
+  background: #f6e1e1; color: #b20000; font-size: 0; line-height: 0; cursor: pointer;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%);
+  transition: background-color .12s ease, color .12s ease;
+}
+.step-btn:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *)::before,
+.step-btn:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *)::after { content: ''; position: absolute; left: 50%; top: 50%; width: 10px; height: 2px; margin: -1px 0 0 -5px; background: currentColor; }
+.step-btn:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *)::after { display: none; }
+.step-btn.is-plus:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *)::after { display: block; transform: rotate(90deg); }
+.step-btn:active:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #b20000; color: #fff; }
+.step-btn:focus-visible:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { outline: 2px solid #111; outline-offset: 1px; }
+@media (hover: hover) {
+  .step-btn:hover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #b20000; color: #fff; }
+}
+/* map tool buttons: same 32px control height as every other button and field */
+.bm-tool:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { box-sizing: border-box; height: 32px; min-height: 32px; display: inline-flex; align-items: center; justify-content: center; padding: 0 10px; font-size: 11px; }

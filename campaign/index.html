@@ -582,7 +582,7 @@
             </div>
           </div>
         </section>
-        ${app.tab === 'npcs' ? itemsSectionHtml('npc') : app.tab === 'locations' ? itemsSectionHtml('location') : app.tab === 'gigs' ? itemsSectionHtml('gig') : app.tab === 'hq' ? '<div id="hqBody" class="space-y-3.5"></div>' : charactersTab}`;
+        ${app.tab === 'npcs' ? itemsSectionHtml('npc') : app.tab === 'locations' ? itemsSectionHtml('location') : app.tab === 'gigs' ? itemsSectionHtml('gig') : app.tab === 'hq' ? '<div id="hqBody" class="space-y-3.5"></div>' : app.tab === 'map' ? '<div id="mapBody"></div>' : charactersTab}`;
       renderTopTabs();
       if (app.itemsFor !== c.id) loadItems();
       renderTabBody();
@@ -635,7 +635,7 @@
     // ---------------------------------------------------------------------
     const TAB_KEY = 'cpred_portal_tab_v1';
     const DEFAULT_NET_URL = 'https://annasiel.github.io/cyberpunk/netarch/';
-    const TABS = [['characters', 'Players'], ['npcs', 'NPCs'], ['locations', 'Locations'], ['gigs', 'Gigs'], ['hq', 'HQ']];
+    const TABS = [['characters', 'Players'], ['npcs', 'NPCs'], ['locations', 'Locations'], ['gigs', 'Gigs'], ['hq', 'HQ'], ['map', 'Map']];
     const GIG_STATUS = [['open', 'Available'], ['active', 'In progress'], ['completed', 'Completed'], ['failed', 'Failed']];
     // same date style as the sheet's archives (e.g. "Dec 2026")
     const gigToday = () => new Date().toLocaleString('en-US', { month: 'short', year: 'numeric' });
@@ -683,6 +683,7 @@
       if (error) { app.items = []; app.itemsError = itemsErrText(error); }
       else { app.items = (data || []).map(r => ({ ...r, data: r.data && typeof r.data === 'object' ? r.data : {} })); app.itemsError = ''; }
       app.itemsFor = c.id;
+      liveChannelFor(c.id); // hear players' token moves
       updateTabCounts();
       renderTabBody();
     }
@@ -703,6 +704,7 @@
       set('locations', ready && !app.itemsError ? String(locItems().length) : '');
       set('gigs', ready && !app.itemsError ? String(gigItems().length) : '');
       set('hq', ready && !app.itemsError && hqItem() ? String((hqItem().data.improvements || []).length) : '');
+      set('map', ready && !app.itemsError && mapItems().length ? String(mapItems().length) : '');
     }
 
     const KIND = {
@@ -734,6 +736,7 @@
       else if (app.tab === 'locations') renderLocGrid();
       else if (app.tab === 'gigs') renderGigGrid();
       else if (app.tab === 'hq') renderHq();
+      else if (app.tab === 'map') renderMapTab();
     }
     function itemsStateHtml(all, shown, emptyText) {
       if (app.itemsFor !== app.selectedId) return '<p class="empty-note">Loading…</p>';
@@ -741,6 +744,573 @@
       if (!all) return `<p class="empty-note">${emptyText}</p>`;
       if (!shown) return '<p class="empty-note">No matches.</p>';
       return '';
+    }
+
+    /* BATTLEMAP:START (shared by the GM Portal and the Player Portal: /home/claude/map/battlemap.js) */
+    // A square-grid battlemap drawn as SVG. 1 square = 2 m (CP RED); diagonals count as one square.
+    //   data: { name, live, cols, rows, cells: { "x,y": "wall" | "cover" }, shapes: [{ id, x, y, w, h, color, text }],
+    //           labels: [{ id, x, y, text }], tokens: [{ id, kind: pc|npc|other, sheetId, npcId, label, shape, color, x, y, at, hidden }],
+    //           playerPos: { tokenId: { x, y, at } } }  (playerPos = moves players made; the newer of that and x/y wins)
+    const Battlemap = (() => {
+      const COLORS = { green: '#15803d', red: '#b20000', grey: '#6b6b75', black: '#111111' };
+      const SHAPES = [['circle', 'Circle'], ['square', 'Square'], ['diamond', 'Diamond'], ['triangle', 'Triangle'], ['hex', 'Hexagon']];
+      const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const int = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
+      const uid = p => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+      function normalize(d) {
+        d.cols = int(d.cols, 5, 80, 30);
+        d.rows = int(d.rows, 5, 80, 20);
+        if (!d.cells || typeof d.cells !== 'object' || Array.isArray(d.cells)) d.cells = {};
+        ['shapes', 'labels', 'tokens'].forEach(k => { if (!Array.isArray(d[k])) d[k] = []; });
+        if (!d.playerPos || typeof d.playerPos !== 'object' || Array.isArray(d.playerPos)) d.playerPos = {};
+        return d;
+      }
+      function posOf(t, playerPos) {
+        const p = playerPos && playerPos[t.id];
+        if (p && Number(p.at) > (Number(t.at) || 0)) return { x: int(p.x, 0, 999, 0), y: int(p.y, 0, 999, 0) };
+        return { x: int(t.x, 0, 999, 0), y: int(t.y, 0, 999, 0) };
+      }
+      const distance = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+      function initials(name) {
+        const w = String(name || '').trim().split(/\s+/).filter(Boolean);
+        if (!w.length) return '?';
+        return (w.length === 1 ? w[0].slice(0, 2) : w[0][0] + w[w.length - 1][0]).toUpperCase();
+      }
+      function tokenColor(t, info) {
+        if (t.color && COLORS[t.color]) return COLORS[t.color];
+        if (t.kind === 'pc') return COLORS.green;
+        if (t.kind === 'npc') {
+          const a = info.att;
+          return a === 'hostile' || a === 'unfriendly' ? COLORS.red : a === 'friendly' || a === 'ally' ? COLORS.green : COLORS.grey;
+        }
+        return COLORS.black;
+      }
+      function defaultShape(kind) { return kind === 'pc' ? 'circle' : kind === 'npc' ? 'square' : 'diamond'; }
+      function shapeSvg(shape, cx, cy, r, attrs) {
+        const pts = n => Array.from({ length: n }, (_, i) => {
+          const a = (Math.PI * 2 * i / n) - Math.PI / 2;
+          return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+        }).join(' ');
+        if (shape === 'square') return `<rect x="${cx - r * .94}" y="${cy - r * .94}" width="${r * 1.88}" height="${r * 1.88}" ${attrs}/>`;
+        if (shape === 'diamond') return `<polygon points="${cx},${cy - r} ${cx + r},${cy} ${cx},${cy + r} ${cx - r},${cy}" ${attrs}/>`;
+        if (shape === 'triangle') return `<polygon points="${pts(3)}" ${attrs} transform="translate(0 ${r * .18})"/>`;
+        if (shape === 'hex') return `<polygon points="${pts(6)}" ${attrs}/>`;
+        return `<circle cx="${cx}" cy="${cy}" r="${r}" ${attrs}/>`;
+      }
+      const STATE_PCT = { ok: 1, hurt: .7, serious: .35, down: 0 };
+
+      function create(host, opts) {
+        const o = Object.assign({ editable: false, cell: 32, tokenInfo: () => ({}), canMove: () => false, onChange() {}, onMove() {}, onSelect() {} }, opts || {});
+        host.innerHTML = '<div class="bm-scroll"><svg class="bm-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Battlemap"></svg></div>';
+        const scroller = host.querySelector('.bm-scroll');
+        const svg = host.querySelector('svg');
+        let data = normalize({});
+        let cell = o.cell;
+        let tool = 'select';
+        let sel = null;     // { type: 'token' | 'shape' | 'label', id }
+        let drag = null;    // what the pointer is doing
+        let ruler = null;   // { a, b }
+
+        const cellAt = e => {
+          const r = svg.getBoundingClientRect();
+          return { x: Math.floor((e.clientX - r.left) / cell), y: Math.floor((e.clientY - r.top) / cell) };
+        };
+        const inside = p => p.x >= 0 && p.y >= 0 && p.x < data.cols && p.y < data.rows;
+        const clampCell = p => ({ x: Math.min(data.cols - 1, Math.max(0, p.x)), y: Math.min(data.rows - 1, Math.max(0, p.y)) });
+        const visibleTokens = () => data.tokens.filter(t => o.editable || !t.hidden);
+        const byId = (list, id) => list.find(x => x.id === id) || null;
+
+        function render() {
+          const W = data.cols * cell, H = data.rows * cell;
+          svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+          const out = [];
+          out.push(`<defs>
+            <pattern id="bmGrid" width="${cell}" height="${cell}" patternUnits="userSpaceOnUse"><path d="M ${cell} 0 L 0 0 0 ${cell}" class="bm-gridline" fill="none"/></pattern>
+            <pattern id="bmHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="bm-cover-bg"/><line x1="0" y1="0" x2="0" y2="6" class="bm-cover-line"/></pattern>
+          </defs>`);
+          out.push(`<rect class="bm-bg" width="${W}" height="${H}"/><rect width="${W}" height="${H}" fill="url(#bmGrid)"/>`);
+          Object.keys(data.cells).forEach(k => {
+            const [x, y] = k.split(',').map(Number);
+            if (!(x >= 0 && y >= 0 && x < data.cols && y < data.rows)) return;
+            const v = data.cells[k];
+            if (v === 'wall') out.push(`<rect class="bm-wall" x="${x * cell}" y="${y * cell}" width="${cell}" height="${cell}"/>`);
+            else if (v === 'cover') out.push(`<rect class="bm-cover" x="${x * cell + 1}" y="${y * cell + 1}" width="${cell - 2}" height="${cell - 2}" fill="url(#bmHatch)"/>`);
+          });
+          data.shapes.forEach(s => {
+            // black areas follow the theme (dark ink on light, light ink on dark)
+            const col = s.color && s.color !== 'black' && COLORS[s.color] ? COLORS[s.color] : 'var(--bm-ink)';
+            const on = sel && sel.type === 'shape' && sel.id === s.id;
+            out.push(`<g data-shape="${esc(s.id)}" class="bm-shape${on ? ' is-sel' : ''}">
+              <rect x="${s.x * cell + 2}" y="${s.y * cell + 2}" width="${Math.max(1, s.w) * cell - 4}" height="${Math.max(1, s.h) * cell - 4}" style="fill:${col};fill-opacity:.07;stroke:${col};stroke-width:2"/>
+              ${String(s.text || '').trim() ? `<text x="${s.x * cell + 7}" y="${s.y * cell + 15}" class="bm-shape-text" style="fill:${col}">${esc(s.text)}</text>` : ''}
+            </g>`);
+          });
+          data.labels.forEach(l => {
+            const on = sel && sel.type === 'label' && sel.id === l.id;
+            out.push(`<text data-label="${esc(l.id)}" class="bm-label${on ? ' is-sel' : ''}" x="${l.x * cell + cell / 2}" y="${l.y * cell + cell / 2}" dominant-baseline="central" text-anchor="middle">${esc(String(l.text || '').trim() || 'Label')}</text>`);
+          });
+          visibleTokens().forEach(t => {
+            let p = posOf(t, data.playerPos);
+            if (drag && drag.kind === 'token' && drag.id === t.id) p = drag.at;
+            const info = o.tokenInfo(t) || {};
+            const cx = p.x * cell + cell / 2, cy = p.y * cell + cell / 2, r = cell * .47;
+            const col = tokenColor(t, info);
+            const on = sel && sel.type === 'token' && sel.id === t.id;
+            const name = String(t.label || '').trim() || info.name || (t.kind === 'pc' ? 'Character' : t.kind === 'npc' ? 'NPC' : 'Token');
+            let pct = null;
+            if (Number(info.hpMax) > 0) pct = Math.max(0, Math.min(1, (Number(info.hp) || 0) / Number(info.hpMax)));
+            else if (info.hpState && info.hpState in STATE_PCT) pct = STATE_PCT[info.hpState];
+            const down = pct === 0;
+            out.push(`<g data-token="${esc(t.id)}" class="bm-token${on ? ' is-sel' : ''}${t.hidden ? ' is-hidden' : ''}${info.mine ? ' is-mine' : ''}${down ? ' is-down' : ''}${o.canMove(t) ? ' can-move' : ''}">
+              <title>${esc(name)}${Number(info.hpMax) > 0 ? ` · ${Number(info.hp) || 0}/${Number(info.hpMax)} HP` : ''}${t.hidden ? ' · hidden from players' : ''}</title>
+              ${on ? shapeSvg(t.shape || defaultShape(t.kind), cx, cy, r + 2, 'class="bm-ring"') : ''}
+              ${shapeSvg(t.shape || defaultShape(t.kind), cx, cy, r, `fill="${col}" class="bm-tok-body"`)}
+              <text x="${cx}" y="${cy}" class="bm-tok-text" dominant-baseline="central" text-anchor="middle" font-size="${Math.max(9, cell * .36)}">${esc(initials(name))}</text>
+              ${pct !== null ? `<rect class="bm-hp-bg" x="${p.x * cell + cell * .16}" y="${p.y * cell + cell * .76}" width="${cell * .68}" height="5"/><rect class="bm-hp ${pct < .5 ? 'is-low' : ''}" x="${p.x * cell + cell * .16 + 1}" y="${p.y * cell + cell * .76 + 1}" width="${Math.max(0, (cell * .68 - 2) * pct).toFixed(1)}" height="3"/>` : ''}
+            </g>`);
+          });
+          if (drag && drag.kind === 'rect') {
+            const a = drag.a, b = drag.b, x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
+            out.push(`<rect class="bm-preview" x="${x * cell + 2}" y="${y * cell + 2}" width="${(Math.abs(a.x - b.x) + 1) * cell - 4}" height="${(Math.abs(a.y - b.y) + 1) * cell - 4}"/>`);
+          }
+          const rl = ruler;
+          if (rl) {
+            const d = distance(rl.a, rl.b);
+            const x1 = rl.a.x * cell + cell / 2, y1 = rl.a.y * cell + cell / 2, x2 = rl.b.x * cell + cell / 2, y2 = rl.b.y * cell + cell / 2;
+            const tx = Math.min(W - 60, Math.max(4, x2 + 10)), ty = Math.max(14, y2 - 10);
+            out.push(`<g class="bm-ruler"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle cx="${x1}" cy="${y1}" r="3"/><circle cx="${x2}" cy="${y2}" r="3"/>
+              <rect x="${tx - 4}" y="${ty - 12}" width="${String(`${d} sq · ${d * 2} m`).length * 7 + 8}" height="17" class="bm-ruler-box"/><text x="${tx}" y="${ty}">${d} sq · ${d * 2} m</text></g>`);
+          }
+          svg.innerHTML = out.join('');
+          svg.dataset.tool = tool;
+        }
+
+        function select(next) {
+          sel = next;
+          o.onSelect(sel);
+          render();
+        }
+        function paint(p) {
+          if (!inside(p)) return;
+          const k = `${p.x},${p.y}`;
+          if (tool === 'erase') { if (data.cells[k]) { delete data.cells[k]; drag.changed = true; } return; }
+          if (data.cells[k] !== tool) { data.cells[k] = tool; drag.changed = true; }
+        }
+        svg.addEventListener('pointerdown', e => {
+          if (e.button !== 0) return;
+          // pointerdown is cancelled below (no text selection while dragging), so let go of any focused field here
+          if (document.activeElement && document.activeElement !== document.body && document.activeElement.blur) document.activeElement.blur();
+          const p = cellAt(e);
+          const tokEl = e.target.closest('[data-token]'), shapeEl = e.target.closest('[data-shape]'), labelEl = e.target.closest('[data-label]');
+          if (tool !== 'ruler') ruler = null;
+          if (tool === 'ruler') {
+            ruler = { a: clampCell(p), b: clampCell(p) };
+            drag = { kind: 'ruler' };
+          } else if (tool === 'select') {
+            if (tokEl) {
+              const t = byId(data.tokens, tokEl.dataset.token);
+              if (o.editable || (t && o.canMove(t))) select({ type: 'token', id: t.id });
+              if (t && o.canMove(t)) drag = { kind: 'token', id: t.id, from: posOf(t, data.playerPos), at: posOf(t, data.playerPos), off: { x: p.x - posOf(t, data.playerPos).x, y: p.y - posOf(t, data.playerPos).y } };
+            } else if (o.editable && labelEl) {
+              const l = byId(data.labels, labelEl.dataset.label);
+              select({ type: 'label', id: l.id });
+              drag = { kind: 'label', id: l.id, start: p, orig: { x: l.x, y: l.y } };
+            } else if (o.editable && shapeEl) {
+              const s = byId(data.shapes, shapeEl.dataset.shape);
+              select({ type: 'shape', id: s.id });
+              drag = { kind: 'shape', id: s.id, start: p, orig: { x: s.x, y: s.y } };
+            } else if (sel) select(null);
+          } else if (!o.editable) {
+            return;
+          } else if (tool === 'wall' || tool === 'cover' || tool === 'erase') {
+            drag = { kind: 'paint', changed: false };
+            paint(p);
+          } else if (tool === 'rect') {
+            drag = { kind: 'rect', a: clampCell(p), b: clampCell(p) };
+          } else if (tool === 'label') {
+            if (!inside(p)) return;
+            const l = { id: uid('lb'), x: p.x, y: p.y, text: 'Label' };
+            data.labels.push(l);
+            o.onChange('edit');
+            tool = 'select';
+            o.onTool && o.onTool(tool);
+            select({ type: 'label', id: l.id });
+            return;
+          }
+          if (drag) { try { svg.setPointerCapture(e.pointerId); } catch (_) { /* fine */ } }
+          render();
+          e.preventDefault();
+        });
+        svg.addEventListener('pointermove', e => {
+          if (!drag) return;
+          const p = cellAt(e);
+          if (drag.kind === 'ruler') { ruler.b = clampCell(p); render(); return; }
+          if (drag.kind === 'paint') { const before = drag.changed; paint(p); if (drag.changed !== before || drag.changed) render(); return; }
+          if (drag.kind === 'rect') { drag.b = clampCell(p); render(); return; }
+          if (drag.kind === 'token') {
+            const at = clampCell({ x: p.x - drag.off.x, y: p.y - drag.off.y });
+            if (at.x !== drag.at.x || at.y !== drag.at.y) { drag.at = at; render(); }
+            return;
+          }
+          if (drag.kind === 'label' || drag.kind === 'shape') {
+            const list = drag.kind === 'label' ? data.labels : data.shapes;
+            const it = byId(list, drag.id); if (!it) return;
+            const w = drag.kind === 'shape' ? Math.max(1, it.w) : 1, h = drag.kind === 'shape' ? Math.max(1, it.h) : 1;
+            const nx = Math.min(data.cols - w, Math.max(0, drag.orig.x + p.x - drag.start.x));
+            const ny = Math.min(data.rows - h, Math.max(0, drag.orig.y + p.y - drag.start.y));
+            if (nx !== it.x || ny !== it.y) { it.x = nx; it.y = ny; drag.moved = true; render(); }
+          }
+        });
+        const finish = () => {
+          const d = drag; drag = null;
+          if (!d) return;
+          if (d.kind === 'paint' && d.changed) o.onChange('edit');
+          else if ((d.kind === 'label' || d.kind === 'shape') && d.moved) o.onChange('edit');
+          else if (d.kind === 'rect') {
+            const x = Math.min(d.a.x, d.b.x), y = Math.min(d.a.y, d.b.y), w = Math.abs(d.a.x - d.b.x) + 1, h = Math.abs(d.a.y - d.b.y) + 1;
+            if (w > 1 || h > 1) {
+              const s = { id: uid('sh'), x, y, w, h, color: 'black', text: '' };
+              data.shapes.push(s);
+              o.onChange('edit');
+              tool = 'select'; o.onTool && o.onTool(tool);
+              select({ type: 'shape', id: s.id });
+              return;
+            }
+          } else if (d.kind === 'token' && (d.at.x !== d.from.x || d.at.y !== d.from.y)) {
+            const t = byId(data.tokens, d.id);
+            if (t) {
+              if (!o.editable && data.cells[`${d.at.x},${d.at.y}`] === 'wall') { render(); return; }
+              if (o.editable) { t.x = d.at.x; t.y = d.at.y; t.at = Date.now(); o.onChange('move'); }
+              else { const prev = data.playerPos[t.id]; data.playerPos[t.id] = { x: d.at.x, y: d.at.y, at: Date.now() + 1e12 }; o.onMove(t, d.at.x, d.at.y, prev); }
+            }
+          }
+          render();
+        };
+        svg.addEventListener('pointerup', finish);
+        svg.addEventListener('pointercancel', finish);
+
+        return {
+          el: host,
+          setData(d) { data = normalize(d || {}); if (sel && !byId(sel.type === 'token' ? data.tokens : sel.type === 'shape' ? data.shapes : data.labels, sel.id)) { sel = null; o.onSelect(null); } if (!drag) render(); },
+          data: () => data,
+          render() { if (!drag) render(); },
+          busy: () => Boolean(drag),
+          setTool(t) { tool = t; if (t !== 'ruler') ruler = null; render(); },
+          tool: () => tool,
+          selected: () => sel,
+          select,
+          clearRuler() { ruler = null; render(); },
+          zoom(step) { cell = Math.min(64, Math.max(16, cell + step * 8)); render(); return cell; },
+          cellSize: () => cell,
+          deleteSelected() {
+            if (!sel || !o.editable) return false;
+            const key = sel.type === 'token' ? 'tokens' : sel.type === 'shape' ? 'shapes' : 'labels';
+            data[key] = data[key].filter(x => x.id !== sel.id);
+            if (sel.type === 'token') delete data.playerPos[sel.id];
+            select(null);
+            o.onChange('edit');
+            return true;
+          },
+          // first free square near the middle of what's on screen
+          freeCell() {
+            const taken = new Set(data.tokens.map(t => { const p = posOf(t, data.playerPos); return `${p.x},${p.y}`; }));
+            const cx = Math.floor((scroller.scrollLeft + scroller.clientWidth / 2) / cell), cy = Math.floor((scroller.scrollTop + scroller.clientHeight / 2) / cell);
+            for (let r = 0; r < Math.max(data.cols, data.rows); r++) {
+              for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+                if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+                const p = { x: cx + dx, y: cy + dy };
+                if (inside(p) && !taken.has(`${p.x},${p.y}`) && data.cells[`${p.x},${p.y}`] !== 'wall') return p;
+              }
+            }
+            return { x: 0, y: 0 };
+          }
+        };
+      }
+      return { create, normalize, posOf, distance, COLORS, SHAPES, defaultShape, uid, initials };
+    })();
+    /* BATTLEMAP:END */
+
+    // ---- Battlemaps (GM) ----
+    // Several maps per campaign; one can be live for players. Players move their own tokens through
+    // player_move_token (kept in data.playerPos); everything else is edited here and autosaved.
+    const mapItems = () => app.items.filter(i => i.kind === 'map').sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0));
+    const MAP_KEY = 'cp_portal_map_v1';
+    const MAP_TOOLS = [['select', 'MOVE'], ['ruler', 'RULER'], ['wall', 'WALL'], ['cover', 'COVER'], ['erase', 'ERASE'], ['rect', 'AREA'], ['label', 'LABEL']];
+    const TOKEN_COLORS = [['', 'Auto'], ['green', 'Green'], ['red', 'Red'], ['grey', 'Grey'], ['black', 'Black']];
+    function currentMap() {
+      const maps = mapItems();
+      if (!maps.length) return null;
+      let id = app.mapId;
+      if (!id) { try { id = JSON.parse(localStorage.getItem(MAP_KEY) || '{}')[app.selectedId]; } catch (_) { /* storage off */ } }
+      return maps.find(m => m.id === id) || maps.find(m => m.data.live === true) || maps[0];
+    }
+    function pickMap(id) {
+      app.mapId = id;
+      try { const all = JSON.parse(localStorage.getItem(MAP_KEY) || '{}'); all[app.selectedId] = id; localStorage.setItem(MAP_KEY, JSON.stringify(all)); } catch (_) { /* storage off */ }
+      renderMapTab(true);
+    }
+    function mapTokenInfo(t) {
+      if (t.kind === 'pc') {
+        const ch = app.characters.find(c => c.sheetId === t.sheetId);
+        const hp = (app.partyHp || {})[t.sheetId] || {};
+        return { name: ch ? ch.handle : 'Character', hp: hp.hp, hpMax: hp.hpMax };
+      }
+      if (t.kind === 'npc') {
+        const n = findItem(t.npcId);
+        if (!n) return { name: 'NPC (deleted)' };
+        const h = npcHpInfo(n.data);
+        return { name: String(n.data.name || '').trim() || 'Unnamed NPC', att: n.data.attitude, hp: h.hp, hpMax: h.max };
+      }
+      return {};
+    }
+    function renderMapTab(rebuild) {
+      const box = document.getElementById('mapBody');
+      if (!box) return;
+      if (app.itemsFor !== app.selectedId) { box.innerHTML = '<section class="red-box"><div class="p-3"><p class="empty-note">Loading…</p></div></section>'; return; }
+      if (app.itemsError) { box.innerHTML = `<section class="red-box"><div class="p-3"><p class="portal-msg bad">${escapeHtml(app.itemsError)}</p></div></section>`; return; }
+      const m = currentMap();
+      const btn = 'class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black"';
+      if (!m) {
+        app.bm = null;
+        box.innerHTML = `<section class="red-box">
+            <div class="section-bar"><div class="section-bar-title"><span>BATTLEMAPS</span></div>
+              <div class="section-bar-meta"><button type="button" onclick="newMap()" ${btn}>+ NEW MAP</button></div></div>
+            <div class="p-3"><p class="empty-note">No maps yet.</p></div>
+          </section>`;
+        return;
+      }
+      if (!rebuild && app.bm && document.getElementById('bmHost') && app.bmFor === m.id) {
+        app.bm.setData(m.data);
+        renderMapBar(); renderMapSide();
+        return;
+      }
+      const maps = mapItems();
+      box.innerHTML = `<section class="red-box map-box">
+          <div class="section-bar">
+            <div class="section-bar-title"><span>MAP · ${escapeHtml(String(m.data.name || '').trim().toUpperCase() || 'UNTITLED')}</span></div>
+            <div class="section-bar-meta" id="mapBarMeta"></div>
+          </div>
+          <div class="bm-maps"><select class="field-input bm-map-select" aria-label="Map" onchange="pickMap(this.value)">${maps.map(x => `<option value="${escapeHtml(x.id)}" ${x.id === m.id ? 'selected' : ''}>${escapeHtml(String(x.data.name || '').trim() || 'Untitled map')}${x.data.live === true ? ' · LIVE' : ''}</option>`).join('')}</select></div>
+          <div class="bm-toolbar" id="mapTools"></div>
+          <div class="bm-layout">
+            <div id="bmHost" class="bm-host"></div>
+            <aside id="bmSide" class="bm-side"></aside>
+          </div>
+        </section>`;
+      app.bmFor = m.id;
+      app.bm = Battlemap.create(document.getElementById('bmHost'), {
+        editable: true, cell: app.mapCell || 32,
+        tokenInfo: mapTokenInfo,
+        canMove: () => true,
+        onChange: () => { scheduleSave(m); renderMapSide(); },
+        onSelect: () => renderMapSide(),
+        onTool: () => renderMapTools()
+      });
+      app.bm.setData(m.data);
+      renderMapBar(); renderMapTools(); renderMapSide();
+      loadPartyHp();
+    }
+    function renderMapBar() {
+      const m = currentMap(); const el = document.getElementById('mapBarMeta');
+      if (!m || !el) return;
+      const btn = 'class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black"';
+      el.innerHTML = `${m.data.live === true
+          ? `<button type="button" onclick="setMapLive(false)" class="map-live is-on" title="Players can see this map">&#9679; LIVE</button>`
+          : `<button type="button" onclick="setMapLive(true)" class="map-live">SHOW TO PLAYERS</button>`}
+        <button type="button" onclick="newMap()" ${btn}>+ NEW</button>
+        <button type="button" onclick="renameMap()" ${btn}>RENAME</button>
+        <button type="button" onclick="deleteMap()" ${btn}>DELETE</button>`;
+    }
+    function renderMapTools() {
+      const el = document.getElementById('mapTools'); const m = currentMap();
+      if (!el || !app.bm || !m) return;
+      const t = app.bm.tool();
+      el.innerHTML = `<div class="bm-tools" role="toolbar" aria-label="Map tools">${MAP_TOOLS.map(([k, label]) => `<button type="button" class="bm-tool${t === k ? ' is-on' : ''}" aria-pressed="${t === k}" onclick="setMapTool('${k}')">${label}</button>`).join('')}</div>
+        <div class="bm-tools">
+          <button type="button" class="step-btn" onclick="mapZoom(-1)" aria-label="Zoom out">&minus;</button>
+          <button type="button" class="step-btn is-plus" onclick="mapZoom(1)" aria-label="Zoom in">+</button>
+          <label class="bm-size">SIZE <input type="number" class="field-input" min="5" max="80" value="${escapeHtml(m.data.cols)}" aria-label="Columns" onchange="setMapSize('cols', this.value)" /> &times; <input type="number" class="field-input" min="5" max="80" value="${escapeHtml(m.data.rows)}" aria-label="Rows" onchange="setMapSize('rows', this.value)" /></label>
+        </div>`;
+    }
+    function setMapTool(t) { if (app.bm) { app.bm.setTool(t); renderMapTools(); } }
+    function mapZoom(step) { if (app.bm) app.mapCell = app.bm.zoom(step); }
+    function setMapSize(key, v) {
+      const m = currentMap(); if (!m) return;
+      m.data[key] = Math.min(80, Math.max(5, Math.round(Number(v)) || m.data[key]));
+      const d = Battlemap.normalize(m.data);
+      // pull anything left outside back onto the map
+      d.tokens.forEach(t => { t.x = Math.min(d.cols - 1, Number(t.x) || 0); t.y = Math.min(d.rows - 1, Number(t.y) || 0); });
+      Object.keys(d.playerPos).forEach(k => { const p = d.playerPos[k]; p.x = Math.min(d.cols - 1, p.x); p.y = Math.min(d.rows - 1, p.y); });
+      d.labels.forEach(l => { l.x = Math.min(d.cols - 1, l.x); l.y = Math.min(d.rows - 1, l.y); });
+      d.shapes.forEach(s => { s.w = Math.min(s.w, d.cols); s.h = Math.min(s.h, d.rows); s.x = Math.min(d.cols - s.w, s.x); s.y = Math.min(d.rows - s.h, s.y); });
+      Object.keys(d.cells).forEach(k => { const [x, y] = k.split(',').map(Number); if (x >= d.cols || y >= d.rows) delete d.cells[k]; });
+      scheduleSave(m);
+      app.bm.setData(m.data); renderMapTools();
+    }
+    function renderMapSide() {
+      const el = document.getElementById('bmSide'); const m = currentMap();
+      if (!el || !app.bm || !m) return;
+      const d = m.data, sel = app.bm.selected();
+      const key = sel ? `${sel.type}:${sel.id}` : '';
+      // typing in this panel: don't redraw under the cursor
+      if (el.dataset.key === key && el.contains(document.activeElement) && document.activeElement.matches('input[type=text], textarea')) return;
+      el.dataset.key = key;
+      const panel = (title, body) => `<div class="bm-panel"><div class="bm-panel-bar">${title}</div><div class="bm-panel-body">${body}</div></div>`;
+      const field = (label, inner) => `<label class="f-field"><span class="f-label">${label}</span>${inner}</label>`;
+      const opts = (list, v) => list.map(([k, l]) => `<option value="${k}" ${k === (v || '') ? 'selected' : ''}>${l}</option>`).join('');
+      const remove = `<button type="button" class="btn-outline f-open" onclick="mapDeleteSelected()">REMOVE</button>`;
+      if (sel && sel.type === 'token') {
+        const t = d.tokens.find(x => x.id === sel.id); if (!t) { el.innerHTML = ''; return; }
+        const info = mapTokenInfo(t);
+        const link = t.kind === 'pc' ? `<div class="bm-link"><span class="chip chip-line">Player</span> ${escapeHtml(info.name)}</div>`
+          : t.kind === 'npc' ? `<div class="bm-link"><span class="chip chip-line">NPC</span> ${findItem(t.npcId) ? `<button type="button" class="chip chip-btn" onclick="openItem('${escapeHtml(t.npcId)}')">${escapeHtml(info.name)}</button>` : escapeHtml(info.name)}</div>` : '';
+        const hp = Number(info.hpMax) > 0 ? `<div class="bm-hpline"><div class="hp-bar ${(Number(info.hp) || 0) <= 0 ? 'is-down' : (Number(info.hp) || 0) < Number(info.hpMax) / 2 ? 'is-low' : ''}"><i style="width:${Math.max(0, Math.min(100, (Number(info.hp) || 0) / Number(info.hpMax) * 100))}%"></i><span>${Number(info.hp) || 0}/${Number(info.hpMax)} HP</span></div></div>` : '';
+        el.innerHTML = panel('TOKEN', `${link}${hp}
+          ${field(t.kind === 'other' ? 'Name' : 'Label (optional)', `<input type="text" class="field-input" value="${escapeHtml(t.label || '')}" placeholder="${escapeHtml(t.kind === 'other' ? 'Token' : info.name || '')}" oninput="mapEditSel('label', this.value)" />`)}
+          <div class="bm-two">
+            ${field('Shape', `<select class="field-input" onchange="mapEditSel('shape', this.value)">${opts(Battlemap.SHAPES, t.shape || Battlemap.defaultShape(t.kind))}</select>`)}
+            ${field('Colour', `<select class="field-input" onchange="mapEditSel('color', this.value)">${opts(TOKEN_COLORS, t.color)}</select>`)}
+          </div>
+          <label class="bm-check"><input type="checkbox" ${t.hidden ? 'checked' : ''} onchange="mapEditSel('hidden', this.checked)" /> Hidden from players</label>
+          <div class="bm-actions">${remove}</div>`);
+      } else if (sel && sel.type === 'shape') {
+        const s = d.shapes.find(x => x.id === sel.id); if (!s) { el.innerHTML = ''; return; }
+        el.innerHTML = panel('AREA', `${field('Name', `<input type="text" class="field-input" value="${escapeHtml(s.text || '')}" oninput="mapEditSel('text', this.value)" />`)}
+          <div class="bm-two">
+            ${field('Width', `<input type="number" min="1" max="${d.cols}" class="field-input" value="${s.w}" onchange="mapEditSel('w', this.value)" />`)}
+            ${field('Height', `<input type="number" min="1" max="${d.rows}" class="field-input" value="${s.h}" onchange="mapEditSel('h', this.value)" />`)}
+          </div>
+          ${field('Colour', `<select class="field-input" onchange="mapEditSel('color', this.value)">${opts(TOKEN_COLORS.slice(1), s.color || 'black')}</select>`)}
+          <div class="bm-actions">${remove}</div>`);
+      } else if (sel && sel.type === 'label') {
+        const l = d.labels.find(x => x.id === sel.id); if (!l) { el.innerHTML = ''; return; }
+        el.innerHTML = panel('LABEL', `${field('Text', `<input type="text" class="field-input" value="${escapeHtml(l.text || '')}" oninput="mapEditSel('text', this.value)" />`)}
+          <div class="bm-actions">${remove}</div>`);
+      } else {
+        const onMap = new Set(d.tokens.filter(t => t.kind === 'pc').map(t => t.sheetId));
+        const pcs = app.characters.filter(c => c.sheetId && !onMap.has(c.sheetId));
+        const npcs = npcItems();
+        const list = d.tokens.map(t => {
+          const info = mapTokenInfo(t);
+          return `<li><button type="button" class="bm-tok-row" onclick="mapSelectToken('${escapeHtml(t.id)}')">
+              <span class="bm-tok-dot k-${escapeHtml(t.kind)}"></span>${escapeHtml(String(t.label || '').trim() || info.name || 'Token')}${t.hidden ? ' <span class="chip chip-line">Hidden</span>' : ''}</button></li>`;
+        }).join('');
+        el.innerHTML = panel('ADD TOKEN', `<div class="bm-add">
+            <select id="mapAddPick" class="field-input" aria-label="Token to add">
+              ${pcs.length ? `<optgroup label="Players">${pcs.map(c => `<option value="pc:${escapeHtml(c.sheetId)}">${escapeHtml(c.handle)}</option>`).join('')}</optgroup>` : ''}
+              ${npcs.length ? `<optgroup label="NPCs">${npcs.map(n => `<option value="npc:${escapeHtml(n.id)}">${escapeHtml(String(n.data.name || '').trim() || 'Unnamed NPC')}</option>`).join('')}</optgroup>` : ''}
+              <optgroup label="Other"><option value="other:">Marker</option></optgroup>
+            </select>
+            <button type="button" class="btn-red f-open" onclick="mapAddToken()">+ ADD</button>
+          </div>`) + panel(`TOKENS <b>${d.tokens.length}</b>`, d.tokens.length ? `<ul class="bm-tok-list">${list}</ul>` : '<p class="empty-note">None yet.</p>');
+      }
+    }
+    function mapSelectToken(id) { if (app.bm) app.bm.select({ type: 'token', id }); }
+    function mapDeleteSelected() { if (app.bm) app.bm.deleteSelected(); }
+    function mapEditSel(key, value) {
+      const m = currentMap(); if (!m || !app.bm) return;
+      const sel = app.bm.selected(); if (!sel) return;
+      const d = m.data;
+      const it = (sel.type === 'token' ? d.tokens : sel.type === 'shape' ? d.shapes : d.labels).find(x => x.id === sel.id);
+      if (!it) return;
+      if (key === 'w' || key === 'h') {
+        const max = key === 'w' ? d.cols - it.x : d.rows - it.y;
+        it[key] = Math.min(max, Math.max(1, Math.round(Number(value)) || 1));
+      } else if (key === 'hidden') it.hidden = Boolean(value);
+      else it[key] = String(value).slice(0, 80);
+      if (key === 'color' && !value) delete it.color;
+      scheduleSave(m);
+      app.bm.render();
+      if (key !== 'label' && key !== 'text') renderMapSide();
+    }
+    function mapAddToken() {
+      const m = currentMap(); const pick = document.getElementById('mapAddPick');
+      if (!m || !app.bm || !pick) return;
+      const [kind, ref] = pick.value.split(':');
+      const p = app.bm.freeCell();
+      const t = { id: Battlemap.uid('tk'), kind, x: p.x, y: p.y, at: Date.now() };
+      if (kind === 'pc') t.sheetId = ref;
+      else if (kind === 'npc') {
+        t.npcId = ref;
+        // more than one of the same NPC: number them
+        const same = m.data.tokens.filter(x => x.kind === 'npc' && x.npcId === ref).length;
+        if (same) t.label = `${String(findItem(ref)?.data.name || 'NPC').trim()} ${same + 1}`;
+      } else t.label = 'Marker';
+      m.data.tokens.push(t);
+      scheduleSave(m);
+      app.bm.setData(m.data);
+      app.bm.select({ type: 'token', id: t.id });
+    }
+    async function newMap() {
+      const name = String(await uiPrompt('NEW MAP', 'Map name', '', 'CREATE') || '').trim();
+      if (!name) return;
+      const c = selectedCampaign(); if (!c) return;
+      const sort = app.items.reduce((mx, i) => Math.max(mx, Number(i.sort_order) || 0), 0) + 1;
+      const fresh = { name, live: false, cols: 30, rows: 20, cells: {}, shapes: [], labels: [], tokens: [], playerPos: {} };
+      const { data: row, error } = await app.client.from('campaign_items').insert({ campaign_id: c.id, kind: 'map', data: fresh, sort_order: sort }).select('id, kind, data, sort_order, updated_at').single();
+      if (error) { showToast(itemsErrText(error), true); return; }
+      if (app.selectedId !== c.id) return;
+      app.items.push({ ...row, data: row.data || fresh });
+      updateTabCounts();
+      pickMap(row.id);
+    }
+    async function renameMap() {
+      const m = currentMap(); if (!m) return;
+      const name = String(await uiPrompt('RENAME MAP', 'Map name', m.data.name || '', 'RENAME') || '').trim();
+      if (!name) return;
+      m.data.name = name; scheduleSave(m); renderMapTab(true);
+    }
+    async function deleteMap() {
+      const m = currentMap(); if (!m) return;
+      if (!await uiConfirm('DELETE MAP', `Delete ${String(m.data.name || '').trim() || 'this map'}? This can't be undone.`, 'DELETE')) return;
+      clearTimeout(app.saveTimers[m.id]); delete app.saveTimers[m.id];
+      const { error } = await app.client.from('campaign_items').delete().eq('id', m.id);
+      if (error) { showToast(itemsErrText(error), true); return; }
+      app.items = app.items.filter(i => i.id !== m.id);
+      app.mapId = null; app.bm = null;
+      notifyPlayers(); updateTabCounts(); renderMapTab(true);
+    }
+    function setMapLive(on) {
+      const m = currentMap(); if (!m) return;
+      mapItems().forEach(x => {
+        const want = on && x.id === m.id;
+        if ((x.data.live === true) !== want) { x.data.live = want; scheduleSave(x); }
+      });
+      showToast(on ? `${String(m.data.name || '').trim() || 'Map'} is showing to players.` : 'Map hidden from players.');
+      renderMapTab(true);
+    }
+    async function loadPartyHp() {
+      const c = selectedCampaign(); if (!c || !app.client) return;
+      try {
+        const { data, error } = await app.client.rpc('campaign_party_hp', { p_campaign_id: c.id });
+        if (error || app.selectedId !== c.id) return;
+        const next = {};
+        (Array.isArray(data) ? data : []).forEach(r => { if (r && r.sheetId) next[r.sheetId] = { hp: r.hp, hpMax: r.hpMax }; });
+        const changed = JSON.stringify(next) !== JSON.stringify(app.partyHp || {});
+        app.partyHp = next;
+        if (changed && app.bm) { app.bm.render(); renderMapSide(); }
+      } catch (_) { /* older database: no HP on tokens */ }
+    }
+    // players' token moves: pick up the newer positions without touching anything else
+    async function refreshMapMoves() {
+      const c = selectedCampaign(); if (!c || app.itemsFor !== c.id) return;
+      const maps = mapItems().filter(m => m.data.live === true);
+      if (!maps.length) return;
+      try {
+        const { data, error } = await app.client.from('campaign_items').select('id, data').in('id', maps.map(m => m.id));
+        if (error || app.selectedId !== c.id) return;
+        let changed = false;
+        (data || []).forEach(row => {
+          const m = findItem(row.id); const remote = row.data && row.data.playerPos;
+          if (!m || !remote || typeof remote !== 'object') return;
+          m.data.playerPos = m.data.playerPos && typeof m.data.playerPos === 'object' ? m.data.playerPos : {};
+          Object.keys(remote).forEach(k => {
+            const mine = m.data.playerPos[k];
+            if (!mine || (Number(remote[k].at) || 0) > (Number(mine.at) || 0)) { m.data.playerPos[k] = remote[k]; changed = true; }
+          });
+        });
+        if (changed && app.bm && !app.bm.busy()) { app.bm.setData(currentMap().data); renderMapSide(); }
+      } catch (_) { /* try again next time */ }
     }
 
     // Search: every typed word has to match the start of a word ("tech" finds Tech, not Medtech;
@@ -1296,7 +1866,11 @@
         try { if (app.liveChannel) app.client.removeChannel(app.liveChannel); } catch (_) { /* already gone */ }
         app.liveFor = campaignId;
         app.liveChannel = null;
-        try { app.liveChannel = app.client.channel(`campaign-live-${campaignId}`); app.liveChannel.subscribe(); } catch (_) { app.liveChannel = null; }
+        try {
+          app.liveChannel = app.client.channel(`campaign-live-${campaignId}`)
+            .on('broadcast', { event: 'changed' }, msg => { if (msg && msg.payload && msg.payload.map && app.selectedId === campaignId) refreshMapMoves(); }); // a player moved
+          app.liveChannel.subscribe();
+        } catch (_) { app.liveChannel = null; }
       }
       return app.liveChannel;
     }
@@ -1717,6 +2291,11 @@
     }
     document.addEventListener('keydown', e => {
       if (dialogResolve && e.key === 'Escape') { e.preventDefault(); dialogDone(false); return; }
+      // map: Delete removes what's selected, Escape clears the ruler / selection
+      if (app.tab === 'map' && app.bm && !app.editingId && !dialogResolve && !e.target.closest('input, textarea, select')) {
+        if ((e.key === 'Delete' || e.key === 'Backspace') && app.bm.deleteSelected()) { e.preventDefault(); return; }
+        if (e.key === 'Escape' && (app.bm.selected() || app.bm.tool() === 'ruler')) { app.bm.clearRuler(); app.bm.select(null); return; }
+      }
       if (document.getElementById('viewer').classList.contains('hidden')) {
         if (e.key === 'Escape' && !document.getElementById('contactPicker').classList.contains('hidden')) { closeContactPicker(); return; }
         if (e.key === 'Escape' && app.editingId) { closeItem(); return; }
@@ -1751,7 +2330,7 @@
     // ---------------------------------------------------------------------
     function startRefreshing() {
       clearInterval(app.refreshTimer);
-      app.refreshTimer = setInterval(() => { if (app.user && !document.hidden) { loadCharacters(true); if (app.tab === 'npcs' || app.editingId) loadPlayerContacts(true); } }, 10000);
+      app.refreshTimer = setInterval(() => { if (app.user && !document.hidden) { loadCharacters(true); if (app.tab === 'npcs' || app.editingId) loadPlayerContacts(true); if (app.tab === 'map') { loadPartyHp(); refreshMapMoves(); } } }, 10000);
     }
     document.addEventListener('visibilitychange', () => {
       if (document.hidden || !app.user) return;
