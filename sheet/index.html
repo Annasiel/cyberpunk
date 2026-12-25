@@ -1385,7 +1385,7 @@
           </div>
         </div>
         <div class="p-3">
-          <div id="cybergearList" class="p-2 space-y-2"></div>
+          <div id="cybergearList" class="space-y-2"></div>
         </div>
       </section>
 
@@ -11416,17 +11416,19 @@
       const options = (values, chosen) => values.map(v => `<option value="${v}" ${v === chosen ? 'selected' : ''}>${v}</option>`).join('');
       const label = (text) => `<label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">${text}</label>`;
       box.innerHTML = list.map((a, idx) => `
-        <div class="dark-box item-card">
-          <div class="sub-section-bar item-head">
-            <select onchange="updateAmmo(${idx}, 'caliber', this.value)" class="field-input flex-1 w-full" aria-label="Ammo">${options(AMMO_CALIBERS, a.caliber)}</select>
-            <button type="button" onclick="removeAmmo(${idx})" class="${CARD_X_CLASS}" title="Remove ammo" aria-label="Remove ammo">\u00d7</button>
-          </div>
-          <div class="item-body">
-            <div class="ammo-line">
-              <div>${label('TYPE')}<select onchange="updateAmmo(${idx}, 'type', this.value)" class="field-input w-full text-[11px]" aria-label="Ammo type">${options(AMMO_TYPES, a.type)}</select></div>
-              <div>${label('QTY')}<input id="ammoQty_${idx}" type="number" min="0" value="${Number(a.qty) || 0}" oninput="updateAmmo(${idx}, 'qty', this.value)" class="field-input w-full text-center font-bold" /></div>
+        <div class="grid grid-cols-2 md:grid-cols-12 gap-1.5 items-end text-[13px] border-b border-gray-300 pb-2">
+          <div class="md:col-span-3">${label('AMMO')}<select onchange="updateAmmo(${idx}, 'caliber', this.value)" class="field-input w-full text-[11px]">${options(AMMO_CALIBERS, a.caliber)}</select></div>
+          <div class="md:col-span-3">${label('TYPE')}<select onchange="updateAmmo(${idx}, 'type', this.value)" class="field-input w-full text-[11px]">${options(AMMO_TYPES, a.type)}</select></div>
+          <div class="col-span-2 md:col-span-2">${label('QTY')}
+            <div class="flex items-center gap-1">
+              <input id="ammoQty_${idx}" type="number" min="0" value="${Number(a.qty) || 0}" oninput="updateAmmo(${idx}, 'qty', this.value)" class="field-input w-full text-center font-bold" />
             </div>
-            <div><input type="text" value="${escapeHtml(a.notes || '')}" placeholder="Notes..." aria-label="Notes" oninput="updateAmmo(${idx}, 'notes', this.value)" class="field-input w-full" /></div>
+          </div>
+          <div class="col-span-2 md:col-span-4">${label('NOTES')}
+            <div class="flex items-center gap-1.5">
+              <input type="text" value="${escapeHtml(a.notes || '')}" placeholder="Notes..." oninput="updateAmmo(${idx}, 'notes', this.value)" class="field-input flex-1 min-w-0" />
+              <button type="button" onclick="removeAmmo(${idx})" class="btn-remove-x shrink-0 no-print" title="Remove ammo">×</button>
+            </div>
           </div>
         </div>`).join('');
       enhanceAllSelects(box);
