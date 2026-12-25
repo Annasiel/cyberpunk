@@ -913,9 +913,9 @@
                     <div class="sub-section-bar flex-wrap gap-1.5 px-2">
                       <span class="whitespace-nowrap">CHIPWARE &amp; CHIPS</span>
                       <div class="flex items-center gap-1 shrink-0">
-                        <span id="skillChipSocketCounter" class="sub-section-badge">0/0 SOCKETS</span>
                         <button type="button" onclick="addSkillChip('chipware')" class="bg-netred-crimson text-white px-1.5 py-0.5 text-[11px] font-black uppercase whitespace-nowrap hover:bg-black no-print">+ CHIPWARE</button>
                         <button type="button" onclick="addSkillChip('skill')" class="bg-netred-crimson text-white px-1.5 py-0.5 text-[11px] font-black uppercase whitespace-nowrap hover:bg-black no-print">+ SKILL CHIP</button>
+                        <span id="skillChipSocketCounter" class="sub-section-badge">0/0 SOCKETS</span>
                       </div>
                     </div>
                     <div id="skillChipsList" class="p-2 space-y-1.5"></div>
@@ -1093,9 +1093,9 @@
             <span>TECH GEAR</span>
           </div>
           <div class="section-bar-meta">
-            <span id="cybergearCountBadge" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">0 EQUIPPED</span>
             <button type="button" onclick="gearModal.open()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
             <button type="button" onclick="addCybergearEntry()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD</button>
+            <span id="cybergearCountBadge" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">0 EQUIPPED</span>
           </div>
         </div>
         <div class="p-3">
@@ -1126,8 +1126,8 @@
             <span>ACPA</span>
           </div>
           <div class="section-bar-meta">
-            <span id="acpaBadge" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">NONE</span>
             <button type="button" onclick="addAcpa()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD ACPA</button>
+            <span id="acpaBadge" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">NONE</span>
           </div>
         </div>
         <div class="p-3" id="acpaBody"></div>
@@ -1143,10 +1143,10 @@
             <span>NETRUNNER<span class="bar-long"> // CYBERDECK, PROGRAMS &amp; HARDWARE</span></span>
           </div>
           <div class="section-bar-meta">
+            <button type="button" onclick="addCyberdeck()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>CYBERDECK</button>
             <span class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">
               INTERFACE: <span id="netrunnerInterfaceDisplay" class="text-[#ffcccc]">0</span> &bull; NET ACTIONS: <span id="netrunnerActionsDisplay" class="text-[#ffcccc]">0</span>
             </span>
-            <button type="button" onclick="addCyberdeck()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ <span class="bar-long">Add </span>CYBERDECK</button>
           </div>
         </div>
         <div class="p-3 bg-white">
@@ -1157,8 +1157,8 @@
                 <div class="sub-section-bar">
                   <span>PROGRAM<span class="bar-long"> &amp; HARDWARE STORAGE</span></span>
                   <div class="flex items-center gap-1.5">
-                    <span id="netrunnerStorageCount" class="sub-section-badge">0 ITEMS</span>
                     <button type="button" onclick="addNetrunnerStorageItem()" class="bg-netred-crimson text-white px-1.5 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD ITEM</button>
+                    <span id="netrunnerStorageCount" class="sub-section-badge">0 ITEMS</span>
                   </div>
                 </div>
                 <div class="px-2 py-1 bg-white border-b border-gray-300 text-[11px] font-bold uppercase text-netred-muted">
@@ -1178,10 +1178,10 @@
             <span>EXEC<span class="bar-long"> // TEAMWORK &amp; CORPORATE TEAM MEMBERS</span></span>
           </div>
           <div class="section-bar-meta">
+            <button type="button" onclick="addExecTeamMember()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD TEAM MEMBER</button>
             <span class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">
               TEAMWORK: <span id="execTeamworkDisplay" class="text-[#ffcccc]">0</span><span id="execMaxMembersDisplay" class="hidden">0</span>
             </span>
-            <button type="button" onclick="addExecTeamMember()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD TEAM MEMBER</button>
           </div>
         </div>
         <div class="p-3 bg-white space-y-3">
@@ -1200,10 +1200,10 @@
             <span>NOMAD<span class="bar-long"> // MOTO &amp; FAMILY MOTORPOOL</span></span>
           </div>
           <div class="section-bar-meta">
+            <button type="button" onclick="addNomadVehicle()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD VEHICLE</button>
             <span class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">
               MOTO: <span id="nomadMotoDisplay" class="text-[#ffcccc]">0</span><span id="nomadMaxAllocDisplay" class="hidden">0</span>
             </span>
-            <button type="button" onclick="addNomadVehicle()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD VEHICLE</button>
           </div>
         </div>
         <div class="p-3 bg-white space-y-3">
@@ -1235,8 +1235,8 @@
               <span>CONTACTS</span>
             </div>
             <div class="section-bar-meta">
-              <span id="contactsCount" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">0</span>
               <button type="button" onclick="addContact()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD CONTACT</button>
+              <span id="contactsCount" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">0</span>
             </div>
           </div>
           <div id="contactsList" class="p-3 space-y-2"></div>

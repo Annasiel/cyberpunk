@@ -3140,7 +3140,7 @@ html body .cloud-row button:not([class]):not(#_):not(#__):not(#___):not(#____):n
 html body .entity-add-group button:not([class]):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
 html body .card-quick-actions button:not([class]):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled) { background: #000 !important; border-color: #000 !important; color: #fff !important; }
 html body .btn-dark:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
-html body .bg-netred-border.text-white:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body button.bg-netred-border.text-white:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
 html body .cp-auth-x:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
 html body .cloud-close:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
 html body .portrait-remove:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
@@ -3148,7 +3148,7 @@ html body .bar-btn:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______
 html body .sheet-tab.home-tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled), html body .sheet-tab.home-tab:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled)::before { background: #b20000 !important; color: #fff !important; }
 html body .btn-red:not(.wpn-tab):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
 html body .btn-primary:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
-html body .bg-netred-crimson.text-white:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
+html body button.bg-netred-crimson.text-white:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
 html body .cp-auth-red:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled) { background: #000 !important; border-color: #000 !important; color: #fff !important; }
 html.theme-dark body .sheet-tab:not(.home-tab):not([aria-selected="true"]):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled),
 html.theme-dark body .lg-tab:not(.sel):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):hover:not(:disabled) { color: #fff !important; }
