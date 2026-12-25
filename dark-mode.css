@@ -400,9 +400,9 @@ html.theme-dark .tag.red:where(body.page-home, body.page-home *) { background: #
   }
   html.theme-dark .theme-toggle:where(body.page-netarch, body.page-netarch *) .tt-icon { color: #ffd36b; }
   /* fields + buttons */
-  html.theme-dark :where(input, select, textarea):where(body.page-netarch, body.page-netarch *) { background: var(--dm-field); color: var(--dm-ink); }
-  html.theme-dark :where(input, textarea):focus:where(body.page-netarch, body.page-netarch *) { background: #1c1012; box-shadow: inset 0 -2px 0 var(--dm-red-text); }
-  html.theme-dark input:where(body.page-netarch, body.page-netarch *)::placeholder,
+  html.theme-dark :where(input:not(.cp-select-search), select, textarea):where(body.page-netarch, body.page-netarch *) { background: var(--dm-field); color: var(--dm-ink); }
+  html.theme-dark :where(input:not(.cp-select-search), textarea):focus:where(body.page-netarch, body.page-netarch *) { background: #1c1012; box-shadow: inset 0 -2px 0 var(--dm-red-text); }
+  html.theme-dark input:where(:not(.cp-select-search)):where(body.page-netarch, body.page-netarch *)::placeholder,
 html.theme-dark textarea:where(body.page-netarch, body.page-netarch *)::placeholder { color: #6e6e78; }
   html.theme-dark :where(button):where(body.page-netarch, body.page-netarch *) { background: #1c1c21; color: var(--dm-ink); border-color: #55555f; }
   html.theme-dark :where(button:hover:not(:disabled)):where(body.page-netarch, body.page-netarch *) { background: var(--dm-ink); color: #111111; border-color: var(--dm-ink); }
@@ -697,7 +697,6 @@ html.theme-dark #cloud-modal button.cloud-danger:hover:not(:disabled) { backgrou
 html.theme-dark #cloud-modal button.cloud-close, html.theme-dark #cloud-modal button.cloud-close:hover:not(:disabled) { background: #000; color: #fff; }
 
 /* ======================= DROPDOWNS: TYPE TO SEARCH ======================= */
-html.theme-dark body.page-netarch .cp-select-menu .cp-select-search { background: #0e0e11; color: #e9e9ec; }
 html.theme-dark .cp-select-menu .cp-select-item.is-active { background: #b20000; color: #fff; }
 
 /* ======================= CHARACTER SHEET: WEAPON CARDS ======================= */

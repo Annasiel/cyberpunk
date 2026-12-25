@@ -8,6 +8,8 @@
   <link rel="preconnect" href="https://uqunjccerypqfycyctjr.supabase.co" crossorigin />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/styles.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/dark-mode.css" />
+  <!-- built from tailwind.config.js by GitHub Actions; layered so this page's own styles keep priority over Tailwind's base styles -->
+  <style>@import url("https://annasiel.github.io/cyberpunk/tailwind.css") layer(tailwind);</style>
   <script>
     // Theme before first paint: same saved choice as the character sheet, else the device setting.
     (function () {
@@ -5203,7 +5205,7 @@
         menu.dataset.above = btn && menu.getBoundingClientRect().top < btn.getBoundingClientRect().top ? '1' : '0';
         input = document.createElement('input');
         input.type = 'text';
-        input.className = 'cp-select-search';
+        input.className = 'cp-select-search sticky top-0 z-[3] block box-border w-full h-[34px] max-sm:h-[40px] m-0 px-2 py-0 border-0 border-b-2 border-solid border-netred-crimson rounded-none outline-none shadow-none bg-inherit text-black font-mono text-[11px] max-sm:text-[16px] font-bold leading-[1.3] placeholder:text-black/35 [.theme-dark_&]:text-[#e9e9ec] [.theme-dark_&]:placeholder:text-[#e9e9ec]/35';
         input.placeholder = 'Type to search\u2026';
         input.autocomplete = 'off';
         input.spellcheck = false;

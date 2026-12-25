@@ -2642,7 +2642,7 @@
         menu.dataset.above = btn && menu.getBoundingClientRect().top < btn.getBoundingClientRect().top ? '1' : '0';
         input = document.createElement('input');
         input.type = 'text';
-        input.className = 'cp-select-search sticky top-0 z-[3] block box-border w-full h-[34px] max-sm:h-[40px] m-0 px-2 py-0 border-0 border-b-2 border-solid border-netred-crimson rounded-none outline-none shadow-none bg-white text-black font-mono text-[11px] font-bold leading-[1.3] placeholder:text-black/35 [.theme-dark_&]:text-[#e9e9ec] [.theme-dark_&]:placeholder:text-[#e9e9ec]/35'; // same look as the list items (Tailwind)
+        input.className = 'cp-select-search sticky top-0 z-[3] block box-border w-full h-[34px] max-sm:h-[40px] m-0 px-2 py-0 border-0 border-b-2 border-solid border-netred-crimson rounded-none outline-none shadow-none bg-inherit text-black font-mono text-[11px] font-bold leading-[1.3] placeholder:text-black/35 [.theme-dark_&]:text-[#e9e9ec] [.theme-dark_&]:placeholder:text-[#e9e9ec]/35'; // same look as the list items (Tailwind)
         input.placeholder = 'Type to search\u2026';
         input.autocomplete = 'off';
         input.spellcheck = false;

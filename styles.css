@@ -1250,7 +1250,9 @@ body:where(body.page-netarch, body.page-netarch *) {
       font-family: "Courier New", Courier, monospace;
       color: #000000;
       -webkit-font-smoothing: antialiased;
+      line-height: normal;
 }
+:where(svg, img, canvas, video):where(body.page-netarch *) { vertical-align: baseline; }
 .blueprint-canvas:where(body.page-netarch, body.page-netarch *) {
   min-height: 100vh;
       padding: 16px;
@@ -1268,7 +1270,7 @@ body:where(body.page-netarch, body.page-netarch *) {
       gap: 16px;
 }
 /* ---- Base fields & buttons (zero specificity so components can override) ---- */
-:where(input, select, textarea):where(body.page-netarch, body.page-netarch *) {
+:where(input:not(.cp-select-search), select, textarea):where(body.page-netarch, body.page-netarch *) {
   width: 100%;
       border: none;
       outline: none;
@@ -1279,12 +1281,12 @@ body:where(body.page-netarch, body.page-netarch *) {
       background: var(--field);
       color: #000000;
 }
-:where(input, textarea):focus:where(body.page-netarch, body.page-netarch *) {
+:where(input:not(.cp-select-search), textarea):focus:where(body.page-netarch, body.page-netarch *) {
   background: var(--tint);
       box-shadow: inset 0 -2px 0 var(--red);
 }
 :where(textarea):where(body.page-netarch, body.page-netarch *) { resize: vertical; line-height: 1.35; }
-input:where(body.page-netarch, body.page-netarch *)::placeholder,
+input:where(:not(.cp-select-search)):where(body.page-netarch, body.page-netarch *)::placeholder,
 textarea:where(body.page-netarch, body.page-netarch *)::placeholder { color: #9a9a9a; font-weight: normal; }
 input[type="number"]:where(body.page-netarch, body.page-netarch *) { text-align: center; appearance: textfield; -moz-appearance: textfield; }
 input[type="number"]:where(body.page-netarch, body.page-netarch *)::-webkit-inner-spin-button,
@@ -1957,7 +1959,7 @@ body:where(body.page-netarch, body.page-netarch *) { width: 100%; max-width: 100
   .sheet-tab.view-tab:where(body.page-netarch, body.page-netarch *) { flex-basis: calc(50% - 3px); }
   .sheet-tab-sep:where(body.page-netarch, body.page-netarch *) { display: none; }
   .sheet-tab:where(body.page-netarch, body.page-netarch *) { white-space: nowrap; }
-  :where(input, select, textarea):where(body.page-netarch, body.page-netarch *) { font-size: 16px; padding: 7px 8px; }
+  :where(input:not(.cp-select-search), select, textarea):where(body.page-netarch, body.page-netarch *) { font-size: 16px; padding: 7px 8px; }
   .key-input:where(body.page-netarch, body.page-netarch *) { font-size: 18px; }
   .cp-select-btn:where(body.page-netarch, body.page-netarch *) { font-size: 16px; min-height: 38px; padding: 8px 26px 8px 8px; }
   .cp-select-item:where(body.page-netarch, body.page-netarch *) { font-size: 16px; padding: 9px 10px; }
@@ -2770,12 +2772,11 @@ html.in-frame .sheet-tab.home-tab:where(body:is(.page-sheet,.page-portal,.page-p
 
 /* ======================= DROPDOWNS: TYPE TO SEARCH ======================= */
 /* the NET builder has no Tailwind: its search box keeps this rule; the other pages style it with classes */
-body.page-netarch .cp-select-menu .cp-select-search { position: sticky; top: 0; z-index: 3; display: block; box-sizing: border-box; width: 100%; height: 34px; padding: 4px 8px; border: 0; border-bottom: 2px solid #b20000; border-radius: 0; outline: 0; background: #fff; color: #111; font-family: inherit; font-size: 11px; font-weight: 700; }
 .cp-select-menu .cp-select-search ~ .cp-select-group-label { top: 34px; }
 .cp-select-menu [hidden] { display: none !important; }
 .cp-select-menu .cp-select-item.is-active { background: #b20000; color: #fff; }
 .cp-select-menu .cp-select-none { padding: 7px 8px; font-size: 11px; font-weight: 700; color: #777; }
-@media (max-width: 640px) { body.page-netarch .cp-select-menu .cp-select-search { height: 40px; } .cp-select-menu .cp-select-search ~ .cp-select-group-label { top: 40px; } }
+@media (max-width: 640px) { .cp-select-menu .cp-select-search ~ .cp-select-group-label { top: 40px; } }
 
 /* ======================= CHARACTER SHEET: WEAPON CARDS ======================= */
 /* Built like the cyberware blocks: black bar + red badge, grey body, white item rows */
