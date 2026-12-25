@@ -786,6 +786,7 @@ html.theme-dark .bm-cover:where(body.page-portal, body.page-player, body.page-po
 html.theme-dark .bm-label:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #e9e9ec; stroke: #1b1b20; }
 html.theme-dark .bm-label.is-sel:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #ff4d52; }
 html.theme-dark .bm-token:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-tok-body { stroke: #1b1b20; }
+html.theme-dark .bm-token:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-tok-body.is-black { stroke: #9a9aa3; }
 html.theme-dark .bm-token.is-mine:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-tok-body,
 html.theme-dark .bm-token.is-hidden:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-tok-body { stroke: #e9e9ec; }
 html.theme-dark .bm-ring:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { stroke: #ff4d52; }

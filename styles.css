@@ -828,7 +828,7 @@ textarea:where(body.page-sheet, body.page-sheet *),
   .ledger-row:where(body.page-sheet, body.page-sheet *) .lg-note { order: 4; flex: 1 1 65%; min-width: 0; }
   .ledger-row:where(body.page-sheet, body.page-sheet *) .lg-bal { order: 5; min-width: 0; }
 }
-.theme-toggle:where(body.page-sheet, body.page-sheet *) .tt-icon { display: inline-block; width: 1.1em; text-align: center; margin-right: 4px; }
+.theme-toggle:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .tt-icon { display: inline-block; width: 1.1em; text-align: center; font-size: 16px; line-height: 1; }
 .sheet-tabs-mobile:where(body.page-sheet, body.page-sheet *) { display: none; }
 /* no double-tap-zoom delay or grey flash on taps */
 button:where(body.page-sheet, body.page-sheet *),
@@ -2222,7 +2222,7 @@ button.char-swap-btn:where(body.page-netarch, body.page-netarch *) { flex-shrink
        Dark mode: same palette and switch as the character sheet's dark-mode.css.
        Every rule is scoped to html.theme-dark; PNG export always uses the light look.
        ===================================================================== */
-.theme-toggle:where(body.page-netarch, body.page-netarch *) .tt-icon { margin-right: 5px; }
+.theme-toggle:where(body.page-netarch, body.page-netarch *) .tt-icon { display: inline-block; width: 1.1em; text-align: center; font-size: 16px; line-height: 1; }
 
 /* ======================= CHARACTER SHEET: CAMPAIGN LINKS ======================= */
 /* Contacts linked to a campaign NPC */

@@ -50,7 +50,7 @@
           <button id="btn-jackout" type="button" class="sheet-tab gm-only" onclick="jackOutReset()">Jack-Out Reset</button>
           <button type="button" class="sheet-tab is-danger gm-only" onclick="resetArchitecture()">Clear Arch</button>
           <div class="tab-actions">
-            <button id="themeToggle" type="button" class="sheet-tab tab-action theme-toggle" onclick="toggleTheme()" aria-pressed="false" title="Switch to dark mode"><span class="tt-icon" aria-hidden="true">&#9790;</span><span class="tt-label">Dark</span></button>
+            <button id="themeToggle" type="button" class="sheet-tab tab-action theme-toggle" onclick="toggleTheme()" aria-pressed="false" title="Switch to dark mode" aria-label="Switch to dark mode"><span class="tt-icon" aria-hidden="true">&#9790;</span></button>
             <button id="btn-cloud" type="button" class="sheet-tab tab-action" onclick="openCloudFromTab()" title="Files, cloud saves and share link">Settings</button>
             <button id="btn-account" type="button" class="sheet-tab tab-action" onclick="netAccountTab()">Sign In</button>
           </div>
@@ -3714,11 +3714,11 @@
       const dark = document.documentElement.classList.contains('theme-dark');
       const btn = document.getElementById('themeToggle');
       if (!btn) return;
-      const icon = btn.querySelector('.tt-icon'), label = btn.querySelector('.tt-label');
+      const icon = btn.querySelector('.tt-icon');
       if (icon) icon.textContent = dark ? '\u2600' : '\u263E';
-      if (label) label.textContent = dark ? 'Light' : 'Dark';
       btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
       btn.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+      btn.setAttribute('aria-label', btn.title);
     }
     function applyTheme(theme, persistLocal) {
       document.documentElement.classList.toggle('theme-dark', theme === 'dark');

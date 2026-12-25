@@ -55,7 +55,7 @@
         <a class="sheet-tab home-tab" href="https://annasiel.github.io/cyberpunk/" title="All your tools, characters and campaigns">&lsaquo; Home</a>
         <div id="portalTabs" class="portal-tabs-top" role="tablist" aria-label="Campaign sections" hidden></div>
         <div class="tab-actions">
-          <button type="button" id="themeToggle" onclick="toggleTheme()" class="sheet-tab tab-action theme-toggle" aria-pressed="false"><span class="tt-icon" aria-hidden="true">☾</span><span class="tt-label">DARK</span></button>
+          <button type="button" id="themeToggle" onclick="toggleTheme()" class="sheet-tab tab-action theme-toggle" aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="tt-icon" aria-hidden="true">☾</span></button>
           <button type="button" onclick="openSettings()" class="sheet-tab tab-action" title="Portal settings">Settings</button>
           <button type="button" id="signOutBtn" onclick="signOut()" class="sheet-tab tab-action hidden">Sign out</button>
         </div>
@@ -249,8 +249,9 @@
       const btn = document.getElementById('themeToggle');
       if (!btn) return;
       btn.querySelector('.tt-icon').textContent = dark ? '☀' : '☾';
-      btn.querySelector('.tt-label').textContent = dark ? 'LIGHT' : 'DARK';
       btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      btn.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+      btn.setAttribute('aria-label', btn.title);
     }
     function applyTheme(theme, persist) {
       document.documentElement.classList.toggle('theme-dark', theme === 'dark');
@@ -932,7 +933,7 @@
             out.push(`<g data-token="${esc(t.id)}" class="bm-token${on ? ' is-sel' : ''}${t.hidden ? ' is-hidden' : ''}${info.mine ? ' is-mine' : ''}${down ? ' is-down' : ''}${o.canMove(t) ? ' can-move' : ''}">
               <title>${esc(name)}${Number(info.hpMax) > 0 ? ` · ${Number(info.hp) || 0}/${Number(info.hpMax)} HP` : ''}${t.hidden ? ' · hidden from players' : ''}</title>
               ${on ? shapeSvg(t.shape || defaultShape(t.kind), cx, cy, r + 2, 'class="bm-ring"') : ''}
-              ${shapeSvg(t.shape || defaultShape(t.kind), cx, cy, r, `fill="${col}" class="bm-tok-body"`)}
+              ${shapeSvg(t.shape || defaultShape(t.kind), cx, cy, r, `fill="${col}" class="bm-tok-body${col === COLORS.black ? ' is-black' : ''}"`)}
               <text x="${cx}" y="${cy}" class="bm-tok-text" dominant-baseline="central" text-anchor="middle" font-size="${Math.max(9, cell * .36)}">${esc(initials(name))}</text>
               ${pct !== null ? `<rect class="bm-hp-bg" x="${p.x * cell + cell * .16}" y="${p.y * cell + cell * .76}" width="${cell * .68}" height="5"/><rect class="bm-hp ${pct < .5 ? 'is-low' : ''}" x="${p.x * cell + cell * .16 + 1}" y="${p.y * cell + cell * .76 + 1}" width="${Math.max(0, (cell * .68 - 2) * pct).toFixed(1)}" height="3"/>` : ''}
             </g>`);

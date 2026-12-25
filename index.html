@@ -38,7 +38,7 @@
       </div>
       <nav class="sheet-tabs-desktop" aria-label="Home">
           <div class="tab-actions">
-            <button type="button" id="themeToggle" class="sheet-tab tab-action theme-toggle" onclick="toggleTheme()" aria-pressed="false"><span class="tt-icon" aria-hidden="true">☾</span><span class="tt-label">Dark</span></button>
+            <button type="button" id="themeToggle" class="sheet-tab tab-action theme-toggle" onclick="toggleTheme()" aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="tt-icon" aria-hidden="true">☾</span></button>
             <button type="button" id="signOutBtn" class="sheet-tab tab-action hidden" onclick="signOut()">Sign out</button>
           </div>
       </nav>
@@ -121,8 +121,9 @@
       const dark = document.documentElement.classList.contains('theme-dark');
       const btn = document.getElementById('themeToggle');
       btn.querySelector('.tt-icon').textContent = dark ? '☀' : '☾';
-      btn.querySelector('.tt-label').textContent = dark ? 'Light' : 'Dark';
       btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      btn.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+      btn.setAttribute('aria-label', btn.title);
     }
     function applyTheme(theme, persist) {
       document.documentElement.classList.toggle('theme-dark', theme === 'dark');
