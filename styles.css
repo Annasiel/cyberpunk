@@ -3551,3 +3551,7 @@ body.page-portal.is-stale, body.page-player.is-stale { cursor: progress; }
 /* custom dropdowns inside the map controls */
 .bm-maps:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .cp-select-wrap { width: auto; min-width: 14rem; max-width: 100%; flex: 0 0 auto; }
 .bm-add:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .cp-select-wrap { flex: 1 1 auto; width: auto; }
+
+/* header action buttons (settings, sign out, theme): one height on every page; the theme toggle is an icon-only square of that size */
+html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) .tab-actions .sheet-tab { box-sizing: border-box; height: 34px; min-height: 34px; padding-top: 0; padding-bottom: 0; display: inline-flex; align-items: center; justify-content: center; }
+html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) .tab-actions .sheet-tab.theme-toggle { flex: 0 0 34px; width: 34px; min-width: 34px; max-width: 34px; padding-left: 0; padding-right: 0; }
