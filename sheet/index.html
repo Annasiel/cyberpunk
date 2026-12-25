@@ -23,7 +23,7 @@
       }
     })();
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/styles.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/dark-mode.css" />
   <!-- built from tailwind.config.js by GitHub Actions; loads last, as the old CDN styles did -->
@@ -12644,7 +12644,7 @@
           const warning = confirm && this.def.inUse(key)
             ? '<span class="saved-warning">On your sheet. Deleting removes it there too.</span>' : '';
           const controls = confirm
-            ? button('keep', key, 'btn-outline', 'KEEP', `Keep ${name}`) + button('delete', key, 'btn-red', 'DELETE', `Delete ${name}`)
+            ? button('keep', key, 'btn-outline', 'CANCEL', `Cancel deleting ${name}`) + button('delete', key, 'btn-red', 'DELETE', `Delete ${name}`)
             : button('ask', key, 'btn-remove-x', '&times;', `Delete ${name}`);
           return `<div class="saved-row"><span class="saved-name">${escapeHtml(name)}${warning}</span>${controls}</div>`;
         }).join('');

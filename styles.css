@@ -3365,7 +3365,7 @@ html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is
 html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(.step-btn,.btn-remove-x,.card-mini-btn):not(.status-bar *):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { width: 32px !important; min-width: 32px !important; }
 /* title bars */
 html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(.section-bar,.sub-section-bar) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=range]):not(#charHandle),select,.cp-select-btn,.step-btn,.btn-red,.btn-outline,.btn-dark,.btn-primary,a.bar-btn,.bar-btn,.btn-remove-x,.card-mini-btn,.lg-sign button,.imp-btn):not(.sheet-tab):not(.img-frame):not(.portrait-frame):not(.img-pick):not(.status-bar *):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { box-sizing: border-box !important; height: 28px !important; min-height: 28px !important; max-height: 28px !important; }
-html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(.section-bar,.sub-section-bar) button.rounded-sm.w-4:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_),
+html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(.section-bar,.sub-section-bar) button.rounded-sm.w-4:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { box-sizing: border-box !important; height: 16px !important; min-height: 16px !important; max-height: 16px !important; width: 16px !important; min-width: 16px !important; padding: 0 !important; font-size: 11px !important; }
 html body.page-netarch .card-mini-btn[title]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { box-sizing: border-box !important; height: 28px !important; min-height: 28px !important; max-height: 28px !important; width: 28px !important; min-width: 28px !important; }
 /* floating HP / Luck island stays compact: number box matches its 20px steppers */
 html body.page-sheet .status-bar input#statusHp:not(#_#_#_#_#_#_#_),
@@ -3415,3 +3415,12 @@ html.theme-dark .saved-title, html.theme-dark .saved-warning { color: #ff4d52; }
 
 /* derezzed switch stays visible on the dark card */
 html.theme-dark body.page-sheet .prog-state.btn-outline:not(:hover):not(#_#_#_#_#_#_#_#_) { background: #34343c !important; color: #d4d4d8 !important; }
+
+/* black buttons on red title bars: a darker red on hover, so they don't blend into the bar */
+@media (hover: hover) {
+  html body .section-bar :is(button.bg-netred-border.text-white, .btn-dark, .bar-btn, .cloud-close, .inspector-close):not(#_#_#_#_#_#_#_#_#_#_#_#_):hover:not(:disabled) { background: #6e0000 !important; border-color: #6e0000 !important; color: #fff !important; }
+}
+
+/* the small title bar X keeps a bigger tap area than it shows */
+body button.rounded-sm.w-4 { position: relative; }
+body button.rounded-sm.w-4::after { content: ""; position: absolute; inset: -6px; }
