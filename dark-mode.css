@@ -51,7 +51,7 @@ html.theme-dark .role-slot-row:where(body:is(.page-sheet,.page-portal,.page-play
 html.theme-dark .red-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
 html.theme-dark textarea:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
 html.theme-dark select:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-html.theme-dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
+html.theme-dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.cp-select-search):where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
     background-color: var(--dm-field);
       color: var(--dm-ink);
   }
@@ -697,7 +697,7 @@ html.theme-dark #cloud-modal button.cloud-danger:hover:not(:disabled) { backgrou
 html.theme-dark #cloud-modal button.cloud-close, html.theme-dark #cloud-modal button.cloud-close:hover:not(:disabled) { background: #000; color: #fff; }
 
 /* ======================= DROPDOWNS: TYPE TO SEARCH ======================= */
-html.theme-dark .cp-select-menu .cp-select-search { background: #0e0e11; color: #e9e9ec; }
+html.theme-dark body.page-netarch .cp-select-menu .cp-select-search { background: #0e0e11; color: #e9e9ec; }
 html.theme-dark .cp-select-menu .cp-select-item.is-active { background: #b20000; color: #fff; }
 
 /* ======================= CHARACTER SHEET: WEAPON CARDS ======================= */
@@ -760,9 +760,9 @@ html.theme-dark body.page-sheet #weaponsBody .wpn-line + .wpn-line:not(#_#_) { b
 html.theme-dark body.page-sheet .prof-money { border-top-color: #2e2e36; }
 
 /* every typed field: no border at rest, grey on hover, red while editing */
-html.theme-dark body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]), textarea):not(#_#_#_) { border-color: transparent !important; outline: 1px solid transparent; outline-offset: -1px; box-shadow: none !important; }
-@media (hover: hover) { html.theme-dark body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]), textarea):not(#_#_#_):not([readonly]):not([disabled]):hover { outline-color: #55555f; } }
-html.theme-dark body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]), textarea):not(#_#_#_):not([readonly]):not([disabled]):focus { outline: 1px solid #ff6a6f; outline-offset: -1px; background-color: #2a1417 !important; }
+html.theme-dark body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.cp-select-search), textarea):not(#_#_#_) { border-color: transparent !important; outline: 1px solid transparent; outline-offset: -1px; box-shadow: none !important; }
+@media (hover: hover) { html.theme-dark body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.cp-select-search), textarea):not(#_#_#_):not([readonly]):not([disabled]):hover { outline-color: #55555f; } }
+html.theme-dark body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.cp-select-search), textarea):not(#_#_#_):not([readonly]):not([disabled]):focus { outline: 1px solid #ff6a6f; outline-offset: -1px; background-color: #2a1417 !important; }
 
 /* flat fill on text fields and dropdowns (weapon name and floating bar excluded) */
 html.theme-dark body.page-sheet :is(.tab-panel, .fixed) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]), textarea):not([readonly]):not([disabled]):not(.wpn-name):not(.sub-section-bar input):not(:focus):not(#_#_#_#_#_) { background-color: #26262d !important; border-radius: 0; padding-left: 6px; }

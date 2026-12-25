@@ -2769,12 +2769,13 @@ html.in-frame .sheet-tab.home-tab:where(body:is(.page-sheet,.page-portal,.page-p
 #cloud-modal button.cloud-close:hover, #cloud-modal button.cloud-close:focus-visible { background: #000; color: #fff; }
 
 /* ======================= DROPDOWNS: TYPE TO SEARCH ======================= */
-.cp-select-menu .cp-select-search { position: sticky; top: 0; z-index: 3; display: block; box-sizing: border-box; width: 100%; height: 34px; padding: 4px 8px; border: 0; border-bottom: 2px solid #b20000; border-radius: 0; outline: 0; background: #fff; color: #111; font-family: inherit; font-size: 11px; font-weight: 700; }
+/* the NET builder has no Tailwind: its search box keeps this rule; the other pages style it with classes */
+body.page-netarch .cp-select-menu .cp-select-search { position: sticky; top: 0; z-index: 3; display: block; box-sizing: border-box; width: 100%; height: 34px; padding: 4px 8px; border: 0; border-bottom: 2px solid #b20000; border-radius: 0; outline: 0; background: #fff; color: #111; font-family: inherit; font-size: 11px; font-weight: 700; }
 .cp-select-menu .cp-select-search ~ .cp-select-group-label { top: 34px; }
 .cp-select-menu [hidden] { display: none !important; }
 .cp-select-menu .cp-select-item.is-active { background: #b20000; color: #fff; }
 .cp-select-menu .cp-select-none { padding: 7px 8px; font-size: 11px; font-weight: 700; color: #777; }
-@media (max-width: 640px) { .cp-select-menu .cp-select-search { height: 40px; } .cp-select-menu .cp-select-search ~ .cp-select-group-label { top: 40px; } }
+@media (max-width: 640px) { body.page-netarch .cp-select-menu .cp-select-search { height: 40px; } .cp-select-menu .cp-select-search ~ .cp-select-group-label { top: 40px; } }
 
 /* ======================= CHARACTER SHEET: WEAPON CARDS ======================= */
 /* Built like the cyberware blocks: black bar + red badge, grey body, white item rows */
@@ -3075,9 +3076,9 @@ body.page-sheet .prof-roles #rolesList .grid:not(#_) { grid-template-columns: mi
 }
 
 /* every typed field: no border at rest, grey on hover, red while editing */
-body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]), textarea):not(#_#_#_) { border-color: transparent !important; outline: 1px solid transparent; outline-offset: -1px; box-shadow: none !important; }
-@media (hover: hover) { body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]), textarea):not(#_#_#_):not([readonly]):not([disabled]):hover { outline-color: #b9b9c2; } }
-body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]), textarea):not(#_#_#_):not([readonly]):not([disabled]):focus { outline: 1px solid #b20000; outline-offset: -1px; background-color: #fff0f0 !important; }
+body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.cp-select-search), textarea):not(#_#_#_) { border-color: transparent !important; outline: 1px solid transparent; outline-offset: -1px; box-shadow: none !important; }
+@media (hover: hover) { body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.cp-select-search), textarea):not(#_#_#_):not([readonly]):not([disabled]):hover { outline-color: #b9b9c2; } }
+body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.cp-select-search), textarea):not(#_#_#_):not([readonly]):not([disabled]):focus { outline: 1px solid #b20000; outline-offset: -1px; background-color: #fff0f0 !important; }
 
 /* flat fill on text fields and dropdowns (weapon name and floating bar excluded) */
 body.page-sheet :is(.tab-panel, .fixed) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]), textarea):not([readonly]):not([disabled]):not(.wpn-name):not(.sub-section-bar input):not(:focus):not(#_#_#_#_#_) { background-color: #efeff2 !important; border-radius: 0; padding-left: 6px; }
@@ -3330,12 +3331,12 @@ body.page-netarch .field-line .field-label:not(#_#_#_#_#_#_#_#_#_#_) { flex: 0 1
 }
 
 /* ---------- Portal fields: same flat fill as the sheet ---------- */
-html body:is(.page-portal,.page-player) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),textarea,select):not(#_#_#_#_#_#_#_#_#_#_) { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background-color: #efeff2 !important; min-height: 28px; font-size: 13px !important; }
-html body:is(.page-portal,.page-player) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),textarea,select):hover:not(#_#_#_#_#_#_#_#_#_#_) { outline: 1px solid #9ca3af; outline-offset: -1px; }
-html body:is(.page-portal,.page-player) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),textarea,select):focus:not(#_#_#_#_#_#_#_#_#_#_) { outline: 1px solid #b20000 !important; outline-offset: -1px; background-color: #fff4f4 !important; }
+html body:is(.page-portal,.page-player) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not(.cp-select-search),textarea,select):not(#_#_#_#_#_#_#_#_#_#_) { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background-color: #efeff2 !important; min-height: 28px; font-size: 13px !important; }
+html body:is(.page-portal,.page-player) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not(.cp-select-search),textarea,select):hover:not(#_#_#_#_#_#_#_#_#_#_) { outline: 1px solid #9ca3af; outline-offset: -1px; }
+html body:is(.page-portal,.page-player) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not(.cp-select-search),textarea,select):focus:not(#_#_#_#_#_#_#_#_#_#_) { outline: 1px solid #b20000 !important; outline-offset: -1px; background-color: #fff4f4 !important; }
 html body:is(.page-portal,.page-player) select:not(#_#_#_#_#_#_#_#_#_#_) { -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23b20000'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 8px center !important; padding-right: 24px !important; font-weight: 700; }
-html.theme-dark body:is(.page-portal,.page-player) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),textarea,select):not(#_#_#_#_#_#_#_#_#_#_) { background-color: #26262d !important; }
-html.theme-dark body:is(.page-portal,.page-player) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),textarea,select):focus:not(#_#_#_#_#_#_#_#_#_#_) { background-color: #2b1517 !important; }
+html.theme-dark body:is(.page-portal,.page-player) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not(.cp-select-search),textarea,select):not(#_#_#_#_#_#_#_#_#_#_) { background-color: #26262d !important; }
+html.theme-dark body:is(.page-portal,.page-player) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not(.cp-select-search),textarea,select):focus:not(#_#_#_#_#_#_#_#_#_#_) { background-color: #2b1517 !important; }
 
 /* NET Arch: floor delete matches the card X, program X matches the plain X */
 html body.page-netarch .card-mini-btn[title="Delete Floor"]:not(#_#_#_#_#_#_#_#_#_#_) { background: #b20000 !important; color: #fff !important; border: 0 !important; border-radius: 2px !important; width: 18px !important; height: 18px !important; min-height: 0 !important; padding: 0 !important; font-size: 13px !important; font-weight: 900 !important; line-height: 1 !important; }
@@ -3361,7 +3362,7 @@ html body.page-home .section-bar:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#
 @media (max-width: 640px) { html body.page-netarch .section-bar:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { padding-top: 6px !important; padding-bottom: 5px !important; } }
 
 /* ---------- One control height ---------- */
-html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=range]):not(#charHandle),select,.cp-select-btn,.step-btn,.btn-red,.btn-outline,.btn-dark,.btn-primary,a.bar-btn,.bar-btn,.btn-remove-x,.card-mini-btn,.lg-sign button,.imp-btn):not(.sheet-tab):not(.img-frame):not(.portrait-frame):not(.img-pick):not(.status-bar *):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { box-sizing: border-box !important; height: 32px !important; min-height: 32px !important; max-height: 32px !important; padding-top: 0 !important; padding-bottom: 0 !important; margin-top: 0 !important; margin-bottom: 0 !important; }
+html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=range]):not(#charHandle):not(.cp-select-search),select,.cp-select-btn,.step-btn,.btn-red,.btn-outline,.btn-dark,.btn-primary,a.bar-btn,.bar-btn,.btn-remove-x,.card-mini-btn,.lg-sign button,.imp-btn):not(.sheet-tab):not(.img-frame):not(.portrait-frame):not(.img-pick):not(.status-bar *):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { box-sizing: border-box !important; height: 32px !important; min-height: 32px !important; max-height: 32px !important; padding-top: 0 !important; padding-bottom: 0 !important; margin-top: 0 !important; margin-bottom: 0 !important; }
 html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(.step-btn,.btn-remove-x,.card-mini-btn):not(.status-bar *):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { width: 32px !important; min-width: 32px !important; }
 /* title bars */
 html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(.section-bar,.sub-section-bar) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=range]):not(#charHandle),select,.cp-select-btn,.step-btn,.btn-red,.btn-outline,.btn-dark,.btn-primary,a.bar-btn,.bar-btn,.btn-remove-x,.card-mini-btn,.lg-sign button,.imp-btn):not(.sheet-tab):not(.img-frame):not(.portrait-frame):not(.img-pick):not(.status-bar *):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { box-sizing: border-box !important; height: 28px !important; min-height: 28px !important; max-height: 28px !important; }
@@ -3546,3 +3547,6 @@ html body.page-sheet #weaponsBody .wpn-fields > .wpn-field:only-child > input.f-
 body.page-portal.is-stale #campDetail, body.page-portal.is-stale #campList, body.page-portal.is-stale #newCampName, body.page-portal.is-stale #newCampName + button,
 body.page-player.is-stale #campDetail, body.page-player.is-stale #campList { pointer-events: none; }
 body.page-portal.is-stale, body.page-player.is-stale { cursor: progress; }
+/* custom dropdowns inside the map controls */
+.bm-maps:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .cp-select-wrap { width: auto; min-width: 14rem; max-width: 100%; flex: 0 0 auto; }
+.bm-add:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .cp-select-wrap { flex: 1 1 auto; width: auto; }
