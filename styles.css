@@ -673,6 +673,7 @@ textarea:where(body.page-sheet, body.page-sheet *),
 /* ---- Archives: one section, switchable ledgers ---- */
 #ledgerSection:where(body.page-sheet, body.page-sheet *) .is-gain { color: #0f6b2f; }
 #ledgerSection:where(body.page-sheet, body.page-sheet *) .is-spend { color: #b20000; }
+#ledgerSection:where(body.page-sheet, body.page-sheet *) .is-zero { color: #888888; }
 /* ledger switcher: bevelled chips built like the main sheet tabs (outline = element, fill = ::before) */
 .lg-tabs:where(body.page-sheet, body.page-sheet *) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .lg-tab:where(body.page-sheet, body.page-sheet *) {
@@ -701,13 +702,9 @@ textarea:where(body.page-sheet, body.page-sheet *),
 .lg-chip:where(body.page-sheet, body.page-sheet *) { padding: 3px 7px; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
 #ledgerSection:where(body.page-sheet, body.page-sheet *) .lg-chip.is-gain { background: #e5f3ea; color: #0f6b2f; }
 #ledgerSection:where(body.page-sheet, body.page-sheet *) .lg-chip.is-spend { background: #fbe6e6; color: #b20000; }
+#ledgerSection:where(body.page-sheet, body.page-sheet *) .lg-chip.is-zero { background: #efeff2; color: #888888; }
 .lg-panel:where(body.page-sheet, body.page-sheet *) { background: #fff; border: 2px solid #111; box-shadow: 3px 3px 0 rgba(0,0,0,.18); }
 .lg-form:where(body.page-sheet, body.page-sheet *) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; background: #efeff2; border-bottom: 2px solid #111; }
-.lg-dir:where(body.page-sheet, body.page-sheet *) { display: inline-flex; flex: 0 0 auto; border: 2px solid #111; }
-.lg-dir:where(body.page-sheet, body.page-sheet *) button { width: 30px; height: 28px; padding: 0; border: 0; background: #fff; color: #111; font-family: inherit; font-size: 16px; font-weight: 900; line-height: 1; cursor: pointer; transition: background-color .12s ease, color .12s ease; }
-.lg-dir:where(body.page-sheet, body.page-sheet *) button + button { border-left: 2px solid #111; }
-.lg-dir:where(body.page-sheet, body.page-sheet *) button.sel[data-dir="spend"] { background: #b20000; color: #fff; }
-.lg-dir:where(body.page-sheet, body.page-sheet *) button.sel[data-dir="gain"] { background: #0f6b2f; color: #fff; }
 .lg-form:where(body.page-sheet, body.page-sheet *) .field-input { height: 32px; font-size: 12px; background: #fff; }
 .lg-in-amt:where(body.page-sheet, body.page-sheet *) { width: 5.5rem; text-align: center; font-weight: 900; }
 .lg-in-note:where(body.page-sheet, body.page-sheet *) { flex: 1 1 10rem; min-width: 8rem; }
@@ -802,6 +799,7 @@ textarea:where(body.page-sheet, body.page-sheet *),
 .lg-line-main:where(body.page-sheet, body.page-sheet *) { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px 4px; background: none; border: 0; cursor: pointer; font-family: inherit; text-align: left; }
 .lg-line-main:where(body.page-sheet, body.page-sheet *)::before { content: ''; flex: 0 0 auto; width: 6px; height: 6px; background: #b20000; transform: rotate(45deg); }
 .lg-line-main:has(.is-gain):where(body.page-sheet, body.page-sheet *)::before { background: #0f6b2f; }
+.lg-line-main:has(.is-zero):where(body.page-sheet, body.page-sheet *)::before { background: #888888; }
 .lg-line-note:where(body.page-sheet, body.page-sheet *) { flex: 1; min-width: 0; font-size: 12px; color: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #ledgerSection:where(body.page-sheet, body.page-sheet *) .lg-unit,
 .gm-card:where(body.page-sheet, body.page-sheet *) .lg-unit { margin-left: 3px; font-size: max(11px, .78em); font-weight: 700; opacity: .7; text-transform: none; letter-spacing: 0; }
@@ -821,10 +819,9 @@ textarea:where(body.page-sheet, body.page-sheet *),
 .lg-edit-bal:where(body.page-sheet, body.page-sheet *) { font-size: 11px; font-weight: 900; color: #888; text-transform: uppercase; margin-left: auto; }
 .lg-empty:where(body.page-sheet, body.page-sheet *) { padding: 14px 8px 10px; text-align: center; font-size: 11px; color: #999; }
 @media (max-width: 639.98px) {
-  /* form: [−|+] amount date / note LOG */
-  .lg-form:where(body.page-sheet, body.page-sheet *) { display: grid; grid-template-columns: auto minmax(0, 1fr) 6.5rem; grid-template-areas: "dir amt date" "note note log"; }
-  .lg-dir:where(body.page-sheet, body.page-sheet *) { grid-area: dir; }
-  .lg-in-amt:where(body.page-sheet, body.page-sheet *) { grid-area: amt; width: auto; min-width: 0; }
+  /* form: amount date / note LOG */
+  .lg-form:where(body.page-sheet, body.page-sheet *) { display: grid; grid-template-columns: minmax(0, 1fr) 6.5rem; grid-template-areas: "amt date" "note log"; }
+  .lg-in-amt:where(body.page-sheet, body.page-sheet *) { grid-area: amt; width: 100%; min-width: 0; }
   .lg-in-date:where(body.page-sheet, body.page-sheet *) { grid-area: date; width: auto; min-width: 0; }
   .lg-in-note:where(body.page-sheet, body.page-sheet *) { grid-area: note; min-width: 0; }
   .lg-in-log:where(body.page-sheet, body.page-sheet *) { grid-area: log; width: 100%; padding: 0; }
@@ -1075,6 +1072,7 @@ html.gm-mode body:where(body.page-sheet, body.page-sheet *) {
 .gm-ledger-head:where(body.page-sheet, body.page-sheet *) b small { font-size: 11px; color: #888; }
 .gm-card:where(body.page-sheet, body.page-sheet *) .is-gain { color: #0f6b2f; }
 .gm-card:where(body.page-sheet, body.page-sheet *) .is-spend { color: #b20000; }
+.gm-card:where(body.page-sheet, body.page-sheet *) .is-zero { color: #888888; }
 .gm-month:where(body.page-sheet, body.page-sheet *) { border-bottom: 1px solid #e4e4e7; }
 .gm-month:where(body.page-sheet, body.page-sheet *) summary { display: flex; align-items: center; gap: 8px; padding: 5px 2px; cursor: pointer; list-style: none; font-size: 11px; font-weight: 900; text-transform: uppercase; }
 .gm-month:where(body.page-sheet, body.page-sheet *) summary::-webkit-details-marker { display: none; }
@@ -3044,8 +3042,8 @@ body.page-sheet .sub-section-bar input:focus { background-color: transparent; co
 body.page-sheet #weaponsBody .wpn-stat .wpn-atk { height: 24px; min-height: 24px; border-radius: 0; }
 
 /* number boxes: narrow and centered. text boxes: left-aligned, full width of their space */
-body.page-sheet input.f-num:not(.skill-group input):not(.wpn-stat input):not(#statusBar input):not(#_#_#_#_#_#_) { max-width: 80px; text-align: center !important; padding-left: 4px; padding-right: 4px; }
-body.page-sheet .tab-panel input.f-num:not(.wpn-magnums input):not(.cw-row input):not(#_#_) { margin-left: auto; margin-right: auto; }
+body.page-sheet input.f-num:not(.lg-in-amt):not(.skill-group input):not(.wpn-stat input):not(#statusBar input):not(#_#_#_#_#_#_) { max-width: 80px; text-align: center !important; padding-left: 4px; padding-right: 4px; }
+body.page-sheet .tab-panel input.f-num:not(.lg-in-amt):not(.wpn-magnums input):not(.cw-row input):not(#_#_) { margin-left: auto; margin-right: auto; }
 body.page-sheet input.f-txt:not(.wpn-stat input):not(#_#_#_#_#_#_) { text-align: left !important; padding-left: 6px; }
 
 /* Advanced section in the custom item popups: no box around it */
@@ -3067,7 +3065,6 @@ html body .sheet-tab[aria-selected="true"]:not(#_#_#_#_#_#_#_),
 html body .lg-tab.sel:not(#_#_#_#_#_#_#_),
 html body .wpn-tab.btn-red:not(#_#_#_#_#_#_#_),
 html body .acpa-opt.sel:not(#_#_#_#_#_#_#_),
-html body .lg-dir button.sel:not(#_#_#_#_#_#_#_) { color: #fff !important; }
 html body .sheet-tab[aria-selected="true"]:not(#_#_#_#_#_#_#_), html body .sheet-tab[aria-selected="true"]:not(#_#_#_#_#_#_#_):hover:not(:disabled) { background: #b20000 !important; color: #fff !important; }
 html body .sheet-tab[aria-selected="true"]::before,
 html body .lg-tab.sel::before, html body .sheet-tab[aria-selected="true"]:hover:not(:disabled)::before { background: #b20000 !important; }
@@ -3082,7 +3079,6 @@ html body .lg-tab:not(.sel):hover span { color: #b20000; }
 html body .btn-outline:hover:not(:disabled),
 html body .acpa-opt:not(.sel):hover:not(:disabled),
 html body .lg-mode button:not(.sel):hover:not(:disabled),
-html body .lg-dir button:not(.sel):hover:not(:disabled),
 html body .cp-auth-line:hover:not(:disabled),
 html body .inspector-close:hover:not(:disabled),
 html body .cloud-row button:not([class]):hover:not(:disabled),

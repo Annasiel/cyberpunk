@@ -166,6 +166,7 @@ html.theme-dark .imp-opt.is-short:where(body:is(.page-sheet,.page-portal,.page-p
   }
   html.theme-dark #ledgerSection:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .is-gain { color: var(--dm-green); }
   html.theme-dark #ledgerSection:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .is-spend { color: var(--dm-red-text); }
+  html.theme-dark #ledgerSection:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .is-zero { color: var(--dm-muted); }
   html.theme-dark .lg-tab:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: var(--dm-line); }
   html.theme-dark .lg-tab:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *)::before { background: var(--dm-panel); }
   html.theme-dark .lg-tab:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) span { color: var(--dm-muted); }
@@ -182,14 +183,10 @@ html.theme-dark .lg-tab.sel:where(body:is(.page-sheet,.page-portal,.page-player,
   html.theme-dark .lg-summary:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > b { color: var(--dm-ink); }
   html.theme-dark #ledgerSection:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .lg-chip.is-gain { background: rgba(74, 222, 128, .12); color: var(--dm-green); }
   html.theme-dark #ledgerSection:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .lg-chip.is-spend { background: rgba(255, 77, 82, .14); color: var(--dm-red-text); }
+  html.theme-dark #ledgerSection:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .lg-chip.is-zero { background: rgba(255, 255, 255, .06); color: var(--dm-muted); }
   html.theme-dark .lg-panel:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: var(--dm-panel); border-color: var(--dm-line); box-shadow: 3px 3px 0 #000; }
   html.theme-dark .lg-form:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: var(--dm-sub); border-bottom-color: var(--dm-line); }
   html.theme-dark .lg-form:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .field-input { background: var(--dm-field); }
-  html.theme-dark .lg-dir:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { border-color: var(--dm-line); }
-  html.theme-dark .lg-dir:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) button { background: var(--dm-field); color: var(--dm-ink); }
-  html.theme-dark .lg-dir:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) button + button { border-left-color: var(--dm-line); }
-  html.theme-dark .lg-dir:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) button.sel[data-dir="spend"] { background: var(--dm-red); color: #fff; }
-  html.theme-dark .lg-dir:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) button.sel[data-dir="gain"] { background: #166534; color: #fff; }
   html.theme-dark .lg-group-head:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: var(--dm-ink); border-bottom-color: var(--dm-line); }
   @media (hover: hover) {
     html.theme-dark .lg-group-head:hover:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
@@ -207,6 +204,7 @@ html.theme-dark .lg-empty:where(body:is(.page-sheet,.page-portal,.page-player,.p
 html.theme-dark .lg-edit:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) + .lg-line { border-top-color: #2c2c33; }
   html.theme-dark .lg-line-main:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *)::before { background: var(--dm-red-text); }
   html.theme-dark .lg-line-main:has(.is-gain):where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *)::before { background: var(--dm-green); }
+  html.theme-dark .lg-line-main:has(.is-zero):where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *)::before { background: var(--dm-muted); }
   html.theme-dark .lg-line-note:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: var(--dm-ink); }
   html.theme-dark .lg-line-del:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: #6b6b75; }
   @media (hover: hover) {
@@ -307,6 +305,7 @@ html.theme-dark .gm-link-row:where(body:is(.page-sheet,.page-portal,.page-player
 html.theme-dark .gm-month-n:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: #8a8a94; }
   html.theme-dark .gm-card:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .is-gain { color: var(--dm-green); }
   html.theme-dark .gm-card:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .is-spend { color: var(--dm-red-text); }
+  html.theme-dark .gm-card:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .is-zero { color: var(--dm-muted); }
   html.theme-dark .gm-month:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { border-bottom-color: var(--dm-line); }
   html.theme-dark .gm-month:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) summary::before { color: var(--dm-red-text); }
   html.theme-dark .gm-month:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) ul { border-left-color: var(--dm-line); }

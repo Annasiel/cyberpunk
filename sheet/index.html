@@ -1287,7 +1287,7 @@
 
           <div class="lg-summary">
             <b id="ledgerBalance">0 EB</b>
-            <span class="lg-chips"><span id="ledgerIn" class="lg-chip is-gain">+0 earned</span><span id="ledgerOut" class="lg-chip is-spend">−0 spent</span></span>
+            <span class="lg-chips"><span id="ledgerIn" class="lg-chip is-zero">0 earned</span><span id="ledgerOut" class="lg-chip is-zero">0 spent</span></span>
           </div>
 
           <div class="lg-panel">
@@ -1312,11 +1312,7 @@
             <button type="button" onclick="addGig()" class="btn-red lg-in-log">LOG</button>
           </div>
           <div class="lg-form no-print">
-            <div class="lg-dir" role="group" aria-label="Direction">
-              <button type="button" data-dir="spend" class="sel" aria-pressed="true" onclick="setLedgerDir('spend')" title="Spent / used">−</button>
-              <button type="button" data-dir="gain" aria-pressed="false" onclick="setLedgerDir('gain')" title="Earned / gained">+</button>
-            </div>
-            <input id="ledgerAmount" type="number" autocomplete="off" min="1" placeholder="Amount" aria-label="Amount" class="field-input lg-in-amt" onkeydown="if(event.key==='Enter'){event.preventDefault();addLedgerEntry();}" />
+            <input id="ledgerAmount" type="number" autocomplete="off" placeholder="Amount" aria-label="Amount" class="field-input lg-in-amt" onkeydown="if(event.key==='Enter'){event.preventDefault();addLedgerEntry();}" />
             <input id="ledgerNote" type="text" autocomplete="off" placeholder="What for…" aria-label="What for" class="field-input lg-in-note" onkeydown="if(event.key==='Enter'){event.preventDefault();addLedgerEntry();}" />
             <input id="ledgerDate" type="text" autocomplete="off" placeholder="Date" aria-label="Date" title="Entries with the same date are bundled" class="field-input lg-in-date" />
             <button type="button" onclick="addLedgerEntry()" class="btn-red lg-in-log">LOG</button>
@@ -2929,7 +2925,6 @@
     // View state for this visit: which ledger is shown, the form's direction and date per ledger,
     // which date bundles are open (the newest opens by default) and which entry is being edited.
     let ledgerView = 'eb';
-    const ledgerFormDir = { eb: 'spend', ip: 'spend', dt: 'spend' };
     // One month for every entry form (log, improve, gigs): typing in any of them updates the others.
     let ledgerSharedDate = '';
     const LEDGER_DATE_FIELDS = ['ledgerDate', 'improveDate', 'gigDate'];
@@ -2979,21 +2974,11 @@
       setLedgerDate(currentLedgerDate());
       renderLedger();
     }
-    function setLedgerDir(dir) {
-      ledgerFormDir[ledgerView] = dir === 'gain' ? 'gain' : 'spend';
-      syncLedgerForm();
-    }
     function syncLedgerForm() {
-      const dir = ledgerFormDir[ledgerView];
-      document.querySelectorAll('#ledgerSection .lg-dir button').forEach(btn => {
-        const on = btn.dataset.dir === dir;
-        btn.classList.toggle('sel', on);
-        btn.setAttribute('aria-pressed', String(on));
-      });
       const note = document.getElementById('ledgerNote');
       if (note) note.placeholder = LEDGER_NOTE_HINT[ledgerView];
       const amt = document.getElementById('ledgerAmount');
-      if (amt) { amt.placeholder = ledgerView === 'dt' ? 'Days' : 'Amount'; amt.min = ledgerView === 'dt' ? '0' : '1'; }
+      if (amt) amt.placeholder = ledgerView === 'dt' ? 'Days' : 'Amount';
       document.querySelectorAll('#ledgerSection .lg-tab').forEach(t => {
         const on = t.dataset.lg === ledgerView;
         t.classList.toggle('sel', on);
@@ -3110,26 +3095,27 @@
       if (el) el.value = String(state.identity[key]);
     }
 
-    // a 0 entry has no sign, so it keeps its direction in e.dir
-    function ledgerIsGain(e) { return e.amount ? e.amount > 0 : e.dir !== 'spend'; }
+    // positive is gained (green), negative spent (red), 0 is neither (grey, no sign)
+    function ledgerTone(n) { return n > 0 ? 'is-gain' : n < 0 ? 'is-spend' : 'is-zero'; }
+    function ledgerSigned(n, fmt) { return `${n > 0 ? '+' : n < 0 ? '−' : ''}${fmt(Math.abs(n))}`; }
 
     function addLedgerEntry(type) {
       type = normLedgerType(type || ledgerView);
       const amtEl = document.getElementById('ledgerAmount');
       const noteEl = document.getElementById('ledgerNote');
       const dateEl = document.getElementById('ledgerDate');
-      const dir = ledgerFormDir[type];
-      const amount = Math.round(Math.abs(Number(amtEl?.value) || 0));
+      // the sign decides it: positive is gained, negative is spent
+      const signed = Math.round(Number(amtEl?.value) || 0);
+      const amount = Math.abs(signed);
       const note = String(noteEl?.value || '').trim();
       const typedDate = String(dateEl?.value || '').trim();
       const date = typedDate || defaultLedgerDate();
       // downtime can log 0 days; eddies and IP need an amount
       if (type === 'dt' ? String(amtEl?.value ?? '').trim() === '' : !amount) { showToast(type === 'dt' ? 'Enter the days.' : 'Enter an amount.'); amtEl?.focus(); return; }
       const have = getLedgerBalance(type);
-      if (dir === 'spend' && amount > have) { showToast(`Only ${have.toLocaleString('en-US')} ${LEDGER_UNIT[type]} available.`); return; }
-      const signed = dir === 'gain' ? amount : -amount;
+      if (signed < 0 && amount > have) { showToast(`Only ${have.toLocaleString('en-US')} ${LEDGER_UNIT[type]} available.`); return; }
       if (!Array.isArray(state.ledger)) state.ledger = [];
-      state.ledger.push({ id: `lg_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, date, type, amount: signed, note, ...(amount ? {} : { dir }) });
+      state.ledger.push({ id: `lg_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, date, type, amount: signed, note });
       ledgerGroupOpen[`${type}|${date}`] = true;
       setLedgerDate(typedDate);
       applyLedgerDelta(type, signed);
@@ -3144,10 +3130,9 @@
       const e = (state.ledger || []).find(x => x.id === id);
       if (!e) return;
       if (field === 'amount') {
-        const mag = Math.round(Math.abs(Number(value) || 0));
-        const signed = ledgerIsGain(e) ? mag : -mag;
+        const signed = Math.round(Number(value) || 0);   // positive gained, negative spent
         applyLedgerDelta(e.type, signed - e.amount);
-        if (signed) delete e.dir; else e.dir = ledgerIsGain(e) ? 'gain' : 'spend';   // a 0 entry keeps its direction
+        delete e.dir;   // left over from 0 entries that once kept a direction
         e.amount = signed;
         renderLedger();
       } else if (field === 'note' || field === 'date') {
@@ -3532,12 +3517,12 @@
       LEDGER_TYPES.forEach(type => set(`ledgerTabBal_${type}`, type === 'dt' ? `${fmt(getLedgerBalance(type))}d` : fmt(getLedgerBalance(type))));
       const gigs = getGigs();
       set('ledgerTabBal_gig', fmt(gigs.length));
-      const outChip = document.getElementById('ledgerOut');
-      if (outChip) outChip.className = `lg-chip ${ledgerView === 'gig' ? 'is-gain' : 'is-spend'}`;
+      // chips: green / red, or grey with no sign while the total is 0
+      const chip = (id, n, text) => { const el = document.getElementById(id); if (!el) return; el.className = `lg-chip ${ledgerTone(n)}`; el.textContent = `${ledgerSigned(n, fmt)} ${text}`; };
       if (ledgerView === 'gig') {
         set('ledgerBalance', `${fmt(gigs.length)} ${gigs.length === 1 ? 'GIG' : 'GIGS'}`);
-        set('ledgerIn', `+${fmt(gigs.reduce((a, g) => a + (Number(g.eb) || 0), 0))} eb`);
-        set('ledgerOut', `+${fmt(gigs.reduce((a, g) => a + (Number(g.ip) || 0), 0))} IP`);
+        chip('ledgerIn', gigs.reduce((a, g) => a + (Number(g.eb) || 0), 0), 'eb');
+        chip('ledgerOut', gigs.reduce((a, g) => a + (Number(g.ip) || 0), 0), 'IP');
         set('ledgerCount', `${gigs.length} ${gigs.length === 1 ? 'GIG' : 'GIGS'}`);
         return;
       }
@@ -3546,8 +3531,8 @@
       const sum = sign => mine.filter(e => Math.sign(e.amount) === sign).reduce((a, e) => a + Math.abs(e.amount), 0);
       const [inWord, outWord] = LEDGER_WORDS[type];
       set('ledgerBalance', `${fmt(getLedgerBalance(type))} ${LEDGER_BAL_UNIT[type]}`);
-      set('ledgerIn', `+${fmt(sum(1))} ${inWord}`);
-      set('ledgerOut', `−${fmt(sum(-1))} ${outWord}`);
+      chip('ledgerIn', sum(1), inWord);
+      chip('ledgerOut', -sum(-1), outWord);
       set('ledgerCount', `${mine.length} ${mine.length === 1 ? 'ENTRY' : 'ENTRIES'}`);
     }
 
@@ -3583,15 +3568,15 @@
       if (!mine.length) { box.innerHTML = '<div class="lg-empty">No entries yet.</div>'; ledgerGroupKeys[type] = []; return; }
       const fmtN = n => Number(n).toLocaleString('en-US');
       const u = `<small class="lg-unit">${LEDGER_SHORT_UNIT[type]}</small>`;
-      const signed = (n, gain = n >= 0) => `${gain ? '+' : '−'}${fmtN(Math.abs(n))}${u}`;
+      const signed = n => `${ledgerSigned(n, fmtN)}${u}`;
       const lineHtml = e => {
-        const gain = ledgerIsGain(e);
+        const tone = ledgerTone(e.amount);
         if (e.gigId) {   // part of a gig: edited from the Gigs view
           return `<div class="lg-line" data-id="${e.id}">
             <button type="button" class="lg-line-main" onclick="openGigFromEntry('${e.gigId}')" title="Open this gig">
               <span class="lg-tag">GIG</span>
               <span class="lg-line-note">${escapeHtml(String(e.note || '').replace(/^Gig: /, '') || '—')}</span>
-              <span class="lg-line-amt ${gain ? 'is-gain' : 'is-spend'}">${signed(e.amount, gain)}</span>
+              <span class="lg-line-amt ${tone}">${signed(e.amount)}</span>
             </button>
             <span class="lg-line-del" aria-hidden="true"></span>
           </div>`;
@@ -3600,13 +3585,13 @@
         return `<div class="lg-line ${editing ? 'is-editing' : ''}" data-id="${e.id}">
             <button type="button" class="lg-line-main" onclick="toggleLedgerEdit('${e.id}')" aria-expanded="${editing}" title="Edit">
               <span class="lg-line-note">${escapeHtml(e.note || '—')}</span>
-              <span class="lg-line-amt ${gain ? 'is-gain' : 'is-spend'}">${signed(e.amount, gain)}</span>
+              <span class="lg-line-amt ${tone}">${signed(e.amount)}</span>
             </button>
             <button type="button" onclick="deleteLedgerEntry('${e.id}')" class="lg-line-del no-print" title="Delete (reverses its amount)" aria-label="Delete entry">×</button>
           </div>
           ${editing ? `<div class="lg-edit no-print" data-id="${e.id}">
             <input type="text" value="${escapeHtml(e.note || '')}" placeholder="What for" oninput="updateLedgerEntry('${e.id}', 'note', this.value)" class="lg-edit-note field-input" aria-label="What for" />
-            <span class="lg-edit-amt ${gain ? 'is-gain' : 'is-spend'}">${gain ? '+' : '−'}<input type="number" min="0" value="${Math.abs(e.amount)}" onchange="updateLedgerEntry('${e.id}', 'amount', this.value)" class="field-input" aria-label="Amount" /></span>
+            <span class="lg-edit-amt ${tone}"><input type="number" value="${Number(e.amount) || 0}" onchange="updateLedgerEntry('${e.id}', 'amount', this.value)" class="field-input" aria-label="Amount" /></span>
             <input type="text" value="${escapeHtml(e.date || '')}" onchange="updateLedgerEntry('${e.id}', 'dateDone', this.value)" class="lg-edit-date field-input" aria-label="Date" title="Date (moves it to that bundle)" />
             <span class="lg-edit-bal">bal ${fmtN(balAfter[e.id] ?? 0)}</span>
             <button type="button" onclick="toggleLedgerEdit('${e.id}')" class="btn-outline py-0.5 text-[11px]">DONE</button>
@@ -3626,7 +3611,7 @@
               <span class="lgg-arrow" aria-hidden="true">▼</span>
               <span class="lgg-date">${escapeHtml(g.date || 'No date')}</span>
               <span class="lgg-count">· ${g.entries.length}</span>
-              <span class="lgg-net ${net >= 0 ? 'is-gain' : 'is-spend'}">${signed(net)}</span>
+              <span class="lgg-net ${ledgerTone(net)}">${signed(net)}</span>
               <span class="lgg-bal">bal ${fmtN(balAfter[g.entries[0].id] ?? 0)}</span>
             </button>${ledgerRenameBtnHtml(i)}`}
             </div>
@@ -4785,14 +4770,14 @@
         const mine = (state.ledger || []).filter(e => e && e.type === type);
         if (!mine.length) return '';
         const unit = LEDGER_UNIT[type];
-        const signed = (n, gain = n >= 0) => `${gain ? '+' : '−'}${fmt(Math.abs(n))}<small class="lg-unit">${LEDGER_SHORT_UNIT[type]}</small>`;
+        const signed = n => `${ledgerSigned(n, fmt)}<small class="lg-unit">${LEDGER_SHORT_UNIT[type]}</small>`;
         const groups = bundleByDate(mine, type).map(g => ({ date: g.date, entries: g.items }));
         const months = groups.map(g => {
           const net = g.entries.reduce((a, e) => a + e.amount, 0);
           const key = `${type}|${g.date}`;
           return `<details class="gm-month" data-key="${esc(key)}"${gmOpenMonths.has(key) ? ' open' : ''}>
-              <summary><span class="gm-month-date">${esc(g.date || 'No date')}</span><span class="gm-month-n">${g.entries.length}</span><b class="${net >= 0 ? 'is-gain' : 'is-spend'}">${signed(net)}</b></summary>
-              <ul>${g.entries.map(e => `<li><span>${esc(e.note || '—')}</span><b class="${ledgerIsGain(e) ? 'is-gain' : 'is-spend'}">${signed(e.amount, ledgerIsGain(e))}</b></li>`).join('')}</ul>
+              <summary><span class="gm-month-date">${esc(g.date || 'No date')}</span><span class="gm-month-n">${g.entries.length}</span><b class="${ledgerTone(net)}">${signed(net)}</b></summary>
+              <ul>${g.entries.map(e => `<li><span>${esc(e.note || '—')}</span><b class="${ledgerTone(e.amount)}">${signed(e.amount)}</b></li>`).join('')}</ul>
             </details>`;
         }).join('');
         const bal = type === 'dt' ? Number(state.downtimeDays) || 0 : Number(id[type]) || 0;
