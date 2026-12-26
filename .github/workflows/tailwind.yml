@@ -1,7 +1,7 @@
 name: Build Tailwind CSS
 on:
   push:
-    paths: ['**.html', 'tailwind.config.js', 'tw-input.css', '.github/workflows/tailwind.yml']
+    paths: ['**.html', '*.js', 'tailwind.config.js', 'tw-base.css', 'tw-utilities.css', '.github/workflows/tailwind.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -14,16 +14,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npx --yes tailwindcss@3.4.17 -c tailwind.config.js -i tw-input.css -o tailwind.css --minify
-      - name: Commit tailwind.css if it changed
+      # Two files: Tailwind's base reset and its utilities, each in a cascade layer.
+      # Every page loads tailwind-base.css, styles.css, dark-mode.css, tailwind-utilities.css, and the layer order is
+      #   tw-base (reset) < site (styles.css, dark-mode.css) < tw-utilities, so a utility in the markup always wins
+      - name: Build tailwind-base.css and tailwind-utilities.css
+        run: |
+          npx --yes tailwindcss@3.4.17 -c tailwind.config.js -i tw-base.css -o "$RUNNER_TEMP/base.css" --minify
+          npx --yes tailwindcss@3.4.17 -c tailwind.config.js -i tw-utilities.css -o "$RUNNER_TEMP/utilities.css" --minify
+          order='@layer tw-base, site, tw-utilities;'
+          { echo "$order"; printf '@layer tw-base{'; cat "$RUNNER_TEMP/base.css"; echo '}'; } > tailwind-base.css
+          { echo "$order"; printf '@layer tw-utilities{'; cat "$RUNNER_TEMP/utilities.css"; echo '}'; } > tailwind-utilities.css
+      - name: Commit the built files if they changed
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add tailwind.css
+          git add tailwind-base.css tailwind-utilities.css
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Rebuild tailwind.css"
+          git commit -m "Rebuild Tailwind CSS"
           git push
           # a bot commit does not republish the site by itself
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "Pages rebuild not requested"
