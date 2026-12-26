@@ -613,3 +613,46 @@ async function mapWeaponAmmo(tokenId, index, action, target, ammo, mode) {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && app.aim) { e.preventDefault(); stopMapAim(); } });
 // right click cancels aiming (and doesn't open the browser menu while aiming)
 document.addEventListener('contextmenu', e => { if (app.aim) { e.preventDefault(); stopMapAim(); } });
+
+// ---------- Initiative: the order on the map, rolled by the server; the GM moves the turn marker by hand ----------
+// The page says where the order is and how to send an action:
+//   setInitHost({ gm, data(), act(action, token) -> { data, error }, set(data), redraw() })
+let initHost = null;
+function setInitHost(host) { initHost = host; }
+// the panel's body, or '' when there's nobody to order
+function initiativeHtml() {
+  const init = initHost && initHost.data(), gm = initHost && initHost.gm;
+  const list = init && Array.isArray(init.entries) ? init.entries : [];
+  if (!list.length) return '';
+  const busy = app.initBusy || app.cached;
+  const rows = list.map(e => {
+    const cur = e.token === init.current, rolled = e.total != null;
+    const kind = e.mine ? 'You' : e.kind === 'pc' ? 'Player' : 'NPC';
+    const how = rolled && (gm || e.mine) ? ` · INIT ${e.base} + ${shotDice(e.dice)}` : '';
+    const roll = !rolled && (gm || e.mine)
+      ? `<button type="button" class="${gm ? 'btn-outline' : 'btn-red'} px-2 py-[3px] text-[11px]" onclick="initAct('roll', '${escapeHtml(e.token)}')" ${busy ? 'disabled' : ''}>ROLL</button>` : '';
+    return `<li class="flex items-center gap-2 py-1.5 px-1.5${cur ? ' bg-netred-tint shadow-[inset_3px_0_0_#b20000]' : ''}"${cur ? ' aria-current="true"' : ''}>
+        <span class="w-3 text-netred-crimson text-[11px] font-black" aria-hidden="true">${cur ? '&#9654;' : ''}</span>
+        <span class="flex-1 min-w-0"><span class="block text-[12px] font-black uppercase truncate">${escapeHtml(e.name)}${e.hidden ? ' <span class="text-netred-muted">· hidden</span>' : ''}</span>
+        <span class="block text-[11px] text-netred-muted">${kind}${how}</span></span>
+        ${roll}
+        <span class="w-8 text-right text-[16px] font-black ${rolled ? 'text-netred-crimson' : 'text-netred-muted'}">${rolled ? e.total : '\u2014'}</span>
+      </li>`;
+  }).join('');
+  const anyRolled = list.some(e => e.total != null), npcsLeft = list.some(e => e.kind === 'npc' && e.total == null);
+  const btn = (cls, action, label, on) => `<button type="button" class="${cls} flex-1" onclick="initAct('${action}')" ${busy || !on ? 'disabled' : ''}>${label}</button>`;
+  return `<ul class="m-0 p-0 list-none divide-y divide-gray-300">${rows}</ul>${gm ? `
+    <div class="flex gap-1.5 pt-2 border-0 border-t border-solid border-gray-300">${btn('btn-outline', 'back', 'BACK', anyRolled)}${btn('btn-red', 'next', 'NEXT', anyRolled)}</div>
+    <div class="flex gap-1.5">${btn('btn-outline', 'roll_npcs', 'ROLL NPCS', npcsLeft)}${btn('btn-outline', 'clear', 'CLEAR', anyRolled)}</div>` : ''}`;
+}
+async function initAct(action, token) {
+  if (!initHost || app.initBusy || app.cached) return;
+  app.initBusy = true; initHost.redraw();
+  let data = null, error = null;
+  try { ({ data, error } = await initHost.act(action, token || null)); }
+  catch (e) { error = { message: String(e?.message || e) }; }
+  app.initBusy = false;
+  if (error) showToast(errText(error), true);
+  else if (data) initHost.set(data);
+  initHost.redraw();
+}

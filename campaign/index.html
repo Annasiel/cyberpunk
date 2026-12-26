@@ -949,6 +949,8 @@
             <button type="button" class="btn-red f-open" onclick="mapAddToken()">+ ADD</button>
           </div>`) + panel(`TOKENS <b>${d.tokens.length}</b>`, d.tokens.length ? `<ul class="bm-tok-list">${list}</ul>` : '<p class="empty-note">None yet.</p>');
       }
+      const order = initiativeHtml();
+      if (order && el.innerHTML) el.insertAdjacentHTML('afterbegin', panel('INITIATIVE', order));
       // recent shots on this map
       const shots = (app.mapAttacks || {})[m.id];
       if (shots && shots.length && el.innerHTML) el.insertAdjacentHTML('beforeend', `<div class="bm-panel"><div class="bm-panel-bar">SHOTS</div><div class="bm-panel-body">${shotsListHtml(shots)}</div></div>`);
@@ -973,6 +975,18 @@
       const m = currentMap(); const t = m && m.data.tokens.find(x => x.id === tokenId);
       return t && t.kind === 'npc' && findItem(t.npcId) ? { m, t, n: findItem(t.npcId) } : null;
     }
+    // the initiative order on the map being shown (battlemap.js draws it)
+    setInitHost({
+      gm: true,
+      data: () => (app.mapInit || {})[currentMap()?.id] || null,
+      act: async (action, token) => {
+        const m = currentMap();
+        if (app.saveTimers[m.id] || app.saving[m.id]) await saveItem(m.id);   // tokens just added count
+        return app.client.rpc('campaign_initiative_act', { p_campaign_id: app.selectedId, p_map_id: m.id, p_action: action, p_token: token });
+      },
+      set: data => { const m = currentMap(); if (m) { app.mapInit = app.mapInit || {}; app.mapInit[m.id] = data; } },
+      redraw: () => renderMapSide()
+    });
     setMapWeaponHost({
       weapon: (tokenId, index) => { const x = mapNpcToken(tokenId); return x ? npcCards(x.n.id)[index] || null : null; },
       call: async (tokenId, index, params) => {
@@ -1135,6 +1149,13 @@
         all.push(...app.mapAttacks[m.id]);
       }
       noteShots(all);
+      // and the initiative order on the map being shown
+      if (cur) {
+        try {
+          const { data, error } = await app.client.rpc('campaign_map_initiative', { p_campaign_id: c.id, p_map_id: cur.id });
+          if (!error && data && app.selectedId === c.id) { app.mapInit = app.mapInit || {}; app.mapInit[cur.id] = data; }
+        } catch (_) { /* keep the last order */ }
+      }
       if (app.tab === 'map' && app.bm && !app.bm.busy()) renderMapSide();
     }
     async function refreshMapMoves() {

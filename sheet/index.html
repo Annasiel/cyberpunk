@@ -6702,6 +6702,7 @@
         const defense = {
           ref,
           evasion: Number.isFinite(evasion) ? evasion : (Number(d.effectiveStats?.DEX) || 0),
+          init: Number.parseInt(document.getElementById('initiativeDisplay')?.textContent || '', 10) || ref,   // what the INIT box shows: REF + bonuses (map initiative)
           canDodge: ref >= 8 && !(state.injuries || []).some(e => e && e.injuryId === 'dismembered_leg'),
           // the SP a hit meets per location: the higher of worn and cyberware armour, and which one that is (it's the one that wears down)
           sp: (() => {

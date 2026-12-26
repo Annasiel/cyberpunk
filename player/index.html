@@ -413,7 +413,7 @@
     }
     // Side box: your character's weapon (pick which one shows), and the weapons the rest of the party are showing
     const pcTokens = map => (map.tokens || []).filter(t => t.kind === 'pc');
-    function playerMapHasSide(map) { return pcTokens(map).length > 0; }
+    function playerMapHasSide(map) { return pcTokens(map).length > 0 || ((map.initiative || {}).entries || []).length > 0; }
     // the player's ammo: what's in Ammo Storage that fits (as on the sheet), with how many are left
     function playerAmmoChoices(t, i) {
       const c = Array.isArray(t.ammoChoices) ? t.ammoChoices[i] : null; if (!c) return null;
@@ -426,7 +426,8 @@
       const panel = (title, body) => `<div class="bm-panel"><div class="bm-panel-bar">${title}</div><div class="bm-panel-body">${body}</div></div>`;
       const nameOf = t => String(t.label || '').trim() || t.name || 'Character';
       const mine = pcTokens(map).filter(t => t.mine), others = pcTokens(map).filter(t => !t.mine);
-      const html = mine.map(t => {
+      const order = initiativeHtml();
+      const html = (order ? panel('INITIATIVE', order) : '') + mine.map(t => {
         const list = Array.isArray(t.weapons) ? t.weapons : [];
         const pick = Number.isInteger(t.weaponPick) ? t.weaponPick : 0;
         const select = list.length > 1
@@ -463,6 +464,14 @@
     function setPlayerMapTool(t) { if (app.bm) { stopMapAim(true); app.mapTool = t; app.bm.setTool(t); renderPlayerMapTools(); } }
     // this portal's side of firing (battlemap.js): the player's own character's weapons, through player_weapon_ammo
     function playerMapToken(tokenId) { const map = app.view && app.view.map; return map ? (map.tokens || []).find(x => x.id === tokenId) || null : null; }
+    // the initiative order on the live map (battlemap.js draws it; it comes with the campaign view)
+    setInitHost({
+      gm: false,
+      data: () => (app.view && app.view.map && app.view.map.initiative) || null,
+      act: (action, token) => app.client.rpc('campaign_initiative_act', { p_campaign_id: app.selectedId, p_map_id: app.view.map.id, p_action: action, p_token: token }),
+      set: data => { if (app.view && app.view.map) app.view.map.initiative = data; },
+      redraw: () => { if (app.view && app.view.map) renderPlayerMapSide(app.view.map); }
+    });
     setMapWeaponHost({
       weapon: (tokenId, index) => { const t = playerMapToken(tokenId); return t && Array.isArray(t.weapons) ? t.weapons[index] || null : null; },
       call: (tokenId, index, params) => app.client.rpc('player_weapon_ammo', Object.assign({ p_campaign_id: app.selectedId, p_map_id: app.view.map.id, p_token_id: tokenId, p_index: index }, params)),
