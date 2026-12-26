@@ -21,6 +21,8 @@
     })();
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+  <!-- shared combat data (canon ammo, calibers per weapon skill) -->
+  <script src="https://annasiel.github.io/cyberpunk/combat.js"></script>
   <!-- open the database connection while the page is still loading -->
   <link rel="preconnect" href="https://uqunjccerypqfycyctjr.supabase.co" crossorigin />
   <!-- all styling lives in the shared site stylesheets -->
@@ -633,9 +635,11 @@
     // Side box: your character's weapon (pick which one shows), and the weapons the rest of the party are showing
     const pcTokens = map => (map.tokens || []).filter(t => t.kind === 'pc');
     function playerMapHasSide(map) { return pcTokens(map).length > 0; }
-    // act: { tokenId, index } for the player's own weapon, which gets FIRE / RELOAD
-    function mapWeaponHtml(w, act) {
-      if (!w) return '<p class="bm-weapon-none">No weapons on the sheet.</p>';
+    // ---- The map weapon card (the same in both portals) ----
+    // act: { tokenId, index, waiting, choices } for a weapon this viewer fires (their character's, or the GM's NPC),
+    // which gets the mode tabs, the ammo select, HEAD / FIRE / RELOAD; without it the card is read-only
+    function mapWeaponHtml(w, act, none) {
+      if (!w) return `<p class="bm-weapon-none">${escapeHtml(none || 'No weapons on the sheet.')}</p>`;
       const off = app.cached || app.ammoBusy ? 'disabled' : '';
       const tid = act ? escapeHtml(act.tokenId) : '';
       const aiming = !!(act && app.aim && app.aim.tokenId === act.tokenId && app.aim.index === act.index);
@@ -653,6 +657,7 @@
           ${act && modes.length ? `<div class="wpn-tabs mb-2" role="group" aria-label="Firing mode">${modes.map((md, k) =>
             `<button type="button" class="wpn-tab ${k === (w.modeIdx || 0) ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${k === (w.modeIdx || 0)}" onclick="mapWeaponMode('${tid}', ${act.index}, ${k})" ${off || (aiming || waiting ? 'disabled' : '')}>${escapeHtml(md.label || `Mode ${k + 1}`)}</button>`).join('')}</div>` : ''}
           <div class="bm-weapon-stats">${stat('ATK', atk)}${stat(w.auto && w.mult ? `DMG ×${w.mult}` : 'DMG', w.dmg)}${stat('ROF', w.rof)}${stat('MAG', w.mag)}</div>
+          ${act && w.ammo === true && act.choices ? mapAmmoSelectHtml(act, aiming || waiting) : ''}
           ${act && w.ammo === true ? `<div class="grid grid-cols-[minmax(0,1fr)_auto] gap-1.5 mt-2">
             <!-- FIRE with its HEAD switch attached: one control, the switch on the left, FIRE's cut corner closing it off -->
             <div class="flex items-stretch min-w-0" role="group" aria-label="Fire">
@@ -669,6 +674,22 @@
           </div>` : ''}
         </div>`;
     }
+    // which ammo is in the magazine; picking one swaps it in and fills up. choices: { loaded, opts: [{ k, label }] }
+    function mapAmmoSelectHtml(act, busy) {
+      const c = act.choices, opts = Array.isArray(c.opts) ? c.opts : [];
+      const off = app.cached || app.ammoBusy || busy;
+      const listed = opts.some(o => o.k === c.loaded);
+      return `<label class="f-field mt-2"><span class="f-label">Ammo</span><select class="field-input" aria-label="Ammo to load" onchange="mapWeaponLoad('${escapeHtml(act.tokenId)}', ${act.index}, this.value)" ${off || !opts.length ? 'disabled' : ''}>
+          ${listed ? '' : `<option value="" selected disabled>${opts.length ? 'Select ammo...' : 'No ammo in storage'}</option>`}
+          ${opts.map(o => `<option value="${escapeHtml(o.k)}" ${o.k === c.loaded ? 'selected' : ''}>${escapeHtml(o.label || o.k)}</option>`).join('')}
+        </select></label>`;
+    }
+    // the player's ammo: what's in Ammo Storage that fits (as on the sheet), with how many are left
+    function playerAmmoChoices(t, i) {
+      const c = Array.isArray(t.ammoChoices) ? t.ammoChoices[i] : null; if (!c) return null;
+      return { loaded: c.loaded, opts: (Array.isArray(c.opts) ? c.opts : []).map(o => ({ k: o.k, label: `${String(o.k).replace('|', ' \u00b7 ')} (${Number(o.qty) || 0})` })) };
+    }
+    function mapWeaponLoad(tokenId, index, key) { if (key) mapWeaponAmmo(tokenId, index, 'load', null, key); }
     function renderPlayerMapSide(map) {
       const el = document.getElementById('pmSide'); if (!el) return;
       // choosing in a dropdown: don't redraw under it
@@ -682,7 +703,7 @@
         const select = list.length > 1
           ? `<label class="f-field"><span class="f-label">Showing</span><select class="field-input" aria-label="Weapon showing on the map" onchange="pickMapWeapon('${escapeHtml(t.id)}', this.value)" ${app.cached ? 'disabled' : ''}>${list.map((w, i) => `<option value="${i}" ${i === pick ? 'selected' : ''}>${escapeHtml(w.name || 'Weapon')}${w.mode && !(Array.isArray(w.modes) && w.modes.length > 1) ? ` (${escapeHtml(w.mode)})` : ''}</option>`).join('')}</select></label>`
           : '';
-        return panel(mine.length > 1 ? `WEAPON · ${escapeHtml(nameOf(t))}` : 'YOUR WEAPON', select + mapWeaponHtml(t.weapon || list[pick], list[pick] ? { tokenId: t.id, index: pick, waiting: (map.attacks || []).some(a => a.byMe && a.status === 'pending' && a.attackerToken === t.id) } : null));
+        return panel(mine.length > 1 ? `WEAPON · ${escapeHtml(nameOf(t))}` : 'YOUR WEAPON', select + mapWeaponHtml(t.weapon || list[pick], list[pick] ? { tokenId: t.id, index: pick, choices: playerAmmoChoices(t, pick), waiting: (map.attacks || []).some(a => a.byMe && a.status === 'pending' && a.attackerToken === t.id) } : null));
       }).join('') + ((map.attacks || []).length ? panel('SHOTS', shotsListHtml(map.attacks)) : '') + (others.length ? panel('PARTY', `<ul class="bm-party-weapons">${others.map(t => `<li><b>${escapeHtml(nameOf(t))}</b><span>${t.weapon ? `${escapeHtml(t.weapon.name || 'Weapon')}${t.weapon.atk ? ` · ${escapeHtml(t.weapon.atk)}` : ''}` : '\u2014'}</span></li>`).join('')}</ul>`) : '');
       if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
     }
@@ -761,13 +782,13 @@
       stopMapAim();
       mapWeaponAmmo(aim.tokenId, aim.index, 'fire', { id: t.id, name: String(t.label || '').trim() || t.name || (t.kind === 'pc' ? 'Character' : 'NPC') });
     }
-    async function mapWeaponAmmo(tokenId, index, action, target) {
+    async function mapWeaponAmmo(tokenId, index, action, target, ammo) {
       const map = app.view && app.view.map; if (!map || app.cached || app.ammoBusy) return;
       const t = (map.tokens || []).find(x => x.id === tokenId); if (!t || !Array.isArray(t.weapons) || !t.weapons[index]) return;
       app.ammoBusy = true; renderPlayerMapSide(map);
       let data = null, error = null;
       try { ({ data, error } = await app.client.rpc('player_weapon_ammo', { p_campaign_id: app.selectedId, p_map_id: map.id, p_token_id: tokenId, p_index: index, p_action: action, p_target: target ? target.id : null,
-        p_aim: target && !String(target.id).startsWith('cell:') && app.aimHead && !(t.weapons[index] || {}).auto ? 'head' : null })); }
+        p_aim: target && !String(target.id).startsWith('cell:') && app.aimHead && !(t.weapons[index] || {}).auto ? 'head' : null, p_ammo: ammo || null })); }
       catch (e) { error = { message: String(e?.message || e) }; }
       app.ammoBusy = false;
       if (error) { renderPlayerMapSide(map); showToast(errText(error), true); return; }
@@ -775,6 +796,7 @@
         t.weapons[index] = Object.assign({}, t.weapons[index], { mag: data.mag });
         if (t.weaponPick === index || !Number.isInteger(t.weaponPick)) t.weapon = t.weapons[index];
       }
+      if (data && data.ammoChoices !== undefined && Array.isArray(t.ammoChoices)) t.ammoChoices[index] = data.ammoChoices;
       const shot = data && data.attack;
       if (shot) {
         shotSeen[shot.id] = shot.status; map.attacks = [shot].concat(Array.isArray(map.attacks) ? map.attacks : []);

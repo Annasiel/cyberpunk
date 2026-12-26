@@ -21,6 +21,8 @@
     })();
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+  <!-- shared combat data (canon ammo, calibers per weapon skill) -->
+  <script src="https://annasiel.github.io/cyberpunk/combat.js"></script>
   <!-- open the database connection while the page is still loading -->
   <link rel="preconnect" href="https://uqunjccerypqfycyctjr.supabase.co" crossorigin />
   <!-- all styling lives in the shared site stylesheets -->
@@ -33,6 +35,7 @@
 </head>
 <body class="page-portal blueprint-canvas min-h-screen text-netred-ink">
   <!-- Status box (bottom right), same as the character sheet -->
+  <div id="aimTip" class="fixed z-[70] pointer-events-none hidden flex-col gap-1 px-1.5 py-1 bg-netred-border text-white text-[11px] font-black uppercase tracking-wider leading-none shadow-[3px_3px_0_rgba(0,0,0,0.35)]" aria-hidden="true"><span class="flex items-center gap-1.5"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="12.5" rx="4.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 0.75 A4.25 4.25 0 0 0 0.75 5 V6 H5 Z" fill="#ff4d52"/><line x1="5" y1="0.75" x2="5" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="0.75" y1="6" x2="9.25" y2="6" stroke="currentColor" stroke-width="1.2"/></svg>FIRE</span><span class="flex items-center gap-1.5"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="12.5" rx="4.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 0.75 A4.25 4.25 0 0 1 9.25 5 V6 H5 Z" fill="#ff4d52"/><line x1="5" y1="0.75" x2="5" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="0.75" y1="6" x2="9.25" y2="6" stroke="currentColor" stroke-width="1.2"/></svg>CANCEL</span></div>
   <!-- a shot at someone this viewer answers for: DODGE or TAKE DV (only closes by answering) -->
   <div id="defendCard" class="fixed inset-0 z-[75] hidden items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="defendTitle">
     <div id="defendBox" class="red-box w-full max-w-sm outline-none" tabindex="-1">
@@ -332,13 +335,11 @@
       shotsChanged();
     }
     // a hit changed an NPC's HP / SP on the server: take those into the GM's copy (so the next save keeps them)
+    // a shot was rolled: the NPC it hit, and the NPC that fired it (its magazine), as the server left them
     async function shotLanded(a) {
-      if (a.targetKind !== 'npc' || !a.targetRef || !a.hit) return;
-      let data = null;
-      try { ({ data } = await app.client.from('campaign_items').select('id, data').eq('id', a.targetRef)); } catch (_) { return; }
-      const row = (data || [])[0], it = row && findItem(row.id); if (!it || !row.data) return;
-      ['hp', 'spBody', 'spHead', 'injuries'].forEach(k => { if (k in row.data) it.data[k] = row.data[k]; });
-      if (app.editingId === it.id) renderItemBody();
+      const ids = [a.targetKind === 'npc' && a.hit ? a.targetRef : null, a.shooterRef].filter(Boolean);
+      if (!ids.length) return;
+      await refreshNpcRows([...new Set(ids)]);
       if (app.tab === 'map' && app.bm && !app.bm.busy()) { app.bm.render(); renderMapSide(); }
       else if (app.tab === 'npcs') renderTabBody();
     }
@@ -1306,15 +1307,77 @@
       try { const all = JSON.parse(localStorage.getItem(MAP_KEY) || '{}'); all[app.selectedId] = id; localStorage.setItem(MAP_KEY, JSON.stringify(all)); } catch (_) { /* storage off */ }
       renderMapTab(true);
     }
-    // the weapon a character is showing on the map (picked by its player; the first one until then)
-    function mapWeaponHtml(w) {
-      if (!w) return '<p class="bm-weapon-none">No weapons on the sheet.</p>';
+    // ---- The map weapon card (the same in both portals) ----
+    // act: { tokenId, index, waiting, choices } for a weapon this viewer fires (their character's, or the GM's NPC),
+    // which gets the mode tabs, the ammo select, HEAD / FIRE / RELOAD; without it the card is read-only
+    function mapWeaponHtml(w, act, none) {
+      if (!w) return `<p class="bm-weapon-none">${escapeHtml(none || 'No weapons on the sheet.')}</p>`;
+      const off = app.cached || app.ammoBusy ? 'disabled' : '';
+      const tid = act ? escapeHtml(act.tokenId) : '';
+      const aiming = !!(act && app.aim && app.aim.tokenId === act.tokenId && app.aim.index === act.index);
+      // one shot at a time: FIRE waits while the last one is still with the defender
+      const waiting = !!(act && act.waiting);
       const stat = (label, v) => `<div class="bm-weapon-stat"><span>${label}</span><b>${escapeHtml(String(v || '\u2014'))}</b></div>`;
+      const modes = Array.isArray(w.modes) && w.modes.length > 1 ? w.modes : [];
+      // aimed head shots: a single shot that rolls damage (not autofire, not suppressive)
+      const canAim = !w.auto && mapHasDamage(w);
+      const head = !!(act && app.aimHead && canAim);
+      const atk = head ? (n => `${n >= 0 ? '+' : ''}${n}`)((parseInt(w.atk, 10) || 0) - 8) : w.atk;
       return `<div class="bm-weapon">
-          <div class="bm-weapon-name">${escapeHtml(w.name || 'Weapon')}${w.mode ? ` <em>${escapeHtml(w.mode)}</em>` : ''}</div>
+          <div class="bm-weapon-name">${escapeHtml(w.name || 'Weapon')}${w.mode && !(act && modes.length) ? ` <em>${escapeHtml(w.mode)}</em>` : ''}</div>
           ${w.skill ? `<div class="bm-weapon-skill">${escapeHtml(w.skill)}</div>` : ''}
-          <div class="bm-weapon-stats">${stat('ATK', w.atk)}${stat('DMG', w.dmg)}${stat('ROF', w.rof)}${stat('MAG', w.mag)}</div>
+          ${act && modes.length ? `<div class="wpn-tabs mb-2" role="group" aria-label="Firing mode">${modes.map((md, k) =>
+            `<button type="button" class="wpn-tab ${k === (w.modeIdx || 0) ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${k === (w.modeIdx || 0)}" onclick="mapWeaponMode('${tid}', ${act.index}, ${k})" ${off || (aiming || waiting ? 'disabled' : '')}>${escapeHtml(md.label || `Mode ${k + 1}`)}</button>`).join('')}</div>` : ''}
+          <div class="bm-weapon-stats">${stat('ATK', atk)}${stat(w.auto && w.mult ? `DMG ×${w.mult}` : 'DMG', w.dmg)}${stat('ROF', w.rof)}${stat('MAG', w.mag)}</div>
+          ${act && w.ammo === true && act.choices ? mapAmmoSelectHtml(act, aiming || waiting) : ''}
+          ${act && w.ammo === true ? `<div class="grid grid-cols-[minmax(0,1fr)_auto] gap-1.5 mt-2">
+            <!-- FIRE with its HEAD switch attached: one control, the switch on the left, FIRE's cut corner closing it off -->
+            <div class="flex items-stretch min-w-0" role="group" aria-label="Fire">
+              <button type="button" role="switch" aria-checked="${head}" onclick="toggleAimHead()"
+                class="flex shrink-0 items-center gap-1.5 px-2 border-[1.5px] border-r-0 border-solid text-[11px] font-bold uppercase tracking-[.04em] cursor-pointer disabled:opacity-[.45] disabled:cursor-not-allowed ${head
+                  ? 'bg-netred-ember border-netred-ember text-white hover:enabled:bg-netred-crimsonDark hover:enabled:border-netred-crimsonDark'
+                  : 'bg-white border-netred-crimson text-netred-crimson hover:enabled:bg-netred-tint'}"
+                title="Aimed shot at the head: −8 to hit, damage through the armour doubled" ${canAim && !off && !waiting && !aiming ? '' : 'disabled'}>
+                <span class="block w-2.5 h-2.5 border-[1.5px] border-solid border-current ${head ? 'bg-netred-crimson' : ''}" aria-hidden="true"></span>HEAD
+              </button>
+              <button type="button" class="btn-red flex-1 min-w-0 disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponFire('${tid}', ${act.index})" aria-pressed="${aiming}" ${off || (waiting ? 'disabled' : '')}>${aiming ? 'CANCEL' : waiting ? 'WAITING' : 'FIRE'}</button>
+            </div>
+            <button type="button" class="btn-outline px-3 disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponAmmo('${tid}', ${act.index}, 'reload')" ${off || (aiming ? 'disabled' : '')}>RELOAD</button>
+          </div>` : ''}
         </div>`;
+    }
+    // which ammo is in the magazine; picking one swaps it in and fills up. choices: { loaded, opts: [{ k, label }] }
+    function mapAmmoSelectHtml(act, busy) {
+      const c = act.choices, opts = Array.isArray(c.opts) ? c.opts : [];
+      const off = app.cached || app.ammoBusy || busy;
+      const listed = opts.some(o => o.k === c.loaded);
+      return `<label class="f-field mt-2"><span class="f-label">Ammo</span><select class="field-input" aria-label="Ammo to load" onchange="mapWeaponLoad('${escapeHtml(act.tokenId)}', ${act.index}, this.value)" ${off || !opts.length ? 'disabled' : ''}>
+          ${listed ? '' : `<option value="" selected disabled>${opts.length ? 'Select ammo...' : 'No ammo in storage'}</option>`}
+          ${opts.map(o => `<option value="${escapeHtml(o.k)}" ${o.k === c.loaded ? 'selected' : ''}>${escapeHtml(o.label || o.k)}</option>`).join('')}
+        </select></label>`;
+    }
+    // an NPC's weapons in the map card's shape: the same as the server's npc_weapons (which the shots use).
+    // NPC skills are bases (stat + skill); with no skill picked, REF alone. Autofire: 10 rounds a shot, damage × mult.
+    function npcSkillBase(d, name) {
+      const k = String(name || '').trim().toLowerCase();
+      const r = k && (Array.isArray(d.skills) ? d.skills : []).find(x => x && String(x.name || '').trim().toLowerCase() === k);
+      return r ? numOr(r.value, 0) : numOr(d.stats?.REF, 0);
+    }
+    function npcMapWeapons(d) {
+      const signed = v => `${v >= 0 ? '+' : ''}${v}`;
+      return (Array.isArray(d.weapons) ? d.weapons : []).map((w, n) => ({ w, n }))
+        .filter(({ w, n }) => w && typeof w === 'object' && (String(w.name || '').trim() || String(w.damage || '').trim()) && n < 20)
+        .map(({ w, n }) => {
+          const auto = w.auto === true, mi = auto && numOr(w.mode, 0) === 1 ? 1 : 0;
+          const mx = Math.max(0, Math.trunc(numOr(w.magMax, 0))), mult = numOr(w.mult, 0) > 0 ? Math.trunc(numOr(w.mult, 0)) : 3;
+          const have = Math.max(0, Math.min(mx, typeof w.magCurr === 'number' ? Math.trunc(w.magCurr) : mx)), mag = mx > 0 ? `${have}/${mx}` : '';
+          const single = { label: 'Single', skill: w.skill || '', atk: signed(npcSkillBase(d, w.skill)), dmg: w.damage || '', rof: w.rof || '', mag, rounds: 1, auto: false, mult: 0 };
+          const af = { label: 'Autofire', skill: 'Autofire', atk: signed(npcSkillBase(d, 'Autofire')), dmg: w.damage || '', rof: '1', mag, rounds: 10, auto: true, mult };
+          const md = mi ? af : single;
+          return { name: String(w.name || '').trim() || 'Weapon', mode: auto ? md.label : '', skill: md.skill, atk: md.atk, dmg: String(w.damage || ''), rof: String(w.rof || ''),
+            mag, i: n, ammo: mx > 0, loaded: String(w.ammo || '').trim() || null, caliber: w.caliber || '', notes: String(w.notes || '').trim(),
+            auto: mi === 1 && /\d/.test(w.damage || ''), mult: mi ? mult : 0, modeIdx: mi, modes: auto ? [single, af] : [] };
+        });
     }
     function mapTokenInfo(t) {
       if (t.kind === 'pc') {
@@ -1329,7 +1392,9 @@
         const n = findItem(t.npcId);
         if (!n) return { name: 'NPC (deleted)' };
         const h = npcHpInfo(n.data);
-        return { name: String(n.data.name || '').trim() || 'Unnamed NPC', att: n.data.attitude, hp: h.hp, hpMax: h.max };
+        const weapons = npcMapWeapons(n.data);
+        const pick = Number.isInteger(t.weaponI) && t.weaponI >= 0 && t.weaponI < weapons.length ? t.weaponI : 0;
+        return { name: String(n.data.name || '').trim() || 'Unnamed NPC', att: n.data.attitude, hp: h.hp, hpMax: h.max, weapons, weaponPick: pick, weapon: weapons[pick] || null };
       }
       return {};
     }
@@ -1368,10 +1433,18 @@
           </div>
         </section>`;
       app.bmFor = m.id;
-      app.bm = Battlemap.create(document.getElementById('bmHost'), {
+      app.aim = null; showAimTip(null);
+      const host = document.getElementById('bmHost');
+      host.onpointermove = e => { if (app.aim) showAimTip(e); };
+      host.onpointerleave = () => showAimTip(null);
+      app.bm = Battlemap.create(host, {
         editable: true, cell: app.mapCell || 32,
         tokenInfo: mapTokenInfo,
-        canMove: () => true,
+        canMove: () => !app.aim,
+        canTarget: t => mapCanTarget(t),
+        onTarget: t => mapTargetPicked(t),
+        canTargetCell: () => !!(app.aim && !app.cached),
+        onTargetCell: (k, c) => { const aim = app.aim; if (!aim) return; stopMapAim(); mapWeaponAmmo(aim.tokenId, aim.index, 'fire', { id: `cell:${k}`, name: `cover (${c.label.toLowerCase()})` }); },
         onChange: () => { scheduleSave(m); renderMapSide(); },
         onSelect: () => renderMapSide(),
         onTool: () => renderMapTools()
@@ -1400,7 +1473,7 @@
           <label class="bm-size">SIZE <input type="number" class="field-input" min="5" max="80" value="${escapeHtml(m.data.cols)}" aria-label="Columns" onchange="setMapSize('cols', this.value)" /> &times; <input type="number" class="field-input" min="5" max="80" value="${escapeHtml(m.data.rows)}" aria-label="Rows" onchange="setMapSize('rows', this.value)" /></label>
         </div>`;
     }
-    function setMapTool(t) { if (app.bm) { app.bm.setTool(t); renderMapTools(); } }
+    function setMapTool(t) { if (app.bm) { if (app.aim) { app.aim = null; showAimTip(null); } app.bm.setTool(t); renderMapTools(); renderMapSide(); } }
     function mapZoom(step) { if (app.bm) app.mapCell = app.bm.zoom(step); }
     function setMapSize(key, v) {
       const m = currentMap(); if (!m) return;
@@ -1433,7 +1506,13 @@
         const link = t.kind === 'pc' ? `<div class="bm-link"><span class="chip chip-line">Player</span> ${escapeHtml(info.name)}</div>`
           : t.kind === 'npc' ? `<div class="bm-link"><span class="chip chip-line">NPC</span> ${findItem(t.npcId) ? `<button type="button" class="chip chip-btn" onclick="openItem('${escapeHtml(t.npcId)}')">${escapeHtml(info.name)}</button>` : escapeHtml(info.name)}</div>` : '';
         const hp = Number(info.hpMax) > 0 ? `<div class="bm-hpline"><div class="hp-bar ${(Number(info.hp) || 0) <= 0 ? 'is-down' : (Number(info.hp) || 0) < Number(info.hpMax) / 2 ? 'is-low' : ''}"><i style="width:${Math.max(0, Math.min(100, (Number(info.hp) || 0) / Number(info.hpMax) * 100))}%"></i><span>${Number(info.hp) || 0}/${Number(info.hpMax)} HP</span></div></div>` : '';
-        const weaponBox = t.kind === 'pc' ? panel('WEAPON', mapWeaponHtml(info.weapon)) : '';
+        // an NPC with more than one weapon: the GM picks which one the card shows (kept on the token)
+        const npcPick = t.kind === 'npc' && info.weapons && info.weapons.length > 1
+          ? field('Showing', `<select class="field-input" aria-label="Weapon showing on the map" onchange="mapPickNpcWeapon(this.value)">${info.weapons.map((w, i) => `<option value="${i}" ${i === info.weaponPick ? 'selected' : ''}>${escapeHtml(w.name)}</option>`).join('')}</select>`) : '';
+        const weaponBox = t.kind === 'pc' ? panel('WEAPON', mapWeaponHtml(info.weapon))
+          : t.kind === 'npc' && findItem(t.npcId) ? panel('WEAPON', npcPick + mapWeaponHtml(info.weapon, info.weapon ? {
+              tokenId: t.id, index: info.weaponPick, choices: npcAmmoChoices(info.weapon),
+              waiting: ((app.mapAttacks || {})[m.id] || []).some(a => a.status === 'pending' && a.attackerToken === t.id) } : null, 'No weapons on the NPC.')) : '';
         el.innerHTML = weaponBox + panel('TOKEN', `${link}${hp}
           ${field(t.kind === 'other' ? 'Name' : 'Label (optional)', `<input type="text" class="field-input" value="${escapeHtml(t.label || '')}" placeholder="${escapeHtml(t.kind === 'other' ? 'Token' : info.name || '')}" oninput="mapEditSel('label', this.value)" />`)}
           <div class="bm-two">
@@ -1484,6 +1563,115 @@
       const shots = (app.mapAttacks || {})[m.id];
       if (shots && shots.length && el.innerHTML) el.insertAdjacentHTML('beforeend', `<div class="bm-panel"><div class="bm-panel-bar">SHOTS</div><div class="bm-panel-body">${shotsListHtml(shots)}</div></div>`);
     }
+    function mapPickNpcWeapon(v) {
+      const m = currentMap(); if (!m || !app.bm) return;
+      const sel = app.bm.selected(); if (!sel || sel.type !== 'token') return;
+      const t = m.data.tokens.find(x => x.id === sel.id); const i = Number(v);
+      if (!t || t.kind !== 'npc' || !Number.isInteger(i) || i < 0) return;
+      if (i === 0) delete t.weaponI; else t.weaponI = i;
+      scheduleSave(m); renderMapSide();
+    }
+    // ---- The GM fires an NPC's weapon: the same steps as a player firing their character's ----
+    // FIRE aims (the next click on a character, NPC or cover is the target; right click or Escape cancels), HEAD aims
+    // the next single shot at the head, RELOAD refills for free, the ammo select swaps the loaded type. The server rolls it all.
+    const mapHasDamage = w => /\d+\s*d\s*\d+/i.test(String(w && w.dmg || ''));
+    // an NPC's ammo: the canon types for the weapon's caliber (combat.js), and whatever is loaded now
+    function npcAmmoChoices(w) {
+      if (!w || !w.ammo) return null;
+      const types = w.caliber ? window.CPCombat.ammoTypesFor(w.caliber) : window.CPCombat.AMMO_CATALOG.map(c => c.type);
+      const list = w.loaded && !types.includes(w.loaded) ? [w.loaded, ...types] : types;
+      return { loaded: w.loaded, opts: list.map(k => ({ k, label: k })) };
+    }
+    function mapNpcWeapon(tokenId, index) {
+      const m = currentMap(); const t = m && m.data.tokens.find(x => x.id === tokenId);
+      const n = t && t.kind === 'npc' ? findItem(t.npcId) : null;
+      return n ? { m, t, n, w: npcMapWeapons(n.data)[index] } : null;
+    }
+    function toggleAimHead() { app.aimHead = !app.aimHead; renderMapSide(); }
+    function mapWeaponFire(tokenId, index) {
+      if (!app.bm || app.cached || app.ammoBusy) return;
+      if (app.aim) { stopMapAim(); return; }
+      const x = mapNpcWeapon(tokenId, index); if (!x || !x.w) return;
+      if (/^0\//.test(String(x.w.mag || ''))) { showToast('Magazine empty. Reload first.', true); return; }
+      // a mode with no damage isn't fired at anyone: spend the rounds now
+      if (!mapHasDamage(x.w)) { mapWeaponAmmo(tokenId, index, 'fire', null); return; }
+      app.aim = { tokenId, index, prevTool: app.bm.tool() };
+      app.bm.setTool('target');
+      renderMapTools(); renderMapSide();
+    }
+    function showAimTip(e) {
+      const tip = document.getElementById('aimTip'); if (!tip) return;
+      const on = !!(app.aim && e && e.pointerType === 'mouse');
+      tip.classList.toggle('hidden', !on); tip.classList.toggle('flex', on);
+      if (on) { tip.style.left = `${e.clientX + 16}px`; tip.style.top = `${e.clientY + 18}px`; }
+    }
+    function stopMapAim() {
+      if (!app.aim) return;
+      const prev = app.aim.prevTool; app.aim = null;
+      showAimTip(null);
+      if (app.bm) app.bm.setTool(prev && prev !== 'target' ? prev : 'select');
+      renderMapTools(); renderMapSide();
+    }
+    function mapCanTarget(t) {
+      return !!(app.aim && !app.cached && t && t.id !== app.aim.tokenId && (t.kind === 'pc' || t.kind === 'npc'));
+    }
+    function mapTargetPicked(t) {
+      const aim = app.aim; if (!aim || !mapCanTarget(t)) return;
+      stopMapAim();
+      mapWeaponAmmo(aim.tokenId, aim.index, 'fire', { id: t.id, name: String(t.label || '').trim() || mapTokenInfo(t).name || 'the target' });
+    }
+    function mapWeaponLoad(tokenId, index, key) { if (key) mapWeaponAmmo(tokenId, index, 'load', null, key); }
+    function mapWeaponMode(tokenId, index, k) { if (!app.aim) mapWeaponAmmo(tokenId, index, 'mode', null, null, k); }
+    async function mapWeaponAmmo(tokenId, index, action, target, ammo, mode) {
+      const x = mapNpcWeapon(tokenId, index); if (!x || !x.w || app.cached || app.ammoBusy) return;
+      // unsaved edits to the map or the NPC go first, so the server fires from what's on screen
+      await Promise.all([x.m.id, x.n.id].filter(id => app.saveTimers[id] || app.saving[id]).map(id => saveItem(id)));
+      app.ammoBusy = true; renderMapSide();
+      let data = null, error = null;
+      try { ({ data, error } = await app.client.rpc('gm_weapon_ammo', { p_campaign_id: app.selectedId, p_map_id: x.m.id, p_token_id: tokenId, p_index: index, p_action: action,
+        p_target: target ? target.id : null, p_aim: target && !String(target.id).startsWith('cell:') && app.aimHead && !x.w.auto ? 'head' : null,
+        p_ammo: ammo || null, p_mode: Number.isInteger(mode) ? mode : null })); }
+      catch (e) { error = { message: String(e?.message || e) }; }
+      app.ammoBusy = false;
+      if (error) { renderMapSide(); showToast(errText(error), true); return; }
+      await refreshNpcRows([x.n.id]);   // the magazine, mode and ammo as the server left them
+      const shot = data && data.attack;
+      if (shot) {
+        shotSeen[shot.id] = shot.status;
+        app.mapAttacks = app.mapAttacks || {};
+        app.mapAttacks[x.m.id] = [shot].concat(app.mapAttacks[x.m.id] || []);
+        app.aimHead = false;   // an aimed shot is one shot
+        if (shot.status === 'resolved') shotLanded(shot);
+        if (shot.targetKind === 'cover') { await refreshMapRow(x.m.id); }
+      }
+      renderMapSide();
+      if (shot) showToast(shot.status === 'pending' ? `${shot.loc === 'head' ? 'Aimed at the head. ' : ''}Waiting for ${shot.targetKind === 'npc' ? 'your answer' : shot.target}.` : shotOutcomeText(shot));
+      else if (data && data.msg) showToast(data.msg);
+      if (shot) shotsChanged();
+    }
+    // take the server's copy of NPC fields that shots change (HP, armour, injuries, weapon magazines), keeping the GM's other edits
+    async function refreshNpcRows(ids) {
+      let data = null;
+      try { ({ data } = await app.client.from('campaign_items').select('id, data, updated_at').in('id', ids)); } catch (_) { return; }
+      (data || []).forEach(row => {
+        const it = findItem(row.id); if (!it || !row.data) return;
+        ['hp', 'spBody', 'spHead', 'injuries'].forEach(k => { if (k in row.data) it.data[k] = row.data[k]; });
+        const mine = Array.isArray(it.data.weapons) ? it.data.weapons : [], theirs = Array.isArray(row.data.weapons) ? row.data.weapons : [];
+        mine.forEach((w, i) => { const o = theirs[i]; if (w && o && String(o.name || '') === String(w.name || '')) ['magCurr', 'ammo', 'mode'].forEach(k => { if (k in o) w[k] = o[k]; else delete w[k]; }); });
+        if (row.updated_at) it.updated_at = row.updated_at;   // what's here now includes the server's changes
+        if (app.editingId === it.id) renderItemBody();
+      });
+    }
+    async function refreshMapRow(id) {
+      let data = null;
+      try { ({ data } = await app.client.from('campaign_items').select('id, data').eq('id', id)); } catch (_) { return; }
+      const row = (data || [])[0], m = row && findItem(row.id); if (!m || !row.data) return;
+      m.data.coverDmg = row.data.coverDmg;
+      if (app.bm && app.bmFor === m.id) app.bm.setData(m.data);
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && app.aim) { e.preventDefault(); stopMapAim(); } });
+    // right click cancels aiming (and doesn't open the browser menu while aiming)
+    document.addEventListener('contextmenu', e => { if (app.aim) { e.preventDefault(); stopMapAim(); } });
     function mapSelectToken(id) { if (app.bm) app.bm.select({ type: 'token', id }); }
     function mapDeleteSelected() { if (app.bm) app.bm.deleteSelected(); }
     function mapEditSel(key, value) {
@@ -1588,7 +1776,8 @@
     // shots on the live maps: the GM answers the ones at NPCs
     async function loadMapAttacks() {
       const c = selectedCampaign(); if (!c || app.itemsFor !== c.id || !app.client) return;
-      const maps = mapItems().filter(m => m.data.live === true);
+      const cur = app.tab === 'map' ? currentMap() : null;
+      const maps = mapItems().filter(m => m.data.live === true || m === cur);
       app.mapAttacks = app.mapAttacks || {};
       const all = [];
       for (const m of maps) {
@@ -2364,7 +2553,7 @@
       const st = d.stats || {};
       const stats = STATS.filter(s => st[s] != null && st[s] !== '');
       const skills = (Array.isArray(d.skills) ? d.skills : []).filter(s => String(s.name || '').trim());
-      const weapons = (Array.isArray(d.weapons) ? d.weapons : []).filter(w => String(w.name || '').trim() || String(w.damage || '').trim());
+      const weapons = npcMapWeapons(d);
       const injuries = (Array.isArray(d.injuries) ? d.injuries : []).filter(x => x && x.injuryId);
       const foundAt = locItems().filter(l => Array.isArray(l.data.npcIds) && l.data.npcIds.includes(id));
       const sub = [d.role, d.faction].map(x => String(x || '').trim()).filter(Boolean).map(escapeHtml).join(' · ');
@@ -2383,7 +2572,7 @@
         </div>
         ${stats.length ? `<div class="stat-grid read-stats">${stats.map(s => `<div class="stat-cell"><span>${s}</span><b>${escapeHtml(st[s])}</b></div>`).join('')}</div>` : ''}
         ${skills.length ? `<div class="f-field"><span class="f-label">Skills</span><div class="npc-chips">${skills.map(s => `<span class="chip chip-line">${escapeHtml(s.name)}${s.value != null && s.value !== '' ? ` <b>${escapeHtml(s.value)}</b>` : ''}</span>`).join('')}</div></div>` : ''}
-        ${weapons.length ? `<div class="f-field"><span class="f-label">Weapons</span><ul class="read-rows">${weapons.map(w => `<li><b>${escapeHtml(String(w.name || '').trim() || 'Weapon')}</b>${String(w.damage || '').trim() ? `<span class="chip chip-line">${escapeHtml(w.damage)}</span>` : ''}${String(w.notes || '').trim() ? `<small>${escapeHtml(w.notes)}</small>` : ''}</li>`).join('')}</ul></div>` : ''}
+        ${weapons.length ? `<div class="f-field"><span class="f-label">Weapons</span><ul class="read-rows">${weapons.map(w => `<li><b>${escapeHtml(w.name)}</b>${[`ATK ${w.modes.length ? w.modes[0].atk : w.atk}`, w.dmg, w.rof ? `ROF ${w.rof}` : '', w.ammo ? `MAG ${w.mag.split('/')[1]}` : '', w.loaded ? w.loaded : '', w.modes.length ? `AUTOFIRE ×${w.modes[1].mult}` : ''].filter(Boolean).map(c => `<span class="chip chip-line">${escapeHtml(c)}</span>`).join('')}${w.notes ? `<small>${escapeHtml(w.notes)}</small>` : ''}</li>`).join('')}</ul></div>` : ''}
         ${injuries.length ? `<div class="f-field"><span class="f-label">Critical injuries</span><div class="npc-chips">${injuries.map(x => `<span class="chip chip-line">${escapeHtml(injuryName(x))}</span>`).join('')}</div></div>` : ''}
         ${readText('Cyberware &amp; gear', d.gear)}
         ${readText('Notes for players', d.publicNotes)}
@@ -2421,6 +2610,37 @@
       if (app.itemMode === 'view' && HAS_VIEW[it.kind]) body.innerHTML = it.kind === 'npc' ? npcViewHtml(it) : locViewHtml(it);
       else body.innerHTML = it.kind === 'npc' ? npcFormHtml(d) : it.kind === 'gig' ? gigFormHtml(d) : it.kind === 'hq' ? hqFormHtml(d) : locFormHtml(d);
       body.scrollTop = keep;
+    }
+    // one NPC weapon: what the map card shows and fires with. Skill: one of the NPC's skills (its base is the ATK);
+    // ammo: the canon types for the caliber (combat.js); magazine: its size (it starts full); Autofire adds that mode
+    function npcSkillOptions(d, value) {
+      const names = [...new Set((Array.isArray(d.skills) ? d.skills : []).map(x => String(x?.name || '').trim()).filter(Boolean))];
+      if (value && !names.some(n => n.toLowerCase() === String(value).trim().toLowerCase())) names.push(value);
+      return `<option value="" ${value ? '' : 'selected'}>Skill: REF</option>${names.map(n => `<option value="${escapeHtml(n)}" ${n === value ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('')}`;
+    }
+    function npcWeaponRowHtml(d, w, i) {
+      const types = w.caliber ? window.CPCombat.ammoTypesFor(w.caliber) : [];
+      const ammoOpts = [['', w.caliber ? 'Ammo' : 'No ammo']].concat((w.ammo && !types.includes(w.ammo) ? [w.ammo] : []).concat(types).map(t => [t, t]));
+      const opts = (list, v) => list.map(([k, l]) => `<option value="${escapeHtml(k)}" ${String(v ?? '') === String(k) ? 'selected' : ''}>${escapeHtml(l)}</option>`).join('');
+      return `<div class="space-y-1.5 pb-2 border-0 border-b border-dashed border-gray-300 last-of-type:border-b-0">
+          <div class="grid grid-cols-[minmax(0,1fr)_76px_52px_22px] gap-1.5 items-center">
+            <input class="field-input" type="text" data-f="weapons.${i}.name" value="${escapeHtml(w.name ?? '')}" placeholder="Weapon" aria-label="Weapon" />
+            <input class="field-input text-center" type="text" data-f="weapons.${i}.damage" value="${escapeHtml(w.damage ?? '')}" placeholder="3d6" aria-label="Damage" />
+            <input class="field-input text-center" type="text" data-f="weapons.${i}.rof" value="${escapeHtml(w.rof ?? '')}" placeholder="ROF" aria-label="ROF" />
+            <button type="button" class="btn-remove-x" onclick="itemRemoveRow('weapons', ${i})" aria-label="Remove weapon">×</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_64px] gap-1.5 items-center">
+            <select class="field-input" data-f="weapons.${i}.skill" data-skill-select="1" aria-label="Weapon skill">${npcSkillOptions(d, w.skill || '')}</select>
+            <select class="field-input" data-f="weapons.${i}.caliber" data-redraw="1" aria-label="Ammo caliber">${opts([['', 'No caliber']].concat(window.CPCombat.AMMO_CALIBERS.map(c => [c, c])), w.caliber)}</select>
+            <select class="field-input" data-f="weapons.${i}.ammo" aria-label="Ammo type" ${w.caliber ? '' : 'disabled'}>${opts(ammoOpts, w.ammo)}</select>
+            <input class="field-input text-center" type="number" inputmode="numeric" min="0" data-f="weapons.${i}.magMax" data-num="1" value="${escapeHtml(w.magMax ?? '')}" placeholder="MAG" aria-label="Magazine size" />
+          </div>
+          <div class="grid grid-cols-[auto_56px_minmax(0,1fr)] gap-1.5 items-center">
+            <label class="bm-check"><input type="checkbox" data-f="weapons.${i}.auto" data-redraw="1" ${w.auto === true ? 'checked' : ''} /> Autofire</label>
+            <input class="field-input text-center" type="number" inputmode="numeric" min="1" data-f="weapons.${i}.mult" data-num="1" value="${escapeHtml(w.mult ?? '')}" placeholder="×3" aria-label="Autofire multiplier" ${w.auto === true ? '' : 'disabled'} />
+            <input class="field-input" type="text" data-f="weapons.${i}.notes" value="${escapeHtml(w.notes ?? '')}" placeholder="Notes" aria-label="Weapon notes" />
+          </div>
+        </div>`;
     }
     function npcFormHtml(d) {
       const st = d.stats || {};
@@ -2472,11 +2692,7 @@
             <button type="button" class="btn-remove-x" onclick="itemRemoveRow('skills', ${i})" aria-label="Remove skill">×</button></div>`).join('')}
           <button type="button" class="btn-outline py-0.5 px-2 text-[11px]" onclick="itemAddRow('skills')">+ SKILL</button>`)}
         ${boxHtml('Weapons', `
-          ${weapons.map((w, i) => `<div class="f-row f-row-weapon">
-            <input class="field-input" type="text" data-f="weapons.${i}.name" value="${escapeHtml(w.name ?? '')}" placeholder="Weapon" aria-label="Weapon" />
-            <input class="field-input text-center" type="text" data-f="weapons.${i}.damage" value="${escapeHtml(w.damage ?? '')}" placeholder="3d6" aria-label="Damage" />
-            <input class="field-input" type="text" data-f="weapons.${i}.notes" value="${escapeHtml(w.notes ?? '')}" placeholder="Notes" aria-label="Weapon notes" />
-            <button type="button" class="btn-remove-x" onclick="itemRemoveRow('weapons', ${i})" aria-label="Remove weapon">×</button></div>`).join('')}
+          ${weapons.map((w, i) => npcWeaponRowHtml(d, w, i)).join('')}
           <button type="button" class="btn-outline py-0.5 px-2 text-[11px]" onclick="itemAddRow('weapons')">+ WEAPON</button>`)}
         ${boxHtml('Critical injuries', `
           ${(Array.isArray(d.injuries) ? d.injuries : []).map((x, i) => `<div class="f-row flex items-center gap-2">
@@ -2544,6 +2760,9 @@
         ${fieldHtml('Brief for players', 'brief', d.brief, { type: 'textarea', rows: 4 })}
         ${fieldHtml('GM notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}`;
     }
+    function getPath(obj, path) {
+      return String(path).split('.').reduce((o, k) => (o != null && typeof o === 'object' ? o[k] : undefined), obj);
+    }
     function setPath(obj, path, value) {
       const parts = path.split('.');
       let o = obj;
@@ -2562,9 +2781,22 @@
       if (e.type === 'input' && el.type === 'checkbox') return; // checkboxes save on change
       const v = el.type === 'checkbox' ? el.checked : el.dataset.num ? (el.value === '' ? null : Number(el.value)) : el.value;
       setPath(it.data, el.dataset.f, v);
+      const cal = /^weapons\.(\d+)\.caliber$/.exec(el.dataset.f);
+      if (cal && it.data.weapons?.[cal[1]]) {
+        const w = it.data.weapons[cal[1]];
+        if (!v) delete w.ammo; else if (!window.CPCombat.ammoTypesFor(v).includes(w.ammo)) w.ammo = 'Basic';
+      }
+      if (it.kind === 'npc' && /^skills\.\d+\.name$/.test(el.dataset.f) && e.type === 'input') refreshNpcSkillSelects(it.data);
       if (it.kind === 'gig' && el.dataset.f === 'status' && v === 'completed' && !String(it.data.date || '').trim()) it.data.date = gigToday();
       scheduleSave(it);
       if (el.dataset.redraw) renderItemBody();
+    }
+    function refreshNpcSkillSelects(d) {
+      document.querySelectorAll('#itemBody select[data-skill-select]').forEach(sel => {
+        const w = getPath(d, sel.dataset.f.replace(/\.skill$/, ''));
+        sel.innerHTML = npcSkillOptions(d, (w && w.skill) || '');
+        if (typeof syncCustomSelect === 'function') syncCustomSelect(sel);
+      });
     }
     function itemAddRow(key) {
       const it = findItem(app.editingId); if (!it) return;
