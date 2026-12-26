@@ -527,7 +527,6 @@ textarea:where(body.page-sheet, body.page-sheet *),
       opacity: 0.65;
       cursor: default;
 }
-.adv-collapsible.adv-collapsed:where(body.page-sheet, body.page-sheet *) > :not(.adv-head) { display: none !important; }
 /* ---- Tabs + status bar ---- */
 .tab-panel:not(.active):where(body.page-sheet, body.page-sheet *) { display: none; }
 .blueprint-canvas:where(body.page-sheet, body.page-sheet *) { min-height: 100vh; }
@@ -936,9 +935,6 @@ textarea.auto-grow:where(body.page-sheet, body.page-sheet *) { resize: none; ove
 .sub-section-badge.badge-muted:where(body.page-sheet, body.page-sheet *) { background: transparent; color: #9a9a9a; border: 1px solid #555; }
 /* phones: a card's main dropdown takes its own line */
 
-.adv-collapsible:where(body.page-sheet, body.page-sheet *) .adv-head { cursor: pointer; user-select: none; display: flex; align-items: center; gap: 6px; }
-.adv-collapsible:where(body.page-sheet, body.page-sheet *) .adv-chev { display: inline-block; transition: transform .15s; }
-.adv-collapsible:not(.adv-collapsed):where(body.page-sheet, body.page-sheet *) .adv-chev { transform: rotate(90deg); }
 /* touch screens: no sticky hover colours or fades left on a tapped tab */
 @media (hover: none) {
   .sheet-tab:where(body.page-sheet, body.page-sheet *)::before { transition: none; }
@@ -2898,7 +2894,6 @@ body.page-sheet input.f-num:not(.lg-in-amt):not(.skill-group input):not(.wpn-sta
 body.page-sheet input.f-txt:not(.wpn-stat input):not(#_#_#_#_#_#_) { text-align: left !important; padding-left: 6px; }
 
 /* Advanced section in the custom item popups: no box around it */
-body.page-sheet #customCwAdvanced:not(#_), body.page-sheet #customCgAdvanced:not(#_), body.page-sheet #customDrugAdvanced:not(#_) { border: 0; background: transparent; padding-left: 0; padding-right: 0; }
 
 /* cyberware descriptions read as plain text, like chipware */
 body.page-sheet .cw-row textarea.cw-notes:not(#_#_#_#_#_#_) { background: transparent !important; border: 0 !important; outline: 0 !important; box-shadow: none !important; padding: 0 0 0 4px; min-height: 0; resize: none; overflow: hidden; font-size: 11px; line-height: 1.45; font-weight: 400; cursor: default; }
@@ -3196,7 +3191,6 @@ html body.page-home a.row { padding-left: 6px; }
 
 /* Advanced sections of the custom modals are switched off for now.
    Delete this rule to bring them back. */
-#customCwAdvanced, #customDrugAdvanced, #customCgAdvanced { display: none !important; }
 
 /* Saved custom items, listed in their creation popup */
 .saved-custom { border-top: 1px solid rgb(var(--c-gray-300)); padding-top: 12px; }
@@ -3240,7 +3234,6 @@ html body.page-sheet input.f-num:not(#_#_#_#_#_#_#_#_#_#_#_#_) { padding-left: 0
 .bm-svg:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
 .bm-svg[data-tool="wall"]:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
 .bm-svg[data-tool="cover"]:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
-.bm-svg[data-tool="erase"]:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
 .bm-svg[data-tool="rect"]:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
 .bm-svg[data-tool="label"]:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
 .bm-svg[data-tool="ruler"]:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),

@@ -224,7 +224,6 @@ html.theme-dark .contact-card.t-family:where(body:is(.page-sheet,.page-portal,.p
   html.theme-dark .rep-pips:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) span.on { background: var(--dm-red); border-color: var(--dm-red); }
   html.theme-dark .rep-level-label:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: var(--dm-red-text); }
   /* ---- builder advanced panels ---- */
-  html.theme-dark .adv-collapsible:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: #1a1214; }
   /* ---- zebra striping ---- */
   html.theme-dark .skill-group:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .divide-y > div:nth-child(even):not(.pl-5):not(:hover),
 html.theme-dark #gearBody:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > tr:nth-child(even),
@@ -726,7 +725,6 @@ html.theme-dark body.page-sheet :is(input:not([type="checkbox"]):not([type="radi
 html.theme-dark body.page-sheet .cp-select-wrap .cp-select-btn:not(.sbar *):not(#_#_#_#_#_), html.theme-dark body.page-netarch .cp-select-wrap .cp-select-btn:not(#_#_#_#_#_), html.theme-dark body.page-sheet :is(.tab-panel, .fixed) select:not(#_#_#_#_#_) { background-color: #26262d !important; border-radius: 0; }
 html.theme-dark body.page-sheet .cp-select-wrap .cp-select-btn:hover:not(:disabled):not(#_#_#_#_#_),html.theme-dark body.page-sheet .cp-select-wrap.open .cp-select-btn:not(#_#_#_#_#_),html.theme-dark body.page-netarch .cp-select-wrap .cp-select-btn:hover:not(:disabled):not(#_#_#_#_#_),html.theme-dark body.page-netarch .cp-select-wrap.open .cp-select-btn:not(#_#_#_#_#_) { background-color: #2a1417 !important; }
 
-html.theme-dark body.page-sheet #customCwAdvanced:not(#_#_), html.theme-dark body.page-sheet #customCgAdvanced:not(#_#_), html.theme-dark body.page-sheet #customDrugAdvanced:not(#_#_) { border: 0; background: transparent; }
 
 /* ---- BATTLEMAP (GM Portal + Player Portal) ---- */
 html.theme-dark .bm-toolbar:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-bottom-color: #3a3a42; }

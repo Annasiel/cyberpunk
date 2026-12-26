@@ -26,6 +26,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
   <!-- shared combat data (canon ammo, calibers per weapon skill) -->
   <script src="https://annasiel.github.io/cyberpunk/combat.js"></script>
+  <script src="https://annasiel.github.io/cyberpunk/catalog.js"></script>
   <!-- open the database connection while the page is still loading -->
   <link rel="preconnect" href="https://uqunjccerypqfycyctjr.supabase.co" crossorigin />
   <!-- Tailwind base reset, then the site CSS, then Tailwind utilities (utilities always win); built by GitHub Actions -->
@@ -148,251 +149,12 @@
 
   <!-- Custom Cyberware Creator Modal -->
   <div id="customCyberwareModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4"></div>
-  <template id="customCwAdvancedTpl">
-        <div id="customCwAdvanced" class="adv-collapsible adv-collapsed border border-netred-crimson space-y-2.5 py-2">
-          <div class="adv-head text-[11px] font-black uppercase text-netred-crimson" role="button" tabindex="0" aria-expanded="false" onclick="toggleAdvSection('customCwAdvanced')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAdvSection('customCwAdvanced');}"><span class="adv-chev">&#9656;</span><span>ADVANCED</span></div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 items-end">
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">HL DICE</label><input id="cwA_hlDice" type="text" placeholder="e.g., 2d6" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-            <div><button type="button" onclick="rollCustomCwHl()" class="btn-dark w-full py-1 text-[11px]">ROLL HL</button></div>
-            <div><button type="button" onclick="autoCustomCwMaxHum()" class="btn-outline w-full py-1 text-[11px]" title="Rule: 2 per piece with HL, 4 for borgware, 0 when HL is 0">AUTO MAX HUM</button></div>
-            <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_borgware" type="checkbox"  class="accent-netred-crimson" /><span>BORGWARE (MAX HUM 4)</span></label>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">MAX COPIES COUNTED</label><input id="cwA_maxCopies" type="number" min="1" max="10" placeholder="no limit" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">COPIES REQUIRED</label><input id="cwA_minCopies" type="number" min="1" max="10" placeholder="1" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">INITIATIVE BONUS</label><input id="cwA_init" type="number"  placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">ARMOR PENALTY</label><input id="cwA_armorPen" type="number" max="0" placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SURGERY BONUS</label><input id="cwA_surgery" type="number"  placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-            <div class="pt-3"><label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_paired" type="checkbox"  class="accent-netred-crimson" /><span>REQUIRES PAIR (2X)</span></label></div>
-            <div class="pt-3 col-span-2"><label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_ignoreWound" type="checkbox"  class="accent-netred-crimson" /><span>IGNORE WOUND PENALTIES</span></label></div>
-          </div>
-
-          <div class="space-y-1">
-            <div class="flex items-center justify-between"><span class="text-[11px] font-black uppercase text-netred-ink">SET STAT TO (OVERRIDES)</span>
-              <button type="button" onclick="addCustomCwOverrideRow()" class="btn-dark py-0.5 text-[11px]">+ OVERRIDE</button></div>
-            <div id="cwA_overrideList" class="space-y-1"></div>
-          </div>
-          <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_noHp" type="checkbox"  class="accent-netred-crimson" /><span>BODY / WILL BONUSES AND OVERRIDES DO NOT COUNT TOWARD HP OR DEATH SAVE</span></label>
-
-          <div class="border-t border-gray-300 pt-2 text-[11px] font-black uppercase text-netred-crimson">ACTIVATION</div>
-          <div class="grid grid-cols-3 gap-2">
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">MODE</label>
-              <select id="cwA_actMode" class="field-input py-0.5"><option value="always">Always on</option><option value="toggle">Toggle (Active switch)</option></select></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">DURATION</label><input id="cwA_actDuration" type="text" placeholder="e.g., 1 minute" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">COOLDOWN</label><input id="cwA_actCooldown" type="text" placeholder="e.g., 1 hour" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-          </div>
-
-          <div class="border-t border-gray-300 pt-2 text-[11px] font-black uppercase text-netred-crimson">ARMOR &amp; SHIELD</div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">HEAD SP</label><input id="cwA_armHead" type="number" min="0" max="30" placeholder="none" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">BODY SP</label><input id="cwA_armBody" type="number" min="0" max="30" placeholder="none" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SP REGEN / DAY</label><input id="cwA_armRegen" type="number" min="0" max="10" placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SHIELD HP</label><input id="cwA_shieldHp" type="number" min="0" max="60" placeholder="none" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-          </div>
-
-          <div class="border-t border-gray-300 pt-2 text-[11px] font-black uppercase text-netred-crimson">WEAPON</div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">NAME</label><input id="cwA_wName" type="text" placeholder="(item name)" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">DAMAGE</label><input id="cwA_wDmg" type="text" placeholder="e.g., 3d6" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">ROF</label><input id="cwA_wRof" type="number" min="1" max="10" placeholder="2" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">MAGAZINE</label><input id="cwA_wMag" type="number" min="0" max="200" placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-          </div>
-          <div class="grid grid-cols-3 gap-2 items-end">
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5" title="Attack modifier, e.g. +1 for Excellent Quality">ATTACK MOD</label><input id="cwA_wMod" type="number" min="-10" max="10" placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">ATTACK SKILL</label>
-              <select id="cwA_wSkill" class="field-input py-0.5"><option value="handgun">Handgun</option><option value="shoulder_arms">Shoulder Arms</option><option value="heavy_weapons">Heavy Weapons</option><option value="autofire">Autofire</option><option value="archery">Archery</option><option value="melee_weapon">Melee Weapon</option><option value="brawling">Brawling</option><option value="martial_arts">Martial Arts</option></select></div>
-            <div class="pb-1"><label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_wAdd" type="checkbox"  class="accent-netred-crimson" /><span>ADD TO WEAPONS LIST</span></label></div>
-          </div>
-
-          <div class="border-t border-gray-300 pt-2 text-[11px] font-black uppercase text-netred-crimson">SET BONUS &amp; COMBO</div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SET GROUP KEY</label><input id="cwA_setKey" type="text" placeholder="none" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SET THRESHOLD</label><input id="cwA_setThreshold" type="number" min="2" max="10" placeholder="3" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">COMBO PARTNER</label><input id="cwA_comboPartner" type="text" placeholder="none" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">COMBO GROOMING +</label><input id="cwA_comboBonus" type="number"  placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-          </div>
-
-          <div class="border-t border-gray-300 pt-2 text-[11px] font-black uppercase text-netred-crimson">OTHER</div>
-          <div class="grid grid-cols-2 gap-2">
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">RANGE (ADDED TO NOTES)</label><input id="cwA_range" type="text" placeholder="e.g., 100 m" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-            <div id="cwA_armSlotsWrap" class="hidden"><div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">ARM OPTION SLOTS USED (HANDS)</label><input id="cwA_armSlots" type="number" min="0" max="4" placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" /></div></div>
-          </div>
-
-          <div id="cwA_neuroWrap" class="hidden border-t border-gray-300 pt-2 space-y-1">
-            <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_npOn" type="checkbox"  class="accent-netred-crimson" /><span>INSTALLS A NEUROPORT-STYLE PACKAGE</span></label>
-            <div class="grid grid-cols-2 gap-x-3 gap-y-1">
-              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_np_plugs" type="checkbox" checked class="accent-netred-crimson" /><span>INTERFACE PLUGS</span></label>
-              <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">CHIPWARE SOCKETS</label><input id="cwA_np_sockets" type="number" min="0" max="4" placeholder="2" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_np_chyron" type="checkbox" checked class="accent-netred-crimson" /><span>CHYRON (EYE)</span></label>
-              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_np_virtuality" type="checkbox" checked class="accent-netred-crimson" /><span>VIRTUALITY (EYE)</span></label>
-              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_np_holophone" type="checkbox" checked class="accent-netred-crimson" /><span>HOLOPHONE</span></label>
-              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cwA_np_biomonitor" type="checkbox" checked class="accent-netred-crimson" /><span>BIOMONITOR</span></label>
-            </div>
-          </div>
-        </div>
-  </template>
 
   <!-- Custom Drug Creator Modal -->
   <div id="customDrugModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4"></div>
-  <template id="customDrugAdvancedTpl">
-        <div id="customDrugAdvanced" class="adv-collapsible adv-collapsed border border-netred-crimson space-y-2.5 py-2">
-          <div class="adv-head text-[11px] font-black uppercase text-netred-crimson" role="button" tabindex="0" aria-expanded="false" onclick="toggleAdvSection('customDrugAdvanced')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAdvSection('customDrugAdvanced');}"><span class="adv-chev">&#9656;</span><span>ADVANCED</span></div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink pt-3 cursor-pointer col-span-2 sm:col-span-1">
-              <input id="cdA_addictive" type="checkbox" checked class="accent-netred-crimson" /><span>ADDICTIVE</span>
-            </label>
-            <div>
-              <label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5" title="DV of the Resist Torture/Drugs check for the Primary Effect (separate from the addiction DV)">PRIMARY DV</label>
-              <input id="cdA_primaryDv" type="number" min="0" max="35" placeholder="none" class="field-input text-center font-bold py-0.5 text-[13px]" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">DURATION</label>
-              <input id="cdA_durValue" type="number" min="0" placeholder="none" class="field-input text-center font-bold py-0.5 text-[13px]" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">UNIT</label>
-              <select id="cdA_durUnit" class="field-input py-0.5">
-                <option value="s">seconds</option><option value="round">rounds</option><option value="min">minutes</option>
-                <option value="h" selected>hours</option><option value="day">days</option><option value="month">months</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">INITIATIVE (WHEN ON)</label>
-              <input id="cdA_initOn" type="number" placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">INITIATIVE (WITHDRAWAL)</label>
-              <input id="cdA_initWd" type="number" placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">DEATH SAVE PEN. (ADDICTED)</label>
-              <input id="cdA_deathSave" type="number" min="0" placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">ALL-ACTIONS MODIFIER</label>
-              <input id="cdA_allActions" type="number" placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-          </div>
-          <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer">
-            <input id="cdA_allActionsAuto" type="checkbox" class="accent-netred-crimson" /><span>APPLY ALL-ACTIONS MODIFIER AUTOMATICALLY TO EVERY CHECK (OFF = REMINDER ONLY)</span>
-          </label>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1">
-            <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cdA_ignoreSw" type="checkbox" class="accent-netred-crimson" /><span>IGNORE SERIOUSLY WOUNDED PENALTY</span></label>
-            <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cdA_halveWound" type="checkbox" class="accent-netred-crimson" /><span>HALVE WOUND PENALTIES</span></label>
-            <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cdA_noWillHp" type="checkbox" class="accent-netred-crimson" /><span>WILL BONUS DOES NOT ADD HP</span></label>
-            <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cdA_minMoveRef" type="checkbox" class="accent-netred-crimson" /><span>MIN MOVE &amp; REF 1</span></label>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">IGNORE SERIOUSLY WOUNDED UNLESS ADDICTED TO</label>
-              <select id="cdA_unlessAddicted" class="field-input py-0.5"></select></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">ADDICTION COUNTS AS ADDICTION TO</label>
-              <select id="cdA_addictedAs" class="field-input py-0.5"></select></div>
-          </div>
-
-          <div class="space-y-1">
-            <div class="flex items-center justify-between"><span class="text-[11px] font-black uppercase text-netred-ink">WHILE ON, SUPPRESS WITHDRAWAL OF</span>
-              <button type="button" onclick="addCustomDrugDrugRow('cdA_suppressList')" class="btn-dark py-0.5 text-[11px]">+ DRUG</button></div>
-            <div id="cdA_suppressList" class="space-y-1"></div>
-          </div>
-          <div class="space-y-1">
-            <div class="flex items-center justify-between"><span class="text-[11px] font-black uppercase text-netred-ink">PRIMARY EFFECT ENDS IF THESE ARE ACTIVE</span>
-              <button type="button" onclick="addCustomDrugDrugRow('cdA_endsList')" class="btn-dark py-0.5 text-[11px]">+ DRUG</button></div>
-            <div id="cdA_endsList" class="space-y-1"></div>
-          </div>
-          <div class="space-y-1">
-            <div class="flex items-center justify-between"><span class="text-[11px] font-black uppercase text-netred-ink">STAT FLOORS (A PENALTY CAN'T LOWER THE STAT BELOW)</span>
-              <button type="button" onclick="addCustomDrugFloorRow()" class="btn-dark py-0.5 text-[11px]">+ FLOOR</button></div>
-            <div id="cdA_floorList" class="space-y-1"></div>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5" title="Comma-separated cyberware names. If any is installed, the Primary Effect penalties are skipped.">EXEMPT IF INSTALLED (COMMA-SEPARATED CYBERWARE)</label>
-            <input id="cdA_exempt" type="text" placeholder="e.g., Pain Editor, Kerenzikov" class="field-input py-0.5" />
-          </div>
-
-          <div class="border-t border-gray-300 pt-2 space-y-1.5">
-            <div class="text-[11px] font-black uppercase text-netred-crimson">HUMANITY LOSS</div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">ON DOSE (DICE)</label>
-                <input id="cdA_hlDose" type="text" placeholder="e.g., 2d6" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink pt-3 cursor-pointer"><input id="cdA_hlRefund" type="checkbox" class="accent-netred-crimson" /><span>REFUNDABLE</span></label>
-              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink pt-3 cursor-pointer"><input id="cdA_hlTemp" type="checkbox" class="accent-netred-crimson" /><span>TEMPORARY</span></label>
-              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink pt-3 cursor-pointer"><input id="cdA_hlSkip" type="checkbox" class="accent-netred-crimson" /><span>SKIP IF ADDICTED</span></label>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">ON SECONDARY EFFECT (DICE)</label>
-                <input id="cdA_hlSec" type="text" placeholder="e.g., 1d6" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-              <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SECONDARY ONLY IF ADDICTED TO</label>
-                <select id="cdA_hlSecOnly" class="field-input py-0.5"></select></div>
-            </div>
-          </div>
-
-          <div class="border-t border-gray-300 pt-2">
-            <div class="text-[11px] font-black uppercase text-netred-crimson mb-1">ONGOING DAMAGE (WHILE ON)</div>
-            <div class="grid grid-cols-3 gap-2">
-              <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">DAMAGE</label>
-                <input id="cdA_odAmount" type="number" min="0" placeholder="none" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-              <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">PER</label>
-                <input id="cdA_odPer" type="text" placeholder="Turn" class="field-input text-center py-0.5 text-[13px]" /></div>
-              <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">NEVER BELOW HP</label>
-                <input id="cdA_odMin" type="number" min="0" placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-            </div>
-          </div>
-        </div>
-  </template>
 
   <!-- Custom Cyber-Gear Builder Modal -->
   <div id="customCybergearModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4"></div>
-  <template id="customCgAdvancedTpl">
-        <div id="customCgAdvanced" class="adv-collapsible adv-collapsed border border-netred-crimson space-y-2.5 py-2">
-          <div class="adv-head text-[11px] font-black uppercase text-netred-crimson" role="button" tabindex="0" aria-expanded="false" onclick="toggleAdvSection('customCgAdvanced')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAdvSection('customCgAdvanced');}"><span class="adv-chev">&#9656;</span><span>ADVANCED</span></div>
-
-        <div class="border border-netred-border bg-white p-2 space-y-2">
-          <div class="text-[11px] font-black uppercase text-netred-crimson">CYBERWARE OPTION SLOTS</div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 items-end">
-            <div class="col-span-2"><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">OPTION CATEGORY</label><select id="cgA_cat" class="field-input py-0.5" onchange="onCustomCgCategoryChange()"><option value="">— None —</option><option value="arm">Cyberarm</option><option value="leg">Cyberleg</option><option value="hand">Cyberhand</option><option value="eye">Cybereye</option><option value="cyberaudio">Cyberaudio</option><option value="neural">Neuralware</option><option value="internal">Internal</option><option value="external">External</option><option value="fashionware">Fashionware</option></select></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SLOTS</label><input id="cgA_slots" type="number" min="0" max="12" placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" oninput="onCustomCgCategoryChange()" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SLOT LABEL</label><input id="cgA_unit" type="text" placeholder="SLOTS" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-          </div>
-          <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">ALSO ACCEPTS OPTIONS FROM</label><div id="cgA_extraCats" class="flex flex-wrap gap-x-3 gap-y-1"><label class="flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input type="checkbox" class="cg-extra-cat accent-netred-crimson" value="arm" /><span>Cyberarm</span></label><label class="flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input type="checkbox" class="cg-extra-cat accent-netred-crimson" value="leg" /><span>Cyberleg</span></label><label class="flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input type="checkbox" class="cg-extra-cat accent-netred-crimson" value="hand" /><span>Cyberhand</span></label><label class="flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input type="checkbox" class="cg-extra-cat accent-netred-crimson" value="eye" /><span>Cybereye</span></label><label class="flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input type="checkbox" class="cg-extra-cat accent-netred-crimson" value="cyberaudio" /><span>Cyberaudio</span></label><label class="flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input type="checkbox" class="cg-extra-cat accent-netred-crimson" value="neural" /><span>Neuralware</span></label><label class="flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input type="checkbox" class="cg-extra-cat accent-netred-crimson" value="internal" /><span>Internal</span></label><label class="flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input type="checkbox" class="cg-extra-cat accent-netred-crimson" value="external" /><span>External</span></label><label class="flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input type="checkbox" class="cg-extra-cat accent-netred-crimson" value="fashionware" /><span>Fashionware</span></label></div></div>
-          <div class="grid grid-cols-2 gap-2 items-end">
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5" title="Blank = any size">MAX SLOTS PER OPTION</label><input id="cgA_maxCost" type="number" min="1" max="5" placeholder="any" class="field-input text-center font-bold py-0.5 text-[13px]" oninput="onCustomCgCategoryChange()" /></div>
-            <div class="space-y-1 pb-0.5">
-              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer" title="Each option counts as a matched pair (e.g., Smart Glasses, Spider Cyberchair)"><input id="cgA_autoPair" type="checkbox" class="accent-netred-crimson" /><span>OPTIONS COUNT AS PAIRED</span></label>
-              <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer"><input id="cgA_noCoverings" type="checkbox" class="accent-netred-crimson" onchange="onCustomCgCategoryChange()" /><span>NO COVERINGS</span></label>
-            </div>
-          </div>
-          <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5" title="Comma-separated option names. Blank = every option in the category is allowed">ALLOWED OPTIONS ONLY (BLANK = ALL)</label><input id="cgA_allowed" type="text" placeholder="e.g., Anti-Dazzle, TeleOptics" class="field-input py-0.5" oninput="onCustomCgCategoryChange()" /></div>
-          <div>
-            <div class="flex items-center justify-between"><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">COMES WITH (PREINSTALLED)</label><button type="button" onclick="addCustomCgPreRow()" class="btn-outline py-0.5 text-[11px]">+ ADD</button></div>
-            <div id="cgA_preList" class="space-y-1"></div>
-            <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink cursor-pointer mt-1"><input id="cgA_preRemovable" type="checkbox" class="accent-netred-crimson" /><span>PREINSTALLED OPTIONS CAN BE REMOVED</span></label>
-          </div>
-        </div>
-
-        <div class="border border-netred-border bg-white p-2 space-y-2">
-          <div class="text-[11px] font-black uppercase text-netred-crimson">SECOND OPTION AREA (OPTIONAL)</div>
-          <div class="grid grid-cols-3 gap-2 items-end">
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">CATEGORY</label><select id="cgA_secCat" class="field-input py-0.5"><option value="">— None —</option><option value="arm">Cyberarm</option><option value="leg">Cyberleg</option><option value="hand">Cyberhand</option><option value="eye">Cybereye</option><option value="cyberaudio">Cyberaudio</option><option value="neural">Neuralware</option><option value="internal">Internal</option><option value="external">External</option><option value="fashionware">Fashionware</option></select></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SLOTS</label><input id="cgA_secSlots" type="number" min="0" max="12" placeholder="0" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SLOT LABEL</label><input id="cgA_secUnit" type="text" placeholder="SLOTS" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-          </div>
-        </div>
-
-        <div class="border border-netred-border bg-white p-2 space-y-2">
-          <div class="text-[11px] font-black uppercase text-netred-crimson">BODY &amp; MOVE WHILE EQUIPPED (NONE OF THESE CHANGE HP OR DEATH SAVE)</div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 items-end">
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5" title="Like External Linear Frames">SET BODY TO</label><input id="cgA_setBody" type="number" min="1" max="20" placeholder="—" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5" title="Like the Hydraulic Underjack; doesn't stack with other BODY increases">BODY BONUS</label><input id="cgA_bodyBonus" type="number" min="1" max="10" placeholder="—" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">BONUS CAP</label><input id="cgA_bodyCap" type="number" min="1" max="20" placeholder="none" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-            <div><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5" title="Like the Cyberchairs">SET MOVE TO</label><input id="cgA_setMove" type="number" min="0" max="20" placeholder="—" class="field-input text-center font-bold py-0.5 text-[13px]" /></div>
-          </div>
-        </div>
-
-        </div>
-  </template>
 
   <!-- Custom Skill Creator Modal -->
   <div id="customSkillModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4"></div>
@@ -835,6 +597,19 @@
         </div>
       </section>
     </div>
+
+      <!-- MARTIAL ARTS: each form picked here is a x2 DEX Fighting Skill -->
+      <section class="red-box" id="martialArtsSection">
+        <div class="section-bar">
+          <div class="section-bar-title">
+            <span>MARTIAL ARTS</span>
+          </div>
+          <div class="section-bar-meta">
+            <span id="martialArtsBadge" class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">NONE</span>
+          </div>
+        </div>
+        <div class="p-3" id="martialArtsBody"></div>
+      </section>
 
         <section class="red-box flex flex-col">
           <div class="section-bar">
@@ -1384,390 +1159,7 @@
       'Nomad': 'Moto'
     };
 
-    const STAT_KEYS = ['INT', 'REF', 'DEX', 'TECH', 'COOL', 'WILL', 'LUCK', 'MOVE', 'BODY', 'EMP'];
-
-    const SKILL_CATEGORIES = [
-      'Awareness Skills',
-      'Body Skills',
-      'Control Skills',
-      'Education Skills',
-      'Fighting Skills',
-      'Performance Skills',
-      'Ranged Weapon Skills',
-      'Social Skills',
-      'Technique Skills'
-    ];
-
-    const SKILL_DEFINITIONS = [
-      { id: 'concentration', name: 'Concentration', stat: 'WILL', category: 'Awareness Skills', x2: false },
-      { id: 'conceal_reveal_object', name: 'Conceal/Reveal Object', stat: 'INT', category: 'Awareness Skills', x2: false },
-      { id: 'lip_reading', name: 'Lip Reading', stat: 'INT', category: 'Awareness Skills', x2: false },
-      { id: 'perception', name: 'Perception', stat: 'INT', category: 'Awareness Skills', x2: false },
-      { id: 'tracking', name: 'Tracking', stat: 'INT', category: 'Awareness Skills', x2: false },
-
-      { id: 'athletics', name: 'Athletics', stat: 'DEX', category: 'Body Skills', x2: false },
-      { id: 'contortionist', name: 'Contortionist', stat: 'DEX', category: 'Body Skills', x2: false },
-      { id: 'dance', name: 'Dance', stat: 'DEX', category: 'Body Skills', x2: false },
-      { id: 'endurance', name: 'Endurance', stat: 'WILL', category: 'Body Skills', x2: false },
-      { id: 'resist_torture_drugs', name: 'Resist Torture/Drugs', stat: 'WILL', category: 'Body Skills', x2: false },
-      { id: 'stealth', name: 'Stealth', stat: 'DEX', category: 'Body Skills', x2: false },
-
-      { id: 'drive_land_vehicle', name: 'Drive Land Vehicle', stat: 'REF', category: 'Control Skills', x2: false },
-      { id: 'pilot_air_vehicle', name: 'Pilot Air Vehicle', stat: 'REF', category: 'Control Skills', x2: true },
-      { id: 'pilot_sea_vehicle', name: 'Pilot Sea Vehicle', stat: 'REF', category: 'Control Skills', x2: false },
-      { id: 'riding', name: 'Riding', stat: 'REF', category: 'Control Skills', x2: false },
-
-      { id: 'accounting', name: 'Accounting', stat: 'INT', category: 'Education Skills', x2: false },
-      { id: 'animal_handling', name: 'Animal Handling', stat: 'INT', category: 'Education Skills', x2: false },
-      { id: 'bureaucracy', name: 'Bureaucracy', stat: 'INT', category: 'Education Skills', x2: false },
-      { id: 'business', name: 'Business', stat: 'INT', category: 'Education Skills', x2: false },
-      { id: 'composition', name: 'Composition', stat: 'INT', category: 'Education Skills', x2: false },
-      { id: 'criminology', name: 'Criminology', stat: 'INT', category: 'Education Skills', x2: false },
-      { id: 'cryptography', name: 'Cryptography', stat: 'INT', category: 'Education Skills', x2: false },
-      { id: 'deduction', name: 'Deduction', stat: 'INT', category: 'Education Skills', x2: false },
-      { id: 'education', name: 'Education', stat: 'INT', category: 'Education Skills', x2: false },
-      { id: 'gamble', name: 'Gamble', stat: 'INT', category: 'Education Skills', x2: false },
-      { id: 'language_streetslang', name: 'Language (Streetslang)', stat: 'INT', category: 'Education Skills', x2: false },
-      { id: 'language_background', name: 'Language (Background)', stat: 'INT', category: 'Education Skills', x2: false },
-      { id: 'library_search', name: 'Library Search', stat: 'INT', category: 'Education Skills', x2: false },
-      { id: 'local_expert_home', name: 'Local Expert (Home)', stat: 'INT', category: 'Education Skills', x2: false },
-      { id: 'science', name: 'Science', stat: 'INT', category: 'Education Skills', x2: false },
-      { id: 'tactics', name: 'Tactics', stat: 'INT', category: 'Education Skills', x2: false },
-      { id: 'wilderness_survival', name: 'Wilderness Survival', stat: 'INT', category: 'Education Skills', x2: false },
-
-      { id: 'brawling', name: 'Brawling', stat: 'DEX', category: 'Fighting Skills', x2: false },
-      { id: 'evasion', name: 'Evasion', stat: 'DEX', category: 'Fighting Skills', x2: false },
-      { id: 'martial_arts', name: 'Martial Arts', stat: 'DEX', category: 'Fighting Skills', x2: true },
-      { id: 'melee_weapon', name: 'Melee Weapon', stat: 'DEX', category: 'Fighting Skills', x2: false },
-
-      { id: 'acting', name: 'Acting', stat: 'COOL', category: 'Performance Skills', x2: false },
-
-      { id: 'archery', name: 'Archery', stat: 'REF', category: 'Ranged Weapon Skills', x2: false },
-      { id: 'autofire', name: 'Autofire', stat: 'REF', category: 'Ranged Weapon Skills', x2: true },
-      { id: 'handgun', name: 'Handgun', stat: 'REF', category: 'Ranged Weapon Skills', x2: false },
-      { id: 'heavy_weapons', name: 'Heavy Weapons', stat: 'REF', category: 'Ranged Weapon Skills', x2: true },
-      { id: 'shoulder_arms', name: 'Shoulder Arms', stat: 'REF', category: 'Ranged Weapon Skills', x2: false },
-
-      { id: 'bribery', name: 'Bribery', stat: 'COOL', category: 'Social Skills', x2: false },
-      { id: 'conversation', name: 'Conversation', stat: 'EMP', category: 'Social Skills', x2: false },
-      { id: 'human_perception', name: 'Human Perception', stat: 'EMP', category: 'Social Skills', x2: false },
-      { id: 'interrogation', name: 'Interrogation', stat: 'COOL', category: 'Social Skills', x2: false },
-      { id: 'persuasion', name: 'Persuasion', stat: 'COOL', category: 'Social Skills', x2: false },
-      { id: 'personal_grooming', name: 'Personal Grooming', stat: 'COOL', category: 'Social Skills', x2: false },
-      { id: 'streetwise', name: 'Streetwise', stat: 'COOL', category: 'Social Skills', x2: false },
-      { id: 'trading', name: 'Trading', stat: 'COOL', category: 'Social Skills', x2: false },
-      { id: 'wardrobe_style', name: 'Wardrobe & Style', stat: 'COOL', category: 'Social Skills', x2: false },
-
-      { id: 'air_vehicle_tech', name: 'Air Vehicle Tech', stat: 'TECH', category: 'Technique Skills', x2: false },
-      { id: 'basic_tech', name: 'Basic Tech', stat: 'TECH', category: 'Technique Skills', x2: false },
-      { id: 'cybertech', name: 'Cybertech', stat: 'TECH', category: 'Technique Skills', x2: false },
-      { id: 'demolitions', name: 'Demolitions', stat: 'TECH', category: 'Technique Skills', x2: true },
-      { id: 'electronics_security_tech', name: 'Electronics/Security Tech', stat: 'TECH', category: 'Technique Skills', x2: true },
-      { id: 'first_aid', name: 'First Aid', stat: 'TECH', category: 'Technique Skills', x2: false },
-      { id: 'forgery', name: 'Forgery', stat: 'TECH', category: 'Technique Skills', x2: false },
-      { id: 'land_vehicle_tech', name: 'Land Vehicle Tech', stat: 'TECH', category: 'Technique Skills', x2: false },
-      { id: 'paint_draw_sculpt', name: 'Paint/Draw/Sculpt', stat: 'TECH', category: 'Technique Skills', x2: false },
-      { id: 'paramedic', name: 'Paramedic', stat: 'TECH', category: 'Technique Skills', x2: true },
-      { id: 'photography_film', name: 'Photography/Film', stat: 'TECH', category: 'Technique Skills', x2: false },
-      { id: 'pick_lock', name: 'Pick Lock', stat: 'TECH', category: 'Technique Skills', x2: false },
-      { id: 'pick_pocket', name: 'Pick Pocket', stat: 'TECH', category: 'Technique Skills', x2: false },
-      { id: 'sea_vehicle_tech', name: 'Sea Vehicle Tech', stat: 'TECH', category: 'Technique Skills', x2: false },
-      { id: 'weaponstech', name: 'Weaponstech', stat: 'TECH', category: 'Technique Skills', x2: false }
-    ];
-
-    const KNOWN_SUBSKILL_DEFINITIONS = [
-      { id: 'contortionist_hands', parentId: 'contortionist', name: 'Contortionist (Hands)', stat: 'DEX', category: 'Body Skills', x2: false, isSubskill: true, sourceTag: 'CYBERWARE' },
-      { id: 'perception_hearing', parentId: 'perception', name: 'Perception (Hearing)', stat: 'INT', category: 'Awareness Skills', x2: false, isSubskill: true, sourceTag: 'CYBERWARE' },
-      { id: 'acting_impersonation', parentId: 'acting', name: 'Acting (Impersonation)', stat: 'COOL', category: 'Performance Skills', x2: false, isSubskill: true, sourceTag: 'CYBERWARE' },
-      { id: 'resist_torture_drugs_alcohol', parentId: 'resist_torture_drugs', name: 'Resist Torture/Drugs (Alcohol)', stat: 'WILL', category: 'Body Skills', x2: false, isSubskill: true, sourceTag: 'CYBERWARE' },
-      { id: 'stealth_naked', parentId: 'stealth', name: 'Stealth (Naked)', stat: 'DEX', category: 'Body Skills', x2: false, isSubskill: true, sourceTag: 'CYBERWARE' },
-      { id: 'stealth_digital_optics', parentId: 'stealth', name: 'Stealth (vs Digital Optics)', stat: 'DEX', category: 'Body Skills', x2: false, isSubskill: true, sourceTag: 'CYBERWARE' }
-    ];
-
-    const WEAPON_SKILL_IDS = [
-      'handgun',
-      'shoulder_arms',
-      'heavy_weapons',
-      'autofire',
-      'archery',
-      'melee_weapon',
-      'brawling',
-      'martial_arts'
-    ];
-
-    const CYBERWARE_DATA = {
-      cyberaudio: [
-        {
-          group: 'Foundation',
-          items: [
-            { name: 'Cyberaudio Suite', col1: '7', col2: '2', notes: '', optionSlots: 3, slotsUsed: 0 },
-            { name: 'Discount Cyberaudio Suite', col1: '3', col2: '2', notes: 'Visible ear component. One Cyberaudio Suite per user', optionSlots: 1, slotsUsed: 0 }
-          ]
-        },
-        {
-          group: 'Options',
-          items: [
-            { name: 'Amplified Hearing', col1: '3', col2: '2', notes: '1 Slot. +2 Perception (hearing)', slotsUsed: 1 },
-            { name: 'Audio Recorder', col1: '2', col2: '2', notes: '1 Slot. Records audio to memory chip/link', slotsUsed: 1 },
-            { name: 'Bug Detector', col1: '2', col2: '2', notes: '1 Slot. Beeps within 2m of taps/bugs', slotsUsed: 1 },
-            { name: 'Homing Tracer', col1: '2', col2: '2', notes: '1 Slot. Follow linked tracer up to 1 mile', slotsUsed: 1 },
-            { name: 'Internal Agent', col1: '3', col2: '2', notes: '1 Slot. Built-in Agent AI & phone', slotsUsed: 1 },
-            { name: 'Level Damper', col1: '2', col2: '2', notes: '1 Slot. Immune to loud noises/flashbangs', slotsUsed: 1 },
-            { name: 'Radio Communicator', col1: '2', col2: '2', notes: '1 Slot. Walkie-talkie range 1 mile', slotsUsed: 1 },
-            { name: 'Radio Scanner/Music Player', col1: '2', col2: '2', notes: '1 Slot. Scan radio bands & play music', slotsUsed: 1 },
-            { name: 'Radar Detector', col1: '2', col2: '2', notes: '1 Slot. Beeps within 100m of active radar', slotsUsed: 1 },
-            { name: 'Scrambler/Descrambler', col1: '2', col2: '2', notes: '1 Slot. Encrypt/decrypt communications', slotsUsed: 1 },
-            { name: 'Voice Stress Analyzer', col1: '3', col2: '2', notes: '1 Slot. +2 Human Perception & Interrogation', slotsUsed: 1 }
-          ]
-        }
-      ],
-      neural: [
-        {
-          group: 'Foundation',
-          items: [
-            { name: 'Neural Link', col1: '7', col2: '2', notes: '', optionSlots: 5, slotsUsed: 0 },
-            { name: 'Neuroport', col1: '7', col2: '2', notes: 'Includes Interface Plugs, 2 Chipware Sockets, Chyron, Virtuality, Holophone & Biomonitor', optionSlots: 5, slotsUsed: 0 },
-            { name: 'Neuroport (CC)', col1: '0', col2: '0', notes: 'Includes Interface Plugs, 2 Chipware Sockets, Chyron, Virtuality, Holophone & Biomonitor', optionSlots: 5, slotsUsed: 0 }
-          ]
-        },
-        {
-          group: 'Options',
-          items: [
-            { name: 'Braindance Recorder', col1: '7', col2: '2', notes: '1 Slot. Records BD experience to chip', slotsUsed: 1 },
-            { name: 'Chipware Socket', col1: '7', col2: '2', notes: '1 Slot. Holds 1 piece of Chipware', slotsUsed: 1 },
-            { name: 'Budget Chipware Socket', col1: '7', col2: '2', notes: '1 Slot. Holds 1 piece of Chipware (cheap)', slotsUsed: 1 },
-            { name: 'Ex-Disk', col1: '3', col2: '2', notes: '1 Slot. Requires Neuroport Cyberdeck Port. +1 Hardware-only Cyberdeck slot; 2 Ex-Disks = +1 NET Action', slotsUsed: 1 },
-            { name: 'Self-ICE', col1: '3', col2: '2', notes: '1 Slot. +1 Neuroport Passwall (max 3). Passwall DV 6 / 8 / 10 at 1 / 2 / 3 installs', slotsUsed: 1, maxInstalls: 3 },
-            { name: 'Interface Plugs', col1: '7', col2: '2', notes: '1 Slot. Direct neural link to smartguns/decks/vehicles', slotsUsed: 1 },
-            { name: 'Kerenzikov', col1: '14', col2: '2', notes: '1 Slot. Permanent +2 to Initiative', slotsUsed: 1 },
-            { name: 'Sandevistan', col1: '7', col2: '2', notes: '1 Slot. Activate (Action): +3 Initiative for 1 min (1hr cooldown)', slotsUsed: 1 },
-            { name: 'Reflex Co-Processor', col1: '14', col2: '2', notes: '1 Slot. Dodge bullets even if REF < 8', slotsUsed: 1 },
-            { name: 'Subdermal Grip', col1: '3', col2: '2', notes: '1 Slot. Smartgun link in palm (requires Neural Link)', slotsUsed: 1 },
-          ]
-        }
-      ],
-      chipware: [
-        {
-          group: 'Chipware',
-          items: [
-            { name: 'Chemical Analyzer', col1: '3', col2: '2', notes: '1 Socket. Test substances for chemical composition', slotsUsed: 1 },
-            { name: 'Explicit Memory Stim', col1: '3', col2: '2', notes: '1 Socket. +2 Concentration', slotsUsed: 1 },
-            { name: 'Memory Chip', col1: '0', col2: '0', notes: '1 Socket. Digital data storage', slotsUsed: 1 },
-            { name: 'Olfactory Boost', col1: '7', col2: '2', notes: '1 Socket. Track scents via Tracking skill', slotsUsed: 1 },
-            { name: 'Pain Editor', col1: '14', col2: '2', notes: '1 Socket. Ignore Seriously Wounded penalties', slotsUsed: 1 },
-            { name: 'PoserChip', col1: '3', col2: '2', notes: '1 Socket. +4 Acting (Impersonation) of programmed person', slotsUsed: 1 },
-            { name: 'Tactile Boost', col1: '7', col2: '2', notes: '1 Socket. Detect motion through surfaces within 20m', slotsUsed: 1 }
-          ]
-        }
-      ],
-      eye: [
-        {
-          group: 'Foundation',
-          items: [
-            { name: 'Cybereye', col1: '7', col2: '2', notes: '', optionSlots: 3, slotsUsed: 0 }
-          ]
-        },
-        {
-          group: 'Options',
-          items: [
-            { name: 'Anti-Dazzle', col1: '2', col2: '2', notes: '1 Slot (Pair). Immune to flashbangs/blinding light', slotsUsed: 1 },
-            { name: 'Chipware Compartment', col1: '3', col2: '2', notes: '3 Slots. Conceals up to 4 pieces of Chipware without a Check', slotsUsed: 3 },
-            { name: 'Chyron', col1: '2', col2: '2', notes: '1 Slot. Heads-up display (HUD) in vision', slotsUsed: 1 },
-            { name: 'Color Shift', col1: '2', col2: '2', notes: '1 Slot. Change eye color/pattern at will', slotsUsed: 1 },
-            { name: 'Dartgun', col1: '2', col2: '2', notes: '3 Slots. Concealed 1-shot exotic dartgun', slotsUsed: 3 },
-            { name: 'Image Enhance', col1: '3', col2: '2', notes: '1 Slot (Pair). +2 Perception, Lip Reading, Conceal/Reveal', slotsUsed: 1 },
-            { name: 'Low Light/IR/UV', col1: '3', col2: '2', notes: '2 Slots (Pair). Ignore darkness/smoke penalties', slotsUsed: 2 },
-            { name: 'MicroOptics', col1: '2', col2: '2', notes: '1 Slot. Up to 400x microscopic zoom', slotsUsed: 1 },
-            { name: 'MicroVideo', col1: '2', col2: '2', notes: '2 Slots. Record video to memory chip/link', slotsUsed: 2 },
-            { name: 'Radiation Detector', col1: '3', col2: '2', notes: '1 Slot. Detect radiation within 100m', slotsUsed: 1 },
-            { name: 'Targeting Scope', col1: '3', col2: '2', notes: '1 Slot. +1 to Aimed Shots', slotsUsed: 1 },
-            { name: 'TeleOptics', col1: '3', col2: '2', notes: '1 Slot. Telescope up to 800m; +1 single-shot ranged >= 51m', slotsUsed: 1 },
-            { name: 'VIC Jammer', col1: '3', col2: '2', notes: '1 Slot (Pair). +2 Stealth vs digital optics/cameras', slotsUsed: 1 },
-            { name: 'Virtuality', col1: '2', col2: '2', notes: '1 Slot (Pair). Project Netspace overlay without goggles', slotsUsed: 1 }
-          ]
-        }
-      ],
-      arm: [
-        {
-          group: 'Foundation',
-          items: [
-            { name: 'Cyberarm', col1: '7', col2: '2', notes: 'Includes a free Cyberhand', optionSlots: 4, slotsUsed: 0, grantsFreeHand: true },
-            { name: 'Neo-Soviet Cyberarm', col1: '7', col2: '2', notes: 'Includes a free Cyberhand', optionSlots: 4, slotsUsed: 0, grantsFreeHand: true },
-            { name: 'Meat Arm', col1: '0', col2: '0', notes: 'Biological arm', optionSlots: 0, slotsUsed: 0 },
-            { name: 'Radline Arc-Thrower Cyberarm', col1: '14', col2: '2', notes: 'Built-in Arc-Thrower replaces the hand', optionSlots: 2, slotsUsed: 0, disablesPairedHand: true }
-          ]
-        },
-        {
-          group: 'Options',
-          items: [
-            { name: 'Big Knucks', col1: '3', col2: '2', notes: '1 Slot. Medium Melee Weapon (2d6) in knuckles', slotsUsed: 1 },
-            { name: 'Cyberdeck', col1: '3', col2: '2', notes: '3 Slots. Built-in Cyberdeck (8 Option Slots)', slotsUsed: 3 },
-            { name: 'Integrated Cyberdeck Upgrade', col1: '3', col2: '2', notes: '1 Slot. +1 Option Slot on integrated Cyberdeck', slotsUsed: 1 },
-            { name: 'Extra-Jointed Cyberlimb Upgrade', col1: '3', col2: '2', notes: '1 Slot. +2 Contortionist (max 8)', slotsUsed: 1 },
-            { name: 'Gorilla Arm', col1: '14', col2: '2', notes: '2 Slots. Excellent Heavy Melee (3d6). Wield as BODY 11; pair: Choke, Slam and pry as BODY 11', slotsUsed: 2 },
-            { name: 'Grapple Hand', col1: '3', col2: '2', notes: '1 Slot. Fires rocket-propelled grapple line (30m)', slotsUsed: 1 },
-            { name: 'Hardened Shielding', col1: '3', col2: '2', notes: '1 Slot. Limb & options immune to EMP/Microwavers', slotsUsed: 1 },
-            { name: 'Mantis Blade', col1: '14', col2: '2', notes: '2 Slots. Excellent Heavy Melee (3d6), concealable, free draw. Pair: no climbing penalty', slotsUsed: 2 },
-            { name: 'Medscanner', col1: '7', col2: '2', notes: '2 Slots. Built-in Medscanner (+2 First Aid & Paramedic)', slotsUsed: 2 },
-            { name: 'Monowire', col1: '7', col2: '2', notes: '1 Slot. Exotic Heavy Melee (3d6), concealable, 6 m/yds reach. Crits: roll twice, pick one', slotsUsed: 1 },
-            { name: 'Popup Grenade Launcher', col1: '7', col2: '2', notes: '2 Slots. Concealed 1-shot Grenade Launcher', slotsUsed: 2 },
-            { name: 'Popup Melee Weapon', col1: '7', col2: '2', notes: '2 Slots. Concealed Light/Medium/Heavy Melee Weapon', slotsUsed: 2 },
-            { name: 'Popup Ranged Weapon', col1: '7', col2: '2', notes: '2 Slots. Concealed 1-handed Ranged Weapon', slotsUsed: 2 },
-            { name: 'Popup Shield', col1: '7', col2: '2', notes: '3 Slots. Concealed Bulletproof Shield (10 HP)', slotsUsed: 3 },
-            { name: 'Quick Change Mount', col1: '7', col2: '2', notes: '1 Slot. Swap Cyberarm in 1 Action', slotsUsed: 1 },
-            { name: 'Raven Mc MicroWaldo', col1: '7', col2: '2', notes: '1 Slot. +1 to Surgery checks', slotsUsed: 1 },
-            { name: 'Rippers', col1: '3', col2: '2', notes: '1 Slot. Medium Melee Weapon (2d6) retractable claws', slotsUsed: 1 },
-            { name: 'Scratchers', col1: '2', col2: '2', notes: '1 Slot. Light Melee Weapon (1d6) fingernails', slotsUsed: 1 },
-            { name: 'Shoulder Cam', col1: '7', col2: '2', notes: '2 Slots. Pop-up video camera on shoulder', slotsUsed: 2 },
-            { name: 'Slice \'N Dice', col1: '3', col2: '2', notes: '1 Slot. Medium Melee Weapon (2d6) monowire whip', slotsUsed: 1 },
-            { name: 'Subdermal Grip', col1: '3', col2: '2', notes: '0 Arm Slots. Uses 1 Neuralware slot (requires Neural Link). Smartgun link in palm', slotsUsed: 0 },
-            { name: 'Techscanner', col1: '7', col2: '2', notes: '2 Slots. Built-in Techscanner (+2 Tech skills)', slotsUsed: 2 },
-            { name: 'Tool Hand', col1: '3', col2: '2', notes: '1 Slot. Fingers contain screwdriver, wrench, soldering iron, etc.', slotsUsed: 1 },
-            { name: 'Wolvers', col1: '7', col2: '2', notes: '1 Slot. Heavy Melee Weapon (3d6) long claws', slotsUsed: 1 }
-          ]
-        },
-        {
-          group: 'Coverings',
-          items: [
-            { name: 'Plastic Covering', col1: '0', col2: '0', notes: '0 Slots. Cosmetic plastic finish', slotsUsed: 0 },
-            { name: 'Realskinn™ Covering', col1: '0', col2: '0', notes: '0 Slots. Looks & feels like real skin', slotsUsed: 0 },
-            { name: 'Superchrome® Covering', col1: '0', col2: '0', notes: '0 Slots. Metallic mirror finish (+2 Wardrobe & Style)', slotsUsed: 0 }
-          ]
-        }
-      ],
-      hand: [
-        {
-          group: 'Foundation',
-          items: [
-            { name: 'Cyberhand', col1: '2', col2: '2', notes: '', optionSlots: 0, slotsUsed: 0 },
-            { name: 'Modular Finger Cyberhand', col1: '3', col2: '2', notes: '', optionSlots: 5, slotsUsed: 0 },
-            { name: 'Enthusiast Cyberhand', col1: '7', col2: '2', notes: '1 Arm Slot. Heavy reinforced hand', optionSlots: 0, slotsUsed: 0, armSlotsUsed: 1 },
-            { name: 'Gunhand', col1: '7', col2: '2', notes: '2 Arm Slots. Built-in Very Heavy Pistol', optionSlots: 0, slotsUsed: 0, armSlotsUsed: 2 }
-          ]
-        },
-        {
-          group: 'Options',
-          items: [
-            { name: 'Rocklin Augmentics Quick Digits', col1: '3', col2: '2', notes: '1 Slot (Pair). Language (Sign). Pair: +1 Conceal/Reveal, First Aid, Forgery, Paramedic, Pick Lock, Pick Pocket, Language (Sign); Contortionist (Hands)', slotsUsed: 1 },
-            { name: 'Cyberfinger (Utility)', col1: '2', col2: '2', notes: '1 Finger Slot. Lighter, lockpick, dart, or flash finger', slotsUsed: 1 }
-          ]
-        }
-      ],
-      leg: [
-        {
-          group: 'Foundation',
-          items: [
-            { name: 'Cyberleg', col1: '3', col2: '2', notes: '', optionSlots: 3, slotsUsed: 0 },
-            { name: 'Meat Leg', col1: '0', col2: '0', notes: 'Biological leg', optionSlots: 0, slotsUsed: 0 },
-            { name: 'Standard Foot', col1: '2', col2: '2', notes: 'Resembles a normal foot', optionSlots: 0, slotsUsed: 0 }
-          ]
-        },
-        {
-          group: 'Options',
-          items: [
-            { name: 'Extra-Jointed Cyberlimb', col1: '3', col2: '2', notes: '1 Slot. +2 Contortionist (max 8)', slotsUsed: 1 },
-            { name: 'Grip Foot', col1: '3', col2: '2', notes: '1 Slot (Pair). Climb vertical surfaces at full MOVE', slotsUsed: 1 },
-            { name: 'Hardened Shielding', col1: '3', col2: '2', notes: '1 Slot. Leg & options immune to EMP/Microwavers', slotsUsed: 1 },
-            { name: 'Jump Booster', col1: '3', col2: '2', notes: '2 Slots (Pair). Negate jump movement penalty', slotsUsed: 2 },
-            { name: 'Skate Foot', col1: '3', col2: '2', notes: '1 Slot (Pair). +6m movement when using Run Action', slotsUsed: 1 },
-            { name: 'Talon Foot', col1: '3', col2: '2', notes: '1 Slot. Light Melee Weapon (1d6) retractable blade', slotsUsed: 1 },
-            { name: 'Web Foot', col1: '3', col2: '2', notes: '1 Slot (Pair). Swim at full MOVE', slotsUsed: 1 }
-          ]
-        },
-        {
-          group: 'Coverings',
-          items: [
-            { name: 'Plastic Covering', col1: '0', col2: '0', notes: '0 Slots. Cosmetic plastic finish', slotsUsed: 0 },
-            { name: 'Realskinn™ Covering', col1: '0', col2: '0', notes: '0 Slots. Looks & feels like real skin', slotsUsed: 0 },
-            { name: 'Superchrome® Covering', col1: '0', col2: '0', notes: '0 Slots. Metallic mirror finish (+2 Wardrobe & Style)', slotsUsed: 0 }
-          ]
-        }
-      ],
-      internal: [
-        {
-          group: 'Internal Cyberware',
-          items: [
-            { name: 'Appetite Controller', col1: '7', col2: '2', notes: '1 Slot. Requires Biomonitor. Manage/ignore hunger; ignores hunger-related long-term environmental HL', slotsUsed: 1 },
-            { name: 'AudioVox', col1: '3', col2: '2', notes: '1 Slot. Voice synthesizer; +2 Acting & Play Instrument (Singing)', slotsUsed: 1 },
-            { name: 'Contraceptive Implant', col1: '0', col2: '0', notes: '1 Slot. Prevents pregnancy', slotsUsed: 1 },
-            { name: 'Cyberliver', col1: '3', col2: '2', notes: '1 Slot. +6 Resist Torture/Drugs (Alcohol)', slotsUsed: 1 },
-            { name: 'Cybersnake', col1: '14', col2: '2', notes: '1 Slot. Throat-mounted tentacle: Very Heavy Melee Weapon (4d6), concealed without a Check', slotsUsed: 1 },
-            { name: 'Enhanced Antibodies', col1: '2', col2: '2', notes: '1 Slot. Heal BODY x 2 HP per day of rest', slotsUsed: 1 },
-            { name: 'Firebreather', col1: '14', col2: '2', notes: '2 Slots. Throat-mounted exotic shotgun, 1 incendiary shell; concealed without a Check', slotsUsed: 2 },
-            { name: 'Gills', col1: '7', col2: '2', notes: '1 Slot. Breathe underwater', slotsUsed: 1 },
-            { name: 'Grafted Muscle/Bone Lace', col1: '14', col2: '2', notes: '1 Slot. +2 BODY (max 10); recalculates HP & Death Save', slotsUsed: 1 },
-            { name: 'Independent Air Supply', col1: '2', col2: '2', notes: '1 Slot. 30 minutes of breathable oxygen', slotsUsed: 1 },
-            { name: 'Midnight Lady™ Sexual Implant', col1: '7', col2: '2', notes: '1 Slot. Enhanced sexual performance', slotsUsed: 1 },
-            { name: 'Mr. Studd™ Sexual Implant', col1: '7', col2: '2', notes: '1 Slot. Enhanced sexual performance', slotsUsed: 1 },
-            { name: 'NeuTongue', col1: '7', col2: '2', notes: '1 Slot. Alters sense of taste; deactivate at will without an Action', slotsUsed: 1 },
-            { name: 'Nasal Filters', col1: '2', col2: '2', notes: '1 Slot. Immune to inhalable gases/fumes', slotsUsed: 1 },
-            { name: 'Radar/Sonar Implant', col1: '7', col2: '2', notes: '1 Slot. Scan terrain/movement within 50m', slotsUsed: 1 },
-            { name: 'Toxin Binders', col1: '2', col2: '2', notes: '1 Slot. +2 Resist Torture/Drugs', slotsUsed: 1 },
-            { name: 'Vampyres', col1: '14', col2: '2', notes: '1 Slot. Light Melee Weapon (1d6) fangs + poison vial', slotsUsed: 1 }
-          ]
-        }
-      ],
-      external: [
-        {
-          group: 'External Cyberware',
-          items: [
-            { name: 'Combat Jaw', col1: '14', col2: '2', notes: '2 Slots. Hydraulic jaw: Very Heavy Melee Weapon', slotsUsed: 2 },
-            { name: 'Combat Tail', col1: '14', col2: '2', notes: '2 Slots. Requires Neural Link. Weaponized tail: Heavy Melee Weapon (-4 for non-weapon tasks)', slotsUsed: 2 },
-            { name: 'FBC Chameleon Coating', col1: '7', col2: '2', notes: '1 Slot. FBC only. After 1 min still, cloak vs all vision (DV17 Perception to spot); breaks on moving 2+ m/yds. 2nd/3rd install: 30s/9s', slotsUsed: 1 },
-            { name: 'Hidden Holster', col1: '7', col2: '2', notes: '1 Slot. Conceal weapon inside body cavity', slotsUsed: 1 },
-            { name: 'Skin Weave', col1: '7', col2: '2', notes: '1 Slot. SP7 Head & Body armor (regenerates 1 SP/day)', slotsUsed: 1 },
-            { name: 'Subdermal Armor', col1: '14', col2: '2', notes: '1 Slot. SP11 Head & Body armor (regenerates 1 SP/day)', slotsUsed: 1 },
-            { name: 'Subdermal Pocket', col1: '3', col2: '2', notes: '1 Slot. 2" x 4" concealed storage pocket', slotsUsed: 1 },
-            { name: 'Heavy Subdermal Plating', col1: '14', col2: '2', notes: '2 Slots. SP13 Head & Body armor (-2 Armor Penalty)', slotsUsed: 2 },
-            { name: 'Dragoon Plating', col1: '14', col2: '2', notes: '2 Slots. SP15 Head & Body armor (-2 Armor Penalty)', slotsUsed: 2 },
-            { name: 'Dragoon Plating, MG', col1: '14', col2: '2', notes: '3 Slots. SP18 Head & Body armor (-3 Armor Penalty)', slotsUsed: 3 }
-          ]
-        }
-      ],
-      fashionware: [
-        {
-          group: 'Fashionware',
-          items: [
-            { name: 'Biomonitor', col1: '0', col2: '0', notes: '1 Slot. LED readout of vitals & health', slotsUsed: 1 },
-            { name: 'Chemskin', col1: '0', col2: '0', notes: '1 Slot. +2 Personal Grooming with Techhair', slotsUsed: 1 },
-            { name: 'EMP Threading', col1: '0', col2: '0', notes: '1 Slot. Thin metallic circuit lines on skin', slotsUsed: 1 },
-            { name: 'Heuristic Health Monitor', col1: '0', col2: '0', notes: '1 Slot. Requires Biomonitor. Know your own current HP at a glance', slotsUsed: 1 },
-            { name: 'Light Tattoo', col1: '0', col2: '0', notes: '1 Slot. Glowing subdermal tattoo (3+ = +2 Wardrobe & Style)', slotsUsed: 1 },
-            { name: 'Mood Eyes', col1: '0', col2: '0', notes: '1 Slot. Requires Neural Link. Eye color shows your current mood; can be switched off any time; faking a mood is a DV21 Acting Check', slotsUsed: 1 },
-            { name: 'Shift Tacts', col1: '0', col2: '0', notes: '1 Slot. Color-changing contact lenses', slotsUsed: 1 },
-            { name: 'Skinwatch', col1: '0', col2: '0', notes: '1 Slot. Subdermal LED timepiece', slotsUsed: 1 },
-            { name: 'Techhair', col1: '0', col2: '0', notes: '1 Slot. Color/light-emitting artificial hair', slotsUsed: 1 },
-            { name: 'Turn-On-Show-Offs', col1: '0', col2: '0', notes: '1 Slot. Illuminated fashion implants (3+ = +2 Wardrobe & Style)', slotsUsed: 1 },
-            { name: 'Holophone', col1: '0', col2: '0', notes: '1 Slot. Built-in holographic communicator', slotsUsed: 1 }
-          ]
-        }
-      ],
-      'linear-frame': [
-        {
-          group: 'Borgware',
-          items: [
-            { name: 'Artificial Shoulder Mount', col1: '14', col2: '4', notes: 'Mount 2 extra Cyberarms below original arms', slotsUsed: 0 },
-            { name: 'Implanted Linear Frame Sigma', col1: '14', col2: '4', notes: 'Sets BODY to 12 (requires BODY 6 & Grafted Muscle/Bone Lace)', slotsUsed: 0 },
-            { name: 'Implanted Linear Frame Beta', col1: '14', col2: '4', notes: 'Sets BODY to 14 (requires BODY 8 & 2x Grafted Muscle/Bone Lace)', slotsUsed: 0 },
-            { name: 'Implanted Linear Frame Vermilion', col1: '14', col2: '4', notes: 'Sets BODY to 14; +2 Athletics', slotsUsed: 0 },
-            { name: 'Implanted Linear Frame Omega', col1: '14', col2: '4', notes: 'Sets BODY to 16', slotsUsed: 0 },
-            { name: 'Kiroshi MonoVision', col1: '14', col2: '4', notes: 'Replaces both eyes with single visor (3 paired optic slots)', slotsUsed: 0 },
-            { name: 'MultiOptic Mount', col1: '14', col2: '4', notes: 'Mount up to 5 additional Cybereyes', slotsUsed: 0 },
-            { name: 'Sensor Array', col1: '14', col2: '4', notes: 'Grants 5 Cyberaudio Option Slots', slotsUsed: 0 }
-          ]
-        }
-      ]
-    };
-
-    const NEUROPORT_PACKAGE = [
-      { category: 'neural', name: 'Interface Plugs' },
-      { category: 'neural', name: 'Chipware Socket' },
-      { category: 'neural', name: 'Chipware Socket' },
-      { category: 'eye', name: 'Chyron' },
-      { category: 'eye', name: 'Virtuality' },
-      { category: 'fashionware', name: 'Biomonitor' },
-      { category: 'fashionware', name: 'Holophone' }
-    ];
+    // skills, cyberware, critical injuries, drugs and cyberware effects: catalog.js
 
     const NETRUNNER_PROGRAM_CATALOG = [
       { id: 'erasers', name: 'Eraser', category: 'Booster', slots: 1, atk: 0, def: 0, rez: 7, effect: '+2 to Cloak Checks while Rezzed.' },
@@ -2174,140 +1566,6 @@
       'land_vehicle_tech',
       'sea_vehicle_tech'
     ]);
-    const TECH_MAKER_APPLICABLE_SKILLS = new Set([
-      'air_vehicle_tech',
-      'basic_tech',
-      'cybertech',
-      'electronics_security_tech',
-      'land_vehicle_tech',
-      'sea_vehicle_tech',
-      'weaponstech'
-    ]);
-
-    const CRITICAL_INJURIES_CATALOG = [
-      { id: 'brain_injury', name: 'Brain Injury', location: 'Head', effect: '-2 to all Actions. Base Death Save Penalty is increased by +1.', quickFix: 'N/A', treatment: 'Surgery DV17', mods: { allActions: -2, deathSavePenalty: 1 } },
-      { id: 'broken_arm', name: 'Broken Arm', location: 'Body', effect: 'The Broken Arm cannot be used. You drop any items in that hand immediately.', quickFix: 'Paramedic DV13', treatment: 'Paramedic DV15 or Surgery DV13', mods: {} },
-      { id: 'broken_jaw', name: 'Broken Jaw', location: 'Head', effect: '-4 to all Actions involving speech.', quickFix: 'Paramedic DV13', treatment: 'Paramedic/Surgery DV13', mods: {} },
-      { id: 'broken_leg', name: 'Broken Leg', location: 'Body', effect: '-4 to MOVE (minimum 1).', quickFix: 'Paramedic DV13', treatment: 'Paramedic DV15 or Surgery DV13', mods: { stats: { MOVE: -4 } } },
-      { id: 'broken_ribs', name: 'Broken Ribs', location: 'Body', effect: 'At the end of every Turn where you move further than 4m/yds on foot, re-suffer this Critical Injury\'s Bonus Damage directly to HP.', quickFix: 'Paramedic DV13', treatment: 'Paramedic DV15 or Surgery DV13', mods: {} },
-      { id: 'collapsed_lung', name: 'Collapsed Lung', location: 'Body', effect: '-2 to MOVE (minimum 1).', quickFix: 'Paramedic DV15', treatment: 'Surgery DV15', mods: { stats: { MOVE: -2 } } },
-      { id: 'concussion', name: 'Concussion', location: 'Head', effect: '-2 to all Actions.', quickFix: 'First Aid or Paramedic DV13', treatment: 'Quick Fix removes Injury Effect permanently', mods: { allActions: -2 } },
-      { id: 'cracked_skull', name: 'Cracked Skull', location: 'Head', effect: 'Aimed Shots to your Head multiply the damage that gets through your SP by 3 instead of 2.', quickFix: 'Paramedic DV15', treatment: 'Paramedic/Surgery DV15', mods: {} },
-      { id: 'crushed_fingers', name: 'Crushed Fingers', location: 'Body', effect: '-4 to all Actions involving that hand.', quickFix: 'Paramedic DV13', treatment: 'Surgery DV15', mods: {} },
-      { id: 'crushed_windpipe', name: 'Crushed Windpipe', location: 'Head', effect: 'You cannot speak. Base Death Save Penalty is increased by +1.', quickFix: 'N/A', treatment: 'Surgery DV15', mods: { deathSavePenalty: 1 } },
-      { id: 'damaged_ear', name: 'Damaged Ear', location: 'Head', effect: 'Whenever you move further than 4m/yds on foot in a Turn, you cannot take a Move Action on your next Turn. Additionally, -2 to Perception Checks involving hearing.', quickFix: 'Paramedic DV13', treatment: 'Surgery DV13', mods: { subskills: { perception_hearing: -2 } } },
-      { id: 'damaged_eye', name: 'Damaged Eye', location: 'Head', effect: '-2 to Ranged Attacks & Perception Checks involving vision.', quickFix: 'Paramedic DV15', treatment: 'Surgery DV13', mods: {} },
-      { id: 'dismembered_arm', name: 'Dismembered Arm', location: 'Body', effect: 'The Dismembered Arm is gone. You drop any items in that hand immediately. Base Death Save Penalty is increased by +1.', quickFix: 'N/A', treatment: 'Surgery DV17', mods: { deathSavePenalty: 1 } },
-      { id: 'dismembered_hand', name: 'Dismembered Hand', location: 'Body', effect: 'The Dismembered Hand is gone. You drop any items in that hand immediately. Base Death Save Penalty is increased by +1.', quickFix: 'N/A', treatment: 'Surgery DV17', mods: { deathSavePenalty: 1 } },
-      { id: 'dismembered_leg', name: 'Dismembered Leg', location: 'Body', effect: 'The Dismembered Leg is gone. -6 to MOVE (minimum 1). You cannot dodge attacks. Base Death Save Penalty is increased by +1.', quickFix: 'N/A', treatment: 'Surgery DV17', mods: { stats: { MOVE: -6 }, deathSavePenalty: 1 } },
-      { id: 'foreign_object', name: 'Foreign Object', location: 'Body / Head', effect: 'At the end of every Turn where you move further than 4m/yds on foot, re-suffer this Critical Injury\'s Bonus Damage directly to HP.', quickFix: 'First Aid or Paramedic DV13', treatment: 'Quick Fix removes Injury Effect permanently', mods: {} },
-      { id: 'lost_ear', name: 'Lost Ear', location: 'Head', effect: 'Whenever you move further than 4m/yds on foot in a Turn, you cannot take a Move Action on your next Turn. -4 to Perception Checks involving hearing. Base Death Save Penalty +1.', quickFix: 'N/A', treatment: 'Surgery DV17', mods: { deathSavePenalty: 1, subskills: { perception_hearing: -4 } } },
-      { id: 'lost_eye', name: 'Lost Eye', location: 'Head', effect: '-4 to Ranged Attacks & Perception Checks involving vision. Base Death Save Penalty is increased by +1.', quickFix: 'N/A', treatment: 'Surgery DV17', mods: { deathSavePenalty: 1 } },
-      { id: 'spinal_injury', name: 'Spinal Injury', location: 'Body', effect: 'Next Turn, you cannot take an Action, but you can still take a Move Action.', quickFix: 'Paramedic DV15', treatment: 'Surgery DV15', mods: {} },
-      { id: 'torn_muscle', name: 'Torn Muscle', location: 'Body', effect: '-2 to Melee Attacks.', quickFix: 'First Aid or Paramedic DV13', treatment: 'Quick Fix removes Injury Effect permanently', mods: {} },
-      { id: 'whiplash', name: 'Whiplash', location: 'Head', effect: 'Base Death Save Penalty is increased by +1.', quickFix: 'First Aid or Paramedic DV13', treatment: 'Quick Fix removes Injury Effect permanently', mods: { deathSavePenalty: 1 } }
-    ];
-
-    const DRUG_CATALOG = [
-      { id: 'black_lace', name: 'Black Lace', source: 'Core Rulebook', cost: '50eb', dv: 17, primarySummary: '24h: 2d6 HL (refunded if DV17 resisted); ignore Seriously Wounded penalties.', secondarySummary: 'DV17: 2d6 HL permanent; Addicted (-2 REF when not high).', primary: { ignoreSeriouslyWounded: true }, addicted: { statsWhenNotHigh: { REF: -2 } } },
-      { id: 'blue_glass', name: 'Blue Glass', source: 'Core Rulebook', cost: '20eb', dv: 15, primarySummary: '4h: Periodically "flash out" (lose Turn Action). Reversed if addicted (immune to flashing out).', secondarySummary: 'DV15: Addicted (flash out ~1/hr unless high on Blue Glass).', primary: {}, addicted: {} },
-      { id: 'boost', name: 'Boost', source: 'Core Rulebook', cost: '50eb', dv: 17, primarySummary: '24h: +2 INT (can exceed 8).', secondarySummary: 'DV17: Addicted (-2 INT permanently while addicted).', primary: { stats: { INT: 2 } }, addicted: { statsAlways: { INT: -2 } } },
-      { id: 'smash', name: 'Smash', source: 'Core Rulebook', cost: '10eb', dv: 15, primarySummary: '4h: +2 Acting, Contortionist, Conversation, Dance, Human Perception, Persuasion.', secondarySummary: 'DV15: Addicted (-2 to all 6 listed skills + intense cravings).', primary: { skills: { acting: 2, contortionist: 2, conversation: 2, dance: 2, human_perception: 2, persuasion: 2 } }, addicted: { skillsAlways: { acting: -2, contortionist: -2, conversation: -2, dance: -2, human_perception: -2, persuasion: -2 } } },
-      { id: 'synthcoke', name: 'Synthcoke', source: 'Core Rulebook', cost: '20eb', dv: 15, primarySummary: '4h: +1 REF (can exceed 8); bouts of paranoia.', secondarySummary: 'DV15: Addicted (-2 REF unless currently high).', primary: { stats: { REF: 1 } }, addicted: { statsWhenNotHigh: { REF: -2 } } },
-      { id: 'berserker', name: 'Berserker', source: "Hornet's Pharmacy", cost: '100eb', dv: 17, primarySummary: '10m: No Crit Bonus Damage; halve Seriously/Mortally Wounded & Facedown penalties; hyper-aggressive.', secondarySummary: 'DV17: 2 HL; Addicted (+1 Base Death Save Penalty).', primary: { halveWoundPenalties: true }, addicted: { deathSavePenalty: 1 } },
-      { id: 'prime_time', name: 'Prime Time', source: "Hornet's Pharmacy", cost: '50eb', dv: 17, primarySummary: '4h: 4d6 temp HL (min 0 HUM); +2 COOL & +2 WILL (no HP gain).', secondarySummary: 'DV17: 1 HL; Addicted (-2 COOL unless currently high).', primary: { stats: { COOL: 2, WILL: 2 }, noWillHp: true }, addicted: { statsWhenNotHigh: { COOL: -2 } } },
-      { id: 'sixgun', name: 'Sixgun', source: "Hornet's Pharmacy", cost: '100eb', dv: 17, primarySummary: '4h: -2 MOVE & -2 REF (min 1); +2 Speed Jacked In; Safe Jack Out; 1 HL for +1 NET Action/turn.', secondarySummary: 'DV17: Addicted (-2 Speed while Jacked In unless currently high).', primary: { stats: { MOVE: -2, REF: -2 }, minMoveRef1: true }, addicted: {} },
-      { id: 'timewarp', name: 'Timewarp', source: "Hornet's Pharmacy", cost: '100eb', dv: 17, primarySummary: '1m: +3 to Initiative rolls (or +3 to current Initiative mid-combat).', secondarySummary: 'DV17: Addicted (-2 Initiative unless currently high).', primary: { initiative: 3 }, addicted: { initiativeWhenNotHigh: -2 } },
-      { id: 'emerald_city', name: 'Emerald City', source: 'Jumpstart Kit Worldbook', cost: '225eb', dv: 15, primarySummary: '8h: Ignore Seriously Wounded penalties; periodic hallucinations (may confuse friend/foe).', secondarySummary: 'DV15: Addicted (occasional hallucinations).', primary: { ignoreSeriouslyWounded: true }, addicted: {} },
-      { id: 'piranha_smash', name: 'Piranha Smash', source: 'Black Chrome+ / IR4', cost: '10eb', dv: 9, primarySummary: '4h: +2 Acting, Contortionist, Conversation, Dance, Human Perception, Persuasion (lime-flavored).', secondarySummary: 'DV9: Addicted (-2 to all 6 listed skills).', primary: { skills: { acting: 2, contortionist: 2, conversation: 2, dance: 2, human_perception: 2, persuasion: 2 } }, addicted: { skillsAlways: { acting: -2, contortionist: -2, conversation: -2, dance: -2, human_perception: -2, persuasion: -2 } } },
-      { id: 'immunoblockers', name: 'Immunoblockers', source: 'Edgerunners Mission Kit', cost: '100eb', dv: 21, primarySummary: '1 Month: Immediately restores 2d6 HUM (up to Max HUM allowed by therapy).', secondarySummary: 'DV21: Restored HUM is lost; -2 to all Checks for 60 seconds (20 Rounds). Inject 2 doses within that time or take 4d6 HL. Not addictive.', primary: {}, addicted: {} },
-      { id: 'red_lace', name: 'Red Lace', source: 'Interface RED Vol. 5', cost: '110eb', dv: 17, primarySummary: '24h: 1d6 HL if not already addicted to Red Lace. Melee damage 5s count as 6s for Critical Injuries. If addicted to Black Lace, its REF penalty is removed while high.', secondarySummary: 'DV17: Addicted (-2 DEX when not high; increased impulsive behavior).', primary: { suppressBlackLaceWithdrawal: true }, addicted: { statsWhenNotHigh: { DEX: -2 } } },
-      { id: 'white_lace', name: 'White Lace', source: 'Interface RED Vol. 5', cost: '20eb', dv: 15, primarySummary: '12h: 1d6 HL (returned unless the Secondary Effect hits). If not addicted to Black Lace, ignore Seriously Wounded penalties. If addicted to Black or Red Lace, their REF/DEX reductions are removed while high.', secondarySummary: 'DV15: HL from the Primary Effect isn\'t returned. If not already addicted to Black Lace, you are now (REF -2 unless currently on Black Lace).', primary: { ignoreSeriouslyWoundedUnlessBlackLaceAddict: true, suppressLaceWithdrawal: true }, addicted: { addictedAs: 'black_lace' } },
-      { id: 'mindfire', name: 'Mindfire', source: 'Interface RED Vol. 5', cost: '50eb', dv: 15, primarySummary: '1 Minute (20 Rounds): DV15 Resist Torture/Drugs Check. A user without a Pain Editor who fails takes 1 damage directly to HP at the end of each Turn (1 per 3 seconds out of combat), never below 1 HP.', secondarySummary: 'DV15: Not addictive. A user without a Pain Editor who failed the Check takes 1d6 HL.', primary: {}, addicted: {} },
-      { id: 'mortalis', name: 'Mortalis', source: 'Interface RED Vol. 5', cost: '250eb', dv: 13, primarySummary: '9 seconds (3 Rounds): non-FBC users make a DV21 Resist Torture/Drugs Check or suffer the Mortally Wounded downsides (no Death Saves). Enhanced Antibodies: only until the end of the next Round.', secondarySummary: 'DV13: Not addictive. Non-FBC users make a Death Save; on a failure they suffer Brain Injury and Concussion (no Bonus Damage) instead of dying.', primary: {}, addicted: {} },
-      { id: 'rime', name: 'Rime', source: 'Interface RED Vol. 5', cost: '60eb', dv: 15, primarySummary: '24h: REF -2 unless you have a Cyberspine (can\'t lower REF below 6). Without a Cyberspine, you feel chills where the GM signals.', secondarySummary: 'DV15: Not addictive. Users without a Cyberspine take 1d6 HL.', primary: { stats: { REF: -2 }, statFloors: { REF: 6 } }, addicted: {} },
-      { id: 'terrifier', name: 'Terrifier', source: 'Interface RED Vol. 5', cost: '40eb', dv: 17, primarySummary: '24h: Users without Speedware or a Berserk Implant make a DV15 Resist Torture/Drugs Check or take -2 to all Actions against any human they saw or interacted with in the first minute after dosing. Doesn\'t stack with other penalties; ends immediately if Berserker or Prime Time takes effect.', secondarySummary: 'DV17: Not addictive. A user without Speedware or a Berserk Implant who failed the Check re-suffers the Primary Effect against the same characters only.', primary: {}, addicted: {} },
-      { id: 'anti_cerebral', name: 'Anti-Cerebral', source: 'Interface RED Vol. 5', cost: '60eb', dv: 17, primarySummary: 'No duration: 1d6 HL on dosing, then immediately roll against the Secondary Effect.', secondarySummary: 'DV17: Not addictive. 1d6 HL.', primary: {}, addicted: {} },
-      { id: 'deliriant', name: 'Deliriant', source: 'Interface RED Vol. 5', cost: '50eb', dv: 17, primarySummary: '10 Minutes: DV17 Resist Torture/Drugs Check or suffer Damaged Ear, Damaged Eye and Torn Muscle Critical Injuries for the duration (no Bonus Damage; Cybereyes avoid Damaged Eye).', secondarySummary: 'DV17: Not addictive. 1d6 HL if currently addicted to Blue Glass.', primary: {}, addicted: {} }
-    ];
-
-    // Structured per-drug data (durations, HL dice, DVs, interactions) layered onto the catalog
-    const DRUG_EXTRAS = {
-      black_lace:   { duration: { value: 24, unit: 'h' }, hl: { dose: { dice: '2d6', refundable: true }, secondary: { dice: '2d6' } } },
-      blue_glass:   { duration: { value: 4, unit: 'h' } },
-      boost:        { duration: { value: 24, unit: 'h' } },
-      smash:        { duration: { value: 4, unit: 'h' } },
-      synthcoke:    { duration: { value: 4, unit: 'h' } },
-      berserker:    { duration: { value: 10, unit: 'min' }, hl: { secondary: { dice: '2' } } },
-      prime_time:   { duration: { value: 4, unit: 'h' }, hl: { dose: { dice: '4d6', temporary: true }, secondary: { dice: '1' } } },
-      sixgun:       { duration: { value: 4, unit: 'h' }, hl: { dose: { dice: '1' } } },
-      timewarp:     { duration: { value: 1, unit: 'min' } },
-      emerald_city: { duration: { value: 8, unit: 'h' } },
-      piranha_smash:{ duration: { value: 4, unit: 'h' } },
-      immunoblockers:{ duration: { value: 1, unit: 'month' }, addictive: false },
-      red_lace:     { duration: { value: 24, unit: 'h' }, hl: { dose: { dice: '1d6', skipIfAddicted: true } } },
-      white_lace:   { duration: { value: 12, unit: 'h' }, hl: { dose: { dice: '1d6', refundable: true } } },
-      mindfire:     { duration: { value: 1, unit: 'min' }, primaryDv: 15, addictive: false, exemptIf: ['Pain Editor'], ongoingDamage: { amount: 1, per: 'Turn', minHp: 1 }, hl: { secondary: { dice: '1d6' } } },
-      mortalis:     { duration: { value: 9, unit: 's' }, primaryDv: 21, addictive: false },
-      rime:         { duration: { value: 24, unit: 'h' }, addictive: false, exemptIf: ['Cyberspine'], hl: { secondary: { dice: '1d6' } } },
-      terrifier:    { duration: { value: 24, unit: 'h' }, primaryDv: 15, addictive: false, exemptIf: ['Kerenzikov', 'Sandevistan', 'Berserk Implant'], endsIfActive: ['berserker', 'prime_time'] },
-      anti_cerebral:{ addictive: false, hl: { dose: { dice: '1d6' }, secondary: { dice: '1d6' } } },
-      deliriant:    { duration: { value: 10, unit: 'min' }, primaryDv: 17, addictive: false, hl: { secondary: { dice: '1d6', onlyIfAddictedTo: 'blue_glass' } } }
-    };
-    DRUG_CATALOG.forEach(d => { if (DRUG_EXTRAS[d.id]) Object.assign(d, DRUG_EXTRAS[d.id]); });
-    // Lace interactions expressed with the generic keys
-    (function () {
-      const byId = id => DRUG_CATALOG.find(d => d.id === id);
-      const red = byId('red_lace'); if (red) { red.primary = { suppressWithdrawalOf: ['black_lace'] }; }
-      const white = byId('white_lace'); if (white) { white.primary = { ignoreSeriouslyWoundedUnlessAddictedTo: 'black_lace', suppressWithdrawalOf: ['black_lace', 'red_lace'] }; }
-      const terr = byId('terrifier'); if (terr) { terr.primary = { allActionsMod: { value: -2, auto: false } }; }
-    })();
-
-
-    const CYBERWARE_EFFECTS = {
-      'Superchrome® Covering': { skills: { wardrobe_style: 2 }, maxPerCharacter: 1 },
-      'Light Tattoo': { setBonus: { key: 'LIGHT_TATTOO_SET', threshold: 3, skills: { wardrobe_style: 2 } } },
-      'Turn-On-Show-Offs': { setBonus: { key: 'LIGHT_TATTOO_SET', threshold: 3, skills: { wardrobe_style: 2 } } },
-      'Amplified Hearing': { subskills: { perception_hearing: 2 }, maxPerCharacter: 1 },
-      'Voice Stress Analyzer': { skills: { human_perception: 2, interrogation: 2 }, maxPerCharacter: 1 },
-      'Image Enhance': { requiresPaired: true, skills: { perception: 2, lip_reading: 2, conceal_reveal_object: 2 }, maxPerCharacter: 2 },
-      'VIC Jammer': { requiresPaired: true, subskills: { stealth_digital_optics: 2 }, maxPerCharacter: 2 },
-      'Extra-Jointed Cyberlimb': { skills: { contortionist: 2 }, maxCap: { contortionist: 8 } },
-      'Extra-Jointed Cyberlimb Upgrade': { skills: { contortionist: 2 }, maxCap: { contortionist: 8 } },
-      'Medscanner': { skills: { first_aid: 2, paramedic: 2 }, maxPerCharacter: 1 },
-      'Techscanner': { skills: Object.fromEntries(Array.from(TECH_MAKER_APPLICABLE_SKILLS).map(id => [id, 2])), maxPerCharacter: 1 },
-      'Rocklin Augmentics Quick Digits': {
-        requiresPaired: true,
-        skills: {
-          conceal_reveal_object: 1,
-          first_aid: 1,
-          forgery: 1,
-          language_sign: 1,
-          paramedic: 1,
-          pick_lock: 1,
-          pick_pocket: 1
-        },
-        subskills: { contortionist_hands: 1 },
-        maxPerCharacter: 2
-      },
-      'Pain Editor': { ignoreWoundPenalty: true },
-      'PoserChip': { subskills: { acting_impersonation: 4 }, maxPerCharacter: 1 },
-      'Explicit Memory Stim': { skills: { concentration: 2 }, maxPerCharacter: 1 },
-      'Grafted Muscle/Bone Lace': { attributes: { BODY: 2 }, maxCap: { BODY: 10 } },
-      'Implanted Linear Frame Sigma': { attributeOverrides: { BODY: 12 } },
-      'Implanted Linear Frame Beta': { attributeOverrides: { BODY: 14 } },
-      'Implanted Linear Frame Vermilion': { attributeOverrides: { BODY: 14 }, skills: { athletics: 2 }, maxPerCharacter: 1 },
-      'Implanted Linear Frame Omega': { attributeOverrides: { BODY: 16 } },
-      'Heavy Subdermal Plating': { armorPenalty: -2 },
-      'Dragoon Plating': { armorPenalty: -2 },
-      'Dragoon Plating, MG': { armorPenalty: -3 },
-      'AudioVox': { skills: { acting: 2, play_instrument_singing: 2 }, maxPerCharacter: 1 },
-      'Toxin Binders': { skills: { resist_torture_drugs: 2 }, maxPerCharacter: 1 },
-      'Cyberliver': { subskills: { resist_torture_drugs_alcohol: 6 }, maxPerCharacter: 1 },
-      'Kerenzikov': { initiativeBonus: 2 },
-      'Sandevistan': { initiativeBonus: 3 },
-      'Raven Mc MicroWaldo': { surgeryBonus: 1 }
-    };
 
     function createBlankState() {
       const stats = {};
@@ -2359,6 +1617,7 @@
         customSkills: [],
         drugs: [],
         fashion: [],
+        martialArts: [],   // form ids (MARTIAL_ARTS_FORMS); each one's level is state.skills[martialArtsSkillId(id)]
         startingFashion: [],
         customDrugs: [],
         cwArmor: {},
@@ -2714,7 +1973,80 @@
 
       const roleSkills = (state?.identity && getHighestRoleRank('Medtech') > 0)
         ? ROLE_GRANTED_SKILLS.filter(r => r.roleSkill === 'Medtech') : [];
-      return [...SKILL_DEFINITIONS, ...dynamicCwSkills, ...roleSkills, ...conditionalSubskills, ...customs];
+      return [...SKILL_DEFINITIONS.filter(sk => sk.id !== 'martial_arts' || legacyMartialArts() > 0), ...martialArtsSkills(), ...dynamicCwSkills, ...roleSkills, ...conditionalSubskills, ...customs];
+    }
+
+    // ---- Martial Arts forms ----
+    // the old single Martial Arts skill: shown only while it still has points (they move to the first form added)
+    const legacyMartialArts = () => Number(state?.skills?.martial_arts) || 0;
+    const pickedForms = () => (Array.isArray(state?.martialArts) ? state.martialArts : []).map(id => MARTIAL_ARTS_FORMS.find(f => f.id === id)).filter(Boolean);
+    function martialArtsSkills() {
+      return pickedForms().map(f => ({ id: martialArtsSkillId(f.id), name: `Martial Arts (${f.name})`, stat: 'DEX', category: 'Fighting Skills', x2: true, formId: f.id }));
+    }
+    // the skills a weapon (or a weapon mode) can use: Martial Arts means the forms this character knows
+    function weaponSkillIds() {
+      return WEAPON_SKILL_IDS.filter(id => id !== 'martial_arts' || legacyMartialArts() > 0).concat(martialArtsSkills().map(sk => sk.id));
+    }
+    function addMartialArt(formId) {
+      if (!MARTIAL_ARTS_FORMS.some(f => f.id === formId)) return;
+      if (!Array.isArray(state.martialArts)) state.martialArts = [];
+      if (state.martialArts.includes(formId)) return;
+      state.martialArts.push(formId);
+      const id = martialArtsSkillId(formId);
+      if (!(id in state.skills)) state.skills[id] = 0;
+      // the old Martial Arts points go to the first form, and so do weapons that used it
+      if (legacyMartialArts() > 0 && state.martialArts.length === 1) {
+        state.skills[id] = legacyMartialArts();
+        state.skills.martial_arts = 0;
+        (state.weapons || []).forEach(w => [w, ...(Array.isArray(w.modes) ? w.modes : [])].forEach(m => { if (m && m.skillId === 'martial_arts') m.skillId = id; }));
+      }
+      renderMartialArts(); renderSkills(); renderWeapons(); recalculateAll();
+    }
+    function removeMartialArt(formId) {
+      const id = martialArtsSkillId(formId);
+      state.martialArts = (state.martialArts || []).filter(x => x !== formId);
+      delete state.skills[id];
+      // weapons that used the form fall back to Brawling
+      (state.weapons || []).forEach(w => [w, ...(Array.isArray(w.modes) ? w.modes : [])].forEach(m => { if (m && m.skillId === id) m.skillId = 'brawling'; }));
+      renderMartialArts(); renderSkills(); renderWeapons(); recalculateAll();
+    }
+    function martialMoveHtml(mv) {
+      // one section of the card per move (the card body spaces and divides them)
+      return `<div class="space-y-0.5">
+          <div class="text-[12px] font-black uppercase text-netred-ink">${escapeHtml(mv.name)}</div>
+          <div class="text-[11px] text-netred-ink"><strong class="text-netred-crimson uppercase">Needs:</strong> ${escapeHtml(mv.req)}</div>
+          <div class="text-[11px] text-netred-ink"><strong class="text-netred-crimson uppercase">Effect:</strong> ${escapeHtml(mv.effect)}</div>
+        </div>`;
+    }
+    function renderMartialArts() {
+      const body = document.getElementById('martialArtsBody'); if (!body) return;
+      const forms = pickedForms(), gm = document.documentElement.classList.contains('gm-mode');
+      const badge = document.getElementById('martialArtsBadge');
+      if (badge) badge.textContent = forms.length ? `${forms.length} FORM${forms.length === 1 ? '' : 'S'}` : 'NONE';
+      const left = MARTIAL_ARTS_FORMS.filter(f => !forms.includes(f));
+      const cards = forms.map(f => {
+        const id = martialArtsSkillId(f.id);
+        return `<div class="dark-box item-card">
+            <div class="sub-section-bar item-head">
+              <span>${escapeHtml(f.name)}</span>
+              <span class="flex items-center gap-2">
+                <span class="text-[11px] font-black tracking-wider">LVL <span data-ma-lvl="${id}">${Number(state.skills[id]) || 0}</span> · BASE <span data-ma-base="${id}">${escapeHtml(document.getElementById(`skillBase_${id}`)?.textContent || '0')}</span></span>
+                ${gm ? '' : `<button type="button" class="${CARD_X_CLASS}" onclick="removeMartialArt('${f.id}')" aria-label="Remove ${escapeHtml(f.name)}">\u00d7</button>`}
+              </span>
+            </div>
+            <div class="item-body">${f.moves.map(martialMoveHtml).join('')}</div>
+          </div>`;
+      }).join('');
+      body.innerHTML = `
+        ${forms.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${cards}</div>
+          <div class="dark-box item-card mt-2.5"><div class="sub-section-bar item-head"><span>ALL FORMS</span></div>
+            <div class="item-body">${MARTIAL_ARTS_SHARED.map(martialMoveHtml).join('')}</div></div>`
+          : '<div class="empty-line">No martial arts.</div>'}
+        ${gm || !left.length ? '' : `<div class="${forms.length ? 'mt-2.5 ' : ''}pt-2.5 border-t border-gray-300 grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] gap-2 items-center no-print">
+          <select id="maForm" class="field-input py-1 text-[13px] font-bold" aria-label="Martial Arts form"><option value="" disabled selected>Form</option>${left.map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join('')}</select>
+          <button type="button" class="btn-red" onclick="addMartialArt(document.getElementById('maForm').value)">+ ADD</button>
+        </div>`}`;
+      enhanceAllSelects(body);
     }
 
     let state = createBlankState();
@@ -6298,6 +5630,11 @@
         injuryEffects: injuries,
         woundState,
         woundPenalty,
+        // the map works the wound part out again from current HP: what's in woundPenalty now, and what changes it
+        woundStatePenalty: cw.ignoreWoundPenalty ? 0 : rawWoundPenalty,
+        woundRules: { ignoreSw: Boolean(drugs.ignoreSeriouslyWounded), halve: Boolean(drugs.halveWoundPenalties), ignore: Boolean(cw.ignoreWoundPenalty) },
+        structuralBody,
+        deathSavePenaltyBase: (Number(drugs.deathSavePenalty) || 0) + (Number(injuries.deathSavePenalty) || 0),
         acpaFatigue,
         armorPenalty,
         installedSkillChips
@@ -6678,6 +6015,10 @@
         atkEl.dataset.breakdownLines = JSON.stringify(parts);
       });
 
+      // the Martial Arts cards show each form's level and base
+      document.querySelectorAll('[data-ma-base]').forEach(el => { el.textContent = document.getElementById(`skillBase_${el.dataset.maBase}`)?.textContent || '0'; });
+      document.querySelectorAll('[data-ma-lvl]').forEach(el => { el.textContent = String(Number(state.skills[el.dataset.maLvl]) || 0); });
+
       // keep a short copy of each weapon in the saved sheet, so the campaign battlemap can show it
       if (!document.documentElement.classList.contains('gm-mode')) {
         const catalog = getAllSkillsCatalog();
@@ -6693,6 +6034,8 @@
             atkFar: fc.atkFar,     // + this at 51 m/yds or further (Single Shot / Aimed Shot)
             autoType: hasMultiplier(mode) ? modeAutoType(w, mode) : null,
             name: String(w.name || '').trim().slice(0, 80) || 'Weapon',
+            melee: meleeKind(mode.skillId),   // melee weapons and Martial Arts count half the target's SP; Brawling doesn't
+            reach: meleeKind(mode.skillId) ? meleeReach(w) : undefined,
             mode: modes.length > 1 ? modeLabel(w, modes.indexOf(mode)) : '',
             skill: sk ? sk.name : '',
             atk: document.getElementById(`weaponAtk_${idx}`)?.textContent || '',
@@ -6723,17 +6066,29 @@
               };
             }).slice(0, 6) : []
           };
-        }).filter(Boolean).slice(0, 20);
+        }).filter(Boolean).concat(unarmedMapWeapons(d, soloPrecisionBonus)).slice(0, 20);
         let mapCopyChanged = false;
         if (JSON.stringify(state.mapWeapons || []) !== JSON.stringify(summary)) { state.mapWeapons = summary; mapCopyChanged = true; }
         // and how this character defends against a shot on the map: dodging needs REF 8+ and both legs
         const ref = Number(d.effectiveStats?.REF) || 0;
         const evasion = parseInt(document.getElementById('skillBase_evasion')?.textContent || '', 10);
+        // back above 0 HP: the death saves made while Mortally Wounded stop counting
+        if (state.deathSavesMade && (Number(state.currentHp) || 0) > 0) delete state.deathSavesMade;
         const defense = {
           ref,
+          // wound penalties and death saves on the map (worked out there from the HP at the time)
+          woundIn: Number(d.woundStatePenalty) || 0,
+          woundRules: d.woundRules,
+          body: Number(d.structuralBody) || 0,
+          deathSavePenalty: Number(d.deathSavePenaltyBase) || 0,
           evasion: Number.isFinite(evasion) ? evasion : (Number(d.effectiveStats?.DEX) || 0),
           init: Number.parseInt(document.getElementById('initiativeDisplay')?.textContent || '', 10) || ref,   // what the INIT box shows: REF + bonuses (map initiative)
           canDodge: ref >= 8 && !(state.injuries || []).some(e => e && e.injuryId === 'dismembered_leg'),
+          // no-damage ammo (Biotoxin, Poison, Sleep, Flashbang, Teargas, EMP): the resist checks' bases
+          resist: Object.fromEntries([['Resist Torture/Drugs', 'resist_torture_drugs'], ['Cybertech', 'cybertech']]
+            .map(([name, id]) => [name, Number.parseInt(document.getElementById(`skillBase_${id}`)?.textContent || '', 10) || 0])),
+          // Smart ammo's second try needs a Targeting Scope in the cybereyes
+          targetingScope: [...document.querySelectorAll('.cyberware-block .cw-select')].some(sel => sel.value && (findCustomCwByName(sel.value)?.baselineName || sel.value) === 'Targeting Scope'),
           // the SP a hit meets per location: the higher of worn and cyberware armour, and which one that is (it's the one that wears down)
           sp: (() => {
             const cwArmor = computeCwArmor();
@@ -6843,6 +6198,7 @@
       renderPortrait();
       renderGear();
       renderInjuries();
+      renderMartialArts();
       renderExecSection();
       renderNomadSection();
       enforceSkillChipSocketCap();
@@ -8708,7 +8064,7 @@
         const at = modes.indexOf(m);
         const fc = weaponCombat(w, smartgunLinked());
         const skill = allSkills.find(sk => sk.id === m.skillId);
-        const melee = ['melee_weapon', 'brawling', 'martial_arts'].includes(m.skillId);
+        const melee = Boolean(meleeKind(m.skillId));
         const removeBtn = w.cwSource
           ? `<span class="btn-remove-x wpn-inc" title="Added automatically while ${escapeHtml(w.cwSource)} is installed">INC</span>`
           : `<button type="button" onclick="removeWeapon(${idx})" class="inline-flex items-center justify-center w-4 h-4 shrink-0 rounded-sm bg-netred-crimson text-white text-[11px] font-bold leading-none hover:bg-black no-print" aria-label="Remove weapon">\u00d7</button>`;
@@ -10803,6 +10159,7 @@
       renderPortrait();
       renderGear();
       renderInjuries();
+      renderMartialArts();
       enforceSkillChipSocketCap();
       renderSkillChips();
       renderNetrunnerSection();
@@ -10899,100 +10256,48 @@
 
 
 
-    function fillCustomCgForm(def) {
-      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = (v === null || v === undefined) ? '' : String(v); };
-      const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = Boolean(v); };
-      setVal('cgA_cat', def.optionCategory || '');
-      setVal('cgA_slots', Number(def.optionSlots) > 0 ? def.optionSlots : '');
-      setVal('cgA_unit', def.slotUnit && def.slotUnit !== 'SLOTS' && def.slotUnit !== 'SLOT' ? def.slotUnit : '');
-      const extras = Array.isArray(def.optionCategories) ? def.optionCategories.filter(c => c !== def.optionCategory) : [];
-      document.querySelectorAll('#cgA_extraCats .cg-extra-cat').forEach(cb => { cb.checked = extras.includes(cb.value); });
-      setVal('cgA_maxCost', def.maxOptionSlotCost);
-      setChk('cgA_autoPair', def.autoPairOptions);
-      setChk('cgA_noCoverings', def.excludeCoverings);
-      const allowed = (Array.isArray(def.allowedOptions) && def.allowedOptions.length) ? def.allowedOptions
-        : (def.optionCategory === 'eye' && Array.isArray(def.allowedEyeOptions) ? def.allowedEyeOptions : []);
-      setVal('cgA_allowed', allowed.join(', '));
-      setChk('cgA_preRemovable', def.removablePreinstalled);
-      setVal('cgA_secCat', def.secondaryOptionCategory || '');
-      setVal('cgA_secSlots', Number(def.secondaryOptionSlots) > 0 ? def.secondaryOptionSlots : '');
-      setVal('cgA_secUnit', def.secondarySlotUnit && def.secondarySlotUnit !== 'SLOTS' ? def.secondarySlotUnit : '');
-      setVal('cgA_setBody', def.setBody);
-      setVal('cgA_bodyBonus', def.bodyBonus);
-      setVal('cgA_bodyCap', def.bodyBonusCap);
-      setVal('cgA_setMove', def.setMove);
-      document.getElementById('cgA_preList').innerHTML = '';
-      (Array.isArray(def.preinstalledOptions) ? def.preinstalledOptions : []).forEach(n => addCustomCgPreRow(n));
-      ['cgA_cat', 'cgA_secCat'].forEach(id => { const el = document.getElementById(id); if (el) syncCustomSelect(el); });
-    }
-
-    // The definition the form currently describes (used for live option lists and for saving).
-    function readCustomCgForm() {
-      const num = (id) => { const v = String(document.getElementById(id)?.value || '').trim(); return v === '' ? null : Number(v); };
-      const txt = (id) => String(document.getElementById(id)?.value || '').trim();
-      const chk = (id) => Boolean(document.getElementById(id)?.checked);
+    // The option slots and stat rules a custom item copies from its baseline (none without one).
+    const CG_OPTION_CATS = ['arm', 'leg', 'hand', 'eye', 'cyberaudio', 'neural', 'internal', 'external', 'fashionware'];
+    function customCgMechanics(src) {
+      const num = v => { const t = v === null || v === undefined ? '' : String(v).trim(); return t === '' ? null : Number(t); };
+      const pickCat = v => (CG_OPTION_CATS.includes(v) ? v : '');
       const def = {};
-      const cat = txt('cgA_cat');
-      const slots = Math.max(0, Math.round(num('cgA_slots') || 0));
+      const cat = pickCat(src.optionCategory || '');
+      const slots = Math.max(0, Math.round(num(Number(src.optionSlots) > 0 ? src.optionSlots : '') || 0));
       def.optionCategory = cat && slots > 0 ? cat : null;
       def.optionSlots = def.optionCategory ? slots : 0;
       if (def.optionCategory) {
-        const unit = txt('cgA_unit').toUpperCase();
+        const unit = String(src.slotUnit && src.slotUnit !== 'SLOTS' && src.slotUnit !== 'SLOT' ? src.slotUnit : '').trim().toUpperCase();
         def.slotUnit = unit || (slots === 1 ? 'SLOT' : 'SLOTS');
-        const extras = [...document.querySelectorAll('#cgA_extraCats .cg-extra-cat:checked')].map(cb => cb.value).filter(v => v !== cat);
+        const listed = Array.isArray(src.optionCategories) ? src.optionCategories.filter(c => c !== src.optionCategory) : [];
+        const extras = CG_OPTION_CATS.filter(c => listed.includes(c) && c !== cat);
         if (extras.length) def.optionCategories = [cat, ...extras];
-        const maxCost = num('cgA_maxCost'); if (maxCost && maxCost > 0) def.maxOptionSlotCost = Math.round(maxCost);
-        if (chk('cgA_autoPair')) def.autoPairOptions = true;
-        if (chk('cgA_noCoverings')) def.excludeCoverings = true;
-        const allowed = txt('cgA_allowed').split(',').map(x => x.trim()).filter(Boolean);
+        const maxCost = num(src.maxOptionSlotCost); if (maxCost && maxCost > 0) def.maxOptionSlotCost = Math.round(maxCost);
+        if (src.autoPairOptions) def.autoPairOptions = true;
+        if (src.excludeCoverings) def.excludeCoverings = true;
+        const allowedSrc = (Array.isArray(src.allowedOptions) && src.allowedOptions.length) ? src.allowedOptions
+          : (src.optionCategory === 'eye' && Array.isArray(src.allowedEyeOptions) ? src.allowedEyeOptions : []);
+        const allowed = allowedSrc.join(', ').split(',').map(x => x.trim()).filter(Boolean);
         if (allowed.length) def.allowedOptions = allowed;
-        const pre = [...document.querySelectorAll('#cgA_preList .cg-pre-sel')].map(sel => sel.value).filter(Boolean);
+        const pre = (Array.isArray(src.preinstalledOptions) ? src.preinstalledOptions : []).filter(Boolean);
         if (pre.length) def.preinstalledOptions = pre.slice(0, slots);
-        if (pre.length && chk('cgA_preRemovable')) def.removablePreinstalled = true;
+        if (pre.length && src.removablePreinstalled) def.removablePreinstalled = true;
       }
-      const secCat = txt('cgA_secCat');
-      const secSlots = Math.max(0, Math.round(num('cgA_secSlots') || 0));
+      const secCat = pickCat(src.secondaryOptionCategory || '');
+      const secSlots = Math.max(0, Math.round(num(Number(src.secondaryOptionSlots) > 0 ? src.secondaryOptionSlots : '') || 0));
       if (secCat && secSlots > 0) {
         def.secondaryOptionCategory = secCat;
         def.secondaryOptionSlots = secSlots;
-        def.secondarySlotUnit = txt('cgA_secUnit').toUpperCase() || 'SLOTS';
+        def.secondarySlotUnit = String(src.secondarySlotUnit && src.secondarySlotUnit !== 'SLOTS' ? src.secondarySlotUnit : '').trim().toUpperCase() || 'SLOTS';
       }
-      const setBody = num('cgA_setBody'); if (setBody && setBody > 0) def.setBody = Math.round(setBody);
-      const bodyBonus = num('cgA_bodyBonus');
+      const setBody = num(src.setBody); if (setBody && setBody > 0) def.setBody = Math.round(setBody);
+      const bodyBonus = num(src.bodyBonus);
       if (bodyBonus && bodyBonus > 0) {
         def.bodyBonus = Math.round(bodyBonus);
-        const cap = num('cgA_bodyCap'); if (cap && cap > 0) def.bodyBonusCap = Math.round(cap);
+        const cap = num(src.bodyBonusCap); if (cap && cap > 0) def.bodyBonusCap = Math.round(cap);
       }
-      const setMove = num('cgA_setMove'); if (setMove !== null && setMove >= 0) def.setMove = Math.round(setMove);
+      const setMove = num(src.setMove); if (setMove !== null && setMove >= 0) def.setMove = Math.round(setMove);
       return def;
-    }
-
-    function getCustomCgPreOptionNames() {
-      const def = readCustomCgForm();
-      if (!def.optionCategory) return [];
-      return getAllowedOptionsForCybergear(def, def.optionCategory).map(it => it.name);
-    }
-
-    function addCustomCgPreRow(value = '') {
-      const list = document.getElementById('cgA_preList');
-      if (!list) return;
-      const names = getCustomCgPreOptionNames();
-      if (value && !names.includes(value)) names.push(value);
-      const row = document.createElement('div');
-      row.className = 'flex items-center gap-1.5';
-      row.innerHTML = `<select class="cg-pre-sel field-input flex-1 py-0.5 text-[11px]"><option value="">— Pick an option —</option>${names.map(n => `<option value="${escapeHtml(n)}" ${n === value ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('')}</select>
-        <button type="button" onclick="this.parentElement.remove()" class="btn-remove-x shrink-0">×</button>`;
-      list.appendChild(row);
-      enhanceAllSelects(row);
-    }
-
-    function onCustomCgCategoryChange() {
-      const current = [...document.querySelectorAll('#cgA_preList .cg-pre-sel')].map(s => s.value);
-      const list = document.getElementById('cgA_preList');
-      if (!list) return;
-      list.innerHTML = '';
-      const names = getCustomCgPreOptionNames();
-      current.filter(v => !v || names.includes(v)).forEach(v => addCustomCgPreRow(v));
     }
 
 
@@ -11375,11 +10680,45 @@
     }
     // damage dice an attachment adds (+1d6, up to a maximum number of dice)
     const weaponDamage = (w, dmg) => window.CPCombat.attachmentDamage(w, dmg);
+
+    // ---- Melee on the battlemap ----
+    const MELEE_KINDS = { melee_weapon: 'weapon', brawling: 'brawling' };
+    // any Martial Arts form (martial_arts_<form>), or the old single skill
+    const meleeKind = skillId => MELEE_KINDS[skillId] || (/^martial_arts(_|$)/.test(String(skillId || '')) ? 'martial' : null);
+    // metres a melee weapon reaches: 2 (the next square), or the range its cyberware gives (Monowire: 6)
+    function meleeReach(w) {
+      const m = /(\d+)\s*m\b/i.exec(String((w.cwSource && getCwAdv(w.cwSource)?.range) || ''));
+      return m ? Math.max(2, Number(m[1])) : 2;
+    }
+    function hasCyberarm() {
+      return [...document.querySelectorAll('.cyberware-block .cw-select')]
+        .some(sel => sel.value && (findCustomCwByName(sel.value)?.baselineName || sel.value) === 'Cyberarm');
+    }
+    // Brawling and Martial Arts damage: by BODY; a Cyberarm makes it at least 2d6
+    function unarmedDamage(body) {
+      const dice = body >= 11 ? 4 : body >= 7 ? 3 : body >= 5 ? 2 : 1;
+      return `${Math.max(dice, hasCyberarm() ? 2 : 1)}d6`;
+    }
+    // the fighting skills a character can strike with bare-handed: Brawling always, Martial Arts with a level in it
+    function unarmedSkills() {
+      return getAllSkillsCatalog().filter(sk => sk.id === 'brawling' || (meleeKind(sk.id) === 'martial' && (Number(state.skills?.[sk.id]) || 0) > 0));
+    }
+    // the map's unarmed strikes: the same sum as a weapon's ATK, without a weapon's own bonuses
+    function unarmedMapWeapons(d, precision) {
+      const body = Number(d.effectiveStats?.BODY) || 0;
+      return unarmedSkills().map(sk => {
+        const atk = (d.effectiveStats[sk.stat] || 0) + (Number(state.skills?.[sk.id]) || 0) + (d.cwSkillBonuses[sk.id] || 0)
+          + (d.drugEffects?.skillMods?.[sk.id] || 0) + (precision || 0) + d.woundPenalty;
+        return { name: sk.id === 'brawling' ? 'Unarmed' : sk.name, melee: meleeKind(sk.id), reach: 2, mode: '', skill: sk.name,
+                 atk: atk >= 0 ? `+${atk}` : String(atk), dmg: unarmedDamage(body), rof: '2', mag: '', i: null,
+                 ammo: false, auto: false, mult: 0, modeIdx: 0, modes: [], table: null, atkFar: 0, autoType: null };
+      });
+    }
     // the Autofire an autofire mode fires on (its own pick, else the weapon type's)
     const modeAutoType = (w, md) => (md && md.autoType) || weaponType(w.type)?.auto || 'SMG';
     // ---------- Firing and reloading from Ammo Storage ----------
     function usesAmmo(w) {
-      return Boolean(w) && !['melee_weapon', 'brawling', 'martial_arts'].includes(activeMode(w).skillId) && Number(magOf(w).magMax) > 0;
+      return Boolean(w) && !meleeKind(activeMode(w).skillId) && Number(magOf(w).magMax) > 0;
     }
     const ammoKey = (a) => `${a.caliber}|${a.type}`;
     // Only ammo that is in storage (plus whatever is already in the magazine), with how many are left
@@ -12191,198 +11530,116 @@
       return ({ 0: '', 2: '1d6/2', 3: '1d6', 7: '2d6', 14: '4d6' })[Number(n)] || '';
     }
 
-    function addCustomCwOverrideRow(stat = 'BODY', val = 12) {
-      const list = document.getElementById('cwA_overrideList');
-      if (!list) return;
-      const row = document.createElement('div');
-      row.className = 'flex items-center gap-1.5';
-      const optionsHtml = STAT_KEYS.map(st => `<option value="${st}" ${st === stat ? 'selected' : ''}>SET ${st} TO</option>`).join('');
-      row.innerHTML = `
-        <select class="cwA-ov-stat field-input flex-1 py-0.5 text-[11px]">${optionsHtml}</select>
-        <input type="number" min="1" max="20" value="${val}" class="cwA-ov-val field-input w-16 text-center font-bold py-0.5 text-[11px]" />
-        <button type="button" onclick="this.parentElement.remove()" class="btn-remove-x shrink-0">×</button>
-      `;
-      list.appendChild(row);
-      enhanceAllSelects(row);
-    }
 
-    function updateCwAdvancedVisibility() {
-      const cat = document.getElementById('customCwCategory')?.value || '';
-      document.getElementById('cwA_armSlotsWrap')?.classList.toggle('hidden', cat !== 'hand');
-      document.getElementById('cwA_neuroWrap')?.classList.toggle('hidden', cat !== 'neural');
-    }
 
-    function rollCustomCwHl() {
-      const dice = String(document.getElementById('cwA_hlDice')?.value || '').trim();
-      const result = rollHlDice(dice);
-      if (!result) { showToast('ENTER HL DICE (E.G., 2D6)'); return; }
-      const hlEl = document.getElementById('customCwHl');
-      if (hlEl) hlEl.value = String(result.total);
-      showToast(`HL ${dice.toUpperCase()} = ${result.total}${result.rolls.length ? ' [' + result.rolls.join(', ') + ']' : ''}`);
-      if (!document.getElementById('customCwMaxHum')?.dataset.manual) autoCustomCwMaxHum();
-    }
 
-    function autoCustomCwMaxHum() {
-      const hl = Math.max(0, Number(document.getElementById('customCwHl')?.value) || 0);
-      const cat = document.getElementById('customCwCategory')?.value || '';
-      const borg = cat === 'linear-frame' || Boolean(document.getElementById('cwA_borgware')?.checked);
-      const humEl = document.getElementById('customCwMaxHum');
-      if (humEl) humEl.value = String(hl > 0 ? (borg ? 4 : 2) : 0);
-    }
 
-    function fillCustomCwAdvanced(baseName, def) {
-      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = (v === null || v === undefined) ? '' : String(v); };
-      const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = Boolean(v); };
+    // The rules a custom cyberware copies from its baseline (or from itself when re-saved), as plain values.
+    function customCwBaselineFields(baseName, def) {
       const eff = baseName ? CYBERWARE_EFFECTS[baseName] : null;
       const adv = baseName ? getCwAdv(baseName) : null;
       const custom = baseName ? findCustomCwByName(baseName) : null;
-      const cat = document.getElementById('customCwCategory')?.value || '';
-
-      setVal('cwA_hlDice', adv?.hlDice || (def ? hlDiceForNumber(def.col1) : ''));
-      setChk('cwA_borgware', cat === 'linear-frame');
-      setVal('cwA_maxCopies', eff?.maxPerCharacter ?? adv?.maxPerCharacter ?? '');
-      setVal('cwA_minCopies', adv?.minCopies ?? '');
-      setVal('cwA_init', typeof eff?.initiativeBonus === 'number' ? eff.initiativeBonus : '');
-      setVal('cwA_armorPen', typeof eff?.armorPenalty === 'number' ? eff.armorPenalty : '');
-      setVal('cwA_surgery', typeof eff?.surgeryBonus === 'number' ? eff.surgeryBonus : '');
-      setChk('cwA_paired', eff?.requiresPaired);
-      setChk('cwA_ignoreWound', eff?.ignoreWoundPenalty);
-      setChk('cwA_noHp', adv?.bodyNoHp);
-
-      const ovList = document.getElementById('cwA_overrideList');
-      if (ovList) ovList.innerHTML = '';
-      Object.entries(eff?.attributeOverrides || {}).forEach(([st, v]) => addCustomCwOverrideRow(st, v));
-
-      const modeEl = document.getElementById('cwA_actMode');
-      if (modeEl) modeEl.value = adv?.activation?.mode === 'toggle' ? 'toggle' : 'always';
-      setVal('cwA_actDuration', adv?.activation?.duration);
-      setVal('cwA_actCooldown', adv?.activation?.cooldown);
-
-      setVal('cwA_armHead', adv?.armor?.head);
-      setVal('cwA_armBody', adv?.armor?.body);
-      setVal('cwA_armRegen', adv?.armor?.regenPerDay);
-      setVal('cwA_shieldHp', adv?.shieldHp);
-
       const w = adv?.weapon;
-      setVal('cwA_wName', w?.name);
-      setVal('cwA_wDmg', w?.dmg);
-      setVal('cwA_wRof', w?.rof);
-      setVal('cwA_wMag', w?.mag);
-      setVal('cwA_wMod', w?.mod);
-      const skEl = document.getElementById('cwA_wSkill');
-      if (skEl) skEl.value = WEAPON_SKILL_IDS.includes(w?.skillId) ? w.skillId : 'melee_weapon';
-      setChk('cwA_wAdd', w ? (w.addToList !== undefined ? w.addToList : true) : false);
-
-      setVal('cwA_setKey', eff?.setBonus?.key);
-      setVal('cwA_setThreshold', eff?.setBonus?.threshold);
-      setVal('cwA_comboPartner', eff?.comboPartner);
-      setVal('cwA_comboBonus', eff?.comboSkills?.personal_grooming);
-
       // Known ranges come from data; otherwise take the first distance in the notes (e.g. "grapple line (30m)").
       const advHasRange = adv && Object.prototype.hasOwnProperty.call(adv, 'range');
       const rangeMatch = !advHasRange && def?.notes ? String(def.notes).match(/(\d+)\s?(m\/yds|km|yds|m)\b/i) : null;
-      setVal('cwA_range', advHasRange ? (adv.range || '') : (rangeMatch ? `${rangeMatch[1]} ${rangeMatch[2]}` : ''));
-      setVal('cwA_armSlots', def?.armSlotsUsed ?? custom?.armSlotsUsed);
-
-      // Neuroport-style package
       const isNeuroport = baseName === 'Neuroport' || baseName === 'Neuroport (CC)';
       const items = Array.isArray(custom?.neuroportItems) ? custom.neuroportItems : (isNeuroport ? NEUROPORT_PACKAGE : null);
-      setChk('cwA_npOn', Boolean(items) && (isNeuroport || custom?.neuroportPackage));
-      const has = (n) => items ? items.some(i => i.name === n) : true;
-      setChk('cwA_np_plugs', has('Interface Plugs'));
-      setVal('cwA_np_sockets', items ? items.filter(i => i.name === 'Chipware Socket').length : 2);
-      setChk('cwA_np_chyron', has('Chyron'));
-      setChk('cwA_np_virtuality', has('Virtuality'));
-      setChk('cwA_np_holophone', has('Holophone'));
-      setChk('cwA_np_biomonitor', has('Biomonitor'));
-
-      updateCwAdvancedVisibility();
-      const advEl = document.getElementById('customCwAdvanced');
-      if (advEl) enhanceAllSelects(advEl);
+      const has = n => (items ? items.some(i => i.name === n) : true);
+      return {
+        hlDice: adv?.hlDice || (def ? hlDiceForNumber(def.col1) : ''),
+        maxCopies: eff?.maxPerCharacter ?? adv?.maxPerCharacter,
+        minCopies: adv?.minCopies,
+        init: typeof eff?.initiativeBonus === 'number' ? eff.initiativeBonus : undefined,
+        armorPen: typeof eff?.armorPenalty === 'number' ? eff.armorPenalty : undefined,
+        surgery: typeof eff?.surgeryBonus === 'number' ? eff.surgeryBonus : undefined,
+        paired: Boolean(eff?.requiresPaired),
+        ignoreWound: Boolean(eff?.ignoreWoundPenalty),
+        noHp: Boolean(adv?.bodyNoHp),
+        overrides: Object.entries(eff?.attributeOverrides || {}).map(([st, v]) => [STAT_KEYS.includes(st) ? st : STAT_KEYS[0], v]),
+        actMode: adv?.activation?.mode === 'toggle' ? 'toggle' : 'always',
+        actDuration: adv?.activation?.duration,
+        actCooldown: adv?.activation?.cooldown,
+        armHead: adv?.armor?.head, armBody: adv?.armor?.body, armRegen: adv?.armor?.regenPerDay,
+        shieldHp: adv?.shieldHp,
+        wName: w?.name, wDmg: w?.dmg, wRof: w?.rof, wMag: w?.mag, wMod: w?.mod,
+        wSkill: WEAPON_SKILL_IDS.includes(w?.skillId) ? w.skillId : 'melee_weapon',
+        wAdd: w ? Boolean(w.addToList !== undefined ? w.addToList : true) : false,
+        setKey: eff?.setBonus?.key, setThreshold: eff?.setBonus?.threshold,
+        comboPartner: eff?.comboPartner, comboBonus: eff?.comboSkills?.personal_grooming,
+        range: advHasRange ? (adv.range || '') : (rangeMatch ? `${rangeMatch[1]} ${rangeMatch[2]}` : ''),
+        armSlots: def?.armSlotsUsed ?? custom?.armSlotsUsed,
+        npOn: Boolean(items) && Boolean(isNeuroport || custom?.neuroportPackage),
+        np: { plugs: has('Interface Plugs'), sockets: items ? items.filter(i => i.name === 'Chipware Socket').length : 2,
+          chyron: has('Chyron'), virtuality: has('Virtuality'), holophone: has('Holophone'), biomonitor: has('Biomonitor') }
+      };
     }
 
-    function collectCustomCwAdvanced() {
-      const num = (id) => {
-        const raw = String(document.getElementById(id)?.value ?? '').trim();
-        if (raw === '') return undefined;
-        const n = Number(raw);
-        return Number.isFinite(n) ? n : undefined;
-      };
-      const chk = (id) => Boolean(document.getElementById(id)?.checked);
-      const txt = (id) => String(document.getElementById(id)?.value || '').trim();
-      const cat = document.getElementById('customCwCategory')?.value || '';
-
+    // ...and what those come to when it's saved (the category decides the hand slots and the Neuroport package)
+    function customCwMechanics(f, cat) {
+      const num = v => { const raw = v === null || v === undefined ? '' : String(v).trim(); if (raw === '') return undefined; const n = Number(raw); return Number.isFinite(n) ? n : undefined; };
+      const txt = v => (v === null || v === undefined ? '' : String(v)).trim();
       const adv = {};
-      const hlDice = txt('cwA_hlDice'); if (hlDice && parseHlDice(hlDice)) adv.hlDice = hlDice;
-      const maxC = num('cwA_maxCopies'); if (maxC && maxC > 0) adv.maxPerCharacter = Math.round(maxC);
-      const minC = num('cwA_minCopies'); if (minC && minC > 1) adv.minCopies = Math.round(minC);
-      if (chk('cwA_noHp')) adv.bodyNoHp = true;
-      const mode = document.getElementById('cwA_actMode')?.value === 'toggle' ? 'toggle' : 'always';
-      const duration = txt('cwA_actDuration');
-      const cooldown = txt('cwA_actCooldown');
+      const hlDice = txt(f.hlDice); if (hlDice && parseHlDice(hlDice)) adv.hlDice = hlDice;
+      const maxC = num(f.maxCopies); if (maxC && maxC > 0) adv.maxPerCharacter = Math.round(maxC);
+      const minC = num(f.minCopies); if (minC && minC > 1) adv.minCopies = Math.round(minC);
+      if (f.noHp) adv.bodyNoHp = true;
+      const mode = f.actMode === 'toggle' ? 'toggle' : 'always';
+      const duration = txt(f.actDuration);
+      const cooldown = txt(f.actCooldown);
       if (mode === 'toggle' || duration || cooldown) {
         adv.activation = { mode };
         if (duration) adv.activation.duration = duration;
         if (cooldown) adv.activation.cooldown = cooldown;
       }
-      const head = num('cwA_armHead'); const body = num('cwA_armBody');
+      const head = num(f.armHead); const body = num(f.armBody);
       if ((head && head > 0) || (body && body > 0)) {
         adv.armor = {};
         if (head && head > 0) adv.armor.head = Math.round(head);
         if (body && body > 0) adv.armor.body = Math.round(body);
-        const regen = num('cwA_armRegen'); if (regen && regen > 0) adv.armor.regenPerDay = Math.round(regen);
+        const regen = num(f.armRegen); if (regen && regen > 0) adv.armor.regenPerDay = Math.round(regen);
       }
-      const shield = num('cwA_shieldHp'); if (shield && shield > 0) adv.shieldHp = Math.round(shield);
-      const dmg = txt('cwA_wDmg');
+      const shield = num(f.shieldHp); if (shield && shield > 0) adv.shieldHp = Math.round(shield);
+      const dmg = txt(f.wDmg);
       if (dmg) {
-        adv.weapon = {
-          dmg,
-          rof: Math.max(1, Math.round(num('cwA_wRof') || 1)),
-          skillId: document.getElementById('cwA_wSkill')?.value || 'melee_weapon',
-          addToList: chk('cwA_wAdd')
-        };
-        const wn = txt('cwA_wName'); if (wn) adv.weapon.name = wn;
-        const mag = num('cwA_wMag'); if (mag && mag > 0) adv.weapon.mag = Math.round(mag);
-        const wmod = num('cwA_wMod'); if (wmod) adv.weapon.mod = Math.round(wmod);
+        adv.weapon = { dmg, rof: Math.max(1, Math.round(num(f.wRof) || 1)), skillId: f.wSkill || 'melee_weapon', addToList: Boolean(f.wAdd) };
+        const wn = txt(f.wName); if (wn) adv.weapon.name = wn;
+        const mag = num(f.wMag); if (mag && mag > 0) adv.weapon.mag = Math.round(mag);
+        const wmod = num(f.wMod); if (wmod) adv.weapon.mod = Math.round(wmod);
       }
-      const range = txt('cwA_range'); if (range) adv.range = range;
+      const range = txt(f.range); if (range) adv.range = range;
 
       const overrides = {};
-      document.querySelectorAll('#cwA_overrideList > div').forEach(row => {
-        const st = row.querySelector('.cwA-ov-stat')?.value;
-        const v = Number(row.querySelector('.cwA-ov-val')?.value);
-        if (st && Number.isFinite(v) && v > 0) overrides[st] = v;
-      });
+      (f.overrides || []).forEach(([st, val]) => { const v = Number(val); if (st && Number.isFinite(v) && v > 0) overrides[st] = v; });
 
-      const setKey = txt('cwA_setKey');
-      const comboPartner = txt('cwA_comboPartner');
-      const armSlots = num('cwA_armSlots');
-
+      const setKey = txt(f.setKey);
+      const comboPartner = txt(f.comboPartner);
+      const armSlots = num(f.armSlots);
       const out = {
         adv,
         overrides,
-        initiativeBonus: num('cwA_init'),
-        armorPenalty: (() => { const v = num('cwA_armorPen'); return v === undefined ? undefined : -Math.abs(v); })(),
-        surgeryBonus: num('cwA_surgery'),
-        ignoreWound: chk('cwA_ignoreWound'),
-        requiresPaired: chk('cwA_paired'),
+        initiativeBonus: num(f.init),
+        armorPenalty: (() => { const v = num(f.armorPen); return v === undefined ? undefined : -Math.abs(v); })(),
+        surgeryBonus: num(f.surgery),
+        ignoreWound: Boolean(f.ignoreWound),
+        requiresPaired: Boolean(f.paired),
         setKey: setKey || undefined,
-        setThreshold: setKey ? Math.max(2, num('cwA_setThreshold') || 3) : undefined,
+        setThreshold: setKey ? Math.max(2, num(f.setThreshold) || 3) : undefined,
         comboPartner: comboPartner || undefined,
-        comboBonus: comboPartner ? (num('cwA_comboBonus') || 0) : undefined,
+        comboBonus: comboPartner ? (num(f.comboBonus) || 0) : undefined,
         armSlotsUsed: (cat === 'hand' && armSlots && armSlots > 0) ? Math.round(armSlots) : 0,
-        neuroportPackage: cat === 'neural' && chk('cwA_npOn'),
+        neuroportPackage: cat === 'neural' && Boolean(f.npOn),
         neuroportItems: null
       };
       if (out.neuroportPackage) {
         const list = [];
-        if (chk('cwA_np_plugs')) list.push({ category: 'neural', name: 'Interface Plugs' });
-        const sockets = Math.max(0, Math.min(4, Math.round(num('cwA_np_sockets') || 0)));
+        if (f.np.plugs) list.push({ category: 'neural', name: 'Interface Plugs' });
+        const sockets = Math.max(0, Math.min(4, Math.round(num(f.np.sockets) || 0)));
         for (let i = 0; i < sockets; i++) list.push({ category: 'neural', name: 'Chipware Socket' });
-        if (chk('cwA_np_chyron')) list.push({ category: 'eye', name: 'Chyron' });
-        if (chk('cwA_np_virtuality')) list.push({ category: 'eye', name: 'Virtuality' });
-        if (chk('cwA_np_biomonitor')) list.push({ category: 'fashionware', name: 'Biomonitor' });
-        if (chk('cwA_np_holophone')) list.push({ category: 'fashionware', name: 'Holophone' });
+        if (f.np.chyron) list.push({ category: 'eye', name: 'Chyron' });
+        if (f.np.virtuality) list.push({ category: 'eye', name: 'Virtuality' });
+        if (f.np.biomonitor) list.push({ category: 'fashionware', name: 'Biomonitor' });
+        if (f.np.holophone) list.push({ category: 'fashionware', name: 'Holophone' });
         out.neuroportItems = list;
       }
       return out;
@@ -12398,13 +11655,6 @@
       return out;
     }
 
-    function toggleAdvSection(id, forceCollapsed) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const collapsed = typeof forceCollapsed === 'boolean' ? forceCollapsed : !el.classList.contains('adv-collapsed');
-      el.classList.toggle('adv-collapsed', collapsed);
-      el.querySelector('.adv-head')?.setAttribute('aria-expanded', String(!collapsed));
-    }
 
 
 
@@ -12532,162 +11782,71 @@
 
 
     // ---- Custom drug: advanced mechanics ----
-    function getCustomDrugPickOptionsHtml(selectedId) {
-      const opts = ['<option value="">— None —</option>'];
-      getAllDrugsCatalog().forEach(d => {
-        opts.push(`<option value="${escapeHtml(d.id)}" ${d.id === selectedId ? 'selected' : ''}>${escapeHtml(d.name)}</option>`);
-      });
-      return opts.join('');
-    }
 
-    function addCustomDrugDrugRow(containerId, selectedId = '') {
-      const list = document.getElementById(containerId);
-      if (!list) return;
-      const row = document.createElement('div');
-      row.className = 'flex items-center gap-1.5';
-      row.innerHTML = `
-        <select class="cdA-drug-pick field-input flex-1 py-0.5 text-[11px]">${getCustomDrugPickOptionsHtml(selectedId)}</select>
-        <button type="button" onclick="this.parentElement.remove()" class="btn-remove-x shrink-0">×</button>
-      `;
-      list.appendChild(row);
-      enhanceAllSelects(row);
-    }
 
-    function addCustomDrugFloorRow(stat = 'REF', floor = 6) {
-      const list = document.getElementById('cdA_floorList');
-      if (!list) return;
-      const row = document.createElement('div');
-      row.className = 'flex items-center gap-1.5';
-      const optionsHtml = STAT_KEYS.map(st => `<option value="${st}" ${st === stat ? 'selected' : ''}>${st}</option>`).join('');
-      row.innerHTML = `
-        <select class="cdA-floor-stat field-input flex-1 py-0.5 text-[11px]">${optionsHtml}</select>
-        <input type="number" min="0" value="${floor}" class="cdA-floor-val field-input w-14 text-center font-bold py-0.5 text-[11px]" />
-        <button type="button" onclick="this.parentElement.remove()" class="btn-remove-x shrink-0">×</button>
-      `;
-      list.appendChild(row);
-      enhanceAllSelects(row);
-    }
 
-    function fillCustomDrugAdvanced(def) {
-      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = (v === null || v === undefined) ? '' : String(v); };
-      const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = Boolean(v); };
+
+    // The mechanics a custom drug copies from its baseline (the defaults without one).
+    function customDrugMechanics(def) {
+      const num = v => { if (v === null || v === undefined) return null; const raw = String(v).trim(); if (raw === '') return null; const n = Number(raw); return Number.isFinite(n) ? n : null; };
+      const txt = v => (v === null || v === undefined ? '' : String(v)).trim();
+      const drugIds = getAllDrugsCatalog().map(d => d.id);
+      const known = id => (drugIds.includes(id) ? id : '');
+      const unique = ids => ids.map(known).filter((v, k, a) => v && a.indexOf(v) === k);
       const p = def?.primary || {};
       const a = def?.addicted || {};
-
-      setChk('cdA_addictive', def ? def.addictive !== false : true);
-      setVal('cdA_primaryDv', def?.primaryDv);
-      setVal('cdA_durValue', def?.duration?.value);
-      const unitEl = document.getElementById('cdA_durUnit');
-      if (unitEl) unitEl.value = def?.duration?.unit || 'h';
-
-      setVal('cdA_initOn', typeof p.initiative === 'number' ? p.initiative : '');
-      setVal('cdA_initWd', typeof a.initiativeWhenNotHigh === 'number' ? a.initiativeWhenNotHigh : '');
-      setVal('cdA_deathSave', typeof a.deathSavePenalty === 'number' ? a.deathSavePenalty : '');
-      setVal('cdA_allActions', p.allActionsMod ? p.allActionsMod.value : '');
-      setChk('cdA_allActionsAuto', p.allActionsMod ? p.allActionsMod.auto : false);
-
-      setChk('cdA_ignoreSw', p.ignoreSeriouslyWounded);
-      setChk('cdA_halveWound', p.halveWoundPenalties);
-      setChk('cdA_noWillHp', p.noWillHp);
-      setChk('cdA_minMoveRef', p.minMoveRef1);
-
-      const legacyUnless = p.ignoreSeriouslyWoundedUnlessAddictedTo || (p.ignoreSeriouslyWoundedUnlessBlackLaceAddict ? 'black_lace' : '');
-      ['cdA_unlessAddicted', 'cdA_addictedAs', 'cdA_hlSecOnly'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.innerHTML = getCustomDrugPickOptionsHtml('');
-      });
-      const setSel = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
-      setSel('cdA_unlessAddicted', legacyUnless);
-      setSel('cdA_addictedAs', a.addictedAs || '');
-      setSel('cdA_hlSecOnly', def?.hl?.secondary?.onlyIfAddictedTo || '');
-
-      ['cdA_suppressList', 'cdA_endsList', 'cdA_floorList'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
-      const suppress = new Set(Array.isArray(p.suppressWithdrawalOf) ? p.suppressWithdrawalOf : []);
-      if (p.suppressLaceWithdrawal) { suppress.add('black_lace'); suppress.add('red_lace'); }
-      if (p.suppressBlackLaceWithdrawal) suppress.add('black_lace');
-      suppress.forEach(id => addCustomDrugDrugRow('cdA_suppressList', id));
-      (Array.isArray(def?.endsIfActive) ? def.endsIfActive : []).forEach(id => addCustomDrugDrugRow('cdA_endsList', id));
-      Object.entries(p.statFloors || {}).forEach(([st, fl]) => addCustomDrugFloorRow(st, fl));
-
-      setVal('cdA_exempt', Array.isArray(def?.exemptIf) ? def.exemptIf.join(', ') : '');
-
-      setVal('cdA_hlDose', def?.hl?.dose?.dice);
-      setChk('cdA_hlRefund', def?.hl?.dose?.refundable);
-      setChk('cdA_hlTemp', def?.hl?.dose?.temporary);
-      setChk('cdA_hlSkip', def?.hl?.dose?.skipIfAddicted);
-      setVal('cdA_hlSec', def?.hl?.secondary?.dice);
-
-      setVal('cdA_odAmount', def?.ongoingDamage?.amount);
-      setVal('cdA_odPer', def?.ongoingDamage?.per);
-      setVal('cdA_odMin', def?.ongoingDamage?.minHp);
-
-      const adv = document.getElementById('customDrugAdvanced');
-      if (adv) enhanceAllSelects(adv);
-    }
-
-    function collectCustomDrugAdvanced() {
-      const num = (id) => {
-        const raw = String(document.getElementById(id)?.value ?? '').trim();
-        if (raw === '') return null;
-        const n = Number(raw);
-        return Number.isFinite(n) ? n : null;
-      };
-      const chk = (id) => Boolean(document.getElementById(id)?.checked);
-      const txt = (id) => String(document.getElementById(id)?.value || '').trim();
-      const picks = (listId) => {
-        const out = [];
-        document.querySelectorAll(`#${listId} .cdA-drug-pick`).forEach(sel => { if (sel.value && !out.includes(sel.value)) out.push(sel.value); });
-        return out;
-      };
-
       const primary = {};
       const addicted = {};
-      const initOn = num('cdA_initOn'); if (initOn) primary.initiative = initOn;
-      const initWd = num('cdA_initWd'); if (initWd) addicted.initiativeWhenNotHigh = initWd;
-      const ds = num('cdA_deathSave'); if (ds && ds > 0) addicted.deathSavePenalty = ds;
-      const allAct = num('cdA_allActions');
-      if (allAct) primary.allActionsMod = { value: allAct, auto: chk('cdA_allActionsAuto') };
-      if (chk('cdA_ignoreSw')) primary.ignoreSeriouslyWounded = true;
-      if (chk('cdA_halveWound')) primary.halveWoundPenalties = true;
-      if (chk('cdA_noWillHp')) primary.noWillHp = true;
-      if (chk('cdA_minMoveRef')) primary.minMoveRef1 = true;
-      const unless = txt('cdA_unlessAddicted'); if (unless) primary.ignoreSeriouslyWoundedUnlessAddictedTo = unless;
-      const asId = txt('cdA_addictedAs'); if (asId) addicted.addictedAs = asId;
-      const suppress = picks('cdA_suppressList'); if (suppress.length) primary.suppressWithdrawalOf = suppress;
+      const initOn = num(typeof p.initiative === 'number' ? p.initiative : ''); if (initOn) primary.initiative = initOn;
+      const initWd = num(typeof a.initiativeWhenNotHigh === 'number' ? a.initiativeWhenNotHigh : ''); if (initWd) addicted.initiativeWhenNotHigh = initWd;
+      const ds = num(typeof a.deathSavePenalty === 'number' ? a.deathSavePenalty : ''); if (ds && ds > 0) addicted.deathSavePenalty = ds;
+      const allAct = num(p.allActionsMod ? p.allActionsMod.value : '');
+      if (allAct) primary.allActionsMod = { value: allAct, auto: Boolean(p.allActionsMod && p.allActionsMod.auto) };
+      if (p.ignoreSeriouslyWounded) primary.ignoreSeriouslyWounded = true;
+      if (p.halveWoundPenalties) primary.halveWoundPenalties = true;
+      if (p.noWillHp) primary.noWillHp = true;
+      if (p.minMoveRef1) primary.minMoveRef1 = true;
+      const unless = known(p.ignoreSeriouslyWoundedUnlessAddictedTo || (p.ignoreSeriouslyWoundedUnlessBlackLaceAddict ? 'black_lace' : '')); if (unless) primary.ignoreSeriouslyWoundedUnlessAddictedTo = unless;
+      const asId = known(a.addictedAs || ''); if (asId) addicted.addictedAs = asId;
+      const suppressSet = new Set(Array.isArray(p.suppressWithdrawalOf) ? p.suppressWithdrawalOf : []);
+      if (p.suppressLaceWithdrawal) { suppressSet.add('black_lace'); suppressSet.add('red_lace'); }
+      if (p.suppressBlackLaceWithdrawal) suppressSet.add('black_lace');
+      const suppress = unique([...suppressSet]); if (suppress.length) primary.suppressWithdrawalOf = suppress;
       const floors = {};
-      document.querySelectorAll('#cdA_floorList > div').forEach(row => {
-        const st = row.querySelector('.cdA-floor-stat')?.value;
-        const v = Number(row.querySelector('.cdA-floor-val')?.value);
-        if (st && Number.isFinite(v)) floors[st] = v;
+      Object.entries(p.statFloors || {}).forEach(([st, fl]) => {
+        const stat = STAT_KEYS.includes(st) ? st : STAT_KEYS[0];   // as the stat dropdown would read it
+        const v = Number(fl === null || fl === undefined || fl === '' ? '' : fl);
+        if (stat && Number.isFinite(v)) floors[stat] = v;
       });
       if (Object.keys(floors).length) primary.statFloors = floors;
 
       const out = { primary, addicted };
-      out.addictive = chk('cdA_addictive');
-      const pdv = num('cdA_primaryDv'); out.primaryDv = pdv && pdv > 0 ? pdv : null;
-      const durV = num('cdA_durValue');
-      out.duration = durV && durV > 0 ? { value: durV, unit: document.getElementById('cdA_durUnit')?.value || 'h' } : null;
-      out.endsIfActive = picks('cdA_endsList');
-      out.exemptIf = txt('cdA_exempt').split(',').map(x => x.trim()).filter(Boolean);
+      out.addictive = def ? def.addictive !== false : true;
+      const pdv = num(def?.primaryDv); out.primaryDv = pdv && pdv > 0 ? pdv : null;
+      const durV = num(def?.duration?.value);
+      const units = ['s', 'round', 'min', 'h', 'day', 'month'];
+      out.duration = durV && durV > 0 ? { value: durV, unit: units.includes(def?.duration?.unit || 'h') ? (def?.duration?.unit || 'h') : 'h' } : null;
+      out.endsIfActive = unique(Array.isArray(def?.endsIfActive) ? def.endsIfActive : []);
+      out.exemptIf = (Array.isArray(def?.exemptIf) ? def.exemptIf.join(', ') : '').split(',').map(x => x.trim()).filter(Boolean);
 
       const hl = {};
-      const doseDice = txt('cdA_hlDose');
+      const doseDice = txt(def?.hl?.dose?.dice);
       if (doseDice && parseHlDice(doseDice)) {
         hl.dose = { dice: doseDice };
-        if (chk('cdA_hlRefund')) hl.dose.refundable = true;
-        if (chk('cdA_hlTemp')) hl.dose.temporary = true;
-        if (chk('cdA_hlSkip')) hl.dose.skipIfAddicted = true;
+        if (def.hl.dose.refundable) hl.dose.refundable = true;
+        if (def.hl.dose.temporary) hl.dose.temporary = true;
+        if (def.hl.dose.skipIfAddicted) hl.dose.skipIfAddicted = true;
       }
-      const secDice = txt('cdA_hlSec');
+      const secDice = txt(def?.hl?.secondary?.dice);
       if (secDice && parseHlDice(secDice)) {
         hl.secondary = { dice: secDice };
-        const only = txt('cdA_hlSecOnly'); if (only) hl.secondary.onlyIfAddictedTo = only;
+        const only = known(def.hl.secondary.onlyIfAddictedTo || ''); if (only) hl.secondary.onlyIfAddictedTo = only;
       }
       out.hl = (hl.dose || hl.secondary) ? hl : null;
 
-      const odAmt = num('cdA_odAmount');
+      const odAmt = num(def?.ongoingDamage?.amount);
       out.ongoingDamage = odAmt && odAmt > 0
-        ? { amount: odAmt, per: txt('cdA_odPer') || 'Turn', minHp: Math.max(0, num('cdA_odMin') || 0) }
+        ? { amount: odAmt, per: txt(def.ongoingDamage.per) || 'Turn', minHp: Math.max(0, num(def.ongoingDamage.minHp) || 0) }
         : null;
       return out;
     }
@@ -13058,7 +12217,7 @@
         el.querySelector('#wModes').innerHTML = `${head('FIRING MODES', tabs)}
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             ${field('MODE NAME', `<input type="text" value="${escapeHtml(base ? (w.modeName || '') : (m.name || ''))}" placeholder="${base ? 'Single' : 'Mode name'}" oninput="weaponEditor.set('name', this.value)" class="field-input" />`)}
-            ${base ? '' : field('SKILL', `<select onchange="weaponEditor.set('skillId', this.value)" class="field-input" aria-label="Mode skill">${WEAPON_SKILL_IDS.map(id => opt(id, skills.find(x => x.id === id)?.name || id, m.skillId)).join('')}</select>`)}
+            ${base ? '' : field('SKILL', `<select onchange="weaponEditor.set('skillId', this.value)" class="field-input" aria-label="Mode skill">${weaponSkillIds().map(id => opt(id, skills.find(x => x.id === id)?.name || id, m.skillId)).join('')}</select>`)}
             ${base ? '' : field('DMG', `<input type="text" value="${escapeHtml(m.dmg || '')}" oninput="weaponEditor.set('dmg', this.value)" class="field-input text-center font-bold" />`)}
             ${base ? '' : num('ROF', 'rof', Number(m.rof) || 1, 1)}
             ${num('ROUNDS / SHOT', 'rounds', roundsPerShot(m), 1)}
@@ -13124,7 +12283,7 @@
       onReset(form) {
         const w = form.ctx?.w; if (!w) return;
         const skills = getAllSkillsCatalog();
-        form.setOptions('wSkill', WEAPON_SKILL_IDS.map(id => [id, skills.find(x => x.id === id)?.name || id]));
+        form.setOptions('wSkill', weaponSkillIds().map(id => [id, skills.find(x => x.id === id)?.name || id]));
         const set = (id, val) => { form.$(id).value = val; };
         set('wName', w.name || '');
         set('wSkill', w.skillId || 'handgun');
@@ -13275,14 +12434,14 @@
           onChange(form) {
             const id = form.$('customCgBaseline').value || '';
             const def = CYBERGEAR_CATALOG.find(c => c.id === id);
-            if (!def) { fillCustomCgForm({}); fillCustomCgBonusRows({}); return; }
+            if (!def) { form.cgMechanics = customCgMechanics({}); fillCustomCgBonusRows({}); return; }
             const nameEl = document.getElementById('customCgName');
             if (def.isCustom) nameEl.value = def.name;
             document.getElementById('customCgCost').value = def.cost || '';
             document.getElementById('customCgSummary').value = def.summary || '';
             const gSel = document.getElementById('customCgGroup');
             if ([...gSel.options].some(o => o.value === def.group)) gSel.value = def.group;
-            fillCustomCgForm(def);
+            form.cgMechanics = customCgMechanics(def);
             fillCustomCgBonusRows(def);
           } },
         { type: 'textarea', key: 'summary', id: 'customCgSummary', label: 'DESCRIPTION / RULES TEXT', rows: 3, placeholder: 'Effect' },
@@ -13292,22 +12451,20 @@
             ['+ STAT', () => addCustomCwStatBonusRow('BODY', 1, '', 'customCgStatBonusesList')],
             ['+ SKILL', () => addCustomCwSkillBonusRow('perception', 2, '', 'customCgSkillBonusesList')],
             ['+ CIRCUMSTANTIAL BONUS', () => addCustomCwSubskillBonusRow('', 2, '', 'customCgSubskillBonusesList'), 'Pick a base skill and name a new circumstantial bonus']
-          ] },
-        { type: 'template', id: 'customCgAdvancedTpl' }
+          ] }
       ],
       onReset(form) {
         const groups = Array.from(new Set(CYBERGEAR_CATALOG.slice(0, CYBERGEAR_CANON_COUNT).map(c => c.group)));
         form.setOptions('customCgGroup', [...groups, 'Custom Gear'].map(g => [g, g]));
         form.$('customCgGroup').value = 'Custom Gear';
         fillCustomCgBaselines(form);
-        fillCustomCgForm({});
+        form.cgMechanics = customCgMechanics({});
         fillCustomCgBonusRows({});
-        toggleAdvSection('customCgAdvanced', true);
       },
       read(form) {
         const v = form.values();
         if (!v.name) return { name: v.name };
-        const def = readCustomCgForm();
+        const def = form.cgMechanics || customCgMechanics({});
         const { invalid, ...bonuses } = collectCustomCgBonusRows();
         const item = {
           id: cgSlugId(v.name),
@@ -13402,7 +12559,7 @@
             });
             if (specialWrap) specialWrap.classList.add('hidden');
 
-            if (!def) { fillCustomDrugAdvanced(null); return; }
+            if (!def) { form.drugMechanics = customDrugMechanics(null); return; }
 
             const costEl = document.getElementById('customDrugCost');
             const dvEl = document.getElementById('customDrugDv');
@@ -13448,7 +12605,7 @@
               });
             }
 
-            fillCustomDrugAdvanced(def);
+            form.drugMechanics = customDrugMechanics(def);
           } },
         { type: 'extras', id: 'customDrugSpecialWrap', fieldsId: 'customDrugSpecialFields', class: 'space-y-2' },
         { type: 'textarea', id: 'customDrugPrimaryDesc', label: 'PRIMARY EFFECT DESCRIPTION (WHEN ON)', rows: 2, placeholder: 'Effect while on' },
@@ -13466,14 +12623,12 @@
             ['+ STAT', () => addCustomDrugBonusRow('customDrugAddictedStatsList', 'stat', -2)],
             ['+ SKILL', () => addCustomDrugBonusRow('customDrugAddictedSkillsList', 'skill', -2)],
             ['+ CIRCUMSTANTIAL BONUS', () => addCustomDrugBonusRow('customDrugAddictedSkillsList', 'subskill', -2), 'Pick a base skill and name a new circumstantial bonus']
-          ] },
-        { type: 'template', id: 'customDrugAdvancedTpl' }
+          ] }
       ],
       onReset(form) {
         form.setOptions('customDrugBaseline', [['', '— None (Build From Scratch) —'],
           ...DRUG_CATALOG.map(d => [d.id, `${d.name} (${d.cost})`])]);
-        fillCustomDrugAdvanced(null);
-        toggleAdvSection('customDrugAdvanced', true);
+        form.drugMechanics = customDrugMechanics(null);
       },
       read(form) {
         const name = form.text('customDrugName');
@@ -13525,7 +12680,7 @@
         const baseId = document.getElementById('customDrugBaseline')?.value || '';
         const baseDef = DRUG_CATALOG.find(d => d.id === baseId);
 
-        const adv = collectCustomDrugAdvanced();
+        const adv = form.drugMechanics || customDrugMechanics(null);
         const primaryObj = {
           ...adv.primary,
           stats: priStats,
@@ -13583,7 +12738,6 @@
 
     // the baseline list depends on the chosen category
     function fillCustomCwBaselines(form) {
-      updateCwAdvancedVisibility();
       const cat = document.getElementById('customCwCategory')?.value || 'internal';
       const baseSel = document.getElementById('customCwBaseline');
       const specialWrap = document.getElementById('customCwSpecialWrap');
@@ -13685,7 +12839,7 @@
             if (specialFields) specialFields.innerHTML = '';
             if (specialWrap) specialWrap.classList.add('hidden');
 
-            if (!def) { fillCustomCwAdvanced('', null); return; }
+            if (!def) { form.cwFields = customCwBaselineFields('', null); return; }
 
             const hlEl = document.getElementById('customCwHl');
             const humEl = document.getElementById('customCwMaxHum');
@@ -13807,7 +12961,7 @@
               enhanceAllSelects(specialFields);
               specialWrap.classList.remove('hidden');
             }
-            fillCustomCwAdvanced(baseName, def);
+            form.cwFields = customCwBaselineFields(baseName, def);
           } },
         { type: 'extras', id: 'customCwSpecialWrap', fieldsId: 'customCwSpecialFields', class: 'space-y-1.5' },
         { row: 'grid-cols-3', fields: [
@@ -13826,8 +12980,7 @@
             ['+ STAT', () => addCustomCwStatBonusRow()],
             ['+ SKILL', () => addCustomCwSkillBonusRow()],
             ['+ CIRCUMSTANTIAL BONUS', () => addCustomCwSubskillBonusRow(), 'Pick a base skill and name a new circumstantial bonus']
-          ] },
-        { type: 'template', id: 'customCwAdvancedTpl' }
+          ] }
       ],
       // the slots box means something different for foundationware
       onUpdate(form) {
@@ -13839,8 +12992,7 @@
         }
       },
       onReset(form) {
-        toggleAdvSection('customCwAdvanced', true);
-        fillCustomCwAdvanced('', null);
+        form.cwFields = customCwBaselineFields('', null);
         fillCustomCwBaselines(form);
       },
       read(form) {
@@ -13852,7 +13004,7 @@
         const maxHum = Math.max(0, Number(document.getElementById('customCwMaxHum')?.value) || 0);
         const slotNum = Math.max(0, Number(document.getElementById('customCwSlots')?.value) || 0);
         const isFoundation = FOUNDATION_REQUIRED_CATEGORIES.has(category) && Boolean(document.getElementById('customCwIsFoundation')?.checked);
-        const advCw = collectCustomCwAdvanced();
+        const advCw = customCwMechanics(form.cwFields || customCwBaselineFields('', null), category);
         const notes = augmentCwNotes(String(document.getElementById('customCwNotes')?.value || '').trim(), advCw);
 
         const attributes = {};
@@ -15361,15 +14513,7 @@
       [/^lifepath_valueMost/, 'Top value'], [/^lifepath_feelAboutPeople/, 'Your view'],
       [/^lifepath_valuedPerson/, 'Valued person'], [/^lifepath_valuedPossession/, 'Valued item'],
       [/^lifepath_roleLifepath/, 'Role history'], [/^improveSearch/, 'Search skills'],
-      [/^customCwHl/, 'HL'], [/^customCwMaxHum/, 'Max HUM'], [/^cwA_hlDice/, 'HL dice'], [/^cwA_maxCopies/, 'No limit'],
-      [/^cwA_armHead/, 'Head SP'], [/^cwA_armBody/, 'Body SP'], [/^cwA_armRegen/, 'SP regen'], [/^cwA_shieldHp/, 'Shield HP'],
-      [/^cwA_wRof/, 'ROF'], [/^cwA_setKey/, 'Set name'], [/^cwA_setThreshold/, 'Pieces needed'],
-      [/^cwA_comboPartner/, 'Partner item'], [/^cwA_comboBonus/, 'Combo bonus'], [/^cwA_armSlots/, 'Option slots'],
-      [/^customDrugDv/, 'Secondary DV'], [/^cdA_primaryDv/, 'DV'], [/^cdA_durValue/, 'Duration'],
-      [/^cdA_initOn/, 'Init bonus'], [/^cdA_initWd/, 'Init penalty'], [/^cdA_exempt/, 'Exempt items'],
-      [/^cdA_hlDose/, 'Dose HL'], [/^cdA_hlSec/, 'Secondary HL'], [/^cdA_odAmount/, 'Amount'], [/^cdA_odPer/, 'Per'],
-      [/^cgA_(sec)?[Uu]nit/, 'Slot unit'], [/^cgA_maxCost/, 'Max cost'], [/^cgA_setBody/, 'Set BODY'],
-      [/^cgA_bodyCap/, 'BODY cap'], [/^cgA_setMove/, 'Set MOVE'], [/^nrModalCustomName/, 'Name'],
+      [/^customCwHl/, 'HL'], [/^customCwMaxHum/, 'Max HUM'], [/^customDrugDv/, 'Secondary DV'], [/^nrModalCustomName/, 'Name'],
     ];
     const SKIP = /^(checkbox|radio|file|hidden|range|color|button|submit)$/i;
     const words = t => String(t || '')

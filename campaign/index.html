@@ -23,6 +23,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
   <!-- shared combat data (canon ammo, calibers per weapon skill) -->
   <script src="https://annasiel.github.io/cyberpunk/combat.js"></script>
+  <script src="https://annasiel.github.io/cyberpunk/catalog.js"></script>
   <!-- open the database connection while the page is still loading -->
   <link rel="preconnect" href="https://uqunjccerypqfycyctjr.supabase.co" crossorigin />
   <!-- all styling lives in the shared site stylesheets -->
@@ -215,8 +216,9 @@
 
     // a shot was rolled: the NPC it hit, and the NPC that fired it (its magazine), as the server left them
     async function shotLanded(a) {
+      if (a.ignited && currentMap()) await refreshMapRow(currentMap().id);   // Incendiary: they're on fire now
       const ids = [a.targetKind === 'npc' && a.hit ? a.targetRef : null, a.shooterRef].filter(Boolean);
-      if (!ids.length) return;
+      if (!ids.length) { if (a.ignited && app.bm && !app.bm.busy()) { app.bm.render(); renderMapSide(); } return; }
       await refreshNpcRows([...new Set(ids)]);
       if (app.tab === 'map' && app.bm && !app.bm.busy()) { app.bm.render(); renderMapSide(); }
       else if (app.tab === 'npcs') renderTabBody();
@@ -751,7 +753,7 @@
     // player_move_token (kept in data.playerPos); everything else is edited here and autosaved.
     const mapItems = () => app.items.filter(i => i.kind === 'map').sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0));
     const MAP_KEY = 'cp_portal_map_v1';
-    const MAP_TOOLS = [['select', 'MOVE'], ['ruler', 'RULER'], ['wall', 'WALL'], ['cover', 'COVER'], ['erase', 'ERASE'], ['rect', 'AREA'], ['label', 'LABEL']];
+    const MAP_TOOLS = [['select', 'MOVE'], ['ruler', 'RULER'], ['wall', 'WALL'], ['cover', 'COVER'], ['rect', 'AREA'], ['label', 'LABEL']];
     const TOKEN_COLORS = [['', 'Auto'], ['green', 'Green'], ['red', 'Red'], ['grey', 'Grey'], ['black', 'Black']];
     function currentMap() {
       const maps = mapItems();
@@ -908,7 +910,13 @@
           : t.kind === 'npc' && findItem(t.npcId) ? panel('WEAPON', npcPick + mapWeaponHtml(info.weapon, info.weapon ? {
               tokenId: t.id, index: info.weaponPick, choices: npcAmmoChoices(info.weapon),
               waiting: ((app.mapAttacks || {})[m.id] || []).some(a => a.status === 'pending' && a.attackerToken === t.id) } : null, 'No weapons on the NPC.')) : '';
-        el.innerHTML = weaponBox + panel('TOKEN', `${link}${hp}
+        const dying = t.kind !== 'other' ? deathSaveHtml(t.id, info.hp, info.hpMax) : '';
+        // an NPC's Luck: spent from the ROLLS list after a roll; REFILL for a new session
+        const nd = t.kind === 'npc' && findItem(t.npcId) ? findItem(t.npcId).data : null, luckMax = nd ? Number(nd.stats?.LUCK) || 0 : 0;
+        const luckLeft = nd && typeof nd.luckLeft === 'number' ? nd.luckLeft : luckMax;
+        const luck = luckMax > 0 ? `<div class="flex items-center justify-between gap-2 text-[12px] font-black uppercase"><span>LUCK ${luckLeft}/${luckMax}</span>${luckLeft < luckMax ? `<button type="button" class="btn-outline px-2 py-[3px] text-[11px]" onclick="refillNpcLuck('${escapeHtml(t.npcId)}')">REFILL</button>` : ''}</div>` : '';
+        const burning = t.kind !== 'other' && d.burning && d.burning[t.id] && d.burning[t.id].on === true ? burningHtml(t.id) : '';
+        el.innerHTML = (dying ? panel('MORTALLY WOUNDED', dying) : '') + (burning ? panel('ON FIRE', burning) : '') + weaponBox + panel('TOKEN', `${link}${hp}${luck}
           ${field(t.kind === 'other' ? 'Name' : 'Label (optional)', `<input type="text" class="field-input" value="${escapeHtml(t.label || '')}" placeholder="${escapeHtml(t.kind === 'other' ? 'Token' : info.name || '')}" oninput="mapEditSel('label', this.value)" />`)}
           <div class="bm-two">
             ${field('Shape', `<select class="field-input" onchange="mapEditSel('shape', this.value)">${opts(Battlemap.SHAPES, t.shape || Battlemap.defaultShape(t.kind))}</select>`)}
@@ -960,7 +968,8 @@
       const el = document.getElementById('bmLeft'), m = currentMap(); if (!el || !m) return;
       const panel = (title, body) => `<div class="bm-panel"><div class="bm-panel-bar">${title}</div><div class="bm-panel-body">${body}</div></div>`;
       const order = initiativeHtml(), shots = (app.mapAttacks || {})[m.id] || [];
-      withScrollKept(el, () => { el.innerHTML = (order ? panel('INITIATIVE', order) : '') + panel('SHOTS', shots.length ? shotsListHtml(shots) : '<p class="empty-note">None yet.</p>'); });
+      const rolls = (app.mapRolls || {})[m.id] || [];
+      withScrollKept(el, () => { el.innerHTML = (order ? panel('INITIATIVE', order) : '') + panel('ROLLS', rollsListHtml(shots, rolls)); });
     }
     function mapPickNpcWeapon(v) {
       const m = currentMap(); if (!m || !app.bm) return;
@@ -994,8 +1003,30 @@
       set: data => { const m = currentMap(); if (m) { app.mapInit = app.mapInit || {}; app.mapInit[m.id] = data; } },
       redraw: () => renderMapSide()
     });
+    // Death Saves on the map being shown, and the GM's side of a rolled shot's card (Luck for NPCs, REVERSE, DELETE)
+    setRollHost({
+      gm: true,
+      confirm: uiConfirm,
+      // Luck or REVERSE changed an NPC's card (HP, armour, Luck, a magazine): fetch it again
+      attackChanged: async a => {
+        const ids = [a.targetKind === 'npc' ? a.targetRef : null, a.shooterRef].filter(Boolean); if (ids.length) await refreshNpcRows(ids);
+        if (currentMap()) await refreshMapRow(currentMap().id);   // a fire it started may have gone out
+      },
+      call: (fn, args) => app.client.rpc(fn, Object.assign({ p_campaign_id: app.selectedId, p_map_id: currentMap().id }, args)),
+      done: async roll => {
+        const m = currentMap(); if (!m) return;
+        if (roll) { app.mapRolls = app.mapRolls || {}; app.mapRolls[m.id] = [roll].concat(app.mapRolls[m.id] || []); }
+        const x = roll && mapNpcToken(roll.token);
+        if (x) await refreshNpcRows([x.n.id]);   // a save made, the NPC died or burned: the server changed its card
+        if (roll && (roll.kind === 'burn' || roll.kind === 'fire_out')) await refreshMapRow(m.id);
+        if (app.bm && !app.bm.busy()) app.bm.render();
+        renderMapSide();
+      }
+    });
     setMapWeaponHost({
       weapon: (tokenId, index) => { const x = mapNpcToken(tokenId); return x ? npcCards(x.n.id)[index] || null : null; },
+      // what's in the magazine ({ caliber, type }): shotgun shells and grenades fire at an area
+      loaded: (tokenId, index) => { const x = mapNpcToken(tokenId), w = x && npcCards(x.n.id)[index]; return w ? { caliber: w.caliber || null, type: w.loaded || null } : null; },
       call: async (tokenId, index, params) => {
         const x = mapNpcToken(tokenId);
         // unsaved edits to the map or the NPC go first, so the server fires from what's on screen
@@ -1023,7 +1054,8 @@
       try { ({ data } = await app.client.from('campaign_items').select('id, data, updated_at').in('id', ids)); } catch (_) { return; }
       (data || []).forEach(row => {
         const it = findItem(row.id); if (!it || !row.data) return;
-        ['hp', 'spBody', 'spHead', 'injuries'].forEach(k => { if (k in row.data) it.data[k] = row.data[k]; });
+        ['hp', 'spBody', 'spHead', 'injuries', 'status', 'luckLeft'].forEach(k => { if (k in row.data) it.data[k] = row.data[k]; });
+        if ('deathSavesMade' in row.data) it.data.deathSavesMade = row.data.deathSavesMade; else delete it.data.deathSavesMade;   // Death Saves
         const mine = Array.isArray(it.data.weapons) ? it.data.weapons : [], theirs = Array.isArray(row.data.weapons) ? row.data.weapons : [];
         mine.forEach((w, i) => { const o = theirs[i]; if (w && o && String(o.name || '') === String(w.name || '')) ['magCurr', 'ammo', 'mode'].forEach(k => { if (k in o) w[k] = o[k]; else delete w[k]; }); });
         if (row.updated_at) it.updated_at = row.updated_at;   // what's here now includes the server's changes
@@ -1036,9 +1068,15 @@
       try { ({ data } = await app.client.from('campaign_items').select('id, data').eq('id', id)); } catch (_) { return; }
       const row = (data || [])[0], m = row && findItem(row.id); if (!m || !row.data) return;
       m.data.coverDmg = row.data.coverDmg;
+      m.data.burning = row.data.burning;   // who's on fire (the server sets it)
       if (app.bm && app.bmFor === m.id) app.bm.setData(m.data);
     }
     function mapSelectToken(id) { if (app.bm) app.bm.select({ type: 'token', id }); }
+    function refillNpcLuck(npcId) {
+      const it = findItem(npcId); if (!it) return;
+      delete it.data.luckLeft;   // back to the NPC's LUCK
+      scheduleSave(it); renderMapSide();
+    }
     function mapDeleteSelected() { if (app.bm) app.bm.deleteSelected(); }
     function mapEditSel(key, value) {
       const m = currentMap(); if (!m || !app.bm) return;
@@ -1156,8 +1194,12 @@
         all.push(...app.mapAttacks[m.id]);
       }
       noteShots(all);
-      // and the initiative order on the map being shown
+      // and the initiative order and the other rolls on the map being shown
       if (cur) {
+        try {
+          const { data, error } = await app.client.rpc('campaign_map_rolls', { p_campaign_id: c.id, p_map_id: cur.id });
+          if (!error && Array.isArray(data) && app.selectedId === c.id) { app.mapRolls = app.mapRolls || {}; app.mapRolls[cur.id] = data; noteRolls(data); }
+        } catch (_) { /* keep the last list */ }
         try {
           const { data, error } = await app.client.rpc('campaign_map_initiative', { p_campaign_id: c.id, p_map_id: cur.id });
           if (!error && data && app.selectedId === c.id) { app.mapInit = app.mapInit || {}; app.mapInit[cur.id] = data; }
@@ -1241,6 +1283,7 @@
       const h = npcHpInfo(it.data);
       if (h.max <= 0) return;
       it.data.hp = Math.max(0, Math.min(h.max, h.hp + delta));
+      if (it.data.hp > 0) delete it.data.deathSavesMade;   // back above 0 HP: the death saves stop counting
       scheduleSave(it);
       renderNpcGrid();
       if (app.editingId === id) renderItemBody();
@@ -2073,7 +2116,7 @@
             ${fieldHtml('SP head', 'spHead', d.spHead, { num: true, min: 0 })}
             ${fieldHtml('SP body', 'spBody', d.spBody, { num: true, min: 0 })}
           </div>
-          ${h.max > 0 ? `<div class="f-readout">Seriously wounded below <b>${Math.ceil(h.max / 2)}</b> · Death save <b>${numOr(st.BODY, 0)}</b></div>` : ''}`)}
+          ${h.max > 0 ? `<div class="f-readout">Seriously wounded below <b>${Math.ceil(h.max / 2)}</b> · Death save: under BODY <b>${numOr(st.BODY, 0)}</b>${npcDeathSavePenalty(d) ? `, penalty <b>+${npcDeathSavePenalty(d)}</b>` : ''}</div>` : ''}`)}
         ${boxHtml('Skills', `
           ${skills.map((s, i) => `<div class="f-row f-row-skill">
             <input class="field-input" type="text" data-f="skills.${i}.name" value="${escapeHtml(s.name ?? '')}" placeholder="Skill" aria-label="Skill" />
@@ -2091,11 +2134,109 @@
             <option value="">+ INJURY</option>
             ${CRIT_INJURIES.filter(c => !(Array.isArray(d.injuries) ? d.injuries : []).some(x => x && x.injuryId === c[0])).map(c => `<option value="${c[0]}">${escapeHtml(c[1])} (${c[2]})</option>`).join('')}
           </select>`)}
+        ${boxHtml('Cyberware', npcCyberwareHtml(d))}
+        ${boxHtml('Street drugs', npcDrugsHtml(d))}
         ${boxHtml('Notes', `
           ${fieldHtml('Cyberware &amp; gear', 'gear', d.gear, { type: 'textarea', rows: 2 })}
           ${fieldHtml('Notes for players', 'publicNotes', d.publicNotes, { type: 'textarea', rows: 3 })}
           ${fieldHtml('GM notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}`)}
         ${foundAt.length ? boxHtml('Found at', `<div class="npc-chips">${foundAt.map(l => `<button type="button" class="chip chip-btn" onclick="openItem('${escapeHtml(l.id)}')">${escapeHtml(String(l.data.name || '').trim() || 'Unnamed location')}</button>`).join('')}</div>`) : ''}`;
+    }
+    // ---- NPC cyberware and street drugs (catalog.js, as on the character sheet): names, and what changes their rolls ----
+    const CW_CATEGORY_NAMES = { neural: 'Neuralware', cyberaudio: 'Cyberaudio', eye: 'Cybereyes', arm: 'Cyberarms', hand: 'Cyberhands', leg: 'Cyberlegs',
+      internal: 'Internal', external: 'External', fashionware: 'Fashionware', borgware: 'Borgware', 'linear-frame': 'Linear Frames' };
+    const npcCwOptions = () => Object.entries(CYBERWARE_DATA).map(([cat, groups]) => {
+      const names = [...new Set(groups.flatMap(g => (g.items || []).map(it => it.name)))];
+      return `<optgroup label="${escapeHtml(CW_CATEGORY_NAMES[cat] || cat)}">${names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('')}</optgroup>`;
+    }).join('');
+    function npcCyberwareHtml(d) {
+      const list = Array.isArray(d.cyberware) ? d.cyberware : [];
+      return `${list.map((c, i) => `<div class="f-row flex items-center gap-2">
+            <span class="flex-1 min-w-0 text-[12px] font-bold">${escapeHtml(c && c.name || '')}</span>
+            <button type="button" class="btn-remove-x" onclick="npcRemoveMod('cyberware', ${i})" aria-label="Remove ${escapeHtml(c && c.name || 'cyberware')}">×</button></div>`).join('')}
+          <select class="field-input" aria-label="Add cyberware" onchange="npcAddCyberware(this.value)"><option value="">+ CYBERWARE</option>${npcCwOptions()}</select>`;
+    }
+    function npcDrugsHtml(d) {
+      const list = Array.isArray(d.drugs) ? d.drugs : [];
+      return `${list.map((e, i) => {
+          const def = DRUG_CATALOG.find(x => x.id === e.id);
+          return `<div class="f-row flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span class="flex-1 min-w-0 text-[12px] font-bold" title="${escapeHtml(def ? def.primarySummary : '')}">${escapeHtml(def ? def.name : e.id)}</span>
+            <label class="bm-check"><input type="checkbox" data-f="drugs.${i}.on" data-redraw="1" ${e.on === true ? 'checked' : ''} /> High</label>
+            <label class="bm-check"><input type="checkbox" data-f="drugs.${i}.addicted" data-redraw="1" ${e.addicted === true ? 'checked' : ''} /> Addicted</label>
+            <button type="button" class="btn-remove-x" onclick="npcRemoveMod('drugs', ${i})" aria-label="Remove ${escapeHtml(def ? def.name : 'drug')}">×</button></div>`;
+        }).join('')}
+          <select class="field-input" aria-label="Add a street drug" onchange="npcAddDrug(this.value)"><option value="">+ DRUG</option>
+            ${DRUG_CATALOG.filter(x => !list.some(e => e.id === x.id)).map(x => `<option value="${escapeHtml(x.id)}">${escapeHtml(x.name)}</option>`).join('')}</select>`;
+    }
+    // what the NPC's drugs and cyberware do to its rolls; the server reads it (skill bonuses by skill name, REF,
+    // initiative, all-actions, Death Save Penalty, wound rules)
+    function npcCombatMods(d) {
+      const stats = {}, skills = {};
+      const add = (o, k, v) => { if (Number(v)) o[k] = (o[k] || 0) + Number(v); };
+      const addAll = (o, src) => Object.entries(src || {}).forEach(([k, v]) => add(o, k, v));
+      let allActions = 0, init = 0, dsp = 0, ignoreSw = false, halve = false, ignore = false;
+      const drugs = Array.isArray(d.drugs) ? d.drugs : [];
+      drugs.forEach(e => {
+        const def = DRUG_CATALOG.find(x => x.id === e.id); if (!def) return;
+        const p = def.primary || {}, a = def.addicted || {};
+        if (e.on === true) {
+          addAll(stats, p.stats); addAll(skills, p.skills);
+          const unless = p.ignoreSeriouslyWoundedUnlessAddictedTo;
+          if (p.ignoreSeriouslyWounded || (unless && !drugs.some(x => x.id === unless && x.addicted === true))) ignoreSw = true;
+          if (p.halveWoundPenalties) halve = true;
+          if (p.allActionsMod) allActions += Number(p.allActionsMod.value) || 0;
+          init += Number(p.initiative) || 0;
+        }
+        if (e.addicted === true) {
+          addAll(stats, a.statsAlways); addAll(skills, a.skillsAlways);
+          if (e.on !== true) { addAll(stats, a.statsWhenNotHigh); init += Number(a.initiativeWhenNotHigh) || 0; }
+          dsp += Number(a.deathSavePenalty) || 0;
+        }
+      });
+      (Array.isArray(d.cyberware) ? d.cyberware : []).forEach(c => {
+        const eff = CYBERWARE_EFFECTS[c && c.name]; if (!eff) return;
+        addAll(skills, eff.skills);
+        init += Number(eff.initiativeBonus) || 0;
+        if (eff.ignoreWoundPenalty) ignore = true;
+      });
+      const bySkill = {};
+      SKILL_DEFINITIONS.forEach(def => { const v = (stats[def.stat] || 0) + (skills[def.id] || 0); if (v) bySkill[def.name.toLowerCase()] = v; });
+      const out = { skills: bySkill };
+      if (stats.REF) out.ref = stats.REF;
+      if (init) out.init = init;
+      if (allActions) out.allActions = allActions;
+      if (dsp) out.deathSavePenalty = dsp;
+      if (ignoreSw) out.ignoreSw = true;
+      if (halve) out.halve = true;
+      if (ignore) out.ignore = true;
+      return out;
+    }
+    function npcDeathSavePenalty(d) {
+      const inj = (Array.isArray(d.injuries) ? d.injuries : []).reduce((n, x) => n + (Number((CRITICAL_INJURIES_CATALOG.find(c => c.id === (x && x.injuryId)) || {}).mods?.deathSavePenalty) || 0), 0);
+      return inj + (Number(d.combatMods?.deathSavePenalty) || 0) + (Number(d.deathSavesMade) || 0);
+    }
+    function npcModsChanged(it) {
+      it.data.combatMods = npcCombatMods(it.data);
+      scheduleSave(it);
+      renderItemBody();
+    }
+    function npcAddCyberware(name) {
+      const it = findItem(app.editingId); if (!it || !name) return;
+      if (!Array.isArray(it.data.cyberware)) it.data.cyberware = [];
+      it.data.cyberware.push({ name });
+      npcModsChanged(it);
+    }
+    function npcAddDrug(id) {
+      const it = findItem(app.editingId); if (!it || !DRUG_CATALOG.some(x => x.id === id)) return;
+      if (!Array.isArray(it.data.drugs)) it.data.drugs = [];
+      if (!it.data.drugs.some(e => e.id === id)) it.data.drugs.push({ id, on: true, addicted: false });
+      npcModsChanged(it);
+    }
+    function npcRemoveMod(key, i) {
+      const it = findItem(app.editingId); if (!it || !Array.isArray(it.data[key])) return;
+      it.data[key].splice(i, 1);
+      npcModsChanged(it);
     }
     function locFormHtml(d) {
       const archs = app.myArchs;
@@ -2179,6 +2320,8 @@
         if (!v) delete w.ammo; else if (!window.CPCombat.ammoTypesFor(v).includes(w.ammo)) w.ammo = 'Basic';
       }
       if (it.kind === 'npc' && /^skills\.\d+\.name$/.test(el.dataset.f) && e.type === 'input') refreshNpcSkillSelects(it.data);
+      if (it.kind === 'npc' && /^drugs\.\d+\./.test(el.dataset.f)) it.data.combatMods = npcCombatMods(it.data);   // High / Addicted
+      if (it.kind === 'npc' && el.dataset.f === 'hp' && Number(v) > 0) delete it.data.deathSavesMade;
       const wpn = it.kind === 'npc' ? /^weapons\.(\d+)\.(\w+)$/.exec(el.dataset.f) : null;
       if (wpn && it.data.weapons?.[wpn[1]]) {
         const w = it.data.weapons[wpn[1]], t = window.CPCombat.weaponType(w.type);

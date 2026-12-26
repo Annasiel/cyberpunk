@@ -290,6 +290,7 @@
         app.view = data || null; app.viewError = ''; app.viewSig = sig;
         app.viewFor = c.id;
         noteShots(app.view && app.view.map ? app.view.map.attacks : []);
+        noteRolls(app.view && app.view.map ? app.view.map.rolls : []);
         if (app.cached) { setCached(false); app.bm = null; renderDetail(); saveCache(); } // real data in: rebuild from it
         else if (changed) { redrawView(); saveCache(); } // nothing changed: leave the page alone (no flicker, scroll kept)
         if (npcFromLink) {
@@ -428,13 +429,18 @@
       const mine = pcTokens(map).filter(t => t.mine), others = pcTokens(map).filter(t => !t.mine);
       const order = initiativeHtml();
       const html = (order ? panel('INITIATIVE', order) : '') + mine.map(t => {
+        const dying = deathSaveHtml(t.id, t.hp, t.hpMax);
+        const fire = map.burning && map.burning[t.id] && map.burning[t.id].on === true ? burningHtml(t.id) : '';
+        return (dying ? panel(mine.length > 1 ? `MORTALLY WOUNDED · ${escapeHtml(nameOf(t))}` : 'MORTALLY WOUNDED', dying) : '')
+          + (fire ? panel(mine.length > 1 ? `ON FIRE · ${escapeHtml(nameOf(t))}` : 'ON FIRE', fire) : '');
+      }).join('') + mine.map(t => {
         const list = Array.isArray(t.weapons) ? t.weapons : [];
         const pick = Number.isInteger(t.weaponPick) ? t.weaponPick : 0;
         const select = list.length > 1
           ? `<label class="f-field"><span class="f-label">Showing</span><select class="field-input" aria-label="Weapon showing on the map" onchange="pickMapWeapon('${escapeHtml(t.id)}', this.value)" ${app.cached ? 'disabled' : ''}>${list.map((w, i) => `<option value="${i}" ${i === pick ? 'selected' : ''}>${escapeHtml(w.name || 'Weapon')}${w.mode && !(Array.isArray(w.modes) && w.modes.length > 1) ? ` (${escapeHtml(w.mode)})` : ''}</option>`).join('')}</select></label>`
           : '';
         return panel(mine.length > 1 ? `WEAPON · ${escapeHtml(nameOf(t))}` : 'YOUR WEAPON', select + mapWeaponHtml(t.weapon || list[pick], list[pick] ? { tokenId: t.id, index: pick, choices: playerAmmoChoices(t, pick), waiting: (map.attacks || []).some(a => a.byMe && a.status === 'pending' && a.attackerToken === t.id) } : null));
-      }).join('') + ((map.attacks || []).length ? panel('SHOTS', shotsListHtml(map.attacks)) : '') + (others.length ? panel('PARTY', `<ul class="bm-party-weapons">${others.map(t => `<li><b>${escapeHtml(nameOf(t))}</b><span>${t.weapon ? `${escapeHtml(t.weapon.name || 'Weapon')}${t.weapon.atk ? ` · ${escapeHtml(t.weapon.atk)}` : ''}` : '\u2014'}</span></li>`).join('')}</ul>`) : '');
+      }).join('') + ((map.attacks || []).length || (map.rolls || []).length ? panel('ROLLS', rollsListHtml(map.attacks, map.rolls)) : '') + (others.length ? panel('PARTY', `<ul class="bm-party-weapons">${others.map(t => `<li><b>${escapeHtml(nameOf(t))}</b><span>${t.weapon ? `${escapeHtml(t.weapon.name || 'Weapon')}${t.weapon.atk ? ` · ${escapeHtml(t.weapon.atk)}` : ''}` : '\u2014'}</span></li>`).join('')}</ul>`) : '');
       if (el.dataset.html !== html) withScrollKept(el, () => { el.innerHTML = html; el.dataset.html = html; });
     }
     async function pickMapWeapon(tokenId, value) {
@@ -472,8 +478,21 @@
       set: data => { if (app.view && app.view.map) app.view.map.initiative = data; },
       redraw: () => { if (app.view && app.view.map) renderPlayerMapSide(app.view.map); }
     });
+    // a Death Save for your own Mortally Wounded character (and Luck on your own shots and dodges, from the ROLLS list)
+    setRollHost({
+      gm: false,
+      call: (fn, args) => app.client.rpc(fn, Object.assign({ p_campaign_id: app.selectedId, p_map_id: app.view.map.id }, args)),
+      done: roll => {
+        const map = app.view && app.view.map; if (!map) return;
+        if (roll) map.rolls = [roll].concat(Array.isArray(map.rolls) ? map.rolls : []);
+        renderPlayerMapSide(map);
+      }
+    });
     setMapWeaponHost({
       weapon: (tokenId, index) => { const t = playerMapToken(tokenId); return t && Array.isArray(t.weapons) ? t.weapons[index] || null : null; },
+      // what's in the magazine ({ caliber, type }): shotgun shells and grenades fire at an area
+      loaded: (tokenId, index) => { const t = playerMapToken(tokenId), c = t && playerAmmoChoices(t, index), l = c && c.loaded ? String(c.loaded) : '';
+        return l.includes('|') ? { caliber: l.split('|')[0], type: l.split('|')[1] } : null; },
       call: (tokenId, index, params) => app.client.rpc('player_weapon_ammo', Object.assign({ p_campaign_id: app.selectedId, p_map_id: app.view.map.id, p_token_id: tokenId, p_index: index }, params)),
       done: (tokenId, index, data) => {
         const map = app.view && app.view.map, t = playerMapToken(tokenId); if (!map || !t) return;
