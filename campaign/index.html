@@ -2003,7 +2003,7 @@
     const NPC_SKILL_CUSTOM = '__custom';
     function npcSkillCatalog() {
       return SKILL_DEFINITIONS.filter(def => def.id !== 'martial_arts').map(def => ({ name: def.name, category: def.category }))
-        .concat(MARTIAL_ARTS_FORMS.map(f => ({ name: `Martial Arts (${f.name})`, category: 'Fighting Skills' })));
+        .concat(MARTIAL_ARTS_FORMS.map(f => ({ name: `Martial Arts (${f.name})`, category: 'Fighting Skills' })).sort((a, b) => a.name.localeCompare(b.name)));
     }
     const npcSkillKnown = name => npcSkillCatalog().find(k => k.name.toLowerCase() === String(name || '').trim().toLowerCase()) || null;
     function npcSkillPickHtml(skills, s, i) {

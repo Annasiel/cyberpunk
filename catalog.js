@@ -102,22 +102,93 @@ const KNOWN_SUBSKILL_DEFINITIONS = [
   { id: 'stealth_digital_optics', parentId: 'stealth', name: 'Stealth (vs Digital Optics)', stat: 'DEX', category: 'Body Skills', x2: false, isSubskill: true, sourceTag: 'CYBERWARE' }
 ];
 
-// ---------- Martial Arts (core rulebook forms) ----------
+// ---------- Martial Arts (core rulebook, and Interface RED Vol. 4) ----------
 // Each form is its own x2 DEX Fighting Skill (id martial_arts_<form>); the sheet adds the skill when the form is picked.
 // Special Moves: DEX + the form's skill + 1d10 against the DV. Move text is a short summary, not the book's wording.
+// source: where the form is from (MARTIAL_ARTS_SOURCES); note: a rule of the form itself, beyond its moves.
+const MARTIAL_ARTS_SOURCES = [['core', 'Core Rulebook'], ['ir4', 'Interface RED Vol. 4']];
 const MARTIAL_ARTS_FORMS = [
-  { id: 'aikido', name: 'Aikido', moves: [
+  { id: 'aikido', source: 'core', name: 'Aikido', moves: [
     { name: 'Disarming Combination', req: 'Hit the same target with a Brawling Attack and a Martial Arts Attack this Turn.', effect: 'DV15: take one thing they hold, or knock it to the floor.' },
     { name: 'Iron Grip', req: 'You have a target Grabbed that isn\'t already in an Iron Grip.', effect: 'DV15: −2 to their escape attempts, and no Ranged Attacks until the Grapple ends.' }] },
-  { id: 'judo', name: 'Judo', moves: [
+  { id: 'judo', source: 'core', name: 'Judo', moves: [
     { name: 'Counter Throw', req: 'You dodged every Melee Attack made at you since your last Turn.', effect: 'DV15: throw one target in melee range whose attack you dodged. It can\'t be avoided.' },
     { name: 'Grab Escape', req: 'Hit someone grappling you with 2 Melee Attacks this Turn.', effect: 'DV15: escape the Grapple, and they suffer a Broken Arm (your pick of arm).' }] },
-  { id: 'karate', name: 'Karate', moves: [
+  { id: 'karate', source: 'core', name: 'Karate', moves: [
     { name: 'Armor Breaking Combination', req: 'Hit the same target with a Melee Weapon and a Martial Arts Attack this Turn.', effect: 'DV15: their worn armor ablates by 2 more.' },
     { name: 'Bone Breaking Strike', req: 'WILL 8+.', effect: 'One strike in place of both Martial Arts Attacks. A hit adds Broken Ribs; aimed at the head (−8), Cracked Skull.' }] },
-  { id: 'taekwondo', name: 'Taekwondo', moves: [
+  { id: 'taekwondo', source: 'core', name: 'Taekwondo', moves: [
     { name: 'Pressure Point Strike', req: 'WILL 8+.', effect: 'One strike in place of both Martial Arts Attacks. A hit adds Spinal Injury; aimed at the head (−8), Brain Injury.' },
-    { name: 'Flying Kick', req: 'MOVE 8+, and you moved at least 4 m/yds this Turn.', effect: 'In place of both attacks, lunge up to 4 m/yds. A hit deals damage, knocks them Prone and off any open vehicle.' }] }
+    { name: 'Flying Kick', req: 'MOVE 8+, and you moved at least 4 m/yds this Turn.', effect: 'In place of both attacks, lunge up to 4 m/yds. A hit deals damage, knocks them Prone and off any open vehicle.' }] },
+  { id: 'arasaka_te', name: 'Arasaka-te', source: 'ir4', moves: [
+    { name: 'Counter Strike', req: 'Your Turn, and since your last Turn you took damage from a Brawling, Martial Arts or Melee Weapon Attack.', effect: 'DV15: for the rest of your Turn, your Martial Arts or Melee Weapon Aimed Shots at whoever hurt you that way are at −5 instead of −8.' },
+    { name: 'Escape Hold', req: 'Your Turn, and you are the defender in a Grapple.', effect: 'DV15: you are out of the Grapple.' }] },
+  { id: 'arnis', name: 'Arnis', source: 'ir4', moves: [
+    { name: 'Coordinated Combination', req: 'Hit the same target with two Martial Arts (Arnis) Attacks, or two Melee Weapon Attacks with Light or Medium Melee Weapons (or ones in cyberware or a Battleglove), this Turn.', effect: 'DV15: that target suffers Torn Muscle, with no Bonus Damage.' },
+    { name: 'Disarming Technique', req: 'Your Turn, wielding a Melee Weapon, and you dodged every Melee Weapon Attack at you since your last Turn (at least one).', effect: 'DV15: one Melee Weapon held by someone in melee range who attacked you with one since your last Turn goes into your hands or onto the floor.' }] },
+  { id: 'boxing', name: 'Boxing', source: 'ir4', moves: [
+    { name: 'Knockout Punch', req: 'BODY 8+.', effect: 'One strike in place of both Martial Arts Attacks, at −5 and at the head like an Aimed Shot. A hit adds Broken Jaw (not a second one).' },
+    { name: 'Punch Combination', req: 'Hit the same target with two Brawling Attacks this Turn.', effect: 'DV15: one more Brawling Attack at that target.' }] },
+  { id: 'capoeira', name: 'Capoeira', source: 'ir4', moves: [
+    { name: 'Rhythmic Recovery', req: 'You missed with a Martial Arts (Capoeira) Attack this Turn.', effect: 'DV15: one Brawling Attack at a target in melee range.' },
+    { name: 'Slash Dance', req: 'This Turn you caused a Critical Injury with a Light or Medium Melee Weapon (or one in cyberware or a Battleglove), or spent more than 3 Luck on an attack with one or on Rhythmic Recovery.', effect: 'DV15: one Martial Arts (Capoeira) Attack at a target in melee range.' }] },
+  { id: 'choy_li_fut', name: 'Choy Li Fut', source: 'ir4', moves: [
+    { name: 'Shaolin Step', req: 'MOVE 6+, your Turn, you dodged every Attack at you since your last Turn (at least one), and you haven\'t Run this Turn.', effect: 'DV15: take the Run Action without spending an Action (no second Run this Turn).' },
+    { name: 'Sweeping Fist', req: 'MOVE 6+, and you hit the same target with two Martial Arts (Choy Li Fut) Attacks this Turn.', effect: 'DV15: one Brawling Attack at someone else in melee range you haven\'t hit this Turn.' }] },
+  { id: 'drunken_fist', name: 'Drunken Fist', source: 'ir4', moves: [
+    { name: 'Environmental Improvisation', req: 'LUCK 4+ (the STAT, not the pool).', effect: 'DV13: pick an item or cover in melee range. If the GM agrees it would hurt, your Brawling Attacks near it ignore half armor this Turn; the GM may raise their damage, up to 4d6.' },
+    { name: 'Lucky Stumble', req: 'LUCK 4+ (the STAT), and you are hit at by an Attack you aren\'t aware of.', effect: 'DV15, even unconscious: you may dodge it as if you could dodge bullets. The first success each session also gives back 2 spent Luck (never above LUCK).' }] },
+  { id: 'gun_fu', name: 'Gun Fu', source: 'ir4', note: 'Your Martial Arts (Gun Fu) Skill can\'t be higher than your Handgun Skill. Gun Fu attacks fire your weapon: they use its ammo (and the ammo\'s effects) and fail without it.', moves: [
+    { name: 'Combat Reload', req: 'Hit with a Martial Arts (Gun Fu) Attack, and you haven\'t Reloaded this Turn.', effect: 'DV15: reload a weapon you\'re wielding without spending an Action.' },
+    { name: 'Woo Technique', req: 'Handgun 4+ or Combat Awareness 1, your Turn, holding a one-handed ROF 2 weapon fired with Handgun.', effect: 'DV15: this Turn your Gun Fu attacks reach 25 m/yds, count as Melee Attacks, ignore half armor and can be dodged by anyone, and deal the weapon\'s damage if that is higher.' }] },
+  { id: 'jujutsu', name: 'Jujutsu', source: 'ir4', moves: [
+    { name: 'Aiki', req: 'You hit with a Martial Arts Attack (not Gun Fu) and are about to damage them.', effect: 'DV15: for the rest of the Turn, your Brawling and Martial Arts damage against them uses their BODY instead of yours.' },
+    { name: 'Throwing Technique', req: 'WILL 6+, and you hit the same target with two Martial Arts (Jujutsu) Attacks this Turn.', effect: 'DV15: Throw that target in melee range, even without a Grapple. You may use their BODY for the throw\'s damage.' }] },
+  { id: 'kendo', name: 'Kendo', source: 'ir4', moves: [
+    { name: 'Cut the Bullet', req: 'WILL 8+, Melee Weapon 6+, aware of the attacker, wielding a melee weapon, and shot with a Single Shot (or caught in an explosive\'s blast).', effect: 'Against their Attack Check: succeed and it does no damage; fail and it hits you (an explosive goes off centred on you). You may draw a handy melee weapon for this and stow it after, for free.' },
+    { name: 'Ki Ken Tai no Ichi', req: 'You are in combat.', effect: 'As an Action, DV15: your first Melee Weapon attack next Turn is an Aimed Shot at −2 instead of −8.' }] },
+  { id: 'krav_maga', name: 'Krav Maga', source: 'ir4', moves: [
+    { name: 'Contact Combat', req: 'This Turn you caused a Critical Injury with an Aikido, Boxing, Judo, Karate, Krav Maga or Wrestling Martial Arts Attack or Special Move.', effect: 'DV15: one Brawling Attack at that target.' },
+    { name: 'Punishing Blow', req: 'You dodged every Attack at you since your last Turn, at least one of them a Melee Attack.', effect: 'DV15: one Brawling Attack at someone who made a Melee Attack at you since your last Turn.' }] },
+  { id: 'kung_fu', name: 'Kung Fu', source: 'ir4', moves: [
+    { name: 'Five Forms', req: 'Kung Fu 4+.', effect: 'One strike in place of both attacks. Pick two of Crane (Damaged Eye, no Bonus Damage), Dragon (+1 to your next Attack at them this combat), Leopard (+2 MOVE this Turn), Snake (1 Luck back) and Tiger (their armor ablates 1 more). A hit gives the first; your next Melee hit on a later Turn this combat gives the second.' },
+    { name: 'Superior Stance', req: 'Your Turn, and you hit with a Martial Arts Attack this Turn.', effect: 'DV17: move to the top of the Initiative order.' }] },
+  { id: 'kyudo', name: 'Kyudo', source: 'ir4', moves: [
+    { name: 'Hassetsu', req: 'Not Prone or grappled, wielding a weapon fired with Archery (you may draw one for this).', effect: 'As an Action, DV15: take a Kyudo stance. Your first ROF 1 Archery attack each Turn does +2d6. Moving more than 6 m/yds on your Turn, taking melee damage, being grappled, knocked Prone or disarmed of it, or the combat ending breaks the stance.' },
+    { name: 'Zaiteki', req: 'You hit with an Aimed Shot from a weapon fired with Archery this Turn.', effect: 'DV15: regain up to 2 spent Luck.' }] },
+  { id: 'militech_commando', name: 'Militech Commando Training', source: 'ir4', moves: [
+    { name: 'Combat Knife Training', req: 'Your first attack this Turn is with a Light or Medium Melee Weapon.', effect: 'DV15: until the end of the Turn that weapon does 4d6, but its ROF is 1.' },
+    { name: 'Commando Disarm', req: 'You have two or more hands free.', effect: 'As an Action, against the Brawling Check of a target in melee range holding a weapon: succeed and one of their weapons is yours, and you may attack them with it as if you hadn\'t used an Action.' }] },
+  { id: 'muay_thai', name: 'Muay Thai', source: 'ir4', moves: [
+    { name: 'Conditioned Ferocity', req: 'Your Turn, and you damaged someone with a Martial Arts Attack since the start of your last Turn.', effect: 'DV15: until the end of the Turn, your Brawling Attacks do +1d6 (4d6 at most) and get +1.' },
+    { name: 'Conditioned Power', req: 'Your Turn, and you damaged someone with a Brawling Attack since the start of your last Turn.', effect: 'DV15: your next Martial Arts Attack this Turn does +1d6.' }] },
+  { id: 'multiarm_melee', name: 'Multiarm Melee', source: 'ir4', moves: [
+    { name: 'Armed & Dangerous', req: 'Your Turn, and you have more arms than the target of your Brawling Attack.', effect: 'Before rolling, DV15 (DV17 if you already used it this Turn): roll the d10 twice and keep the better; or make Aimed Shots at −5 instead of −8; or, as a Solo, reassign Combat Awareness for free.' },
+    { name: 'Smack Together', req: 'BODY 6+, and you are the attacker in two or more Grapples.', effect: 'As an Action, DV15: everyone defending in your Grapples takes your BODY straight to HP.' }] },
+  { id: 'panzerfaust', name: 'PanzerFaust', source: 'ir4', moves: [
+    { name: 'Borg Fist', req: 'BODY 10+.', effect: 'One strike in place of both attacks, at a target in melee range with lower BODY than yours: a hit deals 5d6 (6d6 if your Humanity is below 0).' },
+    { name: 'Inner Chrome', req: 'Full Body Conversion or Humanity below 0, in combat, and cyberware of yours damaged, disabled or inoperable.', effect: 'DV11, +2 per piece affected: it all works again until the end of combat, and your cyberware can\'t be damaged until your next Turn (for the whole combat, destruction included, if your Humanity is below 0 and the DV was 15+).' }] },
+  { id: 'silat', name: 'Silat', source: 'ir4', moves: [
+    { name: 'Internal Power', req: 'WILL 6+, and you hit the same target with two Martial Arts (Silat) Attacks or two Light or Medium Melee Weapon Attacks.', effect: 'DV15: one Brawling Attack at a target in melee range.' },
+    { name: 'Violent Leverage', req: 'Your Turn, and this Turn you started a Grapple with someone you hadn\'t grappled this combat.', effect: 'DV15: one Melee Weapon Attack at a target in melee range.' }] },
+  { id: 'sov_system', name: 'Sov-System', source: 'ir4', moves: [
+    { name: 'Dirty Blow', req: 'BODY 4+.', effect: 'One strike in place of both attacks: a hit adds a random Body Critical Injury (Foreign Object is rolled again).' },
+    { name: 'Revenge Strike', req: 'BODY 4+, your Turn, and a Melee Attack or Special Move gave you a Critical Injury since your last Turn.', effect: 'DV15: one Martial Arts (Sov-System) Attack at whoever did it. If it causes a Critical Injury, regain up to 2 Luck.' }] },
+  { id: 'sumo', name: 'Sumo', source: 'ir4', moves: [
+    { name: 'Deashi', req: 'BODY 7+, and you are about to be grappled or thrown.', effect: 'DV15: you aren\'t, and you may move yourself and them up to 6 m/yds (3 squares) in any direction.' },
+    { name: 'Niramiai', req: 'COOL 4+, and you are in a Facedown.', effect: 'DV15: +2 to your Facedown.' }] },
+  { id: 'tai_chi', name: 'Tai Chi', source: 'ir4', moves: [
+    { name: 'Joint Manipulation', req: 'Someone in melee range missed you with a Melee Attack.', effect: 'DV15: one of their hands is unusable until the end of their next Turn (it doesn\'t drop what it holds).' },
+    { name: 'Lu', req: 'WILL 8+, and someone in melee range just succeeded at a Special Move.', effect: 'Against a DV of their roll: their Special Move fails, unless they Lu back and beat your roll.' }] },
+  { id: 'thamoc', name: 'Thamoc', source: 'ir4', moves: [
+    { name: 'Advantaged Position', req: 'Your Turn, and you are the attacker in a Grapple.', effect: 'DV15: for the rest of your Turn, your Martial Arts or Melee Weapon Aimed Shots at the target you\'re grappling are at −5 instead of −8.' },
+    { name: 'Weapon Retention', req: 'You are about to be disarmed, by any means.', effect: 'DV15: you keep the weapon.' }] },
+  { id: 'thrash_sambo', name: 'Thrash Sambo', source: 'ir4', moves: [
+    { name: 'Grit', req: 'You are about to suffer a Critical Injury.', effect: 'DV15: no Bonus Damage from it (you still suffer its effect).' },
+    { name: 'Thick Skin', req: 'You are taking damage from a Melee Attack.', effect: 'DV15: 2 less damage, or 4 less from a Martial Arts Attack.' }] },
+  { id: 'wrestling', name: 'Wrestling', source: 'ir4', moves: [
+    { name: 'Chokehold', req: 'Your Turn, you are the attacker in a Grapple, and you haven\'t Choked this Turn.', effect: 'DV15: use the Choke Action (not on the same target again this Turn).' },
+    { name: 'Reversal', req: 'Your Turn, and you are the defender in a Grapple.', effect: 'DV15: you become the attacker.' }] }
 ];
 // every form can use these
 const MARTIAL_ARTS_SHARED = [

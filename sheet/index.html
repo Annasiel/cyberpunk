@@ -2034,7 +2034,7 @@
                 ${gm ? '' : `<button type="button" class="${CARD_X_CLASS}" onclick="removeMartialArt('${f.id}')" aria-label="Remove ${escapeHtml(f.name)}">\u00d7</button>`}
               </span>
             </div>
-            <div class="item-body">${f.moves.map(martialMoveHtml).join('')}</div>
+            <div class="item-body">${f.note ? `<div class="text-[11px] text-netred-ink"><strong class="text-netred-crimson uppercase">Form rule:</strong> ${escapeHtml(f.note)}</div>` : ''}${f.moves.map(martialMoveHtml).join('')}</div>
           </div>`;
       }).join('');
       body.innerHTML = `
@@ -2043,7 +2043,10 @@
             <div class="item-body">${MARTIAL_ARTS_SHARED.map(martialMoveHtml).join('')}</div></div>`
           : '<div class="empty-line">No martial arts.</div>'}
         ${gm || !left.length ? '' : `<div class="${forms.length ? 'mt-2.5 ' : ''}pt-2.5 border-t border-gray-300 grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] gap-2 items-center no-print">
-          <select id="maForm" class="field-input py-1 text-[13px] font-bold" aria-label="Martial Arts form"><option value="" disabled selected>Form</option>${left.map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join('')}</select>
+          <select id="maForm" class="field-input py-1 text-[13px] font-bold" aria-label="Martial Arts form"><option value="" disabled selected>Form</option>${MARTIAL_ARTS_SOURCES.map(([src, book]) => {
+            const list = left.filter(f => (f.source || 'core') === src).sort((a, b) => a.name.localeCompare(b.name));
+            return list.length ? `<optgroup label="${escapeHtml(book)}">${list.map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join('')}</optgroup>` : '';
+          }).join('')}</select>
           <button type="button" class="btn-red" onclick="addMartialArt(document.getElementById('maForm').value)">+ ADD</button>
         </div>`}`;
       enhanceAllSelects(body);
