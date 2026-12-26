@@ -2712,7 +2712,7 @@
       listEl.innerHTML = '';
       (lines || []).forEach(line => {
         const li = document.createElement('li');
-        li.className = 'flex items-center justify-between gap-3 border-b border-gray-200 last:border-b-0 py-0.5';
+        li.className = 'flex items-center justify-between gap-3 border-b border-gray-300 last:border-b-0 py-0.5';
         const colonIdx = line.indexOf(':');
         if (colonIdx !== -1) {
           const labelSpan = document.createElement('span');
@@ -4524,8 +4524,9 @@
       toggleBreakdownPopover(el, src.dataset.breakdownTitle || '', lines);
     }
 
+    // a GM view section: the sheet's own red box and red title bar
     function gmSection(title, body, extraClass = '') {
-      return body ? `<section class="gm-card ${extraClass}"><h2>${title}</h2><div class="gm-card-body">${body}</div></section>` : '';
+      return body ? `<section class="red-box gm-card ${extraClass}"><div class="section-bar"><h2 class="section-bar-title m-0 text-inherit font-inherit">${title}</h2></div><div class="gm-card-body">${body}</div></section>` : '';
     }
 
     function renderGmView() {
@@ -4538,34 +4539,43 @@
       const roles = (id.roles || []).filter(r => r && r.role);
       const portrait = typeof state.portrait === 'string' && state.portrait.startsWith('data:image/') ? state.portrait : '';
 
-      // header
-      const head = `
-        <header class="gm-head">
-          ${portrait ? `<span class="gm-portrait"><img src="${portrait}" alt="" /></span>` : ''}
-          <div class="gm-id">
-            <h1>${esc((id.handle || '').trim() || 'Unnamed edgerunner')}</h1>
-            <div class="gm-roles">${roles.length ? roles.map(r => `${esc(r.role.toUpperCase())} <b>${Number(r.rank) || 0}</b>`).join('<span>·</span>') : 'NO ROLE'}</div>
-          </div>
-          <div class="gm-head-side">
-            <span class="gm-badge">GM VIEW · READ-ONLY</span>
-            <span id="gmLive" class="gm-live"><i></i><span class="gm-live-text"></span></span>
-          </div>
-        </header>`;
-
-      // vitals
+      // header: the sheet's own top bar (name, roles and the vitals as its status tiles), read-only
       const wound = gmText('statusWound') || 'UNINJURED';
       const armorLoc = loc => { const a = state.armor?.[loc] || {}; return Number(a.maxSp) ? `${Number(a.currSp) || 0}/${Number(a.maxSp)}` : '—'; };
-      const tile = (label, value, sub = '', cls = '', attrs = '') => `<div class="gm-tile ${cls}"${attrs}><span>${label}</span><b>${value}</b>${sub ? `<em>${sub}</em>` : ''}</div>`;
+      const tile = (label, value, cls = '', attrs = '') => `<span class="status-tile ${cls}"${attrs}><span class="st-label">${label}</span><span class="st-val">${value}</span></span>`;
       const curHp = Number(state.currentHp) || 0, maxHp = Number(d.maxHp) || 0;
-      const vitals = `
-        <div class="gm-vitals">
-          ${tile('HP', `${curHp}<small>/${maxHp}</small>`, esc(wound), curHp <= 0 ? 'is-bad' : (curHp < maxHp / 2 ? 'is-warn' : ''))}
-          ${tile('HUMANITY', `${esc(gmText('currentHumDisplay') || '0')}<small>/${esc(gmText('maxHumDisplay') || '0')}</small>`)}
-          ${tile('LUCK', `${Number(state.currentLuck) || 0}<small>/${Number(state.stats?.LUCK) || 0}</small>`)}
-          ${tile('INIT', esc(gmText('statusInit') || '0'), '', '', gmBreakdownAttrs('initiativeDisplay'))}
-          ${tile('DEATH SAVE', esc(String(d.deathSave ?? gmText('deathSaveDisplay') ?? '')))}
-          ${tile('ARMOR', `<span class="gm-nw">${armorLoc('head')}<small> H</small></span> <span class="gm-nw">${armorLoc('body')}<small> B</small></span>`, Number(state.armor?.shield?.maxSp) ? `SHIELD ${armorLoc('shield')}` : '')}
+      const dark = document.documentElement.classList.contains('theme-dark');
+      const head = `
+        <div class="sheet-topbar">
+          <div class="status-bar">
+            <div class="status-id">
+              ${portrait ? `<span class="status-portrait"><img src="${portrait}" alt="" /></span>` : ''}
+              <span class="status-id-text">
+                <span class="status-handle">${esc((id.handle || '').trim() || 'Unnamed edgerunner')}</span>
+                <span class="status-roles">${roles.length ? roles.map(r => `${esc(r.role.toUpperCase())} ${Number(r.rank) || 0}`).join(' · ') : 'NO ROLE'}</span>
+              </span>
+            </div>
+            <div class="status-stats">
+              ${tile('HP', `<b>${curHp}</b><span class="st-max">/<b>${maxHp}</b></span>`, 'is-key')}
+              <span class="status-wound ${curHp <= 0 ? 'is-bad' : ''}">${esc(wound)}</span>
+              <span class="status-break" aria-hidden="true"></span>
+              ${tile('LUCK', `<b>${Number(state.currentLuck) || 0}</b><span class="st-max">/<b>${Number(state.stats?.LUCK) || 0}</b></span>`, 'is-key')}
+              ${tile('HUM', `<b>${esc(gmText('currentHumDisplay') || '0')}</b><span class="st-max">/<b>${esc(gmText('maxHumDisplay') || '0')}</b></span>`)}
+              ${tile('INIT', `<b>${esc(gmText('statusInit') || '0')}</b>`, '', gmBreakdownAttrs('initiativeDisplay'))}
+              ${tile('DEATH SAVE', `<b>${esc(String(d.deathSave ?? gmText('deathSaveDisplay') ?? ''))}</b>`)}
+              ${tile('ARMOR', `<b>${armorLoc('head')}</b><span class="st-max">&nbsp;H&nbsp;</span><b>${armorLoc('body')}</b><span class="st-max">&nbsp;B</span>${Number(state.armor?.shield?.maxSp) ? `<span class="st-max">&nbsp;</span><b>${armorLoc('shield')}</b><span class="st-max">&nbsp;SH</span>` : ''}`)}
+            </div>
+          </div>
+          <nav class="sheet-tabs-desktop" role="tablist" aria-label="GM view">
+            <a class="sheet-tab home-tab" href="https://annasiel.github.io/cyberpunk/" title="All your tools, characters and campaigns"><span class="tab-label">&lsaquo; HOME</span></a>
+            <span class="sheet-tab flex-none px-6" role="tab" aria-selected="true"><span class="tab-label">GM VIEW · READ-ONLY</span></span>
+            <div class="tab-actions">
+              <span id="gmLive" class="gm-live"><i></i><span class="gm-live-text"></span></span>
+              <button type="button" class="sheet-tab tab-action theme-toggle" onclick="toggleTheme(); renderGmView()" aria-pressed="${dark}" aria-label="${dark ? 'Switch to light mode' : 'Switch to dark mode'}" title="${dark ? 'Switch to light mode' : 'Switch to dark mode'}"><span class="tt-icon" aria-hidden="true">${dark ? '☀' : '☾'}</span></button>
+            </div>
+          </nav>
         </div>`;
+      const vitals = '';
 
       const cards = [];
 
@@ -8786,7 +8796,7 @@
             <span>${cat}</span>
             <span class="sub-section-bar-meta">LVL / BASE</span>
           </div>
-          <div class="divide-y divide-gray-200 bg-white"></div>
+          <div class="divide-y divide-gray-300 bg-white"></div>
         `;
         const listEl = group.lastElementChild;
 
@@ -8824,7 +8834,7 @@
           subskills.forEach(sub => {
             const isUserCustomSub = customSkillIds.has(sub.id);
             const subRow = document.createElement('div');
-            subRow.className = 'pl-5 pr-2 py-1 flex items-center justify-between gap-2 text-[11px] bg-netred-subpanel border-t border-dashed border-gray-200';
+            subRow.className = 'pl-5 pr-2 py-1 flex items-center justify-between gap-2 text-[11px] bg-netred-subpanel border-t border-gray-300';
             subRow.innerHTML = `
               <div class="min-w-0 flex-1 flex items-center gap-1.5">
                 <span class="text-netred-crimson font-black">&rdsh;</span>

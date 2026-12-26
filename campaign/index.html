@@ -35,24 +35,6 @@
 </head>
 <body class="page-portal blueprint-canvas min-h-screen text-netred-ink">
   <!-- Status box (bottom right), same as the character sheet -->
-  <div id="aimTip" class="fixed z-[70] pointer-events-none hidden flex-col gap-1 px-1.5 py-1 bg-netred-border text-white text-[11px] font-black uppercase tracking-wider leading-none shadow-[3px_3px_0_rgba(0,0,0,0.35)]" aria-hidden="true"><span class="flex items-center gap-1.5"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="12.5" rx="4.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 0.75 A4.25 4.25 0 0 0 0.75 5 V6 H5 Z" fill="#ff4d52"/><line x1="5" y1="0.75" x2="5" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="0.75" y1="6" x2="9.25" y2="6" stroke="currentColor" stroke-width="1.2"/></svg>FIRE</span><span class="flex items-center gap-1.5"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="12.5" rx="4.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 0.75 A4.25 4.25 0 0 1 9.25 5 V6 H5 Z" fill="#ff4d52"/><line x1="5" y1="0.75" x2="5" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="0.75" y1="6" x2="9.25" y2="6" stroke="currentColor" stroke-width="1.2"/></svg>CANCEL</span></div>
-  <!-- a shot at someone this viewer answers for: DODGE or TAKE DV (only closes by answering) -->
-  <div id="defendCard" class="fixed inset-0 z-[75] hidden items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="defendTitle">
-    <div id="defendBox" class="red-box w-full max-w-sm outline-none" tabindex="-1">
-      <div class="section-bar"><div class="section-bar-title"><span>INCOMING FIRE</span></div></div>
-      <div class="p-3 space-y-3">
-        <div>
-          <div id="defendTitle" class="text-[15px] font-black uppercase text-netred-ink"></div>
-          <div id="defendWeapon" class="text-[12px] font-bold text-netred-muted mt-0.5"></div>
-        </div>
-        <button type="button" id="defendShield" class="btn-outline w-full hidden disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="false" onclick="toggleDefendShield()"></button>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="defendDodge" class="btn-red w-full disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="answerShot('dodge')">DODGE</button>
-          <button type="button" id="defendDv" class="btn-outline w-full disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="answerShot('dv')">TAKE DV</button>
-        </div>
-      </div>
-    </div>
-  </div>
   <div id="statusToast" class="fixed bottom-4 right-4 z-[80] hidden bg-white border-2 border-netred-crimson px-4 py-2.5 shadow-[4px_4px_0px_rgba(0,0,0,0.5)] text-xs font-bold uppercase tracking-wider text-netred-ink" role="status" aria-live="polite">
     <span id="statusToastMsg"></span>
   </div>
@@ -197,6 +179,9 @@
     </div>
   </div>
 
+  <!-- shared by both portals: escaping, theme, sign-in, toast, search, HQ catalogue, dropdowns; then the battlemap, shots and map weapons -->
+  <script src="https://annasiel.github.io/cyberpunk/portal.js"></script>
+  <script src="https://annasiel.github.io/cyberpunk/battlemap.js"></script>
   <script>
     // ---------------------------------------------------------------------
     // Setup: same Supabase project and login as the character sheet
@@ -228,113 +213,6 @@
       msg: '', msgOk: false, viewerIndex: -1, refreshTimer: null
     };
 
-    function escapeHtml(v) {
-      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    }
-    // ---- Shots on the battlemap ----
-    // The defender's card (DODGE / TAKE DV), the recent-shots list and the shooter's result message.
-    // Same code in both portals; shotsChanged() is each page's own refresh.
-    const shotDice = d => d && Array.isArray(d.dice) ? d.dice.map((n, i) => i ? (n < 0 ? ` − ${-n}` : ` + ${n}`) : String(n)).join('') : '';
-    function shotResultText(a) {
-      if (a.targetKind === 'cover') return `${a.dmgTotal ?? 0} damage to the cover${a.hpAfter === 0 ? ', destroyed' : `, ${a.hpAfter}/${a.hpMax} HP left`}.`;
-      const dmg = !(a.hit && a.dmgTotal != null) ? ''
-        : a.useShield ? ` ${a.dmgTotal} damage to the shield${a.shieldAfter === 0 ? ', it breaks' : ''}.`
-        : ` ${a.dmgTotal} damage${a.loc === 'head' ? ' to the head' : ''}${a.crit ? `, critical injury${a.critName ? `: ${a.critName}` : ''}` : ''}, ${a.through} to HP.`;
-      return `${a.hit ? 'Hit' : 'Miss'}: ${a.atkTotal} vs ${a.choice === 'dodge' ? 'dodge' : 'DV'} ${a.defTotal}.${dmg}`;
-    }
-    // damage line: the dice, then (where this viewer may see them) armour and HP before → after
-    function shotDamageHtml(a) {
-      if (!a.hit || a.dmgTotal == null || !a.dmgDice) return '';
-      const d = a.dmgDice, add = Number(d.add) || 0;
-      const sum = `${(d.dice || []).join(' + ')}${add ? (add > 0 ? ` + ${add}` : ` − ${-add}`) : ''}`;
-      const roll = a.dmgMult ? `(${sum}) × ${a.dmgMult} = ${a.dmgTotal}` : `${sum} = ${a.dmgTotal}`;
-      const after = a.targetKind === 'cover'
-        ? ` · COVER ${a.hpBefore} → ${a.hpAfter}${a.hpAfter === 0 ? ' · <b class="text-netred-crimson">DESTROYED</b>' : ''}`
-        : a.useShield
-        ? ` · SHIELD ${a.shieldBefore} → ${a.shieldAfter}${a.shieldAfter === 0 ? ' · <b class="text-netred-crimson">BROKEN</b>' : ''}`
-        : a.hpBefore != null
-        ? ` · ${a.loc === 'head' ? 'HEAD ' : ''}SP ${a.spBefore} → ${a.spAfter} · HP ${a.hpBefore} → ${a.hpAfter}${a.loc === 'head' ? ' (×2)' : ''}`
-        : ` · ${a.through} to HP`;
-      return `<div class="text-[11px] text-netred-muted">DMG ${roll}${a.crit ? ` · <b class="text-netred-crimson">CRIT${a.critName ? ` ${escapeHtml(a.critName.toUpperCase())}` : ''} +5</b>` : ''}${after}</div>`;
-    }
-    // what the shooter hears once it's rolled: what it cost, then the result (or why it fell through)
-    function shotOutcomeText(a) {
-      if (a.status === 'cancelled') return `Shot at ${a.target} fell through: ${a.note || 'no ammo.'}`;
-      const fired = String(a.fireMsg || '').replace(/^(Fired [^.]*)\./, `$1 at ${a.target}.`);
-      return `${fired} ${shotResultText(a)}`.trim();
-    }
-    function shotsListHtml(list) {
-      return `<ul class="m-0 p-0 list-none">${(list || []).slice(0, 5).map(a => {
-        const head = `<div class="text-[12px] text-netred-ink"><b>${escapeHtml(a.attacker)}</b> → <b>${escapeHtml(a.target)}</b></div>
-          <div class="text-[11px] text-netred-muted">${escapeHtml(a.weapon)}${a.dmg ? ` · ${escapeHtml(a.dmg)}` : ''}${a.auto ? ` · AUTOFIRE ×${a.autoMult || 3}` : ''}${a.loc === 'head' ? ' · <b class="text-netred-crimson">HEAD</b>' : ''}</div>`;
-        const res = a.targetKind === 'cover' && a.status === 'resolved'
-          ? `<div class="text-[12px] font-black uppercase text-netred-crimson">HIT <span class="font-bold">COVER · NO ROLL</span></div>${shotDamageHtml(a)}`
-          : a.status === 'cancelled'
-          ? `<div class="text-[11px] font-black uppercase tracking-wider text-netred-muted">Fell through</div><div class="text-[11px] text-netred-muted">${escapeHtml(a.note || '')}</div>`
-          : a.status !== 'resolved'
-          ? `<div class="text-[11px] font-black uppercase tracking-wider text-netred-muted">${a.mine ? 'Your call' : 'Waiting'}</div>`
-          : `<div class="text-[12px] font-black uppercase ${a.hit ? 'text-netred-crimson' : 'text-netred-muted'}">${a.hit ? 'HIT' : 'MISS'} <span class="font-bold">${a.atkTotal} vs ${a.choice === 'dodge' ? 'DODGE' : 'DV'} ${a.defTotal}</span></div>
-             <div class="text-[11px] text-netred-muted">ATK ${a.atk} + ${shotDice(a.atkDice)}${a.choice === 'dodge' && a.defDice ? ` · DODGE ${a.defTotal - (Number(a.defDice.total) || 0)} + ${shotDice(a.defDice)}` : ''}</div>${shotDamageHtml(a)}`;
-        return `<li class="py-1.5 border-0 border-t border-dashed border-gray-300 first:border-t-0 first:pt-0">${head}${res}</li>`;
-      }).join('')}</ul>`;
-    }
-    let defending = null;      // the shot the card is showing
-    const shotSeen = {};       // shot id -> last status seen, so the shooter hears when theirs is rolled
-    let shotsPrimed = false;
-    function noteShots(list) {
-      (list || []).forEach(a => {
-        if (shotsPrimed && a.byMe && a.status !== 'pending' && shotSeen[a.id] === 'pending') showToast(shotOutcomeText(a));
-        if (shotsPrimed && a.status === 'resolved' && shotSeen[a.id] !== 'resolved') shotLanded(a);
-        shotSeen[a.id] = a.status;
-      });
-      shotsPrimed = true;
-      const card = document.getElementById('defendCard'); if (!card) return;
-      const waiting = (list || []).filter(a => a.mine).sort((x, y) => String(x.at).localeCompare(String(y.at)));
-      if (defending && (app.defendBusy || waiting.some(a => a.id === defending.id))) return; // still on it
-      defending = waiting[0] || null;
-      if (!defending) { card.classList.add('hidden'); card.classList.remove('flex'); return; }
-      document.getElementById('defendTitle').textContent = `${defending.attacker} fires at ${defending.target}`;
-      document.getElementById('defendWeapon').textContent = [defending.weapon, `ATK ${defending.atk >= 0 ? '+' : ''}${defending.atk}`, defending.dmg ? `DMG ${defending.dmg}` : '',
-        defending.auto ? `AUTOFIRE ×${defending.autoMult || 3}` : '', defending.loc === 'head' ? 'AIMED AT THE HEAD' : ''].filter(Boolean).join(' · ');
-      ['defendDodge', 'defendDv', 'defendShield'].forEach(id => { document.getElementById(id).disabled = false; });
-      // dodging needs REF 8+; a shield is offered while it has HP
-      const dodgeBtn = document.getElementById('defendDodge');
-      dodgeBtn.disabled = !defending.canDodge;
-      dodgeBtn.title = defending.canDodge ? '' : "Can't dodge: REF under 8";
-      defendShield = false; syncDefendShield();
-      card.classList.remove('hidden'); card.classList.add('flex');
-      setTimeout(() => document.getElementById('defendBox')?.focus(), 0); // focus the card itself, like any dialog
-    }
-    let defendShield = false;
-    function syncDefendShield() {
-      const btn = document.getElementById('defendShield'); if (!btn) return;
-      const hp = defending ? Number(defending.shieldHp) || 0 : 0;
-      btn.classList.toggle('hidden', hp <= 0);
-      btn.classList.toggle('btn-dark', defendShield); btn.classList.toggle('btn-outline', !defendShield);
-      btn.setAttribute('aria-pressed', String(defendShield));
-      btn.textContent = `${defendShield ? 'BLOCKING WITH SHIELD' : 'USE SHIELD'} · ${hp} HP`;
-    }
-    function toggleDefendShield() { defendShield = !defendShield; syncDefendShield(); }
-    async function answerShot(choice) {
-      const a = defending; if (!a || app.defendBusy) return;
-      app.defendBusy = true;
-      ['defendDodge', 'defendDv', 'defendShield'].forEach(id => { document.getElementById(id).disabled = true; });
-      let data = null, error = null;
-      try { ({ data, error } = await app.client.rpc('campaign_attack_defend', { p_attack_id: a.id, p_choice: choice, p_shield: defendShield && (Number(a.shieldHp) || 0) > 0 })); }
-      catch (e) { error = { message: String(e?.message || e) }; }
-      app.defendBusy = false;
-      if (error && !/already been rolled|isn't there/i.test(String(error.message || ''))) {
-        ['defendDv', 'defendShield'].forEach(id => { document.getElementById(id).disabled = false; });
-        document.getElementById('defendDodge').disabled = !a.canDodge;
-        showToast(errText(error), true);
-        return;
-      }
-      a.mine = false; defending = null;
-      const card = document.getElementById('defendCard'); card.classList.add('hidden'); card.classList.remove('flex');
-      if (data) { Object.assign(a, data); showToast(data.status === 'cancelled' ? `${data.attacker}'s shot fell through: ${data.note || ''}` : `${data.target}: ${shotResultText(data)}`); }
-      shotsChanged();
-    }
-    // a hit changed an NPC's HP / SP on the server: take those into the GM's copy (so the next save keeps them)
     // a shot was rolled: the NPC it hit, and the NPC that fired it (its magazine), as the server left them
     async function shotLanded(a) {
       const ids = [a.targetKind === 'npc' && a.hit ? a.targetRef : null, a.shooterRef].filter(Boolean);
@@ -376,87 +254,6 @@
       return `${Math.round(s / 86400)} d ago`;
     }
 
-    // ---------------------------------------------------------------------
-    // Theme: shared with the sheet and the NET tool (device + account)
-    // ---------------------------------------------------------------------
-    function getSavedTheme() {
-      let t = null; try { t = localStorage.getItem(THEME_KEY); } catch (_) { /* storage off */ }
-      return (t === 'dark' || t === 'light') ? t : null;
-    }
-    function syncThemeToggle() {
-      const dark = document.documentElement.classList.contains('theme-dark');
-      const btn = document.getElementById('themeToggle');
-      if (!btn) return;
-      btn.querySelector('.tt-icon').textContent = dark ? '☀' : '☾';
-      btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
-      btn.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
-      btn.setAttribute('aria-label', btn.title);
-    }
-    function applyTheme(theme, persist) {
-      document.documentElement.classList.toggle('theme-dark', theme === 'dark');
-      if (persist) { try { localStorage.setItem(THEME_KEY, theme); } catch (_) { /* storage off */ } }
-      syncThemeToggle();
-    }
-    async function saveThemeToAccount(theme) {
-      if (!app.client || !app.user) return;
-      if (app.user.user_metadata && app.user.user_metadata[THEME_META_KEY] === theme) return;
-      try {
-        const { data, error } = await app.client.auth.updateUser({ data: { [THEME_META_KEY]: theme } });
-        if (!error && data?.user) app.user = data.user;
-      } catch (_) { /* theme still applies on this device */ }
-    }
-    function syncThemeWithAccount(user) {
-      const acct = user?.user_metadata?.[THEME_META_KEY];
-      if (acct === 'dark' || acct === 'light') applyTheme(acct, true);
-      else { const local = getSavedTheme(); if (local) saveThemeToAccount(local); }
-    }
-    // The saved session can hold an old copy of the account's settings (e.g. the theme was changed on
-    // the sheet since). Ask the server for the current ones and apply the account's theme.
-    async function refreshAccountTheme() {
-      if (!app.client || !app.user) return;
-      try {
-        const { data, error } = await app.client.auth.getUser();
-        if (error || !data?.user) { syncThemeWithAccount(app.user); return; }
-        app.user = data.user;
-        syncThemeWithAccount(data.user);
-      } catch (_) {
-        syncThemeWithAccount(app.user);
-      }
-    }
-
-    function toggleTheme() {
-      const theme = document.documentElement.classList.contains('theme-dark') ? 'light' : 'dark';
-      applyTheme(theme, true);
-      saveThemeToAccount(theme);
-    }
-    window.addEventListener('storage', e => { if (e.key === THEME_KEY && (e.newValue === 'dark' || e.newValue === 'light')) applyTheme(e.newValue, false); });
-
-    // ---------------------------------------------------------------------
-    // Sign in
-    // ---------------------------------------------------------------------
-    function setAuthMsg(text, ok) {
-      const el = document.getElementById('authMsg');
-      el.textContent = text || '';
-      el.className = `cp-auth-msg ${text && ok ? 'ok' : ''}`;
-    }
-    async function signIn() {
-      const email = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPassword').value;
-      if (!email || !password) { setAuthMsg('Enter your email and password.'); return; }
-      setAuthMsg('Signing in…', true);
-      const { error } = await app.client.auth.signInWithPassword({ email, password });
-      if (error) setAuthMsg(error.message || 'Sign-in failed.');
-      else document.getElementById('authPassword').value = '';
-    }
-    async function signUp() {
-      const email = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPassword').value;
-      if (!email || !password) { setAuthMsg('Enter an email and a password first.'); return; }
-      const { data, error } = await app.client.auth.signUp({ email, password });
-      if (error) setAuthMsg(error.message || 'Could not create the account.');
-      else if (!data?.session) setAuthMsg('Account created. Check your email to confirm it, then sign in.', true);
-      document.getElementById('authPassword').value = '';
-    }
     async function signOut() {
       closeViewer();
       try { localStorage.removeItem(CACHE_KEY); } catch (_) { /* storage off */ }
@@ -672,18 +469,6 @@
       catch (_) { openDialog({ kind: `COPY ${label.toUpperCase()}`, field: { label, value: text, readOnly: true, maxLength: 2000 }, ok: 'DONE', cancel: '' }); }
     }
 
-    // messages go to the status box in the bottom right, like the character sheet
-    let toastTimer = null;
-    function showToast(msg, long) {
-      const el = document.getElementById('statusToast');
-      const msgEl = document.getElementById('statusToastMsg');
-      if (!el || !msgEl) return;
-      msgEl.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), long ? 5000 : 2600);
-    }
-    function flash(text, ok) { showToast(text, !ok); }
 
     // ---------------------------------------------------------------------
     // Characters in the selected campaign
@@ -712,11 +497,6 @@
       renderCharacters();
     }
 
-    function roleChips(roles) {
-      const list = (Array.isArray(roles) ? roles : []).filter(r => r && r.role);
-      if (!list.length) return '<span>No role</span>';
-      return list.map(r => `<span>${escapeHtml(r.role)}${Number(r.rank) ? `<b>${Number(r.rank)}</b>` : ''}</span>`).join('');
-    }
     function initials(name) {
       const parts = String(name || '?').trim().split(/\s+/).filter(Boolean);
       return escapeHtml(((parts[0]?.[0] || '?') + (parts[1]?.[0] || '')).toUpperCase());
@@ -877,8 +657,6 @@
     const gigItems = () => app.items.filter(i => i.kind === 'gig');
     const hqItem = () => app.items.find(i => i.kind === 'hq') || null;
     const findItem = id => app.items.find(i => i.id === id) || null;
-    const numOr = (v, d) => (v === '' || v == null || !isFinite(Number(v))) ? d : Number(v);
-    const isPic = v => typeof v === 'string' && v.startsWith('data:image/');
     const labelOf = (list, key, fallback) => (list.find(x => x[0] === key) || [null, fallback])[1];
 
     async function loadItems(fromCache) {
@@ -901,6 +679,7 @@
       if (wasCached) { setCached(false); app.bm = null; } // the real cards are in: editing is back on (and the map is rebuilt from them)
       updateTabCounts();
       if (wasCached) renderDetail(); else renderTabBody();
+      loadNpcCards();
       saveCache();
       if (!error && mapItems().some(m => m.data.live === true)) loadMapAttacks();
     }
@@ -963,330 +742,6 @@
       return '';
     }
 
-    /* BATTLEMAP:START (shared by the GM Portal and the Player Portal: /home/claude/map/battlemap.js) */
-    // A square-grid battlemap drawn as SVG. 1 square = 2 m (CP RED); diagonals count as one square.
-    //   data: { name, live, cols, rows, cells: { "x,y": "wall" | "cover" }, shapes: [{ id, x, y, w, h, color, text }],
-    //           labels: [{ id, x, y, text }], tokens: [{ id, kind: pc|npc|other, sheetId, npcId, label, shape, color, x, y, at, hidden }],
-    //           playerPos: { tokenId: { x, y, at } } }  (playerPos = moves players made; the newer of that and x/y wins)
-    const Battlemap = (() => {
-      const COLORS = { green: '#15803d', red: '#b20000', grey: '#6b6b75', black: '#111111' };
-      const SHAPES = [['circle', 'Circle'], ['square', 'Square'], ['diamond', 'Diamond'], ['triangle', 'Triangle'], ['hex', 'Hexagon']];
-      const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-      const int = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
-      const uid = p => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-      function normalize(d) {
-        d.cols = int(d.cols, 5, 80, 30);
-        d.rows = int(d.rows, 5, 80, 20);
-        if (!d.cells || typeof d.cells !== 'object' || Array.isArray(d.cells)) d.cells = {};
-        ['shapes', 'labels', 'tokens'].forEach(k => { if (!Array.isArray(d[k])) d[k] = []; });
-        if (!d.playerPos || typeof d.playerPos !== 'object' || Array.isArray(d.playerPos)) d.playerPos = {};
-        ['coverHp', 'coverDmg'].forEach(k => { if (!d[k] || typeof d[k] !== 'object' || Array.isArray(d[k])) d[k] = {}; });
-        return d;
-      }
-      function posOf(t, playerPos) {
-        const p = playerPos && playerPos[t.id];
-        if (p && Number(p.at) > (Number(t.at) || 0)) return { x: int(p.x, 0, 999, 0), y: int(p.y, 0, 999, 0) };
-        return { x: int(t.x, 0, 999, 0), y: int(t.y, 0, 999, 0) };
-      }
-      const distance = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
-      function initials(name) {
-        const w = String(name || '').trim().split(/\s+/).filter(Boolean);
-        if (!w.length) return '?';
-        return (w.length === 1 ? w[0].slice(0, 2) : w[0][0] + w[w.length - 1][0]).toUpperCase();
-      }
-      function tokenColor(t, info) {
-        if (t.color && COLORS[t.color]) return COLORS[t.color];
-        if (t.kind === 'pc') return COLORS.green;
-        if (t.kind === 'npc') {
-          const a = info.att;
-          return a === 'hostile' || a === 'unfriendly' ? COLORS.red : a === 'friendly' || a === 'ally' ? COLORS.green : COLORS.grey;
-        }
-        return COLORS.black;
-      }
-      function defaultShape(kind) { return kind === 'pc' ? 'circle' : kind === 'npc' ? 'square' : 'diamond'; }
-      function shapeSvg(shape, cx, cy, r, attrs) {
-        const pts = n => Array.from({ length: n }, (_, i) => {
-          const a = (Math.PI * 2 * i / n) - Math.PI / 2;
-          return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
-        }).join(' ');
-        if (shape === 'square') return `<rect x="${cx - r * .94}" y="${cy - r * .94}" width="${r * 1.88}" height="${r * 1.88}" ${attrs}/>`;
-        if (shape === 'diamond') return `<polygon points="${cx},${cy - r} ${cx + r},${cy} ${cx},${cy + r} ${cx - r},${cy}" ${attrs}/>`;
-        if (shape === 'triangle') return `<polygon points="${pts(3)}" ${attrs} transform="translate(0 ${r * .18})"/>`;
-        if (shape === 'hex') return `<polygon points="${pts(6)}" ${attrs}/>`;
-        return `<circle cx="${cx}" cy="${cy}" r="${r}" ${attrs}/>`;
-      }
-      const STATE_PCT = { ok: 1, hurt: .7, serious: .35, down: 0 };
-      // Cover hit points by the core rulebook (material and thickness); attacks on cover always hit, armour doesn't apply
-      const COVER_TYPES = [['steel-thick', 'Steel, thick', 50], ['steel-thin', 'Steel, thin', 25], ['stone-thick', 'Stone, thick', 40], ['stone-thin', 'Stone, thin', 20],
-        ['glass-thick', 'Bulletproof glass, thick', 30], ['glass-thin', 'Bulletproof glass, thin', 15], ['concrete-thick', 'Concrete, thick', 25], ['concrete-thin', 'Concrete, thin', 15],
-        ['wood-thick', 'Wood, thick', 20], ['wood-thin', 'Wood, thin', 10], ['plaster-thick', 'Plaster / foam / plastic, thick', 15], ['plaster-thin', 'Plaster / foam / plastic, thin', 5]];
-      const COVER_DEFAULT = 'concrete-thick';
-      // a cover square's state: material, HP left (damage is kept per square, newest entry wins), destroyed at 0
-      function coverState(d, k) {
-        const type = COVER_TYPES.find(c => c[0] === (d.coverHp && d.coverHp[k] && d.coverHp[k].type)) || COVER_TYPES.find(c => c[0] === COVER_DEFAULT);
-        const dmg = Math.max(0, Math.round(Number(d.coverDmg && d.coverDmg[k] && d.coverDmg[k].dmg) || 0));
-        const hp = Math.max(0, type[2] - dmg);
-        return { type: type[0], label: type[1], max: type[2], hp, destroyed: hp <= 0 };
-      }
-      // the map sits a few pixels down, so a health bar over a token in the top row still shows
-      const PAD = 6;
-
-      function create(host, opts) {
-        const o = Object.assign({ editable: false, cell: 32, tokenInfo: () => ({}), canMove: () => false, canTarget: () => false, canTargetCell: () => false, onChange() {}, onMove() {}, onSelect() {}, onTarget() {}, onTargetCell() {} }, opts || {});
-        host.innerHTML = '<div class="bm-scroll"><svg class="bm-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Battlemap"></svg></div>';
-        const scroller = host.querySelector('.bm-scroll');
-        const svg = host.querySelector('svg');
-        let data = normalize({});
-        let cell = o.cell;
-        let tool = 'select';
-        let sel = null;     // { type: 'token' | 'shape' | 'label', id }
-        let drag = null;    // what the pointer is doing
-        let ruler = null;   // { a, b }
-
-        const cellAt = e => {
-          const r = svg.getBoundingClientRect();
-          return { x: Math.floor((e.clientX - r.left) / cell), y: Math.floor((e.clientY - r.top - PAD) / cell) };
-        };
-        const inside = p => p.x >= 0 && p.y >= 0 && p.x < data.cols && p.y < data.rows;
-        const clampCell = p => ({ x: Math.min(data.cols - 1, Math.max(0, p.x)), y: Math.min(data.rows - 1, Math.max(0, p.y)) });
-        const visibleTokens = () => data.tokens.filter(t => o.editable || !t.hidden);
-        const byId = (list, id) => list.find(x => x.id === id) || null;
-
-        function render() {
-          const W = data.cols * cell, H = data.rows * cell;
-          svg.setAttribute('width', W); svg.setAttribute('height', H + PAD); svg.setAttribute('viewBox', `0 ${-PAD} ${W} ${H + PAD}`);
-          const out = [];
-          // health bar just above a token or a cover square: red on a dark track with a light edge, so it shows on anything
-          const hpBar = (x, y, pct) => `<rect class="bm-hp-bg" x="${x * cell + cell * .16}" y="${y * cell - 4}" width="${cell * .68}" height="5"/><rect class="bm-hp" x="${x * cell + cell * .16 + 1}" y="${y * cell - 3}" width="${Math.max(0, (cell * .68 - 2) * pct).toFixed(1)}" height="3"/>`;
-          const bars = [];
-          out.push(`<defs>
-            <pattern id="bmGrid" width="${cell}" height="${cell}" patternUnits="userSpaceOnUse"><path d="M ${cell} 0 L 0 0 0 ${cell}" class="bm-gridline" fill="none"/></pattern>
-            <pattern id="bmHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="bm-cover-bg"/><line x1="0" y1="0" x2="0" y2="6" class="bm-cover-line"/></pattern>
-          </defs>`);
-          out.push(`<rect class="bm-bg" width="${W}" height="${H}"/><rect width="${W}" height="${H}" fill="url(#bmGrid)"/>`);
-          Object.keys(data.cells).forEach(k => {
-            const [x, y] = k.split(',').map(Number);
-            if (!(x >= 0 && y >= 0 && x < data.cols && y < data.rows)) return;
-            const v = data.cells[k];
-            if (v === 'wall') out.push(`<rect class="bm-wall" x="${x * cell}" y="${y * cell}" width="${cell}" height="${cell}"/>`);
-            else if (v === 'cover') {
-              const c = coverState(data, k), on = sel && sel.type === 'cell' && sel.id === k;
-              if (c.destroyed) { if (o.editable) out.push(`<rect data-cell="${k}" class="bm-cover-gone${on ? ' is-sel' : ''}" x="${x * cell + 2}" y="${y * cell + 2}" width="${cell - 4}" height="${cell - 4}"><title>${esc(c.label)} · destroyed</title></rect>`); return; }
-              const aim = tool === 'target' && o.canTargetCell(k, c);
-              out.push(`<rect data-cell="${k}" class="bm-cover${on ? ' is-sel' : ''}${aim ? ' can-target' : ''}" x="${x * cell + 1}" y="${y * cell + 1}" width="${cell - 2}" height="${cell - 2}" fill="url(#bmHatch)"><title>${esc(c.label)} · ${c.hp}/${c.max} HP</title></rect>`);
-              if (c.hp < c.max) bars.push(hpBar(x, y, c.hp / c.max));
-            }
-          });
-          data.shapes.forEach(s => {
-            // black areas follow the theme (dark ink on light, light ink on dark)
-            const col = s.color && s.color !== 'black' && COLORS[s.color] ? COLORS[s.color] : 'var(--bm-ink)';
-            const on = sel && sel.type === 'shape' && sel.id === s.id;
-            out.push(`<g data-shape="${esc(s.id)}" class="bm-shape${on ? ' is-sel' : ''}">
-              <rect x="${s.x * cell + 2}" y="${s.y * cell + 2}" width="${Math.max(1, s.w) * cell - 4}" height="${Math.max(1, s.h) * cell - 4}" style="fill:${col};fill-opacity:.07;stroke:${col};stroke-width:2"/>
-              ${String(s.text || '').trim() ? `<text x="${s.x * cell + 7}" y="${s.y * cell + 15}" class="bm-shape-text" style="fill:${col}">${esc(s.text)}</text>` : ''}
-            </g>`);
-          });
-          data.labels.forEach(l => {
-            const on = sel && sel.type === 'label' && sel.id === l.id;
-            out.push(`<text data-label="${esc(l.id)}" class="bm-label${on ? ' is-sel' : ''}" x="${l.x * cell + cell / 2}" y="${l.y * cell + cell / 2}" dominant-baseline="central" text-anchor="middle">${esc(String(l.text || '').trim() || 'Label')}</text>`);
-          });
-          visibleTokens().forEach(t => {
-            let p = posOf(t, data.playerPos);
-            if (drag && drag.kind === 'token' && drag.id === t.id) p = drag.at;
-            const info = o.tokenInfo(t) || {};
-            const cx = p.x * cell + cell / 2, cy = p.y * cell + cell / 2, r = cell * .47;
-            const col = tokenColor(t, info);
-            const on = sel && sel.type === 'token' && sel.id === t.id;
-            const name = String(t.label || '').trim() || info.name || (t.kind === 'pc' ? 'Character' : t.kind === 'npc' ? 'NPC' : 'Token');
-            let pct = null;
-            if (Number(info.hpMax) > 0) pct = Math.max(0, Math.min(1, (Number(info.hp) || 0) / Number(info.hpMax)));
-            else if (info.hpState && info.hpState in STATE_PCT) pct = STATE_PCT[info.hpState];
-            const down = pct === 0;
-            out.push(`<g data-token="${esc(t.id)}" class="bm-token${on ? ' is-sel' : ''}${t.hidden ? ' is-hidden' : ''}${info.mine ? ' is-mine' : ''}${down ? ' is-down' : ''}${o.canMove(t) ? ' can-move' : ''}${tool === 'target' && o.canTarget(t) ? ' can-target' : ''}">
-              <title>${esc(name)}${Number(info.hpMax) > 0 ? ` · ${Number(info.hp) || 0}/${Number(info.hpMax)} HP` : ''}${t.hidden ? ' · hidden from players' : ''}</title>
-              ${on ? shapeSvg(t.shape || defaultShape(t.kind), cx, cy, r + 2, 'class="bm-ring"') : ''}
-              ${shapeSvg(t.shape || defaultShape(t.kind), cx, cy, r, `fill="${col}" class="bm-tok-body${col === COLORS.black ? ' is-black' : ''}"`)}
-              <text x="${cx}" y="${cy}" class="bm-tok-text" dominant-baseline="central" text-anchor="middle" font-size="${Math.max(9, cell * .36)}">${esc(initials(name))}</text>
-            </g>`);
-            if (pct !== null) bars.push(hpBar(p.x, p.y, pct));
-          });
-          out.push(...bars); // on top of every token, so a bar is never hidden under the token above it
-          if (drag && drag.kind === 'rect') {
-            const a = drag.a, b = drag.b, x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
-            out.push(`<rect class="bm-preview" x="${x * cell + 2}" y="${y * cell + 2}" width="${(Math.abs(a.x - b.x) + 1) * cell - 4}" height="${(Math.abs(a.y - b.y) + 1) * cell - 4}"/>`);
-          }
-          const rl = ruler;
-          if (rl) {
-            const d = distance(rl.a, rl.b);
-            const x1 = rl.a.x * cell + cell / 2, y1 = rl.a.y * cell + cell / 2, x2 = rl.b.x * cell + cell / 2, y2 = rl.b.y * cell + cell / 2;
-            const tx = Math.min(W - 60, Math.max(4, x2 + 10)), ty = Math.max(14, y2 - 10);
-            out.push(`<g class="bm-ruler"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle cx="${x1}" cy="${y1}" r="3"/><circle cx="${x2}" cy="${y2}" r="3"/>
-              <rect x="${tx - 4}" y="${ty - 12}" width="${String(`${d} sq · ${d * 2} m`).length * 7 + 8}" height="17" class="bm-ruler-box"/><text x="${tx}" y="${ty}">${d} sq · ${d * 2} m</text></g>`);
-          }
-          svg.innerHTML = out.join('');
-          svg.dataset.tool = tool;
-        }
-
-        function select(next) {
-          sel = next;
-          o.onSelect(sel);
-          render();
-        }
-        function paint(p) {
-          if (!inside(p)) return;
-          const k = `${p.x},${p.y}`;
-          if (tool === 'erase') { if (data.cells[k]) { delete data.cells[k]; delete data.coverHp[k]; drag.changed = true; } return; }
-          if (data.cells[k] !== tool) {
-            data.cells[k] = tool; drag.changed = true;
-            // new cover starts whole (an old square's damage doesn't carry over)
-            if (tool === 'cover' && data.coverDmg[k]) data.coverDmg[k] = { dmg: 0, at: Date.now() };
-            if (tool !== 'cover') delete data.coverHp[k];
-          }
-        }
-        svg.addEventListener('pointerdown', e => {
-          if (e.button !== 0) return;
-          // pointerdown is cancelled below (no text selection while dragging), so let go of any focused field here
-          if (document.activeElement && document.activeElement !== document.body && document.activeElement.blur) document.activeElement.blur();
-          const p = cellAt(e);
-          const tokEl = e.target.closest('[data-token]'), shapeEl = e.target.closest('[data-shape]'), labelEl = e.target.closest('[data-label]');
-          if (tool !== 'ruler') ruler = null;
-          if (tool === 'target') {
-            // aiming: a click on a token (or a cover square) that can be targeted picks it; anything else is ignored
-            const t = tokEl && byId(data.tokens, tokEl.dataset.token);
-            if (t) { if (o.canTarget(t)) o.onTarget(t); return; }
-            const k = `${p.x},${p.y}`;
-            if (inside(p) && data.cells[k] === 'cover') { const c = coverState(data, k); if (!c.destroyed && o.canTargetCell(k, c)) o.onTargetCell(k, c); }
-            return;
-          }
-          if (tool === 'ruler') {
-            ruler = { a: clampCell(p), b: clampCell(p) };
-            drag = { kind: 'ruler' };
-          } else if (tool === 'select') {
-            if (tokEl) {
-              const t = byId(data.tokens, tokEl.dataset.token);
-              if (o.editable || (t && o.canMove(t))) select({ type: 'token', id: t.id });
-              if (t && o.canMove(t)) drag = { kind: 'token', id: t.id, from: posOf(t, data.playerPos), at: posOf(t, data.playerPos), off: { x: p.x - posOf(t, data.playerPos).x, y: p.y - posOf(t, data.playerPos).y } };
-            } else if (o.editable && labelEl) {
-              const l = byId(data.labels, labelEl.dataset.label);
-              select({ type: 'label', id: l.id });
-              drag = { kind: 'label', id: l.id, start: p, orig: { x: l.x, y: l.y } };
-            } else if (o.editable && shapeEl) {
-              const s = byId(data.shapes, shapeEl.dataset.shape);
-              select({ type: 'shape', id: s.id });
-              drag = { kind: 'shape', id: s.id, start: p, orig: { x: s.x, y: s.y } };
-            } else if (o.editable && inside(p) && data.cells[`${p.x},${p.y}`] === 'cover') {
-              select({ type: 'cell', id: `${p.x},${p.y}` });   // a cover square: its material and HP in the side panel
-            } else if (sel) select(null);
-          } else if (!o.editable) {
-            return;
-          } else if (tool === 'wall' || tool === 'cover' || tool === 'erase') {
-            drag = { kind: 'paint', changed: false };
-            paint(p);
-          } else if (tool === 'rect') {
-            drag = { kind: 'rect', a: clampCell(p), b: clampCell(p) };
-          } else if (tool === 'label') {
-            if (!inside(p)) return;
-            const l = { id: uid('lb'), x: p.x, y: p.y, text: 'Label' };
-            data.labels.push(l);
-            o.onChange('edit');
-            tool = 'select';
-            o.onTool && o.onTool(tool);
-            select({ type: 'label', id: l.id });
-            return;
-          }
-          if (drag) { try { svg.setPointerCapture(e.pointerId); } catch (_) { /* fine */ } }
-          render();
-          e.preventDefault();
-        });
-        svg.addEventListener('pointermove', e => {
-          if (!drag) return;
-          const p = cellAt(e);
-          if (drag.kind === 'ruler') { ruler.b = clampCell(p); render(); return; }
-          if (drag.kind === 'paint') { const before = drag.changed; paint(p); if (drag.changed !== before || drag.changed) render(); return; }
-          if (drag.kind === 'rect') { drag.b = clampCell(p); render(); return; }
-          if (drag.kind === 'token') {
-            const at = clampCell({ x: p.x - drag.off.x, y: p.y - drag.off.y });
-            if (at.x !== drag.at.x || at.y !== drag.at.y) { drag.at = at; render(); }
-            return;
-          }
-          if (drag.kind === 'label' || drag.kind === 'shape') {
-            const list = drag.kind === 'label' ? data.labels : data.shapes;
-            const it = byId(list, drag.id); if (!it) return;
-            const w = drag.kind === 'shape' ? Math.max(1, it.w) : 1, h = drag.kind === 'shape' ? Math.max(1, it.h) : 1;
-            const nx = Math.min(data.cols - w, Math.max(0, drag.orig.x + p.x - drag.start.x));
-            const ny = Math.min(data.rows - h, Math.max(0, drag.orig.y + p.y - drag.start.y));
-            if (nx !== it.x || ny !== it.y) { it.x = nx; it.y = ny; drag.moved = true; render(); }
-          }
-        });
-        const finish = () => {
-          const d = drag; drag = null;
-          if (!d) return;
-          if (d.kind === 'paint' && d.changed) o.onChange('edit');
-          else if ((d.kind === 'label' || d.kind === 'shape') && d.moved) o.onChange('edit');
-          else if (d.kind === 'rect') {
-            const x = Math.min(d.a.x, d.b.x), y = Math.min(d.a.y, d.b.y), w = Math.abs(d.a.x - d.b.x) + 1, h = Math.abs(d.a.y - d.b.y) + 1;
-            if (w > 1 || h > 1) {
-              const s = { id: uid('sh'), x, y, w, h, color: 'black', text: '' };
-              data.shapes.push(s);
-              o.onChange('edit');
-              tool = 'select'; o.onTool && o.onTool(tool);
-              select({ type: 'shape', id: s.id });
-              return;
-            }
-          } else if (d.kind === 'token' && (d.at.x !== d.from.x || d.at.y !== d.from.y)) {
-            const t = byId(data.tokens, d.id);
-            if (t) {
-              if (!o.editable && data.cells[`${d.at.x},${d.at.y}`] === 'wall') { render(); return; }
-              if (o.editable) { t.x = d.at.x; t.y = d.at.y; t.at = Date.now(); o.onChange('move'); }
-              else { const prev = data.playerPos[t.id]; data.playerPos[t.id] = { x: d.at.x, y: d.at.y, at: Date.now() + 1e12 }; o.onMove(t, d.at.x, d.at.y, prev); }
-            }
-          }
-          render();
-        };
-        svg.addEventListener('pointerup', finish);
-        svg.addEventListener('pointercancel', finish);
-
-        return {
-          el: host,
-          setData(d) { data = normalize(d || {}); if (sel && !(sel.type === 'cell' ? data.cells[sel.id] === 'cover' : byId(sel.type === 'token' ? data.tokens : sel.type === 'shape' ? data.shapes : data.labels, sel.id))) { sel = null; o.onSelect(null); } if (!drag) render(); },
-          data: () => data,
-          render() { if (!drag) render(); },
-          busy: () => Boolean(drag),
-          setTool(t) { tool = t; if (t !== 'ruler') ruler = null; render(); },
-          tool: () => tool,
-          selected: () => sel,
-          select,
-          clearRuler() { ruler = null; render(); },
-          zoom(step) { cell = Math.min(64, Math.max(16, cell + step * 8)); render(); return cell; },
-          cellSize: () => cell,
-          deleteSelected() {
-            if (!sel || !o.editable) return false;
-            if (sel.type === 'cell') { delete data.cells[sel.id]; delete data.coverHp[sel.id]; select(null); o.onChange('edit'); return true; }
-            const key = sel.type === 'token' ? 'tokens' : sel.type === 'shape' ? 'shapes' : 'labels';
-            data[key] = data[key].filter(x => x.id !== sel.id);
-            if (sel.type === 'token') delete data.playerPos[sel.id];
-            select(null);
-            o.onChange('edit');
-            return true;
-          },
-          // first free square near the middle of what's on screen
-          freeCell() {
-            const taken = new Set(data.tokens.map(t => { const p = posOf(t, data.playerPos); return `${p.x},${p.y}`; }));
-            const cx = Math.floor((scroller.scrollLeft + scroller.clientWidth / 2) / cell), cy = Math.floor((scroller.scrollTop + scroller.clientHeight / 2) / cell);
-            for (let r = 0; r < Math.max(data.cols, data.rows); r++) {
-              for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
-                if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
-                const p = { x: cx + dx, y: cy + dy };
-                if (inside(p) && !taken.has(`${p.x},${p.y}`) && data.cells[`${p.x},${p.y}`] !== 'wall') return p;
-              }
-            }
-            return { x: 0, y: 0 };
-          }
-        };
-      }
-      return { create, normalize, posOf, distance, COLORS, SHAPES, defaultShape, uid, initials, COVER_TYPES, COVER_DEFAULT, coverState };
-    })();
-    /* BATTLEMAP:END */
 
     // ---- Battlemaps (GM) ----
     // Several maps per campaign; one can be live for players. Players move their own tokens through
@@ -1307,77 +762,17 @@
       try { const all = JSON.parse(localStorage.getItem(MAP_KEY) || '{}'); all[app.selectedId] = id; localStorage.setItem(MAP_KEY, JSON.stringify(all)); } catch (_) { /* storage off */ }
       renderMapTab(true);
     }
-    // ---- The map weapon card (the same in both portals) ----
-    // act: { tokenId, index, waiting, choices } for a weapon this viewer fires (their character's, or the GM's NPC),
-    // which gets the mode tabs, the ammo select, HEAD / FIRE / RELOAD; without it the card is read-only
-    function mapWeaponHtml(w, act, none) {
-      if (!w) return `<p class="bm-weapon-none">${escapeHtml(none || 'No weapons on the sheet.')}</p>`;
-      const off = app.cached || app.ammoBusy ? 'disabled' : '';
-      const tid = act ? escapeHtml(act.tokenId) : '';
-      const aiming = !!(act && app.aim && app.aim.tokenId === act.tokenId && app.aim.index === act.index);
-      // one shot at a time: FIRE waits while the last one is still with the defender
-      const waiting = !!(act && act.waiting);
-      const stat = (label, v) => `<div class="bm-weapon-stat"><span>${label}</span><b>${escapeHtml(String(v || '\u2014'))}</b></div>`;
-      const modes = Array.isArray(w.modes) && w.modes.length > 1 ? w.modes : [];
-      // aimed head shots: a single shot that rolls damage (not autofire, not suppressive)
-      const canAim = !w.auto && mapHasDamage(w);
-      const head = !!(act && app.aimHead && canAim);
-      const atk = head ? (n => `${n >= 0 ? '+' : ''}${n}`)((parseInt(w.atk, 10) || 0) - 8) : w.atk;
-      return `<div class="bm-weapon">
-          <div class="bm-weapon-name">${escapeHtml(w.name || 'Weapon')}${w.mode && !(act && modes.length) ? ` <em>${escapeHtml(w.mode)}</em>` : ''}</div>
-          ${w.skill ? `<div class="bm-weapon-skill">${escapeHtml(w.skill)}</div>` : ''}
-          ${act && modes.length ? `<div class="wpn-tabs mb-2" role="group" aria-label="Firing mode">${modes.map((md, k) =>
-            `<button type="button" class="wpn-tab ${k === (w.modeIdx || 0) ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${k === (w.modeIdx || 0)}" onclick="mapWeaponMode('${tid}', ${act.index}, ${k})" ${off || (aiming || waiting ? 'disabled' : '')}>${escapeHtml(md.label || `Mode ${k + 1}`)}</button>`).join('')}</div>` : ''}
-          <div class="bm-weapon-stats">${stat('ATK', atk)}${stat(w.auto && w.mult ? `DMG ×${w.mult}` : 'DMG', w.dmg)}${stat('ROF', w.rof)}${stat('MAG', w.mag)}</div>
-          ${act && w.ammo === true && act.choices ? mapAmmoSelectHtml(act, aiming || waiting) : ''}
-          ${act && w.ammo === true ? `<div class="grid grid-cols-[minmax(0,1fr)_auto] gap-1.5 mt-2">
-            <!-- FIRE with its HEAD switch attached: one control, the switch on the left, FIRE's cut corner closing it off -->
-            <div class="flex items-stretch min-w-0" role="group" aria-label="Fire">
-              <button type="button" role="switch" aria-checked="${head}" onclick="toggleAimHead()"
-                class="flex shrink-0 items-center gap-1.5 px-2 border-[1.5px] border-r-0 border-solid text-[11px] font-bold uppercase tracking-[.04em] cursor-pointer disabled:opacity-[.45] disabled:cursor-not-allowed ${head
-                  ? 'bg-netred-ember border-netred-ember text-white hover:enabled:bg-netred-crimsonDark hover:enabled:border-netred-crimsonDark'
-                  : 'bg-white border-netred-crimson text-netred-crimson hover:enabled:bg-netred-tint'}"
-                title="Aimed shot at the head: −8 to hit, damage through the armour doubled" ${canAim && !off && !waiting && !aiming ? '' : 'disabled'}>
-                <span class="block w-2.5 h-2.5 border-[1.5px] border-solid border-current ${head ? 'bg-netred-crimson' : ''}" aria-hidden="true"></span>HEAD
-              </button>
-              <button type="button" class="btn-red flex-1 min-w-0 disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponFire('${tid}', ${act.index})" aria-pressed="${aiming}" ${off || (waiting ? 'disabled' : '')}>${aiming ? 'CANCEL' : waiting ? 'WAITING' : 'FIRE'}</button>
-            </div>
-            <button type="button" class="btn-outline px-3 disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponAmmo('${tid}', ${act.index}, 'reload')" ${off || (aiming ? 'disabled' : '')}>RELOAD</button>
-          </div>` : ''}
-        </div>`;
-    }
-    // which ammo is in the magazine; picking one swaps it in and fills up. choices: { loaded, opts: [{ k, label }] }
-    function mapAmmoSelectHtml(act, busy) {
-      const c = act.choices, opts = Array.isArray(c.opts) ? c.opts : [];
-      const off = app.cached || app.ammoBusy || busy;
-      const listed = opts.some(o => o.k === c.loaded);
-      return `<label class="f-field mt-2"><span class="f-label">Ammo</span><select class="field-input" aria-label="Ammo to load" onchange="mapWeaponLoad('${escapeHtml(act.tokenId)}', ${act.index}, this.value)" ${off || !opts.length ? 'disabled' : ''}>
-          ${listed ? '' : `<option value="" selected disabled>${opts.length ? 'Select ammo...' : 'No ammo in storage'}</option>`}
-          ${opts.map(o => `<option value="${escapeHtml(o.k)}" ${o.k === c.loaded ? 'selected' : ''}>${escapeHtml(o.label || o.k)}</option>`).join('')}
-        </select></label>`;
-    }
-    // an NPC's weapons in the map card's shape: the same as the server's npc_weapons (which the shots use).
-    // NPC skills are bases (stat + skill); with no skill picked, REF alone. Autofire: 10 rounds a shot, damage × mult.
-    function npcSkillBase(d, name) {
-      const k = String(name || '').trim().toLowerCase();
-      const r = k && (Array.isArray(d.skills) ? d.skills : []).find(x => x && String(x.name || '').trim().toLowerCase() === k);
-      return r ? numOr(r.value, 0) : numOr(d.stats?.REF, 0);
-    }
-    function npcMapWeapons(d) {
-      const signed = v => `${v >= 0 ? '+' : ''}${v}`;
-      return (Array.isArray(d.weapons) ? d.weapons : []).map((w, n) => ({ w, n }))
-        .filter(({ w, n }) => w && typeof w === 'object' && (String(w.name || '').trim() || String(w.damage || '').trim()) && n < 20)
-        .map(({ w, n }) => {
-          const auto = w.auto === true, mi = auto && numOr(w.mode, 0) === 1 ? 1 : 0;
-          const mx = Math.max(0, Math.trunc(numOr(w.magMax, 0))), mult = numOr(w.mult, 0) > 0 ? Math.trunc(numOr(w.mult, 0)) : 3;
-          const have = Math.max(0, Math.min(mx, typeof w.magCurr === 'number' ? Math.trunc(w.magCurr) : mx)), mag = mx > 0 ? `${have}/${mx}` : '';
-          const single = { label: 'Single', skill: w.skill || '', atk: signed(npcSkillBase(d, w.skill)), dmg: w.damage || '', rof: w.rof || '', mag, rounds: 1, auto: false, mult: 0 };
-          const af = { label: 'Autofire', skill: 'Autofire', atk: signed(npcSkillBase(d, 'Autofire')), dmg: w.damage || '', rof: '1', mag, rounds: 10, auto: true, mult };
-          const md = mi ? af : single;
-          return { name: String(w.name || '').trim() || 'Weapon', mode: auto ? md.label : '', skill: md.skill, atk: md.atk, dmg: String(w.damage || ''), rof: String(w.rof || ''),
-            mag, i: n, ammo: mx > 0, loaded: String(w.ammo || '').trim() || null, caliber: w.caliber || '', notes: String(w.notes || '').trim(),
-            auto: mi === 1 && /\d/.test(w.damage || ''), mult: mi ? mult : 0, modeIdx: mi, modes: auto ? [single, af] : [] };
-        });
+    // an NPC's weapon cards, as the server computes them (npc_weapons: the same cards its shots fire with).
+    // Loaded with the campaign's items and again after an NPC is saved or fires.
+    const npcCards = id => ((app.npcCards || {})[id]) || [];
+    async function loadNpcCards(ids) {
+      const c = selectedCampaign(); if (!c || !app.client) return;
+      let data = null, error = null;
+      try { ({ data, error } = await app.client.rpc('campaign_npc_weapons', { p_campaign_id: c.id, p_ids: ids || null })); } catch (e) { error = e; }
+      if (error || app.selectedId !== c.id || !data || typeof data !== 'object') return;
+      app.npcCards = Object.assign(ids ? app.npcCards || {} : {}, data);
+      if (app.tab === 'map' && app.bm && !app.bm.busy()) renderMapSide();
+      if (app.editingId && data[app.editingId] && app.itemMode === 'view') renderItemBody();
     }
     function mapTokenInfo(t) {
       if (t.kind === 'pc') {
@@ -1392,7 +787,7 @@
         const n = findItem(t.npcId);
         if (!n) return { name: 'NPC (deleted)' };
         const h = npcHpInfo(n.data);
-        const weapons = npcMapWeapons(n.data);
+        const weapons = npcCards(n.id);
         const pick = Number.isInteger(t.weaponI) && t.weaponI >= 0 && t.weaponI < weapons.length ? t.weaponI : 0;
         return { name: String(n.data.name || '').trim() || 'Unnamed NPC', att: n.data.attitude, hp: h.hp, hpMax: h.max, weapons, weaponPick: pick, weapon: weapons[pick] || null };
       }
@@ -1433,18 +828,13 @@
           </div>
         </section>`;
       app.bmFor = m.id;
-      app.aim = null; showAimTip(null);
       const host = document.getElementById('bmHost');
-      host.onpointermove = e => { if (app.aim) showAimTip(e); };
-      host.onpointerleave = () => showAimTip(null);
+      mapAimTipOn(host);
       app.bm = Battlemap.create(host, {
         editable: true, cell: app.mapCell || 32,
         tokenInfo: mapTokenInfo,
         canMove: () => !app.aim,
-        canTarget: t => mapCanTarget(t),
-        onTarget: t => mapTargetPicked(t),
-        canTargetCell: () => !!(app.aim && !app.cached),
-        onTargetCell: (k, c) => { const aim = app.aim; if (!aim) return; stopMapAim(); mapWeaponAmmo(aim.tokenId, aim.index, 'fire', { id: `cell:${k}`, name: `cover (${c.label.toLowerCase()})` }); },
+        ...mapTargetOptions(),
         onChange: () => { scheduleSave(m); renderMapSide(); },
         onSelect: () => renderMapSide(),
         onTool: () => renderMapTools()
@@ -1466,14 +856,14 @@
       const el = document.getElementById('mapTools'); const m = currentMap();
       if (!el || !app.bm || !m) return;
       const t = app.bm.tool();
-      el.innerHTML = `<div class="bm-tools" role="toolbar" aria-label="Map tools">${MAP_TOOLS.map(([k, label]) => `<button type="button" class="bm-tool${t === k ? ' is-on' : ''}" aria-pressed="${t === k}" onclick="setMapTool('${k}')">${label}</button>`).join('')}</div>
+      el.innerHTML = `<div class="bm-tools" role="toolbar" aria-label="Map tools">${MAP_TOOLS.map(([k, label]) => mapToolButtonHtml(k, label, t === k, `setMapTool('${k}')`)).join('')}</div>
         <div class="bm-tools">
           <button type="button" class="step-btn" onclick="mapZoom(-1)" aria-label="Zoom out">&minus;</button>
           <button type="button" class="step-btn is-plus" onclick="mapZoom(1)" aria-label="Zoom in">+</button>
           <label class="bm-size">SIZE <input type="number" class="field-input" min="5" max="80" value="${escapeHtml(m.data.cols)}" aria-label="Columns" onchange="setMapSize('cols', this.value)" /> &times; <input type="number" class="field-input" min="5" max="80" value="${escapeHtml(m.data.rows)}" aria-label="Rows" onchange="setMapSize('rows', this.value)" /></label>
         </div>`;
     }
-    function setMapTool(t) { if (app.bm) { if (app.aim) { app.aim = null; showAimTip(null); } app.bm.setTool(t); renderMapTools(); renderMapSide(); } }
+    function setMapTool(t) { if (app.bm) { stopMapAim(true); app.bm.setTool(t); renderMapTools(); renderMapSide(); } }
     function mapZoom(step) { if (app.bm) app.mapCell = app.bm.zoom(step); }
     function setMapSize(key, v) {
       const m = currentMap(); if (!m) return;
@@ -1571,10 +961,7 @@
       if (i === 0) delete t.weaponI; else t.weaponI = i;
       scheduleSave(m); renderMapSide();
     }
-    // ---- The GM fires an NPC's weapon: the same steps as a player firing their character's ----
-    // FIRE aims (the next click on a character, NPC or cover is the target; right click or Escape cancels), HEAD aims
-    // the next single shot at the head, RELOAD refills for free, the ammo select swaps the loaded type. The server rolls it all.
-    const mapHasDamage = w => /\d+\s*d\s*\d+/i.test(String(w && w.dmg || ''));
+    // ---- The GM fires an NPC's weapon (battlemap.js does the rest, as for a player's character) ----
     // an NPC's ammo: the canon types for the weapon's caliber (combat.js), and whatever is loaded now
     function npcAmmoChoices(w) {
       if (!w || !w.ammo) return null;
@@ -1582,73 +969,33 @@
       const list = w.loaded && !types.includes(w.loaded) ? [w.loaded, ...types] : types;
       return { loaded: w.loaded, opts: list.map(k => ({ k, label: k })) };
     }
-    function mapNpcWeapon(tokenId, index) {
+    function mapNpcToken(tokenId) {
       const m = currentMap(); const t = m && m.data.tokens.find(x => x.id === tokenId);
-      const n = t && t.kind === 'npc' ? findItem(t.npcId) : null;
-      return n ? { m, t, n, w: npcMapWeapons(n.data)[index] } : null;
+      return t && t.kind === 'npc' && findItem(t.npcId) ? { m, t, n: findItem(t.npcId) } : null;
     }
-    function toggleAimHead() { app.aimHead = !app.aimHead; renderMapSide(); }
-    function mapWeaponFire(tokenId, index) {
-      if (!app.bm || app.cached || app.ammoBusy) return;
-      if (app.aim) { stopMapAim(); return; }
-      const x = mapNpcWeapon(tokenId, index); if (!x || !x.w) return;
-      if (/^0\//.test(String(x.w.mag || ''))) { showToast('Magazine empty. Reload first.', true); return; }
-      // a mode with no damage isn't fired at anyone: spend the rounds now
-      if (!mapHasDamage(x.w)) { mapWeaponAmmo(tokenId, index, 'fire', null); return; }
-      app.aim = { tokenId, index, prevTool: app.bm.tool() };
-      app.bm.setTool('target');
-      renderMapTools(); renderMapSide();
-    }
-    function showAimTip(e) {
-      const tip = document.getElementById('aimTip'); if (!tip) return;
-      const on = !!(app.aim && e && e.pointerType === 'mouse');
-      tip.classList.toggle('hidden', !on); tip.classList.toggle('flex', on);
-      if (on) { tip.style.left = `${e.clientX + 16}px`; tip.style.top = `${e.clientY + 18}px`; }
-    }
-    function stopMapAim() {
-      if (!app.aim) return;
-      const prev = app.aim.prevTool; app.aim = null;
-      showAimTip(null);
-      if (app.bm) app.bm.setTool(prev && prev !== 'target' ? prev : 'select');
-      renderMapTools(); renderMapSide();
-    }
-    function mapCanTarget(t) {
-      return !!(app.aim && !app.cached && t && t.id !== app.aim.tokenId && (t.kind === 'pc' || t.kind === 'npc'));
-    }
-    function mapTargetPicked(t) {
-      const aim = app.aim; if (!aim || !mapCanTarget(t)) return;
-      stopMapAim();
-      mapWeaponAmmo(aim.tokenId, aim.index, 'fire', { id: t.id, name: String(t.label || '').trim() || mapTokenInfo(t).name || 'the target' });
-    }
-    function mapWeaponLoad(tokenId, index, key) { if (key) mapWeaponAmmo(tokenId, index, 'load', null, key); }
-    function mapWeaponMode(tokenId, index, k) { if (!app.aim) mapWeaponAmmo(tokenId, index, 'mode', null, null, k); }
-    async function mapWeaponAmmo(tokenId, index, action, target, ammo, mode) {
-      const x = mapNpcWeapon(tokenId, index); if (!x || !x.w || app.cached || app.ammoBusy) return;
-      // unsaved edits to the map or the NPC go first, so the server fires from what's on screen
-      await Promise.all([x.m.id, x.n.id].filter(id => app.saveTimers[id] || app.saving[id]).map(id => saveItem(id)));
-      app.ammoBusy = true; renderMapSide();
-      let data = null, error = null;
-      try { ({ data, error } = await app.client.rpc('gm_weapon_ammo', { p_campaign_id: app.selectedId, p_map_id: x.m.id, p_token_id: tokenId, p_index: index, p_action: action,
-        p_target: target ? target.id : null, p_aim: target && !String(target.id).startsWith('cell:') && app.aimHead && !x.w.auto ? 'head' : null,
-        p_ammo: ammo || null, p_mode: Number.isInteger(mode) ? mode : null })); }
-      catch (e) { error = { message: String(e?.message || e) }; }
-      app.ammoBusy = false;
-      if (error) { renderMapSide(); showToast(errText(error), true); return; }
-      await refreshNpcRows([x.n.id]);   // the magazine, mode and ammo as the server left them
-      const shot = data && data.attack;
-      if (shot) {
-        shotSeen[shot.id] = shot.status;
+    setMapWeaponHost({
+      weapon: (tokenId, index) => { const x = mapNpcToken(tokenId); return x ? npcCards(x.n.id)[index] || null : null; },
+      call: async (tokenId, index, params) => {
+        const x = mapNpcToken(tokenId);
+        // unsaved edits to the map or the NPC go first, so the server fires from what's on screen
+        await Promise.all([x.m.id, x.n.id].filter(id => app.saveTimers[id] || app.saving[id]).map(id => saveItem(id)));
+        return app.client.rpc('gm_weapon_ammo', Object.assign({ p_campaign_id: app.selectedId, p_map_id: x.m.id, p_token_id: tokenId, p_index: index }, params));
+      },
+      done: async (tokenId, index, data) => {
+        const x = mapNpcToken(tokenId); if (!x) return;
+        if (data.weapon && app.npcCards && app.npcCards[x.n.id]) app.npcCards[x.n.id][index] = data.weapon;
+        await refreshNpcRows([x.n.id]);   // the magazine, mode and ammo as the server left them
+        const shot = data.attack;
+        if (!shot) return;
         app.mapAttacks = app.mapAttacks || {};
         app.mapAttacks[x.m.id] = [shot].concat(app.mapAttacks[x.m.id] || []);
-        app.aimHead = false;   // an aimed shot is one shot
         if (shot.status === 'resolved') shotLanded(shot);
-        if (shot.targetKind === 'cover') { await refreshMapRow(x.m.id); }
-      }
-      renderMapSide();
-      if (shot) showToast(shot.status === 'pending' ? `${shot.loc === 'head' ? 'Aimed at the head. ' : ''}Waiting for ${shot.targetKind === 'npc' ? 'your answer' : shot.target}.` : shotOutcomeText(shot));
-      else if (data && data.msg) showToast(data.msg);
-      if (shot) shotsChanged();
-    }
+        if (shot.targetKind === 'cover') await refreshMapRow(x.m.id);
+      },
+      redraw: () => { renderMapTools(); renderMapSide(); },
+      changed: shot => { if (shot) shotsChanged(); },
+      waitingFor: shot => shot.targetKind === 'npc' ? 'your answer' : shot.target
+    });
     // take the server's copy of NPC fields that shots change (HP, armour, injuries, weapon magazines), keeping the GM's other edits
     async function refreshNpcRows(ids) {
       let data = null;
@@ -1661,6 +1008,7 @@
         if (row.updated_at) it.updated_at = row.updated_at;   // what's here now includes the server's changes
         if (app.editingId === it.id) renderItemBody();
       });
+      await loadNpcCards(ids);
     }
     async function refreshMapRow(id) {
       let data = null;
@@ -1669,9 +1017,6 @@
       m.data.coverDmg = row.data.coverDmg;
       if (app.bm && app.bmFor === m.id) app.bm.setData(m.data);
     }
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && app.aim) { e.preventDefault(); stopMapAim(); } });
-    // right click cancels aiming (and doesn't open the browser menu while aiming)
-    document.addEventListener('contextmenu', e => { if (app.aim) { e.preventDefault(); stopMapAim(); } });
     function mapSelectToken(id) { if (app.bm) app.bm.select({ type: 'token', id }); }
     function mapDeleteSelected() { if (app.bm) app.bm.deleteSelected(); }
     function mapEditSel(key, value) {
@@ -1818,14 +1163,6 @@
       } catch (_) { /* try again next time */ }
     }
 
-    // Search: every typed word has to match the start of a word ("tech" finds Tech, not Medtech;
-    // "fix" finds Fixer; "guild boss" finds "Fixers guild boss").
-    function searchMatch(text, q) {
-      const terms = String(q || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
-      if (!terms.length) return true;
-      const t = String(text || '').toLowerCase();
-      return terms.every(term => new RegExp(`(^|[^a-z0-9])${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(t));
-    }
 
     // ---- NPC cards ----
     function npcHpInfo(d) {
@@ -2047,7 +1384,7 @@
             ${String(d.payout?.other || '').trim() ? `<div class="gig-extra">+ ${escapeHtml(d.payout.other)}</div>` : ''}
             <div class="gig-foot">
               <div class="npc-chips">${loc ? `<span class="chip chip-line">${escapeHtml(loc)}</span>` : ''}${status === 'completed' && String(d.date || '').trim() ? `<span class="chip chip-line">${escapeHtml(d.date)}</span>` : ''}${d.shared === true ? '<span class="chip chip-shared">Shared</span>' : ''}</div>
-              ${done ? '' : `<button type="button" class="gig-done" onclick="event.stopPropagation(); gigComplete('${id}')">&#10003; Complete</button>`}
+              ${done ? '' : `<button type="button" class="btn-outline px-2.5 py-[3px] text-[11px] mr-3" onclick="event.stopPropagation(); gigComplete('${id}')">&#10003; COMPLETE</button>`}
             </div>
           </div>`;
       }).join('')}</div>`;
@@ -2062,59 +1399,6 @@
       showToast(`Gig completed: ${String(it.data.name || '').trim() || 'Untitled gig'}.`);
     }
 
-    // ---------------------------------------------------------------------
-    // Headquarters (No Place Like Home DLC). Effects are short summaries; the DLC has the full text.
-    // Every Improvement and every Upgrade costs 40 HQ IP. HQ IP comes from completed gigs
-    // (the same amount as the gig's IP) plus any adjustments the GM makes.
-    // ---------------------------------------------------------------------
-    const HQ_COST = 40;
-    const HQ_CATALOG = [
-      { key: 'evidence_wall', name: 'Evidence Wall', base: 'Lawmen and Medias get +2 to the investigation skills it lists.', upgrade: 'Lawmen\'s bonus becomes +3. Medias add +1 to their Credibility Rank for the Believability of stories worked up here.' },
-      { key: 'garage', name: 'Garage', base: 'Comes with a Compact Groundcar the crew owns but can\'t sell.', upgrade: 'A Nomad can spend a week of downtime to re-pick their Moto Role Ability choices, if all their vehicles are repaired and running.' },
-      { key: 'lockup', name: 'Lockup', base: 'A soundproofed cell for one prisoner. Breaking out takes BODY 13 or more.', upgrade: 'Holds up to three prisoners. Lawmen get +2 to Interrogation against anyone held a day or longer.' },
-      { key: 'lounge', name: 'Lounge', base: 'Fixers get +2 to the social skills it lists during in-person meetings held here.', upgrade: 'Fixers and Medias get +2 to checks for setting up in-person meetings with their contacts and sources.' },
-      { key: 'medbay', name: 'Medbay', base: 'The crew heal as if their BODY were 2 higher. Medtechs get +2 to First Aid, Paramedic and Surgery.', upgrade: 'Medtechs can Upgrade, Fabricate and Invent street drugs with Science (Chemistry), as a Maker would.' },
-      { key: 'morale_boost', name: 'Morale Boost', base: 'Monthly Lifestyle costs 50eb less per crew member.', tiers: [
-        '1d6/2 Humanity back each month',
-        'Heal as if BODY were 1 higher (stacks with Medbay)',
-        '+1 LUCK',
-        '1d6 Humanity back each month (replaces tier 1)',
-        'Fixers +2 to Trading for pay raises; everyone else can haggle 20%',
-        'Hustles: roll twice, keep either result',
-        'Another +1 LUCK',
-        'Hustles: roll twice, collect both (replaces tier 6)',
-        '2d6, keep the highest, Humanity back each month (replaces tier 4)',
-        'A custom benefit worked out with the GM'
-      ] },
-      { key: 'rent_reduction', name: 'Rent Reduction', base: 'Rent drops one category on the Real Estate table (corp-provided rows skipped). A Cube Hotel room drops to 100eb a month. No effect on rent-free HQs.', upgrade: 'One more bed (a room with GM approval) at no extra housing cost. Can be taken again, up to double the original beds.', maxUpgrades: 20 },
-      { key: 'server_room', name: 'Server Room', base: 'The HQ gets its own NET Architecture, with 20,000eb of Home Security 2045 defenses to spend on it. No resale; unspent eb is lost.', upgrade: 'Netrunners can Upgrade, Fabricate and Invent cyberdecks, hardware and programs as a Maker, using Interface as their Expertise.' },
-      { key: 'studio', name: 'Studio', base: 'Rockerboys get +2 to the artistic skills it lists while working here.', upgrade: 'A Rockerboy can spend downtime weeks polishing one project for stacking +2s. A natural 1 on a related check wipes them.' },
-      { key: 'training_area', name: 'Training Area', base: 'Spend a week drilling one listed combat or athletic skill for +1 until the next mission\'s IP award.', upgrade: 'Solos drill two skills at once.' },
-      { key: 'workshop', name: 'Workshop', base: 'When a Tech uses Upgrade, Fabrication or Invention Expertise here, they bank the same time on a second project.', upgrade: 'A third project at once.' },
-      { key: 'workstation', name: 'Workstation', base: 'One Exec Team Member becomes a full crew member, earning IP and a pay share while the Workstation stays.', upgrade: 'That Team Member stays loyal no matter what and only leaves if betrayed. If an upgraded Workstation is lost, restoring it comes before any other spending, or they leave.' }
-    ];
-    const hqDef = key => HQ_CATALOG.find(x => x.key === key) || null;
-    const hqMaxUpgrades = def => def.tiers ? def.tiers.length : (def.maxUpgrades || 1);
-    // what one installed Improvement does at its level, as HTML lines
-    function hqEffectHtml(def, level) {
-      const lv = Math.max(0, Number(level) || 0);
-      const base = `<p class="hq-fx"><b>Base</b>${escapeHtml(def.base)}</p>`;
-      if (def.tiers) {
-        return base + (lv ? `<ol class="hq-tiers">${def.tiers.slice(0, lv).map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ol>` : '')
-          + (lv < def.tiers.length ? `<p class="hq-fx is-next"><b>Next</b>${escapeHtml(def.tiers[lv])}</p>` : '');
-      }
-      if (def.maxUpgrades > 1) {
-        return base + `<p class="hq-fx ${lv ? '' : 'is-next'}"><b>${lv ? `Upgraded ×${lv}` : 'Upgrade'}</b>${escapeHtml(def.upgrade)}</p>`;
-      }
-      return base + `<p class="hq-fx ${lv ? '' : 'is-next'}"><b>${lv ? 'Upgraded' : 'Upgrade'}</b>${escapeHtml(def.upgrade)}</p>`;
-    }
-    function hqLevelLabel(def, level) {
-      const lv = Math.max(0, Number(level) || 0);
-      if (!lv) return 'Base';
-      if (def.tiers) return `Tier ${lv}/${def.tiers.length}`;
-      if (def.maxUpgrades > 1) return `+${lv} bed${lv === 1 ? '' : 's'}`;
-      return 'Upgraded';
-    }
 
     function hqIpInfo() {
       const hq = hqItem();
@@ -2156,11 +1440,11 @@
             ${isOwned ? hqEffectHtml(def, level) : `<p class="hq-fx"><b>Base</b>${escapeHtml(def.base)}</p><p class="hq-fx is-next"><b>${def.tiers ? 'Upgrades' : 'Upgrade'}</b>${escapeHtml(def.tiers ? `${def.tiers.length} tiers, starting with: ${def.tiers[0]}` : def.upgrade)}</p>`}
             <div class="hq-foot">
               ${isOwned
-                ? `${canUp ? `<button type="button" class="hq-btn" onclick="hqUpgrade('${k}')">&#9650; Upgrade · ${HQ_COST}</button>` : '<span class="hq-max">Fully upgraded</span>'}
+                ? `${canUp ? `<button type="button" class="btn-outline px-2.5 py-[3px] text-[11px]" onclick="hqUpgrade('${k}')">&#9650; UPGRADE · ${HQ_COST}</button>` : '<span class="hq-max">Fully upgraded</span>'}
                    <span class="hq-foot-gap"></span>
                    ${level ? `<button type="button" class="hq-mini" onclick="hqDowngrade('${k}')" title="Undo the last upgrade (refunds ${HQ_COST} HQ IP)">&#9660;</button>` : ''}
                    <button type="button" class="hq-mini" onclick="hqRemove('${k}')" title="Remove (refunds what it cost)" aria-label="Remove ${escapeHtml(def.name)}">&#10005;</button>`
-                : `<button type="button" class="hq-btn" onclick="hqAdd('${k}')">+ Add · ${HQ_COST}</button>`}
+                : `<button type="button" class="btn-outline px-2.5 py-[3px] text-[11px]" onclick="hqAdd('${k}')">+ ADD · ${HQ_COST}</button>`}
             </div>
           </div>`;
       };
@@ -2263,8 +1547,9 @@
             </div>
           </div>
         </div>
-        ${fieldHtml('Description', 'description', d.description, { type: 'textarea', rows: 4 })}
-        ${fieldHtml('GM notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}`;
+        ${boxHtml('Notes', `
+          ${fieldHtml('Description', 'description', d.description, { type: 'textarea', rows: 4 })}
+          ${fieldHtml('GM notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}`)}`;
     }
 
     // ---- Create / delete ----
@@ -2366,6 +1651,7 @@
       }
       if (app.saveFailed[id]) { delete app.saveFailed[id]; showToast(`${itemName(it)} saved.`); }
       if (id === app.editingId) setSaveState('SAVED', true);
+      if (it.kind === 'npc') loadNpcCards([id]);
       notifyPlayers();
       saveCache();
       settleSave(id, true);
@@ -2383,6 +1669,7 @@
       } else {
         it.data = row.data && typeof row.data === 'object' ? row.data : {};
         it.updated_at = row.updated_at; it.sort_order = row.sort_order;
+        if (it.kind === 'npc') loadNpcCards([it.id]);
         if (app.editingId === it.id) { setSaveState(''); renderItemBody(); }
         showToast(`${itemName(it)} was changed somewhere else, so your last edit wasn't saved. Showing the newer version.`, true);
       }
@@ -2542,6 +1829,8 @@
         </div>`;
     }
     // ---- Read-only views (NPCs, locations) ----
+    // a sub-box only when something is in it
+    const readBox = (title, inner) => inner ? boxHtml(title, inner) : '';
     function readText(label, text) {
       const t = String(text || '').trim();
       return t ? `<div class="f-field"><span class="f-label">${label}</span><div class="read-text">${escapeHtml(t)}</div></div>` : '';
@@ -2553,7 +1842,7 @@
       const st = d.stats || {};
       const stats = STATS.filter(s => st[s] != null && st[s] !== '');
       const skills = (Array.isArray(d.skills) ? d.skills : []).filter(s => String(s.name || '').trim());
-      const weapons = npcMapWeapons(d);
+      const weapons = npcCards(id);
       const injuries = (Array.isArray(d.injuries) ? d.injuries : []).filter(x => x && x.injuryId);
       const foundAt = locItems().filter(l => Array.isArray(l.data.npcIds) && l.data.npcIds.includes(id));
       const sub = [d.role, d.faction].map(x => String(x || '').trim()).filter(Boolean).map(escapeHtml).join(' · ');
@@ -2570,14 +1859,12 @@
             ${d.sheetId ? `<div><a class="btn-outline f-open" href="${escapeHtml(withParam(getSheetUrl(), 'open', d.sheetId))}" target="_blank" rel="noopener">OPEN ${escapeHtml(String(sheetName).toUpperCase())}</a></div>` : ''}
           </div>
         </div>
-        ${stats.length ? `<div class="stat-grid read-stats">${stats.map(s => `<div class="stat-cell"><span>${s}</span><b>${escapeHtml(st[s])}</b></div>`).join('')}</div>` : ''}
-        ${skills.length ? `<div class="f-field"><span class="f-label">Skills</span><div class="npc-chips">${skills.map(s => `<span class="chip chip-line">${escapeHtml(s.name)}${s.value != null && s.value !== '' ? ` <b>${escapeHtml(s.value)}</b>` : ''}</span>`).join('')}</div></div>` : ''}
-        ${weapons.length ? `<div class="f-field"><span class="f-label">Weapons</span><ul class="read-rows">${weapons.map(w => `<li><b>${escapeHtml(w.name)}</b>${[`ATK ${w.modes.length ? w.modes[0].atk : w.atk}`, w.dmg, w.rof ? `ROF ${w.rof}` : '', w.ammo ? `MAG ${w.mag.split('/')[1]}` : '', w.loaded ? w.loaded : '', w.modes.length ? `AUTOFIRE ×${w.modes[1].mult}` : ''].filter(Boolean).map(c => `<span class="chip chip-line">${escapeHtml(c)}</span>`).join('')}${w.notes ? `<small>${escapeHtml(w.notes)}</small>` : ''}</li>`).join('')}</ul></div>` : ''}
-        ${injuries.length ? `<div class="f-field"><span class="f-label">Critical injuries</span><div class="npc-chips">${injuries.map(x => `<span class="chip chip-line">${escapeHtml(injuryName(x))}</span>`).join('')}</div></div>` : ''}
-        ${readText('Cyberware &amp; gear', d.gear)}
-        ${readText('Notes for players', d.publicNotes)}
-        ${readText('GM notes', d.notes)}
-        ${foundAt.length ? `<div class="f-field"><span class="f-label">Found at</span><div class="npc-chips">${foundAt.map(l => `<button type="button" class="chip chip-btn" onclick="openItem('${escapeHtml(l.id)}')">${escapeHtml(String(l.data.name || '').trim() || 'Unnamed location')}</button>`).join('')}</div></div>` : ''}
+        ${stats.length ? `${boxHtml('Stats', `<div class="stat-grid read-stats">${stats.map(s => `<div class="stat-cell"><span>${s}</span><b>${escapeHtml(st[s])}</b></div>`).join('')}</div>`)}` : ''}
+        ${skills.length ? `${boxHtml('Skills', `<div class="npc-chips">${skills.map(s => `<span class="chip chip-line">${escapeHtml(s.name)}${s.value != null && s.value !== '' ? ` <b>${escapeHtml(s.value)}</b>` : ''}</span>`).join('')}</div>`)}` : ''}
+        ${weapons.length ? `${boxHtml('Weapons', `<ul class="read-rows">${weapons.map(w => `<li><b>${escapeHtml(w.name)}</b>${[`ATK ${w.modes.length ? w.modes[0].atk : w.atk}`, w.dmg, w.rof ? `ROF ${w.rof}` : '', w.ammo ? `MAG ${w.mag.split('/')[1]}` : '', w.loaded ? w.loaded : '', w.modes.length ? `AUTOFIRE ×${w.modes[1].mult}` : ''].filter(Boolean).map(c => `<span class="chip chip-line">${escapeHtml(c)}</span>`).join('')}${w.notes ? `<small>${escapeHtml(w.notes)}</small>` : ''}</li>`).join('')}</ul>`)}` : ''}
+        ${injuries.length ? `${boxHtml('Critical injuries', `<div class="npc-chips">${injuries.map(x => `<span class="chip chip-line">${escapeHtml(injuryName(x))}</span>`).join('')}</div>`)}` : ''}
+        ${readBox('Notes', readText('Cyberware &amp; gear', d.gear) + readText('Notes for players', d.publicNotes) + readText('GM notes', d.notes))}
+        ${foundAt.length ? `${boxHtml('Found at', `<div class="npc-chips">${foundAt.map(l => `<button type="button" class="chip chip-btn" onclick="openItem('${escapeHtml(l.id)}')">${escapeHtml(String(l.data.name || '').trim() || 'Unnamed location')}</button>`).join('')}</div>`)}` : ''}
         ${npcLinksFieldHtml(n)}`;
     }
     function locViewHtml(l) {
@@ -2594,12 +1881,8 @@
             ${d.archId ? `<div><a class="btn-outline f-open" href="${escapeHtml(withParam(DEFAULT_NET_URL, 'open', d.archId))}" target="_blank" rel="noopener">OPEN ${escapeHtml(String(archName).toUpperCase())}</a></div>` : ''}
           </div>
         </div>
-        ${here.length ? `<div class="f-field"><span class="f-label">NPCs here</span><div class="npc-chips">${here.map(n => `<button type="button" class="chip chip-btn" onclick="openItem('${escapeHtml(n.id)}')">${escapeHtml(String(n.data.name || '').trim() || 'Unnamed NPC')}</button>`).join('')}</div></div>` : ''}
-        ${readText('Description', d.description)}
-        ${readText('GM notes', d.notes)}`;
-    }
-    function boxHtml(title, inner, meta) {
-      return `<div class="dark-box"><div class="sub-section-bar"><span>${title}</span>${meta ? `<span class="sub-section-bar-meta">${meta}</span>` : ''}</div><div class="p-2.5 space-y-2">${inner}</div></div>`;
+        ${here.length ? `${boxHtml('NPCs here', `<div class="npc-chips">${here.map(n => `<button type="button" class="chip chip-btn" onclick="openItem('${escapeHtml(n.id)}')">${escapeHtml(String(n.data.name || '').trim() || 'Unnamed NPC')}</button>`).join('')}</div>`)}` : ''}
+        ${readBox('Notes', readText('Description', d.description) + readText('GM notes', d.notes))}`;
     }
     function renderItemBody() {
       const it = findItem(app.editingId);
@@ -2622,7 +1905,7 @@
       const types = w.caliber ? window.CPCombat.ammoTypesFor(w.caliber) : [];
       const ammoOpts = [['', w.caliber ? 'Ammo' : 'No ammo']].concat((w.ammo && !types.includes(w.ammo) ? [w.ammo] : []).concat(types).map(t => [t, t]));
       const opts = (list, v) => list.map(([k, l]) => `<option value="${escapeHtml(k)}" ${String(v ?? '') === String(k) ? 'selected' : ''}>${escapeHtml(l)}</option>`).join('');
-      return `<div class="space-y-1.5 pb-2 border-0 border-b border-dashed border-gray-300 last-of-type:border-b-0">
+      return `<div class="space-y-1.5 pb-2 border-0 border-b border-solid border-gray-300 last-of-type:border-b-0">
           <div class="grid grid-cols-[minmax(0,1fr)_76px_52px_22px] gap-1.5 items-center">
             <input class="field-input" type="text" data-f="weapons.${i}.name" value="${escapeHtml(w.name ?? '')}" placeholder="Weapon" aria-label="Weapon" />
             <input class="field-input text-center" type="text" data-f="weapons.${i}.damage" value="${escapeHtml(w.damage ?? '')}" placeholder="3d6" aria-label="Damage" />
@@ -2702,9 +1985,10 @@
             <option value="">+ INJURY</option>
             ${CRIT_INJURIES.filter(c => !(Array.isArray(d.injuries) ? d.injuries : []).some(x => x && x.injuryId === c[0])).map(c => `<option value="${c[0]}">${escapeHtml(c[1])} (${c[2]})</option>`).join('')}
           </select>`)}
-        ${fieldHtml('Cyberware &amp; gear', 'gear', d.gear, { type: 'textarea', rows: 2 })}
-        ${fieldHtml('Notes for players', 'publicNotes', d.publicNotes, { type: 'textarea', rows: 3 })}
-        ${fieldHtml('GM notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}
+        ${boxHtml('Notes', `
+          ${fieldHtml('Cyberware &amp; gear', 'gear', d.gear, { type: 'textarea', rows: 2 })}
+          ${fieldHtml('Notes for players', 'publicNotes', d.publicNotes, { type: 'textarea', rows: 3 })}
+          ${fieldHtml('GM notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}`)}
         ${foundAt.length ? boxHtml('Found at', `<div class="npc-chips">${foundAt.map(l => `<button type="button" class="chip chip-btn" onclick="openItem('${escapeHtml(l.id)}')">${escapeHtml(String(l.data.name || '').trim() || 'Unnamed location')}</button>`).join('')}</div>`) : ''}`;
     }
     function locFormHtml(d) {
@@ -2730,8 +2014,9 @@
         ${boxHtml('NPCs here', npcs.length
           ? `<div class="npc-chips">${npcs.map(n => `<label class="pick ${ids.includes(n.id) ? 'is-on' : ''}"><input type="checkbox" ${ids.includes(n.id) ? 'checked' : ''} onchange="locToggleNpc('${escapeHtml(n.id)}', this.checked)" />${escapeHtml(String(n.data.name || '').trim() || 'Unnamed NPC')}</label>`).join('')}</div>`
           : '<p class="empty-note">No NPCs in this campaign yet.</p>', ids.filter(x => npcs.some(n => n.id === x)).length || '')}
-        ${fieldHtml('Description', 'description', d.description, { type: 'textarea', rows: 4 })}
-        ${fieldHtml('GM notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}`;
+        ${boxHtml('Notes', `
+          ${fieldHtml('Description', 'description', d.description, { type: 'textarea', rows: 4 })}
+          ${fieldHtml('GM notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}`)}`;
     }
     function gigFormHtml(d) {
       const locs = locItems();
@@ -2757,8 +2042,9 @@
             ${fieldHtml('IP', 'payout.ip', p.ip, { num: true, min: 0 })}
             ${fieldHtml('Other rewards', 'payout.other', p.other, { wrap: 'f-wide' })}
           </div>`)}
-        ${fieldHtml('Brief for players', 'brief', d.brief, { type: 'textarea', rows: 4 })}
-        ${fieldHtml('GM notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}`;
+        ${boxHtml('Notes', `
+          ${fieldHtml('Brief for players', 'brief', d.brief, { type: 'textarea', rows: 4 })}
+          ${fieldHtml('GM notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}`)}`;
     }
     function getPath(obj, path) {
       return String(path).split('.').reduce((o, k) => (o != null && typeof o === 'object' ? o[k] : undefined), obj);
@@ -2950,294 +2236,6 @@
       loadCharacters(true);
       refreshAccountTheme(); // picks up a theme change made on the sheet in another tab or site
     });
-
-    // ---------- Dropdowns: the same custom menus as the character sheet ----------
-    // (copied from the sheet's enhanceSelect / syncCustomSelect, plus type-to-search). Every <select> the
-    // page draws is turned into one automatically; the real <select> stays underneath and fires 'change'.
-    let activeOpenCpMenu = null;
-    function closeAllCustomSelects() {
-      document.querySelectorAll('.cp-select-wrap.open').forEach(w => w.classList.remove('open'));
-      document.querySelectorAll('.cp-select-menu.open').forEach(m => m.classList.remove('open'));
-      activeOpenCpMenu = null;
-    }
-
-    document.addEventListener('click', (e) => {
-      if (!e.target.closest('.cp-select-wrap') && !e.target.closest('.cp-select-menu')) closeAllCustomSelects();
-    });
-    window.addEventListener('resize', () => {
-      if (window.cpSearchHold && window.cpSearchHold()) return;
-      closeAllCustomSelects();
-    });
-    window.addEventListener('scroll', (e) => {
-      if (window.cpSearchHold && window.cpSearchHold()) return;
-      if (activeOpenCpMenu && e.target !== activeOpenCpMenu && !activeOpenCpMenu.contains(e.target)) closeAllCustomSelects();
-    }, { capture: true, passive: true });
-
-    function syncCustomSelect(selectEl) {
-      if (!selectEl || !selectEl._cpWrap) return;
-      const btn = selectEl._cpBtn;
-      const menu = selectEl._cpMenu;
-      const selectedOpt = selectEl.options[selectEl.selectedIndex];
-      btn.textContent = selectedOpt ? selectedOpt.textContent : '';
-      btn.disabled = Boolean(selectEl.disabled);
-
-      menu.innerHTML = '';
-      Array.from(selectEl.children).forEach(child => {
-        if (child.tagName === 'OPTGROUP') {
-          const lbl = document.createElement('div');
-          lbl.className = 'cp-select-group-label';
-          lbl.textContent = child.label;
-          menu.appendChild(lbl);
-
-          Array.from(child.children).forEach(opt => {
-            menu.appendChild(buildCustomSelectItem(selectEl, opt));
-          });
-        } else if (child.tagName === 'OPTION') {
-          menu.appendChild(buildCustomSelectItem(selectEl, child));
-        }
-      });
-    }
-
-    function buildCustomSelectItem(selectEl, opt) {
-      const item = document.createElement('div');
-      item.className = 'cp-select-item';
-      if (opt.selected) item.classList.add('selected');
-      if (opt.disabled) item.classList.add('disabled');
-      item.textContent = opt.textContent;
-      item.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (opt.disabled) return;
-        selectEl.value = opt.value;
-        selectEl.dispatchEvent(new Event('change', { bubbles: true }));
-        closeAllCustomSelects();
-      });
-      return item;
-    }
-
-    function enhanceSelect(selectEl) {
-      if (!selectEl) return;
-      if (selectEl._cpWrap) {
-        syncCustomSelect(selectEl);
-        return;
-      }
-
-      const wrap = document.createElement('div');
-      wrap.className = 'cp-select-wrap';
-      if (selectEl.classList.contains('flex-1')) wrap.classList.add('flex-1', 'min-w-0');
-      if (selectEl.classList.contains('w-24')) wrap.classList.add('w-24', 'shrink-0');
-      if (selectEl.classList.contains('w-28')) wrap.classList.add('w-28', 'shrink-0');
-
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'cp-select-btn';
-
-      const menu = document.createElement('div');
-      menu.className = 'cp-select-menu';
-      document.body.appendChild(menu);
-
-      selectEl.classList.add('hidden');
-      selectEl.parentNode.insertBefore(wrap, selectEl);
-      wrap.appendChild(btn);
-      wrap.appendChild(selectEl);
-
-      selectEl._cpWrap = wrap;
-      selectEl._cpBtn = btn;
-      selectEl._cpMenu = menu;
-
-      selectEl.addEventListener('change', () => {
-        syncCustomSelect(selectEl);
-      });
-
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (btn.disabled) return;
-        const isAlreadyOpen = wrap.classList.contains('open');
-        closeAllCustomSelects();
-        if (!isAlreadyOpen) {
-          syncCustomSelect(selectEl);
-          const rect = btn.getBoundingClientRect();
-          const isMobile = window.innerWidth < 640;
-          const viewportPad = 8;
-          const desiredMin = isMobile ? Math.max(rect.width, window.innerWidth - viewportPad * 2) : Math.max(rect.width, 280);
-          const finalWidth = Math.min(desiredMin, window.innerWidth - viewportPad * 2);
-          menu.style.width = `${finalWidth}px`;
-          menu.style.minWidth = `${finalWidth}px`;
-          menu.style.maxWidth = `${window.innerWidth - viewportPad * 2}px`;
-          menu.style.left = isMobile
-            ? `${viewportPad}px`
-            : `${Math.max(viewportPad, Math.min(rect.left, window.innerWidth - finalWidth - viewportPad))}px`;
-          const spaceBelow = window.innerHeight - rect.bottom;
-          if (spaceBelow < 200 && rect.top > 220) {
-            menu.style.top = 'auto';
-            menu.style.bottom = `${window.innerHeight - rect.top + 3}px`;
-          } else {
-            menu.style.bottom = 'auto';
-            menu.style.top = `${rect.bottom + 3}px`;
-          }
-          wrap.classList.add('open');
-          menu.classList.add('open');
-          activeOpenCpMenu = menu;
-        }
-      });
-
-      syncCustomSelect(selectEl);
-    }
-
-    function enhanceAllSelects(root = document) {
-      root.querySelectorAll('select').forEach(sel => {
-        enhanceSelect(sel);
-        if (sel._cpWrap && sel.classList.contains('w-full')) {
-          sel._cpWrap.classList.add('w-full');
-        }
-      });
-    }
-
-    // the portals redraw with innerHTML: dress up any <select> that appears, and drop menus whose select is gone
-    new MutationObserver(muts => {
-      let added = false;
-      muts.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && (n.tagName === 'SELECT' || n.querySelector?.('select'))) added = true; }));
-      if (added) enhanceAllSelects(document);
-      document.querySelectorAll('body > .cp-select-menu').forEach(menu => {
-        if (![...document.querySelectorAll('select')].some(sel => sel._cpMenu === menu)) menu.remove();
-      });
-    }).observe(document.body, { childList: true, subtree: true });
-    enhanceAllSelects(document);
-
-    // ---------- Type to search in the dropdowns ----------
-    (function () {
-      const touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
-      const openMenu = () => document.querySelector('.cp-select-menu.open');
-      const openBtn = () => document.querySelector('.cp-select-wrap.open > .cp-select-btn');
-      const shown = (menu) => [...menu.querySelectorAll('.cp-select-item:not(.disabled)')].filter(el => !el.hidden);
-
-      // the resize/scroll handlers ask this, so the phone keyboard opening doesn't close the list
-      window.cpSearchHold = function () {
-        const el = document.activeElement;
-        if (!touch || !el || !el.classList.contains('cp-select-search')) return false;
-        fitAboveKeyboard(el.closest('.cp-select-menu'));
-        return true;
-      };
-      function fitAboveKeyboard(menu) {
-        const vv = window.visualViewport;
-        if (!menu || !vv) return;
-        Object.assign(menu.style, { left: '8px', width: `${vv.width - 16}px`, minWidth: '0', maxWidth: `${vv.width - 16}px`, top: `${vv.offsetTop + 8}px`, bottom: 'auto', maxHeight: `${Math.min(320, vv.height - 16)}px` });
-      }
-      window.visualViewport?.addEventListener('resize', () => window.cpSearchHold());
-
-      function highlight(menu, item) {
-        menu.querySelectorAll('.cp-select-item.is-active').forEach(el => el.classList.remove('is-active'));
-        if (item) { item.classList.add('is-active'); item.scrollIntoView({ block: 'nearest' }); }
-      }
-      function filter(menu) {
-        const words = menu.querySelector('.cp-select-search').value.toLowerCase().split(/\s+/).filter(Boolean);
-        let group = '', label = null, any = false;
-        const above = menu.dataset.above === '1';
-        [...menu.children].forEach(el => {
-          if (el.classList.contains('cp-select-group-label')) {
-            label = el; el.hidden = true; group = el.textContent.toLowerCase();
-          } else if (el.classList.contains('cp-select-item')) {
-            const text = `${group} ${el.textContent.toLowerCase()}`;
-            el.hidden = !words.every(w => text.includes(w));
-            if (!el.hidden) { any = true; if (label) label.hidden = false; }
-          }
-        });
-        menu.querySelector('.cp-select-none').hidden = any;
-        highlight(menu, words.length ? shown(menu)[0] : null);
-        const btn = openBtn();
-        if (above && btn && !(touch && document.activeElement?.classList.contains('cp-select-search'))) {
-          menu.style.top = `${Math.max(6, btn.getBoundingClientRect().top - menu.offsetHeight - 3)}px`;
-          menu.style.bottom = 'auto';
-        }
-      }
-      function ensureSearch(menu) {
-        let input = menu.querySelector('.cp-select-search');
-        if (input) return input;
-        const btn = openBtn();
-        menu.style.maxHeight = '';
-        menu.style.width = `${menu.offsetWidth}px`; // keep the width steady while filtering
-        menu.dataset.above = btn && menu.getBoundingClientRect().top < btn.getBoundingClientRect().top ? '1' : '0';
-        input = document.createElement('input');
-        input.type = 'text';
-        input.className = 'cp-select-search sticky top-0 z-[3] block box-border w-full h-[34px] max-sm:h-[40px] m-0 px-2 py-0 border-0 border-b-2 border-solid border-netred-crimson rounded-none outline-none shadow-none bg-inherit text-black font-mono text-[11px] font-bold leading-[1.3] placeholder:text-black/35 [.theme-dark_&]:text-[#e9e9ec] [.theme-dark_&]:placeholder:text-[#e9e9ec]/35'; // same look as the list items (Tailwind)
-        input.placeholder = 'Type to search\u2026';
-        input.autocomplete = 'off';
-        input.spellcheck = false;
-        input.setAttribute('data-no-autosave', 'true');
-        input.setAttribute('aria-label', 'Search this list');
-        input.addEventListener('input', (e) => { e.stopPropagation(); filter(menu); });
-        input.addEventListener('change', (e) => e.stopPropagation());
-        input.addEventListener('click', (e) => e.stopPropagation());
-        input.addEventListener('focus', () => window.cpSearchHold());
-        const none = document.createElement('div');
-        none.className = 'cp-select-none';
-        none.textContent = 'No matches';
-        none.hidden = true;
-        menu.prepend(input);
-        menu.append(none);
-        return input;
-      }
-
-      new MutationObserver(muts => muts.forEach(m => {
-        const menu = m.target;
-        if (!menu.classList?.contains('cp-select-menu')) return;
-        const open = menu.classList.contains('open');
-        const wasOpen = String(m.oldValue || '').split(' ').includes('open');
-        if (!open || wasOpen) return;
-        const input = ensureSearch(menu);
-        // on phones the keyboard only comes up if you tap the search box
-        if (!touch) input.focus({ preventScroll: true });
-      })).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
-
-      function close(refocus) {
-        const btn = openBtn();
-        closeAllCustomSelects();
-        if (refocus && btn) btn.focus({ preventScroll: true });
-      }
-
-      window.addEventListener('keydown', (e) => {
-        if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
-        let menu = openMenu();
-        const printable = e.key.length === 1 && e.key !== ' ';
-        const t = e.target;
-        if (!menu) {
-          // typing on a closed, focused dropdown opens it
-          if (!printable || !t.classList?.contains('cp-select-btn') || t.disabled) return;
-          e.preventDefault(); e.stopPropagation();
-          t.click();
-          menu = openMenu();
-          if (!menu) return;
-          const input = ensureSearch(menu);
-          input.value = e.key;
-          input.focus({ preventScroll: true });
-          filter(menu);
-          return;
-        }
-        const input = ensureSearch(menu);
-        if (t !== input && t.matches?.('input, textarea')) return;
-        if (e.key === 'Tab') { close(true); return; }
-        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); return; }
-        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-          e.preventDefault(); e.stopPropagation();
-          const list = shown(menu);
-          const at = list.findIndex(el => el.classList.contains('is-active'));
-          const next = at < 0 ? 0 : (at + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length;
-          highlight(menu, list[next]);
-          return;
-        }
-        if (e.key === 'Enter') {
-          e.preventDefault(); e.stopPropagation();
-          const item = menu.querySelector('.cp-select-item.is-active:not([hidden])');
-          if (item) { const btn = openBtn(); item.click(); btn?.focus({ preventScroll: true }); }
-          return;
-        }
-        if (printable && t !== input) {
-          e.preventDefault(); e.stopPropagation();
-          input.value += e.key;
-          input.focus({ preventScroll: true });
-          filter(menu);
-        }
-      }, true);
-    })();
 
     function init() {
       syncThemeToggle();
