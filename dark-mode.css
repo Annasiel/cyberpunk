@@ -580,7 +580,6 @@ html.theme-dark .item-search.field-input:where(body:is(.page-portal,.page-player
 html.theme-dark .item-body:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) .field-input:focus { background-color: #2b1517; }
 html.theme-dark #pdInput:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background-color: #202026; }
 html.theme-dark .chip-shared:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: transparent; color: #4ade80; outline-color: #4ade80; }
-html.theme-dark .pick.share-pick.is-on:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #15803d; border-color: #15803d; color: #fff; }
 html.theme-dark .char-card.is-static:hover:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { border-color: #3a3a42; box-shadow: 3px 3px 0 #000; }
 html.theme-dark .img-frame.is-static:hover:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #000; }
 html.theme-dark .gig-card:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #18181c; border-color: #3a3a42; color: #e9e9ec; box-shadow: 3px 3px 0 #000; }
@@ -770,6 +769,7 @@ html.theme-dark .bm-cover:where(body.page-portal, body.page-player, body.page-po
 html.theme-dark .bm-label:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #e9e9ec; stroke: #1b1b20; }
 html.theme-dark .bm-label.is-sel:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #ff4d52; }
 html.theme-dark .bm-token:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-tok-body { stroke: #1b1b20; }
+html.theme-dark .bm-token.can-target:hover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-tok-body { stroke: #ff4d52; }
 html.theme-dark .bm-token:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-tok-body.is-black { stroke: #9a9aa3; }
 html.theme-dark .bm-token.is-mine:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-tok-body,
 html.theme-dark .bm-token.is-hidden:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-tok-body { stroke: #e9e9ec; }

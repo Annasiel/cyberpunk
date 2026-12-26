@@ -114,6 +114,7 @@
       <div class="section-bar">
         <div class="section-bar-title"><span id="itemTitle">NPC</span><span id="itemSave" class="item-save" aria-live="polite"></span></div>
         <div class="section-bar-meta">
+          <button type="button" id="itemShareBtn" onclick="toggleItemShared()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember" aria-pressed="false" style="display:none">SHOW</button>
           <button type="button" id="itemEditBtn" onclick="setItemMode('edit')" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember">EDIT</button>
           <button type="button" id="itemCloseBtn" onclick="closeItem()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember" aria-label="Close">&#10005; CLOSE</button>
           <button type="button" id="itemDeleteBtn" onclick="deleteItem()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember">DELETE</button>
@@ -871,7 +872,7 @@
       const STATE_PCT = { ok: 1, hurt: .7, serious: .35, down: 0 };
 
       function create(host, opts) {
-        const o = Object.assign({ editable: false, cell: 32, tokenInfo: () => ({}), canMove: () => false, onChange() {}, onMove() {}, onSelect() {} }, opts || {});
+        const o = Object.assign({ editable: false, cell: 32, tokenInfo: () => ({}), canMove: () => false, canTarget: () => false, onChange() {}, onMove() {}, onSelect() {}, onTarget() {} }, opts || {});
         host.innerHTML = '<div class="bm-scroll"><svg class="bm-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Battlemap"></svg></div>';
         const scroller = host.querySelector('.bm-scroll');
         const svg = host.querySelector('svg');
@@ -932,7 +933,7 @@
             if (Number(info.hpMax) > 0) pct = Math.max(0, Math.min(1, (Number(info.hp) || 0) / Number(info.hpMax)));
             else if (info.hpState && info.hpState in STATE_PCT) pct = STATE_PCT[info.hpState];
             const down = pct === 0;
-            out.push(`<g data-token="${esc(t.id)}" class="bm-token${on ? ' is-sel' : ''}${t.hidden ? ' is-hidden' : ''}${info.mine ? ' is-mine' : ''}${down ? ' is-down' : ''}${o.canMove(t) ? ' can-move' : ''}">
+            out.push(`<g data-token="${esc(t.id)}" class="bm-token${on ? ' is-sel' : ''}${t.hidden ? ' is-hidden' : ''}${info.mine ? ' is-mine' : ''}${down ? ' is-down' : ''}${o.canMove(t) ? ' can-move' : ''}${tool === 'target' && o.canTarget(t) ? ' can-target' : ''}">
               <title>${esc(name)}${Number(info.hpMax) > 0 ? ` · ${Number(info.hp) || 0}/${Number(info.hpMax)} HP` : ''}${t.hidden ? ' · hidden from players' : ''}</title>
               ${on ? shapeSvg(t.shape || defaultShape(t.kind), cx, cy, r + 2, 'class="bm-ring"') : ''}
               ${shapeSvg(t.shape || defaultShape(t.kind), cx, cy, r, `fill="${col}" class="bm-tok-body${col === COLORS.black ? ' is-black' : ''}"`)}
@@ -974,6 +975,12 @@
           const p = cellAt(e);
           const tokEl = e.target.closest('[data-token]'), shapeEl = e.target.closest('[data-shape]'), labelEl = e.target.closest('[data-label]');
           if (tool !== 'ruler') ruler = null;
+          if (tool === 'target') {
+            // aiming: a click on a token that can be targeted picks it; anything else is ignored
+            const t = tokEl && byId(data.tokens, tokEl.dataset.token);
+            if (t && o.canTarget(t)) o.onTarget(t);
+            return;
+          }
           if (tool === 'ruler') {
             ruler = { a: clampCell(p), b: clampCell(p) };
             drag = { kind: 'ruler' };
@@ -1198,9 +1205,7 @@
       const m = currentMap(); const el = document.getElementById('mapBarMeta');
       if (!m || !el) return;
       const btn = 'class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember"';
-      el.innerHTML = `${m.data.live === true
-          ? `<button type="button" onclick="setMapLive(false)" class="map-live is-on" title="Players can see this map">&#9679; LIVE</button>`
-          : `<button type="button" onclick="setMapLive(true)" class="map-live">SHOW TO PLAYERS</button>`}
+      el.innerHTML = `${shareBtnHtml(m.data.live === true, `setMapLive(${m.data.live !== true})`)}
         <button type="button" onclick="newMap()" ${btn}>+ NEW</button>
         <button type="button" onclick="renameMap()" ${btn}>RENAME</button>
         <button type="button" onclick="deleteMap()" ${btn}>DELETE</button>`;
@@ -2044,11 +2049,35 @@
       if (focusName) setTimeout(() => document.querySelector('#itemBody [data-f="name"]')?.focus(), 0);
       loadPickLists();
     }
+    // "SHOW" (black) / "SHARED" (green) toggle used in every title bar that shares something with players
+    const SHARE_KINDS = { npc: true, location: true, gig: true };
+    function shareBtnClass(on) {
+      return `${on ? 'bg-netred-shared hover:bg-netred-sharedDark' : 'bg-netred-border hover:bg-netred-ember'} text-white px-2 py-0.5 text-[11px] font-black uppercase`;
+    }
+    function shareBtnHtml(on, onclick) {
+      return `<button type="button" onclick="${onclick}" class="${shareBtnClass(on)}" aria-pressed="${on}" title="${on ? 'Players can see this. Click to hide it.' : 'Players can\'t see this. Click to show it.'}">${on ? 'SHARED' : 'SHOW'}</button>`;
+    }
+    function toggleItemShared() {
+      const it = findItem(app.editingId); if (!it || !SHARE_KINDS[it.kind]) return;
+      it.data.shared = it.data.shared !== true;
+      scheduleSave(it);
+      syncItemButtons();
+      renderItemBody();
+    }
     function syncItemButtons() {
       const view = app.itemMode === 'view';
       const show = (id, on) => { const el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; };
       show('itemEditBtn', view); show('itemCloseBtn', view);
       show('itemDeleteBtn', !view); show('itemSaveBtn', !view);
+      const it = findItem(app.editingId), share = document.getElementById('itemShareBtn');
+      if (share) {
+        const can = !!(it && SHARE_KINDS[it.kind]), on = can && it.data.shared === true;
+        show('itemShareBtn', can);
+        share.className = shareBtnClass(on);
+        share.textContent = on ? 'SHARED' : 'SHOW';
+        share.setAttribute('aria-pressed', String(on));
+        share.title = on ? "Players can see this. Click to hide it." : "Players can't see this. Click to show it.";
+      }
     }
     function setItemMode(mode) {
       const it = findItem(app.editingId); if (!it) return;
@@ -2106,7 +2135,6 @@
       const t = String(text || '').trim();
       return t ? `<div class="f-field"><span class="f-label">${label}</span><div class="read-text">${escapeHtml(t)}</div></div>` : '';
     }
-    const sharedChip = d => d.shared === true ? '<span class="chip chip-shared">Shared</span>' : '<span class="chip chip-line">Hidden from players</span>';
     function npcViewHtml(n) {
       const d = n.data, id = n.id;
       const att = d.attitude || 'neutral', status = d.status || 'active';
@@ -2125,7 +2153,7 @@
           <div class="read-head att-${escapeHtml(att)}">
             <div class="read-name">${escapeHtml(String(d.name || '').trim() || 'Unnamed NPC')}</div>
             ${sub ? `<div class="npc-sub">${sub}</div>` : ''}
-            <div class="npc-chips"><span class="chip chip-att">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="chip chip-st">${labelOf(NPC_STATUS, status, '')}</span>` : ''}${occ ? `<span class="chip chip-line">${escapeHtml(occ)}</span>` : ''}${sharedChip(d)}</div>
+            <div class="npc-chips"><span class="chip chip-att">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="chip chip-st">${labelOf(NPC_STATUS, status, '')}</span>` : ''}${occ ? `<span class="chip chip-line">${escapeHtml(occ)}</span>` : ''}</div>
             ${h.max > 0 ? `<div class="read-hp"><div class="hp-bar ${h.state}"><i style="width:${h.pct}%"></i><span>${h.hp}/${h.max} HP</span></div>${sp.length ? `<div class="read-sp">SP ${sp.join(' · ')}</div>` : ''}</div>` : (sp.length ? `<div class="read-sp">SP ${sp.join(' · ')}</div>` : '')}
             ${d.sheetId ? `<div><a class="btn-outline f-open" href="${escapeHtml(withParam(getSheetUrl(), 'open', d.sheetId))}" target="_blank" rel="noopener">OPEN ${escapeHtml(String(sheetName).toUpperCase())}</a></div>` : ''}
           </div>
@@ -2150,7 +2178,6 @@
           <div class="read-head">
             <div class="read-name">${escapeHtml(String(d.name || '').trim() || 'Unnamed location')}</div>
             ${String(d.area || '').trim() ? `<div class="npc-sub">${escapeHtml(d.area)}</div>` : ''}
-            <div class="npc-chips">${sharedChip(d)}</div>
             ${d.archId ? `<div><a class="btn-outline f-open" href="${escapeHtml(withParam(DEFAULT_NET_URL, 'open', d.archId))}" target="_blank" rel="noopener">OPEN ${escapeHtml(String(archName).toUpperCase())}</a></div>` : ''}
           </div>
         </div>
@@ -2184,7 +2211,6 @@
         <div class="f-top">
           ${imageHtml(d.portrait, false)}
           <div class="f-grid">
-            <label class="pick share-pick f-wide ${d.shared === true ? 'is-on' : ''}"><input type="checkbox" data-f="shared" data-redraw="1" ${d.shared === true ? 'checked' : ''} />${d.shared === true ? 'Shared with players' : 'Hidden from players'}</label>
             ${fieldHtml('Name', 'name', d.name, { wrap: 'f-wide' })}
             ${selectHtml('Role', 'occupation', npcOccupation(d), [['', '—']].concat(NPC_OCCS.map(o => [o, o])))}
             ${fieldHtml('Title', 'role', d.role)}
@@ -2243,7 +2269,6 @@
         <div class="f-top f-top-wide">
           ${imageHtml(d.image, true)}
           <div class="f-grid">
-            <label class="pick share-pick f-wide ${d.shared === true ? 'is-on' : ''}"><input type="checkbox" data-f="shared" data-redraw="1" ${d.shared === true ? 'checked' : ''} />${d.shared === true ? 'Shared with players' : 'Hidden from players'}</label>
             ${fieldHtml('Name', 'name', d.name, { wrap: 'f-wide' })}
             ${fieldHtml('Area / district', 'area', d.area, { wrap: 'f-wide' })}
             <div class="f-field f-wide"><span class="f-label">NET architecture</span>
@@ -2267,7 +2292,6 @@
       const status = d.status || 'open';
       return `
         <div class="f-grid">
-          <label class="pick share-pick f-wide ${d.shared === true ? 'is-on' : ''}"><input type="checkbox" data-f="shared" data-redraw="1" ${d.shared === true ? 'checked' : ''} />${d.shared === true ? 'Shared with players' : 'Hidden from players'}</label>
           ${fieldHtml('Name', 'name', d.name, { wrap: 'f-wide' })}
           ${fieldHtml('Client / fixer', 'client', d.client)}
           ${selectHtml('Location', 'locationId', d.locationId || '', locOpts)}
