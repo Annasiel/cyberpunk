@@ -217,6 +217,8 @@
     // a shot was rolled: the NPC it hit, and the NPC that fired it (its magazine), as the server left them
     async function shotLanded(a) {
       if (a.ignited && currentMap()) await refreshMapRow(currentMap().id);   // Incendiary: they're on fire now
+      // a player's area attack can damage cover: fetch the map once per volley
+      if (a.group && currentMap() && !(app.areaSeen || (app.areaSeen = {}))[a.group]) { app.areaSeen[a.group] = true; await refreshMapRow(currentMap().id); }
       const ids = [a.targetKind === 'npc' && a.hit ? a.targetRef : null, a.shooterRef].filter(Boolean);
       if (!ids.length) { if (a.ignited && app.bm && !app.bm.busy()) { app.bm.render(); renderMapSide(); } return; }
       await refreshNpcRows([...new Set(ids)]);
@@ -1037,6 +1039,19 @@
         const x = mapNpcToken(tokenId); if (!x) return;
         if (data.weapon && app.npcCards && app.npcCards[x.n.id]) app.npcCards[x.n.id][index] = data.weapon;
         await refreshNpcRows([x.n.id]);   // the magazine, mode and ammo as the server left them
+        if (data.area) {
+          // an area attack: every row, the NPCs it caught, and the cover it damaged (shown at once)
+          const list = Array.isArray(data.attacks) ? data.attacks : [];
+          app.mapAttacks = app.mapAttacks || {};
+          app.mapAttacks[x.m.id] = list.concat(app.mapAttacks[x.m.id] || []);
+          const hit = list.filter(a => a.targetKind === 'npc' && a.targetRef && a.status === 'resolved').map(a => a.targetRef);
+          if (hit.length) await refreshNpcRows([...new Set(hit)]);
+          if (data.coverDmg && Object.keys(data.coverDmg).length) {
+            x.m.data.coverDmg = Object.assign({}, x.m.data.coverDmg || {}, data.coverDmg);
+            if (app.bm && !app.bm.busy()) app.bm.setData(x.m.data);
+          }
+          return;
+        }
         const shot = data.attack;
         if (!shot) return;
         app.mapAttacks = app.mapAttacks || {};

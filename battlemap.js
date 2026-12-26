@@ -241,7 +241,7 @@ const Battlemap = (() => {
     for (let x = 0; x < d.cols; x++) for (let y = 0; y < d.rows; y++) {
       const p = { x, y };
       if (kind === 'shell' ? !inShell(from, dir, p) : distance(p, c) > 2) continue;
-      cells.push({ x, y, clear: !losBlock(d, kind === 'shell' ? from : c, p) });
+      cells.push({ x, y, clear: !losBlock(d, kind === 'shell' ? from : c, p, true) });
     }
     const ok = new Set(cells.filter(q => q.clear).map(q => `${q.x},${q.y}`));
     const tokens = (d.tokens || []).filter(t => (t.kind === 'pc' || t.kind === 'npc') && !(kind === 'shell' && t.id === shooterId))
@@ -249,14 +249,15 @@ const Battlemap = (() => {
     return { kind, cells, tokens, dir, center: c };
   }
   // the first square that blocks the line from a to b: { k, kind: 'wall' | 'cover', t } or null
-  function losBlock(d, a, b) {
+  // strict (area attacks): cover next to a blocks too; a single shot fires over cover right beside the shooter
+  function losBlock(d, a, b, strict) {
     let best = null;
     Object.keys(d.cells || {}).forEach(k => {
       const v = d.cells[k]; if (v !== 'wall' && v !== 'cover') return;
       const [x, y] = k.split(',').map(Number);
       if ((x === a.x && y === a.y) || (x === b.x && y === b.y)) return;
       if (x < Math.min(a.x, b.x) || x > Math.max(a.x, b.x) || y < Math.min(a.y, b.y) || y > Math.max(a.y, b.y)) return;
-      if (v === 'cover' && (coverState(d, k).destroyed || distance(a, { x, y }) <= 1)) return;
+      if (v === 'cover' && (coverState(d, k).destroyed || (!strict && distance(a, { x, y }) <= 1))) return;
       const t = lineEnters(a, b, x, y);
       if (t != null && (!best || t < best.t)) best = { k, kind: v, t };
     });

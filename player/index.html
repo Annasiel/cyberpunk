@@ -498,6 +498,15 @@
         const map = app.view && app.view.map, t = playerMapToken(tokenId); if (!map || !t) return;
         if (data.weapon && Array.isArray(t.weapons)) { t.weapons[index] = data.weapon; if (t.weaponPick === index || !Number.isInteger(t.weaponPick)) t.weapon = data.weapon; }
         if (data.ammoChoices !== undefined && Array.isArray(t.ammoChoices)) t.ammoChoices[index] = data.ammoChoices;
+        if (data.area) {
+          // an area attack: every row, and the cover it damaged, shown at once (the server's copy comes with the next load)
+          map.attacks = (Array.isArray(data.attacks) ? data.attacks : []).concat(Array.isArray(map.attacks) ? map.attacks : []);
+          if (data.coverDmg && Object.keys(data.coverDmg).length) {
+            map.coverDmg = Object.assign({}, map.coverDmg || {}, data.coverDmg);
+            if (app.bm && app.bmFor === map.id) app.bm.setData(map);
+          }
+          return;
+        }
         const shot = data.attack;
         if (!shot) return;
         map.attacks = [shot].concat(Array.isArray(map.attacks) ? map.attacks : []);
