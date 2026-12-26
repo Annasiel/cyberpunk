@@ -648,10 +648,19 @@
           ${act && modes.length ? `<div class="wpn-tabs mb-2" role="group" aria-label="Firing mode">${modes.map((md, k) =>
             `<button type="button" class="wpn-tab ${k === (w.modeIdx || 0) ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${k === (w.modeIdx || 0)}" onclick="mapWeaponMode('${tid}', ${act.index}, ${k})" ${off || (aiming || waiting ? 'disabled' : '')}>${escapeHtml(md.label || `Mode ${k + 1}`)}</button>`).join('')}</div>` : ''}
           <div class="bm-weapon-stats">${stat(head ? 'ATK · HEAD' : 'ATK', atk)}${stat(w.auto && w.mult ? `DMG ×${w.mult}` : 'DMG', w.dmg)}${stat('ROF', w.rof)}${stat('MAG', w.mag)}</div>
-          ${act && w.ammo === true ? `<div class="grid grid-cols-[1fr_auto_1fr] gap-1.5 mt-2">
-            <button type="button" class="btn-red w-full disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponFire('${tid}', ${act.index})" aria-pressed="${aiming}" ${off || (waiting ? 'disabled' : '')}>${aiming ? 'CANCEL' : waiting ? 'WAITING' : 'FIRE'}</button>
-            <button type="button" class="${head ? 'btn-dark' : 'btn-outline'} disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="toggleAimHead()" aria-pressed="${head}" title="Aimed shot at the head: −8 to hit, damage through the armour doubled" ${canAim && !off && !waiting ? '' : 'disabled'}>HEAD</button>
-            <button type="button" class="btn-outline w-full disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponAmmo('${tid}', ${act.index}, 'reload')" ${off || (aiming ? 'disabled' : '')}>RELOAD</button>
+          ${act && w.ammo === true ? `<div class="grid grid-cols-[minmax(0,1fr)_auto] gap-1.5 mt-2">
+            <!-- FIRE with its HEAD switch attached: one control, the switch on the left, FIRE's cut corner closing it off -->
+            <div class="flex items-stretch min-w-0" role="group" aria-label="Fire">
+              <button type="button" role="switch" aria-checked="${head}" onclick="toggleAimHead()"
+                class="flex shrink-0 items-center gap-1.5 px-2 border-[1.5px] border-r-0 border-solid text-[11px] font-bold uppercase tracking-[.04em] cursor-pointer disabled:opacity-[.45] disabled:cursor-not-allowed ${head
+                  ? 'bg-netred-ember border-netred-ember text-white hover:enabled:bg-netred-crimsonDark hover:enabled:border-netred-crimsonDark'
+                  : 'bg-white border-netred-crimson text-netred-crimson hover:enabled:bg-netred-tint'}"
+                title="Aimed shot at the head: −8 to hit, damage through the armour doubled" ${canAim && !off && !waiting && !aiming ? '' : 'disabled'}>
+                <span class="block w-2.5 h-2.5 border-[1.5px] border-solid border-current ${head ? 'bg-current' : ''}" aria-hidden="true"></span>HEAD
+              </button>
+              <button type="button" class="btn-red flex-1 min-w-0 disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponFire('${tid}', ${act.index})" aria-pressed="${aiming}" ${off || (waiting ? 'disabled' : '')}>${aiming ? 'CANCEL' : waiting ? 'WAITING' : 'FIRE'}</button>
+            </div>
+            <button type="button" class="btn-outline px-3 disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponAmmo('${tid}', ${act.index}, 'reload')" ${off || (aiming ? 'disabled' : '')}>RELOAD</button>
           </div>` : ''}
         </div>`;
     }
