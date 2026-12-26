@@ -2154,6 +2154,7 @@
     ]);
 
     const CRITICAL_INJURIES_CATALOG = [
+      { id: 'brain_injury', name: 'Brain Injury', location: 'Head', effect: '-2 to all Actions. Base Death Save Penalty is increased by +1.', quickFix: 'N/A', treatment: 'Surgery DV17', mods: { allActions: -2, deathSavePenalty: 1 } },
       { id: 'broken_arm', name: 'Broken Arm', location: 'Body', effect: 'The Broken Arm cannot be used. You drop any items in that hand immediately.', quickFix: 'Paramedic DV13', treatment: 'Paramedic DV15 or Surgery DV13', mods: {} },
       { id: 'broken_jaw', name: 'Broken Jaw', location: 'Head', effect: '-4 to all Actions involving speech.', quickFix: 'Paramedic DV13', treatment: 'Paramedic/Surgery DV13', mods: {} },
       { id: 'broken_leg', name: 'Broken Leg', location: 'Body', effect: '-4 to MOVE (minimum 1).', quickFix: 'Paramedic DV13', treatment: 'Paramedic DV15 or Surgery DV13', mods: { stats: { MOVE: -4 } } },
@@ -2162,6 +2163,7 @@
       { id: 'concussion', name: 'Concussion', location: 'Head', effect: '-2 to all Actions.', quickFix: 'First Aid or Paramedic DV13', treatment: 'Quick Fix removes Injury Effect permanently', mods: { allActions: -2 } },
       { id: 'cracked_skull', name: 'Cracked Skull', location: 'Head', effect: 'Aimed Shots to your Head multiply the damage that gets through your SP by 3 instead of 2.', quickFix: 'Paramedic DV15', treatment: 'Paramedic/Surgery DV15', mods: {} },
       { id: 'crushed_fingers', name: 'Crushed Fingers', location: 'Body', effect: '-4 to all Actions involving that hand.', quickFix: 'Paramedic DV13', treatment: 'Surgery DV15', mods: {} },
+      { id: 'crushed_windpipe', name: 'Crushed Windpipe', location: 'Head', effect: 'You cannot speak. Base Death Save Penalty is increased by +1.', quickFix: 'N/A', treatment: 'Surgery DV15', mods: { deathSavePenalty: 1 } },
       { id: 'damaged_ear', name: 'Damaged Ear', location: 'Head', effect: 'Whenever you move further than 4m/yds on foot in a Turn, you cannot take a Move Action on your next Turn. Additionally, -2 to Perception Checks involving hearing.', quickFix: 'Paramedic DV13', treatment: 'Surgery DV13', mods: { subskills: { perception_hearing: -2 } } },
       { id: 'damaged_eye', name: 'Damaged Eye', location: 'Head', effect: '-2 to Ranged Attacks & Perception Checks involving vision.', quickFix: 'Paramedic DV15', treatment: 'Surgery DV13', mods: {} },
       { id: 'dismembered_arm', name: 'Dismembered Arm', location: 'Body', effect: 'The Dismembered Arm is gone. You drop any items in that hand immediately. Base Death Save Penalty is increased by +1.', quickFix: 'N/A', treatment: 'Surgery DV17', mods: { deathSavePenalty: 1 } },

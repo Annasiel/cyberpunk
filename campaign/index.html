@@ -235,7 +235,7 @@
     function shotResultText(a) {
       const dmg = !(a.hit && a.dmgTotal != null) ? ''
         : a.useShield ? ` ${a.dmgTotal} damage to the shield${a.shieldAfter === 0 ? ', it breaks' : ''}.`
-        : ` ${a.dmgTotal} damage${a.loc === 'head' ? ' to the head' : ''}${a.crit ? ', critical injury' : ''}, ${a.through} to HP.`;
+        : ` ${a.dmgTotal} damage${a.loc === 'head' ? ' to the head' : ''}${a.crit ? `, critical injury${a.critName ? `: ${a.critName}` : ''}` : ''}, ${a.through} to HP.`;
       return `${a.hit ? 'Hit' : 'Miss'}: ${a.atkTotal} vs ${a.choice === 'dodge' ? 'dodge' : 'DV'} ${a.defTotal}.${dmg}`;
     }
     // damage line: the dice, then (where this viewer may see them) armour and HP before → after
@@ -249,7 +249,7 @@
         : a.hpBefore != null
         ? ` · ${a.loc === 'head' ? 'HEAD ' : ''}SP ${a.spBefore} → ${a.spAfter} · HP ${a.hpBefore} → ${a.hpAfter}${a.loc === 'head' ? ' (×2)' : ''}`
         : ` · ${a.through} to HP`;
-      return `<div class="text-[11px] text-netred-muted">DMG ${roll}${a.crit ? ' · <b class="text-netred-crimson">CRIT +5</b>' : ''}${after}</div>`;
+      return `<div class="text-[11px] text-netred-muted">DMG ${roll}${a.crit ? ` · <b class="text-netred-crimson">CRIT${a.critName ? ` ${escapeHtml(a.critName.toUpperCase())}` : ''} +5</b>` : ''}${after}</div>`;
     }
     // what the shooter hears once it's rolled: what it cost, then the result (or why it fell through)
     function shotOutcomeText(a) {
@@ -332,7 +332,7 @@
       let data = null;
       try { ({ data } = await app.client.from('campaign_items').select('id, data').eq('id', a.targetRef)); } catch (_) { return; }
       const row = (data || [])[0], it = row && findItem(row.id); if (!it || !row.data) return;
-      ['hp', 'spBody', 'spHead'].forEach(k => { if (k in row.data) it.data[k] = row.data[k]; });
+      ['hp', 'spBody', 'spHead', 'injuries'].forEach(k => { if (k in row.data) it.data[k] = row.data[k]; });
       if (app.editingId === it.id) renderItemBody();
       if (app.tab === 'map' && app.bm && !app.bm.busy()) { app.bm.render(); renderMapSide(); }
       else if (app.tab === 'npcs') renderTabBody();
@@ -836,6 +836,13 @@
     // same date style as the sheet's archives (e.g. "Dec 2026")
     const gigToday = () => new Date().toLocaleString('en-US', { month: 'short', year: 'numeric' });
     const STATS = ['INT', 'REF', 'DEX', 'TECH', 'COOL', 'WILL', 'LUCK', 'MOVE', 'BODY', 'EMP'];
+    // the core rulebook's Critical Injuries (same ids as the character sheet); hits on the map add these to NPCs
+    const CRIT_INJURIES = [['brain_injury', 'Brain Injury', 'Head'], ['broken_arm', 'Broken Arm', 'Body'], ['broken_jaw', 'Broken Jaw', 'Head'], ['broken_leg', 'Broken Leg', 'Body'],
+      ['broken_ribs', 'Broken Ribs', 'Body'], ['collapsed_lung', 'Collapsed Lung', 'Body'], ['concussion', 'Concussion', 'Head'], ['cracked_skull', 'Cracked Skull', 'Head'],
+      ['crushed_fingers', 'Crushed Fingers', 'Body'], ['crushed_windpipe', 'Crushed Windpipe', 'Head'], ['damaged_ear', 'Damaged Ear', 'Head'], ['damaged_eye', 'Damaged Eye', 'Head'],
+      ['dismembered_arm', 'Dismembered Arm', 'Body'], ['dismembered_hand', 'Dismembered Hand', 'Body'], ['dismembered_leg', 'Dismembered Leg', 'Body'], ['foreign_object', 'Foreign Object', 'Body / Head'],
+      ['lost_ear', 'Lost Ear', 'Head'], ['lost_eye', 'Lost Eye', 'Head'], ['spinal_injury', 'Spinal Injury', 'Body'], ['torn_muscle', 'Torn Muscle', 'Body'], ['whiplash', 'Whiplash', 'Head']];
+    const injuryName = x => (CRIT_INJURIES.find(c => c[0] === (x && x.injuryId)) || [])[1] || String((x && x.name) || 'Injury');
     const NPC_STATUS = [['active', 'Active'], ['down', 'Down'], ['dead', 'Dead'], ['missing', 'Missing']];
     const ATTITUDES = [['hostile', 'Hostile'], ['unfriendly', 'Unfriendly'], ['neutral', 'Neutral'], ['friendly', 'Friendly'], ['ally', 'Ally']];
     Object.assign(app, {
@@ -2297,6 +2304,7 @@
       const stats = STATS.filter(s => st[s] != null && st[s] !== '');
       const skills = (Array.isArray(d.skills) ? d.skills : []).filter(s => String(s.name || '').trim());
       const weapons = (Array.isArray(d.weapons) ? d.weapons : []).filter(w => String(w.name || '').trim() || String(w.damage || '').trim());
+      const injuries = (Array.isArray(d.injuries) ? d.injuries : []).filter(x => x && x.injuryId);
       const foundAt = locItems().filter(l => Array.isArray(l.data.npcIds) && l.data.npcIds.includes(id));
       const sub = [d.role, d.faction].map(x => String(x || '').trim()).filter(Boolean).map(escapeHtml).join(' · ');
       const sheetName = d.sheetId ? ((app.mySheets || []).find(x => x.id === d.sheetId)?.handle || 'Character sheet') : '';
@@ -2315,6 +2323,7 @@
         ${stats.length ? `<div class="stat-grid read-stats">${stats.map(s => `<div class="stat-cell"><span>${s}</span><b>${escapeHtml(st[s])}</b></div>`).join('')}</div>` : ''}
         ${skills.length ? `<div class="f-field"><span class="f-label">Skills</span><div class="npc-chips">${skills.map(s => `<span class="chip chip-line">${escapeHtml(s.name)}${s.value != null && s.value !== '' ? ` <b>${escapeHtml(s.value)}</b>` : ''}</span>`).join('')}</div></div>` : ''}
         ${weapons.length ? `<div class="f-field"><span class="f-label">Weapons</span><ul class="read-rows">${weapons.map(w => `<li><b>${escapeHtml(String(w.name || '').trim() || 'Weapon')}</b>${String(w.damage || '').trim() ? `<span class="chip chip-line">${escapeHtml(w.damage)}</span>` : ''}${String(w.notes || '').trim() ? `<small>${escapeHtml(w.notes)}</small>` : ''}</li>`).join('')}</ul></div>` : ''}
+        ${injuries.length ? `<div class="f-field"><span class="f-label">Critical injuries</span><div class="npc-chips">${injuries.map(x => `<span class="chip chip-line">${escapeHtml(injuryName(x))}</span>`).join('')}</div></div>` : ''}
         ${readText('Cyberware &amp; gear', d.gear)}
         ${readText('Notes for players', d.publicNotes)}
         ${readText('GM notes', d.notes)}
@@ -2408,6 +2417,14 @@
             <input class="field-input" type="text" data-f="weapons.${i}.notes" value="${escapeHtml(w.notes ?? '')}" placeholder="Notes" aria-label="Weapon notes" />
             <button type="button" class="btn-remove-x" onclick="itemRemoveRow('weapons', ${i})" aria-label="Remove weapon">×</button></div>`).join('')}
           <button type="button" class="btn-outline py-0.5 px-2 text-[11px]" onclick="itemAddRow('weapons')">+ WEAPON</button>`)}
+        ${boxHtml('Critical injuries', `
+          ${(Array.isArray(d.injuries) ? d.injuries : []).map((x, i) => `<div class="f-row flex items-center gap-2">
+            <span class="flex-1 min-w-0 text-[12px] font-bold">${escapeHtml(injuryName(x))}</span>
+            <button type="button" class="btn-remove-x" onclick="itemRemoveRow('injuries', ${i})" aria-label="Remove ${escapeHtml(injuryName(x))}">×</button></div>`).join('')}
+          <select class="field-input" aria-label="Add a critical injury" onchange="npcAddInjury(this.value)">
+            <option value="">+ INJURY</option>
+            ${CRIT_INJURIES.filter(c => !(Array.isArray(d.injuries) ? d.injuries : []).some(x => x && x.injuryId === c[0])).map(c => `<option value="${c[0]}">${escapeHtml(c[1])} (${c[2]})</option>`).join('')}
+          </select>`)}
         ${fieldHtml('Cyberware &amp; gear', 'gear', d.gear, { type: 'textarea', rows: 2 })}
         ${fieldHtml('Notes for players', 'publicNotes', d.publicNotes, { type: 'textarea', rows: 3 })}
         ${fieldHtml('GM notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}
@@ -2496,6 +2513,13 @@
       renderItemBody();
       const rows = document.querySelectorAll(`#itemBody [data-f^="${key}."][data-f$=".name"]`);
       rows[rows.length - 1]?.focus();
+    }
+    function npcAddInjury(id) {
+      const it = findItem(app.editingId); const c = CRIT_INJURIES.find(x => x[0] === id); if (!it || !c) return;
+      if (!Array.isArray(it.data.injuries)) it.data.injuries = [];
+      if (!it.data.injuries.some(x => x && x.injuryId === id)) it.data.injuries.push({ injuryId: id, name: c[1] });
+      scheduleSave(it);
+      renderItemBody();
     }
     function itemRemoveRow(key, i) {
       const it = findItem(app.editingId); if (!it || !Array.isArray(it.data[key])) return;

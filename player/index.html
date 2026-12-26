@@ -177,7 +177,7 @@
     function shotResultText(a) {
       const dmg = !(a.hit && a.dmgTotal != null) ? ''
         : a.useShield ? ` ${a.dmgTotal} damage to the shield${a.shieldAfter === 0 ? ', it breaks' : ''}.`
-        : ` ${a.dmgTotal} damage${a.loc === 'head' ? ' to the head' : ''}${a.crit ? ', critical injury' : ''}, ${a.through} to HP.`;
+        : ` ${a.dmgTotal} damage${a.loc === 'head' ? ' to the head' : ''}${a.crit ? `, critical injury${a.critName ? `: ${a.critName}` : ''}` : ''}, ${a.through} to HP.`;
       return `${a.hit ? 'Hit' : 'Miss'}: ${a.atkTotal} vs ${a.choice === 'dodge' ? 'dodge' : 'DV'} ${a.defTotal}.${dmg}`;
     }
     // damage line: the dice, then (where this viewer may see them) armour and HP before → after
@@ -191,7 +191,7 @@
         : a.hpBefore != null
         ? ` · ${a.loc === 'head' ? 'HEAD ' : ''}SP ${a.spBefore} → ${a.spAfter} · HP ${a.hpBefore} → ${a.hpAfter}${a.loc === 'head' ? ' (×2)' : ''}`
         : ` · ${a.through} to HP`;
-      return `<div class="text-[11px] text-netred-muted">DMG ${roll}${a.crit ? ' · <b class="text-netred-crimson">CRIT +5</b>' : ''}${after}</div>`;
+      return `<div class="text-[11px] text-netred-muted">DMG ${roll}${a.crit ? ` · <b class="text-netred-crimson">CRIT${a.critName ? ` ${escapeHtml(a.critName.toUpperCase())}` : ''} +5</b>` : ''}${after}</div>`;
     }
     // what the shooter hears once it's rolled: what it cost, then the result (or why it fell through)
     function shotOutcomeText(a) {
@@ -647,7 +647,7 @@
           ${w.skill ? `<div class="bm-weapon-skill">${escapeHtml(w.skill)}</div>` : ''}
           ${act && modes.length ? `<div class="wpn-tabs mb-2" role="group" aria-label="Firing mode">${modes.map((md, k) =>
             `<button type="button" class="wpn-tab ${k === (w.modeIdx || 0) ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${k === (w.modeIdx || 0)}" onclick="mapWeaponMode('${tid}', ${act.index}, ${k})" ${off || (aiming || waiting ? 'disabled' : '')}>${escapeHtml(md.label || `Mode ${k + 1}`)}</button>`).join('')}</div>` : ''}
-          <div class="bm-weapon-stats">${stat(head ? 'ATK · HEAD' : 'ATK', atk)}${stat(w.auto && w.mult ? `DMG ×${w.mult}` : 'DMG', w.dmg)}${stat('ROF', w.rof)}${stat('MAG', w.mag)}</div>
+          <div class="bm-weapon-stats">${stat('ATK', atk)}${stat(w.auto && w.mult ? `DMG ×${w.mult}` : 'DMG', w.dmg)}${stat('ROF', w.rof)}${stat('MAG', w.mag)}</div>
           ${act && w.ammo === true ? `<div class="grid grid-cols-[minmax(0,1fr)_auto] gap-1.5 mt-2">
             <!-- FIRE with its HEAD switch attached: one control, the switch on the left, FIRE's cut corner closing it off -->
             <div class="flex items-stretch min-w-0" role="group" aria-label="Fire">
@@ -656,7 +656,7 @@
                   ? 'bg-netred-ember border-netred-ember text-white hover:enabled:bg-netred-crimsonDark hover:enabled:border-netred-crimsonDark'
                   : 'bg-white border-netred-crimson text-netred-crimson hover:enabled:bg-netred-tint'}"
                 title="Aimed shot at the head: −8 to hit, damage through the armour doubled" ${canAim && !off && !waiting && !aiming ? '' : 'disabled'}>
-                <span class="block w-2.5 h-2.5 border-[1.5px] border-solid border-current ${head ? 'bg-current' : ''}" aria-hidden="true"></span>HEAD
+                <span class="block w-2.5 h-2.5 border-[1.5px] border-solid border-current ${head ? 'bg-netred-crimson' : ''}" aria-hidden="true"></span>HEAD
               </button>
               <button type="button" class="btn-red flex-1 min-w-0 disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponFire('${tid}', ${act.index})" aria-pressed="${aiming}" ${off || (waiting ? 'disabled' : '')}>${aiming ? 'CANCEL' : waiting ? 'WAITING' : 'FIRE'}</button>
             </div>
