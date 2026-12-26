@@ -663,7 +663,6 @@ html.theme-dark #sheetSettingsModal .cloud-list-item.is-current { background: #2
 html.theme-dark #sheetSettingsModal .cloud-list-meta { color: #8a8a94; }
 
 /* ======================= NET ARCHITECTURE: SETTINGS BUTTONS ======================= */
-html.theme-dark #cloud-modal button.btn-dark { background: #b20000; border-color: #b20000; color: #fff; }
 
 html.theme-dark #cloud-modal button.cloud-danger { border-color: #b20000; color: #ff4d52; }
 
@@ -695,15 +694,12 @@ html.theme-dark body.page-sheet .dark-box:not(.skill-group) .cp-select-wrap .cp-
 html.theme-dark body.page-sheet .dark-box:not(.skill-group) .cp-select-wrap .cp-select-btn:hover:not(:disabled):not(#_),
 html.theme-dark body.page-sheet .dark-box:not(.skill-group) .cp-select-wrap.open .cp-select-btn:not(#_) { background-color: #2a1417; }
 html.theme-dark body.page-sheet .tab-panel .btn-outline { border-color: transparent; background-color: #34343c; color: #ececf0; }
-html.theme-dark body.page-sheet .tab-panel .dark-box .btn-outline { background-color: #141418; }
 
 html.theme-dark body.page-sheet #weaponsBody .wpn-stat { background: #141418; }
 html.theme-dark body.page-sheet #weaponsBody .wpn-stat .wpn-label { color: #ff5a5f; }
 html.theme-dark body.page-sheet .skill-group input.field-input[type="number"] { background: #2a2a31; }
-html.theme-dark body.page-sheet .tab-panel [data-breakdown-trigger="true"]:not(#_),
-html.theme-dark body.page-sheet .tab-panel #initiativeDisplay:not(#_) { background: #331518 !important; color: #ff6a6f !important; }
-html.theme-dark body.page-sheet .tab-panel [data-breakdown-trigger="true"]:hover,
-html.theme-dark body.page-sheet .tab-panel #initiativeDisplay:hover { background: #b20000; color: #fff; }
+html.theme-dark body.page-sheet .tab-panel [data-breakdown-trigger="true"]:not(:hover):not(#_),
+html.theme-dark body.page-sheet .tab-panel #initiativeDisplay:not(:hover):not(#_) { background: #331518 !important; color: #ff6a6f !important; }
 html.theme-dark body.page-sheet .tab-panel #currentLuckInput:not(#_) { background: #141418 !important; border: 0 !important; }
 
 /* typed fields, value tiles and dropdowns blend into the box */

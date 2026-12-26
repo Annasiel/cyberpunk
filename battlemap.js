@@ -221,7 +221,7 @@ const Battlemap = (() => {
     if (!d.cells || typeof d.cells !== 'object' || Array.isArray(d.cells)) d.cells = {};
     ['shapes', 'labels', 'tokens'].forEach(k => { if (!Array.isArray(d[k])) d[k] = []; });
     if (!d.playerPos || typeof d.playerPos !== 'object' || Array.isArray(d.playerPos)) d.playerPos = {};
-    ['coverHp', 'coverDmg', 'burning', 'conditions', 'heights', 'playerElev'].forEach(k => { if (!d[k] || typeof d[k] !== 'object' || Array.isArray(d[k])) d[k] = {}; });
+    ['coverHp', 'coverDmg', 'burning', 'conditions', 'heights', 'playerElev', 'cellZ'].forEach(k => { if (!d[k] || typeof d[k] !== 'object' || Array.isArray(d[k])) d[k] = {}; });
     return d;
   }
   function posOf(t, playerPos) {
@@ -250,11 +250,24 @@ const Battlemap = (() => {
   // ---- Elevation (ground_at / token_elev / token_eye / dist3_m on the server work the same way) ----
   // each square's ground height in metres (data.heights), and a token's height above it: the GM's on the token (elev, elevAt),
   // a player's own in data.playerElev, newest wins
-  const groundAt = (d, p) => Math.max(0, Math.trunc(Number(d.heights && d.heights[`${p.x},${p.y}`]) || 0));
+  // heights run from -30 m (pits, basements) to 30 m
+  const zClamp = v => Math.max(-30, Math.min(30, Math.trunc(Number(v) || 0)));
+  const groundAt = (d, p) => zClamp(d.heights && d.heights[`${p.x},${p.y}`]);
   function elevOf(t, d) {
     const p = d.playerElev && d.playerElev[t.id];
-    return Math.max(0, Math.trunc(Number(p && Number(p.at) > (Number(t.elevAt) || 0) ? p.z : t.elev) || 0));
+    return zClamp(p && Number(p.at) > (Number(t.elevAt) || 0) ? p.z : t.elev);
   }
+  // the height a wall or cover square stands at: where it was placed (data.cellZ), else the ground under it
+  const cellBase = (d, k) => (d.cellZ && k in d.cellZ ? zClamp(d.cellZ[k]) : groundAt(d, { x: +k.split(',')[0], y: +k.split(',')[1] }));
+  // how solid a height looks from the view height: its own level solid; above it see-through, fading the higher it is;
+  // below it dimmed, more the deeper it is (never gone)
+  function levelOpacity(z, vz) {
+    if (vz == null || z === vz) return 1;
+    const steps = Math.abs(z - vz) / 2;
+    return z > vz ? Math.max(.08, .45 - .07 * (steps - 1)) : Math.max(.2, .65 - .07 * (steps - 1));
+  }
+  // walls are a floor tall (4 m) and cover 1 m, from where they stand
+  const WALL_TALL = 4, COVER_TALL = 1;
   // a token for line of sight: its square, and its eyes 1 m above where it stands
   function eyeOf(d, t) { const p = posOf(t, d.playerPos); return { x: p.x, y: p.y, z: groundAt(d, p) + elevOf(t, d) + 1 }; }
   // squares between two places, height counted like a diagonal: the largest of across, down and up (2 m a square)
@@ -294,17 +307,21 @@ const Battlemap = (() => {
   // strict (area attacks): cover next to a blocks too; a single shot fires over cover right beside the shooter
   function losBlock(d, a, b, strict) {
     const za = a.z != null ? a.z : groundAt(d, a) + 1, zb = b.z != null ? b.z : groundAt(d, b) + 1;
+    // squares to check: those with walls, cover or a height set; below 0 m every square counts (its ground is in the way)
+    const keys = new Set(Object.keys(d.cells || {}).concat(Object.keys(d.heights || {})));
+    if (Math.min(za, zb) < 0) for (let x = Math.min(a.x, b.x); x <= Math.max(a.x, b.x); x++) for (let y = Math.min(a.y, b.y); y <= Math.max(a.y, b.y); y++) keys.add(`${x},${y}`);
     let best = null;
-    new Set(Object.keys(d.cells || {}).concat(Object.keys(d.heights || {}))).forEach(k => {
+    keys.forEach(k => {
       if (!/^\d{1,3},\d{1,3}$/.test(k)) return;
       const [x, y] = k.split(',').map(Number);
       if (x < Math.min(a.x, b.x) || x > Math.max(a.x, b.x) || y < Math.min(a.y, b.y) || y > Math.max(a.y, b.y)) return;
       if ((x === a.x && y === a.y) || (x === b.x && y === b.y)) return;
       const sp = lineSpan(a, b, x, y); if (!sp) return;
-      const v = (d.cells || {})[k], g = groundAt(d, { x, y }), zmin = Math.min(za + (zb - za) * sp[0], za + (zb - za) * sp[1]);
-      const kind = v === 'wall' ? 'wall'
-        : g > 0 && zmin < g - 1e-9 ? 'terrain'
-        : v === 'cover' && !coverState(d, k).destroyed && (strict || distance(a, { x, y }) > 1) && zmin <= g + 1 + 1e-9 ? 'cover' : null;
+      const v = (d.cells || {})[k], g = groundAt(d, { x, y }), z0 = za + (zb - za) * sp[0], z1 = za + (zb - za) * sp[1];
+      const zmin = Math.min(z0, z1), zmax = Math.max(z0, z1), base = v ? cellBase(d, k) : g;
+      const kind = zmin < g - 1e-9 ? 'terrain'
+        : v === 'wall' && zmin < base + WALL_TALL - 1e-9 && zmax > base - 1e-9 ? 'wall'
+        : v === 'cover' && !coverState(d, k).destroyed && (strict || distance(a, { x, y }) > 1) && zmin <= base + COVER_TALL + 1e-9 && zmax > base - 1e-9 ? 'cover' : null;
       if (!kind) return;
       if (!best || sp[0] < best.t || (sp[0] === best.t && k < best.k)) best = { k, kind, t: sp[0] };
     });
@@ -357,37 +374,22 @@ const Battlemap = (() => {
 
   function create(host, opts) {
     const o = Object.assign({ editable: false, cell: 32, tokenInfo: () => ({}), canMove: () => false, canTarget: () => false, canTargetCell: () => false, onChange() {}, onMove() {}, onSelect() {}, onTarget() {}, onTargetCell() {} }, opts || {});
-    const svgHtml = '<div class="bm-scroll flex-1 min-w-0"><svg class="bm-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Battlemap"></svg></div>';
-    host.innerHTML = o.viewZ ? `<div class="flex items-start">${VIEW_STRIP_HTML}${svgHtml}</div>` : svgHtml;
+    host.innerHTML = '<div class="bm-scroll"><svg class="bm-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Battlemap"></svg></div>';
     const scroller = host.querySelector('.bm-scroll');
     const svg = host.querySelector('svg');
-    // the height this person views the map from: higher things see-through, things below dimmed
-    const viewZ = () => (o.viewZ ? elevClamp(o.viewZ()) : null);
-    const strip = host.querySelector('[data-view]');
-    function renderView() {
-      if (!strip) return;
-      const z = viewZ(), bar = strip.querySelector('[role="slider"]');
-      bar.setAttribute('aria-valuenow', z); bar.setAttribute('aria-valuetext', `${z} m`);
-      bar.querySelector('i').style.height = `${z / ELEV_MAX * 100}%`;
-      strip.querySelector('[data-view-value]').textContent = `${z} M`;
-      strip.querySelector('[data-view-step="1"]').disabled = z >= ELEV_MAX;
-      strip.querySelector('[data-view-step="-1"]').disabled = z <= 0;
-    }
-    function setView(z) { z = elevClamp(z); if (z === viewZ()) return; o.onView(z); renderView(); render(); }
-    if (strip) {
-      const bar = strip.querySelector('[role="slider"]');
-      strip.querySelectorAll('[data-view-step]').forEach(b => b.addEventListener('click', () => setView(viewZ() + ELEV_STEP * Number(b.dataset.viewStep))));
-      const fromY = e => { const r = bar.getBoundingClientRect(); return ELEV_MAX * (1 - Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))); };
-      bar.addEventListener('pointerdown', e => { bar.setPointerCapture(e.pointerId); setView(fromY(e)); });
-      bar.addEventListener('pointermove', e => { if (bar.hasPointerCapture(e.pointerId)) setView(fromY(e)); });
-      bar.addEventListener('keydown', e => {
-        const d = { ArrowUp: 1, ArrowRight: 1, PageUp: 1, ArrowDown: -1, ArrowLeft: -1, PageDown: -1 }[e.key];
-        if (d) { e.preventDefault(); setView(viewZ() + d * ELEV_STEP); }
-        else if (e.key === 'Home') { e.preventDefault(); setView(0); }
-        else if (e.key === 'End') { e.preventDefault(); setView(ELEV_MAX); }
-      });
-      renderView();
-    }
+    // the height this person views the map from (the page keeps it): higher things see-through, lower ones dimmed
+    const viewZ = () => (o.viewZ ? zClampView(o.viewZ()) : null);
+    // the mouse wheel zooms, keeping the square under the pointer where it is
+    scroller.addEventListener('wheel', e => {
+      if (e.ctrlKey && !e.deltaY) return;
+      e.preventDefault();
+      const step = e.deltaY < 0 ? 1 : -1, next = Math.min(64, Math.max(16, cell + step * 8)); if (next === cell) return;
+      const r0 = svg.getBoundingClientRect(), mx = (e.clientX - r0.left) / cell, my = (e.clientY - r0.top - PAD) / cell;
+      cell = next; render();
+      const r1 = svg.getBoundingClientRect();
+      scroller.scrollLeft += (r1.left + mx * cell) - e.clientX; scroller.scrollTop += (r1.top + PAD + my * cell) - e.clientY;
+      o.onZoom && o.onZoom(cell);
+    }, { passive: false });
     let data = normalize({});
     let cell = o.cell;
     let tool = 'select';
@@ -424,10 +426,10 @@ const Battlemap = (() => {
       // raised ground: the higher, the darker, with an edge where the height changes; at the view height it's solid
       const hs = data.heights || {}, edges = new Map();
       Object.keys(hs).forEach(k => {
-        const h = Math.max(0, Math.trunc(Number(hs[k]) || 0)); if (!h) return;
+        const h = zClamp(hs[k]); if (!h) return;
         const [x, y] = k.split(',').map(Number); if (!(x >= 0 && y >= 0 && x < data.cols && y < data.rows)) return;
-        level(h).out.push(`<rect data-height="${k}" x="${x * cell}" y="${y * cell}" width="${cell}" height="${cell}" class="fill-[#6b6b75] pointer-events-none" fill-opacity="${vz === h ? 1 : Math.min(.42, .035 * h).toFixed(3)}"><title>Ground ${h} m up</title></rect>`);
-        const at = (dx, dy) => Math.max(0, Math.trunc(Number(hs[`${x + dx},${y + dy}`]) || 0)), e = edges.get(h) || [];
+        level(h).out.push(`<rect data-height="${k}" x="${x * cell}" y="${y * cell}" width="${cell}" height="${cell}" class="fill-[#6b6b75] pointer-events-none" fill-opacity="${vz === h ? 1 : Math.min(.42, .035 * Math.abs(h)).toFixed(3)}"><title>Ground ${h > 0 ? `${h} m up` : `${-h} m down`}</title></rect>`);
+        const at = (dx, dy) => zClamp(hs[`${x + dx},${y + dy}`]), e = edges.get(h) || [];
         if (at(0, -1) !== h) e.push([x, y, x + 1, y]);
         if (at(0, 1) !== h) e.push([x, y + 1, x + 1, y + 1]);
         if (at(-1, 0) !== h) e.push([x, y, x, y + 1]);
@@ -438,7 +440,7 @@ const Battlemap = (() => {
       Object.keys(data.cells).forEach(k => {
         const [x, y] = k.split(',').map(Number);
         if (!(x >= 0 && y >= 0 && x < data.cols && y < data.rows)) return;
-        const v = data.cells[k], L = level(groundAt(data, { x, y })), out = L.out, bars = L.bars;
+        const v = data.cells[k], L = level(cellBase(data, k)), out = L.out, bars = L.bars;
         if (v === 'wall') out.push(`<rect class="bm-wall" x="${x * cell}" y="${y * cell}" width="${cell}" height="${cell}"/>`);
         else if (v === 'cover') {
           const c = coverState(data, k), on = sel && sel.type === 'cell' && sel.id === k;
@@ -448,8 +450,9 @@ const Battlemap = (() => {
           if (c.hp < c.max) bars.push(hpBar(x, y, c.hp / c.max));
         }
       });
-      { const out = ground.out;
+      {
       data.shapes.forEach(s => {
+        const out = level(zClamp(s.z)).out;
         // black areas follow the theme (dark ink on light, light ink on dark)
         const col = s.color && s.color !== 'black' && COLORS[s.color] ? COLORS[s.color] : 'var(--bm-ink)';
         const on = sel && sel.type === 'shape' && sel.id === s.id;
@@ -459,6 +462,7 @@ const Battlemap = (() => {
         </g>`);
       });
       data.labels.forEach(l => {
+        const out = level(zClamp(l.z)).out;
         const on = sel && sel.type === 'label' && sel.id === l.id;
         out.push(`<text data-label="${esc(l.id)}" class="bm-label${on ? ' is-sel' : ''}" x="${l.x * cell + cell / 2}" y="${l.y * cell + cell / 2}" dominant-baseline="central" text-anchor="middle">${esc(String(l.text || '').trim() || 'Label')}</text>`);
       });
@@ -512,8 +516,8 @@ const Battlemap = (() => {
       });
       // each height in turn, its bars over its own tokens (a bar is never hidden under a token beside it)
       [...levels.keys()].sort((a, b) => a - b).forEach(z => {
-        const L = levels.get(z), look = vz == null || z === vz ? '' : z > vz ? ' opacity-[.35]' : ' opacity-[.5]';
-        out.push(`<g data-level="${z}" class="bm-level${look}">${L.out.join('')}${L.bars.join('')}</g>`);
+        const L = levels.get(z), op = levelOpacity(z, vz);
+        out.push(`<g data-level="${z}" class="bm-level"${op < 1 ? ` opacity="${op}"` : ''}>${L.out.join('')}${L.bars.join('')}</g>`);
       });
       if (drag && drag.kind === 'rect') {
         const a = drag.a, b = drag.b, x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
@@ -582,10 +586,13 @@ const Battlemap = (() => {
       const k = `${p.x},${p.y}`;
       if (tool === 'height') {
         // raise or lower the ground here to the height being painted (0: back to flat)
-        const h = Math.max(0, Math.min(30, Math.trunc(Number(o.paintHeight ? o.paintHeight() : 2)) || 0));
+        const h = zClamp(o.paintHeight ? o.paintHeight() : 2);
         if ((data.heights[k] || 0) !== h) { if (h) data.heights[k] = h; else delete data.heights[k]; drag.changed = true; }
         return;
       }
+      // walls and cover go in at the view height (no note needed when that's the ground there)
+      const vz = viewZ(), base = vz == null || vz === groundAt(data, p) ? null : vz;
+      if ((data.cellZ[k] ?? null) !== base) { if (base == null) delete data.cellZ[k]; else data.cellZ[k] = base; drag.changed = true; }
       if (data.cells[k] !== tool) {
         data.cells[k] = tool; drag.changed = true;
         // new cover is a new piece, whole: the old square's damage belongs to the old piece's id
@@ -649,7 +656,7 @@ const Battlemap = (() => {
         drag = { kind: 'rect', a: clampCell(p), b: clampCell(p) };
       } else if (tool === 'label') {
         if (!inside(p)) return;
-        const l = { id: uid('lb'), x: p.x, y: p.y, text: 'Label' };
+        const l = { id: uid('lb'), x: p.x, y: p.y, text: 'Label', z: viewZ() || 0 };
         data.labels.push(l);
         o.onChange('edit');
         tool = 'select';
@@ -697,7 +704,7 @@ const Battlemap = (() => {
       else if (d.kind === 'rect') {
         const x = Math.min(d.a.x, d.b.x), y = Math.min(d.a.y, d.b.y), w = Math.abs(d.a.x - d.b.x) + 1, h = Math.abs(d.a.y - d.b.y) + 1;
         if (w > 1 || h > 1) {
-          const s = { id: uid('sh'), x, y, w, h, color: 'black', text: '' };
+          const s = { id: uid('sh'), x, y, w, h, color: 'black', text: '', z: viewZ() || 0 };
           data.shapes.push(s);
           o.onChange('edit');
           tool = 'select'; o.onTool && o.onTool(tool);
@@ -724,7 +731,7 @@ const Battlemap = (() => {
       if (tokEl) { gone = { type: 'token', id: tokEl.dataset.token }; data.tokens = data.tokens.filter(t => t.id !== gone.id); delete data.playerPos[gone.id]; }
       else if (labelEl) { gone = { type: 'label', id: labelEl.dataset.label }; data.labels = data.labels.filter(l => l.id !== gone.id); }
       else if (shapeEl) { gone = { type: 'shape', id: shapeEl.dataset.shape }; data.shapes = data.shapes.filter(x => x.id !== gone.id); }
-      else if (inside(p) && data.cells[k]) { gone = { type: 'cell', id: k }; delete data.cells[k]; delete data.coverHp[k]; }
+      else if (inside(p) && data.cells[k]) { gone = { type: 'cell', id: k }; delete data.cells[k]; delete data.coverHp[k]; delete data.cellZ[k]; }
       else if (inside(p) && data.heights[k]) { gone = { type: 'height', id: k }; delete data.heights[k]; }   // raised ground back to flat
       if (!gone) return false;
       if (sel && sel.type === gone.type && sel.id === gone.id) { sel = null; o.onSelect(null); }
@@ -738,7 +745,7 @@ const Battlemap = (() => {
 
     return {
       el: host,
-      renderView() { renderView(); render(); },
+      renderView() { render(); },
       setData(d) { data = normalize(d || {}); if (sel && !(sel.type === 'cell' ? data.cells[sel.id] === 'cover' : byId(sel.type === 'token' ? data.tokens : sel.type === 'shape' ? data.shapes : data.labels, sel.id))) { sel = null; o.onSelect(null); } if (!drag) render(); },
       data: () => data,
       cellAt,   // the square under a pointer event
@@ -759,7 +766,7 @@ const Battlemap = (() => {
       cellSize: () => cell,
       deleteSelected() {
         if (!sel || !o.editable) return false;
-        if (sel.type === 'cell') { delete data.cells[sel.id]; delete data.coverHp[sel.id]; select(null); o.onChange('edit'); return true; }
+        if (sel.type === 'cell') { delete data.cells[sel.id]; delete data.coverHp[sel.id]; delete data.cellZ[sel.id]; select(null); o.onChange('edit'); return true; }
         const key = sel.type === 'token' ? 'tokens' : sel.type === 'shape' ? 'shapes' : 'labels';
         data[key] = data[key].filter(x => x.id !== sel.id);
         if (sel.type === 'token') delete data.playerPos[sel.id];
@@ -782,7 +789,7 @@ const Battlemap = (() => {
       }
     };
   }
-  return { create, normalize, posOf, distance, losBlock, areaOf, dirTo, groundAt, elevOf, eyeOf, dist3, COLORS, SHAPES, defaultShape, uid, initials, COVER_TYPES, COVER_DEFAULT, coverState, coverId };
+  return { create, normalize, posOf, distance, losBlock, areaOf, dirTo, groundAt, cellBase, elevOf, eyeOf, dist3, levelOpacity, COLORS, SHAPES, defaultShape, uid, initials, COVER_TYPES, COVER_DEFAULT, coverState, coverId };
 })();
 
 // ---- The map weapon card (the same in both portals) ----
@@ -1221,16 +1228,17 @@ async function mapBurning(tokenId, action) {
   rollHost.done(r);
 }
 // ---- Elevation controls (both portals) ----
-// the VIEW strip beside the map: a bar like the NPC cards' HP bars, filling from the bottom, with + and − steps
-const VIEW_STRIP_HTML = `<div data-view class="bm-panel shrink-0 w-12 mt-2.5 ml-2.5 flex flex-col items-center gap-1.5 pb-1.5">
-  <div class="bm-panel-bar self-stretch justify-center">VIEW</div>
-  <button type="button" class="step-btn is-plus disabled:opacity-[.45] disabled:cursor-not-allowed" data-view-step="1" aria-label="View from higher">+</button>
-  <div class="hp-bar is-vertical cursor-pointer touch-none" role="slider" tabindex="0" aria-orientation="vertical" aria-label="View height" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"><i></i></div>
-  <button type="button" class="step-btn disabled:opacity-[.45] disabled:cursor-not-allowed" data-view-step="-1" aria-label="View from lower">&minus;</button>
-  <span data-view-value class="bg-[#111111] text-white text-[11px] font-black px-1 leading-4">0 M</span>
-</div>`;
+// the VIEW control in the map toolbar: the height you view the map from, -30 to 30 m, with - and + either side
+const VIEW_MIN = -30, VIEW_MAX = 30;
+const zClampView = v => Math.max(VIEW_MIN, Math.min(VIEW_MAX, ELEV_STEP * Math.round((Number(v) || 0) / ELEV_STEP)));
+const viewControlHtml = (z, onStep) => `<span class="flex items-center gap-1.5" role="group" aria-label="View height">
+    <span class="text-[11px] font-black tracking-[.08em]">VIEW</span>
+    <button type="button" class="step-btn disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="${onStep}(-1)" aria-label="View from lower" ${z <= VIEW_MIN ? 'disabled' : ''}>&minus;</button>
+    <span class="field-input w-[64px] text-center font-black" data-view-value aria-live="polite">${z} M</span>
+    <button type="button" class="step-btn is-plus disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="${onStep}(1)" aria-label="View from higher" ${z >= VIEW_MAX ? 'disabled' : ''}>+</button>
+  </span>`;
 // elevation: the height the HEIGHT tool paints, and a token's height above the ground: 0 to 30 m, 2 m (a square) at a time
-const ELEV_MAX = 30, ELEV_STEP = 2;
+const ELEV_MIN = -30, ELEV_MAX = 30, ELEV_STEP = 2;   // heights in metres: pits and basements below 0
 // each person's view height per map (map_view_get / map_view_set): read once when the map opens, saved a moment after the last change
 const mapViews = {}, mapViewTimers = {};
 const mapViewOf = mapId => mapViews[mapId] || 0;
@@ -1238,11 +1246,11 @@ async function loadMapView(client, mapId) {
   if (mapId in mapViews) return mapViews[mapId];
   let data = null, error = null;
   try { ({ data, error } = await client.rpc('map_view_get', { p_map_id: mapId })); } catch (e) { error = e; }
-  if (!error && !(mapId in mapViews)) mapViews[mapId] = elevClamp(data);
+  if (!error && !(mapId in mapViews)) mapViews[mapId] = zClampView(data);
   return mapViewOf(mapId);
 }
 function setMapView(client, mapId, z) {
-  mapViews[mapId] = elevClamp(z);
+  mapViews[mapId] = zClampView(z);
   clearTimeout(mapViewTimers[mapId]);
   mapViewTimers[mapId] = setTimeout(async () => {
     let error = null;
@@ -1250,9 +1258,9 @@ function setMapView(client, mapId, z) {
     if (error) showToast(errText(error), true);
   }, 400);
 }
-const elevClamp = v => Math.max(0, Math.min(ELEV_MAX, ELEV_STEP * Math.round((Number(v) || 0) / ELEV_STEP)));
+const elevClamp = v => Math.max(ELEV_MIN, Math.min(ELEV_MAX, ELEV_STEP * Math.round((Number(v) || 0) / ELEV_STEP)));
 const elevStepperHtml = (value, onStep, label) => `<span class="flex items-center gap-1.5" role="group" aria-label="${label}">
-    <button type="button" class="step-btn disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="${onStep}(-${ELEV_STEP})" aria-label="${label}: lower" ${value <= 0 ? 'disabled' : ''}>&minus;</button>
+    <button type="button" class="step-btn disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="${onStep}(-${ELEV_STEP})" aria-label="${label}: lower" ${value <= ELEV_MIN ? 'disabled' : ''}>&minus;</button>
     <span class="field-input flex-1 min-w-[56px] text-center font-black" aria-live="polite">${value} M</span>
     <button type="button" class="step-btn is-plus disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="${onStep}(${ELEV_STEP})" aria-label="${label}: raise" ${value >= ELEV_MAX ? 'disabled' : ''}>+</button>
   </span>`;

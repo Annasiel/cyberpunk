@@ -848,10 +848,10 @@
         onTool: () => renderMapTools(),
         paintHeight: () => app.paintHeight ?? ELEV_STEP,
         viewZ: () => mapViewOf(m.id),
-        onView: z => setMapView(app.client, m.id, z)
+        onZoom: c => { app.mapCell = c; }
       });
       app.bm.setData(m.data);
-      loadMapView(app.client, m.id).then(() => { if (app.bm && app.bmFor === m.id) app.bm.renderView(); });
+      loadMapView(app.client, m.id).then(() => { if (app.bm && app.bmFor === m.id) { app.bm.renderView(); renderMapTools(); } });
       renderMapBar(); renderMapTools(); renderMapSide();
       loadPartyHp();
     }
@@ -870,8 +870,7 @@
       const t = app.bm.tool();
       el.innerHTML = `<div class="bm-tools" role="toolbar" aria-label="Map tools">${MAP_TOOLS.map(([k, label]) => mapToolButtonHtml(k, label, t === k, `setMapTool('${k}')`)).join('')}${t === 'height' ? `<span class="w-[150px]">${elevStepperHtml(app.paintHeight ?? ELEV_STEP, 'stepPaintHeight', 'Height to paint')}</span>` : ''}</div>
         <div class="bm-tools">
-          <button type="button" class="step-btn" onclick="mapZoom(-1)" aria-label="Zoom out">&minus;</button>
-          <button type="button" class="step-btn is-plus" onclick="mapZoom(1)" aria-label="Zoom in">+</button>
+          ${viewControlHtml(mapViewOf(m.id), 'stepMapView')}
           <label class="bm-size">SIZE <input type="number" class="field-input" min="5" max="80" value="${escapeHtml(m.data.cols)}" aria-label="Columns" onchange="setMapSize('cols', this.value)" /> &times; <input type="number" class="field-input" min="5" max="80" value="${escapeHtml(m.data.rows)}" aria-label="Rows" onchange="setMapSize('rows', this.value)" /></label>
         </div>`;
     }
@@ -885,7 +884,12 @@
       scheduleSave(m); app.bm.setData(m.data); renderMapSide();
     }
     function setMapTool(t) { if (app.bm) { stopMapAim(true); app.bm.setTool(t); renderMapTools(); renderMapSide(); } }
-    function mapZoom(step) { if (app.bm) app.mapCell = app.bm.zoom(step); }
+    // the height the GM views this map from: saved for them on the server
+    function stepMapView(d) {
+      const m = currentMap(); if (!m || !app.bm) return;
+      setMapView(app.client, m.id, mapViewOf(m.id) + d * ELEV_STEP);
+      app.bm.renderView(); renderMapTools();
+    }
     function setMapSize(key, v) {
       const m = currentMap(); if (!m) return;
       m.data[key] = Math.min(80, Math.max(5, Math.round(Number(v)) || m.data[key]));
@@ -1001,8 +1005,16 @@
     }
     // ---- The GM fires an NPC's weapon (battlemap.js does the rest, as for a player's character) ----
     // an NPC's ammo: the canon types for the weapon's caliber (combat.js), and whatever is loaded now
+    // a shotgun takes slugs or shells: both are listed, and loading one swaps the round (shells fire at an area)
+    const SHOTGUN_ROUNDS = ['Shotgun Slug', 'Shotgun Shell'];
     function npcAmmoChoices(w) {
       if (!w || !w.ammo) return null;
+      if (SHOTGUN_ROUNDS.includes(w.caliber)) {
+        const opts = SHOTGUN_ROUNDS.flatMap(c => window.CPCombat.ammoTypesFor(c).map(t => ({ k: `${c}|${t}`, label: `${c.replace('Shotgun ', '')} · ${t}` })));
+        const now = w.loaded ? `${w.caliber}|${w.loaded}` : null;
+        if (now && !opts.some(o => o.k === now)) opts.unshift({ k: now, label: `${w.caliber.replace('Shotgun ', '')} · ${w.loaded}` });
+        return { loaded: now, opts };
+      }
       const types = w.caliber ? window.CPCombat.ammoTypesFor(w.caliber) : window.CPCombat.AMMO_CATALOG.map(c => c.type);
       const list = w.loaded && !types.includes(w.loaded) ? [w.loaded, ...types] : types;
       return { loaded: w.loaded, opts: list.map(k => ({ k, label: k })) };
@@ -1171,7 +1183,9 @@
       if (!m || !app.bm || !pick) return;
       const [kind, ref] = pick.value.split(':');
       const p = app.bm.freeCell();
-      const t = { id: Battlemap.uid('tk'), kind, x: p.x, y: p.y, at: Date.now() };
+      // standing at the view height (above or below the ground there, as need be)
+      const up = mapViewOf(m.id) - Battlemap.groundAt(m.data, p);
+      const t = { id: Battlemap.uid('tk'), kind, x: p.x, y: p.y, at: Date.now(), ...(up ? { elev: up, elevAt: Date.now() } : {}) };
       if (kind === 'pc') t.sheetId = ref;
       else if (kind === 'npc') {
         t.npcId = ref;

@@ -4884,7 +4884,7 @@
         ? `<p class="cloud-note">On screen: <b>${title}</b>.</p>
            ${cloud.status === 'error' ? `<p class="cloud-msg">${escapeHtml(cloud.lastError)}</p>` : ''}
            <div class="cloud-row">
-             <button type="button" class="btn-dark" onclick="cloudSaveNow({ force: true })">Save Now</button>
+             <button type="button" class="btn-primary" onclick="cloudSaveNow({ force: true })">Save Now</button>
              <button type="button" onclick="cloudCreateFromScreen()" title="Save what's on screen as a separate cloud architecture">Save As Copy</button>
            </div>`
         : `<p class="cloud-note">On screen: <b>${title}</b>.</p>

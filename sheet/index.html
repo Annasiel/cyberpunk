@@ -1115,13 +1115,13 @@
             <span class="gig-in-amt"><input id="gigEb" type="number" min="0" autocomplete="off" placeholder="0" aria-label="Eddies paid" class="field-input" onkeydown="if(event.key==='Enter'){event.preventDefault();addGig();}" /><small>eb</small></span>
             <span class="gig-in-amt"><input id="gigIp" type="number" min="0" autocomplete="off" placeholder="0" aria-label="IP awarded" class="field-input" onkeydown="if(event.key==='Enter'){event.preventDefault();addGig();}" /><small>IP</small></span>
             <input id="gigDate" type="text" autocomplete="off" placeholder="Date" aria-label="Date" class="field-input lg-in-date" />
-            <button type="button" onclick="addGig()" class="btn-red lg-in-log">LOG</button>
+            <button type="button" onclick="addGig()" class="btn-red lg-in-log">+ LOG</button>
           </div>
           <div class="lg-form no-print">
             <input id="ledgerAmount" type="number" autocomplete="off" placeholder="Amount" aria-label="Amount" class="field-input lg-in-amt" onkeydown="if(event.key==='Enter'){event.preventDefault();addLedgerEntry();}" />
             <input id="ledgerNote" type="text" autocomplete="off" placeholder="What for…" aria-label="What for" class="field-input lg-in-note" onkeydown="if(event.key==='Enter'){event.preventDefault();addLedgerEntry();}" />
             <input id="ledgerDate" type="text" autocomplete="off" placeholder="Date" aria-label="Date" title="Entries with the same date are bundled" class="field-input lg-in-date" />
-            <button type="button" onclick="addLedgerEntry()" class="btn-red lg-in-log">LOG</button>
+            <button type="button" onclick="addLedgerEntry()" class="btn-red lg-in-log">+ LOG</button>
           </div>
 
           <div id="ledgerList"></div>

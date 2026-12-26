@@ -406,10 +406,7 @@
       return `<div class="map-box">
           <div class="bm-toolbar">
             <div class="bm-tools" role="toolbar" aria-label="Map tools" id="pmTools"></div>
-            <div class="bm-tools">
-              <button type="button" class="step-btn" onclick="playerMapZoom(-1)" aria-label="Zoom out">&minus;</button>
-              <button type="button" class="step-btn is-plus" onclick="playerMapZoom(1)" aria-label="Zoom in">+</button>
-            </div>
+            <div class="bm-tools" id="pmView"></div>
           </div>
           <div class="bm-layout has-left${playerMapHasSide(map) ? '' : ' no-side'}">
             <aside id="pmLeft" class="bm-side bm-side-left" aria-label="Initiative and rolls"></aside>
@@ -562,12 +559,18 @@
       },
       waitingFor: shot => shot.targetKind === 'npc' ? 'the GM' : shot.target
     });
-    function playerMapZoom(step) { if (app.bm) app.mapCell = app.bm.zoom(step); }
+    // the height this player views the map from: saved for them on the server
+    function renderPlayerView(map) { const el = document.getElementById('pmView'); if (el && map) el.innerHTML = viewControlHtml(mapViewOf(map.id), 'stepPlayerView'); }
+    function stepPlayerView(d) {
+      const map = app.view && app.view.map; if (!map || !app.bm) return;
+      setMapView(app.client, map.id, mapViewOf(map.id) + d * ELEV_STEP);
+      app.bm.renderView(); renderPlayerView(map);
+    }
     function mountPlayerMap(map) {
       const host = document.getElementById('bmHost'); if (!host) return;
       app.bmFor = map.id;
       mapAimTipOn(host);
-      if (!(map.id in mapViews) && Number.isFinite(Number(map.viewZ))) mapViews[map.id] = elevClamp(map.viewZ);   // this person's view height (the server's, until they change it here)
+      if (!(map.id in mapViews) && Number.isFinite(Number(map.viewZ))) mapViews[map.id] = zClampView(map.viewZ);   // this person's view height (the server's, until they change it here)
       app.bm = Battlemap.create(host, {
         editable: false, cell: app.mapCell || 32,
         tokenInfo: t => ({ name: String(t.label || '').trim() || t.name, hp: t.hp, hpMax: t.hpMax, hpState: t.hpState, att: t.att, mine: t.mine }),
@@ -575,8 +578,9 @@
         ...mapTargetOptions(),
         onMove: (t, x, y, prev) => movePlayerToken(map, t, x, y, prev),
         viewZ: () => mapViewOf(map.id),
-        onView: z => setMapView(app.client, map.id, z)
+        onZoom: c => { app.mapCell = c; }
       });
+      renderPlayerView(map);
       app.bm.setData(map);
       if (app.mapTool) app.bm.setTool(app.mapTool);
       renderPlayerMapTools();
