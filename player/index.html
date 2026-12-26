@@ -33,6 +33,8 @@
 </head>
 <body class="page-player blueprint-canvas min-h-screen text-netred-ink">
   <!-- Status box (bottom right), same as the character sheet -->
+  <!-- follows the pointer while aiming: left click fires, right click cancels -->
+  <div id="aimTip" class="fixed z-[70] pointer-events-none hidden flex-col gap-1 px-1.5 py-1 bg-netred-border text-white text-[11px] font-black uppercase tracking-wider leading-none shadow-[3px_3px_0_rgba(0,0,0,0.35)]" aria-hidden="true"><span class="flex items-center gap-1.5"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="12.5" rx="4.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 0.75 A4.25 4.25 0 0 0 0.75 5 V6 H5 Z" fill="#ff4d52"/><line x1="5" y1="0.75" x2="5" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="0.75" y1="6" x2="9.25" y2="6" stroke="currentColor" stroke-width="1.2"/></svg>FIRE</span><span class="flex items-center gap-1.5"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="12.5" rx="4.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 0.75 A4.25 4.25 0 0 1 9.25 5 V6 H5 Z" fill="#ff4d52"/><line x1="5" y1="0.75" x2="5" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="0.75" y1="6" x2="9.25" y2="6" stroke="currentColor" stroke-width="1.2"/></svg>CANCEL</span></div>
   <div id="statusToast" class="fixed bottom-4 right-4 z-[80] hidden bg-white border-2 border-netred-crimson px-4 py-2.5 shadow-[4px_4px_0px_rgba(0,0,0,0.5)] text-xs font-bold uppercase tracking-wider text-netred-ink" role="status" aria-live="polite">
     <span id="statusToastMsg"></span>
   </div>
@@ -565,9 +567,16 @@
       app.bm.setTool('target');
       renderPlayerMapTools(); renderPlayerMapSide(map);
     }
+    function showAimTip(e) {
+      const tip = document.getElementById('aimTip'); if (!tip) return;
+      const on = !!(app.aim && e && e.pointerType === 'mouse');
+      tip.classList.toggle('hidden', !on); tip.classList.toggle('flex', on);
+      if (on) { tip.style.left = `${e.clientX + 16}px`; tip.style.top = `${e.clientY + 18}px`; }
+    }
     function stopMapAim() {
       if (!app.aim) return;
       const prev = app.aim.prevTool; app.aim = null;
+      showAimTip(null);
       if (app.bm) app.bm.setTool(prev && prev !== 'target' ? prev : 'select');
       renderPlayerMapTools();
       const map = app.view && app.view.map; if (map) renderPlayerMapSide(map);
@@ -605,13 +614,17 @@
       const t = app.bm.tool();
       el.innerHTML = [['select', 'MOVE'], ['ruler', 'RULER']].map(([k, l]) => `<button type="button" class="bm-tool${t === k ? ' is-on' : ''}" aria-pressed="${t === k}" onclick="setPlayerMapTool('${k}')">${l}</button>`).join('');
     }
-    function setPlayerMapTool(t) { if (app.bm) { if (app.aim) { app.aim = null; const m = app.view && app.view.map; if (m) renderPlayerMapSide(m); } app.mapTool = t; app.bm.setTool(t); renderPlayerMapTools(); } }
+    function setPlayerMapTool(t) { if (app.bm) { if (app.aim) { app.aim = null; showAimTip(null); const m = app.view && app.view.map; if (m) renderPlayerMapSide(m); } app.mapTool = t; app.bm.setTool(t); renderPlayerMapTools(); } }
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && app.aim) { e.preventDefault(); stopMapAim(); } });
+    // right click cancels aiming (and doesn't open the browser menu while aiming)
+    document.addEventListener('contextmenu', e => { if (app.aim) { e.preventDefault(); stopMapAim(); } });
     function playerMapZoom(step) { if (app.bm) app.mapCell = app.bm.zoom(step); }
     function mountPlayerMap(map) {
       const host = document.getElementById('bmHost'); if (!host) return;
       app.bmFor = map.id;
-      app.aim = null;
+      app.aim = null; showAimTip(null);
+      host.onpointermove = e => { if (app.aim) showAimTip(e); };
+      host.onpointerleave = () => showAimTip(null);
       app.bm = Battlemap.create(host, {
         editable: false, cell: app.mapCell || 32,
         tokenInfo: t => ({ name: String(t.label || '').trim() || t.name, hp: t.hp, hpMax: t.hpMax, hpState: t.hpState, att: t.att, mine: t.mine }),
