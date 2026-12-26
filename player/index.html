@@ -505,15 +505,16 @@
     function mapWeaponHtml(w, act) {
       if (!w) return '<p class="bm-weapon-none">No weapons on the sheet.</p>';
       const off = app.cached || app.ammoBusy ? 'disabled' : '';
-      const call = a => `mapWeaponAmmo('${escapeHtml(act.tokenId)}', ${act.index}, '${a}')`;
+      const tid = act ? escapeHtml(act.tokenId) : '';
+      const aiming = !!(act && app.aim && app.aim.tokenId === act.tokenId && app.aim.index === act.index);
       const stat = (label, v) => `<div class="bm-weapon-stat"><span>${label}</span><b>${escapeHtml(String(v || '\u2014'))}</b></div>`;
       return `<div class="bm-weapon">
           <div class="bm-weapon-name">${escapeHtml(w.name || 'Weapon')}${w.mode ? ` <em>${escapeHtml(w.mode)}</em>` : ''}</div>
           ${w.skill ? `<div class="bm-weapon-skill">${escapeHtml(w.skill)}</div>` : ''}
           <div class="bm-weapon-stats">${stat('ATK', w.atk)}${stat('DMG', w.dmg)}${stat('ROF', w.rof)}${stat('MAG', w.mag)}</div>
           ${act && w.ammo === true ? `<div class="grid grid-cols-2 gap-1.5 mt-2">
-            <button type="button" class="btn-red w-full" onclick="${call('fire')}" ${off}>FIRE</button>
-            <button type="button" class="btn-outline w-full" onclick="${call('reload')}" ${off}>RELOAD</button>
+            <button type="button" class="btn-red w-full" onclick="mapWeaponFire('${tid}', ${act.index})" aria-pressed="${aiming}" ${off}>${aiming ? 'CANCEL' : 'FIRE'}</button>
+            <button type="button" class="btn-outline w-full" onclick="mapWeaponAmmo('${tid}', ${act.index}, 'reload')" ${off || (aiming ? 'disabled' : '')}>RELOAD</button>
           </div>` : ''}
         </div>`;
     }
@@ -554,7 +555,32 @@
       try { if (app.liveChannel) Promise.resolve(app.liveChannel.send({ type: 'broadcast', event: 'changed', payload: { map: true } })).catch(() => {}); } catch (_) { /* the 8s check covers it */ }
     }
     // FIRE / RELOAD: changes the magazine on the player's own sheet (the open sheet follows along)
-    async function mapWeaponAmmo(tokenId, index, action) {
+    // FIRE aims first: the next click on another character or NPC token is the target, then the round is spent
+    function mapWeaponFire(tokenId, index) {
+      const map = app.view && app.view.map; if (!map || !app.bm || app.cached || app.ammoBusy) return;
+      if (app.aim) { stopMapAim(); return; }
+      const t = (map.tokens || []).find(x => x.id === tokenId); const w = t && Array.isArray(t.weapons) ? t.weapons[index] : null; if (!w) return;
+      if (/^0\//.test(String(w.mag || ''))) { showToast('Magazine empty. Reload first.', true); return; }
+      app.aim = { tokenId, index, prevTool: app.bm.tool() };
+      app.bm.setTool('target');
+      renderPlayerMapTools(); renderPlayerMapSide(map);
+    }
+    function stopMapAim() {
+      if (!app.aim) return;
+      const prev = app.aim.prevTool; app.aim = null;
+      if (app.bm) app.bm.setTool(prev && prev !== 'target' ? prev : 'select');
+      renderPlayerMapTools();
+      const map = app.view && app.view.map; if (map) renderPlayerMapSide(map);
+    }
+    function mapCanTarget(t) {
+      return !!(app.aim && !app.cached && t && t.id !== app.aim.tokenId && (t.kind === 'pc' || t.kind === 'npc'));
+    }
+    function mapTargetPicked(t) {
+      const aim = app.aim; if (!aim || !mapCanTarget(t)) return;
+      stopMapAim();
+      mapWeaponAmmo(aim.tokenId, aim.index, 'fire', String(t.label || '').trim() || t.name || (t.kind === 'pc' ? 'Character' : 'NPC'));
+    }
+    async function mapWeaponAmmo(tokenId, index, action, targetName) {
       const map = app.view && app.view.map; if (!map || app.cached || app.ammoBusy) return;
       const t = (map.tokens || []).find(x => x.id === tokenId); if (!t || !Array.isArray(t.weapons) || !t.weapons[index]) return;
       app.ammoBusy = true; renderPlayerMapSide(map);
@@ -568,7 +594,7 @@
         if (t.weaponPick === index || !Number.isInteger(t.weaponPick)) t.weapon = t.weapons[index];
       }
       renderPlayerMapSide(map);
-      if (data && data.msg) showToast(data.msg);
+      if (data && data.msg) showToast(targetName && action === 'fire' ? data.msg.replace(/^(Fired [^.]*)\./, `$1 at ${targetName}.`) : data.msg);
       if (data && data.changed) {
         app.viewSig = ''; // our own copy changed; take the next load as new
         try { if (app.liveChannel) Promise.resolve(app.liveChannel.send({ type: 'broadcast', event: 'changed', payload: { map: true } })).catch(() => {}); } catch (_) { /* the 8s check covers it */ }
@@ -579,15 +605,19 @@
       const t = app.bm.tool();
       el.innerHTML = [['select', 'MOVE'], ['ruler', 'RULER']].map(([k, l]) => `<button type="button" class="bm-tool${t === k ? ' is-on' : ''}" aria-pressed="${t === k}" onclick="setPlayerMapTool('${k}')">${l}</button>`).join('');
     }
-    function setPlayerMapTool(t) { if (app.bm) { app.mapTool = t; app.bm.setTool(t); renderPlayerMapTools(); } }
+    function setPlayerMapTool(t) { if (app.bm) { if (app.aim) { app.aim = null; const m = app.view && app.view.map; if (m) renderPlayerMapSide(m); } app.mapTool = t; app.bm.setTool(t); renderPlayerMapTools(); } }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && app.aim) { e.preventDefault(); stopMapAim(); } });
     function playerMapZoom(step) { if (app.bm) app.mapCell = app.bm.zoom(step); }
     function mountPlayerMap(map) {
       const host = document.getElementById('bmHost'); if (!host) return;
       app.bmFor = map.id;
+      app.aim = null;
       app.bm = Battlemap.create(host, {
         editable: false, cell: app.mapCell || 32,
         tokenInfo: t => ({ name: String(t.label || '').trim() || t.name, hp: t.hp, hpMax: t.hpMax, hpState: t.hpState, att: t.att, mine: t.mine }),
-        canMove: t => t.mine === true && !app.cached,
+        canMove: t => t.mine === true && !app.cached && !app.aim,
+        canTarget: t => mapCanTarget(t),
+        onTarget: t => mapTargetPicked(t),
         onMove: (t, x, y, prev) => movePlayerToken(map, t, x, y, prev)
       });
       app.bm.setData(map);
@@ -719,7 +749,7 @@
       const STATE_PCT = { ok: 1, hurt: .7, serious: .35, down: 0 };
 
       function create(host, opts) {
-        const o = Object.assign({ editable: false, cell: 32, tokenInfo: () => ({}), canMove: () => false, onChange() {}, onMove() {}, onSelect() {} }, opts || {});
+        const o = Object.assign({ editable: false, cell: 32, tokenInfo: () => ({}), canMove: () => false, canTarget: () => false, onChange() {}, onMove() {}, onSelect() {}, onTarget() {} }, opts || {});
         host.innerHTML = '<div class="bm-scroll"><svg class="bm-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Battlemap"></svg></div>';
         const scroller = host.querySelector('.bm-scroll');
         const svg = host.querySelector('svg');
@@ -780,7 +810,7 @@
             if (Number(info.hpMax) > 0) pct = Math.max(0, Math.min(1, (Number(info.hp) || 0) / Number(info.hpMax)));
             else if (info.hpState && info.hpState in STATE_PCT) pct = STATE_PCT[info.hpState];
             const down = pct === 0;
-            out.push(`<g data-token="${esc(t.id)}" class="bm-token${on ? ' is-sel' : ''}${t.hidden ? ' is-hidden' : ''}${info.mine ? ' is-mine' : ''}${down ? ' is-down' : ''}${o.canMove(t) ? ' can-move' : ''}">
+            out.push(`<g data-token="${esc(t.id)}" class="bm-token${on ? ' is-sel' : ''}${t.hidden ? ' is-hidden' : ''}${info.mine ? ' is-mine' : ''}${down ? ' is-down' : ''}${o.canMove(t) ? ' can-move' : ''}${tool === 'target' && o.canTarget(t) ? ' can-target' : ''}">
               <title>${esc(name)}${Number(info.hpMax) > 0 ? ` · ${Number(info.hp) || 0}/${Number(info.hpMax)} HP` : ''}${t.hidden ? ' · hidden from players' : ''}</title>
               ${on ? shapeSvg(t.shape || defaultShape(t.kind), cx, cy, r + 2, 'class="bm-ring"') : ''}
               ${shapeSvg(t.shape || defaultShape(t.kind), cx, cy, r, `fill="${col}" class="bm-tok-body${col === COLORS.black ? ' is-black' : ''}"`)}
@@ -822,6 +852,12 @@
           const p = cellAt(e);
           const tokEl = e.target.closest('[data-token]'), shapeEl = e.target.closest('[data-shape]'), labelEl = e.target.closest('[data-label]');
           if (tool !== 'ruler') ruler = null;
+          if (tool === 'target') {
+            // aiming: a click on a token that can be targeted picks it; anything else is ignored
+            const t = tokEl && byId(data.tokens, tokEl.dataset.token);
+            if (t && o.canTarget(t)) o.onTarget(t);
+            return;
+          }
           if (tool === 'ruler') {
             ruler = { a: clampCell(p), b: clampCell(p) };
             drag = { kind: 'ruler' };
