@@ -774,7 +774,7 @@ function showAimTip(e) {
   if (app.bm) {
     // melee has no line to draw: it's whoever is in reach
     const shooter = on && !mapWeaponHost.weapon(app.aim.tokenId, app.aim.index)?.melee && app.bm.data().tokens.find(t => t.id === app.aim.tokenId);
-    const p = on && app.bm.cellAt(e), d = app.bm.data();
+    const p = on && (app.aim.place ? placeClamp(app.aim.place, app.bm.cellAt(e)) : app.bm.cellAt(e)), d = app.bm.data();
     const from = shooter && (app.aim.place ? placeAimedAt(app.aim.place) : null) || (shooter && Battlemap.posOf(shooter, d.playerPos));
     app.bm.setAim(shooter && p.x >= 0 && p.y >= 0 && p.x < d.cols && p.y < d.rows ? { from, to: p, area: app.aim.area, shooterId: shooter.id } : null);
   }
@@ -791,7 +791,7 @@ function aimRangeText(e) {
   const bm = app.bm, aim = app.aim; if (!bm || !aim) return '';
   const data = bm.data(), shooter = data.tokens.find(t => t.id === aim.tokenId);
   if (aim.place) {   // a missed explosive: how far from where it was aimed, and who it catches there
-    const p = bm.cellAt(e), at = placeAimedAt(aim.place); if (!shooter || !at || p.x < 0 || p.y < 0 || p.x >= data.cols || p.y >= data.rows) return '';
+    const p = placeClamp(aim.place, bm.cellAt(e)), at = placeAimedAt(aim.place); if (!shooter || !at || p.x < 0 || p.y < 0 || p.x >= data.cols || p.y >= data.rows) return '';
     return `${2 * Battlemap.distance(at, p)} M OFF · ${Battlemap.areaOf(data, 'blast', Battlemap.posOf(shooter, data.playerPos), p, shooter.id).tokens.length} CAUGHT`;
   }
   const w = mapWeaponHost.weapon(aim.tokenId, aim.index); if (!shooter || !w) return '';
@@ -837,7 +837,7 @@ function mapTargetOptions() {
     areaAim: () => !!(app.aim && app.aim.area && !app.cached),
     onTargetArea: p => {
       const aim = app.aim; if (!aim || !app.bm) return;
-      if (aim.place) { stopMapAim(); placeBlast(aim.place, p); return; }
+      if (aim.place) { const q = placeClamp(aim.place, p); stopMapAim(); placeBlast(aim.place, q); return; }
       const d = app.bm.data(), shooter = d.tokens.find(t => t.id === aim.tokenId); if (!shooter) return;
       const from = Battlemap.posOf(shooter, d.playerPos);
       if (aim.area === 'shell' && p.x === from.x && p.y === from.y) return;   // no facing from your own square
@@ -976,6 +976,12 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && rollCardId
 // ---- A missed explosive (GM only): it still goes off, wherever the GM puts it ----
 // PLACE IT aims like a grenade, the field following the pointer from the square it was aimed at; the click sets it off there
 const placeAimedAt = id => { const a = shotById[id], m = /^(\d+),(\d+)$/.exec(String(a && a.aimed || '')); return m ? { x: Number(m[1]), y: Number(m[2]) } : null; };
+// it lands somewhere in the area it was aimed at (the 5 x 5 around that square): a square outside is pulled back to its edge
+const PLACE_REACH = 2;
+function placeClamp(id, p) {
+  const at = placeAimedAt(id); if (!at || !p) return p;
+  return { x: Math.max(at.x - PLACE_REACH, Math.min(at.x + PLACE_REACH, p.x)), y: Math.max(at.y - PLACE_REACH, Math.min(at.y + PLACE_REACH, p.y)) };
+}
 function placeBlastHtml(a) {
   const on = !!(app.aim && app.aim.place === a.id);
   return `<div class="text-[12px] text-netred-ink"><b>${escapeHtml(a.attacker)}</b> · ${escapeHtml(a.weapon)}</div>

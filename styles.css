@@ -2304,7 +2304,6 @@ a.contact-link:focus-visible:where(body.page-sheet, body.page-sheet *) { backgro
 .stat-cell:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) span { font-size: 11px; font-weight: 900; text-align: center; color: #111; letter-spacing: .06em; }
 .stat-cell:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) input { text-align: center; font-weight: 900; padding-left: 2px; padding-right: 2px; }
 .f-row:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { display: grid; gap: 6px; align-items: center; }
-.f-row-skill:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { grid-template-columns: minmax(0, 1fr) 70px 22px; }
 .f-row-weapon:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { grid-template-columns: minmax(0, 1.3fr) 80px minmax(0, 1fr) 22px; }
 .img-pick:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { position: relative; width: 128px; }
 .img-pick.is-wide:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { width: 100%; }

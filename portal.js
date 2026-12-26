@@ -290,7 +290,11 @@ function enhanceSelect(selectEl) {
         ? `${viewportPad}px`
         : `${Math.max(viewportPad, Math.min(rect.left, window.innerWidth - finalWidth - viewportPad))}px`;
       const spaceBelow = window.innerHeight - rect.bottom;
-      if (spaceBelow < 200 && rect.top > 220) {
+      // the list never runs off the screen: it is only as tall as the room on the side it opens to (260px at most)
+      const above = spaceBelow < 200 && rect.top > 220;
+      menu.dataset.fit = `${Math.max(120, Math.min(260, (above ? rect.top : spaceBelow) - 3 - viewportPad))}px`;
+      menu.style.maxHeight = menu.dataset.fit;
+      if (above) {
         menu.style.top = 'auto';
         menu.style.bottom = `${window.innerHeight - rect.top + 3}px`;
       } else {
@@ -376,7 +380,7 @@ enhanceAllSelects(document);
     let input = menu.querySelector('.cp-select-search');
     if (input) return input;
     const btn = openBtn();
-    menu.style.maxHeight = '';
+    menu.style.maxHeight = menu.dataset.fit || '';   // back to what fits where it opened
     menu.style.width = `${menu.offsetWidth}px`; // keep the width steady while filtering
     menu.dataset.above = btn && menu.getBoundingClientRect().top < btn.getBoundingClientRect().top ? '1' : '0';
     input = document.createElement('input');

@@ -1999,6 +1999,39 @@
     }
     // one NPC weapon: what the map card shows and fires with. Skill: one of the NPC's skills (its base is the ATK);
     // ammo: the canon types for the caliber (combat.js); magazine: its size (it starts full); Autofire adds that mode
+    // NPC skills come from the sheet's skill list (each Martial Arts form is its own skill), with a custom one at the bottom
+    const NPC_SKILL_CUSTOM = '__custom';
+    function npcSkillCatalog() {
+      return SKILL_DEFINITIONS.filter(def => def.id !== 'martial_arts').map(def => ({ name: def.name, category: def.category }))
+        .concat(MARTIAL_ARTS_FORMS.map(f => ({ name: `Martial Arts (${f.name})`, category: 'Fighting Skills' })));
+    }
+    const npcSkillKnown = name => npcSkillCatalog().find(k => k.name.toLowerCase() === String(name || '').trim().toLowerCase()) || null;
+    function npcSkillPickHtml(skills, s, i) {
+      const known = npcSkillKnown(s.name), custom = s.custom === true || (!!String(s.name || '').trim() && !known);
+      // a skill another row already has can't be picked twice
+      const taken = new Set(skills.filter((x, j) => j !== i).map(x => String(x && x.name || '').trim().toLowerCase()).filter(Boolean));
+      const cat = npcSkillCatalog();
+      const groups = SKILL_CATEGORIES.map(c => {
+        const list = cat.filter(k => k.category === c); if (!list.length) return '';
+        return `<optgroup label="${escapeHtml(c)}">${list.map(k => `<option value="${escapeHtml(k.name)}" ${!custom && known && known.name === k.name ? 'selected' : ''} ${taken.has(k.name.toLowerCase()) ? 'disabled' : ''}>${escapeHtml(k.name)}</option>`).join('')}</optgroup>`;
+      }).join('');
+      const select = `<select class="field-input" aria-label="Skill" onchange="npcSkillPick(${i}, this.value)">
+          ${!custom && !known ? '<option value="" selected disabled>Select skill...</option>' : ''}${groups}
+          <option value="${NPC_SKILL_CUSTOM}" ${custom ? 'selected' : ''}>Custom skill</option>
+        </select>`;
+      return custom
+        ? `<div class="grid gap-1.5 min-w-0">${select}<input class="field-input" type="text" data-f="skills.${i}.name" value="${escapeHtml(s.name ?? '')}" placeholder="Skill name" aria-label="Custom skill name" /></div>`
+        : select;
+    }
+    function npcSkillPick(i, v) {
+      const it = findItem(app.editingId); if (!it || !Array.isArray(it.data.skills) || !it.data.skills[i]) return;
+      const s = it.data.skills[i], wasCustom = s.custom === true || (!!String(s.name || '').trim() && !npcSkillKnown(s.name));
+      if (v === NPC_SKILL_CUSTOM) { if (!wasCustom) s.name = ''; s.custom = true; }
+      else { s.name = v; delete s.custom; }
+      scheduleSave(it);
+      renderItemBody();
+      if (v === NPC_SKILL_CUSTOM) document.querySelector(`#itemBody input[data-f="skills.${i}.name"]`)?.focus();
+    }
     function npcSkillOptions(d, value) {
       const names = [...new Set((Array.isArray(d.skills) ? d.skills : []).map(x => String(x?.name || '').trim()).filter(Boolean))];
       if (value && !names.some(n => n.toLowerCase() === String(value).trim().toLowerCase())) names.push(value);
@@ -2150,8 +2183,8 @@
           </div>
           ${h.max > 0 ? `<div class="f-readout">Seriously wounded below <b>${Math.ceil(h.max / 2)}</b> · Death save: under BODY <b>${numOr(st.BODY, 0)}</b>${npcDeathSavePenalty(d) ? `, penalty <b>+${npcDeathSavePenalty(d)}</b>` : ''}</div>` : ''}`)}
         ${boxHtml('Skills', `
-          ${skills.map((s, i) => `<div class="f-row f-row-skill">
-            <input class="field-input" type="text" data-f="skills.${i}.name" value="${escapeHtml(s.name ?? '')}" placeholder="Skill" aria-label="Skill" />
+          ${skills.map((s, i) => `<div data-skill-row class="grid grid-cols-[minmax(0,1fr)_70px_22px] gap-1.5 mb-1.5 ${s.custom === true || (String(s.name || '').trim() && !npcSkillKnown(s.name)) ? 'items-start' : 'items-center'}">
+            ${npcSkillPickHtml(skills, s, i)}
             <input class="field-input text-center" type="number" inputmode="numeric" data-f="skills.${i}.value" data-num="1" value="${escapeHtml(s.value ?? '')}" placeholder="Base" aria-label="Skill base" />
             <button type="button" class="btn-remove-x" onclick="itemRemoveRow('skills', ${i})" aria-label="Remove skill">×</button></div>`).join('')}
           <button type="button" class="btn-outline py-0.5 px-2 text-[11px]" onclick="itemAddRow('skills')">+ SKILL</button>`)}
@@ -2380,7 +2413,7 @@
       it.data[key].push(key === 'skills' ? { name: '', value: null } : { name: '', damage: '', notes: '' });
       scheduleSave(it);
       renderItemBody();
-      const rows = document.querySelectorAll(`#itemBody [data-f^="${key}."][data-f$=".name"]`);
+      const rows = key === 'skills' ? document.querySelectorAll('#itemBody [data-skill-row] select') : document.querySelectorAll(`#itemBody [data-f^="${key}."][data-f$=".name"]`);
       rows[rows.length - 1]?.focus();
     }
     function npcAddInjury(id) {
