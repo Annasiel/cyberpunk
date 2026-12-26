@@ -212,7 +212,7 @@ cursor: pointer;
 letter-spacing: 0.04em;
 transition: background-color 0.12s ease;
 }
-.btn-red:hover:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: #8a0000; }
+
 .btn-dark:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
   background-color: #111111;
 color: #ffffff;
@@ -226,10 +226,7 @@ cursor: pointer;
 letter-spacing: 0.04em;
 transition: background-color 0.12s ease;
 }
-.btn-dark:hover:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
-  background-color: #b20000;
-border-color: #b20000;
-}
+
 .btn-outline:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
   background-color: #ffffff;
 color: #111111;
@@ -242,10 +239,7 @@ padding: 5px 10px;
 cursor: pointer;
 letter-spacing: 0.04em;
 }
-.btn-outline:hover:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
-  background-color: #111111;
-color: #ffffff;
-}
+
 /* Custom Cyberpunk Dropdowns */
 .cp-select-wrap:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
   position: relative;
@@ -585,7 +579,8 @@ textarea:where(body.page-sheet, body.page-sheet *),
 }
 .portrait-remove[hidden]:where(body.page-sheet, body.page-sheet *) { display: none; }
 @media (hover: hover) {
-  .portrait-remove:hover:where(body.page-sheet, body.page-sheet *) { background: #b20000; }
+  
+
 }
 .portrait-crop:where(body.page-sheet, body.page-sheet *) { position: relative; width: 100%; max-width: 300px; margin: 0 auto; aspect-ratio: 1 / 1; background: #111; overflow: hidden; }
 .portrait-crop:where(body.page-sheet, body.page-sheet *) canvas { display: block; touch-action: none; cursor: grab; }
@@ -872,7 +867,8 @@ a:where(body.page-sheet, body.page-sheet *) { touch-action: manipulation; -webki
 .step-btn:active:where(body.page-sheet, body.page-sheet *) { background: #b20000; color: #fff; }
 .step-btn:focus-visible:where(body.page-sheet, body.page-sheet *) { outline: 2px solid #111; outline-offset: 1px; }
 @media (hover: hover) {
-  .step-btn:hover:where(body.page-sheet, body.page-sheet *) { background: #b20000; color: #fff; }
+  
+
 }
 .spec-step:where(body.page-sheet, body.page-sheet *) { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
 .spec-input:where(body.page-sheet, body.page-sheet *) { width: 2.2rem; }
@@ -1149,7 +1145,7 @@ body:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player
 .red-box:where(body.page-home, body.page-home *) { min-width: 0; }
 .count:where(body.page-home, body.page-home *) { background: #111; color: #fff; padding: 2px 7px; font-size: 11px; font-weight: 900; letter-spacing: .06em; }
 .bar-btn:where(body.page-home, body.page-home *) { background: #111; color: #fff; padding: 2px 8px; font-size: 11px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
-.bar-btn:hover:where(body.page-home, body.page-home *),
+
 .bar-btn:focus-visible:where(body.page-home, body.page-home *) { background: #000; outline: 1.5px solid #fff; outline-offset: -1.5px; }
 .list:where(body.page-home, body.page-home *) { list-style: none; margin: 0; padding: 0; max-height: 520px; overflow-y: auto; }
 .row:where(body.page-home, body.page-home *) { display: flex; align-items: center; gap: 10px; padding: 8px 10px; color: inherit; text-decoration: none; border-bottom: 1px solid rgb(var(--c-gray-300)); border-left: 4px solid transparent; }
@@ -1255,9 +1251,9 @@ input[type="number"]:where(body.page-netarch, body.page-netarch *)::-webkit-oute
 :where(button:hover:not(:disabled)):where(body.page-netarch, body.page-netarch *) { background: var(--ink); color: #ffffff; }
 :where(button:disabled):where(body.page-netarch, body.page-netarch *) { opacity: 0.45; cursor: not-allowed; }
 button.btn-primary:where(body.page-netarch, body.page-netarch *) { background: var(--red); border-color: var(--red); color: #ffffff; }
-button.btn-primary:hover:not(:disabled):where(body.page-netarch, body.page-netarch *) { background: var(--red-dark); border-color: var(--red-dark); color: #ffffff; }
+
 button.btn-dark:where(body.page-netarch, body.page-netarch *) { background: var(--ink); border-color: var(--ink); color: #ffffff; }
-button.btn-dark:hover:not(:disabled):where(body.page-netarch, body.page-netarch *) { background: var(--red); border-color: var(--red); color: #ffffff; }
+
 /* ---- Custom dropdowns (same as the sheet) ---- */
 .cp-select-wrap:where(body.page-netarch, body.page-netarch *) { position: relative; width: 100%; min-width: 0; }
 .cp-select-btn:where(body.page-netarch, body.page-netarch *) {
@@ -1655,7 +1651,7 @@ button.btn-dark:hover:not(:disabled):where(body.page-netarch, body.page-netarch 
       stroke-linecap: square;
       stroke-linejoin: miter;
 }
-.card-mini-btn:hover:not(:disabled):where(body.page-netarch, body.page-netarch *),
+
 .card-mini-btn.active-flag:where(body.page-netarch, body.page-netarch *) { background: #ffffff; border-color: #ffffff; color: var(--red); }
 /* Unscanned / fogged floors: dark title bar, hatched body */
 .floor-card.fog-hidden:where(body.page-netarch, body.page-netarch *) {
@@ -1665,7 +1661,7 @@ button.btn-dark:hover:not(:disabled):where(body.page-netarch, body.page-netarch 
       box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.12);
 }
 .floor-card.fog-hidden:where(body.page-netarch, body.page-netarch *) .floor-card-header { background: #333333; }
-.floor-card.fog-hidden:where(body.page-netarch, body.page-netarch *) .card-mini-btn:hover:not(:disabled),
+
 .floor-card.fog-hidden:where(body.page-netarch, body.page-netarch *) .card-mini-btn.active-flag { color: #333333; }
 .floor-card.fog-hidden.selected:where(body.page-netarch, body.page-netarch *) { border-color: var(--red); border-width: 3px; box-shadow: 4px 4px 0 var(--red); }
 .floor-card-body:where(body.page-netarch, body.page-netarch *) { display: flex; flex-direction: column; gap: 5px; padding: 7px 8px 8px; }
@@ -2032,7 +2028,8 @@ body:where(body.page-netarch, body.page-netarch *) { height: 100%; overflow: hid
           color: #ffffff;
           font-size: 11px;
   }
-  .inspector-close:hover:not(:disabled):where(body.page-netarch, body.page-netarch *) { background: #ffffff; color: var(--red); }
+  
+
 }
 @media (prefers-reduced-motion: reduce) {
   #inspector-panel:where(body.page-netarch, body.page-netarch *) { transition: none; }
@@ -2068,7 +2065,7 @@ body.is-viewer:where(body.page-netarch, body.page-netarch *) #arch-cost-breakdow
       color: #ffffff;
       font-size: 11px;
 }
-.cloud-close:hover:not(:disabled):where(body.page-netarch, body.page-netarch *) { background: #ffffff; color: var(--red); }
+
 .cloud-row:where(body.page-netarch, body.page-netarch *) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .cloud-account-row:where(body.page-netarch, body.page-netarch *) { justify-content: space-between; }
 .cloud-note:where(body.page-netarch, body.page-netarch *) { margin: 0; font-size: 11px; line-height: 1.45; color: #444444; }
@@ -2078,7 +2075,7 @@ body.is-viewer:where(body.page-netarch, body.page-netarch *) #arch-cost-breakdow
 .cloud-msg[hidden]:where(body.page-netarch, body.page-netarch *) { display: none; }
 .cloud-share-url:where(body.page-netarch, body.page-netarch *) { flex: 1 1 14rem; min-width: 0; font-size: 11px; }
 button.cloud-danger:where(body.page-netarch, body.page-netarch *) { border-color: var(--red); color: var(--red); }
-button.cloud-danger:hover:not(:disabled):where(body.page-netarch, body.page-netarch *) { background: var(--red); color: #ffffff; }
+
 .cloud-list:where(body.page-netarch, body.page-netarch *) { display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow-y: auto; }
 .cloud-list-item:where(body.page-netarch, body.page-netarch *) {
   display: flex;
@@ -2255,13 +2252,13 @@ a.contact-link:focus-visible:where(body.page-sheet, body.page-sheet *) { backgro
 .chip-line:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: transparent; color: #555; outline: 1px solid #d4d4d8; outline-offset: -1px; }
 .chip-net:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #b20000; }
 .chip-btn:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { cursor: pointer; }
-.chip-btn:hover:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #b20000; }
+
 .npc-hp:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { display: flex; align-items: center; gap: 4px; margin-top: 2px; cursor: default; }
 .hp-step:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) {
   flex: 0 0 auto; width: 20px; height: 20px; padding: 0; border: 0; background: #f6e1e1; color: #b20000; font-weight: 900; font-size: 13px; line-height: 1; cursor: pointer;
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%);
 }
-.hp-step:hover:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #b20000; color: #fff; }
+
 .hp-bar:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { position: relative; flex: 1; height: 18px; background: #ececec; border: 1px solid #111; overflow: hidden; }
 .hp-bar:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) i { position: absolute; left: 0; top: 0; bottom: 0; background: #b20000; }
 .hp-bar:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) span { position: relative; display: block; text-align: center; font-size: 11px; font-weight: 900; line-height: 16px; color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000, 0 0 1px #000; }
@@ -2321,7 +2318,7 @@ a.contact-link:focus-visible:where(body.page-sheet, body.page-sheet *) { backgro
 .img-frame:focus-visible:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { outline: none; background: #b20000; }
 .img-frame:hover:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) span { color: #fff; }
 .img-remove:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { position: absolute; left: -6px; top: -6px; width: 20px; height: 20px; padding: 0; border: 2px solid #fff; background: #111; color: #fff; font-size: 13px; font-weight: 900; line-height: 1; cursor: pointer; }
-.img-remove:hover:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #b20000; }
+
 .pick:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { display: inline-flex; align-items: center; padding: 3px 8px; border: 1.5px solid #111; font-size: 11px; font-weight: 900; text-transform: uppercase; cursor: pointer; user-select: none; }
 .pick:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) input { position: absolute; opacity: 0; width: 0; height: 0; }
 .pick.is-on:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #b20000; border-color: #b20000; color: #fff; }
@@ -2544,7 +2541,7 @@ a.char-card:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page
 .cp-auth-bar:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; background: #b20000; color: #ffffff; }
 .cp-auth-bar:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) h2 { margin: 0; font-family: inherit; font-size: 13px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; line-height: 1.4; color: #ffffff; }
 .cp-auth-x:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { background: #111111; color: #ffffff; border: 0; border-radius: 0; padding: 3px 8px; font-family: inherit; font-size: 11px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; line-height: 1.4; cursor: pointer; }
-.cp-auth-x:hover:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *),
+
 .cp-auth-x:focus-visible:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { background: #000000; outline: 1.5px solid #ffffff; outline-offset: -1.5px; }
 .cp-auth-form:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { margin: 0; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 .cp-auth-label:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { display: block; margin: 0 0 2px; font-family: inherit; font-size: 11px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; color: #111111; }
@@ -2558,9 +2555,9 @@ a.char-card:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page
 .cp-auth:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) .cp-auth-btn { margin: 0; padding: 6px 12px; border: 2px solid #b20000; border-radius: 0; box-shadow: none; font-family: inherit; font-size: 11px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; line-height: 1.3; cursor: pointer; }
 .cp-auth:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) .cp-auth-btn:disabled { opacity: .6; cursor: wait; }
 .cp-auth:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) .cp-auth-red { background: #b20000; color: #ffffff; }
-.cp-auth:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) .cp-auth-red:hover { background: #8a0000; border-color: #8a0000; }
+
 .cp-auth:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) .cp-auth-line { background: transparent; color: #111111; border-color: #111111; }
-.cp-auth:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) .cp-auth-line:hover { background: #111111; color: #ffffff; }
+
 /* the sign-in card as a pop-up (sheet, NET builder) */
 .cp-auth-overlay:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, 0.7); }
 .cp-auth-overlay[hidden]:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { display: none; }
@@ -2568,9 +2565,9 @@ a.char-card:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page
 /* Home tab: first tab on the sheet, NET builder and GM portal (dark chip, same cut corners as the other tabs) */
 .sheet-tab.home-tab:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { flex: 0 0 auto; background: #111111; color: #ffffff; text-decoration: none; }
 .sheet-tab.home-tab:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *)::before { background: #111111; }
-.sheet-tab.home-tab:hover:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *),
+
 .sheet-tab.home-tab:focus-visible:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { background: #b20000; color: #ffffff; }
-.sheet-tab.home-tab:hover:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *)::before,
+
 .sheet-tab.home-tab:focus-visible:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *)::before { background: #b20000; }
 html.in-frame .sheet-tab.home-tab:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { display: none; }
 /* NET builder: with Save/Load/Export in Settings the tab row fits on one line down to 961px */
@@ -2610,7 +2607,7 @@ html.in-frame .sheet-tab.home-tab:where(body:is(.page-sheet,.page-portal,.page-p
 }
 /* Sheet settings pop-up (replaces the old Sheet Controls box) */
 .settings-x:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { background: #111111; color: #ffffff; border: 0; padding: 3px 8px; font-family: inherit; font-size: 11px; font-weight: 900; letter-spacing: .06em; cursor: pointer; }
-.settings-x:hover:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *),
+
 .settings-x:focus-visible:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { background: #000000; outline: 1.5px solid #ffffff; outline-offset: -1.5px; }
 .settings-status:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .settings-group:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid rgb(var(--c-gray-300)); }
@@ -2629,14 +2626,14 @@ html.in-frame .sheet-tab.home-tab:where(body:is(.page-sheet,.page-portal,.page-p
 #sheetSettingsModal .cloud-note b { color: #000; text-transform: uppercase; }
 #sheetSettingsModal .cloud-msg { margin: 0; font-size: 11px; font-weight: 900; line-height: 1.4; color: #b20000; }
 #sheetSettingsModal button { font-family: inherit; font-weight: 700; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; padding: 5px 10px; border: 1.5px solid #111; background: #fff; color: #111; cursor: pointer; white-space: nowrap; }
-#sheetSettingsModal button:hover:not(:disabled) { background: #111; color: #fff; }
+
 #sheetSettingsModal button:disabled { opacity: .45; cursor: not-allowed; }
 #sheetSettingsModal button.btn-primary { background: #b20000; border-color: #b20000; color: #fff; }
-#sheetSettingsModal button.btn-primary:hover:not(:disabled) { background: #8a0000; border-color: #8a0000; }
+
 #sheetSettingsModal button.cloud-danger { border-color: #b20000; color: #b20000; }
-#sheetSettingsModal button.cloud-danger:hover:not(:disabled) { background: #b20000; color: #fff; }
+
 #sheetSettingsModal button.cloud-close { padding: 3px 8px; background: #111; border: 0; color: #fff; font-size: 11px; font-weight: 900; letter-spacing: .06em; }
-#sheetSettingsModal button.cloud-close:hover, #sheetSettingsModal button.cloud-close:focus-visible { background: #000; color: #fff; }
+ #sheetSettingsModal button.cloud-close:focus-visible { background: #000; color: #fff; }
 #sheetSettingsModal .cloud-list { display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow-y: auto; }
 #sheetSettingsModal .cloud-list-item { display: flex; align-items: center; gap: 6px; padding: 6px 8px; background: #fff; border: 1.5px solid #111; border-left: 6px solid #6b6b6b; }
 #sheetSettingsModal .cloud-list-item:nth-child(even) { background: #f6f6f6; }
@@ -2653,9 +2650,9 @@ html.in-frame .sheet-tab.home-tab:where(body:is(.page-sheet,.page-portal,.page-p
 
 /* ======================= NET ARCHITECTURE: SETTINGS BUTTONS (same colours as the character sheet) ======================= */
 #cloud-modal button.btn-dark { background: #b20000; border-color: #b20000; color: #fff; }
-#cloud-modal button.btn-dark:hover:not(:disabled) { background: #8a0000; border-color: #8a0000; color: #fff; }
+
 #cloud-modal button.cloud-close { padding: 3px 8px; background: #111; border: 0; color: #fff; font-size: 11px; font-weight: 900; letter-spacing: .06em; }
-#cloud-modal button.cloud-close:hover, #cloud-modal button.cloud-close:focus-visible { background: #000; color: #fff; }
+ #cloud-modal button.cloud-close:focus-visible { background: #000; color: #fff; }
 
 /* ======================= DROPDOWNS: TYPE TO SEARCH ======================= */
 /* the NET builder has no Tailwind: its search box keeps this rule; the other pages style it with classes */
@@ -2707,7 +2704,7 @@ body.page-sheet .dark-box:not(.skill-group) textarea:not(#_) { background-color:
 /* secondary buttons: flat fill, no outline */
 body.page-sheet .tab-panel .btn-outline { border-color: transparent; background-color: #e4e4e7; }
 body.page-sheet .tab-panel .dark-box .btn-outline { background-color: #e4e4e7; }
-body.page-sheet .tab-panel .btn-outline:hover:not(:disabled) { background-color: #111; color: #fff; }
+
 
 /* weapon values as tiles */
 body.page-sheet #weaponsBody .wpn-stat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 44px; padding: 3px 4px; background: #efeff2; min-width: 0; }
@@ -2906,47 +2903,65 @@ body.page-sheet label:has(+ input.f-num),
 body.page-sheet label:has(+ div > input.f-num:only-child) { display: block; width: 100%; text-align: center !important; }
 body.page-sheet label + input.f-num { display: block; margin-left: auto !important; margin-right: auto !important; }
 
-/* ---------- Buttons: one set of hover colours across every page ----------
-   white tabs: light red, deep red when active   grey: black   black: red   red: black */
+/* ---------- Buttons: one set of hover colours across every page and theme ----------
+   red: black   black: dark red   grey: black   red ticker (+ / -): red   red outline: black
+   tabs: white, red text on a tint on hover, red when active
+   toggles (map tools, fire modes, conditions, the HEAD switch): grey, black on hover, red when active
+   active tabs and toggles don't change on hover */
 html body .sheet-tab[aria-selected="true"]:not(#_#_#_#_#_#_#_),
 html body .lg-tab.sel:not(#_#_#_#_#_#_#_),
 html body .wpn-tab.btn-red:not(#_#_#_#_#_#_#_),
 html body .acpa-opt.sel:not(#_#_#_#_#_#_#_),
-html body .sheet-tab[aria-selected="true"]:not(#_#_#_#_#_#_#_), html body .sheet-tab[aria-selected="true"]:not(#_#_#_#_#_#_#_):hover:not(:disabled) { background: #b20000 !important; color: #fff !important; }
+html body .lg-mode button.sel:not(#_#_#_#_#_#_#_),
+html body .sheet-tab[aria-selected="true"]:not(#_#_#_#_#_#_#_):hover:not(:disabled) { background: #b20000 !important; color: #fff !important; }
 html body .sheet-tab[aria-selected="true"]::before,
 html body .lg-tab.sel::before, html body .sheet-tab[aria-selected="true"]:hover:not(:disabled)::before { background: #b20000 !important; }
 html body .sheet-tab[aria-selected="true"] .tab-count { background: #fff !important; color: #b20000 !important; }
 @media (hover: hover) {
+/* tabs */
 html body .sheet-tab:not(.home-tab):not([aria-selected="true"]):hover:not(:disabled),
 html body .lg-tab:not(.sel):hover:not(:disabled) { color: #b20000; }
 html body .sheet-tab:not(.home-tab):not([aria-selected="true"]):hover:not(:disabled)::before,
 html body .lg-tab:not(.sel):hover:not(:disabled)::before { background: #fff4f4; }
 html body .lg-tab:not(.sel):hover b,
 html body .lg-tab:not(.sel):hover span { color: #b20000; }
+html.theme-dark body .sheet-tab:not(.home-tab):not([aria-selected="true"]):hover:not(:disabled),
+html.theme-dark body .lg-tab:not(.sel):hover:not(:disabled) { color: #ff4d52; }
+html.theme-dark body .sheet-tab:not(.home-tab):not([aria-selected="true"]):hover:not(:disabled)::before,
+html.theme-dark body .lg-tab:not(.sel):hover:not(:disabled)::before { background: #2b1517; }
+html.theme-dark body .lg-tab:not(.sel):hover b,
+html.theme-dark body .lg-tab:not(.sel):hover span { color: #ff4d52; }
+/* grey buttons and toggles that are off: black */
 html body .btn-outline:hover:not(:disabled),
 html body .acpa-opt:not(.sel):hover:not(:disabled),
 html body .lg-mode button:not(.sel):hover:not(:disabled),
 html body .cp-auth-line:hover:not(:disabled),
-html body .inspector-close:hover:not(:disabled),
 html body .cloud-row button:not([class]):hover:not(:disabled),
+html body .cloud-list-item button:not([class]):hover:not(:disabled),
 html body .entity-add-group button:not([class]):hover:not(:disabled),
-html body .card-quick-actions button:not([class]):hover:not(:disabled) { background: #000; border-color: #000; color: #fff; }
+html body .card-quick-actions button:not([class]):hover:not(:disabled),
+html body #sheetSettingsModal button:not([class]):hover:not(:disabled) { background: #000; border-color: #000; color: #fff; }
+/* black buttons: dark red */
 html body .btn-dark:hover:not(:disabled),
+html body .bar-btn:hover:not(:disabled),
 html body .cp-auth-x:hover:not(:disabled),
 html body .cloud-close:hover:not(:disabled),
+html body .inspector-close:hover:not(:disabled),
+html body .settings-x:hover:not(:disabled),
 html body .portrait-remove:hover:not(:disabled),
-html body .bar-btn:hover:not(:disabled) { background: #b20000; border-color: #b20000; color: #fff; }
-html body .sheet-tab.home-tab:hover:not(:disabled), html body .sheet-tab.home-tab:hover:not(:disabled)::before { background: #b20000 !important; color: #fff !important; }
+html body .img-remove:hover:not(:disabled),
+html body .chip-btn:hover:not(:disabled) { background: #6e0000; border-color: #6e0000; color: #fff; }
+html body .sheet-tab.home-tab:hover:not(:disabled), html body .sheet-tab.home-tab:hover:not(:disabled)::before { background: #6e0000 !important; color: #fff !important; }
+/* red buttons, and red outline buttons: black */
 html body .btn-red:not(.wpn-tab):hover:not(:disabled),
 html body .btn-primary:hover:not(:disabled),
 html body button.bg-netred-crimson.text-white:hover:not(:disabled),
-html body .cp-auth-red:hover:not(:disabled) { background: #000; border-color: #000; color: #fff; }
-html.theme-dark body .sheet-tab:not(.home-tab):not([aria-selected="true"]):hover:not(:disabled),
-html.theme-dark body .lg-tab:not(.sel):hover:not(:disabled) { color: #fff; }
-html.theme-dark body .sheet-tab:not(.home-tab):not([aria-selected="true"]):hover:not(:disabled)::before,
-html.theme-dark body .lg-tab:not(.sel):hover:not(:disabled)::before { background: #4a1b20; }
-html.theme-dark body .lg-tab:not(.sel):hover b,
-html.theme-dark body .lg-tab:not(.sel):hover span { color: #fff; }
+html body .cp-auth-red:hover:not(:disabled),
+html body .cloud-danger:hover:not(:disabled),
+html body .card-mini-btn:hover:not(:disabled) { background: #000; border-color: #000; color: #fff; }
+/* red tickers (+ / -): red */
+html body .step-btn:hover:not(:disabled),
+html body .hp-step:hover:not(:disabled) { background: #b20000; color: #fff; }
 }
 
 /* ---------- Every X outside a title bar: just the X, grey, red on hover ---------- */
@@ -3044,12 +3059,17 @@ body :is(.btn-red,.btn-outline,.btn-dark,.btn-primary,.bar-btn,.wpn-tab,.acpa-op
 }
 /* a border breaks at the cut corner, so outlined buttons get the grey fill instead */
 html:not(.theme-dark) body :is(.btn-outline,.cloud-row button:not([class]),.acpa-opt:not(.sel)):not(:hover):not(#_#_#_) { background: #e4e4e7 !important; border: 0 !important; }
+
 html body :is(.btn-outline,.cloud-row button:not([class]),.acpa-opt):not(#_#_#_) { border: 0 !important; }
 html:not(.theme-dark) body .cloud-danger:not(:hover):not(#_#_#_) { background: #fff4f4 !important; }
 html.theme-dark body .cloud-danger:not(:hover):not(#_#_#_) { background: #331518 !important; }
+
+
 html body .cloud-danger:not(#_#_#_) { border: 0 !important; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%) !important; border-radius: 0 !important; }
 html:not(.theme-dark) body :is(.cloud-list-item button:not([class]),.cp-auth-line):not(:hover):not(#_#_#_) { background: #e4e4e7 !important; }
 html.theme-dark body :is(.cloud-list-item button:not([class]),.cp-auth-line):not(:hover):not(#_#_#_) { background: #34343c !important; }
+
+
 html body :is(.cloud-list-item button:not(.cloud-danger),.cp-auth-line):not(#_#_#_) { border: 0 !important; border-radius: 0 !important; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%) !important; }
 
 /* ---------- Drug, tech gear and contact cards: same format as weapon cards ---------- */
@@ -3146,7 +3166,7 @@ html.theme-dark body:is(.page-portal,.page-player) :is(input:not([type="checkbox
 
 /* NET Arch: floor delete matches the card X, program X matches the plain X */
 html body.page-netarch .card-mini-btn[title="Delete Floor"] { background: #b20000; color: #fff; border: 0; border-radius: 2px; width: 18px; height: 18px; min-height: 0; padding: 0; font-size: 13px; font-weight: 900; line-height: 1; }
-html body.page-netarch .card-mini-btn[title="Delete Floor"]:hover { background: #000; }
+
 
 
 /* Keep every red bar at 40px */
@@ -3187,6 +3207,7 @@ html body.page-sheet .dark-box > .sub-section-bar:not(:has(button.rounded-sm)) >
 /* ---------- Home bars, counts and rows ---------- */
 html body.page-home a.bar-btn:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { display: inline-flex !important; align-items: center; justify-content: center; line-height: 1 !important; }
 html body.page-home a.bar-btn:hover { outline: none; border: 0; }
+
 html body:is(.page-home,.page-portal,.page-player) .section-bar .count { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; height: 28px; min-width: 28px; padding-top: 0; padding-bottom: 0; }
 html body.page-home .sub-section-bar { padding-left: 10px !important; padding-right: 10px !important; }
 html body.page-home a.row { padding-left: 6px; }
@@ -3207,9 +3228,11 @@ html.theme-dark .saved-title, html.theme-dark .saved-warning { color: #ff4d52; }
 /* derezzed switch stays visible on the dark card */
 html.theme-dark body.page-sheet .prog-state.btn-outline:not(:hover) { background: #34343c; color: #d4d4d8; }
 
+
 /* site buttons on red title bars: a darker red on hover, so they don't blend into the bar (utility buttons use hover:bg-netred-ember) */
 @media (hover: hover) {
-  html body .section-bar :is(.btn-dark, .bar-btn, .cloud-close, .inspector-close):hover:not(:disabled) { background: #6e0000; border-color: #6e0000; color: #fff; }
+  
+
 }
 
 /* the small title bar X keeps a bigger tap area than it shows */
@@ -3330,7 +3353,8 @@ html body.page-sheet input.f-num:not(#_#_#_#_#_#_#_#_#_#_#_#_) { padding-left: 0
 .step-btn:active:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #b20000; color: #fff; }
 .step-btn:focus-visible:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { outline: 2px solid #111; outline-offset: 1px; }
 @media (hover: hover) {
-  .step-btn:hover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #b20000; color: #fff; }
+  
+
 }
 /* map tool buttons: same 32px control height as every other button and field */
 /* Showing the cached copy (a moment after reload): visible but look-only until the real data arrives */

@@ -17,7 +17,7 @@ document.body.insertAdjacentHTML('afterbegin', `
         <div id="defendTitle" class="text-[15px] font-black uppercase text-netred-ink"></div>
         <div id="defendWeapon" class="text-[12px] font-bold text-netred-muted mt-0.5"></div>
       </div>
-      <button type="button" id="defendShield" class="btn-outline w-full hidden disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="false" onclick="toggleDefendShield()"></button>
+      <button type="button" id="defendShield" class="wpn-tab btn-outline w-full hidden disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="false" onclick="toggleDefendShield()"></button>
       <div class="grid grid-cols-2 gap-2">
         <button type="button" id="defendDodge" class="btn-red w-full disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="answerShot('dodge')">DODGE</button>
         <button type="button" id="defendDv" class="btn-outline w-full disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="answerShot('dv')">TAKE DV</button>
@@ -180,7 +180,7 @@ function syncDefendShield() {
   const btn = document.getElementById('defendShield'); if (!btn) return;
   const hp = defending ? Number(defending.shieldHp) || 0 : 0;
   btn.classList.toggle('hidden', hp <= 0);
-  btn.classList.toggle('btn-dark', defendShield); btn.classList.toggle('btn-outline', !defendShield);
+  btn.classList.toggle('btn-red', defendShield); btn.classList.toggle('btn-outline', !defendShield);
   btn.setAttribute('aria-pressed', String(defendShield));
   btn.textContent = `${defendShield ? 'BLOCKING WITH SHIELD' : 'USE SHIELD'} · ${hp} HP`;
 }
@@ -821,13 +821,11 @@ function mapWeaponHtml(w, act, none) {
       ${act && w.ammo === true && act.choices ? mapAmmoSelectHtml(act, aiming || waiting) : ''}
       ${act && (w.ammo === true || w.melee) ? `<div class="grid ${w.melee ? 'grid-cols-1' : 'grid-cols-[minmax(0,1fr)_auto]'} gap-1.5 mt-2">
         <!-- FIRE with its HEAD switch attached: one control, the switch on the left, FIRE's cut corner closing it off -->
-        <div class="flex items-stretch min-w-0" role="group" aria-label="${w.melee ? 'Attack' : 'Fire'}">
+        <div class="flex items-stretch gap-0.5 min-w-0" role="group" aria-label="${w.melee ? 'Attack' : 'Fire'}">
           <button type="button" role="switch" aria-checked="${head}" onclick="toggleAimHead()"
-            class="flex shrink-0 items-center gap-1.5 px-2 border-[1.5px] border-r-0 border-solid text-[11px] font-bold uppercase tracking-[.04em] cursor-pointer disabled:opacity-[.45] disabled:cursor-not-allowed ${head
-              ? 'bg-netred-ember border-netred-ember text-white hover:enabled:bg-netred-crimsonDark hover:enabled:border-netred-crimsonDark'
-              : 'bg-white border-netred-crimson text-netred-crimson hover:enabled:bg-netred-tint'}"
+            class="wpn-tab ${head ? 'btn-red' : 'btn-outline'} flex shrink-0 items-center gap-1.5 px-2 text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed"
             title="Aimed shot at the head: −8 to hit, damage through the armour doubled" ${canAim && !off && !waiting && !aiming ? '' : 'disabled'}>
-            <span class="block w-2.5 h-2.5 border-[1.5px] border-solid border-current ${head ? 'bg-netred-crimson' : ''}" aria-hidden="true"></span>HEAD
+            <span class="block w-2.5 h-2.5 border-[1.5px] border-solid border-current ${head ? 'bg-white' : ''}" aria-hidden="true"></span>HEAD
           </button>
           <button type="button" class="btn-red flex-1 min-w-0 disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponFire('${tid}', ${act.index})" aria-pressed="${aiming}" ${off || (waiting ? 'disabled' : '')}>${aiming ? 'CANCEL' : waiting ? 'WAITING' : w.melee ? 'ATTACK' : 'FIRE'}</button>
         </div>
@@ -1280,7 +1278,7 @@ function conditionsHtml(tokenId, d, opts) {
     ...c.timed.map(x => row(x.name || x.injuryId, x.injuryId, { red: true, sub: '1 min', clear: gm }))
   ].join('');
   if (!gm) return `<div class="grid">${list}</div>`;
-  const toggle = (key, label, on) => `<button type="button" class="${on ? 'btn-dark' : 'btn-outline'} text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${on}" onclick="mapCondition('${tid}', 'toggle', '${key}')" ${off}>${label}</button>`;
+  const toggle = (key, label, on) => `<button type="button" class="wpn-tab ${on ? 'btn-red' : 'btn-outline'} text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${on}" onclick="mapCondition('${tid}', 'toggle', '${key}')" ${off}>${label}</button>`;
   return `${list ? `<div class="grid">${list}</div>` : '<p class="empty-note">None.</p>'}
     <div class="grid grid-cols-2 gap-1.5 mt-2.5">${toggle('prone', 'PRONE', c.prone)}${toggle('unconscious', 'UNCONSCIOUS', c.unconscious)}</div>
     <button type="button" class="btn-red w-full mt-1.5 text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapCondition('${tid}', 'clear_all')" ${hasConditions(c) && !off ? '' : 'disabled'}>CLEAR ALL</button>`;
