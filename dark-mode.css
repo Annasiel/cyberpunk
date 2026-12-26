@@ -774,7 +774,6 @@ html.theme-dark .bm-token:where(body.page-portal, body.page-player, body.page-po
 html.theme-dark .bm-token.is-mine:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-tok-body,
 html.theme-dark .bm-token.is-hidden:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-tok-body { stroke: #e9e9ec; }
 html.theme-dark .bm-ring:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { stroke: #ff4d52; }
-html.theme-dark .bm-hp-bg:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #3a3a42; }
 html.theme-dark .bm-preview:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: rgba(233, 233, 236, .05); stroke: #e9e9ec; }
 html.theme-dark .bm-side:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-color: #3a3a42; }
 html.theme-dark .bm-panel:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #18181c; border-color: #3a3a42; }
@@ -787,6 +786,9 @@ html.theme-dark .bm-panel-body:where(body.page-portal, body.page-player, body.pa
 html.theme-dark .bm-size:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) input.field-input { background: #0e0e11; color: #e9e9ec; border-color: #3a3a42; }
 html.theme-dark .bm-toolbar:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-size input.field-input { border-color: #55555e; background: #0e0e11; }
 html.theme-dark .bm-hp-bg:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #111; stroke: #e9e9ec; }
+html.theme-dark .bm-hp:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #ff4d52; }
+html.theme-dark .bm-cover.can-target:hover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *), html.theme-dark .bm-cover.is-sel:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *), html.theme-dark .bm-cover-gone.is-sel:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { stroke: #ff4d52; }
+html.theme-dark .bm-cover-gone:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { stroke: #55555e; }
 
 /* ======================= PHONE BOTTOM TAB BAR (every page) ======================= */
 @media screen and (max-width: 639.98px) {

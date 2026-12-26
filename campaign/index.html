@@ -233,6 +233,7 @@
     // Same code in both portals; shotsChanged() is each page's own refresh.
     const shotDice = d => d && Array.isArray(d.dice) ? d.dice.map((n, i) => i ? (n < 0 ? ` − ${-n}` : ` + ${n}`) : String(n)).join('') : '';
     function shotResultText(a) {
+      if (a.targetKind === 'cover') return `${a.dmgTotal ?? 0} damage to the cover${a.hpAfter === 0 ? ', destroyed' : `, ${a.hpAfter}/${a.hpMax} HP left`}.`;
       const dmg = !(a.hit && a.dmgTotal != null) ? ''
         : a.useShield ? ` ${a.dmgTotal} damage to the shield${a.shieldAfter === 0 ? ', it breaks' : ''}.`
         : ` ${a.dmgTotal} damage${a.loc === 'head' ? ' to the head' : ''}${a.crit ? `, critical injury${a.critName ? `: ${a.critName}` : ''}` : ''}, ${a.through} to HP.`;
@@ -244,7 +245,9 @@
       const d = a.dmgDice, add = Number(d.add) || 0;
       const sum = `${(d.dice || []).join(' + ')}${add ? (add > 0 ? ` + ${add}` : ` − ${-add}`) : ''}`;
       const roll = a.dmgMult ? `(${sum}) × ${a.dmgMult} = ${a.dmgTotal}` : `${sum} = ${a.dmgTotal}`;
-      const after = a.useShield
+      const after = a.targetKind === 'cover'
+        ? ` · COVER ${a.hpBefore} → ${a.hpAfter}${a.hpAfter === 0 ? ' · <b class="text-netred-crimson">DESTROYED</b>' : ''}`
+        : a.useShield
         ? ` · SHIELD ${a.shieldBefore} → ${a.shieldAfter}${a.shieldAfter === 0 ? ' · <b class="text-netred-crimson">BROKEN</b>' : ''}`
         : a.hpBefore != null
         ? ` · ${a.loc === 'head' ? 'HEAD ' : ''}SP ${a.spBefore} → ${a.spAfter} · HP ${a.hpBefore} → ${a.hpAfter}${a.loc === 'head' ? ' (×2)' : ''}`
@@ -261,7 +264,9 @@
       return `<ul class="m-0 p-0 list-none">${(list || []).slice(0, 5).map(a => {
         const head = `<div class="text-[12px] text-netred-ink"><b>${escapeHtml(a.attacker)}</b> → <b>${escapeHtml(a.target)}</b></div>
           <div class="text-[11px] text-netred-muted">${escapeHtml(a.weapon)}${a.dmg ? ` · ${escapeHtml(a.dmg)}` : ''}${a.auto ? ` · AUTOFIRE ×${a.autoMult || 3}` : ''}${a.loc === 'head' ? ' · <b class="text-netred-crimson">HEAD</b>' : ''}</div>`;
-        const res = a.status === 'cancelled'
+        const res = a.targetKind === 'cover' && a.status === 'resolved'
+          ? `<div class="text-[12px] font-black uppercase text-netred-crimson">HIT <span class="font-bold">COVER · NO ROLL</span></div>${shotDamageHtml(a)}`
+          : a.status === 'cancelled'
           ? `<div class="text-[11px] font-black uppercase tracking-wider text-netred-muted">Fell through</div><div class="text-[11px] text-netred-muted">${escapeHtml(a.note || '')}</div>`
           : a.status !== 'resolved'
           ? `<div class="text-[11px] font-black uppercase tracking-wider text-netred-muted">${a.mine ? 'Your call' : 'Waiting'}</div>`
@@ -974,6 +979,7 @@
         if (!d.cells || typeof d.cells !== 'object' || Array.isArray(d.cells)) d.cells = {};
         ['shapes', 'labels', 'tokens'].forEach(k => { if (!Array.isArray(d[k])) d[k] = []; });
         if (!d.playerPos || typeof d.playerPos !== 'object' || Array.isArray(d.playerPos)) d.playerPos = {};
+        ['coverHp', 'coverDmg'].forEach(k => { if (!d[k] || typeof d[k] !== 'object' || Array.isArray(d[k])) d[k] = {}; });
         return d;
       }
       function posOf(t, playerPos) {
@@ -1009,9 +1015,23 @@
         return `<circle cx="${cx}" cy="${cy}" r="${r}" ${attrs}/>`;
       }
       const STATE_PCT = { ok: 1, hurt: .7, serious: .35, down: 0 };
+      // Cover hit points by the core rulebook (material and thickness); attacks on cover always hit, armour doesn't apply
+      const COVER_TYPES = [['steel-thick', 'Steel, thick', 50], ['steel-thin', 'Steel, thin', 25], ['stone-thick', 'Stone, thick', 40], ['stone-thin', 'Stone, thin', 20],
+        ['glass-thick', 'Bulletproof glass, thick', 30], ['glass-thin', 'Bulletproof glass, thin', 15], ['concrete-thick', 'Concrete, thick', 25], ['concrete-thin', 'Concrete, thin', 15],
+        ['wood-thick', 'Wood, thick', 20], ['wood-thin', 'Wood, thin', 10], ['plaster-thick', 'Plaster / foam / plastic, thick', 15], ['plaster-thin', 'Plaster / foam / plastic, thin', 5]];
+      const COVER_DEFAULT = 'concrete-thick';
+      // a cover square's state: material, HP left (damage is kept per square, newest entry wins), destroyed at 0
+      function coverState(d, k) {
+        const type = COVER_TYPES.find(c => c[0] === (d.coverHp && d.coverHp[k] && d.coverHp[k].type)) || COVER_TYPES.find(c => c[0] === COVER_DEFAULT);
+        const dmg = Math.max(0, Math.round(Number(d.coverDmg && d.coverDmg[k] && d.coverDmg[k].dmg) || 0));
+        const hp = Math.max(0, type[2] - dmg);
+        return { type: type[0], label: type[1], max: type[2], hp, destroyed: hp <= 0 };
+      }
+      // the map sits a few pixels down, so a health bar over a token in the top row still shows
+      const PAD = 6;
 
       function create(host, opts) {
-        const o = Object.assign({ editable: false, cell: 32, tokenInfo: () => ({}), canMove: () => false, canTarget: () => false, onChange() {}, onMove() {}, onSelect() {}, onTarget() {} }, opts || {});
+        const o = Object.assign({ editable: false, cell: 32, tokenInfo: () => ({}), canMove: () => false, canTarget: () => false, canTargetCell: () => false, onChange() {}, onMove() {}, onSelect() {}, onTarget() {}, onTargetCell() {} }, opts || {});
         host.innerHTML = '<div class="bm-scroll"><svg class="bm-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Battlemap"></svg></div>';
         const scroller = host.querySelector('.bm-scroll');
         const svg = host.querySelector('svg');
@@ -1024,7 +1044,7 @@
 
         const cellAt = e => {
           const r = svg.getBoundingClientRect();
-          return { x: Math.floor((e.clientX - r.left) / cell), y: Math.floor((e.clientY - r.top) / cell) };
+          return { x: Math.floor((e.clientX - r.left) / cell), y: Math.floor((e.clientY - r.top - PAD) / cell) };
         };
         const inside = p => p.x >= 0 && p.y >= 0 && p.x < data.cols && p.y < data.rows;
         const clampCell = p => ({ x: Math.min(data.cols - 1, Math.max(0, p.x)), y: Math.min(data.rows - 1, Math.max(0, p.y)) });
@@ -1033,8 +1053,11 @@
 
         function render() {
           const W = data.cols * cell, H = data.rows * cell;
-          svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+          svg.setAttribute('width', W); svg.setAttribute('height', H + PAD); svg.setAttribute('viewBox', `0 ${-PAD} ${W} ${H + PAD}`);
           const out = [];
+          // health bar just above a token or a cover square: red on a dark track with a light edge, so it shows on anything
+          const hpBar = (x, y, pct) => `<rect class="bm-hp-bg" x="${x * cell + cell * .16}" y="${y * cell - 4}" width="${cell * .68}" height="5"/><rect class="bm-hp" x="${x * cell + cell * .16 + 1}" y="${y * cell - 3}" width="${Math.max(0, (cell * .68 - 2) * pct).toFixed(1)}" height="3"/>`;
+          const bars = [];
           out.push(`<defs>
             <pattern id="bmGrid" width="${cell}" height="${cell}" patternUnits="userSpaceOnUse"><path d="M ${cell} 0 L 0 0 0 ${cell}" class="bm-gridline" fill="none"/></pattern>
             <pattern id="bmHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="bm-cover-bg"/><line x1="0" y1="0" x2="0" y2="6" class="bm-cover-line"/></pattern>
@@ -1045,7 +1068,13 @@
             if (!(x >= 0 && y >= 0 && x < data.cols && y < data.rows)) return;
             const v = data.cells[k];
             if (v === 'wall') out.push(`<rect class="bm-wall" x="${x * cell}" y="${y * cell}" width="${cell}" height="${cell}"/>`);
-            else if (v === 'cover') out.push(`<rect class="bm-cover" x="${x * cell + 1}" y="${y * cell + 1}" width="${cell - 2}" height="${cell - 2}" fill="url(#bmHatch)"/>`);
+            else if (v === 'cover') {
+              const c = coverState(data, k), on = sel && sel.type === 'cell' && sel.id === k;
+              if (c.destroyed) { if (o.editable) out.push(`<rect data-cell="${k}" class="bm-cover-gone${on ? ' is-sel' : ''}" x="${x * cell + 2}" y="${y * cell + 2}" width="${cell - 4}" height="${cell - 4}"><title>${esc(c.label)} · destroyed</title></rect>`); return; }
+              const aim = tool === 'target' && o.canTargetCell(k, c);
+              out.push(`<rect data-cell="${k}" class="bm-cover${on ? ' is-sel' : ''}${aim ? ' can-target' : ''}" x="${x * cell + 1}" y="${y * cell + 1}" width="${cell - 2}" height="${cell - 2}" fill="url(#bmHatch)"><title>${esc(c.label)} · ${c.hp}/${c.max} HP</title></rect>`);
+              if (c.hp < c.max) bars.push(hpBar(x, y, c.hp / c.max));
+            }
           });
           data.shapes.forEach(s => {
             // black areas follow the theme (dark ink on light, light ink on dark)
@@ -1077,9 +1106,10 @@
               ${on ? shapeSvg(t.shape || defaultShape(t.kind), cx, cy, r + 2, 'class="bm-ring"') : ''}
               ${shapeSvg(t.shape || defaultShape(t.kind), cx, cy, r, `fill="${col}" class="bm-tok-body${col === COLORS.black ? ' is-black' : ''}"`)}
               <text x="${cx}" y="${cy}" class="bm-tok-text" dominant-baseline="central" text-anchor="middle" font-size="${Math.max(9, cell * .36)}">${esc(initials(name))}</text>
-              ${pct !== null ? `<rect class="bm-hp-bg" x="${p.x * cell + cell * .16}" y="${p.y * cell + cell * .76}" width="${cell * .68}" height="5"/><rect class="bm-hp ${pct < .5 ? 'is-low' : ''}" x="${p.x * cell + cell * .16 + 1}" y="${p.y * cell + cell * .76 + 1}" width="${Math.max(0, (cell * .68 - 2) * pct).toFixed(1)}" height="3"/>` : ''}
             </g>`);
+            if (pct !== null) bars.push(hpBar(p.x, p.y, pct));
           });
+          out.push(...bars); // on top of every token, so a bar is never hidden under the token above it
           if (drag && drag.kind === 'rect') {
             const a = drag.a, b = drag.b, x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
             out.push(`<rect class="bm-preview" x="${x * cell + 2}" y="${y * cell + 2}" width="${(Math.abs(a.x - b.x) + 1) * cell - 4}" height="${(Math.abs(a.y - b.y) + 1) * cell - 4}"/>`);
@@ -1104,8 +1134,13 @@
         function paint(p) {
           if (!inside(p)) return;
           const k = `${p.x},${p.y}`;
-          if (tool === 'erase') { if (data.cells[k]) { delete data.cells[k]; drag.changed = true; } return; }
-          if (data.cells[k] !== tool) { data.cells[k] = tool; drag.changed = true; }
+          if (tool === 'erase') { if (data.cells[k]) { delete data.cells[k]; delete data.coverHp[k]; drag.changed = true; } return; }
+          if (data.cells[k] !== tool) {
+            data.cells[k] = tool; drag.changed = true;
+            // new cover starts whole (an old square's damage doesn't carry over)
+            if (tool === 'cover' && data.coverDmg[k]) data.coverDmg[k] = { dmg: 0, at: Date.now() };
+            if (tool !== 'cover') delete data.coverHp[k];
+          }
         }
         svg.addEventListener('pointerdown', e => {
           if (e.button !== 0) return;
@@ -1115,9 +1150,11 @@
           const tokEl = e.target.closest('[data-token]'), shapeEl = e.target.closest('[data-shape]'), labelEl = e.target.closest('[data-label]');
           if (tool !== 'ruler') ruler = null;
           if (tool === 'target') {
-            // aiming: a click on a token that can be targeted picks it; anything else is ignored
+            // aiming: a click on a token (or a cover square) that can be targeted picks it; anything else is ignored
             const t = tokEl && byId(data.tokens, tokEl.dataset.token);
-            if (t && o.canTarget(t)) o.onTarget(t);
+            if (t) { if (o.canTarget(t)) o.onTarget(t); return; }
+            const k = `${p.x},${p.y}`;
+            if (inside(p) && data.cells[k] === 'cover') { const c = coverState(data, k); if (!c.destroyed && o.canTargetCell(k, c)) o.onTargetCell(k, c); }
             return;
           }
           if (tool === 'ruler') {
@@ -1136,6 +1173,8 @@
               const s = byId(data.shapes, shapeEl.dataset.shape);
               select({ type: 'shape', id: s.id });
               drag = { kind: 'shape', id: s.id, start: p, orig: { x: s.x, y: s.y } };
+            } else if (o.editable && inside(p) && data.cells[`${p.x},${p.y}`] === 'cover') {
+              select({ type: 'cell', id: `${p.x},${p.y}` });   // a cover square: its material and HP in the side panel
             } else if (sel) select(null);
           } else if (!o.editable) {
             return;
@@ -1208,7 +1247,7 @@
 
         return {
           el: host,
-          setData(d) { data = normalize(d || {}); if (sel && !byId(sel.type === 'token' ? data.tokens : sel.type === 'shape' ? data.shapes : data.labels, sel.id)) { sel = null; o.onSelect(null); } if (!drag) render(); },
+          setData(d) { data = normalize(d || {}); if (sel && !(sel.type === 'cell' ? data.cells[sel.id] === 'cover' : byId(sel.type === 'token' ? data.tokens : sel.type === 'shape' ? data.shapes : data.labels, sel.id))) { sel = null; o.onSelect(null); } if (!drag) render(); },
           data: () => data,
           render() { if (!drag) render(); },
           busy: () => Boolean(drag),
@@ -1221,6 +1260,7 @@
           cellSize: () => cell,
           deleteSelected() {
             if (!sel || !o.editable) return false;
+            if (sel.type === 'cell') { delete data.cells[sel.id]; delete data.coverHp[sel.id]; select(null); o.onChange('edit'); return true; }
             const key = sel.type === 'token' ? 'tokens' : sel.type === 'shape' ? 'shapes' : 'labels';
             data[key] = data[key].filter(x => x.id !== sel.id);
             if (sel.type === 'token') delete data.playerPos[sel.id];
@@ -1243,7 +1283,7 @@
           }
         };
       }
-      return { create, normalize, posOf, distance, COLORS, SHAPES, defaultShape, uid, initials };
+      return { create, normalize, posOf, distance, COLORS, SHAPES, defaultShape, uid, initials, COVER_TYPES, COVER_DEFAULT, coverState };
     })();
     /* BATTLEMAP:END */
 
@@ -1402,6 +1442,13 @@
           </div>
           <label class="bm-check"><input type="checkbox" ${t.hidden ? 'checked' : ''} onchange="mapEditSel('hidden', this.checked)" /> Hidden from players</label>
           <div class="bm-actions">${remove}</div>`);
+      } else if (sel && sel.type === 'cell') {
+        // a cover square: its material sets its HP (core rulebook table); shots take damage off it
+        const c = Battlemap.coverState(d, sel.id);
+        el.innerHTML = panel('COVER', `
+          ${field('Material', `<select class="field-input" onchange="mapEditCover('type', this.value)">${opts(Battlemap.COVER_TYPES.map(t => [t[0], `${t[1]} · ${t[2]} HP`]), c.type)}</select>`)}
+          <div class="bm-hpline"><div class="hp-bar ${c.destroyed ? 'is-down' : c.hp < c.max / 2 ? 'is-low' : ''}"><i style="width:${Math.round(c.hp / c.max * 100)}%"></i><span>${c.destroyed ? 'DESTROYED' : `${c.hp}/${c.max} HP`}</span></div></div>
+          <div class="bm-actions">${c.hp < c.max ? `<button type="button" class="btn-outline f-open" onclick="mapEditCover('repair')">REPAIR</button>` : ''}${remove}</div>`);
       } else if (sel && sel.type === 'shape') {
         const s = d.shapes.find(x => x.id === sel.id); if (!s) { el.innerHTML = ''; return; }
         el.innerHTML = panel('AREA', `${field('Name', `<input type="text" class="field-input" value="${escapeHtml(s.text || '')}" oninput="mapEditSel('text', this.value)" />`)}
@@ -1454,6 +1501,20 @@
       scheduleSave(m);
       app.bm.render();
       if (key !== 'label' && key !== 'text') renderMapSide();
+    }
+    function mapEditCover(what, value) {
+      const m = currentMap(); if (!m || !app.bm) return;
+      const sel = app.bm.selected(); if (!sel || sel.type !== 'cell') return;
+      const d = m.data;
+      if (what === 'type' && Battlemap.COVER_TYPES.some(t => t[0] === value)) {
+        if (!d.coverHp || typeof d.coverHp !== 'object') d.coverHp = {};
+        d.coverHp[sel.id] = { type: value };
+      } else if (what === 'repair') {
+        if (!d.coverDmg || typeof d.coverDmg !== 'object') d.coverDmg = {};
+        d.coverDmg[sel.id] = { dmg: 0, at: Date.now() };   // newer than any shot, so the repair sticks
+      } else return;
+      scheduleSave(m);
+      app.bm.render(); renderMapSide();
     }
     function mapAddToken() {
       const m = currentMap(); const pick = document.getElementById('mapAddPick');
@@ -1554,7 +1615,7 @@
         (data || []).forEach(row => {
           const m = findItem(row.id); if (!m || !row.data) return;
           // players' moves (playerPos) and weapon picks (weaponPick): take the newer entry per token
-          ['playerPos', 'weaponPick'].forEach(key => {
+          ['playerPos', 'weaponPick', 'coverDmg'].forEach(key => {
             const remote = row.data[key];
             if (!remote || typeof remote !== 'object') return;
             m.data[key] = m.data[key] && typeof m.data[key] === 'object' ? m.data[key] : {};

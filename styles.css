@@ -3425,9 +3425,6 @@ html body.page-sheet #weaponsBody .wpn-fields > .wpn-field:only-child > input.f-
 .bm-token.is-down:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-tok-body { fill-opacity: .45; }
 .bm-token.is-mine:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-tok-body { stroke: #111; stroke-width: 2.5; }
 .bm-ring:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: none; stroke: #b20000; stroke-width: 2; stroke-dasharray: 4 2; }
-.bm-hp-bg:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #d4d4d8; }
-.bm-hp:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #15803d; }
-.bm-hp.is-low:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #b20000; }
 .bm-preview:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: rgba(17, 17, 17, .05); stroke: #111; stroke-width: 2; stroke-dasharray: 6 3; }
 .bm-ruler:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) line { stroke: #b20000; stroke-width: 2.5; stroke-dasharray: 6 3; }
 .bm-ruler:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) circle { fill: #b20000; }
@@ -3462,10 +3459,14 @@ html body.page-sheet #weaponsBody .wpn-fields > .wpn-field:only-child > input.f-
 .bm-svg:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { --bm-ink: #111; }
 .bm-size:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) input.field-input { width: 3.6rem; padding: 2px 4px; }
 .bm-toolbar:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-size input.field-input { border: 1.5px solid #111; background: #fff; }
-/* HP bar sits on the token: dark track with a white edge so it shows on any token colour */
+/* HP bar just above a token or a damaged cover square: red on a dark track with a white edge, so it shows on anything */
 .bm-hp-bg:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #111; stroke: #fff; stroke-width: 1; }
-.bm-hp:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #4ade80; }
-.bm-hp.is-low:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #ff4d52; }
+.bm-hp:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #b20000; }
+/* cover: selected (GM), targetable (aiming), destroyed (GM only: an outline to repair or remove) */
+.bm-cover.is-sel:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *), .bm-cover-gone.is-sel:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { stroke: #b20000; stroke-width: 2; stroke-dasharray: 4 3; }
+.bm-cover.can-target:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { cursor: crosshair; }
+.bm-cover.can-target:hover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { stroke: #b20000; stroke-width: 2.5; }
+.bm-cover-gone:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: none; stroke: #9a9aa3; stroke-width: 1.5; stroke-dasharray: 3 3; }
 /* map picker: sits where the map tabs were */
 .bm-maps:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; padding: 8px 10px 0; }
 .bm-map-select.field-input:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { width: auto; min-width: 14rem; max-width: 100%; }
