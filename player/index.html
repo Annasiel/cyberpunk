@@ -79,7 +79,8 @@
 
     <!-- signed in -->
     <div id="appBox" class="portal-grid hidden">
-      <section class="red-box">
+      <!-- campaigns (on the Party tab: the other tabs get the whole width, as on the GM Portal) -->
+      <section id="campBox" class="red-box">
         <div class="section-bar"><div class="section-bar-title"><span>CAMPAIGNS</span></div><div class="section-bar-meta"><span id="campCount" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">0</span></div></div>
         <div id="campList"></div>
       </section>
@@ -366,16 +367,19 @@
     function renderDetail() {
       const box = document.getElementById('campDetail');
       const c = selectedCampaign();
+      const wide = Boolean(c) && app.tab !== 'party';
+      document.getElementById('campBox').classList.toggle('hidden', wide);
+      document.getElementById('appBox').classList.toggle('grid-cols-1', wide);
       renderTopTabs();
       if (!c) { box.innerHTML = ''; return; }
       const title = app.tab === 'npcs' ? 'NPCS' : app.tab === 'locations' ? 'LOCATIONS' : app.tab === 'gigs' ? 'GIGS' : app.tab === 'hq' ? 'HEADQUARTERS' : app.tab === 'map' ? `MAP${app.view && app.view.map && String(app.view.map.name || '').trim() ? ` · ${escapeHtml(String(app.view.map.name).toUpperCase())}` : ''}` : 'PARTY';
       box.innerHTML = `
-        <section class="red-box">
+        ${wide ? '' : `<section class="red-box">
           <div class="section-bar">
             <div class="section-bar-title"><span>${escapeHtml(c.name)}</span></div>
             <div class="section-bar-meta"></div>
           </div>
-        </section>
+        </section>`}
         <section class="red-box">
           <div class="section-bar"><div class="section-bar-title"><span>${title}</span></div><div class="section-bar-meta"></div></div>
           <div id="tabBody" class="${app.tab === 'map' ? '' : 'p-3'}"></div>
@@ -407,34 +411,60 @@
               <button type="button" class="step-btn is-plus" onclick="playerMapZoom(1)" aria-label="Zoom in">+</button>
             </div>
           </div>
-          ${playerMapHasSide(map)
-            ? '<div class="bm-layout"><div id="bmHost" class="bm-host"></div><div class="bm-side" id="pmSide"></div></div>'
-            : '<div class="bm-layout no-side"><div id="bmHost" class="bm-host"></div></div>'}
+          <div class="bm-layout has-left${playerMapHasSide(map) ? '' : ' no-side'}">
+            <aside id="pmLeft" class="bm-side bm-side-left" aria-label="Initiative and rolls"></aside>
+            <div id="bmHost" class="bm-host"></div>
+            ${playerMapHasSide(map) ? '<aside id="pmSide" class="bm-side" aria-label="Your character"></aside>' : ''}
+          </div>
         </div>`;
     }
     // Side box: your character's weapon (pick which one shows), and the weapons the rest of the party are showing
     const pcTokens = map => (map.tokens || []).filter(t => t.kind === 'pc');
-    function playerMapHasSide(map) { return pcTokens(map).length > 0 || ((map.initiative || {}).entries || []).length > 0; }
+    function playerMapHasSide(map) { return pcTokens(map).length > 0; }
     // the player's ammo: what's in Ammo Storage that fits (as on the sheet), with how many are left
     function playerAmmoChoices(t, i) {
       const c = Array.isArray(t.ammoChoices) ? t.ammoChoices[i] : null; if (!c) return null;
       return { loaded: c.loaded, opts: (Array.isArray(c.opts) ? c.opts : []).map(o => ({ k: o.k, label: `${String(o.k).replace('|', ' \u00b7 ')} (${Number(o.qty) || 0})` })) };
     }
+    // climbing, jumping, a ladder: how far above the ground the player's own character is (the server keeps the newest)
+    async function stepMyElev(tokenId, d) {
+      const map = app.view && app.view.map; if (!map || app.cached || app.elevBusy) return;
+      const t = (map.tokens || []).find(x => x.id === tokenId); if (!t) return;
+      app.elevBusy = true;
+      let data = null, error = null;
+      try { ({ data, error } = await app.client.rpc('player_set_elevation', { p_campaign_id: app.selectedId, p_map_id: map.id, p_token: tokenId, p_elev: elevClamp(Battlemap.elevOf(t, Battlemap.normalize(map)) + d) })); }
+      catch (e) { error = { message: String(e?.message || e) }; }
+      app.elevBusy = false;
+      if (error) { showToast(errText(error), true); return; }
+      map.playerElev = Object.assign({}, map.playerElev || {}, { [tokenId]: data.elev });
+      if (app.bm && !app.bm.busy()) app.bm.setData(map);
+      renderPlayerMapSide(map);
+    }
+    // the left column, as on the GM Portal: the initiative order, then the rolls on this map
+    function renderPlayerMapLeft(map) {
+      const el = document.getElementById('pmLeft'); if (!el) return;
+      const panel = (title, body) => `<div class="bm-panel"><div class="bm-panel-bar">${title}</div><div class="bm-panel-body">${body}</div></div>`;
+      const order = initiativeHtml();
+      const html = (order ? panel('INITIATIVE', order) : '') + panel('ROLLS', rollsListHtml(map.attacks || [], map.rolls || []));
+      if (el.dataset.html !== html) withScrollKept(el, () => { el.innerHTML = html; el.dataset.html = html; });
+    }
     function renderPlayerMapSide(map) {
+      renderPlayerMapLeft(map);
       const el = document.getElementById('pmSide'); if (!el) return;
       // choosing in a dropdown: don't redraw under it
       if (el.contains(document.activeElement) && document.activeElement.closest('.cp-select-wrap.open, select')) return;
       const panel = (title, body) => `<div class="bm-panel"><div class="bm-panel-bar">${title}</div><div class="bm-panel-body">${body}</div></div>`;
       const nameOf = t => String(t.label || '').trim() || t.name || 'Character';
       const mine = pcTokens(map).filter(t => t.mine), others = pcTokens(map).filter(t => !t.mine);
-      const order = initiativeHtml();
-      const html = (order ? panel('INITIATIVE', order) : '') + mine.map(t => {
+      const html = mine.map(t => {
         const dying = deathSaveHtml(t.id, t.hp, t.hpMax);
         const fire = map.burning && map.burning[t.id] && map.burning[t.id].on === true ? burningHtml(t.id) : '';
         const cond = conditionsHtml(t.id, map, { mine: true });
+        const elev = `<label class="f-field"><span class="f-label">Above ground</span>${elevStepperHtml(Battlemap.elevOf(t, Battlemap.normalize(map)), `stepMyElev.bind(null, '${escapeHtml(t.id)}')`, 'Height above the ground')}</label>`;
         return (dying ? panel(mine.length > 1 ? `MORTALLY WOUNDED · ${escapeHtml(nameOf(t))}` : 'MORTALLY WOUNDED', dying) : '')
           + (fire ? panel(mine.length > 1 ? `ON FIRE · ${escapeHtml(nameOf(t))}` : 'ON FIRE', fire) : '')
-          + (cond ? panel(mine.length > 1 ? `CONDITIONS · ${escapeHtml(nameOf(t))}` : 'CONDITIONS', cond) : '');
+          + (cond ? panel(mine.length > 1 ? `CONDITIONS · ${escapeHtml(nameOf(t))}` : 'CONDITIONS', cond) : '')
+          + panel(mine.length > 1 ? `HEIGHT · ${escapeHtml(nameOf(t))}` : 'HEIGHT', elev);
       }).join('') + mine.map(t => {
         const list = Array.isArray(t.weapons) ? t.weapons : [];
         const pick = Number.isInteger(t.weaponPick) ? t.weaponPick : 0;
@@ -442,7 +472,7 @@
           ? `<label class="f-field"><span class="f-label">Showing</span><select class="field-input" aria-label="Weapon showing on the map" onchange="pickMapWeapon('${escapeHtml(t.id)}', this.value)" ${app.cached ? 'disabled' : ''}>${list.map((w, i) => `<option value="${i}" ${i === pick ? 'selected' : ''}>${escapeHtml(w.name || 'Weapon')}${w.mode && !(Array.isArray(w.modes) && w.modes.length > 1) ? ` (${escapeHtml(w.mode)})` : ''}</option>`).join('')}</select></label>`
           : '';
         return panel(mine.length > 1 ? `WEAPON · ${escapeHtml(nameOf(t))}` : 'YOUR WEAPON', select + mapWeaponHtml(t.weapon || list[pick], list[pick] ? { tokenId: t.id, index: pick, choices: playerAmmoChoices(t, pick), waiting: (map.attacks || []).some(a => a.byMe && a.status === 'pending' && a.attackerToken === t.id) } : null));
-      }).join('') + ((map.attacks || []).length || (map.rolls || []).length ? panel('ROLLS', rollsListHtml(map.attacks, map.rolls)) : '') + (others.length ? panel('PARTY', `<ul class="bm-party-weapons">${others.map(t => `<li><b>${escapeHtml(nameOf(t))}</b><span>${t.weapon ? `${escapeHtml(t.weapon.name || 'Weapon')}${t.weapon.atk ? ` · ${escapeHtml(t.weapon.atk)}` : ''}` : '\u2014'}</span></li>`).join('')}</ul>`) : '');
+      }).join('') + (others.length ? panel('PARTY', `<ul class="bm-party-weapons">${others.map(t => `<li><b>${escapeHtml(nameOf(t))}</b><span>${t.weapon ? `${escapeHtml(t.weapon.name || 'Weapon')}${t.weapon.atk ? ` · ${escapeHtml(t.weapon.atk)}` : ''}` : '\u2014'}</span></li>`).join('')}</ul>`) : '');
       if (el.dataset.html !== html) withScrollKept(el, () => { el.innerHTML = html; el.dataset.html = html; });
     }
     async function pickMapWeapon(tokenId, value) {
@@ -537,12 +567,15 @@
       const host = document.getElementById('bmHost'); if (!host) return;
       app.bmFor = map.id;
       mapAimTipOn(host);
+      if (!(map.id in mapViews) && Number.isFinite(Number(map.viewZ))) mapViews[map.id] = elevClamp(map.viewZ);   // this person's view height (the server's, until they change it here)
       app.bm = Battlemap.create(host, {
         editable: false, cell: app.mapCell || 32,
         tokenInfo: t => ({ name: String(t.label || '').trim() || t.name, hp: t.hp, hpMax: t.hpMax, hpState: t.hpState, att: t.att, mine: t.mine }),
         canMove: t => t.mine === true && !app.cached && !app.aim,
         ...mapTargetOptions(),
-        onMove: (t, x, y, prev) => movePlayerToken(map, t, x, y, prev)
+        onMove: (t, x, y, prev) => movePlayerToken(map, t, x, y, prev),
+        viewZ: () => mapViewOf(map.id),
+        onView: z => setMapView(app.client, map.id, z)
       });
       app.bm.setData(map);
       if (app.mapTool) app.bm.setTool(app.mapTool);

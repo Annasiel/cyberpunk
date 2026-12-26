@@ -221,7 +221,7 @@ const Battlemap = (() => {
     if (!d.cells || typeof d.cells !== 'object' || Array.isArray(d.cells)) d.cells = {};
     ['shapes', 'labels', 'tokens'].forEach(k => { if (!Array.isArray(d[k])) d[k] = []; });
     if (!d.playerPos || typeof d.playerPos !== 'object' || Array.isArray(d.playerPos)) d.playerPos = {};
-    ['coverHp', 'coverDmg', 'burning', 'conditions'].forEach(k => { if (!d[k] || typeof d[k] !== 'object' || Array.isArray(d[k])) d[k] = {}; });
+    ['coverHp', 'coverDmg', 'burning', 'conditions', 'heights', 'playerElev'].forEach(k => { if (!d[k] || typeof d[k] !== 'object' || Array.isArray(d[k])) d[k] = {}; });
     return d;
   }
   function posOf(t, playerPos) {
@@ -235,7 +235,8 @@ const Battlemap = (() => {
   // (a target behind cover is shot through the cover first; cover beside you is what you shoot from). The two
   // squares at the ends never block, and a line that only touches a square's corner gets past it.
   // where the line from a to b enters square (x, y), as a fraction of the way (null if it misses)
-  function lineEnters(a, b, x, y) {
+  // where along the line (0 to 1) it is inside square x,y: [enters, leaves], or null if it misses it
+  function lineSpan(a, b, x, y) {
     const e = 0.001, x0 = a.x + .5, y0 = a.y + .5, dx = b.x - a.x, dy = b.y - a.y;
     let t0 = 0, t1 = 1;
     for (const [p, q] of [[-dx, x0 - (x + e)], [dx, (x + 1 - e) - x0], [-dy, y0 - (y + e)], [dy, (y + 1 - e) - y0]]) {
@@ -243,8 +244,21 @@ const Battlemap = (() => {
       const r = q / p;
       if (p < 0) { if (r > t1) return null; if (r > t0) t0 = r; } else { if (r < t0) return null; if (r < t1) t1 = r; }
     }
-    return t0 <= t1 ? t0 : null;
+    return t0 <= t1 ? [t0, t1] : null;
   }
+  function lineEnters(a, b, x, y) { const sp = lineSpan(a, b, x, y); return sp ? sp[0] : null; }
+  // ---- Elevation (ground_at / token_elev / token_eye / dist3_m on the server work the same way) ----
+  // each square's ground height in metres (data.heights), and a token's height above it: the GM's on the token (elev, elevAt),
+  // a player's own in data.playerElev, newest wins
+  const groundAt = (d, p) => Math.max(0, Math.trunc(Number(d.heights && d.heights[`${p.x},${p.y}`]) || 0));
+  function elevOf(t, d) {
+    const p = d.playerElev && d.playerElev[t.id];
+    return Math.max(0, Math.trunc(Number(p && Number(p.at) > (Number(t.elevAt) || 0) ? p.z : t.elev) || 0));
+  }
+  // a token for line of sight: its square, and its eyes 1 m above where it stands
+  function eyeOf(d, t) { const p = posOf(t, d.playerPos); return { x: p.x, y: p.y, z: groundAt(d, p) + elevOf(t, d) + 1 }; }
+  // squares between two places, height counted like a diagonal: the largest of across, down and up (2 m a square)
+  const dist3 = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y), Math.ceil(Math.abs((a.z || 0) - (b.z || 0)) / 2));
   // ---- Area attacks (attack_area on the server works the same way) ----
   // shotgun shells: the 3 x 3 squares in front of the shooter, facing the nearest of 8 directions towards the pointer;
   // explosives: the 5 x 5 squares around the square picked. Walls and cover between the gun (or the blast) and a square keep it out.
@@ -258,28 +272,41 @@ const Battlemap = (() => {
   // the squares an area attack covers (clear: nothing blocks it), the tokens caught, and its facing or centre
   function areaOf(d, kind, from, at, shooterId) {
     const cells = [], dir = kind === 'shell' ? dirTo(from, at) : null, c = kind === 'blast' ? at : null;
+    const shooter = (d.tokens || []).find(t => t.id === shooterId);
+    const fe = shooter ? eyeOf(d, shooter) : { x: from.x, y: from.y, z: groundAt(d, from) + 1 };
+    const cz = c ? groundAt(d, c) : 0;
     for (let x = 0; x < d.cols; x++) for (let y = 0; y < d.rows; y++) {
       const p = { x, y };
-      if (kind === 'shell' ? !inShell(from, dir, p) : distance(p, c) > 2) continue;
-      cells.push({ x, y, clear: !losBlock(d, kind === 'shell' ? from : c, p, true) });
+      if (kind === 'shell' ? !inShell(from, dir, p) : dist3({ x, y, z: groundAt(d, p) }, { x: c.x, y: c.y, z: cz }) > 2) continue;
+      cells.push({ x, y, clear: !losBlock(d, kind === 'shell' ? fe : c, p, true) });
     }
-    const ok = new Set(cells.filter(q => q.clear).map(q => `${q.x},${q.y}`));
-    const tokens = (d.tokens || []).filter(t => (t.kind === 'pc' || t.kind === 'npc') && !(kind === 'shell' && t.id === shooterId))
-      .filter(t => { const p = posOf(t, d.playerPos); return ok.has(`${p.x},${p.y}`); });
+    // who is caught: in the area across the map, close enough in height (the cone spreads 45 degrees up and down; a blast reaches
+    // 2 squares up and down), and nothing in the way
+    const tokens = (d.tokens || []).filter(t => (t.kind === 'pc' || t.kind === 'npc') && !(kind === 'shell' && t.id === shooterId)).filter(t => {
+      const te = eyeOf(d, t);
+      if (kind === 'shell') return inShell(from, dir, te) && Math.ceil(Math.abs(te.z - fe.z) / 2) <= Math.max(Math.abs(te.x - fe.x), Math.abs(te.y - fe.y)) && !losBlock(d, fe, te, true);
+      return dist3({ x: te.x, y: te.y, z: te.z - 1 }, { x: c.x, y: c.y, z: cz }) <= 2 && !losBlock(d, c, te, true);
+    });
     return { kind, cells, tokens, dir, center: c };
   }
-  // the first square that blocks the line from a to b: { k, kind: 'wall' | 'cover', t } or null
+  // the first square that blocks the line from a to b ({ x, y }, with z: eye height in metres): { k, kind: wall | terrain | cover, t } or null.
+  // Walls always block; raised ground blocks a line that passes below its top; cover (1 m tall) a line no higher than 1 m above its ground.
   // strict (area attacks): cover next to a blocks too; a single shot fires over cover right beside the shooter
   function losBlock(d, a, b, strict) {
+    const za = a.z != null ? a.z : groundAt(d, a) + 1, zb = b.z != null ? b.z : groundAt(d, b) + 1;
     let best = null;
-    Object.keys(d.cells || {}).forEach(k => {
-      const v = d.cells[k]; if (v !== 'wall' && v !== 'cover') return;
+    new Set(Object.keys(d.cells || {}).concat(Object.keys(d.heights || {}))).forEach(k => {
+      if (!/^\d{1,3},\d{1,3}$/.test(k)) return;
       const [x, y] = k.split(',').map(Number);
-      if ((x === a.x && y === a.y) || (x === b.x && y === b.y)) return;
       if (x < Math.min(a.x, b.x) || x > Math.max(a.x, b.x) || y < Math.min(a.y, b.y) || y > Math.max(a.y, b.y)) return;
-      if (v === 'cover' && (coverState(d, k).destroyed || (!strict && distance(a, { x, y }) <= 1))) return;
-      const t = lineEnters(a, b, x, y);
-      if (t != null && (!best || t < best.t)) best = { k, kind: v, t };
+      if ((x === a.x && y === a.y) || (x === b.x && y === b.y)) return;
+      const sp = lineSpan(a, b, x, y); if (!sp) return;
+      const v = (d.cells || {})[k], g = groundAt(d, { x, y }), zmin = Math.min(za + (zb - za) * sp[0], za + (zb - za) * sp[1]);
+      const kind = v === 'wall' ? 'wall'
+        : g > 0 && zmin < g - 1e-9 ? 'terrain'
+        : v === 'cover' && !coverState(d, k).destroyed && (strict || distance(a, { x, y }) > 1) && zmin <= g + 1 + 1e-9 ? 'cover' : null;
+      if (!kind) return;
+      if (!best || sp[0] < best.t || (sp[0] === best.t && k < best.k)) best = { k, kind, t: sp[0] };
     });
     return best;
   }
@@ -330,9 +357,37 @@ const Battlemap = (() => {
 
   function create(host, opts) {
     const o = Object.assign({ editable: false, cell: 32, tokenInfo: () => ({}), canMove: () => false, canTarget: () => false, canTargetCell: () => false, onChange() {}, onMove() {}, onSelect() {}, onTarget() {}, onTargetCell() {} }, opts || {});
-    host.innerHTML = '<div class="bm-scroll"><svg class="bm-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Battlemap"></svg></div>';
+    const svgHtml = '<div class="bm-scroll flex-1 min-w-0"><svg class="bm-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Battlemap"></svg></div>';
+    host.innerHTML = o.viewZ ? `<div class="flex items-start">${VIEW_STRIP_HTML}${svgHtml}</div>` : svgHtml;
     const scroller = host.querySelector('.bm-scroll');
     const svg = host.querySelector('svg');
+    // the height this person views the map from: higher things see-through, things below dimmed
+    const viewZ = () => (o.viewZ ? elevClamp(o.viewZ()) : null);
+    const strip = host.querySelector('[data-view]');
+    function renderView() {
+      if (!strip) return;
+      const z = viewZ(), bar = strip.querySelector('[role="slider"]');
+      bar.setAttribute('aria-valuenow', z); bar.setAttribute('aria-valuetext', `${z} m`);
+      bar.querySelector('i').style.height = `${z / ELEV_MAX * 100}%`;
+      strip.querySelector('[data-view-value]').textContent = `${z} M`;
+      strip.querySelector('[data-view-step="1"]').disabled = z >= ELEV_MAX;
+      strip.querySelector('[data-view-step="-1"]').disabled = z <= 0;
+    }
+    function setView(z) { z = elevClamp(z); if (z === viewZ()) return; o.onView(z); renderView(); render(); }
+    if (strip) {
+      const bar = strip.querySelector('[role="slider"]');
+      strip.querySelectorAll('[data-view-step]').forEach(b => b.addEventListener('click', () => setView(viewZ() + ELEV_STEP * Number(b.dataset.viewStep))));
+      const fromY = e => { const r = bar.getBoundingClientRect(); return ELEV_MAX * (1 - Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))); };
+      bar.addEventListener('pointerdown', e => { bar.setPointerCapture(e.pointerId); setView(fromY(e)); });
+      bar.addEventListener('pointermove', e => { if (bar.hasPointerCapture(e.pointerId)) setView(fromY(e)); });
+      bar.addEventListener('keydown', e => {
+        const d = { ArrowUp: 1, ArrowRight: 1, PageUp: 1, ArrowDown: -1, ArrowLeft: -1, PageDown: -1 }[e.key];
+        if (d) { e.preventDefault(); setView(viewZ() + d * ELEV_STEP); }
+        else if (e.key === 'Home') { e.preventDefault(); setView(0); }
+        else if (e.key === 'End') { e.preventDefault(); setView(ELEV_MAX); }
+      });
+      renderView();
+    }
     let data = normalize({});
     let cell = o.cell;
     let tool = 'select';
@@ -361,11 +416,29 @@ const Battlemap = (() => {
         <pattern id="bmGrid" width="${cell}" height="${cell}" patternUnits="userSpaceOnUse"><path d="M ${cell} 0 L 0 0 0 ${cell}" class="bm-gridline" fill="none"/></pattern>
         <pattern id="bmHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="bm-cover-bg"/><line x1="0" y1="0" x2="0" y2="6" class="bm-cover-line"/></pattern>
       </defs>`);
-      out.push(`<rect class="bm-bg" width="${W}" height="${H}"/><rect width="${W}" height="${H}" fill="url(#bmGrid)"/>`);
+      // everything sits at a height (raised ground, what stands on it, tokens up off it), drawn lowest first so higher things
+      // cover lower ones; with a view height, higher than the view is see-through, the view's own level solid, lower dimmed
+      const vz = viewZ(), levels = new Map(), level = z => { if (!levels.has(z)) levels.set(z, { out: [], bars: [] }); return levels.get(z); };
+      const ground = level(0);
+      ground.out.push(`<rect class="bm-bg" width="${W}" height="${H}"/><rect width="${W}" height="${H}" fill="url(#bmGrid)"/>`);
+      // raised ground: the higher, the darker, with an edge where the height changes; at the view height it's solid
+      const hs = data.heights || {}, edges = new Map();
+      Object.keys(hs).forEach(k => {
+        const h = Math.max(0, Math.trunc(Number(hs[k]) || 0)); if (!h) return;
+        const [x, y] = k.split(',').map(Number); if (!(x >= 0 && y >= 0 && x < data.cols && y < data.rows)) return;
+        level(h).out.push(`<rect data-height="${k}" x="${x * cell}" y="${y * cell}" width="${cell}" height="${cell}" class="fill-[#6b6b75] pointer-events-none" fill-opacity="${vz === h ? 1 : Math.min(.42, .035 * h).toFixed(3)}"><title>Ground ${h} m up</title></rect>`);
+        const at = (dx, dy) => Math.max(0, Math.trunc(Number(hs[`${x + dx},${y + dy}`]) || 0)), e = edges.get(h) || [];
+        if (at(0, -1) !== h) e.push([x, y, x + 1, y]);
+        if (at(0, 1) !== h) e.push([x, y + 1, x + 1, y + 1]);
+        if (at(-1, 0) !== h) e.push([x, y, x, y + 1]);
+        if (at(1, 0) !== h) e.push([x + 1, y, x + 1, y + 1]);
+        edges.set(h, e);
+      });
+      edges.forEach((e, h) => level(h).out.push(`<path class="fill-none stroke-[#6b6b75] [stroke-width:1.5] pointer-events-none" d="${e.map(([a, b, c2, d2]) => `M${a * cell} ${b * cell}L${c2 * cell} ${d2 * cell}`).join('')}"/>`));
       Object.keys(data.cells).forEach(k => {
         const [x, y] = k.split(',').map(Number);
         if (!(x >= 0 && y >= 0 && x < data.cols && y < data.rows)) return;
-        const v = data.cells[k];
+        const v = data.cells[k], L = level(groundAt(data, { x, y })), out = L.out, bars = L.bars;
         if (v === 'wall') out.push(`<rect class="bm-wall" x="${x * cell}" y="${y * cell}" width="${cell}" height="${cell}"/>`);
         else if (v === 'cover') {
           const c = coverState(data, k), on = sel && sel.type === 'cell' && sel.id === k;
@@ -375,6 +448,7 @@ const Battlemap = (() => {
           if (c.hp < c.max) bars.push(hpBar(x, y, c.hp / c.max));
         }
       });
+      { const out = ground.out;
       data.shapes.forEach(s => {
         // black areas follow the theme (dark ink on light, light ink on dark)
         const col = s.color && s.color !== 'black' && COLORS[s.color] ? COLORS[s.color] : 'var(--bm-ink)';
@@ -388,9 +462,11 @@ const Battlemap = (() => {
         const on = sel && sel.type === 'label' && sel.id === l.id;
         out.push(`<text data-label="${esc(l.id)}" class="bm-label${on ? ' is-sel' : ''}" x="${l.x * cell + cell / 2}" y="${l.y * cell + cell / 2}" dominant-baseline="central" text-anchor="middle">${esc(String(l.text || '').trim() || 'Label')}</text>`);
       });
+      }
       visibleTokens().forEach(t => {
         let p = posOf(t, data.playerPos);
         if (drag && drag.kind === 'token' && drag.id === t.id) p = drag.at;
+        const L = level(groundAt(data, p) + elevOf(t, data)), out = L.out, bars = L.bars;
         const info = o.tokenInfo(t) || {};
         const cx = p.x * cell + cell / 2, cy = p.y * cell + cell / 2, r = cell * .47;
         const col = tokenColor(t, info);
@@ -412,6 +488,13 @@ const Battlemap = (() => {
           const fx = p.x * cell + cell * .82, fy = p.y * cell + cell * .2, k = Math.max(5, cell * .2);
           bars.push(`<path data-burning="${esc(t.id)}" class="fill-netred-crimson stroke-white [stroke-width:1]" d="M ${fx} ${fy - k} C ${fx + k * .9} ${fy - k * .2} ${fx + k * .7} ${fy + k * .8} ${fx} ${fy + k * .8} C ${fx - k * .7} ${fy + k * .8} ${fx - k * .9} ${fy} ${fx - k * .2} ${fy - k * .4} C ${fx - k * .1} ${fy - k * .1} ${fx + k * .1} ${fy - k * .5} ${fx} ${fy - k} Z"><title>On fire</title></path>`);
         }
+        // off the ground (climbing, a drone): a small black tag at the top left with the height above it
+        const up = elevOf(t, data);
+        if (up > 0) {
+          const w = Math.max(22, cell * .7), h = Math.max(11, cell * .36), x = (p.x + 1) * cell - w * .55, y = p.y * cell - h * .2;   // on the top right corner, clear of the initials
+          bars.push(`<g data-elev="${esc(t.id)}" class="pointer-events-none"><title>${up} m above the ground</title><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" class="fill-[#111111] stroke-white [stroke-width:1.5]"/>`
+            + `<text x="${(x + w / 2).toFixed(1)}" y="${(y + h / 2 + .5).toFixed(1)}" dominant-baseline="central" text-anchor="middle" font-size="${(h * .68).toFixed(1)}" class="fill-white font-mono font-black">+${up}M</text></g>`);
+        }
         // conditions: a row of small squares along the token's foot (black Prone, grey Unconscious, red: injuries that last a minute)
         const cd = tokenConditions(data, t.id), marks = [];
         if (cd.prone) marks.push(['P', 'fill-[#111111]', 'Prone']);
@@ -427,7 +510,11 @@ const Battlemap = (() => {
           }).join('')}</g>`);
         }
       });
-      out.push(...bars); // on top of every token, so a bar is never hidden under the token above it
+      // each height in turn, its bars over its own tokens (a bar is never hidden under a token beside it)
+      [...levels.keys()].sort((a, b) => a - b).forEach(z => {
+        const L = levels.get(z), look = vz == null || z === vz ? '' : z > vz ? ' opacity-[.35]' : ' opacity-[.5]';
+        out.push(`<g data-level="${z}" class="bm-level${look}">${L.out.join('')}${L.bars.join('')}</g>`);
+      });
       if (drag && drag.kind === 'rect') {
         const a = drag.a, b = drag.b, x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
         out.push(`<rect class="bm-preview" x="${x * cell + 2}" y="${y * cell + 2}" width="${(Math.abs(a.x - b.x) + 1) * cell - 4}" height="${(Math.abs(a.y - b.y) + 1) * cell - 4}"/>`);
@@ -493,6 +580,12 @@ const Battlemap = (() => {
     function paint(p) {
       if (!inside(p)) return;
       const k = `${p.x},${p.y}`;
+      if (tool === 'height') {
+        // raise or lower the ground here to the height being painted (0: back to flat)
+        const h = Math.max(0, Math.min(30, Math.trunc(Number(o.paintHeight ? o.paintHeight() : 2)) || 0));
+        if ((data.heights[k] || 0) !== h) { if (h) data.heights[k] = h; else delete data.heights[k]; drag.changed = true; }
+        return;
+      }
       if (data.cells[k] !== tool) {
         data.cells[k] = tool; drag.changed = true;
         // new cover is a new piece, whole: the old square's damage belongs to the old piece's id
@@ -549,7 +642,7 @@ const Battlemap = (() => {
         if (!drag) startPan(e, !picked && !tokEl);
       } else if (!o.editable) {
         return;
-      } else if (tool === 'wall' || tool === 'cover') {
+      } else if (tool === 'wall' || tool === 'cover' || tool === 'height') {
         drag = { kind: 'paint', changed: false };
         paint(p);
       } else if (tool === 'rect') {
@@ -632,6 +725,7 @@ const Battlemap = (() => {
       else if (labelEl) { gone = { type: 'label', id: labelEl.dataset.label }; data.labels = data.labels.filter(l => l.id !== gone.id); }
       else if (shapeEl) { gone = { type: 'shape', id: shapeEl.dataset.shape }; data.shapes = data.shapes.filter(x => x.id !== gone.id); }
       else if (inside(p) && data.cells[k]) { gone = { type: 'cell', id: k }; delete data.cells[k]; delete data.coverHp[k]; }
+      else if (inside(p) && data.heights[k]) { gone = { type: 'height', id: k }; delete data.heights[k]; }   // raised ground back to flat
       if (!gone) return false;
       if (sel && sel.type === gone.type && sel.id === gone.id) { sel = null; o.onSelect(null); }
       return true;
@@ -644,6 +738,7 @@ const Battlemap = (() => {
 
     return {
       el: host,
+      renderView() { renderView(); render(); },
       setData(d) { data = normalize(d || {}); if (sel && !(sel.type === 'cell' ? data.cells[sel.id] === 'cover' : byId(sel.type === 'token' ? data.tokens : sel.type === 'shape' ? data.shapes : data.labels, sel.id))) { sel = null; o.onSelect(null); } if (!drag) render(); },
       data: () => data,
       cellAt,   // the square under a pointer event
@@ -687,7 +782,7 @@ const Battlemap = (() => {
       }
     };
   }
-  return { create, normalize, posOf, distance, losBlock, areaOf, dirTo, COLORS, SHAPES, defaultShape, uid, initials, COVER_TYPES, COVER_DEFAULT, coverState, coverId };
+  return { create, normalize, posOf, distance, losBlock, areaOf, dirTo, groundAt, elevOf, eyeOf, dist3, COLORS, SHAPES, defaultShape, uid, initials, COVER_TYPES, COVER_DEFAULT, coverState, coverId };
 })();
 
 // ---- The map weapon card (the same in both portals) ----
@@ -789,8 +884,11 @@ function showAimTip(e) {
     // melee has no line to draw: it's whoever is in reach
     const shooter = on && !mapWeaponHost.weapon(app.aim.tokenId, app.aim.index)?.melee && app.bm.data().tokens.find(t => t.id === app.aim.tokenId);
     const p = on && (app.aim.place ? placeClamp(app.aim.place, app.bm.cellAt(e)) : app.bm.cellAt(e)), d = app.bm.data();
-    const from = shooter && (app.aim.place ? placeAimedAt(app.aim.place) : null) || (shooter && Battlemap.posOf(shooter, d.playerPos));
-    app.bm.setAim(shooter && p.x >= 0 && p.y >= 0 && p.x < d.cols && p.y < d.rows ? { from, to: p, area: app.aim.area, shooterId: shooter.id } : null);
+    const from = shooter && (app.aim.place ? placeAimedAt(app.aim.place) : null) || (shooter && Battlemap.eyeOf(d, shooter));
+    // the line runs eyes to eyes, so it stops where height (a roof, cover) really blocks it
+    const there = shooter && !app.aim.area && d.tokens.find(t => t.id !== shooter.id && (t.kind === 'pc' || t.kind === 'npc') && !t.hidden && (b => b.x === p.x && b.y === p.y)(Battlemap.posOf(t, d.playerPos)));
+    const to = there ? Battlemap.eyeOf(d, there) : p;
+    app.bm.setAim(shooter && p.x >= 0 && p.y >= 0 && p.x < d.cols && p.y < d.rows ? { from, to, area: app.aim.area, shooterId: shooter.id } : null);
   }
   tip.classList.toggle('hidden', !on); tip.classList.toggle('flex', on);
   if (on) {
@@ -811,22 +909,30 @@ function aimRangeText(e) {
   const w = mapWeaponHost.weapon(aim.tokenId, aim.index); if (!shooter || !w) return '';
   const p = bm.cellAt(e), from = Battlemap.posOf(shooter, data.playerPos);
   if (p.x < 0 || p.y < 0 || p.x >= data.cols || p.y >= data.rows) return '';
-  const m = 2 * Battlemap.distance(from, p);   // a square is 2 m/yds
+  // eyes to eyes: a character or NPC on that square, or the ground there; height counts like a diagonal (a square is 2 m/yds)
+  const fe = Battlemap.eyeOf(data, shooter);
+  const there = data.tokens.find(t => t.id !== shooter.id && (t.kind === 'pc' || t.kind === 'npc') && !t.hidden && (b => b.x === p.x && b.y === p.y)(Battlemap.posOf(t, data.playerPos)));
+  const te = there ? Battlemap.eyeOf(data, there) : { x: p.x, y: p.y, z: Battlemap.groundAt(data, p) + 1 };
+  const m = 2 * Battlemap.dist3(fe, te), dz = te.z - fe.z;
+  const updown = dz > 0 ? ` · ${dz} M UP` : dz < 0 ? ` · ${-dz} M DOWN` : '';
+  const blocked = b => `${m} M${updown} · ${b.kind === 'wall' ? 'NO LINE OF SIGHT' : b.kind === 'terrain' ? 'HIGHER GROUND IN THE WAY' : 'BEHIND COVER'}`;
   if (aim.area) {
     const A = Battlemap.areaOf(data, aim.area, from, p, shooter.id), caught = `${A.tokens.length} CAUGHT`;
     if (aim.area === 'shell') return `SHELLS · DV 13 · ${caught}`;
-    const b = Battlemap.losBlock(data, from, p);
-    if (b) return `${m} M · ${b.kind === 'wall' ? 'NO LINE OF SIGHT' : 'BEHIND COVER'}`;
-    const dvb = w.table ? window.CPCombat.singleDv(w.table, m) : null;
-    return dvb == null ? `${m} M · ${w.table ? 'OUT OF RANGE' : 'NO RANGE TABLE'}` : `${m} M · DV ${dvb} · ${caught}`;
+    const ground = { x: p.x, y: p.y, z: Battlemap.groundAt(data, p) + 1 }, mb = 2 * Battlemap.dist3({ x: fe.x, y: fe.y, z: fe.z - 1 }, { x: p.x, y: p.y, z: ground.z - 1 });
+    const b = Battlemap.losBlock(data, fe, ground);
+    const ud = ground.z - fe.z > 0 ? ` · ${ground.z - fe.z} M UP` : ground.z - fe.z < 0 ? ` · ${fe.z - ground.z} M DOWN` : '';
+    if (b) return `${mb} M${ud} · ${b.kind === 'wall' ? 'NO LINE OF SIGHT' : b.kind === 'terrain' ? 'HIGHER GROUND IN THE WAY' : 'BEHIND COVER'}`;
+    const dvb = w.table ? window.CPCombat.singleDv(w.table, mb) : null;
+    return dvb == null ? `${mb} M${ud} · ${w.table ? 'OUT OF RANGE' : 'NO RANGE TABLE'}` : `${mb} M${ud} · DV ${dvb} · ${caught}`;
   }
-  const blk = Battlemap.losBlock(data, from, p);
-  if (blk) return `${m} M · ${blk.kind === 'wall' ? 'NO LINE OF SIGHT' : 'BEHIND COVER'}`;
-  if (w.melee) return m <= (w.reach || 2) ? `${m} M · IN REACH` : `${m} M · OUT OF REACH`;
+  const blk = Battlemap.losBlock(data, fe, te);
+  if (blk) return blocked(blk);
+  if (w.melee) return m <= (w.reach || 2) ? `${m} M${updown} · IN REACH` : `${m} M${updown} · OUT OF REACH`;
   const C = window.CPCombat;
-  if (w.auto ? !w.autoType : !w.table) return `${m} M · NO RANGE TABLE`;
+  if (w.auto ? !w.autoType : !w.table) return `${m} M${updown} · NO RANGE TABLE`;
   const dv = w.auto ? C.autofireDv(w.autoType, m) : C.singleDv(w.table, m);
-  return dv == null ? `${m} M · OUT OF RANGE` : `${m} M · DV ${dv}${!w.auto && m >= 51 && w.atkFar ? ` · +${w.atkFar} ATK` : ''}`;
+  return dv == null ? `${m} M${updown} · OUT OF RANGE` : `${m} M${updown} · DV ${dv}${!w.auto && m >= 51 && w.atkFar ? ` · +${w.atkFar} ATK` : ''}`;
 }
 // leave aiming; keepTool: the caller is switching to another tool itself
 function stopMapAim(keepTool) {
@@ -1116,6 +1222,42 @@ async function mapBurning(tokenId, action) {
   if (r) { rollSeen[r.id] = true; showToast(rollResultText(r)); }
   rollHost.done(r);
 }
+// ---- Elevation controls (both portals) ----
+// the VIEW strip beside the map: a bar like the NPC cards' HP bars, filling from the bottom, with + and − steps
+const VIEW_STRIP_HTML = `<div data-view class="bm-panel shrink-0 w-12 mt-2.5 ml-2.5 flex flex-col items-center gap-1.5 pb-1.5">
+  <div class="bm-panel-bar self-stretch justify-center">VIEW</div>
+  <button type="button" class="step-btn is-plus disabled:opacity-[.45] disabled:cursor-not-allowed" data-view-step="1" aria-label="View from higher">+</button>
+  <div class="hp-bar is-vertical cursor-pointer touch-none" role="slider" tabindex="0" aria-orientation="vertical" aria-label="View height" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"><i></i></div>
+  <button type="button" class="step-btn disabled:opacity-[.45] disabled:cursor-not-allowed" data-view-step="-1" aria-label="View from lower">&minus;</button>
+  <span data-view-value class="bg-[#111111] text-white text-[11px] font-black px-1 leading-4">0 M</span>
+</div>`;
+// elevation: the height the HEIGHT tool paints, and a token's height above the ground: 0 to 30 m, 2 m (a square) at a time
+const ELEV_MAX = 30, ELEV_STEP = 2;
+// each person's view height per map (map_view_get / map_view_set): read once when the map opens, saved a moment after the last change
+const mapViews = {}, mapViewTimers = {};
+const mapViewOf = mapId => mapViews[mapId] || 0;
+async function loadMapView(client, mapId) {
+  if (mapId in mapViews) return mapViews[mapId];
+  let data = null, error = null;
+  try { ({ data, error } = await client.rpc('map_view_get', { p_map_id: mapId })); } catch (e) { error = e; }
+  if (!error && !(mapId in mapViews)) mapViews[mapId] = elevClamp(data);
+  return mapViewOf(mapId);
+}
+function setMapView(client, mapId, z) {
+  mapViews[mapId] = elevClamp(z);
+  clearTimeout(mapViewTimers[mapId]);
+  mapViewTimers[mapId] = setTimeout(async () => {
+    let error = null;
+    try { ({ error } = await client.rpc('map_view_set', { p_map_id: mapId, p_z: mapViews[mapId] })); } catch (e) { error = { message: String(e?.message || e) }; }
+    if (error) showToast(errText(error), true);
+  }, 400);
+}
+const elevClamp = v => Math.max(0, Math.min(ELEV_MAX, ELEV_STEP * Math.round((Number(v) || 0) / ELEV_STEP)));
+const elevStepperHtml = (value, onStep, label) => `<span class="flex items-center gap-1.5" role="group" aria-label="${label}">
+    <button type="button" class="step-btn disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="${onStep}(-${ELEV_STEP})" aria-label="${label}: lower" ${value <= 0 ? 'disabled' : ''}>&minus;</button>
+    <span class="field-input flex-1 min-w-[56px] text-center font-black" aria-live="polite">${value} M</span>
+    <button type="button" class="step-btn is-plus disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="${onStep}(${ELEV_STEP})" aria-label="${label}: raise" ${value >= ELEV_MAX ? 'disabled' : ''}>+</button>
+  </span>`;
 // ---- Conditions on a token: Prone, Unconscious, and the injuries a failed resist gives for a minute ----
 // The GM turns Prone and Unconscious on and off and clears anything; a player can get their own character up (clear Prone).
 function tokenConditions(d, id) {

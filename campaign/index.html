@@ -755,7 +755,7 @@
     // player_move_token (kept in data.playerPos); everything else is edited here and autosaved.
     const mapItems = () => app.items.filter(i => i.kind === 'map').sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0));
     const MAP_KEY = 'cp_portal_map_v1';
-    const MAP_TOOLS = [['select', 'MOVE'], ['ruler', 'RULER'], ['wall', 'WALL'], ['cover', 'COVER'], ['rect', 'AREA'], ['label', 'LABEL']];
+    const MAP_TOOLS = [['select', 'MOVE'], ['ruler', 'RULER'], ['wall', 'WALL'], ['cover', 'COVER'], ['rect', 'AREA'], ['label', 'LABEL'], ['height', 'HEIGHT']];
     const TOKEN_COLORS = [['', 'Auto'], ['green', 'Green'], ['red', 'Red'], ['grey', 'Grey'], ['black', 'Black']];
     function currentMap() {
       const maps = mapItems();
@@ -845,9 +845,13 @@
         ...mapTargetOptions(),
         onChange: () => { scheduleSave(m); renderMapSide(); },
         onSelect: () => renderMapSide(),
-        onTool: () => renderMapTools()
+        onTool: () => renderMapTools(),
+        paintHeight: () => app.paintHeight ?? ELEV_STEP,
+        viewZ: () => mapViewOf(m.id),
+        onView: z => setMapView(app.client, m.id, z)
       });
       app.bm.setData(m.data);
+      loadMapView(app.client, m.id).then(() => { if (app.bm && app.bmFor === m.id) app.bm.renderView(); });
       renderMapBar(); renderMapTools(); renderMapSide();
       loadPartyHp();
     }
@@ -864,12 +868,21 @@
       const el = document.getElementById('mapTools'); const m = currentMap();
       if (!el || !app.bm || !m) return;
       const t = app.bm.tool();
-      el.innerHTML = `<div class="bm-tools" role="toolbar" aria-label="Map tools">${MAP_TOOLS.map(([k, label]) => mapToolButtonHtml(k, label, t === k, `setMapTool('${k}')`)).join('')}</div>
+      el.innerHTML = `<div class="bm-tools" role="toolbar" aria-label="Map tools">${MAP_TOOLS.map(([k, label]) => mapToolButtonHtml(k, label, t === k, `setMapTool('${k}')`)).join('')}${t === 'height' ? `<span class="w-[150px]">${elevStepperHtml(app.paintHeight ?? ELEV_STEP, 'stepPaintHeight', 'Height to paint')}</span>` : ''}</div>
         <div class="bm-tools">
           <button type="button" class="step-btn" onclick="mapZoom(-1)" aria-label="Zoom out">&minus;</button>
           <button type="button" class="step-btn is-plus" onclick="mapZoom(1)" aria-label="Zoom in">+</button>
           <label class="bm-size">SIZE <input type="number" class="field-input" min="5" max="80" value="${escapeHtml(m.data.cols)}" aria-label="Columns" onchange="setMapSize('cols', this.value)" /> &times; <input type="number" class="field-input" min="5" max="80" value="${escapeHtml(m.data.rows)}" aria-label="Rows" onchange="setMapSize('rows', this.value)" /></label>
         </div>`;
+    }
+    function stepPaintHeight(d) { app.paintHeight = elevClamp((app.paintHeight ?? ELEV_STEP) + d); renderMapTools(); }
+    // a token's height above the ground (the GM's, newer than any the player set)
+    function stepTokenElev(d) {
+      const m = currentMap(); if (!m || !app.bm) return;
+      const sel = app.bm.selected(); if (!sel || sel.type !== 'token') return;
+      const t = m.data.tokens.find(x => x.id === sel.id); if (!t) return;
+      t.elev = elevClamp(Battlemap.elevOf(t, m.data) + d); t.elevAt = Date.now();
+      scheduleSave(m); app.bm.setData(m.data); renderMapSide();
     }
     function setMapTool(t) { if (app.bm) { stopMapAim(true); app.bm.setTool(t); renderMapTools(); renderMapSide(); } }
     function mapZoom(step) { if (app.bm) app.mapCell = app.bm.zoom(step); }
@@ -919,7 +932,8 @@
         const luck = luckMax > 0 ? `<div class="flex items-center justify-between gap-2 text-[12px] font-black uppercase"><span>LUCK ${luckLeft}/${luckMax}</span>${luckLeft < luckMax ? `<button type="button" class="btn-outline px-2 py-[3px] text-[11px]" onclick="refillNpcLuck('${escapeHtml(t.npcId)}')">REFILL</button>` : ''}</div>` : '';
         const burning = t.kind !== 'other' && d.burning && d.burning[t.id] && d.burning[t.id].on === true ? burningHtml(t.id) : '';
         const conditions = t.kind !== 'other' ? conditionsHtml(t.id, d, { gm: true }) : '';
-        el.innerHTML = (dying ? panel('MORTALLY WOUNDED', dying) : '') + (burning ? panel('ON FIRE', burning) : '') + (conditions ? panel('CONDITIONS', conditions) : '') + weaponBox + panel('TOKEN', `${link}${hp}${luck}
+        const elev = `<label class="f-field"><span class="f-label">Above ground</span>${elevStepperHtml(Battlemap.elevOf(t, d), 'stepTokenElev', 'Height above the ground')}</label>`;
+        el.innerHTML = (dying ? panel('MORTALLY WOUNDED', dying) : '') + (burning ? panel('ON FIRE', burning) : '') + (conditions ? panel('CONDITIONS', conditions) : '') + weaponBox + panel('TOKEN', `${link}${hp}${luck}${elev}
           ${field(t.kind === 'other' ? 'Name' : 'Label (optional)', `<input type="text" class="field-input" value="${escapeHtml(t.label || '')}" placeholder="${escapeHtml(t.kind === 'other' ? 'Token' : info.name || '')}" oninput="mapEditSel('label', this.value)" />`)}
           <div class="bm-two">
             ${field('Shape', `<select class="field-input" onchange="mapEditSel('shape', this.value)">${opts(Battlemap.SHAPES, t.shape || Battlemap.defaultShape(t.kind))}</select>`)}
@@ -1110,6 +1124,7 @@
       m.data.coverDmg = row.data.coverDmg;
       m.data.burning = row.data.burning;   // who's on fire (the server sets it)
       m.data.conditions = row.data.conditions;   // Prone, Unconscious, minute-long injuries (the server sets them too)
+      m.data.playerElev = row.data.playerElev;   // the heights players set for their own characters
       if (app.bm && app.bmFor === m.id) app.bm.setData(m.data);
     }
     function mapSelectToken(id) { if (app.bm) app.bm.select({ type: 'token', id }); }
@@ -1262,7 +1277,7 @@
         (data || []).forEach(row => {
           const m = findItem(row.id); if (!m || !row.data) return;
           // players' moves (playerPos) and weapon picks (weaponPick): take the newer entry per token
-          ['playerPos', 'weaponPick', 'coverDmg', 'conditions'].forEach(key => {
+          ['playerPos', 'weaponPick', 'coverDmg', 'conditions', 'playerElev'].forEach(key => {
             const remote = row.data[key];
             if (!remote || typeof remote !== 'object') return;
             m.data[key] = m.data[key] && typeof m.data[key] === 'object' ? m.data[key] : {};
