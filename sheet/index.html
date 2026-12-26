@@ -2531,8 +2531,8 @@
         recalculateAll();
         const name = e.improve.kind === 'role' ? e.improve.key : (getAllSkillsCatalog().find(sk => sk.id === e.improve.key)?.name || 'Skill');
         showToast(undone === 'reverted'
-          ? `Refunded ${Math.abs(e.amount)} IP; ${name} back to ${e.improve.from}.`
-          : `Refunded ${Math.abs(e.amount)} IP. ${name} changed since, so it was left as is.`);
+          ? `Refunded ${Math.abs(e.amount)} IP. ${name} is back to ${e.improve.from}.`
+          : `Refunded ${Math.abs(e.amount)} IP. ${name} has changed since, so it stays as it is.`);
       }
       renderLedger();
       if (ledgerView === 'ip' && ledgerIpMode === 'improve') renderImproveInfo();
@@ -2599,7 +2599,7 @@
       const ip = Math.max(0, Math.round(Number(val('gigIp')?.value) || 0));
       const typedDate = String(val('gigDate')?.value || '').trim();
       const date = typedDate || defaultLedgerDate();
-      if (!eb && !ip) { showToast('Enter the eddies and/or IP it paid.'); val('gigEb')?.focus(); return; }
+      if (!eb && !ip) { showToast('Enter the eddies or IP it paid.'); val('gigEb')?.focus(); return; }
       const g = { id: `gig_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name, date, eb, ip };
       getGigs().push(g);
       gigSyncEntries(g);
@@ -2644,7 +2644,7 @@
       if (gigEditingId === id) gigEditingId = null;
       renderLedger();
       scheduleCloudAutosave();
-      showToast('Gig deleted; its eddies and IP were taken back.');
+      showToast('Gig deleted. Its eddies and IP were taken back.');
     }
 
     function toggleGigEdit(id) {
@@ -2800,7 +2800,7 @@
       const o = currentImprovePick();
       if (!o || o.max) return;
       const have = Number(state.identity?.ip) || 0;
-      if (o.cost > have) { showToast(`Need ${o.cost} IP (you have ${have}).`); return; }
+      if (o.cost > have) { showToast(`Not enough IP: it costs ${o.cost}, you have ${have}.`); return; }
       const dateEl = document.getElementById('improveDate');
       const typedDate = String(dateEl?.value || '').trim();
       const date = typedDate || defaultLedgerDate();
@@ -3717,7 +3717,7 @@
     function acpaCritFeedback() {
       if (state.isFbc) { showToast('FBC pilot: no neural feedback damage.'); return; }
       updateCurrentHp(Math.max(0, (Number(state.currentHp) || 0) - 5));
-      showToast('Pilot takes 5 damage (neural feedback).');
+      showToast('Neural feedback: the pilot takes 5 damage.');
     }
     function acpaRepair(i) {
       const a = getAcpaList()[i];
@@ -4264,7 +4264,7 @@
       if (savedSomewhere || !hasWork) {
         // the current character is saved (or there's nothing on screen): just start fresh
         confirmClearSheet();
-        showToast('NEW SHEET');
+        showToast('New sheet.');
       } else {
         // unsaved work on this device: ask first, as CLEAR SHEET does
         openConfirmModal();
@@ -4337,7 +4337,7 @@
       if (!sbClient || !currentSupabaseUser) {
         if (!sheetOpenPrompted && typeof openSupabaseConfigModal === 'function') {
           sheetOpenPrompted = true;
-          showToast('SIGN IN TO OPEN THAT CHARACTER');
+          showToast('Sign in to open that character.');
           openSupabaseConfigModal();
         }
         return;
@@ -6313,10 +6313,10 @@
           updateCloudSheetBanner();
           initCategorizedCyberware(true);
           syncFormFromState();
-          showToast('CHARACTER JSON LOADED');
+          showToast('Character file loaded.');
         } catch (err) {
           console.error('JSON load error:', err);
-          showToast('INVALID JSON FILE');
+          showToast("That isn't a character file.");
         }
       };
       reader.readAsText(file);
@@ -6523,10 +6523,10 @@
       if (error || !meta || checkId !== activeCloudSheetId) return;
       if (!activeCloudSheetUpdatedAt || meta.updated_at === activeCloudSheetUpdatedAt) {
         await saveToSupabase(false, true);
-        if (!cloudSaveDirty) showToast('SAVED YOUR UNSAVED CHANGES TO THE CLOUD');
+        if (!cloudSaveDirty) showToast('Your unsaved changes are saved to the cloud.');
       } else {
         cloudSaveDirty = false;
-        showToast('CLOUD COPY CHANGED ELSEWHERE — LOADED THE NEWER VERSION');
+        showToast('The cloud copy changed somewhere else. Loaded the newer version.');
         checkActiveCloudSheetForUpdates();
       }
     }
@@ -6570,7 +6570,7 @@
           activeCloudSheetUpdatedAt = null;
           subscribeToActiveCloudSheet(null);
           updateSupabaseUiStatus();
-          if (deletedId) showToast('LINKED CLOUD SHEET WAS DELETED');
+          if (deletedId) showToast('The linked cloud sheet was deleted.');
           return;
         }
 
@@ -6653,7 +6653,7 @@
               activeCloudSheetUpdatedAt = null;
               subscribeToActiveCloudSheet(null);
               updateSupabaseUiStatus();
-              showToast('LINKED CLOUD SHEET WAS DELETED');
+              showToast('The linked cloud sheet was deleted.');
             }
           }
         )
@@ -6735,7 +6735,7 @@
         initCategorizedCyberware(true);
         syncFormFromState();
         if (isLiveSync) {
-          showToast(`LIVE UPDATE RECEIVED: ${(data.handle || 'EDGERUNNER').toUpperCase()}`);
+          showToast(`Updated from the cloud: ${data.handle || 'Edgerunner'}.`);
         }
       } finally {
         isApplyingRemoteCloudUpdate = false;
@@ -6947,7 +6947,7 @@
 
     async function signInSupabase() {
       if (!sbClient) {
-        showToast('SUPABASE CLIENT NOT READY');
+        showToast('Still connecting. Try again in a moment.');
         return;
       }
       const email = String(document.getElementById('sbAuthEmail')?.value || '').trim();
@@ -6968,7 +6968,7 @@
         setSbAuthMsg('');
         updateSupabaseUiStatus();
         closeSupabaseConfigModal();
-        showToast(`SIGNED IN AS ${(currentSupabaseUser?.email || email).toUpperCase()}`);
+        showToast(`Signed in as ${currentSupabaseUser?.email || email}.`);
       } catch (err) {
         console.error('Supabase sign-in error:', err);
         setSbAuthMsg(err?.message || 'Sign-in failed.');
@@ -6979,7 +6979,7 @@
 
     async function signUpSupabase() {
       if (!sbClient) {
-        showToast('SUPABASE CLIENT NOT READY');
+        showToast('Still connecting. Try again in a moment.');
         return;
       }
       const email = String(document.getElementById('sbAuthEmail')?.value || '').trim();
@@ -6997,7 +6997,7 @@
         updateSupabaseUiStatus();
         if (data?.session) {
           closeSupabaseConfigModal();
-          showToast('ACCOUNT CREATED & SIGNED IN');
+          showToast('Account created. Signed in.');
         } else {
           setSbAuthMsg('Account created. Check your email to confirm it, then sign in.', true);
         }
@@ -7019,7 +7019,7 @@
       currentSupabaseUser = null;
       updateSupabaseUiStatus();
       closeSupabaseConfigModal();
-      showToast('SIGNED OUT OF SUPABASE');
+      showToast('Signed out.');
     }
 
     function saveLocalFallbackSheet(forceNewCopy = false, isAutosave = false) {
@@ -7058,7 +7058,7 @@
       activeCloudSheetUpdatedAt = nowIso;
       updateSupabaseUiStatus();
       if (!isAutosave) {
-        showToast(`SAVED TO BROWSER FALLBACK: ${handle.toUpperCase()}`);
+        showToast(`Saved in this browser: ${handle}.`);
       }
     }
 
@@ -7086,7 +7086,7 @@
       if (!currentSupabaseUser) {
         if (!isAutosave) {
           openSupabaseConfigModal();
-          showToast('SIGN IN TO SAVE TO CLOUD');
+          showToast('Sign in to save to the cloud.');
         }
         return;
       }
@@ -7167,8 +7167,8 @@
         }
         if (!isAutosave) {
           showToast(canUpdateExisting
-            ? `CLOUD UPDATED: ${handle.toUpperCase()}`
-            : `SAVED NEW CLOUD SHEET: ${handle.toUpperCase()}`);
+            ? `Saved to the cloud: ${handle}.`
+            : `Saved as a new cloud sheet: ${handle}.`);
         }
       } catch (err) {
         const msg = String(err?.message || '');
@@ -7177,12 +7177,12 @@
           updateSupabaseUiStatus();
           if (!isAutosave) {
             saveLocalFallbackSheet(forceNewCopy, false);
-            showToast('CLOUD PERMISSION ERROR — SAVED TO BROWSER FALLBACK');
+            showToast("Couldn't save to the cloud (no permission). Saved in this browser.");
           }
         } else {
           console.error('Supabase save error:', err);
           if (!isAutosave) {
-            showToast(`CLOUD SAVE FAILED: ${(msg || 'ERROR').toUpperCase()}`);
+            showToast(`Couldn't save to the cloud: ${msg || 'unknown error'}`);
           }
           if (cloudSaveDirty) scheduleCloudSaveRetry(); // offline or a hiccup: try again shortly
         }
@@ -7222,7 +7222,7 @@
 
       pendingDeleteCloudId = sheetId;
       renderSupabaseSheetsList();
-      showToast('CLICK CONFIRM DELETE TO PERMANENTLY REMOVE SHEET');
+      showToast('Press CONFIRM DELETE to delete this sheet for good.');
       clearTimeout(pendingDeleteResetTimer);
       pendingDeleteResetTimer = setTimeout(() => {
         if (pendingDeleteCloudId === sheetId) {
@@ -7256,7 +7256,7 @@
 
       pendingDeleteCloudId = activeCloudSheetId;
       if (btn) btn.textContent = 'CONFIRM DELETE?';
-      showToast('CLICK CONFIRM DELETE? AGAIN TO REMOVE FROM CLOUD');
+      showToast('Press CONFIRM DELETE? again to delete it from the cloud.');
       clearTimeout(pendingDeleteResetTimer);
       pendingDeleteResetTimer = setTimeout(() => {
         if (pendingDeleteCloudId === activeCloudSheetId) {
@@ -7367,10 +7367,10 @@
         }
         cachedCloudSheets = cachedCloudSheets.filter(item => item.id !== sheetId);
         renderSupabaseSheetsList();
-        showToast('DELETED CLOUD SHEET');
+        showToast('Cloud sheet deleted.');
       } catch (err) {
         console.error('Delete sheet error:', err);
-        showToast(`DELETE FAILED: ${(err?.message || 'ERROR').toUpperCase()}`);
+        showToast(`Couldn't delete: ${err?.message || 'unknown error'}`);
       }
     }
 
@@ -7386,7 +7386,7 @@
       }
       cachedCloudSheets = cachedCloudSheets.filter(item => item.id !== sheetId);
       renderSupabaseSheetsList();
-      showToast('REMOVED LOCAL FALLBACK SHEET');
+      showToast('Browser copy deleted.');
     }
 
     async function loadSheetFromSupabase(sheetId) {
@@ -7401,7 +7401,7 @@
           data = foundLocal;
         } else {
           if (!sbClient) return;
-          if (!currentSupabaseUser) { showToast('SIGN IN TO LOAD YOUR SHEETS'); return; }
+          if (!currentSupabaseUser) { showToast('Sign in to load your sheets.'); return; }
           const res = await sbClient
             .from(cfg.table)
             .select('id, user_id, handle, sheet_data, updated_at')
@@ -7410,7 +7410,7 @@
             .maybeSingle();
 
           if (res.error) throw res.error;
-          if (!res.data) { showToast('THAT SHEET ISN\'T ONE OF YOURS'); return; }
+          if (!res.data) { showToast("That sheet isn't one of yours."); return; }
           data = res.data;
         }
 
@@ -7422,13 +7422,13 @@
         applyIncomingCloudSheetRow(data, false);
         subscribeToActiveCloudSheet(data.id);
         closeSupabaseLoadModal();
-        showToast(`LOADED SHEET: ${(data.handle || 'EDGERUNNER').toUpperCase()}`);
+        showToast(`Loaded: ${data.handle || 'Edgerunner'}.`);
         if (typeof maybeImportGig === 'function') setTimeout(maybeImportGig, 400);
         if (typeof maybeImportContact === 'function') setTimeout(maybeImportContact, 400);
         if (typeof ensureContactLinks === 'function') setTimeout(() => ensureContactLinks(true), 200);
       } catch (err) {
         console.error('Load sheet error:', err);
-        showToast(`LOAD FAILED: ${(err?.message || 'ERROR').toUpperCase()}`);
+        showToast(`Couldn't load: ${err?.message || 'unknown error'}`);
       }
     }
 
@@ -7835,7 +7835,7 @@
       if (!cw || !cw.regen) return;
       const curr = getCwArmorCurr(loc, cw.max);
       setCwArmorCurr(loc, Math.min(cw.max, curr + cw.regen));
-      showToast(`${cw.name.toUpperCase()}: +${cw.regen} SP (${loc.toUpperCase()})`);
+      showToast(`${cw.name}: +${cw.regen} SP (${loc}).`);
       recalculateAll();
     }
 
@@ -7893,7 +7893,7 @@
         const cwCurr = getCwArmorCurr(loc, cw.max);
         if (cwCurr > worn) {
           setCwArmorCurr(loc, cwCurr - 1);
-          showToast(`${cw.name.toUpperCase()} ABLATED (${loc.toUpperCase()} SP ${cwCurr - 1})`);
+          showToast(`${cw.name} ablated: ${loc} SP ${cwCurr - 1}.`);
           recalculateAll();
           return;
         }
@@ -7910,7 +7910,7 @@
         }
       });
       syncFormFromState();
-      showToast('ALL ARMOR SP RESTORED');
+      showToast('All armor SP restored.');
     }
 
     // ---------- Lifepath / background (Notes tab) ----------
@@ -8168,7 +8168,7 @@
       renderSkills();
       renderSkillChips();
       recalculateAll();
-      showToast(`REMOVED CUSTOM SKILL: ${target.name.toUpperCase()}`);
+      showToast(`Custom skill removed: ${target.name}.`);
     }
 
     function renderSkills() {
@@ -9732,7 +9732,7 @@
       const price = fashionPrice(it);
       if (!price) { showToast(kind === 'fashionware' ? 'Pick the Fashionware.' : 'Pick a piece and a style.'); return; }
       const left = FASHION_BUDGET - startingSpent();
-      if (price > left) { showToast(`Only ${left.toLocaleString('en-US')}eb of the starting 800eb left.`); return; }
+      if (price > left) { showToast(`Only ${left.toLocaleString('en-US')} eb of the starting 800 eb left.`); return; }
       if (!Array.isArray(state.startingFashion)) state.startingFashion = [];
       state.startingFashion.push({ id: fashionId('sf'), ...it, notes: '' });
       renderStartingFashion(); renderFashion(); scheduleLocalSave();
@@ -9901,7 +9901,7 @@
       if (entry.remaining <= 0) {
         entry.on = false;
         entry.remaining = 0;
-        showToast(`${(def?.name || 'DRUG').toUpperCase()} WORE OFF`);
+        showToast(`${def?.name || 'The drug'} wore off.`);
       }
       renderDrugs();
       recalculateAll();
@@ -9914,7 +9914,7 @@
       if (!def || !def.hl) return;
       if (kind === 'refund') {
         entry.hlDose = 0;
-        showToast(`${def.name.toUpperCase()}: DOSE HL REFUNDED`);
+        showToast(`${def.name}: dose HL refunded.`);
         renderDrugs();
         recalculateAll();
         return;
@@ -9922,7 +9922,7 @@
       const cfg = kind === 'dose' ? def.hl.dose : def.hl.secondary;
       if (!cfg) return;
       if (kind === 'dose' && cfg.skipIfAddicted && entry.addicted) {
-        showToast(`ALREADY ADDICTED TO ${def.name.toUpperCase()} - NO DOSE HL`);
+        showToast(`Already addicted to ${def.name}: no dose HL.`);
         return;
       }
       if (kind === 'secondary' && cfg.onlyIfAddictedTo) {
@@ -9930,7 +9930,7 @@
         const addicted = (state.drugs || []).some(e => e && e.drugId === needId && e.addicted);
         if (!addicted) {
           const needDef = getAllDrugsCatalog().find(d => d.id === needId);
-          showToast(`ONLY APPLIES IF ADDICTED TO ${(needDef?.name || needId).toUpperCase()}`);
+          showToast(`Only applies if addicted to ${needDef?.name || needId}.`);
           return;
         }
       }
@@ -9939,7 +9939,7 @@
       const key = kind === 'dose' ? 'hlDose' : 'hlSecondary';
       entry[key] = (Number(entry[key]) || 0) + result.total;
       const detail = result.rolls.length ? ` [${result.rolls.join(', ')}]` : '';
-      showToast(`${def.name.toUpperCase()}: ${cfg.dice} = ${result.total} HL${detail}`);
+      showToast(`${def.name}: ${cfg.dice} = ${result.total} HL${detail}.`);
       renderDrugs();
       recalculateAll();
     }
@@ -9957,7 +9957,7 @@
       state.currentHp = after;
       const hpEl = document.getElementById('currentHp');
       if (hpEl) hpEl.value = String(after);
-      showToast(`${def.name.toUpperCase()}: -${before - after} HP (${after} LEFT)`);
+      showToast(`${def.name}: −${before - after} HP, ${after} left.`);
       recalculateAll();
     }
 
@@ -10775,11 +10775,11 @@
       const rounds = roundsPerShot(activeMode(weapon));
       const have = Number(w.magCurr) || 0;
       if (have < rounds) {
-        showToast(have > 0 ? `NEEDS ${rounds} ROUNDS - ONLY ${have} LOADED` : 'MAGAZINE EMPTY - RELOAD');
+        showToast(have > 0 ? `Needs ${rounds} rounds: only ${have} loaded.` : 'Magazine empty. Reload first.');
         return;
       }
       w.magCurr = have - rounds;
-      showToast(`FIRED ${rounds}${w.loaded ? ` ${w.loaded.type.toUpperCase()}` : ''} - ${w.magCurr}/${Number(w.magMax) || 0} LEFT`);
+      showToast(`Fired ${rounds}${w.loaded ? ` ${String(w.loaded.type).toLowerCase()}` : ''}. ${w.magCurr}/${Number(w.magMax) || 0} left.`);
       refreshAmmoViews(idx);
     }
     // Fill the magazine with the chosen ammo; any other ammo in it goes back to storage first
@@ -10809,8 +10809,8 @@
       });
       w.magCurr = (Number(w.magCurr) || 0) + loaded;
       showToast(loaded
-        ? `LOADED ${loaded} ${want.type.toUpperCase()} - ${w.magCurr}/${max}`
-        : (w.magCurr >= max ? 'ALREADY FULL' : `NO ${want.type.toUpperCase()} ${want.caliber.toUpperCase()} AMMO LEFT`));
+        ? `Loaded ${loaded} ${String(want.type).toLowerCase()}. ${w.magCurr}/${max}.`
+        : (w.magCurr >= max ? 'Already full.' : `No ${String(want.type).toLowerCase()} ${want.caliber} ammo left.`));
       refreshAmmoViews(idx);
     }
     function chooseWeaponAmmo(idx, key) {
@@ -10820,7 +10820,7 @@
     function reloadWeapon(idx) {
       if (!state.weapons[idx]) return;
       const w = magOf(state.weapons[idx]);
-      if (!w.loaded) { showToast('SELECT AMMO FIRST'); return; }
+      if (!w.loaded) { showToast('Pick an ammo type first.'); return; }
       loadWeapon(idx, w.loaded);
     }
 
@@ -10887,20 +10887,20 @@
           return { ok: false, reason: `ONLY ONE ${String(cat).toUpperCase()} PROGRAM ALLOWED` };
         }
         if (cat === 'Black ICE' && item.name !== 'Wisp' && installedItems.some(i => i.name === 'Swamp Mist')) {
-          return { ok: false, reason: 'SWAMP MIST ONLY ALLOWS WISP BLACK ICE' };
+          return { ok: false, reason: 'Swamp Mist only takes Wisp Black ICE.' };
         }
       } else if (item.name === 'Swamp Mist' && installedItems.some(i => i.category === 'Black ICE' && i.name !== 'Wisp')) {
-        return { ok: false, reason: 'SWAMP MIST NEEDS NO NON-WISP BLACK ICE INSTALLED' };
+        return { ok: false, reason: 'Swamp Mist needs every other Black ICE on the deck to be Wisp.' };
       }
 
       const pools = getDeckPools(model, maxSlots);
       if (!pools.some(pl => deckPoolFits(pl, item))) {
-        if (model.id === 'ex_disk' || (model.hardwareOnly && !isHw)) return { ok: false, reason: 'THIS DECK ONLY ACCEPTS HARDWARE' };
+        if (model.id === 'ex_disk' || (model.hardwareOnly && !isHw)) return { ok: false, reason: 'This deck only takes hardware.' };
         return { ok: false, reason: isHw ? 'THIS DECK HAS NO HARDWARE SLOTS' : 'THIS DECK HAS NO SLOTS FOR THIS PROGRAM' };
       }
       const all = [...installedItems, item];
       const costed = all.map(i => ({ ...i, _cost: getNetrunnerItemSlotCost(i, all) }));
-      if (!canAssignDeckItems(pools, costed)) return { ok: false, reason: 'NOT ENOUGH CYBERDECK SLOTS' };
+      if (!canAssignDeckItems(pools, costed)) return { ok: false, reason: 'Not enough cyberdeck slots.' };
       return { ok: true, reason: '' };
     }
 
@@ -11136,7 +11136,7 @@
           draggedNetrunnerPayload = null;
           if (payload && payload.source === 'deck' && typeof payload.deckIdx === 'number' && payload.itemId) {
             uninstallNetrunnerItemFromDeck(payload.deckIdx, payload.itemId);
-            showToast('UNINSTALLED TO STORAGE');
+            showToast('Uninstalled. Moved to storage.');
           }
         };
       }
@@ -12044,7 +12044,7 @@
         if (name === undefined) return;
         this.def.remove(key, this);
         this.renderSaved();
-        showToast(`DELETED: ${name.toUpperCase()}`);
+        showToast(`Deleted: ${name}.`);
       }
 
       // ----- using -----
@@ -12148,7 +12148,7 @@
         const w = this.w, a = attachment(id); if (!w || !a) return;
         if (!Array.isArray(w.attachments)) w.attachments = [];
         const slots = attachmentSlots(w.exotic, w.attachments);
-        if (a.slots && slots.used + a.slots > slots.max) { showToast(`NOT ENOUGH ATTACHMENT SLOTS (${slots.used}/${slots.max})`, true); this.draw(); return; }
+        if (a.slots && slots.used + a.slots > slots.max) { showToast(`Not enough attachment slots (${slots.used}/${slots.max}).`, true); this.draw(); return; }
         const entry = { id };
         if (a.choice === 'range') entry.choice = (RANGE_MODS[weaponType(w.type)?.family] || [])[0]?.[1] || '';
         if (a.choice === 'cyclic') entry.choice = CYCLIC_CHOICES[0][0];
@@ -12314,7 +12314,7 @@
       },
       onUpdate(form) { weaponEditor.pull(form); },
       read(form) { weaponEditor.pull(form); return form.ctx; },
-      validate(ctx) { return String(ctx.w.name || '').trim() ? '' : 'ENTER WEAPON NAME'; },
+      validate(ctx) { return String(ctx.w.name || '').trim() ? '' : 'Enter a weapon name.'; },
       store(ctx) {
         const w = ctx.w;
         w.name = w.name.trim();
@@ -12339,7 +12339,7 @@
         renderAmmo();
         redrawWeapons();
       },
-      savedMessage(ctx) { return `${ctx.idx == null ? 'Added' : 'Updated'} weapon: ${ctx.w.name}.`; }
+      savedMessage(ctx) { return `Weapon ${ctx.idx == null ? 'added' : 'updated'}: ${ctx.w.name}.`; }
     });
 
     const CUSTOM_SKILL_CATEGORIES = ['Awareness Skills', 'Body Skills', 'Control Skills', 'Education Skills', 'Fighting Skills',
@@ -12379,7 +12379,7 @@
         return { ...v, parentId: v.parentId || 'perception', bonus: Number(v.bonus) || 0,
           category: v.category || 'Education Skills', stat: v.stat || 'INT' };
       },
-      validate(data) { return data.name ? '' : 'ENTER SKILL NAME'; },
+      validate(data) { return data.name ? '' : 'Enter a skill name.'; },
       store(data) {
         if (!Array.isArray(state.customSkills)) state.customSkills = [];
         const unique = `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
@@ -12408,7 +12408,7 @@
         renderSkillChips();
         recalculateAll();
       },
-      savedMessage(data) { return `ADDED CUSTOM SKILL: ${data.name.toUpperCase()}`; }
+      savedMessage(data) { return `Custom skill added: ${data.name}.`; }
     });
 
     // custom gear can itself be used as a baseline
@@ -12534,7 +12534,7 @@
         recalculateAll();
       },
       savedMessage(data) {
-        return `${data.updated ? 'Updated' : 'Saved'} custom gear: ${data.name}. Pick it from any Tech Gear dropdown.`;
+        return `Custom gear ${data.updated ? 'updated' : 'saved'}: ${data.name}. Pick it from any Tech Gear dropdown.`;
       }
     });
 
@@ -12730,7 +12730,7 @@
         return { name, invalid: drugSubInvalid, drug: newDrug };
       },
       validate(data) {
-        if (!data.name) return 'ENTER DRUG NAME';
+        if (!data.name) return 'Enter a drug name.';
         return data.invalid || '';
       },
       store(data) {
@@ -12745,7 +12745,7 @@
         recalculateAll();
       },
       savedMessage(data) {
-        return `SAVED CUSTOM DRUG: ${data.name.toUpperCase()}`;
+        return `Custom drug saved: ${data.name}.`;
       }
     });
 
@@ -13199,7 +13199,7 @@
         return { name, category, itemObj, effects: hasEffects ? effCopy : null };
       },
       validate(data) {
-        if (!data.name) return 'ENTER CYBERWARE NAME';
+        if (!data.name) return 'Enter a cyberware name.';
         return data.invalid || '';
       },
       store(data) {
@@ -13233,7 +13233,7 @@
         recalculateAll();
       },
       savedMessage(data) {
-        return `SAVED CUSTOM CYBERWARE: ${data.name.toUpperCase()}`;
+        return `Custom cyberware saved: ${data.name}.`;
       }
     });
 
@@ -13264,7 +13264,7 @@
       });
       renderNetrunnerSection();
       scheduleCloudAutosave();
-      showToast(`ACTIVE DECK: CYBERDECK #${idx + 1}`);
+      showToast(`Active deck: Cyberdeck #${idx + 1}.`);
     }
 
     function removeCyberdeck(idx) {
@@ -13346,7 +13346,7 @@
       if (id === 'custom_item') {
         const name = String(document.getElementById('nrModalCustomName')?.value || '').trim();
         if (!name) {
-          showToast('ENTER PROGRAM OR HARDWARE NAME');
+          showToast('Enter a program or hardware name.');
           return;
         }
         const category = document.getElementById('nrModalCustomClass')?.value || 'Booster';
@@ -13374,7 +13374,7 @@
 
       closeNetrunnerItemModal();
       renderNetrunnerSection();
-      showToast('ADDED TO CYBERDECK STORAGE');
+      showToast('Added to cyberdeck storage.');
     }
 
     function removeNetrunnerStorageItem(storageIdx) {
@@ -13420,7 +13420,7 @@
           s => s.name === item.name && s.category === item.category && !allInstalledIds.has(s.id)
         );
         if (!freeCopy) {
-          showToast('NO MORE COPIES IN STORAGE');
+          showToast('No more copies in storage.');
           return;
         }
         targetItemId = freeCopy.id;
@@ -13455,7 +13455,7 @@
       const item = (state.netrunnerStorage || []).find(s => s && s.id === itemId);
       if (!item || item.category === 'Hardware') return;
       if (action === 'rez') {
-        if (item.destroyed) { showToast('RESTORE IT BEFORE REZZING'); return; }
+        if (item.destroyed) { showToast('Restore it before rezzing.'); return; }
         item.rezzed = true;
       } else if (action === 'derez') {
         item.rezzed = false;
@@ -13469,7 +13469,7 @@
       }
       renderNetrunnerSection();
       scheduleCloudAutosave();
-      showToast(`${String(item.name || 'PROGRAM').toUpperCase()} ${{ rez: 'REZZED', derez: 'DEREZZED', destroy: 'DESTROYED', restore: 'RESTORED' }[action]}`);
+      showToast(`${String(item.name || 'Program')} ${{ rez: 'rezzed', derez: 'derezzed', destroy: 'destroyed', restore: 'restored' }[action]}.`);
     }
 
     function moveNetrunnerItemBetweenDecks(fromDeckIdx, toDeckIdx, itemId) {
@@ -13725,8 +13725,8 @@
 
       if (state.execTeamMembers.length >= rules.maxMembers) {
         showToast(rules.maxMembers === 0
-          ? 'TEAM MEMBERS START AT TEAMWORK RANK 3'
-          : `TEAMWORK RANK ${execRank} ALLOWS MAX ${rules.maxMembers} TEAM MEMBER${rules.maxMembers === 1 ? '' : 'S'}`);
+          ? 'Team members start at Teamwork rank 3.'
+          : `Teamwork rank ${execRank} allows ${rules.maxMembers} team member${rules.maxMembers === 1 ? '' : 's'} at most.`);
         return;
       }
 
@@ -13755,7 +13755,7 @@
         notes: ''
       });
       renderExecSection();
-      showToast(`ROLLED ${roll} ON COMPANY BODYGUARD STAT TABLE • STARTING LOYALTY ${startingLoyalty}`);
+      showToast(`Rolled ${roll} on the Company Bodyguard table. Starting loyalty: ${startingLoyalty}.`);
     }
 
     function applyExecTeamMemberStatRoll(idx, rollVal) {
@@ -13775,7 +13775,7 @@
     function rollExecTeamMemberStats(idx) {
       const roll = Math.floor(Math.random() * 6) + 1;
       applyExecTeamMemberStatRoll(idx, roll);
-      showToast(`ROLLED ${roll} ON TEAM MEMBER STAT TABLE`);
+      showToast(`Rolled ${roll} on the Team Member table.`);
     }
 
     function updateExecTeamMemberStat(idx, statKey, val) {
@@ -14206,7 +14206,7 @@
         return;
       }
       vehicle.upgrades.push(upgId);
-      if (elig.warn) showToast(`WARNING: ${upgDef.name.toUpperCase()} ${elig.warn.toUpperCase()}`);
+      if (elig.warn) showToast(`${upgDef.name}: ${elig.warn}.`);
 
       const preset = NOMAD_VEHICLE_PRESETS[vehicle.model];
       if (upgId === 'heavy_chassis') {

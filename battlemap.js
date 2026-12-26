@@ -39,7 +39,7 @@ const shotDice = d => d && Array.isArray(d.dice) ? d.dice.map((n, i) => i ? (n <
 // an area attack, as the shooter hears it: the roll, then who was caught and how it went for each
 function areaOutcomeText(data) {
   const A = data.area || {}, list = Array.isArray(data.attacks) ? data.attacks : [];
-  const head = A.kind === 'shell' ? `Shells: ${A.atkTotal} vs DV 13, ${A.hit ? 'on target' : 'a miss'}.` : `${A.atkTotal} vs DV ${A.dv}${A.hit ? ': on target.' : '.'}`;
+  const head = `${A.kind === 'shell' ? 'Shells' : 'Blast'}: ${A.atkTotal} vs DV ${A.kind === 'shell' ? 13 : A.dv}, ${A.hit ? 'on target' : 'a miss'}.`;
   const each = list.filter(a => !volleyRow(a)).map(a => `${a.target}: ${a.status === 'pending' ? 'dodging' : a.hit ? `hit${a.through != null ? `, ${a.through} to HP` : ''}` : 'missed'}`).join('; ');
   return `${data.msg || ''} ${head}${each ? ` ${each}.` : ''}`.trim();
 }

@@ -456,7 +456,7 @@
       if (error) { flash(errText(error), false); return; }
       c.join_code = data;
       renderDetail();
-      flash('New code ready.', true);
+      flash('New join code ready.', true);
     }
 
     async function deleteCampaign() {
@@ -1300,7 +1300,6 @@
             <div class="npc-info">
               <div class="npc-name">${escapeHtml(String(d.name || '').trim() || 'Unnamed NPC')}</div>
               ${sub ? `<div class="npc-sub">${sub}</div>` : ''}
-              <div class="npc-chips"><span class="chip chip-att">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="chip chip-st">${labelOf(NPC_STATUS, status, '')}</span>` : ''}${npcOccupation(d) ? `<span class="chip chip-line">${escapeHtml(npcOccupation(d))}</span>` : ''}${d.sheetId ? '<span class="chip chip-line">Sheet</span>' : ''}${npcContactLinks(n).length ? '<span class="chip chip-line">Contact</span>' : ''}${d.shared === true ? '<span class="chip chip-shared">Shared</span>' : ''}</div>
               ${h.max > 0 ? `<div class="npc-hp" onclick="event.stopPropagation()">
                 <button type="button" class="hp-step" onclick="npcHp('${id}', -1)" aria-label="HP down">−</button>
                 <div class="hp-bar ${h.state}"><i style="width:${h.pct}%"></i><span>${h.hp}/${h.max}</span></div>
@@ -1615,7 +1614,7 @@
     function hqDowngrade(key) {
       const def = hqDef(key); if (!def) return;
       hqChange(hq => { const x = hq.data.improvements.find(y => y.key === key); if (!x || !(Number(x.level) > 0)) return false; x.level = Number(x.level) - 1; });
-      showToast(`${def.name}: upgrade undone (+${HQ_COST} HQ IP).`);
+      showToast(`${def.name} upgrade undone (+${HQ_COST} HQ IP).`);
     }
     async function hqRemove(key) {
       const def = hqDef(key); const hq = hqItem(); if (!def || !hq) return;
@@ -1774,7 +1773,7 @@
         it.updated_at = row.updated_at; it.sort_order = row.sort_order;
         if (it.kind === 'npc') loadNpcCards([it.id]);
         if (app.editingId === it.id) { setSaveState(''); renderItemBody(); }
-        showToast(`${itemName(it)} was changed somewhere else, so your last edit wasn't saved. Showing the newer version.`, true);
+        showToast(`${itemName(it)} was changed somewhere else. Your last edit wasn't saved; showing the newer version.`, true);
       }
       updateTabCounts(); renderTabBody(); saveCache();
     }
@@ -2413,7 +2412,15 @@
       it.data[key].push(key === 'skills' ? { name: '', value: null } : { name: '', damage: '', notes: '' });
       scheduleSave(it);
       renderItemBody();
-      const rows = key === 'skills' ? document.querySelectorAll('#itemBody [data-skill-row] select') : document.querySelectorAll(`#itemBody [data-f^="${key}."][data-f$=".name"]`);
+      if (key === 'skills') {
+        // the skill picker is a custom dropdown, set up just after the redraw: then focus its button, so typing searches the list
+        setTimeout(() => {
+          const pick = [...document.querySelectorAll('#itemBody [data-skill-row] select')].pop();
+          (pick && pick._cpWrap ? pick._cpWrap.querySelector('.cp-select-btn') : pick)?.focus();
+        }, 0);
+        return;
+      }
+      const rows = document.querySelectorAll(`#itemBody [data-f^="${key}."][data-f$=".name"]`);
       rows[rows.length - 1]?.focus();
     }
     function npcAddInjury(id) {
@@ -2467,7 +2474,7 @@
         scheduleSave(it);
         renderItemBody();
       };
-      img.onerror = () => { URL.revokeObjectURL(url); flash('That file isn\'t a picture this browser can open.', false); };
+      img.onerror = () => { URL.revokeObjectURL(url); flash("That file isn't an image.", false); };
       img.src = url;
     }
     function itemImageClear() {

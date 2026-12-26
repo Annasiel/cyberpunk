@@ -583,7 +583,6 @@
           <div class="npc-info">
             <div class="npc-name">${nameOr(n.name, 'Unknown')}</div>
             ${sub ? `<div class="npc-sub">${sub}</div>` : ''}
-            <div class="npc-chips"><span class="chip chip-att">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="chip chip-st">${labelOf(NPC_STATUS, status, '')}</span>` : ''}${npcOccupation(n) ? `<span class="chip chip-line">${escapeHtml(npcOccupation(n))}</span>` : ''}${myCharacters().some(ch => npcLinkedTo(n, ch)) ? '<span class="chip chip-shared">Contact</span>' : ''}</div>
           </div>
         </div>`;
     }
