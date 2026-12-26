@@ -431,8 +431,10 @@
       const html = (order ? panel('INITIATIVE', order) : '') + mine.map(t => {
         const dying = deathSaveHtml(t.id, t.hp, t.hpMax);
         const fire = map.burning && map.burning[t.id] && map.burning[t.id].on === true ? burningHtml(t.id) : '';
+        const cond = conditionsHtml(t.id, map, { mine: true });
         return (dying ? panel(mine.length > 1 ? `MORTALLY WOUNDED · ${escapeHtml(nameOf(t))}` : 'MORTALLY WOUNDED', dying) : '')
-          + (fire ? panel(mine.length > 1 ? `ON FIRE · ${escapeHtml(nameOf(t))}` : 'ON FIRE', fire) : '');
+          + (fire ? panel(mine.length > 1 ? `ON FIRE · ${escapeHtml(nameOf(t))}` : 'ON FIRE', fire) : '')
+          + (cond ? panel(mine.length > 1 ? `CONDITIONS · ${escapeHtml(nameOf(t))}` : 'CONDITIONS', cond) : '');
       }).join('') + mine.map(t => {
         const list = Array.isArray(t.weapons) ? t.weapons : [];
         const pick = Number.isInteger(t.weaponPick) ? t.weaponPick : 0;
@@ -485,6 +487,13 @@
       done: roll => {
         const map = app.view && app.view.map; if (!map) return;
         if (roll) map.rolls = [roll].concat(Array.isArray(map.rolls) ? map.rolls : []);
+        renderPlayerMapSide(map);
+      },
+      // got up (Prone cleared): the server's entry for the token, shown at once
+      conditionsChanged: (tokenId, cond) => {
+        const map = app.view && app.view.map; if (!map) return;
+        map.conditions = Object.assign({}, map.conditions || {}, cond ? { [tokenId]: cond } : {});
+        if (app.bm && !app.bm.busy()) app.bm.setData(map);
         renderPlayerMapSide(map);
       }
     });

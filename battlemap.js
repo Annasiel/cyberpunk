@@ -221,7 +221,7 @@ const Battlemap = (() => {
     if (!d.cells || typeof d.cells !== 'object' || Array.isArray(d.cells)) d.cells = {};
     ['shapes', 'labels', 'tokens'].forEach(k => { if (!Array.isArray(d[k])) d[k] = []; });
     if (!d.playerPos || typeof d.playerPos !== 'object' || Array.isArray(d.playerPos)) d.playerPos = {};
-    ['coverHp', 'coverDmg', 'burning'].forEach(k => { if (!d[k] || typeof d[k] !== 'object' || Array.isArray(d[k])) d[k] = {}; });
+    ['coverHp', 'coverDmg', 'burning', 'conditions'].forEach(k => { if (!d[k] || typeof d[k] !== 'object' || Array.isArray(d[k])) d[k] = {}; });
     return d;
   }
   function posOf(t, playerPos) {
@@ -411,6 +411,20 @@ const Battlemap = (() => {
         if (data.burning && data.burning[t.id] && data.burning[t.id].on === true) {
           const fx = p.x * cell + cell * .82, fy = p.y * cell + cell * .2, k = Math.max(5, cell * .2);
           bars.push(`<path data-burning="${esc(t.id)}" class="fill-netred-crimson stroke-white [stroke-width:1]" d="M ${fx} ${fy - k} C ${fx + k * .9} ${fy - k * .2} ${fx + k * .7} ${fy + k * .8} ${fx} ${fy + k * .8} C ${fx - k * .7} ${fy + k * .8} ${fx - k * .9} ${fy} ${fx - k * .2} ${fy - k * .4} C ${fx - k * .1} ${fy - k * .1} ${fx + k * .1} ${fy - k * .5} ${fx} ${fy - k} Z"><title>On fire</title></path>`);
+        }
+        // conditions: a row of small squares along the token's foot (black Prone, grey Unconscious, red: injuries that last a minute)
+        const cd = tokenConditions(data, t.id), marks = [];
+        if (cd.prone) marks.push(['P', 'fill-[#111111]', 'Prone']);
+        if (cd.unconscious) marks.push(['U', 'fill-[#6b6b75]', 'Unconscious']);
+        if (cd.timed.length) marks.push([String(cd.timed.length), 'fill-netred-crimson', `${cd.timed.map(x => x.name || x.injuryId).join(', ')} (1 minute)`]);
+        if (marks.length) {
+          const s = Math.max(10, cell * .42), gap = 2, y = p.y * cell + cell - s * .6;
+          let x = p.x * cell + cell / 2 - (marks.length * s + (marks.length - 1) * gap) / 2;
+          bars.push(`<g data-conditions="${esc(t.id)}" class="pointer-events-none">${marks.map(([txt, cls, title]) => {
+            const g = `<g><title>${esc(title)}</title><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${s.toFixed(1)}" height="${s.toFixed(1)}" class="${cls} stroke-white [stroke-width:1.5]"/>`
+              + `<text x="${(x + s / 2).toFixed(1)}" y="${(y + s / 2 + .5).toFixed(1)}" dominant-baseline="central" text-anchor="middle" font-size="${(s * .58).toFixed(1)}" class="fill-white font-mono font-black">${esc(txt)}</text></g>`;
+            x += s + gap; return g;
+          }).join('')}</g>`);
         }
       });
       out.push(...bars); // on top of every token, so a bar is never hidden under the token above it
@@ -1101,6 +1115,44 @@ async function mapBurning(tokenId, action) {
   const r = data && data.roll;
   if (r) { rollSeen[r.id] = true; showToast(rollResultText(r)); }
   rollHost.done(r);
+}
+// ---- Conditions on a token: Prone, Unconscious, and the injuries a failed resist gives for a minute ----
+// The GM turns Prone and Unconscious on and off and clears anything; a player can get their own character up (clear Prone).
+function tokenConditions(d, id) {
+  const c = d && d.conditions && d.conditions[id];
+  return { prone: !!(c && c.prone === true), unconscious: !!(c && c.unconscious === true), timed: c && Array.isArray(c.timed) ? c.timed : [] };
+}
+const hasConditions = c => c.prone || c.unconscious || c.timed.length > 0;
+// the panel's body; opts: { gm, mine } (mine: the viewer's own character). Empty for a player with nothing to show.
+function conditionsHtml(tokenId, d, opts) {
+  const c = tokenConditions(d, tokenId), gm = !!(opts && opts.gm), mine = !!(opts && opts.mine);
+  if (!gm && !hasConditions(c)) return '';
+  const off = app.rollBusy || app.cached ? 'disabled' : '', tid = escapeHtml(tokenId);
+  const row = (label, key, opts2) => `<div class="flex items-center justify-between gap-1.5 py-1 border-0 border-b border-solid border-gray-300 last:border-b-0">
+      <span class="text-[12px] font-black uppercase ${opts2.red ? 'text-netred-crimson' : 'text-netred-ink'}">${escapeHtml(label)}${opts2.sub ? ` <em class="not-italic font-bold text-netred-muted">· ${escapeHtml(opts2.sub)}</em>` : ''}</span>
+      ${opts2.clear ? `<button type="button" class="btn-remove-x disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapCondition('${tid}', 'clear', '${escapeHtml(key)}')" aria-label="Clear ${escapeHtml(label)}" ${off}>×</button>` : ''}
+    </div>`;
+  const list = [
+    c.prone ? row('Prone', 'prone', { clear: gm || mine }) : '',
+    c.unconscious ? row('Unconscious', 'unconscious', { clear: gm }) : '',
+    ...c.timed.map(x => row(x.name || x.injuryId, x.injuryId, { red: true, sub: '1 min', clear: gm }))
+  ].join('');
+  if (!gm) return `<div class="grid">${list}</div>`;
+  const toggle = (key, label, on) => `<button type="button" class="${on ? 'btn-dark' : 'btn-outline'} text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${on}" onclick="mapCondition('${tid}', 'toggle', '${key}')" ${off}>${label}</button>`;
+  return `${list ? `<div class="grid">${list}</div>` : '<p class="empty-note">None.</p>'}
+    <div class="grid grid-cols-2 gap-1.5 mt-2.5">${toggle('prone', 'PRONE', c.prone)}${toggle('unconscious', 'UNCONSCIOUS', c.unconscious)}</div>
+    <button type="button" class="btn-red w-full mt-1.5 text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapCondition('${tid}', 'clear_all')" ${hasConditions(c) && !off ? '' : 'disabled'}>CLEAR ALL</button>`;
+}
+async function mapCondition(tokenId, action, key) {
+  if (!rollHost || app.rollBusy || app.cached) return;
+  app.rollBusy = true;
+  let data = null, error = null;
+  try { ({ data, error } = await rollHost.call('campaign_condition_act', { p_token: tokenId, p_action: action, p_key: key || null })); }
+  catch (e) { error = { message: String(e?.message || e) }; }
+  app.rollBusy = false;
+  if (error) { showToast(errText(error), true); rollHost.done(null); return; }
+  if (rollHost.conditionsChanged) await rollHost.conditionsChanged(tokenId, data && data.conditions);
+  else rollHost.done(null);
 }
 // a Mortally Wounded character or NPC: the Death Save button
 function deathSaveHtml(tokenId, hp, hpMax) {

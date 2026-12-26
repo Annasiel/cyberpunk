@@ -918,7 +918,8 @@
         const luckLeft = nd && typeof nd.luckLeft === 'number' ? nd.luckLeft : luckMax;
         const luck = luckMax > 0 ? `<div class="flex items-center justify-between gap-2 text-[12px] font-black uppercase"><span>LUCK ${luckLeft}/${luckMax}</span>${luckLeft < luckMax ? `<button type="button" class="btn-outline px-2 py-[3px] text-[11px]" onclick="refillNpcLuck('${escapeHtml(t.npcId)}')">REFILL</button>` : ''}</div>` : '';
         const burning = t.kind !== 'other' && d.burning && d.burning[t.id] && d.burning[t.id].on === true ? burningHtml(t.id) : '';
-        el.innerHTML = (dying ? panel('MORTALLY WOUNDED', dying) : '') + (burning ? panel('ON FIRE', burning) : '') + weaponBox + panel('TOKEN', `${link}${hp}${luck}
+        const conditions = t.kind !== 'other' ? conditionsHtml(t.id, d, { gm: true }) : '';
+        el.innerHTML = (dying ? panel('MORTALLY WOUNDED', dying) : '') + (burning ? panel('ON FIRE', burning) : '') + (conditions ? panel('CONDITIONS', conditions) : '') + weaponBox + panel('TOKEN', `${link}${hp}${luck}
           ${field(t.kind === 'other' ? 'Name' : 'Label (optional)', `<input type="text" class="field-input" value="${escapeHtml(t.label || '')}" placeholder="${escapeHtml(t.kind === 'other' ? 'Token' : info.name || '')}" oninput="mapEditSel('label', this.value)" />`)}
           <div class="bm-two">
             ${field('Shape', `<select class="field-input" onchange="mapEditSel('shape', this.value)">${opts(Battlemap.SHAPES, t.shape || Battlemap.defaultShape(t.kind))}</select>`)}
@@ -1017,6 +1018,15 @@
         const ids = [a.targetKind === 'npc' ? a.targetRef : null, a.shooterRef].filter(Boolean); if (ids.length) await refreshNpcRows(ids);
         if (currentMap()) await refreshMapRow(currentMap().id);   // a fire it started may have gone out
       },
+      // a condition changed: the server's entry for that token, and (cleared injuries) the NPC it came off
+      conditionsChanged: async (tokenId, cond) => {
+        const m = currentMap(); if (!m) return;
+        m.data.conditions = Object.assign({}, m.data.conditions || {}, cond ? { [tokenId]: cond } : {});
+        const x = mapNpcToken(tokenId);
+        if (x) await refreshNpcRows([x.n.id]);
+        if (app.bm && !app.bm.busy()) app.bm.setData(m.data);
+        renderMapSide();
+      },
       // a missed explosive went off where the GM put it: the rows it made, the NPCs it hit, the cover it damaged
       placed: async data => {
         const m = currentMap(); if (!m) return;
@@ -1099,6 +1109,7 @@
       const row = (data || [])[0], m = row && findItem(row.id); if (!m || !row.data) return;
       m.data.coverDmg = row.data.coverDmg;
       m.data.burning = row.data.burning;   // who's on fire (the server sets it)
+      m.data.conditions = row.data.conditions;   // Prone, Unconscious, minute-long injuries (the server sets them too)
       if (app.bm && app.bmFor === m.id) app.bm.setData(m.data);
     }
     function mapSelectToken(id) { if (app.bm) app.bm.select({ type: 'token', id }); }
@@ -1251,7 +1262,7 @@
         (data || []).forEach(row => {
           const m = findItem(row.id); if (!m || !row.data) return;
           // players' moves (playerPos) and weapon picks (weaponPick): take the newer entry per token
-          ['playerPos', 'weaponPick', 'coverDmg'].forEach(key => {
+          ['playerPos', 'weaponPick', 'coverDmg', 'conditions'].forEach(key => {
             const remote = row.data[key];
             if (!remote || typeof remote !== 'object') return;
             m.data[key] = m.data[key] && typeof m.data[key] === 'object' ? m.data[key] : {};
