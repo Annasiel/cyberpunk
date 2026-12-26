@@ -3925,7 +3925,7 @@
               ${tile('LUCK', `<b>${Number(state.currentLuck) || 0}</b><span class="st-max">/<b>${Number(state.stats?.LUCK) || 0}</b></span>`, 'is-key')}
               ${tile('HUM', `<b>${esc(gmText('currentHumDisplay') || '0')}</b><span class="st-max">/<b>${esc(gmText('maxHumDisplay') || '0')}</b></span>`)}
               ${tile('INIT', `<b>${esc(gmText('statusInit') || '0')}</b>`, '', gmBreakdownAttrs('initiativeDisplay'))}
-              ${tile('DEATH SAVE', `<b>${esc(String(d.deathSave ?? gmText('deathSaveDisplay') ?? ''))}</b>`)}
+              ${tile('DEATH SAVE', `<b>${esc(d.deathSave != null ? deathSaveText(d) : (gmText('deathSaveDisplay') ?? ''))}</b>`)}
               ${tile('ARMOR', `<b>${armorLoc('head')}</b><span class="st-max">&nbsp;H&nbsp;</span><b>${armorLoc('body')}</b><span class="st-max">&nbsp;B</span>${Number(state.armor?.shield?.maxSp) ? `<span class="st-max">&nbsp;</span><b>${armorLoc('shield')}</b><span class="st-max">&nbsp;SH</span>` : ''}`)}
             </div>
           </div>
@@ -5457,7 +5457,10 @@
         ? 10 + (5 * Math.ceil((structuralBody + hpWill) / 2))
         : 0;
       const seriouslyWounded = Math.ceil(maxHp / 2);
-      const deathSave = structuralBody + drugs.deathSavePenalty + injuries.deathSavePenalty;
+      // Death Save: 1d10 + the penalty has to come out under BODY. The penalty never changes BODY: drugs, injuries,
+      // and +1 for each save already made while Mortally Wounded (the map counts those)
+      const deathSave = structuralBody;
+      const deathSavePenalty = (Number(drugs.deathSavePenalty) || 0) + (Number(injuries.deathSavePenalty) || 0) + (Number(state.deathSavesMade) || 0);
 
       const maxHum = Math.max(0, (baseEmp * 10) - cw.maxHumReduction);
       const totalHl = Math.max(0, cw.totalHl + (Number(state.manualHlOffset) || 0) + getDrugHlTotal());
@@ -5615,6 +5618,7 @@
         maxHp,
         seriouslyWounded,
         deathSave,
+        deathSavePenalty,
         maxHum,
         totalHl,
         currentHum,
@@ -5785,7 +5789,7 @@
 
       document.getElementById('maxHpDisplay').textContent = d.maxHp;
       document.getElementById('seriouslyWoundedDisplay').textContent = d.seriouslyWounded;
-      document.getElementById('deathSaveDisplay').textContent = d.deathSave;
+      document.getElementById('deathSaveDisplay').textContent = deathSaveText(d);
 
       document.getElementById('maxHumDisplay').textContent = d.maxHum;
       document.getElementById('totalHlDisplay').textContent = d.totalHl;
@@ -10680,6 +10684,8 @@
     }
     // damage dice an attachment adds (+1d6, up to a maximum number of dice)
     const weaponDamage = (w, dmg) => window.CPCombat.attachmentDamage(w, dmg);
+    // the Death Save tile: BODY to roll under, then the penalty on the roll ("6 · +2")
+    const deathSaveText = d => `${d.deathSave}${Number(d.deathSavePenalty) > 0 ? ` · +${d.deathSavePenalty}` : ''}`;
 
     // ---- Melee on the battlemap ----
     const MELEE_KINDS = { melee_weapon: 'weapon', brawling: 'brawling' };
