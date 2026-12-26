@@ -33,6 +33,22 @@
 </head>
 <body class="page-portal blueprint-canvas min-h-screen text-netred-ink">
   <!-- Status box (bottom right), same as the character sheet -->
+  <!-- a shot at someone this viewer answers for: DODGE or TAKE DV (only closes by answering) -->
+  <div id="defendCard" class="fixed inset-0 z-[75] hidden items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="defendTitle">
+    <div id="defendBox" class="red-box w-full max-w-sm outline-none" tabindex="-1">
+      <div class="section-bar"><div class="section-bar-title"><span>INCOMING FIRE</span></div></div>
+      <div class="p-3 space-y-3">
+        <div>
+          <div id="defendTitle" class="text-[15px] font-black uppercase text-netred-ink"></div>
+          <div id="defendWeapon" class="text-[12px] font-bold text-netred-muted mt-0.5"></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="defendDodge" class="btn-red w-full" onclick="answerShot('dodge')">DODGE</button>
+          <button type="button" id="defendDv" class="btn-outline w-full" onclick="answerShot('dv')">TAKE DV</button>
+        </div>
+      </div>
+    </div>
+  </div>
   <div id="statusToast" class="fixed bottom-4 right-4 z-[80] hidden bg-white border-2 border-netred-crimson px-4 py-2.5 shadow-[4px_4px_0px_rgba(0,0,0,0.5)] text-xs font-bold uppercase tracking-wider text-netred-ink" role="status" aria-live="polite">
     <span id="statusToastMsg"></span>
   </div>
@@ -210,6 +226,67 @@
 
     function escapeHtml(v) {
       return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    // ---- Shots on the battlemap ----
+    // The defender's card (DODGE / TAKE DV), the recent-shots list and the shooter's result message.
+    // Same code in both portals; shotsChanged() is each page's own refresh.
+    const shotDice = d => d && Array.isArray(d.dice) ? d.dice.map((n, i) => i ? (n < 0 ? ` − ${-n}` : ` + ${n}`) : String(n)).join('') : '';
+    function shotResultText(a) {
+      return `${a.hit ? 'Hit' : 'Miss'}: ${a.atkTotal} vs ${a.choice === 'dodge' ? 'dodge' : 'DV'} ${a.defTotal}.`;
+    }
+    function shotsListHtml(list) {
+      return `<ul class="m-0 p-0 list-none">${(list || []).slice(0, 5).map(a => {
+        const head = `<div class="text-[12px] text-netred-ink"><b>${escapeHtml(a.attacker)}</b> → <b>${escapeHtml(a.target)}</b></div>
+          <div class="text-[11px] text-netred-muted">${escapeHtml(a.weapon)}${a.dmg ? ` · ${escapeHtml(a.dmg)}` : ''}</div>`;
+        const res = a.status !== 'resolved'
+          ? `<div class="text-[11px] font-black uppercase tracking-wider text-netred-muted">${a.mine ? 'Your call' : 'Waiting'}</div>`
+          : `<div class="text-[12px] font-black uppercase ${a.hit ? 'text-netred-crimson' : 'text-netred-muted'}">${a.hit ? 'HIT' : 'MISS'} <span class="font-bold">${a.atkTotal} vs ${a.choice === 'dodge' ? 'DODGE' : 'DV'} ${a.defTotal}</span></div>
+             <div class="text-[11px] text-netred-muted">ATK ${a.atk} + ${shotDice(a.atkDice)}${a.choice === 'dodge' && a.defDice ? ` · DODGE ${a.defTotal - (Number(a.defDice.total) || 0)} + ${shotDice(a.defDice)}` : ''}</div>`;
+        return `<li class="py-1.5 border-0 border-t border-dashed border-gray-300 first:border-t-0 first:pt-0">${head}${res}</li>`;
+      }).join('')}</ul>`;
+    }
+    let defending = null;      // the shot the card is showing
+    const shotSeen = {};       // shot id -> last status seen, so the shooter hears when theirs is rolled
+    let shotsPrimed = false;
+    function noteShots(list) {
+      (list || []).forEach(a => {
+        if (shotsPrimed && a.byMe && a.status === 'resolved' && shotSeen[a.id] === 'pending') showToast(`${a.target}: ${shotResultText(a)}`);
+        shotSeen[a.id] = a.status;
+      });
+      shotsPrimed = true;
+      const card = document.getElementById('defendCard'); if (!card) return;
+      const waiting = (list || []).filter(a => a.mine).sort((x, y) => String(x.at).localeCompare(String(y.at)));
+      if (defending && (app.defendBusy || waiting.some(a => a.id === defending.id))) return; // still on it
+      defending = waiting[0] || null;
+      if (!defending) { card.classList.add('hidden'); card.classList.remove('flex'); return; }
+      document.getElementById('defendTitle').textContent = `${defending.attacker} fires at ${defending.target}`;
+      document.getElementById('defendWeapon').textContent = [defending.weapon, `ATK ${defending.atk >= 0 ? '+' : ''}${defending.atk}`, defending.dmg ? `DMG ${defending.dmg}` : ''].filter(Boolean).join(' · ');
+      ['defendDodge', 'defendDv'].forEach(id => { document.getElementById(id).disabled = false; });
+      card.classList.remove('hidden'); card.classList.add('flex');
+      setTimeout(() => document.getElementById('defendBox')?.focus(), 0); // focus the card itself, like any dialog
+    }
+    async function answerShot(choice) {
+      const a = defending; if (!a || app.defendBusy) return;
+      app.defendBusy = true;
+      ['defendDodge', 'defendDv'].forEach(id => { document.getElementById(id).disabled = true; });
+      let data = null, error = null;
+      try { ({ data, error } = await app.client.rpc('campaign_attack_defend', { p_attack_id: a.id, p_choice: choice })); }
+      catch (e) { error = { message: String(e?.message || e) }; }
+      app.defendBusy = false;
+      if (error && !/already been rolled|isn't there/i.test(String(error.message || ''))) {
+        ['defendDodge', 'defendDv'].forEach(id => { document.getElementById(id).disabled = false; });
+        showToast(errText(error), true);
+        return;
+      }
+      a.mine = false; defending = null;
+      const card = document.getElementById('defendCard'); card.classList.add('hidden'); card.classList.remove('flex');
+      if (data) { Object.assign(a, data); showToast(`${data.target}: ${shotResultText(data)}`); }
+      shotsChanged();
+    }
+    function shotsChanged() {
+      loadMapAttacks();
+      const ch = liveChannelFor(app.itemsFor);
+      try { if (ch) Promise.resolve(ch.send({ type: 'broadcast', event: 'changed', payload: { at: Date.now(), map: true } })).catch(() => {}); } catch (_) { /* polling covers it */ }
     }
     function errText(err) {
       const msg = String(err?.message || err || '');
@@ -758,6 +835,7 @@
       updateTabCounts();
       if (wasCached) renderDetail(); else renderTabBody();
       saveCache();
+      if (!error && mapItems().some(m => m.data.live === true)) loadMapAttacks();
     }
 
     function renderTopTabs() {
@@ -1294,6 +1372,9 @@
             <button type="button" class="btn-red f-open" onclick="mapAddToken()">+ ADD</button>
           </div>`) + panel(`TOKENS <b>${d.tokens.length}</b>`, d.tokens.length ? `<ul class="bm-tok-list">${list}</ul>` : '<p class="empty-note">None yet.</p>');
       }
+      // recent shots on this map
+      const shots = (app.mapAttacks || {})[m.id];
+      if (shots && shots.length && el.innerHTML) el.insertAdjacentHTML('beforeend', `<div class="bm-panel"><div class="bm-panel-bar">SHOTS</div><div class="bm-panel-body">${shotsListHtml(shots)}</div></div>`);
     }
     function mapSelectToken(id) { if (app.bm) app.bm.select({ type: 'token', id }); }
     function mapDeleteSelected() { if (app.bm) app.bm.deleteSelected(); }
@@ -1382,8 +1463,27 @@
       } catch (_) { /* older database: no HP on tokens */ }
     }
     // players' token moves: pick up the newer positions without touching anything else
+    // shots on the live maps: the GM answers the ones at NPCs
+    async function loadMapAttacks() {
+      const c = selectedCampaign(); if (!c || app.itemsFor !== c.id || !app.client) return;
+      const maps = mapItems().filter(m => m.data.live === true);
+      app.mapAttacks = app.mapAttacks || {};
+      const all = [];
+      for (const m of maps) {
+        let data = null, error = null;
+        try { ({ data, error } = await app.client.rpc('campaign_map_attacks', { p_campaign_id: c.id, p_map_id: m.id })); }
+        catch (e) { error = e; }
+        if (app.selectedId !== c.id) return;
+        if (error) { (app.mapAttacks[m.id] || []).forEach(a => all.push(a)); continue; }
+        app.mapAttacks[m.id] = Array.isArray(data) ? data : [];
+        all.push(...app.mapAttacks[m.id]);
+      }
+      noteShots(all);
+      if (app.tab === 'map' && app.bm && !app.bm.busy()) renderMapSide();
+    }
     async function refreshMapMoves() {
       const c = selectedCampaign(); if (!c || app.itemsFor !== c.id) return;
+      loadMapAttacks();
       const maps = mapItems().filter(m => m.data.live === true);
       if (!maps.length) return;
       try {
@@ -2472,7 +2572,7 @@
     // ---------------------------------------------------------------------
     function startRefreshing() {
       clearInterval(app.refreshTimer);
-      app.refreshTimer = setInterval(() => { if (app.user && !document.hidden) { loadCharacters(true); if (app.tab === 'npcs' || app.editingId) loadPlayerContacts(true); if (app.tab === 'map') { loadPartyHp(); refreshMapMoves(); } } }, 10000);
+      app.refreshTimer = setInterval(() => { if (app.user && !document.hidden) { loadCharacters(true); if (app.tab === 'npcs' || app.editingId) loadPlayerContacts(true); if (app.tab === 'map') { loadPartyHp(); refreshMapMoves(); } else if (mapItems().some(m => m.data.live === true)) loadMapAttacks(); } }, 10000);
     }
     document.addEventListener('visibilitychange', () => {
       if (document.hidden || !app.user) return;

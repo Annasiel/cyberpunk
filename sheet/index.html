@@ -6651,7 +6651,19 @@
             ammo: usesAmmo(w)
           };
         }).filter(Boolean).slice(0, 20);
-        if (JSON.stringify(state.mapWeapons || []) !== JSON.stringify(summary)) { state.mapWeapons = summary; scheduleLocalSave(); }
+        let mapCopyChanged = false;
+        if (JSON.stringify(state.mapWeapons || []) !== JSON.stringify(summary)) { state.mapWeapons = summary; mapCopyChanged = true; }
+        // and how this character defends against a shot on the map: dodging needs REF 8+ and both legs
+        const ref = Number(d.effectiveStats?.REF) || 0;
+        const evasion = parseInt(document.getElementById('skillBase_evasion')?.textContent || '', 10);
+        const defense = {
+          ref,
+          evasion: Number.isFinite(evasion) ? evasion : (Number(d.effectiveStats?.DEX) || 0),
+          canDodge: ref >= 8 && !(state.injuries || []).some(e => e && e.injuryId === 'dismembered_leg')
+        };
+        if (JSON.stringify(state.mapDefense || null) !== JSON.stringify(defense)) { state.mapDefense = defense; mapCopyChanged = true; }
+        // the battlemap reads these from the cloud copy, so send them there (after any cloud update being applied right now)
+        if (mapCopyChanged) setTimeout(() => scheduleCloudAutosave(), 0);
       }
     }
 
