@@ -102,6 +102,7 @@
   </div>
 
   <!-- shared by both portals: escaping, theme, sign-in, toast, search, HQ catalogue, dropdowns; then the battlemap, shots and map weapons -->
+  <script src="https://annasiel.github.io/cyberpunk/js/select.js"></script>
   <script src="https://annasiel.github.io/cyberpunk/js/portal.js"></script>
   <script src="https://annasiel.github.io/cyberpunk/js/battlemap.js"></script>
   <script>
@@ -157,12 +158,12 @@
     function shotLanded() { /* the view reload brings the new HP */ }
     // something this player did changed the map: tell the others at once (their maps reload just the map)
     function pingMap() {
-      app.viewSig = '';
+      app.viewSig = ''; app.srvSig = null;
       try { if (app.liveChannel) Promise.resolve(app.liveChannel.send({ type: 'broadcast', event: 'changed', payload: { map: true } })).catch(() => {}); } catch (_) { /* the backup check covers it */ }
     }
     const pingAfter = p => Promise.resolve(p).then(r => { if (r && !r.error) pingMap(); return r; });
     function shotsChanged() {
-      app.viewSig = '';
+      app.viewSig = ''; app.srvSig = null;
       loadView(true);
       try { if (app.liveChannel) Promise.resolve(app.liveChannel.send({ type: 'broadcast', event: 'changed', payload: { map: true } })).catch(() => {}); } catch (_) { /* the 8s check covers it */ }
     }
@@ -246,7 +247,7 @@
       if (!c || c.user !== userId || !Array.isArray(c.campaigns) || Date.now() - (Number(c.at) || 0) > 14 * 864e5) return false;
       app.campaigns = c.campaigns; app.campaignsLoaded = true;
       app.selectedId = c.campaigns.some(x => x.id === c.selectedId) ? c.selectedId : (c.campaigns[0]?.id || null);
-      if (c.view && app.selectedId === c.selectedId) { app.view = c.view; app.viewFor = app.selectedId; app.viewError = ''; app.viewSig = ''; }
+      if (c.view && app.selectedId === c.selectedId) { app.view = c.view; app.viewFor = app.selectedId; app.viewError = ''; app.viewSig = ''; app.srvSig = null; }
       setCached(true);
       renderAuthState(); renderCampaignList(); renderDetail();
       return true;
@@ -272,7 +273,7 @@
       if (app.selectedId === id || app.cached) return;
       app.selectedId = id;
       try { localStorage.setItem(SELECTED_KEY, id); } catch (_) { /* storage off */ }
-      app.view = null; app.viewFor = null; app.viewError = ''; app.viewSig = '';
+      app.view = null; app.viewFor = null; app.viewError = ''; app.viewSig = ''; app.srvSig = null;
       renderCampaignList(); renderDetail(); loadView();
     }
     async function loadView(quiet) {
@@ -284,14 +285,20 @@
       let data = null, error = null;
       const pre = app.viewPrefetch && app.viewPrefetch.id === c.id ? app.viewPrefetch.p : null;
       app.viewPrefetch = null;
-      try { ({ data, error } = await (pre || app.client.rpc('player_campaign_view', { p_campaign_id: c.id }))); }
+      // a quiet check sends the fingerprint of what we already have: if nothing changed, the answer is tiny
+      const known = quiet && app.view && !app.cached && app.viewFor === c.id && app.srvSig ? app.srvSig : null;
+      try { ({ data, error } = await (pre || app.client.rpc('player_campaign_view', known ? { p_campaign_id: c.id, p_sig: known } : { p_campaign_id: c.id }))); }
       catch (e) { error = { message: String(e?.message || e) }; }
       if (app.loadingView === c.id) app.loadingView = null;
       if (app.selectedId !== c.id) return;
       const again = app.viewAgain; app.viewAgain = false;
       if (error) {
-        if (!quiet || !app.view || app.cached) { setCached(false); app.view = null; app.viewError = errText(error); app.viewSig = ''; redrawView(); }
+        if (!quiet || !app.view || app.cached) { setCached(false); app.view = null; app.viewError = errText(error); app.viewSig = ''; app.srvSig = null; redrawView(); }
+      } else if (data && data.same) {
+        // nothing changed on the server: keep the page as it is
       } else {
+        app.srvSig = (data && data.sig) || null;
+        if (data) delete data.sig;
         const sig = JSON.stringify(data || null);
         const changed = sig !== app.viewSig || app.viewFor !== c.id || app.viewError;
         app.view = data || null; app.viewError = ''; app.viewSig = sig; app.mapSig = null;
@@ -534,7 +541,7 @@
         showToast(errText(error), true);
         return;
       }
-      app.viewSig = ''; // our own copy changed; take the next load as new
+      app.viewSig = ''; app.srvSig = null; // our own copy changed; take the next load as new
       try { if (app.liveChannel) Promise.resolve(app.liveChannel.send({ type: 'broadcast', event: 'changed', payload: { map: true } })).catch(() => {}); } catch (_) { /* the 8s check covers it */ }
     }
     function renderPlayerMapTools() {
@@ -600,7 +607,7 @@
       },
       redraw: () => { renderPlayerMapTools(); const map = app.view && app.view.map; if (map) renderPlayerMapSide(map); },
       changed: () => {   // the defender has to hear about a new shot too
-        app.viewSig = ''; // our own copy changed; take the next load as new
+        app.viewSig = ''; app.srvSig = null; // our own copy changed; take the next load as new
         try { if (app.liveChannel) Promise.resolve(app.liveChannel.send({ type: 'broadcast', event: 'changed', payload: { map: true } })).catch(() => {}); } catch (_) { /* the 8s check covers it */ }
       },
       waitingFor: shot => shot.targetKind === 'npc' ? 'the GM' : shot.target
@@ -647,7 +654,7 @@
       }
       if (res && typeof res === 'object') map.playerPos[t.id] = res;
       if (app.bm && app.bmFor === map.id) app.bm.render();
-      app.viewSig = ''; // our own copy changed; take the next load as new
+      app.viewSig = ''; app.srvSig = null; // our own copy changed; take the next load as new
       try { if (app.liveChannel) Promise.resolve(app.liveChannel.send({ type: 'broadcast', event: 'changed', payload: { map: true } })).catch(() => {}); } catch (_) { /* the 8s check covers it */ }
     }
 
