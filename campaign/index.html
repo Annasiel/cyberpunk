@@ -42,9 +42,10 @@
           <div id="defendTitle" class="text-[15px] font-black uppercase text-netred-ink"></div>
           <div id="defendWeapon" class="text-[12px] font-bold text-netred-muted mt-0.5"></div>
         </div>
+        <button type="button" id="defendShield" class="btn-outline w-full hidden disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="false" onclick="toggleDefendShield()"></button>
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="defendDodge" class="btn-red w-full" onclick="answerShot('dodge')">DODGE</button>
-          <button type="button" id="defendDv" class="btn-outline w-full" onclick="answerShot('dv')">TAKE DV</button>
+          <button type="button" id="defendDodge" class="btn-red w-full disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="answerShot('dodge')">DODGE</button>
+          <button type="button" id="defendDv" class="btn-outline w-full disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="answerShot('dv')">TAKE DV</button>
         </div>
       </div>
     </div>
@@ -232,16 +233,21 @@
     // Same code in both portals; shotsChanged() is each page's own refresh.
     const shotDice = d => d && Array.isArray(d.dice) ? d.dice.map((n, i) => i ? (n < 0 ? ` − ${-n}` : ` + ${n}`) : String(n)).join('') : '';
     function shotResultText(a) {
-      const dmg = a.hit && a.dmgTotal != null ? ` ${a.dmgTotal} damage${a.crit ? ', critical injury' : ''}, ${a.through} to HP.` : '';
+      const dmg = !(a.hit && a.dmgTotal != null) ? ''
+        : a.useShield ? ` ${a.dmgTotal} damage to the shield${a.shieldAfter === 0 ? ', it breaks' : ''}.`
+        : ` ${a.dmgTotal} damage${a.loc === 'head' ? ' to the head' : ''}${a.crit ? ', critical injury' : ''}, ${a.through} to HP.`;
       return `${a.hit ? 'Hit' : 'Miss'}: ${a.atkTotal} vs ${a.choice === 'dodge' ? 'dodge' : 'DV'} ${a.defTotal}.${dmg}`;
     }
     // damage line: the dice, then (where this viewer may see them) armour and HP before → after
     function shotDamageHtml(a) {
       if (!a.hit || a.dmgTotal == null || !a.dmgDice) return '';
       const d = a.dmgDice, add = Number(d.add) || 0;
-      const roll = `${(d.dice || []).join(' + ')}${add ? (add > 0 ? ` + ${add}` : ` − ${-add}`) : ''} = ${a.dmgTotal}`;
-      const after = a.hpBefore != null
-        ? ` · SP ${a.spBefore} → ${a.spAfter} · HP ${a.hpBefore} → ${a.hpAfter}`
+      const sum = `${(d.dice || []).join(' + ')}${add ? (add > 0 ? ` + ${add}` : ` − ${-add}`) : ''}`;
+      const roll = a.dmgMult ? `(${sum}) × ${a.dmgMult} = ${a.dmgTotal}` : `${sum} = ${a.dmgTotal}`;
+      const after = a.useShield
+        ? ` · SHIELD ${a.shieldBefore} → ${a.shieldAfter}${a.shieldAfter === 0 ? ' · <b class="text-netred-crimson">BROKEN</b>' : ''}`
+        : a.hpBefore != null
+        ? ` · ${a.loc === 'head' ? 'HEAD ' : ''}SP ${a.spBefore} → ${a.spAfter} · HP ${a.hpBefore} → ${a.hpAfter}${a.loc === 'head' ? ' (×2)' : ''}`
         : ` · ${a.through} to HP`;
       return `<div class="text-[11px] text-netred-muted">DMG ${roll}${a.crit ? ' · <b class="text-netred-crimson">CRIT +5</b>' : ''}${after}</div>`;
     }
@@ -254,7 +260,7 @@
     function shotsListHtml(list) {
       return `<ul class="m-0 p-0 list-none">${(list || []).slice(0, 5).map(a => {
         const head = `<div class="text-[12px] text-netred-ink"><b>${escapeHtml(a.attacker)}</b> → <b>${escapeHtml(a.target)}</b></div>
-          <div class="text-[11px] text-netred-muted">${escapeHtml(a.weapon)}${a.dmg ? ` · ${escapeHtml(a.dmg)}` : ''}</div>`;
+          <div class="text-[11px] text-netred-muted">${escapeHtml(a.weapon)}${a.dmg ? ` · ${escapeHtml(a.dmg)}` : ''}${a.auto ? ` · AUTOFIRE ×${a.autoMult || 3}` : ''}${a.loc === 'head' ? ' · <b class="text-netred-crimson">HEAD</b>' : ''}</div>`;
         const res = a.status === 'cancelled'
           ? `<div class="text-[11px] font-black uppercase tracking-wider text-netred-muted">Fell through</div><div class="text-[11px] text-netred-muted">${escapeHtml(a.note || '')}</div>`
           : a.status !== 'resolved'
@@ -280,21 +286,38 @@
       defending = waiting[0] || null;
       if (!defending) { card.classList.add('hidden'); card.classList.remove('flex'); return; }
       document.getElementById('defendTitle').textContent = `${defending.attacker} fires at ${defending.target}`;
-      document.getElementById('defendWeapon').textContent = [defending.weapon, `ATK ${defending.atk >= 0 ? '+' : ''}${defending.atk}`, defending.dmg ? `DMG ${defending.dmg}` : ''].filter(Boolean).join(' · ');
-      ['defendDodge', 'defendDv'].forEach(id => { document.getElementById(id).disabled = false; });
+      document.getElementById('defendWeapon').textContent = [defending.weapon, `ATK ${defending.atk >= 0 ? '+' : ''}${defending.atk}`, defending.dmg ? `DMG ${defending.dmg}` : '',
+        defending.auto ? `AUTOFIRE ×${defending.autoMult || 3}` : '', defending.loc === 'head' ? 'AIMED AT THE HEAD' : ''].filter(Boolean).join(' · ');
+      ['defendDodge', 'defendDv', 'defendShield'].forEach(id => { document.getElementById(id).disabled = false; });
+      // dodging needs REF 8+; a shield is offered while it has HP
+      const dodgeBtn = document.getElementById('defendDodge');
+      dodgeBtn.disabled = !defending.canDodge;
+      dodgeBtn.title = defending.canDodge ? '' : "Can't dodge: REF under 8";
+      defendShield = false; syncDefendShield();
       card.classList.remove('hidden'); card.classList.add('flex');
       setTimeout(() => document.getElementById('defendBox')?.focus(), 0); // focus the card itself, like any dialog
     }
+    let defendShield = false;
+    function syncDefendShield() {
+      const btn = document.getElementById('defendShield'); if (!btn) return;
+      const hp = defending ? Number(defending.shieldHp) || 0 : 0;
+      btn.classList.toggle('hidden', hp <= 0);
+      btn.classList.toggle('btn-dark', defendShield); btn.classList.toggle('btn-outline', !defendShield);
+      btn.setAttribute('aria-pressed', String(defendShield));
+      btn.textContent = `${defendShield ? 'BLOCKING WITH SHIELD' : 'USE SHIELD'} · ${hp} HP`;
+    }
+    function toggleDefendShield() { defendShield = !defendShield; syncDefendShield(); }
     async function answerShot(choice) {
       const a = defending; if (!a || app.defendBusy) return;
       app.defendBusy = true;
-      ['defendDodge', 'defendDv'].forEach(id => { document.getElementById(id).disabled = true; });
+      ['defendDodge', 'defendDv', 'defendShield'].forEach(id => { document.getElementById(id).disabled = true; });
       let data = null, error = null;
-      try { ({ data, error } = await app.client.rpc('campaign_attack_defend', { p_attack_id: a.id, p_choice: choice })); }
+      try { ({ data, error } = await app.client.rpc('campaign_attack_defend', { p_attack_id: a.id, p_choice: choice, p_shield: defendShield && (Number(a.shieldHp) || 0) > 0 })); }
       catch (e) { error = { message: String(e?.message || e) }; }
       app.defendBusy = false;
       if (error && !/already been rolled|isn't there/i.test(String(error.message || ''))) {
-        ['defendDodge', 'defendDv'].forEach(id => { document.getElementById(id).disabled = false; });
+        ['defendDv', 'defendShield'].forEach(id => { document.getElementById(id).disabled = false; });
+        document.getElementById('defendDodge').disabled = !a.canDodge;
         showToast(errText(error), true);
         return;
       }

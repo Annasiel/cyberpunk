@@ -6648,7 +6648,27 @@
             rof: String(mode.rof ?? w.rof ?? '').slice(0, 6),
             mag: magMax > 0 ? `${Number(mag.magCurr) || 0}/${magMax}` : '',
             i: idx,                // which weapon on the sheet, so the map can fire / reload it
-            ammo: usesAmmo(w)
+            ammo: usesAmmo(w),
+            auto: hasMultiplier(mode),
+            mult: hasMultiplier(mode) ? multiplierOf(mode) : 0,
+            // every firing mode, so the map can show tabs and fire the right one (autofire: rounds and multiplier)
+            modeIdx: Math.max(0, modes.indexOf(mode)),
+            modes: modes.length > 1 ? modes.map((md, k) => {
+              const mg = md !== w && md.own ? md : w, mm = Number(mg.magMax) || 0;
+              const atks = (() => { try { return JSON.parse(document.getElementById(`weaponAtk_${idx}`)?.dataset.modeAtks || '[]'); } catch (_) { return []; } })();
+              const msk = catalog.find(x => x.id === md.skillId);
+              return {
+                label: modeLabel(w, k).slice(0, 30),
+                skill: msk ? msk.name : '',
+                atk: String(atks[k] || ''),
+                dmg: String(md.dmg || (k ? '' : w.dmg) || '').slice(0, 20),
+                rof: String(md.rof ?? '').slice(0, 6),
+                mag: mm > 0 ? `${Number(mg.magCurr) || 0}/${mm}` : '',
+                rounds: roundsPerShot(md),
+                auto: hasMultiplier(md),
+                mult: hasMultiplier(md) ? multiplierOf(md) : 0
+              };
+            }).slice(0, 6) : []
           };
         }).filter(Boolean).slice(0, 20);
         let mapCopyChanged = false;
@@ -6669,6 +6689,14 @@
               return cw > worn ? { sp: cw, layer: 'cw' } : { sp: worn, layer: 'worn' };
             };
             return { head: at('head'), body: at('body') };
+          })(),
+          // a shield the holder can block with: worn, or cyberware, whichever has more HP left
+          shield: (() => {
+            const cw = computeCwArmor().shield;
+            const wornMax = Number(state.armor?.shield?.maxSp) || 0, worn = Math.min(wornMax, Number(state.armor?.shield?.currSp) || 0);
+            const cwHp = cw ? getCwArmorCurr('shield', cw.max) : 0;
+            if (cw && cwHp >= worn && cwHp > 0) return { hp: cwHp, max: cw.max, layer: 'cw', name: String(cw.name || 'Shield').slice(0, 40) };
+            return wornMax > 0 && worn > 0 ? { hp: worn, max: wornMax, layer: 'worn', name: String(state.armor?.shield?.name || 'Shield').slice(0, 40) } : null;
           })()
         };
         if (JSON.stringify(state.mapDefense || null) !== JSON.stringify(defense)) { state.mapDefense = defense; mapCopyChanged = true; }
