@@ -964,6 +964,9 @@
             <button type="button" class="btn-red f-open" onclick="mapAddToken()">+ ADD</button>
           </div>`) + panel(`TOKENS <b>${d.tokens.length}</b>`, d.tokens.length ? `<ul class="bm-tok-list">${list}</ul>` : '<p class="empty-note">None yet.</p>');
       }
+      // a missed explosive waits on the GM, whatever is selected: first in the panel
+      const toPlace = ((app.mapAttacks || {})[m.id] || []).filter(a => a.placing);
+      if (toPlace.length) el.insertAdjacentHTML('afterbegin', toPlace.map(a => panel('MISSED EXPLOSIVE', placeBlastHtml(a))).join(''));
     }
     // the left column: the initiative order, then the shots on this map
     function renderMapLeft() {
@@ -1013,6 +1016,18 @@
       attackChanged: async a => {
         const ids = [a.targetKind === 'npc' ? a.targetRef : null, a.shooterRef].filter(Boolean); if (ids.length) await refreshNpcRows(ids);
         if (currentMap()) await refreshMapRow(currentMap().id);   // a fire it started may have gone out
+      },
+      // a missed explosive went off where the GM put it: the rows it made, the NPCs it hit, the cover it damaged
+      placed: async data => {
+        const m = currentMap(); if (!m) return;
+        const list = Array.isArray(data.attacks) ? data.attacks : [];
+        app.mapAttacks = app.mapAttacks || {};
+        app.mapAttacks[m.id] = list.concat((app.mapAttacks[m.id] || []).map(a => a.id === (data.attack && data.attack.id) ? data.attack : a));
+        const hit = [...new Set(list.filter(a => a.targetKind === 'npc' && a.targetRef && a.status === 'resolved').map(a => a.targetRef))];
+        if (hit.length) await refreshNpcRows(hit);
+        if (data.coverDmg && Object.keys(data.coverDmg).length) { m.data.coverDmg = Object.assign({}, m.data.coverDmg || {}, data.coverDmg); if (app.bm && !app.bm.busy()) app.bm.setData(m.data); }
+        if (app.bm && !app.bm.busy()) app.bm.render();
+        renderMapSide();
       },
       call: (fn, args) => app.client.rpc(fn, Object.assign({ p_campaign_id: app.selectedId, p_map_id: currentMap().id }, args)),
       done: async roll => {
@@ -1115,10 +1130,12 @@
       const d = m.data;
       if (what === 'type' && Battlemap.COVER_TYPES.some(t => t[0] === value)) {
         if (!d.coverHp || typeof d.coverHp !== 'object') d.coverHp = {};
-        d.coverHp[sel.id] = { type: value };
+        d.coverHp[sel.id] = { ...(d.coverHp[sel.id] || {}), type: value };   // same piece (its id), new material
       } else if (what === 'repair') {
-        if (!d.coverDmg || typeof d.coverDmg !== 'object') d.coverDmg = {};
-        d.coverDmg[sel.id] = { dmg: 0, at: Date.now() };   // newer than any shot, so the repair sticks
+        // repaired cover counts as a new piece: a new id, so no earlier damage applies to it (whatever the clocks say)
+        if (!d.coverHp || typeof d.coverHp !== 'object') d.coverHp = {};
+        d.coverHp[sel.id] = { ...(d.coverHp[sel.id] || {}), id: Battlemap.uid('cv') };
+        if (d.coverDmg) delete d.coverDmg[sel.id];
       } else return;
       scheduleSave(m);
       app.bm.render(); renderMapSide();

@@ -44,7 +44,8 @@ const AMMO_BY_SKILL = {
   shoulder_arms: ['Rifle', 'Shotgun Slug', 'Shotgun Shell'],
   autofire: ['Medium Pistol', 'Heavy Pistol', 'Very Heavy Pistol', 'Rifle'],
   heavy_weapons: ['Grenade', 'Rocket'],
-  archery: ['Arrow']
+  archery: ['Arrow'],
+  athletics: ['Grenade']   // thrown: the grenades on your belt are the magazine, filled from storage
 };
 // ---------- Range: Interface RED Volume 5, Solo of Fortune 2045 ----------
 // Expanded Single Shot DVs (it includes the core rulebook's types): distance bands in m/yds, null = out of range.
@@ -70,7 +71,9 @@ const SINGLE_DV = {
   'Longbow':             [17, 15, 13, 15, 17, 20, 22, null],
   'Grenade Launcher':    [16, 15, 15, 17, 20, 22, 25, null],
   'Rocket Launcher':     [17, 16, 15, 15, 20, 20, 25, 30],
-  'Missile Launcher':    [30, 25, 25, 20, 17, 20, 20, 20]
+  'Missile Launcher':    [30, 25, 25, 20, 17, 20, 20, 20],
+  // thrown grenades: the Grenade Launcher's DVs, out to 25 m/yds
+  'Thrown Grenade':      [16, 15, 15, null, null, null, null, null]
 };
 // Expanded Autofire DVs: only out to 100 m/yds
 const AUTOFIRE_DV = {
@@ -100,6 +103,7 @@ const WEAPON_TYPES = [
   { id: 'crossbow',         label: 'Crossbow',          skill: 'archery',       family: 'bow',      table: 'Bow',              auto: null },
   { id: 'grenade_launcher', label: 'Grenade Launcher',  skill: 'heavy_weapons', family: 'launcher', table: 'Grenade Launcher', auto: null },
   { id: 'rocket_launcher',  label: 'Rocket Launcher',   skill: 'heavy_weapons', family: 'launcher', table: 'Rocket Launcher',  auto: null },
+  { id: 'thrown_grenade',   label: 'Thrown Grenade',    skill: 'athletics',     family: 'thrown',   table: 'Thrown Grenade',   auto: null },
   // takes attachments as an Assault Rifle
   { id: 'machine_gun',      label: 'Machine Gun',       skill: 'heavy_weapons', family: 'rifle',    table: 'Assault Rifle',    auto: 'Machine Gun' }
 ];
@@ -147,6 +151,7 @@ const attachment = id => ATTACHMENTS.find(a => a.id === id) || null;
 // the attachments a weapon of this type can take (exotic: only those that say so)
 function attachmentsFor(typeId, exotic) {
   const t = weaponType(typeId);
+  if (t && t.family === 'thrown') return [];   // nothing attaches to a thrown grenade
   return ATTACHMENTS.filter(a => (exotic ? a.exotic : !a.exoticOnly) && (!a.families || (t && a.families.includes(t.family))));
 }
 function attachmentSlots(exotic, list) {

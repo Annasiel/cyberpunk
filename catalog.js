@@ -131,6 +131,7 @@ const WEAPON_SKILL_IDS = [
   'heavy_weapons',
   'autofire',
   'archery',
+  'athletics',   // thrown weapons: grenades, knives
   'melee_weapon',
   'brawling',
   'martial_arts'

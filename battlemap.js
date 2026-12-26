@@ -40,7 +40,7 @@ const shotDice = d => d && Array.isArray(d.dice) ? d.dice.map((n, i) => i ? (n <
 function areaOutcomeText(data) {
   const A = data.area || {}, list = Array.isArray(data.attacks) ? data.attacks : [];
   const head = A.kind === 'shell' ? `Shells: ${A.atkTotal} vs DV 13, ${A.hit ? 'on target' : 'a miss'}.` : `${A.atkTotal} vs DV ${A.dv}${A.hit ? ': on target.' : '.'}`;
-  const each = list.map(a => `${a.target}: ${a.status === 'pending' ? 'dodging' : a.hit ? `hit${a.through != null ? `, ${a.through} to HP` : ''}` : 'missed'}`).join('; ');
+  const each = list.filter(a => !volleyRow(a)).map(a => `${a.target}: ${a.status === 'pending' ? 'dodging' : a.hit ? `hit${a.through != null ? `, ${a.through} to HP` : ''}` : 'missed'}`).join('; ');
   return `${data.msg || ''} ${head}${each ? ` ${each}.` : ''}`.trim();
 }
 // what the loaded ammo did on top: the resist check, Smart's second try, a second injury, fire, other notes
@@ -53,7 +53,21 @@ function ammoOutcomeText(a) {
   if (a.effect) out.push(a.effect);
   return out.join(' ');
 }
+// an area attack's record of the volley itself (no one caught, or a missed explosive the GM placed): the roll and the cover it hit
+const volleyRow = a => a.targetKind === 'area' || a.targetKind === 'place';
+function coverHitsText(a) {
+  const hits = a.coverHits && typeof a.coverHits === 'object' ? Object.values(a.coverHits) : [];
+  if (!hits.length) return '';
+  const total = hits.reduce((n, h) => n + (Number(h && h.dmg) || 0), 0);
+  return hits.length === 1 ? `${total} damage to cover` : `${total} damage to ${hits.length} cover squares`;
+}
+function volleyText(a) {
+  const vs = `${a.atkTotal} vs DV ${a.dv ?? 13}`;
+  const where = a.targetKind === 'place' ? (a.note || '') : a.hit || a.area === 'blast' ? 'No one was caught in it.' : '';
+  return [`${a.hit ? 'On target' : 'Miss'}: ${vs}.`, where, coverHitsText(a) ? `${coverHitsText(a)}.` : ''].filter(Boolean).join(' ');
+}
 function shotResultText(a) {
+  if (volleyRow(a)) return volleyText(a);
   if (a.targetKind === 'cover') return `${a.dmgTotal ?? 0} damage to the cover${a.hpAfter === 0 ? ', destroyed' : `, ${a.hpAfter}/${a.hpMax} HP left`}.`;
   const dmg = !(a.hit && a.dmgTotal != null) ? ''
     : a.useShield ? ` ${a.dmgTotal} damage to the shield${a.shieldAfter === 0 ? ', it breaks' : ''}.`
@@ -86,6 +100,7 @@ function shotDamageHtml(a) {
 // what the shooter hears once it's rolled: what it cost, then the result (or why it fell through)
 function shotOutcomeText(a) {
   if (a.status === 'cancelled') return `Shot at ${a.target} fell through: ${a.note || 'no ammo.'}`;
+  if (volleyRow(a)) return `${a.weapon}: ${volleyText(a)}`;
   const fired = String(a.fireMsg || '').replace(/^(Fired [^.]*)\./, `$1 at ${a.target}.`);
   return `${fired} ${shotResultText(a)}`.trim();
 }
@@ -110,8 +125,13 @@ function shotItemHtml(a) {
     ? `<div class="text-[12px] font-black uppercase text-netred-crimson">HIT <span class="font-bold">COVER · NO ROLL</span></div>${shotDamageHtml(a)}`
     : a.status === 'cancelled'
     ? `<div class="text-[11px] font-black uppercase tracking-wider text-netred-muted">Fell through</div><div class="text-[11px] text-netred-muted">${escapeHtml(a.note || '')}</div>`
+    : a.status === 'pending' && a.targetKind === 'place'
+    ? `<div class="text-[12px] font-black uppercase text-netred-muted">MISS <span class="font-bold">${a.atkTotal} vs DV ${a.dv} · THE GM PLACES IT</span></div>`
     : a.status !== 'resolved'
     ? `<div class="text-[11px] font-black uppercase tracking-wider text-netred-muted">${a.mine ? 'Your call' : 'Waiting'}</div>`
+    : volleyRow(a)
+    ? `<div class="text-[12px] font-black uppercase ${a.hit ? 'text-netred-crimson' : 'text-netred-muted'}">${a.hit ? 'ON TARGET' : 'MISS'} <span class="font-bold">${a.atkTotal} vs DV ${a.dv ?? 13} · ${a.targetKind === 'place' ? 'PLACED BY THE GM' : 'NO ONE CAUGHT'}</span></div>
+       <div class="text-[11px] text-netred-muted">ATK ${a.atk} + ${shotDice(a.atkDice)}${a.dmgTotal != null && (a.hit || a.area === 'blast') ? ` · DMG ${(a.dmgDice && a.dmgDice.dice || []).join(' + ')} = ${a.dmgTotal}` : ''}</div>${a.targetKind === 'place' && a.note ? `<div class="text-[11px] text-netred-muted">${escapeHtml(a.note)}</div>` : ''}${coverHitsText(a) ? `<div class="text-[11px] font-bold text-netred-ink">${escapeHtml(coverHitsText(a).toUpperCase())}</div>` : ''}`
     : `<div class="text-[12px] font-black uppercase ${a.hit ? 'text-netred-crimson' : 'text-netred-muted'}">${a.hit ? 'HIT' : 'MISS'} <span class="font-bold">${a.area === 'blast' && a.defTotal == null ? 'IN THE BLAST' : `${a.atkTotal} vs ${defenceWord(a)} ${a.defTotal}`}${a.rangeM != null ? ` · ${a.rangeM} M` : ''}</span></div>
        <div class="text-[11px] text-netred-muted">ATK ${a.atk} + ${shotDice(a.atkDice)}${a.atkLuck ? ` + LUCK ${a.atkLuck}` : ''}${a.choice === 'dodge' && a.defDice ? ` · ${defenceWord(a)} ${a.defTotal - (Number(a.defDice.total) || 0) - (a.defLuck || 0)} + ${shotDice(a.defDice)}${a.defLuck ? ` + LUCK ${a.defLuck}` : ''}` : ''}</div>${a.resist ? '' : shotDamageHtml(a)}${ammoOutcomeText(a) ? `<div class="text-[11px] font-bold ${a.ignited || (a.resist && !a.resist.ok) ? 'text-netred-crimson' : 'text-netred-ink'}">${escapeHtml(ammoOutcomeText(a))}</div>` : ''}`;
   const act = rollCardActions(a);
@@ -295,10 +315,13 @@ const Battlemap = (() => {
     ['glass-thick', 'Bulletproof glass, thick', 30], ['glass-thin', 'Bulletproof glass, thin', 15], ['concrete-thick', 'Concrete, thick', 25], ['concrete-thin', 'Concrete, thin', 15],
     ['wood-thick', 'Wood, thick', 20], ['wood-thin', 'Wood, thin', 10], ['plaster-thick', 'Plaster / foam / plastic, thick', 15], ['plaster-thin', 'Plaster / foam / plastic, thin', 5]];
   const COVER_DEFAULT = 'concrete-thick';
-  // a cover square's state: material, HP left (damage is kept per square, newest entry wins), destroyed at 0
+  // a cover square's state: material, HP left, destroyed at 0. Each piece of cover has its own id (coverHp[k].id), and
+  // damage only counts against the piece it was done to: cover put down where other cover stood starts whole.
+  const coverId = (d, k) => (d.coverHp && d.coverHp[k] && d.coverHp[k].id) || null;
   function coverState(d, k) {
     const type = COVER_TYPES.find(c => c[0] === (d.coverHp && d.coverHp[k] && d.coverHp[k].type)) || COVER_TYPES.find(c => c[0] === COVER_DEFAULT);
-    const dmg = Math.max(0, Math.round(Number(d.coverDmg && d.coverDmg[k] && d.coverDmg[k].dmg) || 0));
+    const e = d.coverDmg && d.coverDmg[k];
+    const dmg = e && (e.id || null) === coverId(d, k) ? Math.max(0, Math.round(Number(e.dmg) || 0)) : 0;
     const hp = Math.max(0, type[2] - dmg);
     return { type: type[0], label: type[1], max: type[2], hp, destroyed: hp <= 0 };
   }
@@ -458,9 +481,9 @@ const Battlemap = (() => {
       const k = `${p.x},${p.y}`;
       if (data.cells[k] !== tool) {
         data.cells[k] = tool; drag.changed = true;
-        // new cover starts whole (an old square's damage doesn't carry over)
-        if (tool === 'cover' && data.coverDmg[k]) data.coverDmg[k] = { dmg: 0, at: Date.now() };
-        if (tool !== 'cover') delete data.coverHp[k];
+        // new cover is a new piece, whole: the old square's damage belongs to the old piece's id
+        if (tool === 'cover') { data.coverHp[k] = { id: uid('cv') }; delete data.coverDmg[k]; }
+        else delete data.coverHp[k];
       }
     }
     // drag the map around inside its scroll box
@@ -650,7 +673,7 @@ const Battlemap = (() => {
       }
     };
   }
-  return { create, normalize, posOf, distance, losBlock, areaOf, dirTo, COLORS, SHAPES, defaultShape, uid, initials, COVER_TYPES, COVER_DEFAULT, coverState };
+  return { create, normalize, posOf, distance, losBlock, areaOf, dirTo, COLORS, SHAPES, defaultShape, uid, initials, COVER_TYPES, COVER_DEFAULT, coverState, coverId };
 })();
 
 // ---- The map weapon card (the same in both portals) ----
@@ -749,22 +772,28 @@ function showAimTip(e) {
   const on = !!(app.aim && e && e.pointerType === 'mouse');
   // the aim line follows the pointer (a touch screen shows none: there's no hover)
   if (app.bm) {
-    const shooter = on && app.bm.data().tokens.find(t => t.id === app.aim.tokenId);
+    // melee has no line to draw: it's whoever is in reach
+    const shooter = on && !mapWeaponHost.weapon(app.aim.tokenId, app.aim.index)?.melee && app.bm.data().tokens.find(t => t.id === app.aim.tokenId);
     const p = on && app.bm.cellAt(e), d = app.bm.data();
-    app.bm.setAim(shooter && p.x >= 0 && p.y >= 0 && p.x < d.cols && p.y < d.rows ? { from: Battlemap.posOf(shooter, d.playerPos), to: p, area: app.aim.area, shooterId: shooter.id } : null);
+    const from = shooter && (app.aim.place ? placeAimedAt(app.aim.place) : null) || (shooter && Battlemap.posOf(shooter, d.playerPos));
+    app.bm.setAim(shooter && p.x >= 0 && p.y >= 0 && p.x < d.cols && p.y < d.rows ? { from, to: p, area: app.aim.area, shooterId: shooter.id } : null);
   }
   tip.classList.toggle('hidden', !on); tip.classList.toggle('flex', on);
   if (on) {
     tip.style.left = `${e.clientX + 16}px`; tip.style.top = `${e.clientY + 18}px`;
     document.getElementById('aimRange').textContent = aimRangeText(e);
-    const w = mapWeaponHost.weapon(app.aim.tokenId, app.aim.index);
-    document.getElementById('aimTipAct').textContent = w && w.melee ? 'ATTACK' : 'FIRE';
+    const w = app.aim.place ? null : mapWeaponHost.weapon(app.aim.tokenId, app.aim.index);
+    document.getElementById('aimTipAct').textContent = app.aim.place ? 'PLACE' : w && w.melee ? 'ATTACK' : 'FIRE';
   }
 }
 // distance from the shooter to the square under the pointer, and the DV there (the same tables the server rolls against)
 function aimRangeText(e) {
   const bm = app.bm, aim = app.aim; if (!bm || !aim) return '';
   const data = bm.data(), shooter = data.tokens.find(t => t.id === aim.tokenId);
+  if (aim.place) {   // a missed explosive: how far from where it was aimed, and who it catches there
+    const p = bm.cellAt(e), at = placeAimedAt(aim.place); if (!shooter || !at || p.x < 0 || p.y < 0 || p.x >= data.cols || p.y >= data.rows) return '';
+    return `${2 * Battlemap.distance(at, p)} M OFF · ${Battlemap.areaOf(data, 'blast', Battlemap.posOf(shooter, data.playerPos), p, shooter.id).tokens.length} CAUGHT`;
+  }
   const w = mapWeaponHost.weapon(aim.tokenId, aim.index); if (!shooter || !w) return '';
   const p = bm.cellAt(e), from = Battlemap.posOf(shooter, data.playerPos);
   if (p.x < 0 || p.y < 0 || p.x >= data.cols || p.y >= data.rows) return '';
@@ -808,6 +837,7 @@ function mapTargetOptions() {
     areaAim: () => !!(app.aim && app.aim.area && !app.cached),
     onTargetArea: p => {
       const aim = app.aim; if (!aim || !app.bm) return;
+      if (aim.place) { stopMapAim(); placeBlast(aim.place, p); return; }
       const d = app.bm.data(), shooter = d.tokens.find(t => t.id === aim.tokenId); if (!shooter) return;
       const from = Battlemap.posOf(shooter, d.playerPos);
       if (aim.area === 'shell' && p.x === from.x && p.y === from.y) return;   // no facing from your own square
@@ -907,7 +937,7 @@ async function initAct(action, token) {
 // GM taking it back (REVERSE: damage off, rounds and Luck back) or out of the list (DELETE) ----------
 function rollCardActions(a) {
   if (!a) return null;
-  const rolled = a.status === 'resolved' && a.targetKind !== 'cover';
+  const rolled = a.status === 'resolved' && a.targetKind !== 'cover' && !volleyRow(a);
   const act = { atk: rolled && !!a.iShoot, def: rolled && !!a.iDefend && a.choice === 'dodge',
                 reverse: !!(rollHost && rollHost.gm) && a.status === 'resolved', del: !!(rollHost && rollHost.gm) && a.status !== 'pending' };
   return act.atk || act.def || act.reverse || act.del ? act : null;
@@ -943,6 +973,32 @@ function closeRollCard() {
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && rollCardId) closeRollCard(); });
 // one call for the card's buttons; after it, the lists and anything the roll changed are fetched again
+// ---- A missed explosive (GM only): it still goes off, wherever the GM puts it ----
+// PLACE IT aims like a grenade, the field following the pointer from the square it was aimed at; the click sets it off there
+const placeAimedAt = id => { const a = shotById[id], m = /^(\d+),(\d+)$/.exec(String(a && a.aimed || '')); return m ? { x: Number(m[1]), y: Number(m[2]) } : null; };
+function placeBlastHtml(a) {
+  const on = !!(app.aim && app.aim.place === a.id);
+  return `<div class="text-[12px] text-netred-ink"><b>${escapeHtml(a.attacker)}</b> · ${escapeHtml(a.weapon)}</div>
+    <div class="text-[11px] text-netred-muted">MISSED: ${a.atkTotal} vs DV ${a.dv}${a.ammo && a.ammo !== 'Basic' ? ` · ${escapeHtml(a.ammo.toUpperCase())}` : ''}</div>
+    <button type="button" class="btn-red w-full mt-2 disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${on}" onclick="startBlastPlace('${escapeHtml(a.id)}')" ${app.rollBusy || app.cached ? 'disabled' : ''}>${on ? 'CANCEL' : 'PLACE IT'}</button>`;
+}
+function startBlastPlace(id) {
+  if (!app.bm || app.cached || app.rollBusy) return;
+  if (app.aim) { const was = app.aim.place; stopMapAim(); if (was === id) return; }
+  const a = shotById[id]; if (!a || !a.placing) return;
+  app.aim = { place: id, tokenId: a.attackerToken, index: null, prevTool: app.bm.tool(), area: 'blast' };
+  app.bm.setTool('target');
+  mapWeaponHost.redraw();
+}
+async function placeBlast(id, p) {
+  const data = await rollCardCall('campaign_blast_place', { p_attack_id: id, p_x: p.x, p_y: p.y }); if (!data) { mapWeaponHost.redraw(); return; }
+  const a = shotById[id]; if (a && data.attack) Object.assign(a, data.attack);
+  shotSeen[id] = 'resolved';   // this toast says it all
+  (Array.isArray(data.attacks) ? data.attacks : []).forEach(x => { shotSeen[x.id] = x.status; shotById[x.id] = x; });
+  showToast(areaOutcomeText({ msg: data.msg, area: { kind: 'blast', atkTotal: a ? a.atkTotal : '', dv: a ? a.dv : '', hit: false }, attacks: data.attacks }));
+  if (rollHost && rollHost.placed) await rollHost.placed(data);
+  shotsChanged();
+}
 async function rollCardCall(fn, args) {
   if (app.rollBusy) return null;
   app.rollBusy = true;
