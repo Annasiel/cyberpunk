@@ -1,0 +1,1321 @@
+// Shared by the GM Portal and the Player Portal: the battlemap (Battlemap.create), shots (the defender's
+// DODGE / TAKE DV card, the shots list, result text), the map weapon card, and firing a map weapon.
+// Each portal supplies shotLanded(), shotsChanged(), errText() and its side of firing (setMapWeaponHost).
+'use strict';
+
+// ---- The map's overlays: the aiming cursor tag and the defender's card ----
+// Drawn by this script, so both portals get the same markup (it runs at the end of <body>).
+document.body.insertAdjacentHTML('afterbegin', `
+<!-- follows the pointer while aiming: left click fires, right click cancels -->
+<div id="aimTip" class="fixed z-[70] pointer-events-none hidden flex-col gap-1 px-1.5 py-1 bg-netred-border text-white text-[11px] font-black uppercase tracking-wider leading-none shadow-[3px_3px_0_rgba(0,0,0,0.35)]" aria-hidden="true"><span class="flex items-center gap-1.5"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="12.5" rx="4.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 0.75 A4.25 4.25 0 0 0 0.75 5 V6 H5 Z" fill="#ff4d52"/><line x1="5" y1="0.75" x2="5" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="0.75" y1="6" x2="9.25" y2="6" stroke="currentColor" stroke-width="1.2"/></svg><span id="aimTipAct">FIRE</span></span><span class="flex items-center gap-1.5"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="12.5" rx="4.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 0.75 A4.25 4.25 0 0 1 9.25 5 V6 H5 Z" fill="#ff4d52"/><line x1="5" y1="0.75" x2="5" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="0.75" y1="6" x2="9.25" y2="6" stroke="currentColor" stroke-width="1.2"/></svg>CANCEL</span><span id="aimRange" class="pt-1 border-0 border-t border-solid border-white/30"></span></div>
+<!-- a shot at someone this viewer answers for: DODGE or TAKE DV (only closes by answering) -->
+<div id="defendCard" class="fixed inset-0 z-[75] hidden items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="defendTitle">
+  <div id="defendBox" class="red-box w-full max-w-sm outline-none" tabindex="-1">
+    <div class="section-bar"><div class="section-bar-title"><span>INCOMING FIRE</span></div></div>
+    <div class="p-3 space-y-3">
+      <div>
+        <div id="defendTitle" class="text-[15px] font-black uppercase text-netred-ink"></div>
+        <div id="defendWeapon" class="text-[12px] font-bold text-netred-muted mt-0.5"></div>
+      </div>
+      <button type="button" id="defendShield" class="wpn-tab btn-outline w-full hidden disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="false" onclick="toggleDefendShield()"></button>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="defendDodge" class="btn-red w-full disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="answerShot('dodge')">DODGE</button>
+        <button type="button" id="defendDv" class="btn-outline w-full disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="answerShot('dv')">TAKE DV</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="rollCard" class="fixed inset-0 z-[75] hidden items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="rollCardTitle" onclick="if (event.target === this) closeRollCard()">
+  <div id="rollCardBox" class="red-box w-full max-w-sm outline-none" tabindex="-1">
+    <div class="section-bar"><div class="section-bar-title"><span>ROLL</span></div></div>
+    <div id="rollCardBody" class="p-3 space-y-3"></div>
+  </div>
+</div>
+`);
+// ---- Shots on the battlemap ----
+// The defender's card (DODGE / TAKE DV), the recent-shots list and the shooter's result message.
+// Same code in both portals; shotsChanged() is each page's own refresh.
+const shotDice = d => d && Array.isArray(d.dice) ? d.dice.map((n, i) => i ? (n < 0 ? ` − ${-n}` : ` + ${n}`) : String(n)).join('') : '';
+// an area attack, as the shooter hears it: the roll, then who was caught and how it went for each
+function areaOutcomeText(data) {
+  const A = data.area || {}, list = Array.isArray(data.attacks) ? data.attacks : [];
+  const head = `${A.kind === 'shell' ? 'Shells' : 'Blast'}: ${A.atkTotal} vs DV ${A.kind === 'shell' ? 13 : A.dv}, ${A.hit ? 'on target' : 'a miss'}.`;
+  const each = list.filter(a => !volleyRow(a)).map(a => `${a.target}: ${a.status === 'pending' ? 'dodging' : a.hit ? `hit${a.through != null ? `, ${a.through} to HP` : ''}` : 'missed'}`).join('; ');
+  return `${data.msg || ''} ${head}${each ? ` ${each}.` : ''}`.trim();
+}
+// what the loaded ammo did on top: the resist check, Smart's second try, a second injury, fire, other notes
+function ammoOutcomeText(a) {
+  const out = [];
+  if (a.smart) out.push(`Smart second try: ${a.smart.total}${a.hit ? ', a hit' : ', a miss'}.`);
+  if (a.resist) out.push(`${a.resist.skill} ${a.resist.total} vs DV ${a.resist.dv}: ${a.resist.ok ? 'resisted' : 'failed'}${!a.resist.ok && a.through ? `, ${a.through} to HP` : ''}.`);
+  if (a.crit2Name) out.push(`Second injury: ${a.crit2Name}.`);
+  if (a.ignited) out.push('On fire.');
+  if (a.effect) out.push(a.effect);
+  return out.join(' ');
+}
+// an area attack's record of the volley itself (no one caught, or a missed explosive the GM placed): the roll and the cover it hit
+const volleyRow = a => a.targetKind === 'area' || a.targetKind === 'place';
+function coverHitsText(a) {
+  const hits = a.coverHits && typeof a.coverHits === 'object' ? Object.values(a.coverHits) : [];
+  if (!hits.length) return '';
+  const total = hits.reduce((n, h) => n + (Number(h && h.dmg) || 0), 0);
+  return hits.length === 1 ? `${total} damage to cover` : `${total} damage to ${hits.length} cover squares`;
+}
+function volleyText(a) {
+  const vs = `${a.atkTotal} vs DV ${a.dv ?? 13}`;
+  const where = a.targetKind === 'place' ? (a.note || '') : a.hit || a.area === 'blast' ? 'No one was caught in it.' : '';
+  return [`${a.hit ? 'On target' : 'Miss'}: ${vs}.`, where, coverHitsText(a) ? `${coverHitsText(a)}.` : ''].filter(Boolean).join(' ');
+}
+function shotResultText(a) {
+  if (volleyRow(a)) return volleyText(a);
+  if (a.targetKind === 'cover') return `${a.dmgTotal ?? 0} damage to the cover${a.hpAfter === 0 ? ', destroyed' : `, ${a.hpAfter}/${a.hpMax} HP left`}.`;
+  const dmg = !(a.hit && a.dmgTotal != null) ? ''
+    : a.useShield ? ` ${a.dmgTotal} damage to the shield${a.shieldAfter === 0 ? ', it breaks' : ''}.`
+    : ` ${a.dmgTotal} damage${a.loc === 'head' ? ' to the head' : ''}${a.crit ? `, critical injury${a.critName ? `: ${a.critName}` : ''}` : ''}, ${a.through} to HP.`;
+  const extra = ammoOutcomeText(a);
+  const hitDmg = a.resist ? '' : dmg;   // a resist check says what got through
+  const vs = a.area === 'blast' && a.defTotal == null ? 'caught in the blast' : `${a.atkTotal} vs ${defenceWord(a).toLowerCase()} ${a.defTotal}`;
+  return `${a.hit ? 'Hit' : 'Miss'}: ${vs}${a.rangeM != null ? ` at ${a.rangeM} m` : ''}.${hitDmg}${extra ? ` ${extra}` : ''}`;
+}
+// what the defender rolled against: Evasion against melee, a dodge or the range DV against a shot
+const defenceWord = a => a.melee ? 'EVADE' : a.choice === 'dodge' ? 'DODGE' : a.area === 'blast' ? 'BLAST' : 'DV';
+// melee weapons and Martial Arts count half the armour (rounded up)
+const MELEE_LABELS = { weapon: 'MELEE', brawling: 'BRAWLING', martial: 'MARTIAL ARTS' };
+const halvesSp = a => a.melee === 'weapon' || a.melee === 'martial';
+// damage line: the dice, then (where this viewer may see them) armour and HP before → after
+function shotDamageHtml(a) {
+  if (!a.hit || a.dmgTotal == null || !a.dmgDice) return '';
+  const d = a.dmgDice, add = Number(d.add) || 0;
+  const sum = `${(d.dice || []).join(' + ')}${add ? (add > 0 ? ` + ${add}` : ` − ${-add}`) : ''}`;
+  const roll = a.dmgMult ? `(${sum}) × ${a.dmgMult} = ${a.dmgTotal}` : `${sum} = ${a.dmgTotal}`;
+  const after = a.targetKind === 'cover'
+    ? ` · COVER ${a.hpBefore} → ${a.hpAfter}${a.hpAfter === 0 ? ' · <b class="text-netred-crimson">DESTROYED</b>' : ''}`
+    : a.useShield
+    ? ` · SHIELD ${a.shieldBefore} → ${a.shieldAfter}${a.shieldAfter === 0 ? ' · <b class="text-netred-crimson">BROKEN</b>' : ''}`
+    : a.hpBefore != null
+    ? ` · ${a.loc === 'head' ? 'HEAD ' : ''}SP ${a.spBefore}${halvesSp(a) ? ` (½ = ${Math.ceil(a.spBefore / 2)})` : ''} → ${a.spAfter} · HP ${a.hpBefore} → ${a.hpAfter}${a.loc === 'head' ? ' (×2)' : ''}`
+    : ` · ${a.through} to HP`;
+  return `<div class="text-[11px] text-netred-muted">DMG ${roll}${a.crit ? ` · <b class="text-netred-crimson">CRIT${a.critName ? ` ${escapeHtml(a.critName.toUpperCase())}` : ''} +5</b>` : ''}${after}</div>`;
+}
+// what the shooter hears once it's rolled: what it cost, then the result (or why it fell through)
+function shotOutcomeText(a) {
+  if (a.status === 'cancelled') return `Shot at ${a.target} fell through: ${a.note || 'no ammo.'}`;
+  if (volleyRow(a)) return `${a.weapon}: ${volleyText(a)}`;
+  const fired = String(a.fireMsg || '').replace(/^(Fired [^.]*)\./, `$1 at ${a.target}.`);
+  return `${fired} ${shotResultText(a)}`.trim();
+}
+// a scrolling list keeps its place when its panel is redrawn (by data-scroll key; a new key starts at the top)
+function withScrollKept(el, render) {
+  const at = {};
+  el.querySelectorAll('[data-scroll]').forEach(x => { at[x.dataset.scroll] = x.scrollTop; });
+  render();
+  el.querySelectorAll('[data-scroll]').forEach(x => { if (x.dataset.scroll in at) x.scrollTop = at[x.dataset.scroll]; });
+}
+function shotsListHtml(list) {
+  return `<ul class="m-0 p-0 list-none h-[300px] overflow-y-auto pr-1" data-scroll="shots">${(list || []).map(shotItemHtml).join('')}</ul>`;
+}
+// one shot in the ROLLS list
+function shotItemHtml(a) {
+  const head = `<div class="text-[12px] text-netred-ink"><b>${escapeHtml(a.attacker)}</b> → <b>${escapeHtml(a.target)}</b></div>
+    <div class="text-[11px] text-netred-muted">${escapeHtml(a.weapon)}${a.dmg ? ` · ${escapeHtml(a.dmg)}` : ''}${a.auto ? ` · AUTOFIRE ×${a.autoMult || 3}` : ''}${a.melee ? ` · ${MELEE_LABELS[a.melee] || 'MELEE'}` : ''}${a.area ? ` · ${a.area === 'shell' ? 'SHELLS' : 'BLAST'}` : ''}${a.ammo && a.ammo !== 'Basic' ? ` · ${escapeHtml(a.ammo.toUpperCase())}` : ''}${a.loc === 'head' ? ' · <b class="text-netred-crimson">HEAD</b>' : ''}</div>`;
+  const res = a.status === 'reversed'
+    ? `<div class="text-[12px] font-black uppercase text-netred-muted">REVERSED</div>
+       <div class="text-[11px] text-netred-muted">WAS ${a.hit ? 'A HIT' : 'A MISS'}: ${a.atkTotal ?? '—'} vs ${defenceWord(a)} ${a.defTotal ?? '—'}</div>`
+    : a.targetKind === 'cover' && a.status === 'resolved'
+    ? `<div class="text-[12px] font-black uppercase text-netred-crimson">HIT <span class="font-bold">COVER · NO ROLL</span></div>${shotDamageHtml(a)}`
+    : a.status === 'cancelled'
+    ? `<div class="text-[11px] font-black uppercase tracking-wider text-netred-muted">Fell through</div><div class="text-[11px] text-netred-muted">${escapeHtml(a.note || '')}</div>`
+    : a.status === 'pending' && a.targetKind === 'place'
+    ? `<div class="text-[12px] font-black uppercase text-netred-muted">MISS <span class="font-bold">${a.atkTotal} vs DV ${a.dv} · THE GM PLACES IT</span></div>`
+    : a.status !== 'resolved'
+    ? `<div class="text-[11px] font-black uppercase tracking-wider text-netred-muted">${a.mine ? 'Your call' : 'Waiting'}</div>`
+    : volleyRow(a)
+    ? `<div class="text-[12px] font-black uppercase ${a.hit ? 'text-netred-crimson' : 'text-netred-muted'}">${a.hit ? 'ON TARGET' : 'MISS'} <span class="font-bold">${a.atkTotal} vs DV ${a.dv ?? 13} · ${a.targetKind === 'place' ? 'PLACED BY THE GM' : 'NO ONE CAUGHT'}</span></div>
+       <div class="text-[11px] text-netred-muted">ATK ${a.atk} + ${shotDice(a.atkDice)}${a.dmgTotal != null && (a.hit || a.area === 'blast') ? ` · DMG ${(a.dmgDice && a.dmgDice.dice || []).join(' + ')} = ${a.dmgTotal}` : ''}</div>${a.targetKind === 'place' && a.note ? `<div class="text-[11px] text-netred-muted">${escapeHtml(a.note)}</div>` : ''}${coverHitsText(a) ? `<div class="text-[11px] font-bold text-netred-ink">${escapeHtml(coverHitsText(a).toUpperCase())}</div>` : ''}`
+    : `<div class="text-[12px] font-black uppercase ${a.hit ? 'text-netred-crimson' : 'text-netred-muted'}">${a.hit ? 'HIT' : 'MISS'} <span class="font-bold">${a.area === 'blast' && a.defTotal == null ? 'IN THE BLAST' : `${a.atkTotal} vs ${defenceWord(a)} ${a.defTotal}`}${a.rangeM != null ? ` · ${a.rangeM} M` : ''}</span></div>
+       <div class="text-[11px] text-netred-muted">ATK ${a.atk} + ${shotDice(a.atkDice)}${a.atkLuck ? ` + LUCK ${a.atkLuck}` : ''}${a.choice === 'dodge' && a.defDice ? ` · ${defenceWord(a)} ${a.defTotal - (Number(a.defDice.total) || 0) - (a.defLuck || 0)} + ${shotDice(a.defDice)}${a.defLuck ? ` + LUCK ${a.defLuck}` : ''}` : ''}</div>${a.resist ? '' : shotDamageHtml(a)}${ammoOutcomeText(a) ? `<div class="text-[11px] font-bold ${a.ignited || (a.resist && !a.resist.ok) ? 'text-netred-crimson' : 'text-netred-ink'}">${escapeHtml(ammoOutcomeText(a))}</div>` : ''}`;
+  const act = rollCardActions(a);
+  return `<li class="py-1.5 border-0 border-t border-solid border-gray-300 first:border-t-0 first:pt-0${act ? ' cursor-pointer hover:bg-netred-tint' : ''}"${act
+    ? ` role="button" tabindex="0" aria-label="Luck and more for this roll" onclick="openRollCard('${escapeHtml(a.id)}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openRollCard('${escapeHtml(a.id)}'); }"` : ''}>${head}${res}</li>`;
+}
+let defending = null;      // the shot the card is showing
+const shotSeen = {};       // shot id -> last status seen, so the shooter hears when theirs is rolled
+let shotsPrimed = false;
+const shotById = {};
+function noteShots(list) {
+  (list || []).forEach(a => {
+    shotById[a.id] = a;
+    if (shotsPrimed && a.byMe && a.status !== 'pending' && shotSeen[a.id] === 'pending') showToast(shotOutcomeText(a));
+    if (shotsPrimed && a.status === 'resolved' && shotSeen[a.id] !== 'resolved') shotLanded(a);
+    shotSeen[a.id] = a.status;
+  });
+  shotsPrimed = true;
+  const card = document.getElementById('defendCard'); if (!card) return;
+  const waiting = (list || []).filter(a => a.mine).sort((x, y) => String(x.at).localeCompare(String(y.at)));
+  if (defending && (app.defendBusy || waiting.some(a => a.id === defending.id))) return; // still on it
+  defending = waiting[0] || null;
+  if (!defending) { card.classList.add('hidden'); card.classList.remove('flex'); return; }
+  document.getElementById('defendTitle').textContent = defending.area === 'blast' ? `${defending.attacker}'s explosive goes off by ${defending.target}`
+    : defending.area === 'shell' ? `${defending.attacker} fires shells at ${defending.target}` : `${defending.attacker} ${defending.melee ? 'attacks' : 'fires at'} ${defending.target}`;
+  document.getElementById('defendDv').textContent = defending.area === 'blast' ? 'TAKE IT' : 'TAKE DV';
+  document.getElementById('defendWeapon').textContent = [defending.weapon, `ATK ${defending.atk >= 0 ? '+' : ''}${defending.atk}`, defending.dmg ? `DMG ${defending.dmg}` : '',
+    defending.dv != null ? `DV ${defending.dv} AT ${defending.rangeM} M` : '',
+    defending.auto ? `AUTOFIRE ×${defending.autoMult || 3}` : '', defending.loc === 'head' ? 'AIMED AT THE HEAD' : '',
+    defending.ammo && defending.ammo !== 'Basic' ? `${defending.ammo.toUpperCase()} AMMO` : ''].filter(Boolean).join(' · ');
+  ['defendDodge', 'defendDv', 'defendShield'].forEach(id => { document.getElementById(id).disabled = false; });
+  // dodging needs REF 8+; a shield is offered while it has HP
+  const dodgeBtn = document.getElementById('defendDodge');
+  dodgeBtn.disabled = !defending.canDodge;
+  dodgeBtn.title = defending.canDodge ? '' : "Can't dodge: REF under 8";
+  dodgeBtn.textContent = defending.melee ? 'EVADE' : 'DODGE';
+  // a melee attack is always against Evasion: no DV to take
+  document.getElementById('defendDv').classList.toggle('hidden', !!defending.melee);
+  dodgeBtn.classList.toggle('col-span-2', !!defending.melee);
+  defendShield = false; syncDefendShield();
+  card.classList.remove('hidden'); card.classList.add('flex');
+  setTimeout(() => document.getElementById('defendBox')?.focus(), 0); // focus the card itself, like any dialog
+}
+let defendShield = false;
+function syncDefendShield() {
+  const btn = document.getElementById('defendShield'); if (!btn) return;
+  const hp = defending ? Number(defending.shieldHp) || 0 : 0;
+  btn.classList.toggle('hidden', hp <= 0);
+  btn.classList.toggle('btn-red', defendShield); btn.classList.toggle('btn-outline', !defendShield);
+  btn.setAttribute('aria-pressed', String(defendShield));
+  btn.textContent = `${defendShield ? 'BLOCKING WITH SHIELD' : 'USE SHIELD'} · ${hp} HP`;
+}
+function toggleDefendShield() { defendShield = !defendShield; syncDefendShield(); }
+async function answerShot(choice) {
+  const a = defending; if (!a || app.defendBusy) return;
+  app.defendBusy = true;
+  ['defendDodge', 'defendDv', 'defendShield'].forEach(id => { document.getElementById(id).disabled = true; });
+  let data = null, error = null;
+  try { ({ data, error } = await app.client.rpc('campaign_attack_defend', { p_attack_id: a.id, p_choice: choice, p_shield: defendShield && (Number(a.shieldHp) || 0) > 0 })); }
+  catch (e) { error = { message: String(e?.message || e) }; }
+  app.defendBusy = false;
+  if (error && !/already been rolled|isn't there/i.test(String(error.message || ''))) {
+    ['defendDv', 'defendShield'].forEach(id => { document.getElementById(id).disabled = false; });
+    document.getElementById('defendDodge').disabled = !a.canDodge;
+    showToast(errText(error), true);
+    return;
+  }
+  a.mine = false; defending = null;
+  const card = document.getElementById('defendCard'); card.classList.add('hidden'); card.classList.remove('flex');
+  if (data) { Object.assign(a, data); showToast(data.status === 'cancelled' ? `${data.attacker}'s shot fell through: ${data.note || ''}` : `${data.target}: ${shotResultText(data)}`); }
+  shotsChanged();
+}
+
+// A square-grid battlemap drawn as SVG. 1 square = 2 m (CP RED); diagonals count as one square.
+//   data: { name, live, cols, rows, cells: { "x,y": "wall" | "cover" }, shapes: [{ id, x, y, w, h, color, text }],
+//           labels: [{ id, x, y, text }], tokens: [{ id, kind: pc|npc|other, sheetId, npcId, label, shape, color, x, y, at, hidden }],
+//           playerPos: { tokenId: { x, y, at } } }  (playerPos = moves players made; the newer of that and x/y wins)
+const Battlemap = (() => {
+  const COLORS = { green: '#15803d', red: '#b20000', grey: '#6b6b75', black: '#111111' };
+  const SHAPES = [['circle', 'Circle'], ['square', 'Square'], ['diamond', 'Diamond'], ['triangle', 'Triangle'], ['hex', 'Hexagon']];
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const int = (v, lo, hi, d) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
+  const uid = p => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  function normalize(d) {
+    d.cols = int(d.cols, 5, 80, 30);
+    d.rows = int(d.rows, 5, 80, 20);
+    if (!d.cells || typeof d.cells !== 'object' || Array.isArray(d.cells)) d.cells = {};
+    ['shapes', 'labels', 'tokens'].forEach(k => { if (!Array.isArray(d[k])) d[k] = []; });
+    if (!d.playerPos || typeof d.playerPos !== 'object' || Array.isArray(d.playerPos)) d.playerPos = {};
+    ['coverHp', 'coverDmg', 'burning', 'conditions', 'heights', 'playerElev', 'cellZ'].forEach(k => { if (!d[k] || typeof d[k] !== 'object' || Array.isArray(d[k])) d[k] = {}; });
+    return d;
+  }
+  function posOf(t, playerPos) {
+    const p = playerPos && playerPos[t.id];
+    if (p && Number(p.at) > (Number(t.at) || 0)) return { x: int(p.x, 0, 999, 0), y: int(p.y, 0, 999, 0) };
+    return { x: int(t.x, 0, 999, 0), y: int(t.y, 0, 999, 0) };
+  }
+  const distance = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+  // ---- Line of sight (the server's los_block works the same way; a test checks they agree) ----
+  // The line runs centre to centre. A wall on it blocks the shot; so does standing cover that isn't next to the shooter
+  // (a target behind cover is shot through the cover first; cover beside you is what you shoot from). The two
+  // squares at the ends never block, and a line that only touches a square's corner gets past it.
+  // where the line from a to b enters square (x, y), as a fraction of the way (null if it misses)
+  // where along the line (0 to 1) it is inside square x,y: [enters, leaves], or null if it misses it
+  function lineSpan(a, b, x, y) {
+    const e = 0.001, x0 = a.x + .5, y0 = a.y + .5, dx = b.x - a.x, dy = b.y - a.y;
+    let t0 = 0, t1 = 1;
+    for (const [p, q] of [[-dx, x0 - (x + e)], [dx, (x + 1 - e) - x0], [-dy, y0 - (y + e)], [dy, (y + 1 - e) - y0]]) {
+      if (p === 0) { if (q < 0) return null; continue; }
+      const r = q / p;
+      if (p < 0) { if (r > t1) return null; if (r > t0) t0 = r; } else { if (r < t0) return null; if (r < t1) t1 = r; }
+    }
+    return t0 <= t1 ? [t0, t1] : null;
+  }
+  function lineEnters(a, b, x, y) { const sp = lineSpan(a, b, x, y); return sp ? sp[0] : null; }
+  // ---- Elevation (ground_at / token_elev / token_eye / dist3_m on the server work the same way) ----
+  // each square's ground height in metres (data.heights), and a token's height above it: the GM's on the token (elev, elevAt),
+  // a player's own in data.playerElev, newest wins
+  // heights run from -30 m (pits, basements) to 30 m
+  const zClamp = v => Math.max(-30, Math.min(30, Math.trunc(Number(v) || 0)));
+  const groundAt = (d, p) => zClamp(d.heights && d.heights[`${p.x},${p.y}`]);
+  function elevOf(t, d) {
+    const p = d.playerElev && d.playerElev[t.id];
+    return zClamp(p && Number(p.at) > (Number(t.elevAt) || 0) ? p.z : t.elev);
+  }
+  // the height a wall or cover square stands at: where it was placed (data.cellZ), else the ground under it
+  const cellBase = (d, k) => (d.cellZ && k in d.cellZ ? zClamp(d.cellZ[k]) : groundAt(d, { x: +k.split(',')[0], y: +k.split(',')[1] }));
+  // how solid a height looks from the view height: its own level solid; above it see-through, fading the higher it is;
+  // below it dimmed, more the deeper it is (never gone)
+  function levelOpacity(z, vz) {
+    if (vz == null || z === vz) return 1;
+    const steps = Math.abs(z - vz) / 2;
+    return z > vz ? Math.max(.08, .45 - .07 * (steps - 1)) : Math.max(.2, .65 - .07 * (steps - 1));
+  }
+  // walls are a floor tall (4 m) and cover 1 m, from where they stand
+  const WALL_TALL = 4, COVER_TALL = 1;
+  // a token for line of sight: its square, and its eyes 1 m above where it stands
+  function eyeOf(d, t) { const p = posOf(t, d.playerPos); return { x: p.x, y: p.y, z: groundAt(d, p) + elevOf(t, d) + 1 }; }
+  // squares between two places, height counted like a diagonal: the largest of across, down and up (2 m a square)
+  const dist3 = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y), Math.ceil(Math.abs((a.z || 0) - (b.z || 0)) / 2));
+  // ---- Area attacks (attack_area on the server works the same way) ----
+  // shotgun shells: the 3 x 3 squares in front of the shooter, facing the nearest of 8 directions towards the pointer;
+  // explosives: the 5 x 5 squares around the square picked. Walls and cover between the gun (or the blast) and a square keep it out.
+  const DIRS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+  function dirTo(from, to) { const k = Math.round(Math.atan2(to.y - from.y, to.x - from.x) / (Math.PI / 4)); return DIRS[((k % 8) + 8) % 8]; }
+  function inShell(from, dir, p) {
+    const [dx, dy] = dir, ax = (p.x - from.x) * dx, ay = (p.y - from.y) * dy;
+    if (dx && dy) return ax >= 1 && ax <= 3 && ay >= 1 && ay <= 3;
+    return dx ? ax >= 1 && ax <= 3 && Math.abs(p.y - from.y) <= 1 : ay >= 1 && ay <= 3 && Math.abs(p.x - from.x) <= 1;
+  }
+  // the squares an area attack covers (clear: nothing blocks it), the tokens caught, and its facing or centre
+  function areaOf(d, kind, from, at, shooterId) {
+    const cells = [], dir = kind === 'shell' ? dirTo(from, at) : null, c = kind === 'blast' ? at : null;
+    const shooter = (d.tokens || []).find(t => t.id === shooterId);
+    const fe = shooter ? eyeOf(d, shooter) : { x: from.x, y: from.y, z: groundAt(d, from) + 1 };
+    const cz = c ? groundAt(d, c) : 0;
+    for (let x = 0; x < d.cols; x++) for (let y = 0; y < d.rows; y++) {
+      const p = { x, y };
+      if (kind === 'shell' ? !inShell(from, dir, p) : dist3({ x, y, z: groundAt(d, p) }, { x: c.x, y: c.y, z: cz }) > 2) continue;
+      cells.push({ x, y, clear: !losBlock(d, kind === 'shell' ? fe : c, p, true) });
+    }
+    // who is caught: in the area across the map, close enough in height (the cone spreads 45 degrees up and down; a blast reaches
+    // 2 squares up and down), and nothing in the way
+    const tokens = (d.tokens || []).filter(t => (t.kind === 'pc' || t.kind === 'npc') && !(kind === 'shell' && t.id === shooterId)).filter(t => {
+      const te = eyeOf(d, t);
+      if (kind === 'shell') return inShell(from, dir, te) && Math.ceil(Math.abs(te.z - fe.z) / 2) <= Math.max(Math.abs(te.x - fe.x), Math.abs(te.y - fe.y)) && !losBlock(d, fe, te, true);
+      return dist3({ x: te.x, y: te.y, z: te.z - 1 }, { x: c.x, y: c.y, z: cz }) <= 2 && !losBlock(d, c, te, true);
+    });
+    return { kind, cells, tokens, dir, center: c };
+  }
+  // the first square that blocks the line from a to b ({ x, y }, with z: eye height in metres): { k, kind: wall | terrain | cover, t } or null.
+  // Walls always block; raised ground blocks a line that passes below its top; cover (1 m tall) a line no higher than 1 m above its ground.
+  // strict (area attacks): cover next to a blocks too; a single shot fires over cover right beside the shooter
+  function losBlock(d, a, b, strict) {
+    const za = a.z != null ? a.z : groundAt(d, a) + 1, zb = b.z != null ? b.z : groundAt(d, b) + 1;
+    // squares to check: those with walls, cover or a height set; below 0 m every square counts (its ground is in the way)
+    const keys = new Set(Object.keys(d.cells || {}).concat(Object.keys(d.heights || {})));
+    if (Math.min(za, zb) < 0) for (let x = Math.min(a.x, b.x); x <= Math.max(a.x, b.x); x++) for (let y = Math.min(a.y, b.y); y <= Math.max(a.y, b.y); y++) keys.add(`${x},${y}`);
+    let best = null;
+    keys.forEach(k => {
+      if (!/^\d{1,3},\d{1,3}$/.test(k)) return;
+      const [x, y] = k.split(',').map(Number);
+      if (x < Math.min(a.x, b.x) || x > Math.max(a.x, b.x) || y < Math.min(a.y, b.y) || y > Math.max(a.y, b.y)) return;
+      if ((x === a.x && y === a.y) || (x === b.x && y === b.y)) return;
+      const sp = lineSpan(a, b, x, y); if (!sp) return;
+      const v = (d.cells || {})[k], g = groundAt(d, { x, y }), z0 = za + (zb - za) * sp[0], z1 = za + (zb - za) * sp[1];
+      const zmin = Math.min(z0, z1), zmax = Math.max(z0, z1), base = v ? cellBase(d, k) : g;
+      const kind = zmin < g - 1e-9 ? 'terrain'
+        : v === 'wall' && zmin < base + WALL_TALL - 1e-9 && zmax > base - 1e-9 ? 'wall'
+        : v === 'cover' && !coverState(d, k).destroyed && (strict || distance(a, { x, y }) > 1) && zmin <= base + COVER_TALL + 1e-9 && zmax > base - 1e-9 ? 'cover' : null;
+      if (!kind) return;
+      if (!best || sp[0] < best.t || (sp[0] === best.t && k < best.k)) best = { k, kind, t: sp[0] };
+    });
+    return best;
+  }
+  function initials(name) {
+    const w = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (!w.length) return '?';
+    return (w.length === 1 ? w[0].slice(0, 2) : w[0][0] + w[w.length - 1][0]).toUpperCase();
+  }
+  function tokenColor(t, info) {
+    if (t.color && COLORS[t.color]) return COLORS[t.color];
+    if (t.kind === 'pc') return COLORS.green;
+    if (t.kind === 'npc') {
+      const a = info.att;
+      return a === 'hostile' || a === 'unfriendly' ? COLORS.red : a === 'friendly' || a === 'ally' ? COLORS.green : COLORS.grey;
+    }
+    return COLORS.black;
+  }
+  function defaultShape(kind) { return kind === 'pc' ? 'circle' : kind === 'npc' ? 'square' : 'diamond'; }
+  function shapeSvg(shape, cx, cy, r, attrs) {
+    const pts = n => Array.from({ length: n }, (_, i) => {
+      const a = (Math.PI * 2 * i / n) - Math.PI / 2;
+      return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+    }).join(' ');
+    if (shape === 'square') return `<rect x="${cx - r * .94}" y="${cy - r * .94}" width="${r * 1.88}" height="${r * 1.88}" ${attrs}/>`;
+    if (shape === 'diamond') return `<polygon points="${cx},${cy - r} ${cx + r},${cy} ${cx},${cy + r} ${cx - r},${cy}" ${attrs}/>`;
+    if (shape === 'triangle') return `<polygon points="${pts(3)}" ${attrs} transform="translate(0 ${r * .18})"/>`;
+    if (shape === 'hex') return `<polygon points="${pts(6)}" ${attrs}/>`;
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" ${attrs}/>`;
+  }
+  const STATE_PCT = { ok: 1, hurt: .7, serious: .35, down: 0 };
+  // Cover hit points by the core rulebook (material and thickness); attacks on cover always hit, armour doesn't apply
+  const COVER_TYPES = [['steel-thick', 'Steel, thick', 50], ['steel-thin', 'Steel, thin', 25], ['stone-thick', 'Stone, thick', 40], ['stone-thin', 'Stone, thin', 20],
+    ['glass-thick', 'Bulletproof glass, thick', 30], ['glass-thin', 'Bulletproof glass, thin', 15], ['concrete-thick', 'Concrete, thick', 25], ['concrete-thin', 'Concrete, thin', 15],
+    ['wood-thick', 'Wood, thick', 20], ['wood-thin', 'Wood, thin', 10], ['plaster-thick', 'Plaster / foam / plastic, thick', 15], ['plaster-thin', 'Plaster / foam / plastic, thin', 5]];
+  const COVER_DEFAULT = 'concrete-thick';
+  // a cover square's state: material, HP left, destroyed at 0. Each piece of cover has its own id (coverHp[k].id), and
+  // damage only counts against the piece it was done to: cover put down where other cover stood starts whole.
+  const coverId = (d, k) => (d.coverHp && d.coverHp[k] && d.coverHp[k].id) || null;
+  function coverState(d, k) {
+    const type = COVER_TYPES.find(c => c[0] === (d.coverHp && d.coverHp[k] && d.coverHp[k].type)) || COVER_TYPES.find(c => c[0] === COVER_DEFAULT);
+    const e = d.coverDmg && d.coverDmg[k];
+    const dmg = e && (e.id || null) === coverId(d, k) ? Math.max(0, Math.round(Number(e.dmg) || 0)) : 0;
+    const hp = Math.max(0, type[2] - dmg);
+    return { type: type[0], label: type[1], max: type[2], hp, destroyed: hp <= 0 };
+  }
+  // the map sits a few pixels down, so a health bar over a token in the top row still shows
+  const PAD = 10;
+
+  function create(host, opts) {
+    const o = Object.assign({ editable: false, cell: 32, tokenInfo: () => ({}), canMove: () => false, canTarget: () => false, canTargetCell: () => false, onChange() {}, onMove() {}, onSelect() {}, onTarget() {}, onTargetCell() {} }, opts || {});
+    host.innerHTML = '<div class="bm-scroll"><svg class="bm-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Battlemap"></svg></div>';
+    const scroller = host.querySelector('.bm-scroll');
+    const svg = host.querySelector('svg');
+    // the height this person views the map from (the page keeps it): higher things see-through, lower ones dimmed
+    const viewZ = () => (o.viewZ ? zClampView(o.viewZ()) : null);
+    // the mouse wheel zooms, keeping the square under the pointer where it is
+    scroller.addEventListener('wheel', e => {
+      if (e.ctrlKey && !e.deltaY) return;
+      e.preventDefault();
+      const step = e.deltaY < 0 ? 1 : -1, next = Math.min(64, Math.max(16, cell + step * 8)); if (next === cell) return;
+      const r0 = svg.getBoundingClientRect(), mx = (e.clientX - r0.left) / cell, my = (e.clientY - r0.top - PAD) / cell;
+      cell = next; render();
+      const r1 = svg.getBoundingClientRect();
+      scroller.scrollLeft += (r1.left + mx * cell) - e.clientX; scroller.scrollTop += (r1.top + PAD + my * cell) - e.clientY;
+      o.onZoom && o.onZoom(cell);
+    }, { passive: false });
+    let data = normalize({});
+    let cell = o.cell;
+    let tool = 'select';
+    let sel = null;     // { type: 'token' | 'shape' | 'label', id }
+    let drag = null;    // what the pointer is doing
+    let ruler = null;   // { a, b }
+    let aim = null;     // the aim line while firing: { from, to } (squares)
+
+    const cellAt = e => {
+      const r = svg.getBoundingClientRect();
+      return { x: Math.floor((e.clientX - r.left) / cell), y: Math.floor((e.clientY - r.top - PAD) / cell) };
+    };
+    const inside = p => p.x >= 0 && p.y >= 0 && p.x < data.cols && p.y < data.rows;
+    const clampCell = p => ({ x: Math.min(data.cols - 1, Math.max(0, p.x)), y: Math.min(data.rows - 1, Math.max(0, p.y)) });
+    const visibleTokens = () => data.tokens.filter(t => o.editable || !t.hidden);
+    const byId = (list, id) => list.find(x => x.id === id) || null;
+
+    function render() {
+      const W = data.cols * cell, H = data.rows * cell;
+      svg.setAttribute('width', W); svg.setAttribute('height', H + PAD); svg.setAttribute('viewBox', `0 ${-PAD} ${W} ${H + PAD}`);
+      const out = [];
+      // health bar just above a token or a cover square: red on a dark track with a light edge, so it shows on anything
+      const hpBar = (x, y, pct) => `<rect class="bm-hp-bg" x="${x * cell + cell * .16}" y="${y * cell - 8}" width="${cell * .68}" height="5"/><rect class="bm-hp" x="${x * cell + cell * .16 + 1}" y="${y * cell - 7}" width="${Math.max(0, (cell * .68 - 2) * pct).toFixed(1)}" height="3"/>`;
+      const bars = [];
+      out.push(`<defs>
+        <pattern id="bmGrid" width="${cell}" height="${cell}" patternUnits="userSpaceOnUse"><path d="M ${cell} 0 L 0 0 0 ${cell}" class="bm-gridline" fill="none"/></pattern>
+        <pattern id="bmHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" class="bm-cover-bg"/><line x1="0" y1="0" x2="0" y2="6" class="bm-cover-line"/></pattern>
+      </defs>`);
+      // everything sits at a height (raised ground, what stands on it, tokens up off it), drawn lowest first so higher things
+      // cover lower ones; with a view height, higher than the view is see-through, the view's own level solid, lower dimmed
+      const vz = viewZ(), levels = new Map(), level = z => { if (!levels.has(z)) levels.set(z, { out: [], bars: [] }); return levels.get(z); };
+      const ground = level(0);
+      ground.out.push(`<rect class="bm-bg" width="${W}" height="${H}"/><rect width="${W}" height="${H}" fill="url(#bmGrid)"/>`);
+      // raised ground: the higher, the darker, with an edge where the height changes; at the view height it's solid
+      const hs = data.heights || {}, edges = new Map();
+      Object.keys(hs).forEach(k => {
+        const h = zClamp(hs[k]); if (!h) return;
+        const [x, y] = k.split(',').map(Number); if (!(x >= 0 && y >= 0 && x < data.cols && y < data.rows)) return;
+        level(h).out.push(`<rect data-height="${k}" x="${x * cell}" y="${y * cell}" width="${cell}" height="${cell}" class="fill-[#6b6b75] pointer-events-none" fill-opacity="${vz === h ? 1 : Math.min(.42, .035 * Math.abs(h)).toFixed(3)}"><title>Ground ${h > 0 ? `${h} m up` : `${-h} m down`}</title></rect>`);
+        const at = (dx, dy) => zClamp(hs[`${x + dx},${y + dy}`]), e = edges.get(h) || [];
+        if (at(0, -1) !== h) e.push([x, y, x + 1, y]);
+        if (at(0, 1) !== h) e.push([x, y + 1, x + 1, y + 1]);
+        if (at(-1, 0) !== h) e.push([x, y, x, y + 1]);
+        if (at(1, 0) !== h) e.push([x + 1, y, x + 1, y + 1]);
+        edges.set(h, e);
+      });
+      edges.forEach((e, h) => level(h).out.push(`<path class="fill-none stroke-[#6b6b75] [stroke-width:1.5] pointer-events-none" d="${e.map(([a, b, c2, d2]) => `M${a * cell} ${b * cell}L${c2 * cell} ${d2 * cell}`).join('')}"/>`));
+      Object.keys(data.cells).forEach(k => {
+        const [x, y] = k.split(',').map(Number);
+        if (!(x >= 0 && y >= 0 && x < data.cols && y < data.rows)) return;
+        const v = data.cells[k], L = level(cellBase(data, k)), out = L.out, bars = L.bars;
+        if (v === 'wall') out.push(`<rect class="bm-wall" x="${x * cell}" y="${y * cell}" width="${cell}" height="${cell}"/>`);
+        else if (v === 'cover') {
+          const c = coverState(data, k), on = sel && sel.type === 'cell' && sel.id === k;
+          if (c.destroyed) { if (o.editable) out.push(`<rect data-cell="${k}" class="bm-cover-gone${on ? ' is-sel' : ''}" x="${x * cell + 2}" y="${y * cell + 2}" width="${cell - 4}" height="${cell - 4}"><title>${esc(c.label)} · destroyed</title></rect>`); return; }
+          const aim = tool === 'target' && o.canTargetCell(k, c);
+          out.push(`<rect data-cell="${k}" class="bm-cover${on ? ' is-sel' : ''}${aim ? ' can-target' : ''}" x="${x * cell + 1}" y="${y * cell + 1}" width="${cell - 2}" height="${cell - 2}" fill="url(#bmHatch)"><title>${esc(c.label)} · ${c.hp}/${c.max} HP</title></rect>`);
+          if (c.hp < c.max) bars.push(hpBar(x, y, c.hp / c.max));
+        }
+      });
+      {
+      data.shapes.forEach(s => {
+        const out = level(zClamp(s.z)).out;
+        // black areas follow the theme (dark ink on light, light ink on dark)
+        const col = s.color && s.color !== 'black' && COLORS[s.color] ? COLORS[s.color] : 'var(--bm-ink)';
+        const on = sel && sel.type === 'shape' && sel.id === s.id;
+        out.push(`<g data-shape="${esc(s.id)}" class="bm-shape${on ? ' is-sel' : ''}">
+          <rect x="${s.x * cell + 2}" y="${s.y * cell + 2}" width="${Math.max(1, s.w) * cell - 4}" height="${Math.max(1, s.h) * cell - 4}" style="fill:${col};fill-opacity:.07;stroke:${col};stroke-width:2"/>
+          ${String(s.text || '').trim() ? `<text x="${s.x * cell + 7}" y="${s.y * cell + 15}" class="bm-shape-text" style="fill:${col}">${esc(s.text)}</text>` : ''}
+        </g>`);
+      });
+      data.labels.forEach(l => {
+        const out = level(zClamp(l.z)).out;
+        const on = sel && sel.type === 'label' && sel.id === l.id;
+        out.push(`<text data-label="${esc(l.id)}" class="bm-label${on ? ' is-sel' : ''}" x="${l.x * cell + cell / 2}" y="${l.y * cell + cell / 2}" dominant-baseline="central" text-anchor="middle">${esc(String(l.text || '').trim() || 'Label')}</text>`);
+      });
+      }
+      visibleTokens().forEach(t => {
+        let p = posOf(t, data.playerPos);
+        if (drag && drag.kind === 'token' && drag.id === t.id) p = drag.at;
+        const L = level(groundAt(data, p) + elevOf(t, data)), out = L.out, bars = L.bars;
+        const info = o.tokenInfo(t) || {};
+        const cx = p.x * cell + cell / 2, cy = p.y * cell + cell / 2, r = cell * .47;
+        const col = tokenColor(t, info);
+        const on = sel && sel.type === 'token' && sel.id === t.id;
+        const name = String(t.label || '').trim() || info.name || (t.kind === 'pc' ? 'Character' : t.kind === 'npc' ? 'NPC' : 'Token');
+        let pct = null;
+        if (Number(info.hpMax) > 0) pct = Math.max(0, Math.min(1, (Number(info.hp) || 0) / Number(info.hpMax)));
+        else if (info.hpState && info.hpState in STATE_PCT) pct = STATE_PCT[info.hpState];
+        const down = pct === 0;
+        out.push(`<g data-token="${esc(t.id)}" class="bm-token${on ? ' is-sel' : ''}${t.hidden ? ' is-hidden' : ''}${info.mine ? ' is-mine' : ''}${down ? ' is-down' : ''}${o.canMove(t) ? ' can-move' : ''}${tool === 'target' && o.canTarget(t) ? ' can-target' : ''}">
+          <title>${esc(name)}${Number(info.hpMax) > 0 ? ` · ${Number(info.hp) || 0}/${Number(info.hpMax)} HP` : ''}${t.hidden ? ' · hidden from players' : ''}</title>
+          ${on ? shapeSvg(t.shape || defaultShape(t.kind), cx, cy, r + 2, 'class="bm-ring"') : ''}
+          ${shapeSvg(t.shape || defaultShape(t.kind), cx, cy, r, `fill="${col}" class="bm-tok-body${col === COLORS.black ? ' is-black' : ''}"`)}
+          <text x="${cx}" y="${cy}" class="bm-tok-text" dominant-baseline="central" text-anchor="middle" font-size="${Math.max(9, cell * .36)}">${esc(initials(name))}</text>
+        </g>`);
+        if (pct !== null) bars.push(hpBar(p.x, p.y, pct));
+        // on fire: a small flame at the token's top right
+        if (data.burning && data.burning[t.id] && data.burning[t.id].on === true) {
+          const fx = p.x * cell + cell * .82, fy = p.y * cell + cell * .2, k = Math.max(5, cell * .2);
+          bars.push(`<path data-burning="${esc(t.id)}" class="fill-netred-crimson stroke-white [stroke-width:1]" d="M ${fx} ${fy - k} C ${fx + k * .9} ${fy - k * .2} ${fx + k * .7} ${fy + k * .8} ${fx} ${fy + k * .8} C ${fx - k * .7} ${fy + k * .8} ${fx - k * .9} ${fy} ${fx - k * .2} ${fy - k * .4} C ${fx - k * .1} ${fy - k * .1} ${fx + k * .1} ${fy - k * .5} ${fx} ${fy - k} Z"><title>On fire</title></path>`);
+        }
+        // off the ground (climbing, a drone): a small black tag at the top left with the height above it
+        const up = elevOf(t, data);
+        if (up > 0) {
+          const w = Math.max(22, cell * .7), h = Math.max(11, cell * .36), x = (p.x + 1) * cell - w * .55, y = p.y * cell - h * .2;   // on the top right corner, clear of the initials
+          bars.push(`<g data-elev="${esc(t.id)}" class="pointer-events-none"><title>${up} m above the ground</title><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" class="fill-[#111111] stroke-white [stroke-width:1.5]"/>`
+            + `<text x="${(x + w / 2).toFixed(1)}" y="${(y + h / 2 + .5).toFixed(1)}" dominant-baseline="central" text-anchor="middle" font-size="${(h * .68).toFixed(1)}" class="fill-white font-mono font-black">+${up}M</text></g>`);
+        }
+        // conditions: a row of small squares along the token's foot (black Prone, grey Unconscious, red: injuries that last a minute)
+        const cd = tokenConditions(data, t.id), marks = [];
+        if (cd.prone) marks.push(['P', 'fill-[#111111]', 'Prone']);
+        if (cd.unconscious) marks.push(['U', 'fill-[#6b6b75]', 'Unconscious']);
+        if (cd.timed.length) marks.push([String(cd.timed.length), 'fill-netred-crimson', `${cd.timed.map(x => x.name || x.injuryId).join(', ')} (1 minute)`]);
+        if (marks.length) {
+          const s = Math.max(10, cell * .42), gap = 2, y = p.y * cell + cell - s * .6;
+          let x = p.x * cell + cell / 2 - (marks.length * s + (marks.length - 1) * gap) / 2;
+          bars.push(`<g data-conditions="${esc(t.id)}" class="pointer-events-none">${marks.map(([txt, cls, title]) => {
+            const g = `<g><title>${esc(title)}</title><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${s.toFixed(1)}" height="${s.toFixed(1)}" class="${cls} stroke-white [stroke-width:1.5]"/>`
+              + `<text x="${(x + s / 2).toFixed(1)}" y="${(y + s / 2 + .5).toFixed(1)}" dominant-baseline="central" text-anchor="middle" font-size="${(s * .58).toFixed(1)}" class="fill-white font-mono font-black">${esc(txt)}</text></g>`;
+            x += s + gap; return g;
+          }).join('')}</g>`);
+        }
+      });
+      // each height in turn, its bars over its own tokens (a bar is never hidden under a token beside it)
+      [...levels.keys()].sort((a, b) => a - b).forEach(z => {
+        const L = levels.get(z), op = levelOpacity(z, vz);
+        out.push(`<g data-level="${z}" class="bm-level"${op < 1 ? ` opacity="${op}"` : ''}>${L.out.join('')}${L.bars.join('')}</g>`);
+      });
+      if (drag && drag.kind === 'rect') {
+        const a = drag.a, b = drag.b, x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
+        out.push(`<rect class="bm-preview" x="${x * cell + 2}" y="${y * cell + 2}" width="${(Math.abs(a.x - b.x) + 1) * cell - 4}" height="${(Math.abs(a.y - b.y) + 1) * cell - 4}"/>`);
+      }
+      const rl = ruler;
+      if (rl) {
+        const d = distance(rl.a, rl.b);
+        const x1 = rl.a.x * cell + cell / 2, y1 = rl.a.y * cell + cell / 2, x2 = rl.b.x * cell + cell / 2, y2 = rl.b.y * cell + cell / 2;
+        const tx = Math.min(W - 60, Math.max(4, x2 + 10)), ty = Math.max(14, y2 - 10);
+        out.push(`<g class="bm-ruler"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle cx="${x1}" cy="${y1}" r="3"/><circle cx="${x2}" cy="${y2}" r="3"/>
+          <rect x="${tx - 4}" y="${ty - 12}" width="${String(`${d} sq · ${d * 2} m`).length * 7 + 8}" height="17" class="bm-ruler-box"/><text x="${tx}" y="${ty}">${d} sq · ${d * 2} m</text></g>`);
+      }
+      out.push(`<g class="bm-aim pointer-events-none">${aimSvg()}</g>`);
+      svg.innerHTML = out.join('');
+      svg.dataset.tool = tool;
+    }
+    // the aim line: shooter to the square under the pointer, stopped where a wall or cover blocks it (an X marks the spot)
+    function aimSvg() {
+      if (!aim || (aim.from.x === aim.to.x && aim.from.y === aim.to.y)) return '';
+      if (aim.area) return areaSvg();
+      const c = p => [p.x * cell + cell / 2, p.y * cell + cell / 2];
+      const [x1, y1] = c(aim.from), [x2, y2] = c(aim.to), blk = losBlock(data, aim.from, aim.to);
+      const t = blk ? blk.t : 1, ex = x1 + (x2 - x1) * t, ey = y1 + (y2 - y1) * t, r = Math.max(4, cell * .18);
+      return `<line x1="${x1}" y1="${y1}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" class="stroke-netred-crimson [stroke-width:2.5] [stroke-dasharray:7_5] [stroke-linecap:round]"/>
+        <circle cx="${x1}" cy="${y1}" r="3" class="fill-netred-crimson"/>
+        ${blk ? `<path d="M ${ex - r} ${ey - r} L ${ex + r} ${ey + r} M ${ex + r} ${ey - r} L ${ex - r} ${ey + r}" class="stroke-netred-crimson [stroke-width:3] [stroke-linecap:round]"/>`
+              : `<circle cx="${x2}" cy="${y2}" r="${Math.max(3, cell * .12)}" class="fill-none stroke-netred-crimson [stroke-width:2]"/>`}`;
+    }
+
+    // shells: a cone from the shooter over the 3 x 3 squares it covers; explosives: the aim line, then the 5 x 5 blast field
+    function areaSvg() {
+      const A = areaOf(data, aim.area, aim.from, aim.to, aim.shooterId);
+      const sq = q => `<rect x="${q.x * cell + 1}" y="${q.y * cell + 1}" width="${cell - 2}" height="${cell - 2}" class="${q.clear ? 'fill-netred-crimson [fill-opacity:.18]' : 'fill-none stroke-netred-crimson [stroke-width:1] [stroke-dasharray:3_3]'}"/>`;
+      let out = A.cells.map(sq).join('');
+      if (aim.area === 'shell') {
+        const [dx, dy] = A.dir, f = aim.from, cx = f.x * cell + cell / 2, cy = f.y * cell + cell / 2;
+        // the block's corners; the cone fans from the shooter to its far edge
+        const x0 = dx > 0 ? f.x + 1 : dx < 0 ? f.x - 3 : f.x - 1, y0 = dy > 0 ? f.y + 1 : dy < 0 ? f.y - 3 : f.y - 1;
+        let corners = [[x0, y0], [x0 + 3, y0], [x0 + 3, y0 + 3], [x0, y0 + 3]].map(([x, y]) => [x * cell, y * cell]);
+        // a diagonal block touches the shooter at one corner: leave that one out; then fan across in angle order (symmetric either way)
+        if (dx && dy) { const near = corners.reduce((b, p, i) => (Math.hypot(p[0] - cx, p[1] - cy) < Math.hypot(corners[b][0] - cx, corners[b][1] - cy) ? i : b), 0); corners = corners.filter((_, i) => i !== near); }
+        const face = Math.atan2(dy, dx), rel = p => { let r = Math.atan2(p[1] - cy, p[0] - cx) - face; while (r <= -Math.PI) r += 2 * Math.PI; while (r > Math.PI) r -= 2 * Math.PI; return r; };
+        const pts = [[cx, cy], ...corners.sort((p, q) => rel(p) - rel(q))];
+        out += `<polygon points="${pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')}" class="fill-netred-crimson [fill-opacity:.08] stroke-netred-crimson [stroke-width:2] [stroke-dasharray:7_5] [stroke-linejoin:round]"/>
+          <circle cx="${cx}" cy="${cy}" r="3" class="fill-netred-crimson"/>`;
+      } else {
+        const [x1, y1] = [aim.from.x * cell + cell / 2, aim.from.y * cell + cell / 2], [x2, y2] = [aim.to.x * cell + cell / 2, aim.to.y * cell + cell / 2];
+        const blk = losBlock(data, aim.from, aim.to), t = blk ? blk.t : 1, ex = x1 + (x2 - x1) * t, ey = y1 + (y2 - y1) * t, r = Math.max(4, cell * .18);
+        out = blk ? '' : out + `<rect x="${(aim.to.x - 2) * cell}" y="${(aim.to.y - 2) * cell}" width="${cell * 5}" height="${cell * 5}" class="fill-none stroke-netred-crimson [stroke-width:2]"/>
+          <rect x="${aim.to.x * cell + 2}" y="${aim.to.y * cell + 2}" width="${cell - 4}" height="${cell - 4}" class="fill-none stroke-netred-crimson [stroke-width:2.5]"/>`;
+        out += `<line x1="${x1}" y1="${y1}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" class="stroke-netred-crimson [stroke-width:2.5] [stroke-dasharray:7_5] [stroke-linecap:round]"/><circle cx="${x1}" cy="${y1}" r="3" class="fill-netred-crimson"/>
+          ${blk ? `<path d="M ${ex - r} ${ey - r} L ${ex + r} ${ey + r} M ${ex + r} ${ey - r} L ${ex - r} ${ey + r}" class="stroke-netred-crimson [stroke-width:3] [stroke-linecap:round]"/>` : ''}`;
+      }
+      // whoever's caught gets a ring
+      A.tokens.forEach(t => { const p = posOf(t, data.playerPos); out += `<circle cx="${p.x * cell + cell / 2}" cy="${p.y * cell + cell / 2}" r="${cell * .54}" class="fill-none stroke-netred-crimson [stroke-width:2.5]"/>`; });
+      return out;
+    }
+    function select(next) {
+      sel = next;
+      o.onSelect(sel);
+      render();
+    }
+    function paint(p) {
+      if (!inside(p)) return;
+      const k = `${p.x},${p.y}`;
+      if (tool === 'height') {
+        // raise or lower the ground here to the height being painted (0: back to flat)
+        const h = zClamp(o.paintHeight ? o.paintHeight() : 2);
+        if ((data.heights[k] || 0) !== h) { if (h) data.heights[k] = h; else delete data.heights[k]; drag.changed = true; }
+        return;
+      }
+      // walls and cover go in at the view height (no note needed when that's the ground there)
+      const vz = viewZ(), base = vz == null || vz === groundAt(data, p) ? null : vz;
+      if ((data.cellZ[k] ?? null) !== base) { if (base == null) delete data.cellZ[k]; else data.cellZ[k] = base; drag.changed = true; }
+      if (data.cells[k] !== tool) {
+        data.cells[k] = tool; drag.changed = true;
+        // new cover is a new piece, whole: the old square's damage belongs to the old piece's id
+        if (tool === 'cover') { data.coverHp[k] = { id: uid('cv') }; delete data.coverDmg[k]; }
+        else delete data.coverHp[k];
+      }
+    }
+    // drag the map around inside its scroll box
+    const startPan = (e, deselect) => { drag = { kind: 'pan', sx: e.clientX, sy: e.clientY, sl: scroller.scrollLeft, st: scroller.scrollTop, moved: false, deselect }; };
+    svg.addEventListener('pointerdown', e => {
+      if (e.button === 1) { startPan(e, false); try { svg.setPointerCapture(e.pointerId); } catch (_) { /* fine */ } e.preventDefault(); return; }
+      if (e.button !== 0) return;
+      // pointerdown is cancelled below (no text selection while dragging), so let go of any focused field here
+      if (document.activeElement && document.activeElement !== document.body && document.activeElement.blur) document.activeElement.blur();
+      const p = cellAt(e);
+      const tokEl = e.target.closest('[data-token]'), shapeEl = e.target.closest('[data-shape]'), labelEl = e.target.closest('[data-label]');
+      if (tool !== 'ruler') ruler = null;
+      if (tool === 'target' && o.areaAim && o.areaAim()) {
+        if (inside(p)) o.onTargetArea(p);   // an area attack: the square clicked sets its facing (shells) or its centre
+        return;
+      }
+      if (tool === 'target') {
+        // aiming: a click on a token (or a cover square) that can be targeted picks it; anything else is ignored
+        const t = tokEl && byId(data.tokens, tokEl.dataset.token);
+        if (t) { if (o.canTarget(t)) o.onTarget(t); return; }
+        const k = `${p.x},${p.y}`;
+        if (inside(p) && data.cells[k] === 'cover') { const c = coverState(data, k); if (!c.destroyed && o.canTargetCell(k, c)) { o.onTargetCell(k, c); return; } }
+        startPan(e, false);   // anything else: drag the map
+        try { svg.setPointerCapture(e.pointerId); } catch (_) { /* fine */ }
+        e.preventDefault();
+        return;
+      }
+      if (tool === 'ruler') {
+        ruler = { a: clampCell(p), b: clampCell(p) };
+        drag = { kind: 'ruler' };
+      } else if (tool === 'select') {
+        let picked = false;   // this press selected something
+        if (tokEl) {
+          const t = byId(data.tokens, tokEl.dataset.token);
+          if (o.editable || (t && o.canMove(t))) { select({ type: 'token', id: t.id }); picked = true; }
+          if (t && o.canMove(t)) drag = { kind: 'token', id: t.id, from: posOf(t, data.playerPos), at: posOf(t, data.playerPos), off: { x: p.x - posOf(t, data.playerPos).x, y: p.y - posOf(t, data.playerPos).y } };
+        } else if (o.editable && labelEl) {
+          const l = byId(data.labels, labelEl.dataset.label);
+          select({ type: 'label', id: l.id }); picked = true;
+          drag = { kind: 'label', id: l.id, start: p, orig: { x: l.x, y: l.y } };
+        } else if (o.editable && shapeEl) {
+          const s = byId(data.shapes, shapeEl.dataset.shape);
+          select({ type: 'shape', id: s.id }); picked = true;
+          drag = { kind: 'shape', id: s.id, start: p, orig: { x: s.x, y: s.y } };
+        } else if (o.editable && inside(p) && data.cells[`${p.x},${p.y}`] === 'cover') {
+          select({ type: 'cell', id: `${p.x},${p.y}` }); picked = true;   // a cover square: its material and HP in the side panel
+        }
+        // nothing to pick up here: drag the map (a plain click still clears the selection)
+        if (!drag) startPan(e, !picked && !tokEl);
+      } else if (!o.editable) {
+        return;
+      } else if (tool === 'wall' || tool === 'cover' || tool === 'height') {
+        drag = { kind: 'paint', changed: false };
+        paint(p);
+      } else if (tool === 'rect') {
+        drag = { kind: 'rect', a: clampCell(p), b: clampCell(p) };
+      } else if (tool === 'label') {
+        if (!inside(p)) return;
+        const l = { id: uid('lb'), x: p.x, y: p.y, text: 'Label', z: viewZ() || 0 };
+        data.labels.push(l);
+        o.onChange('edit');
+        tool = 'select';
+        o.onTool && o.onTool(tool);
+        select({ type: 'label', id: l.id });
+        return;
+      }
+      if (drag) { try { svg.setPointerCapture(e.pointerId); } catch (_) { /* fine */ } }
+      render();
+      e.preventDefault();
+    });
+    svg.addEventListener('pointermove', e => {
+      if (!drag) return;
+      if (drag.kind === 'pan') {
+        const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+        if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 4) return;   // a click, so far
+        drag.moved = true; svg.classList.add('cursor-grabbing');
+        scroller.scrollLeft = drag.sl - dx; scroller.scrollTop = drag.st - dy;
+        return;
+      }
+      const p = cellAt(e);
+      if (drag.kind === 'ruler') { ruler.b = clampCell(p); render(); return; }
+      if (drag.kind === 'paint') { const before = drag.changed; paint(p); if (drag.changed !== before || drag.changed) render(); return; }
+      if (drag.kind === 'rect') { drag.b = clampCell(p); render(); return; }
+      if (drag.kind === 'token') {
+        const at = clampCell({ x: p.x - drag.off.x, y: p.y - drag.off.y });
+        if (at.x !== drag.at.x || at.y !== drag.at.y) { drag.at = at; render(); }
+        return;
+      }
+      if (drag.kind === 'label' || drag.kind === 'shape') {
+        const list = drag.kind === 'label' ? data.labels : data.shapes;
+        const it = byId(list, drag.id); if (!it) return;
+        const w = drag.kind === 'shape' ? Math.max(1, it.w) : 1, h = drag.kind === 'shape' ? Math.max(1, it.h) : 1;
+        const nx = Math.min(data.cols - w, Math.max(0, drag.orig.x + p.x - drag.start.x));
+        const ny = Math.min(data.rows - h, Math.max(0, drag.orig.y + p.y - drag.start.y));
+        if (nx !== it.x || ny !== it.y) { it.x = nx; it.y = ny; drag.moved = true; render(); }
+      }
+    });
+    const finish = () => {
+      const d = drag; drag = null;
+      if (!d) return;
+      if (d.kind === 'pan') { svg.classList.remove('cursor-grabbing'); if (!d.moved && d.deselect && sel) select(null); return; }
+      if (d.kind === 'paint' && d.changed) o.onChange('edit');
+      else if ((d.kind === 'label' || d.kind === 'shape') && d.moved) o.onChange('edit');
+      else if (d.kind === 'rect') {
+        const x = Math.min(d.a.x, d.b.x), y = Math.min(d.a.y, d.b.y), w = Math.abs(d.a.x - d.b.x) + 1, h = Math.abs(d.a.y - d.b.y) + 1;
+        if (w > 1 || h > 1) {
+          const s = { id: uid('sh'), x, y, w, h, color: 'black', text: '', z: viewZ() || 0 };
+          data.shapes.push(s);
+          o.onChange('edit');
+          tool = 'select'; o.onTool && o.onTool(tool);
+          select({ type: 'shape', id: s.id });
+          return;
+        }
+      } else if (d.kind === 'token' && (d.at.x !== d.from.x || d.at.y !== d.from.y)) {
+        const t = byId(data.tokens, d.id);
+        if (t) {
+          if (!o.editable && data.cells[`${d.at.x},${d.at.y}`] === 'wall') { render(); return; }
+          if (o.editable) { t.x = d.at.x; t.y = d.at.y; t.at = Date.now(); o.onChange('move'); }
+          else { const prev = data.playerPos[t.id]; data.playerPos[t.id] = { x: d.at.x, y: d.at.y, at: Date.now() + 1e12 }; o.onMove(t, d.at.x, d.at.y, prev); }
+        }
+      }
+      render();
+    };
+    svg.addEventListener('pointerup', finish);
+    svg.addEventListener('pointercancel', finish);
+    // right click erases what's under the pointer: a token, then a label, an area, a wall or cover square
+    function eraseAt(e) {
+      const tokEl = e.target.closest('[data-token]'), labelEl = e.target.closest('[data-label]'), shapeEl = e.target.closest('[data-shape]');
+      const p = cellAt(e), k = `${p.x},${p.y}`;
+      let gone = null;
+      if (tokEl) { gone = { type: 'token', id: tokEl.dataset.token }; data.tokens = data.tokens.filter(t => t.id !== gone.id); delete data.playerPos[gone.id]; }
+      else if (labelEl) { gone = { type: 'label', id: labelEl.dataset.label }; data.labels = data.labels.filter(l => l.id !== gone.id); }
+      else if (shapeEl) { gone = { type: 'shape', id: shapeEl.dataset.shape }; data.shapes = data.shapes.filter(x => x.id !== gone.id); }
+      else if (inside(p) && data.cells[k]) { gone = { type: 'cell', id: k }; delete data.cells[k]; delete data.coverHp[k]; delete data.cellZ[k]; }
+      else if (inside(p) && data.heights[k]) { gone = { type: 'height', id: k }; delete data.heights[k]; }   // raised ground back to flat
+      if (!gone) return false;
+      if (sel && sel.type === gone.type && sel.id === gone.id) { sel = null; o.onSelect(null); }
+      return true;
+    }
+    svg.addEventListener('contextmenu', e => {
+      if (!o.editable || tool === 'target' || drag) return;
+      e.preventDefault();
+      if (eraseAt(e)) { render(); o.onChange('edit'); }
+    });
+
+    return {
+      el: host,
+      renderView() { render(); },
+      setData(d) { data = normalize(d || {}); if (sel && !(sel.type === 'cell' ? data.cells[sel.id] === 'cover' : byId(sel.type === 'token' ? data.tokens : sel.type === 'shape' ? data.shapes : data.labels, sel.id))) { sel = null; o.onSelect(null); } if (!drag) render(); },
+      data: () => data,
+      cellAt,   // the square under a pointer event
+      render() { if (!drag) render(); },
+      busy: () => Boolean(drag),
+      setTool(t) { tool = t; if (t !== 'ruler') ruler = null; render(); },
+      tool: () => tool,
+      selected: () => sel,
+      select,
+      clearRuler() { ruler = null; render(); },
+      // the aim line (null clears it); only its own layer is redrawn
+      setAim(next) {
+        const same = (aim && next && aim.area === next.area && aim.from.x === next.from.x && aim.from.y === next.from.y && aim.to.x === next.to.x && aim.to.y === next.to.y) || (!aim && !next);
+        aim = next; if (same) return;
+        const g = svg.querySelector('.bm-aim'); if (g) g.innerHTML = aimSvg(); else render();
+      },
+      zoom(step) { cell = Math.min(64, Math.max(16, cell + step * 8)); render(); return cell; },
+      cellSize: () => cell,
+      deleteSelected() {
+        if (!sel || !o.editable) return false;
+        if (sel.type === 'cell') { delete data.cells[sel.id]; delete data.coverHp[sel.id]; delete data.cellZ[sel.id]; select(null); o.onChange('edit'); return true; }
+        const key = sel.type === 'token' ? 'tokens' : sel.type === 'shape' ? 'shapes' : 'labels';
+        data[key] = data[key].filter(x => x.id !== sel.id);
+        if (sel.type === 'token') delete data.playerPos[sel.id];
+        select(null);
+        o.onChange('edit');
+        return true;
+      },
+      // first free square near the middle of what's on screen
+      freeCell() {
+        const taken = new Set(data.tokens.map(t => { const p = posOf(t, data.playerPos); return `${p.x},${p.y}`; }));
+        const cx = Math.floor((scroller.scrollLeft + scroller.clientWidth / 2) / cell), cy = Math.floor((scroller.scrollTop + scroller.clientHeight / 2) / cell);
+        for (let r = 0; r < Math.max(data.cols, data.rows); r++) {
+          for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+            if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+            const p = { x: cx + dx, y: cy + dy };
+            if (inside(p) && !taken.has(`${p.x},${p.y}`) && data.cells[`${p.x},${p.y}`] !== 'wall') return p;
+          }
+        }
+        return { x: 0, y: 0 };
+      }
+    };
+  }
+  return { create, normalize, posOf, distance, losBlock, areaOf, dirTo, groundAt, cellBase, elevOf, eyeOf, dist3, levelOpacity, COLORS, SHAPES, defaultShape, uid, initials, COVER_TYPES, COVER_DEFAULT, coverState, coverId };
+})();
+
+// ---- The map weapon card (the same in both portals) ----
+// act: { tokenId, index, waiting, choices } for a weapon this viewer fires (their character's, or the GM's NPC),
+// which gets the mode tabs, the ammo select, HEAD / FIRE / RELOAD; without it the card is read-only
+// the ammo in a weapon card's magazine: { caliber, type } (a character's comes as 'Caliber|Type', an NPC's as the type)
+function cardLoaded(w, act) {
+  const l = act && act.choices && act.choices.loaded ? String(act.choices.loaded) : '';
+  if (l.includes('|')) { const [caliber, type] = l.split('|'); return { caliber, type }; }
+  return { caliber: (w && w.caliber) || null, type: l || (w && w.loaded) || null };
+}
+// shotgun shells fire at an area in front; grenades and rockets at a square
+const mapAreaKind = ld => ld && ld.caliber === 'Shotgun Shell' ? 'shell' : ld && (ld.caliber === 'Grenade' || ld.caliber === 'Rocket') ? 'blast' : null;
+function mapWeaponHtml(w, act, none) {
+  if (!w) return `<p class="bm-weapon-none">${escapeHtml(none || 'No weapons on the sheet.')}</p>`;
+  const off = app.cached || app.ammoBusy ? 'disabled' : '';
+  const tid = act ? escapeHtml(act.tokenId) : '';
+  const aiming = !!(act && app.aim && app.aim.tokenId === act.tokenId && app.aim.index === act.index);
+  // one shot at a time: FIRE waits while the last one is still with the defender
+  const waiting = !!(act && act.waiting);
+  const stat = (label, v) => `<div class="bm-weapon-stat"><span>${label}</span><b>${escapeHtml(String(v || '\u2014'))}</b></div>`;
+  const modes = Array.isArray(w.modes) && w.modes.length > 1 ? w.modes : [];
+  // aimed head shots: a single shot that rolls damage (not autofire, not suppressive)
+  const ld = cardLoaded(w, act), loadedType = ld.type;
+  // no head shots: Explosive ammo, and area attacks (shells, grenades, rockets)
+  const noAim = !!(loadedType && window.CPCombat.ammoInfo(loadedType)?.rules.noAimed) || !!mapAreaKind(ld);
+  const canAim = !w.auto && mapHasDamage(w) && !noAim;
+  const head = !!(act && app.aimHead && canAim);
+  const atk = head ? (n => `${n >= 0 ? '+' : ''}${n}`)((parseInt(w.atk, 10) || 0) - 8) : w.atk;
+  return `<div class="bm-weapon">
+      <div class="bm-weapon-name">${escapeHtml(w.name || 'Weapon')}${w.mode && !(act && modes.length) ? ` <em>${escapeHtml(w.mode)}</em>` : ''}</div>
+      ${w.skill ? `<div class="bm-weapon-skill">${escapeHtml(w.skill)}</div>` : ''}
+      ${act && modes.length ? `<div class="wpn-tabs mb-2" role="group" aria-label="Firing mode">${modes.map((md, k) =>
+        `<button type="button" class="wpn-tab ${k === (w.modeIdx || 0) ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${k === (w.modeIdx || 0)}" onclick="mapWeaponMode('${tid}', ${act.index}, ${k})" ${off || (aiming || waiting ? 'disabled' : '')}>${escapeHtml(md.label || `Mode ${k + 1}`)}</button>`).join('')}</div>` : ''}
+      <div class="bm-weapon-stats">${stat('ATK', atk)}${stat(w.auto && w.mult ? `DMG ×${w.mult}` : 'DMG', w.dmg)}${stat('ROF', w.rof)}${w.melee ? stat('REACH', `${w.reach || 2} M`) : stat('MAG', w.mag)}</div>
+      ${act && w.ammo === true && act.choices ? mapAmmoSelectHtml(act, aiming || waiting) : ''}
+      ${act && (w.ammo === true || w.melee) ? `<div class="grid ${w.melee ? 'grid-cols-1' : 'grid-cols-[minmax(0,1fr)_auto]'} gap-1.5 mt-2">
+        <!-- FIRE with its HEAD switch attached: one control, the switch on the left, FIRE's cut corner closing it off -->
+        <div class="flex items-stretch gap-0.5 min-w-0" role="group" aria-label="${w.melee ? 'Attack' : 'Fire'}">
+          <button type="button" role="switch" aria-checked="${head}" onclick="toggleAimHead()"
+            class="wpn-tab ${head ? 'btn-red' : 'btn-outline'} flex shrink-0 items-center gap-1.5 px-2 text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed"
+            title="Aimed shot at the head: −8 to hit, damage through the armour doubled" ${canAim && !off && !waiting && !aiming ? '' : 'disabled'}>
+            <span class="block w-2.5 h-2.5 border-[1.5px] border-solid border-current ${head ? 'bg-white' : ''}" aria-hidden="true"></span>HEAD
+          </button>
+          <button type="button" class="btn-red flex-1 min-w-0 disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponFire('${tid}', ${act.index})" aria-pressed="${aiming}" ${off || (waiting ? 'disabled' : '')}>${aiming ? 'CANCEL' : waiting ? 'WAITING' : w.melee ? 'ATTACK' : 'FIRE'}</button>
+        </div>
+        ${w.melee ? '' : `<button type="button" class="btn-outline px-3 disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponAmmo('${tid}', ${act.index}, 'reload')" ${off || (aiming ? 'disabled' : '')}>RELOAD</button>`}
+      </div>` : ''}
+    </div>`;
+}
+// which ammo is in the magazine; picking one swaps it in and fills up. choices: { loaded, opts: [{ k, label }] }
+function mapAmmoSelectHtml(act, busy) {
+  const c = act.choices, opts = Array.isArray(c.opts) ? c.opts : [];
+  const off = app.cached || app.ammoBusy || busy;
+  const listed = opts.some(o => o.k === c.loaded);
+  return `<label class="f-field mt-2"><span class="f-label">Ammo</span><select class="field-input" aria-label="Ammo to load" onchange="mapWeaponLoad('${escapeHtml(act.tokenId)}', ${act.index}, this.value)" ${off || !opts.length ? 'disabled' : ''}>
+      ${listed ? '' : `<option value="" selected disabled>${opts.length ? 'Select ammo...' : 'No ammo in storage'}</option>`}
+      ${opts.map(o => `<option value="${escapeHtml(o.k)}" ${o.k === c.loaded ? 'selected' : ''}>${escapeHtml(o.label || o.k)}</option>`).join('')}
+    </select></label>`;
+}
+
+// a map tool button (MOVE, RULER, WALL...): the same tabs as the weapon card's firing modes
+function mapToolButtonHtml(key, label, on, onclick) {
+  return `<button type="button" class="wpn-tab ${on ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px]" data-tool="${key}" aria-pressed="${on}" onclick="${onclick}">${label}</button>`;
+}
+
+// ---- Firing a map weapon (the same in both portals) ----
+// FIRE aims: the next click on another character, NPC or cover square is the target (right click or Escape
+// cancels); HEAD aims the next single shot at the head; RELOAD, the ammo select and the mode tabs change the
+// magazine. The server rolls and pays for everything. Each portal plugs in its own side with setMapWeaponHost:
+//   weapon(tokenId, index)        the weapon card that token fires with (or null)
+//   call(tokenId, index, params)  its RPC ({ p_action, p_target, p_aim, p_ammo, p_mode }) -> { data, error }
+//   done(tokenId, index, data)    take in the answer (the weapon's new card, a shot, ...)
+//   redraw()                      redraw the map's tools and side panel
+//   changed(shot)                 something others should hear about changed
+//   waitingFor(shot)              who a pending shot waits on, for the toast
+let mapWeaponHost = null;
+function setMapWeaponHost(host) { mapWeaponHost = host; }
+const mapHasDamage = w => /\d+\s*d\s*\d+/i.test(String(w && w.dmg || ''));
+function toggleAimHead() { app.aimHead = !app.aimHead; mapWeaponHost.redraw(); }
+function mapWeaponFire(tokenId, index) {
+  if (!app.bm || app.cached || app.ammoBusy) return;
+  if (app.aim) { stopMapAim(); return; }
+  const w = mapWeaponHost.weapon(tokenId, index); if (!w) return;
+  if (/^0\//.test(String(w.mag || ''))) { showToast('Magazine empty. Reload first.', true); return; }
+  // a mode with no damage (suppressive fire) isn't fired at anyone: spend the rounds now
+  if (!mapHasDamage(w)) { mapWeaponAmmo(tokenId, index, 'fire', null); return; }
+  app.aim = { tokenId, index, prevTool: app.bm.tool(), area: mapAreaKind(mapWeaponHost.loaded ? mapWeaponHost.loaded(tokenId, index) : null) };
+  app.bm.setTool('target');
+  mapWeaponHost.redraw();
+}
+function showAimTip(e) {
+  const tip = document.getElementById('aimTip'); if (!tip) return;
+  const on = !!(app.aim && e && e.pointerType === 'mouse');
+  // the aim line follows the pointer (a touch screen shows none: there's no hover)
+  if (app.bm) {
+    // melee has no line to draw: it's whoever is in reach
+    const shooter = on && !mapWeaponHost.weapon(app.aim.tokenId, app.aim.index)?.melee && app.bm.data().tokens.find(t => t.id === app.aim.tokenId);
+    const p = on && (app.aim.place ? placeClamp(app.aim.place, app.bm.cellAt(e)) : app.bm.cellAt(e)), d = app.bm.data();
+    const from = shooter && (app.aim.place ? placeAimedAt(app.aim.place) : null) || (shooter && Battlemap.eyeOf(d, shooter));
+    // the line runs eyes to eyes, so it stops where height (a roof, cover) really blocks it
+    const there = shooter && !app.aim.area && d.tokens.find(t => t.id !== shooter.id && (t.kind === 'pc' || t.kind === 'npc') && !t.hidden && (b => b.x === p.x && b.y === p.y)(Battlemap.posOf(t, d.playerPos)));
+    const to = there ? Battlemap.eyeOf(d, there) : p;
+    app.bm.setAim(shooter && p.x >= 0 && p.y >= 0 && p.x < d.cols && p.y < d.rows ? { from, to, area: app.aim.area, shooterId: shooter.id } : null);
+  }
+  tip.classList.toggle('hidden', !on); tip.classList.toggle('flex', on);
+  if (on) {
+    tip.style.left = `${e.clientX + 16}px`; tip.style.top = `${e.clientY + 18}px`;
+    document.getElementById('aimRange').textContent = aimRangeText(e);
+    const w = app.aim.place ? null : mapWeaponHost.weapon(app.aim.tokenId, app.aim.index);
+    document.getElementById('aimTipAct').textContent = app.aim.place ? 'PLACE' : w && w.melee ? 'ATTACK' : 'FIRE';
+  }
+}
+// distance from the shooter to the square under the pointer, and the DV there (the same tables the server rolls against)
+function aimRangeText(e) {
+  const bm = app.bm, aim = app.aim; if (!bm || !aim) return '';
+  const data = bm.data(), shooter = data.tokens.find(t => t.id === aim.tokenId);
+  if (aim.place) {   // a missed explosive: how far from where it was aimed, and who it catches there
+    const p = placeClamp(aim.place, bm.cellAt(e)), at = placeAimedAt(aim.place); if (!shooter || !at || p.x < 0 || p.y < 0 || p.x >= data.cols || p.y >= data.rows) return '';
+    return `${2 * Battlemap.distance(at, p)} M OFF · ${Battlemap.areaOf(data, 'blast', Battlemap.posOf(shooter, data.playerPos), p, shooter.id).tokens.length} CAUGHT`;
+  }
+  const w = mapWeaponHost.weapon(aim.tokenId, aim.index); if (!shooter || !w) return '';
+  const p = bm.cellAt(e), from = Battlemap.posOf(shooter, data.playerPos);
+  if (p.x < 0 || p.y < 0 || p.x >= data.cols || p.y >= data.rows) return '';
+  // eyes to eyes: a character or NPC on that square, or the ground there; height counts like a diagonal (a square is 2 m/yds)
+  const fe = Battlemap.eyeOf(data, shooter);
+  const there = data.tokens.find(t => t.id !== shooter.id && (t.kind === 'pc' || t.kind === 'npc') && !t.hidden && (b => b.x === p.x && b.y === p.y)(Battlemap.posOf(t, data.playerPos)));
+  const te = there ? Battlemap.eyeOf(data, there) : { x: p.x, y: p.y, z: Battlemap.groundAt(data, p) + 1 };
+  const m = 2 * Battlemap.dist3(fe, te), dz = te.z - fe.z;
+  const updown = dz > 0 ? ` · ${dz} M UP` : dz < 0 ? ` · ${-dz} M DOWN` : '';
+  const blocked = b => `${m} M${updown} · ${b.kind === 'wall' ? 'NO LINE OF SIGHT' : b.kind === 'terrain' ? 'HIGHER GROUND IN THE WAY' : 'BEHIND COVER'}`;
+  if (aim.area) {
+    const A = Battlemap.areaOf(data, aim.area, from, p, shooter.id), caught = `${A.tokens.length} CAUGHT`;
+    if (aim.area === 'shell') return `SHELLS · DV 13 · ${caught}`;
+    const ground = { x: p.x, y: p.y, z: Battlemap.groundAt(data, p) + 1 }, mb = 2 * Battlemap.dist3({ x: fe.x, y: fe.y, z: fe.z - 1 }, { x: p.x, y: p.y, z: ground.z - 1 });
+    const b = Battlemap.losBlock(data, fe, ground);
+    const ud = ground.z - fe.z > 0 ? ` · ${ground.z - fe.z} M UP` : ground.z - fe.z < 0 ? ` · ${fe.z - ground.z} M DOWN` : '';
+    if (b) return `${mb} M${ud} · ${b.kind === 'wall' ? 'NO LINE OF SIGHT' : b.kind === 'terrain' ? 'HIGHER GROUND IN THE WAY' : 'BEHIND COVER'}`;
+    const dvb = w.table ? window.CPCombat.singleDv(w.table, mb) : null;
+    return dvb == null ? `${mb} M${ud} · ${w.table ? 'OUT OF RANGE' : 'NO RANGE TABLE'}` : `${mb} M${ud} · DV ${dvb} · ${caught}`;
+  }
+  const blk = Battlemap.losBlock(data, fe, te);
+  if (blk) return blocked(blk);
+  if (w.melee) return m <= (w.reach || 2) ? `${m} M${updown} · IN REACH` : `${m} M${updown} · OUT OF REACH`;
+  const C = window.CPCombat;
+  if (w.auto ? !w.autoType : !w.table) return `${m} M${updown} · NO RANGE TABLE`;
+  const dv = w.auto ? C.autofireDv(w.autoType, m) : C.singleDv(w.table, m);
+  return dv == null ? `${m} M${updown} · OUT OF RANGE` : `${m} M${updown} · DV ${dv}${!w.auto && m >= 51 && w.atkFar ? ` · +${w.atkFar} ATK` : ''}`;
+}
+// leave aiming; keepTool: the caller is switching to another tool itself
+function stopMapAim(keepTool) {
+  if (!app.aim) return;
+  const prev = app.aim.prevTool; app.aim = null;
+  if (app.bm) app.bm.setAim(null);
+  showAimTip(null);
+  if (app.bm && !keepTool) app.bm.setTool(prev && prev !== 'target' ? prev : 'select');
+  mapWeaponHost.redraw();
+}
+function mapCanTarget(t) {
+  return !!(app.aim && !app.cached && t && t.id !== app.aim.tokenId && (t.kind === 'pc' || t.kind === 'npc'));
+}
+// the map's targeting options for Battlemap.create (tokens and cover squares)
+function mapTargetOptions() {
+  return {
+    canTarget: t => mapCanTarget(t),
+    onTarget: t => { const aim = app.aim; if (!aim || !mapCanTarget(t)) return; stopMapAim(); mapWeaponAmmo(aim.tokenId, aim.index, 'fire', t.id); },
+    // cover squares can be shot too (always hit, damage off their HP)
+    canTargetCell: () => !!(app.aim && !app.cached && !app.aim.area && !mapWeaponHost.weapon(app.aim.tokenId, app.aim.index)?.melee),
+    // an area attack: any square, clicked, fires it (shells face it; an explosive goes off there)
+    areaAim: () => !!(app.aim && app.aim.area && !app.cached),
+    onTargetArea: p => {
+      const aim = app.aim; if (!aim || !app.bm) return;
+      if (aim.place) { const q = placeClamp(aim.place, p); stopMapAim(); placeBlast(aim.place, q); return; }
+      const d = app.bm.data(), shooter = d.tokens.find(t => t.id === aim.tokenId); if (!shooter) return;
+      const from = Battlemap.posOf(shooter, d.playerPos);
+      if (aim.area === 'shell' && p.x === from.x && p.y === from.y) return;   // no facing from your own square
+      const spec = aim.area === 'shell' ? `area:${Battlemap.dirTo(from, p).join(',')}` : `blast:${p.x},${p.y}`;
+      stopMapAim(); mapWeaponAmmo(aim.tokenId, aim.index, 'fire', spec);
+    },
+    onTargetCell: k => { const aim = app.aim; if (!aim) return; stopMapAim(); mapWeaponAmmo(aim.tokenId, aim.index, 'fire', `cell:${k}`); }
+  };
+}
+// the cursor tag follows the pointer over the map while aiming
+function mapAimTipOn(host) {
+  app.aim = null; showAimTip(null);
+  host.onpointermove = e => { if (app.aim) showAimTip(e); };
+  host.onpointerleave = () => showAimTip(null);
+}
+function mapWeaponLoad(tokenId, index, key) { if (key) mapWeaponAmmo(tokenId, index, 'load', null, key); }
+function mapWeaponMode(tokenId, index, k) {
+  const w = mapWeaponHost.weapon(tokenId, index);
+  if (w && !app.aim && (w.modeIdx || 0) !== k) mapWeaponAmmo(tokenId, index, 'mode', null, null, k);
+}
+async function mapWeaponAmmo(tokenId, index, action, target, ammo, mode) {
+  if (app.cached || app.ammoBusy) return;
+  const w = mapWeaponHost.weapon(tokenId, index); if (!w) return;
+  app.ammoBusy = true; mapWeaponHost.redraw();
+  let data = null, error = null;
+  try {
+    ({ data, error } = await mapWeaponHost.call(tokenId, index, { p_action: action, p_target: target || null,
+      p_aim: target && !/^(cell|area|blast):/.test(String(target)) && app.aimHead && !w.auto ? 'head' : null,
+      p_ammo: ammo || null, p_mode: Number.isInteger(mode) ? mode : null }));
+  } catch (e) { error = { message: String(e?.message || e) }; }
+  app.ammoBusy = false;
+  if (error) { mapWeaponHost.redraw(); showToast(errText(error), true); return; }
+  data = data || {};
+  const shot = data.attack || null;
+  (Array.isArray(data.attacks) ? data.attacks : []).forEach(a => { shotSeen[a.id] = a.status; });
+  if (shot) { shotSeen[shot.id] = shot.status; app.aimHead = false; }   // an aimed shot is one shot: HEAD switches off
+  await mapWeaponHost.done(tokenId, index, data);
+  mapWeaponHost.redraw();
+  if (data.area) showToast(areaOutcomeText(data));
+  else if (shot) showToast(shot.status === 'pending' ? `${shot.loc === 'head' ? 'Aimed at the head. ' : ''}Waiting for ${mapWeaponHost.waitingFor(shot)}.` : shotOutcomeText(shot));
+  else if (data.msg) showToast(data.msg);
+  if (data.changed || shot) mapWeaponHost.changed(shot);
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && app.aim) { e.preventDefault(); stopMapAim(); } });
+// right click cancels aiming (and doesn't open the browser menu while aiming)
+document.addEventListener('contextmenu', e => { if (app.aim) { e.preventDefault(); stopMapAim(); } });
+
+// ---------- Initiative: the order on the map, rolled by the server; the GM moves the turn marker by hand ----------
+// The page says where the order is and how to send an action:
+//   setInitHost({ gm, data(), act(action, token) -> { data, error }, set(data), redraw() })
+let initHost = null;
+function setInitHost(host) { initHost = host; }
+// the panel's body, or '' when there's nobody to order
+function initiativeHtml() {
+  const init = initHost && initHost.data(), gm = initHost && initHost.gm;
+  const list = init && Array.isArray(init.entries) ? init.entries : [];
+  if (!list.length) return '';
+  const busy = app.initBusy || app.cached;
+  // the current turn on top, then the turns after it, looping round to the top of the order; unrolled at the bottom
+  const rolled = list.filter(e => e.total != null), unrolled = list.filter(e => e.total == null);
+  const at = Math.max(0, rolled.findIndex(e => e.token === init.current));
+  const shown = rolled.slice(at).concat(rolled.slice(0, at), unrolled);
+  const wrapAt = at > 0 ? rolled[0].token : null;   // where the order starts again
+  const rows = shown.map(e => {
+    const cur = e.token === init.current, rolled = e.total != null;
+    const kind = e.mine ? 'You' : e.kind === 'pc' ? 'Player' : 'NPC';
+    const how = rolled && (gm || e.mine) ? ` · INIT ${e.base} + ${shotDice(e.dice)}` : '';
+    const roll = !rolled && (gm || e.mine)
+      ? `<button type="button" class="${gm ? 'btn-outline' : 'btn-red'} px-2 py-[3px] text-[11px]" onclick="initAct('roll', '${escapeHtml(e.token)}')" ${busy ? 'disabled' : ''}>ROLL</button>` : '';
+    return `<li class="flex items-center gap-2 py-1.5 px-1.5${cur ? ' bg-netred-tint shadow-[inset_3px_0_0_#b20000]' : ''}${e.token === wrapAt ? ' !border-t-2 !border-netred-crimson' : ''}"${cur ? ' aria-current="true"' : ''}>
+        <span class="w-3 text-netred-crimson text-[11px] font-black" aria-hidden="true">${cur ? '&#9654;' : ''}</span>
+        <span class="flex-1 min-w-0"><span class="block text-[12px] font-black uppercase truncate">${escapeHtml(e.name)}${e.hidden ? ' <span class="text-netred-muted">· hidden</span>' : ''}</span>
+        <span class="block text-[11px] text-netred-muted">${kind}${how}</span></span>
+        ${roll}
+        <span class="w-8 text-right text-[16px] font-black ${rolled ? 'text-netred-crimson' : 'text-netred-muted'}">${rolled ? e.total : '\u2014'}</span>
+      </li>`;
+  }).join('');
+  const anyRolled = list.some(e => e.total != null), npcsLeft = list.some(e => e.kind === 'npc' && e.total == null);
+  const btn = (cls, action, label, on) => `<button type="button" class="${cls} flex-1" onclick="initAct('${action}')" ${busy || !on ? 'disabled' : ''}>${label}</button>`;
+  return `<ul class="m-0 p-0 list-none divide-y divide-gray-300 h-[236px] overflow-y-auto pr-1" data-scroll="init:${escapeHtml(init.current || '')}">${rows}</ul>${gm ? `
+    <div class="flex gap-1.5 pt-2 border-0 border-t border-solid border-gray-300">${btn('btn-outline', 'back', 'BACK', anyRolled)}${btn('btn-red', 'next', 'NEXT', anyRolled)}</div>
+    <div class="flex gap-1.5">${btn('btn-outline', 'roll_npcs', 'ROLL NPCS', npcsLeft)}${btn('btn-outline', 'clear', 'CLEAR', anyRolled)}</div>` : ''}`;
+}
+async function initAct(action, token) {
+  if (!initHost || app.initBusy || app.cached) return;
+  app.initBusy = true; initHost.redraw();
+  let data = null, error = null;
+  try { ({ data, error } = await initHost.act(action, token || null)); }
+  catch (e) { error = { message: String(e?.message || e) }; }
+  app.initBusy = false;
+  if (error) showToast(errText(error), true);
+  else if (data) initHost.set(data);
+  initHost.redraw();
+}
+
+// ---------- A rolled shot's card: Luck after the roll (the shooter on the attack, the dodger on the dodge), and the
+// GM taking it back (REVERSE: damage off, rounds and Luck back) or out of the list (DELETE) ----------
+function rollCardActions(a) {
+  if (!a) return null;
+  const rolled = a.status === 'resolved' && a.targetKind !== 'cover' && !volleyRow(a);
+  const act = { atk: rolled && !!a.iShoot, def: rolled && !!a.iDefend && a.choice === 'dodge',
+                reverse: !!(rollHost && rollHost.gm) && a.status === 'resolved', del: !!(rollHost && rollHost.gm) && a.status !== 'pending' };
+  return act.atk || act.def || act.reverse || act.del ? act : null;
+}
+let rollCardId = null;
+function openRollCard(id) {
+  const a = shotById[id], act = rollCardActions(a); if (!act || app.cached) return;
+  rollCardId = id;
+  const luckRow = (side, label) => `<div class="grid grid-cols-[minmax(0,1fr)_64px_auto] items-center gap-2">
+      <span class="f-label m-0">${label}</span>
+      <input type="number" id="rcLuck_${side}" class="field-input text-center font-black" min="1" max="10" value="1" aria-label="${label}: points">
+      <button type="button" class="btn-red disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="spendShotLuck('${side}')">SPEND</button>
+    </div>`;
+  document.getElementById('rollCardBody').innerHTML = `
+    <div>
+      <div id="rollCardTitle" class="text-[15px] font-black uppercase text-netred-ink">${escapeHtml(a.attacker)} → ${escapeHtml(a.target)}</div>
+      <div class="text-[12px] font-bold text-netred-muted mt-0.5">${escapeHtml([a.weapon, a.dmg].filter(Boolean).join(' · '))}</div>
+      <div class="text-[12px] text-netred-ink mt-1">${escapeHtml(shotResultText(a))}</div>
+    </div>
+    ${act.atk ? luckRow('atk', 'LUCK ON THE ATTACK') : ''}
+    ${act.def ? luckRow('def', `LUCK ON THE ${defenceWord(a) === 'EVADE' ? 'EVADE' : 'DODGE'}`) : ''}
+    ${act.reverse || act.del ? `<div class="grid ${act.reverse && act.del ? 'grid-cols-2' : 'grid-cols-1'} gap-2 pt-3 border-0 border-t border-solid border-gray-300">
+      ${act.reverse ? '<button type="button" class="btn-outline w-full" onclick="reverseShot()">REVERSE</button>' : ''}
+      ${act.del ? '<button type="button" class="btn-dark w-full" onclick="deleteShot()">DELETE</button>' : ''}
+    </div>` : ''}
+    <button type="button" class="btn-outline w-full" onclick="closeRollCard()">CLOSE</button>`;
+  const card = document.getElementById('rollCard'); card.classList.remove('hidden'); card.classList.add('flex');
+  setTimeout(() => document.getElementById('rollCardBox')?.focus(), 0);
+}
+function closeRollCard() {
+  rollCardId = null;
+  const card = document.getElementById('rollCard'); if (card) { card.classList.add('hidden'); card.classList.remove('flex'); }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && rollCardId) closeRollCard(); });
+// one call for the card's buttons; after it, the lists and anything the roll changed are fetched again
+// ---- A missed explosive (GM only): it still goes off, wherever the GM puts it ----
+// PLACE IT aims like a grenade, the field following the pointer from the square it was aimed at; the click sets it off there
+const placeAimedAt = id => { const a = shotById[id], m = /^(\d+),(\d+)$/.exec(String(a && a.aimed || '')); return m ? { x: Number(m[1]), y: Number(m[2]) } : null; };
+// it lands somewhere in the area it was aimed at (the 5 x 5 around that square): a square outside is pulled back to its edge
+const PLACE_REACH = 2;
+function placeClamp(id, p) {
+  const at = placeAimedAt(id); if (!at || !p) return p;
+  return { x: Math.max(at.x - PLACE_REACH, Math.min(at.x + PLACE_REACH, p.x)), y: Math.max(at.y - PLACE_REACH, Math.min(at.y + PLACE_REACH, p.y)) };
+}
+function placeBlastHtml(a) {
+  const on = !!(app.aim && app.aim.place === a.id);
+  return `<div class="text-[12px] text-netred-ink"><b>${escapeHtml(a.attacker)}</b> · ${escapeHtml(a.weapon)}</div>
+    <div class="text-[11px] text-netred-muted">MISSED: ${a.atkTotal} vs DV ${a.dv}${a.ammo && a.ammo !== 'Basic' ? ` · ${escapeHtml(a.ammo.toUpperCase())}` : ''}</div>
+    <button type="button" class="btn-red w-full mt-2 disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${on}" onclick="startBlastPlace('${escapeHtml(a.id)}')" ${app.rollBusy || app.cached ? 'disabled' : ''}>${on ? 'CANCEL' : 'PLACE IT'}</button>`;
+}
+function startBlastPlace(id) {
+  if (!app.bm || app.cached || app.rollBusy) return;
+  if (app.aim) { const was = app.aim.place; stopMapAim(); if (was === id) return; }
+  const a = shotById[id]; if (!a || !a.placing) return;
+  app.aim = { place: id, tokenId: a.attackerToken, index: null, prevTool: app.bm.tool(), area: 'blast' };
+  app.bm.setTool('target');
+  mapWeaponHost.redraw();
+}
+async function placeBlast(id, p) {
+  const data = await rollCardCall('campaign_blast_place', { p_attack_id: id, p_x: p.x, p_y: p.y }); if (!data) { mapWeaponHost.redraw(); return; }
+  const a = shotById[id]; if (a && data.attack) Object.assign(a, data.attack);
+  shotSeen[id] = 'resolved';   // this toast says it all
+  (Array.isArray(data.attacks) ? data.attacks : []).forEach(x => { shotSeen[x.id] = x.status; shotById[x.id] = x; });
+  showToast(areaOutcomeText({ msg: data.msg, area: { kind: 'blast', atkTotal: a ? a.atkTotal : '', dv: a ? a.dv : '', hit: false }, attacks: data.attacks }));
+  if (rollHost && rollHost.placed) await rollHost.placed(data);
+  shotsChanged();
+}
+async function rollCardCall(fn, args) {
+  if (app.rollBusy) return null;
+  app.rollBusy = true;
+  document.querySelectorAll('#rollCardBody button').forEach(b => { b.disabled = true; });
+  let data = null, error = null;
+  try { ({ data, error } = await app.client.rpc(fn, args)); } catch (e) { error = { message: String(e?.message || e) }; }
+  app.rollBusy = false;
+  document.querySelectorAll('#rollCardBody button').forEach(b => { b.disabled = false; });
+  if (error) { showToast(errText(error), true); return null; }
+  return data || {};
+}
+async function spendShotLuck(side) {
+  const a = shotById[rollCardId]; if (!a) return;
+  const n = Math.round(Number(document.getElementById(`rcLuck_${side}`)?.value) || 0);
+  if (n < 1 || n > 10) { showToast('Spend 1 to 10 Luck.', true); return; }
+  const data = await rollCardCall('campaign_attack_luck', { p_attack_id: a.id, p_side: side, p_points: n }); if (!data) return;
+  const b = data.attack || a;
+  shotById[b.id] = b; shotSeen[b.id] = b.status;
+  showToast(`Spent ${n} Luck (${data.luckLeft} left). ${shotResultText(b)}`);
+  closeRollCard();
+  if (rollHost && rollHost.attackChanged) await rollHost.attackChanged(b);
+  shotsChanged();
+}
+async function reverseShot() {
+  const a = shotById[rollCardId]; if (!a) return;
+  const data = await rollCardCall('campaign_attack_reverse', { p_attack_id: a.id }); if (!data) return;
+  showToast(`Reversed: ${a.attacker} → ${a.target}. Damage, rounds and Luck are back.`);
+  closeRollCard();
+  if (rollHost && rollHost.attackChanged) await rollHost.attackChanged(data.id ? data : a);
+  shotsChanged();
+}
+async function deleteShot() {
+  const a = shotById[rollCardId]; if (!a) return;
+  closeRollCard();
+  if (rollHost && rollHost.confirm && !(await rollHost.confirm('Delete this roll?', `${a.attacker} → ${a.target} leaves the list. Nothing it did is undone: REVERSE does that.`, 'DELETE'))) return;
+  const data = await rollCardCall('campaign_attack_delete', { p_attack_id: a.id }); if (!data) return;
+  delete shotById[a.id];
+  showToast('Roll deleted.');
+  shotsChanged();
+}
+
+// ---------- Other rolls on the map (Death Saves), and the ROLLS list that holds them with the shots ----------
+// The page says how to call the server: setRollHost({ call(fn, args) -> { data, error }, done(roll) })
+let rollHost = null;
+function setRollHost(host) { rollHost = host; }
+const rollSeen = {};
+let rollsPrimed = false;
+function rollResultText(r) {
+  if (r.kind === 'burn') return `${r.name} burns: ${r.roll} HP${r.target != null ? `, ${r.target} left` : ''}.`;
+  if (r.kind === 'fire_out') return `${r.name} is no longer on fire.`;
+  return `${r.name} Death Save: ${r.roll}${r.penalty ? ` + ${r.penalty}` : ''} = ${r.roll + (r.penalty || 0)} vs BODY ${r.target}${r.roll === 10 ? ' (a 10 always fails)' : ''}: ${r.success ? 'survives' : 'dies'}.`;
+}
+// a new roll by someone else: say so once
+function noteRolls(list) {
+  (list || []).forEach(r => { if (rollsPrimed && !rollSeen[r.id] && !r.byMe) showToast(rollResultText(r)); rollSeen[r.id] = true; });
+  rollsPrimed = true;
+}
+function rollItemHtml(r) {
+  if (r.kind === 'burn' || r.kind === 'fire_out') {
+    return `<li class="py-1.5 border-0 border-t border-solid border-gray-300 first:border-t-0 first:pt-0">
+      <div class="text-[12px] text-netred-ink"><b>${escapeHtml(r.name)}</b> · ${r.kind === 'burn' ? 'ON FIRE' : 'FIRE OUT'}</div>
+      <div class="text-[12px] font-black uppercase ${r.kind === 'burn' ? 'text-netred-crimson' : 'text-netred-muted'}">${r.kind === 'burn' ? `BURNS ${r.roll} HP${r.target != null ? ` <span class="font-bold">· ${r.target} LEFT</span>` : ''}` : 'PUT OUT'}</div>
+    </li>`;
+  }
+  return `<li class="py-1.5 border-0 border-t border-solid border-gray-300 first:border-t-0 first:pt-0">
+      <div class="text-[12px] text-netred-ink"><b>${escapeHtml(r.name)}</b> · DEATH SAVE</div>
+      <div class="text-[12px] font-black uppercase ${r.success ? 'text-netred-shared' : 'text-netred-crimson'}">${r.success ? 'SURVIVES' : 'DIES'} <span class="font-bold">${r.roll + (r.penalty || 0)} vs BODY ${r.target}</span></div>
+      <div class="text-[11px] text-netred-muted">d10 ${r.roll}${r.penalty ? ` + PENALTY ${r.penalty}` : ''}${r.roll === 10 ? ' · A 10 ALWAYS FAILS' : ''}</div>
+    </li>`;
+}
+// shots and other rolls, newest first, in one scrolling list
+function rollsListHtml(shots, rolls) {
+  const items = (shots || []).map(a => ({ at: String(a.at || ''), shot: a })).concat((rolls || []).map(r => ({ at: String(r.at || ''), roll: r })))
+    .sort((x, y) => y.at.localeCompare(x.at));
+  if (!items.length) return '<p class="empty-note">None yet.</p>';
+  return `<ul class="m-0 p-0 list-none h-[300px] overflow-y-auto pr-1" data-scroll="rolls">${items.map(x => x.shot ? shotItemHtml(x.shot) : rollItemHtml(x.roll)).join('')}</ul>`;
+}
+// someone on fire (Incendiary): BURN takes 2 HP off (the GM runs the turns), PUT OUT ends it
+function burningHtml(tokenId) {
+  const off = app.rollBusy || app.cached ? 'disabled' : '';
+  return `<div class="grid grid-cols-2 gap-2">
+      <button type="button" class="btn-red w-full" onclick="mapBurning('${escapeHtml(tokenId)}', 'burn')" ${off}>BURN −2 HP</button>
+      <button type="button" class="btn-outline w-full" onclick="mapBurning('${escapeHtml(tokenId)}', 'out')" ${off}>PUT OUT</button>
+    </div>`;
+}
+async function mapBurning(tokenId, action) {
+  if (!rollHost || app.rollBusy || app.cached) return;
+  app.rollBusy = true;
+  let data = null, error = null;
+  try { ({ data, error } = await rollHost.call('campaign_burning_act', { p_token: tokenId, p_action: action })); }
+  catch (e) { error = { message: String(e?.message || e) }; }
+  app.rollBusy = false;
+  if (error) { showToast(errText(error), true); rollHost.done(null); return; }
+  const r = data && data.roll;
+  if (r) { rollSeen[r.id] = true; showToast(rollResultText(r)); }
+  rollHost.done(r);
+}
+// ---- Elevation controls (both portals) ----
+// the VIEW control in the map toolbar: the height you view the map from, -30 to 30 m, with - and + either side
+const VIEW_MIN = -30, VIEW_MAX = 30;
+const zClampView = v => Math.max(VIEW_MIN, Math.min(VIEW_MAX, ELEV_STEP * Math.round((Number(v) || 0) / ELEV_STEP)));
+const viewControlHtml = (z, onStep) => `<span class="flex items-center gap-1.5" role="group" aria-label="View height">
+    <span class="text-[11px] font-black tracking-[.08em]">VIEW</span>
+    <button type="button" class="step-btn disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="${onStep}(-1)" aria-label="View from lower" ${z <= VIEW_MIN ? 'disabled' : ''}>&minus;</button>
+    <span class="field-input w-[64px] text-center font-black" data-view-value aria-live="polite">${z} M</span>
+    <button type="button" class="step-btn is-plus disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="${onStep}(1)" aria-label="View from higher" ${z >= VIEW_MAX ? 'disabled' : ''}>+</button>
+  </span>`;
+// elevation: the height the HEIGHT tool paints, and a token's height above the ground: 0 to 30 m, 2 m (a square) at a time
+const ELEV_MIN = -30, ELEV_MAX = 30, ELEV_STEP = 2;   // heights in metres: pits and basements below 0
+// each person's view height per map (map_view_get / map_view_set): read once when the map opens, saved a moment after the last change
+const mapViews = {}, mapViewTimers = {};
+const mapViewOf = mapId => mapViews[mapId] || 0;
+async function loadMapView(client, mapId) {
+  if (mapId in mapViews) return mapViews[mapId];
+  let data = null, error = null;
+  try { ({ data, error } = await client.rpc('map_view_get', { p_map_id: mapId })); } catch (e) { error = e; }
+  if (!error && !(mapId in mapViews)) mapViews[mapId] = zClampView(data);
+  return mapViewOf(mapId);
+}
+function setMapView(client, mapId, z) {
+  mapViews[mapId] = zClampView(z);
+  clearTimeout(mapViewTimers[mapId]);
+  mapViewTimers[mapId] = setTimeout(async () => {
+    let error = null;
+    try { ({ error } = await client.rpc('map_view_set', { p_map_id: mapId, p_z: mapViews[mapId] })); } catch (e) { error = { message: String(e?.message || e) }; }
+    if (error) showToast(errText(error), true);
+  }, 400);
+}
+const elevClamp = v => Math.max(ELEV_MIN, Math.min(ELEV_MAX, ELEV_STEP * Math.round((Number(v) || 0) / ELEV_STEP)));
+const elevStepperHtml = (value, onStep, label) => `<span class="flex items-center gap-1.5" role="group" aria-label="${label}">
+    <button type="button" class="step-btn disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="${onStep}(-${ELEV_STEP})" aria-label="${label}: lower" ${value <= ELEV_MIN ? 'disabled' : ''}>&minus;</button>
+    <span class="field-input flex-1 min-w-[56px] text-center font-black" aria-live="polite">${value} M</span>
+    <button type="button" class="step-btn is-plus disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="${onStep}(${ELEV_STEP})" aria-label="${label}: raise" ${value >= ELEV_MAX ? 'disabled' : ''}>+</button>
+  </span>`;
+// ---- Conditions on a token: Prone, Unconscious, and the injuries a failed resist gives for a minute ----
+// The GM turns Prone and Unconscious on and off and clears anything; a player can get their own character up (clear Prone).
+function tokenConditions(d, id) {
+  const c = d && d.conditions && d.conditions[id];
+  return { prone: !!(c && c.prone === true), unconscious: !!(c && c.unconscious === true), timed: c && Array.isArray(c.timed) ? c.timed : [] };
+}
+const hasConditions = c => c.prone || c.unconscious || c.timed.length > 0;
+// the panel's body; opts: { gm, mine } (mine: the viewer's own character). Empty for a player with nothing to show.
+function conditionsHtml(tokenId, d, opts) {
+  const c = tokenConditions(d, tokenId), gm = !!(opts && opts.gm), mine = !!(opts && opts.mine);
+  if (!gm && !hasConditions(c)) return '';
+  const off = app.rollBusy || app.cached ? 'disabled' : '', tid = escapeHtml(tokenId);
+  const row = (label, key, opts2) => `<div class="flex items-center justify-between gap-1.5 py-1 border-0 border-b border-solid border-gray-300 last:border-b-0">
+      <span class="text-[12px] font-black uppercase ${opts2.red ? 'text-netred-crimson' : 'text-netred-ink'}">${escapeHtml(label)}${opts2.sub ? ` <em class="not-italic font-bold text-netred-muted">· ${escapeHtml(opts2.sub)}</em>` : ''}</span>
+      ${opts2.clear ? `<button type="button" class="btn-remove-x disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapCondition('${tid}', 'clear', '${escapeHtml(key)}')" aria-label="Clear ${escapeHtml(label)}" ${off}>×</button>` : ''}
+    </div>`;
+  const list = [
+    c.prone ? row('Prone', 'prone', { clear: gm || mine }) : '',
+    c.unconscious ? row('Unconscious', 'unconscious', { clear: gm }) : '',
+    ...c.timed.map(x => row(x.name || x.injuryId, x.injuryId, { red: true, sub: '1 min', clear: gm }))
+  ].join('');
+  if (!gm) return `<div class="grid">${list}</div>`;
+  const toggle = (key, label, on) => `<button type="button" class="wpn-tab ${on ? 'btn-red' : 'btn-outline'} text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${on}" onclick="mapCondition('${tid}', 'toggle', '${key}')" ${off}>${label}</button>`;
+  return `${list ? `<div class="grid">${list}</div>` : '<p class="empty-note">None.</p>'}
+    <div class="grid grid-cols-2 gap-1.5 mt-2.5">${toggle('prone', 'PRONE', c.prone)}${toggle('unconscious', 'UNCONSCIOUS', c.unconscious)}</div>
+    <button type="button" class="btn-red w-full mt-1.5 text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapCondition('${tid}', 'clear_all')" ${hasConditions(c) && !off ? '' : 'disabled'}>CLEAR ALL</button>`;
+}
+async function mapCondition(tokenId, action, key) {
+  if (!rollHost || app.rollBusy || app.cached) return;
+  app.rollBusy = true;
+  let data = null, error = null;
+  try { ({ data, error } = await rollHost.call('campaign_condition_act', { p_token: tokenId, p_action: action, p_key: key || null })); }
+  catch (e) { error = { message: String(e?.message || e) }; }
+  app.rollBusy = false;
+  if (error) { showToast(errText(error), true); rollHost.done(null); return; }
+  if (rollHost.conditionsChanged) await rollHost.conditionsChanged(tokenId, data && data.conditions);
+  else rollHost.done(null);
+}
+// a Mortally Wounded character or NPC: the Death Save button
+function deathSaveHtml(tokenId, hp, hpMax) {
+  if (!(Number(hpMax) > 0) || Number(hp) > 0) return '';
+  return `<button type="button" class="btn-red w-full" onclick="mapDeathSave('${escapeHtml(tokenId)}')" ${app.rollBusy || app.cached ? 'disabled' : ''}>DEATH SAVE</button>`;
+}
+async function mapDeathSave(tokenId) {
+  if (!rollHost || app.rollBusy || app.cached) return;
+  app.rollBusy = true;
+  let data = null, error = null;
+  try { ({ data, error } = await rollHost.call('campaign_death_save', { p_token: tokenId })); }
+  catch (e) { error = { message: String(e?.message || e) }; }
+  app.rollBusy = false;
+  if (error) { showToast(errText(error), true); rollHost.done(null); return; }
+  const r = data && data.roll;
+  if (r) { rollSeen[r.id] = true; showToast(rollResultText(r), !r.success); }
+  rollHost.done(r);
+}

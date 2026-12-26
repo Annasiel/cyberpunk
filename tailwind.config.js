@@ -1,11 +1,11 @@
-// Colours that change in dark mode point at CSS variables (RGB channels), set in styles.css for light mode
-// and in dark-mode.css under html.theme-dark. Utilities in the markup therefore follow the theme by themselves.
+// Colours that change in dark mode point at CSS variables (RGB channels), set in css/styles.css for light mode
+// and in css/dark-mode.css under html.theme-dark. Utilities in the markup therefore follow the theme by themselves.
 const v = (name) => `rgb(var(--c-${name}) / <alpha-value>)`;
 module.exports = {
   // dark: variants follow the site's theme switch (html.theme-dark)
   darkMode: ['selector', '.theme-dark'],
-  // the pages, and the shared scripts that draw markup (portal.js, battlemap.js)
-  content: ['./**/*.html', './*.js', '!./tailwind.config.js', '!./node_modules/**'],
+  // the pages, and the shared scripts that draw markup (js/portal.js, js/battlemap.js)
+  content: ['./**/*.html', './js/*.js', '!./node_modules/**'],
   theme: {
     extend: {
       fontFamily: { mono: ['"Courier New"', 'Courier', 'monospace'] },
