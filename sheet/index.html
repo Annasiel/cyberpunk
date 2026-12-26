@@ -6646,7 +6646,9 @@
             atk: document.getElementById(`weaponAtk_${idx}`)?.textContent || '',
             dmg: String(mode.dmg || w.dmg || '').slice(0, 20),
             rof: String(mode.rof ?? w.rof ?? '').slice(0, 6),
-            mag: magMax > 0 ? `${Number(mag.magCurr) || 0}/${magMax}` : ''
+            mag: magMax > 0 ? `${Number(mag.magCurr) || 0}/${magMax}` : '',
+            i: idx,                // which weapon on the sheet, so the map can fire / reload it
+            ammo: usesAmmo(w)
           };
         }).filter(Boolean).slice(0, 20);
         if (JSON.stringify(state.mapWeapons || []) !== JSON.stringify(summary)) { state.mapWeapons = summary; scheduleLocalSave(); }

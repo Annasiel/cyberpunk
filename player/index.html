@@ -501,13 +501,20 @@
     // Side box: your character's weapon (pick which one shows), and the weapons the rest of the party are showing
     const pcTokens = map => (map.tokens || []).filter(t => t.kind === 'pc');
     function playerMapHasSide(map) { return pcTokens(map).length > 0; }
-    function mapWeaponHtml(w) {
+    // act: { tokenId, index } for the player's own weapon, which gets FIRE / RELOAD
+    function mapWeaponHtml(w, act) {
       if (!w) return '<p class="bm-weapon-none">No weapons on the sheet.</p>';
+      const off = app.cached || app.ammoBusy ? 'disabled' : '';
+      const call = a => `mapWeaponAmmo('${escapeHtml(act.tokenId)}', ${act.index}, '${a}')`;
       const stat = (label, v) => `<div class="bm-weapon-stat"><span>${label}</span><b>${escapeHtml(String(v || '\u2014'))}</b></div>`;
       return `<div class="bm-weapon">
           <div class="bm-weapon-name">${escapeHtml(w.name || 'Weapon')}${w.mode ? ` <em>${escapeHtml(w.mode)}</em>` : ''}</div>
           ${w.skill ? `<div class="bm-weapon-skill">${escapeHtml(w.skill)}</div>` : ''}
           <div class="bm-weapon-stats">${stat('ATK', w.atk)}${stat('DMG', w.dmg)}${stat('ROF', w.rof)}${stat('MAG', w.mag)}</div>
+          ${act && w.ammo === true ? `<div class="grid grid-cols-2 gap-1.5 mt-2">
+            <button type="button" class="btn-red w-full" onclick="${call('fire')}" ${off}>FIRE</button>
+            <button type="button" class="btn-outline w-full" onclick="${call('reload')}" ${off}>RELOAD</button>
+          </div>` : ''}
         </div>`;
     }
     function renderPlayerMapSide(map) {
@@ -523,7 +530,7 @@
         const select = list.length > 1
           ? `<label class="f-field"><span class="f-label">Showing</span><select class="field-input" aria-label="Weapon showing on the map" onchange="pickMapWeapon('${escapeHtml(t.id)}', this.value)" ${app.cached ? 'disabled' : ''}>${list.map((w, i) => `<option value="${i}" ${i === pick ? 'selected' : ''}>${escapeHtml(w.name || 'Weapon')}${w.mode ? ` (${escapeHtml(w.mode)})` : ''}</option>`).join('')}</select></label>`
           : '';
-        return panel(mine.length > 1 ? `WEAPON · ${escapeHtml(nameOf(t))}` : 'YOUR WEAPON', select + mapWeaponHtml(t.weapon || list[pick]));
+        return panel(mine.length > 1 ? `WEAPON · ${escapeHtml(nameOf(t))}` : 'YOUR WEAPON', select + mapWeaponHtml(t.weapon || list[pick], list[pick] ? { tokenId: t.id, index: pick } : null));
       }).join('') + (others.length ? panel('PARTY', `<ul class="bm-party-weapons">${others.map(t => `<li><b>${escapeHtml(nameOf(t))}</b><span>${t.weapon ? `${escapeHtml(t.weapon.name || 'Weapon')}${t.weapon.atk ? ` · ${escapeHtml(t.weapon.atk)}` : ''}` : '\u2014'}</span></li>`).join('')}</ul>`) : '');
       if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
     }
@@ -545,6 +552,27 @@
       }
       app.viewSig = ''; // our own copy changed; take the next load as new
       try { if (app.liveChannel) Promise.resolve(app.liveChannel.send({ type: 'broadcast', event: 'changed', payload: { map: true } })).catch(() => {}); } catch (_) { /* the 8s check covers it */ }
+    }
+    // FIRE / RELOAD: changes the magazine on the player's own sheet (the open sheet follows along)
+    async function mapWeaponAmmo(tokenId, index, action) {
+      const map = app.view && app.view.map; if (!map || app.cached || app.ammoBusy) return;
+      const t = (map.tokens || []).find(x => x.id === tokenId); if (!t || !Array.isArray(t.weapons) || !t.weapons[index]) return;
+      app.ammoBusy = true; renderPlayerMapSide(map);
+      let data = null, error = null;
+      try { ({ data, error } = await app.client.rpc('player_weapon_ammo', { p_campaign_id: app.selectedId, p_map_id: map.id, p_token_id: tokenId, p_index: index, p_action: action })); }
+      catch (e) { error = { message: String(e?.message || e) }; }
+      app.ammoBusy = false;
+      if (error) { renderPlayerMapSide(map); showToast(errText(error), true); return; }
+      if (data && data.mag) {
+        t.weapons[index] = Object.assign({}, t.weapons[index], { mag: data.mag });
+        if (t.weaponPick === index || !Number.isInteger(t.weaponPick)) t.weapon = t.weapons[index];
+      }
+      renderPlayerMapSide(map);
+      if (data && data.msg) showToast(data.msg);
+      if (data && data.changed) {
+        app.viewSig = ''; // our own copy changed; take the next load as new
+        try { if (app.liveChannel) Promise.resolve(app.liveChannel.send({ type: 'broadcast', event: 'changed', payload: { map: true } })).catch(() => {}); } catch (_) { /* the 8s check covers it */ }
+      }
     }
     function renderPlayerMapTools() {
       const el = document.getElementById('pmTools'); if (!el || !app.bm) return;
