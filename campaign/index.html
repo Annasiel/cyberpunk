@@ -688,7 +688,7 @@
       if (wasCached) renderDetail(); else renderTabBody();
       loadNpcCards();
       saveCache();
-      if (!error && mapItems().some(m => m.data.live === true)) loadMapAttacks();
+      if (!error && (app.tab === 'map' || mapItems().some(m => m.data.live === true))) loadMapAttacks();
     }
 
     function renderTopTabs() {
@@ -855,6 +855,7 @@
       loadMapView(app.client, m.id).then(() => { if (app.bm && app.bmFor === m.id) { app.bm.renderView(); renderMapTools(); } });
       renderMapBar(); renderMapTools(); renderMapSide();
       loadPartyHp();
+      loadMapAttacks();   // the shots, the order and the other rolls for this map, straight away
     }
     function renderMapBar() {
       const m = currentMap(); const el = document.getElementById('mapBarMeta');
@@ -1011,6 +1012,8 @@
     // an NPC's ammo: the canon types for the weapon's caliber (combat.js), and whatever is loaded now
     // a shotgun takes slugs or shells: both are listed, and loading one swaps the round (shells fire at an area)
     const SHOTGUN_ROUNDS = ['Shotgun Slug', 'Shotgun Shell'];
+    // HALF SP: the weapon's own switch; until it's set, on for melee weapons and Martial Arts (melee_kind on the server)
+    const npcHalfSp = w => typeof w.halfSp === 'boolean' ? w.halfSp : /^\s*(melee weapon|martial arts.*)\s*$/i.test(String(w.skill || ''));
     function npcAmmoChoices(w) {
       if (!w || !w.ammo) return null;
       if (SHOTGUN_ROUNDS.includes(w.caliber)) {
@@ -2151,6 +2154,7 @@
             <select class="field-input" data-f="weapons.${i}.quality" data-redraw="1" aria-label="Weapon quality">${opts([['', 'Standard'], ['poor', 'Poor'], ['excellent', 'Excellent']], w.quality)}</select>
             <select class="field-input" data-f="weapons.${i}.rangeTable" data-redraw="1" aria-label="Range table">${opts([['', fc.table && !w.rangeTable ? `Range: ${fc.table}` : 'Range table']].concat(Object.keys(C.SINGLE_DV).map(k => [k, k])), w.rangeTable)}</select>
             <label class="bm-check"><input type="checkbox" data-f="weapons.${i}.exotic" data-redraw="1" ${w.exotic === true ? 'checked' : ''} /> Exotic</label>
+            <label class="bm-check"><input type="checkbox" data-f="weapons.${i}.halfSp" data-redraw="1" ${npcHalfSp(w) ? 'checked' : ''} /> Half SP</label>
           </div>
           ${w.auto === true ? `<div class="grid grid-cols-[auto_minmax(0,1fr)] gap-1.5 items-center"><span class="text-[11px] font-black uppercase">Autofire</span>
             <select class="field-input" data-f="weapons.${i}.autoType" aria-label="Autofire type">${opts([['', `By type: ${fc.autoType || 'SMG'}`]].concat(C.AUTOFIRE_TYPES.map(k => [k, k])), w.autoType)}</select></div>` : ''}

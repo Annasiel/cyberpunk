@@ -3303,7 +3303,7 @@ html body.page-sheet input.f-num:not(#_#_#_#_#_#_#_#_#_#_#_#_) { padding-left: 0
 .bm-panel-body:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .field-input { width: 100%; padding: 3px 6px; font-size: 12px; }
 .bm-two:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .bm-check:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
-.bm-actions:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; justify-content: flex-end; }
+.bm-actions:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; justify-content: flex-end; gap: 6px; }
 .bm-link:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
 .bm-hpline:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .hp-bar { width: 100%; }
 .bm-add:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; gap: 6px; }

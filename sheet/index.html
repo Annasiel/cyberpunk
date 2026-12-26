@@ -6047,6 +6047,7 @@
             name: String(w.name || '').trim().slice(0, 80) || 'Weapon',
             melee: meleeKind(mode.skillId),   // melee weapons and Martial Arts count half the target's SP; Brawling doesn't
             reach: meleeKind(mode.skillId) ? meleeReach(w) : undefined,
+            halfSp: weaponHalfSp(w),   // counts half the target's SP (the weapon's HALF SP switch)
             mode: modes.length > 1 ? modeLabel(w, modes.indexOf(mode)) : '',
             skill: sk ? sk.name : '',
             atk: document.getElementById(`weaponAtk_${idx}`)?.textContent || '',
@@ -10698,6 +10699,9 @@
     const MELEE_KINDS = { melee_weapon: 'weapon', brawling: 'brawling' };
     // any Martial Arts form (martial_arts_<form>), or the old single skill
     const meleeKind = skillId => MELEE_KINDS[skillId] || (/^martial_arts(_|$)/.test(String(skillId || '')) ? 'martial' : null);
+    // HALF SP: a weapon's own switch; until it's set, on for melee weapons and Martial Arts
+    const halfSpByDefault = skillId => ['weapon', 'martial'].includes(meleeKind(skillId));
+    const weaponHalfSp = w => typeof w.halfSp === 'boolean' ? w.halfSp : halfSpByDefault(activeMode(w).skillId);
     // metres a melee weapon reaches: 2 (the next square), or the range its cyberware gives (Monowire: 6)
     function meleeReach(w) {
       const m = /(\d+)\s*m\b/i.exec(String((w.cwSource && getCwAdv(w.cwSource)?.range) || ''));
@@ -12261,6 +12265,8 @@
         if (['poor', 'excellent'].includes(v('wQuality'))) w.quality = v('wQuality'); else delete w.quality;
         if (v('wTable')) w.rangeTable = v('wTable'); else delete w.rangeTable;
         w.exotic = form.$('wExotic').checked; if (!w.exotic) delete w.exotic;
+        const half = form.$('wHalfSp');
+        if (half.dataset.set) w.halfSp = half.checked; else { delete w.halfSp; half.checked = weaponHalfSp(w); }
         w.dmg = v('wDmg');
         w.rof = Math.max(1, Number(v('wRof')) || 1);
         w.mod = Number(v('wMod')) || 0;
@@ -12288,7 +12294,10 @@
           { type: 'number', id: 'wMod', label: 'MOD', value: '0' },
           { type: 'number', id: 'wMag', label: 'MAG SIZE', min: 0, value: '0' }
         ] },
-        { type: 'checkbox', id: 'wExotic', label: 'Exotic weapon' },
+        { row: 'grid-cols-1 sm:grid-cols-2', fields: [
+          { type: 'checkbox', id: 'wExotic', label: 'Exotic weapon' },
+          { type: 'checkbox', id: 'wHalfSp', label: 'Half SP (counts half the target\'s armour)' }
+        ] },
         { group: `${FormModal.BOX} space-y-1.5`, id: 'wAttach', fields: [] },
         { group: `${FormModal.BOX} space-y-2`, id: 'wModes', fields: [] },
         { type: 'textarea', id: 'wNotes', label: 'NOTES', rows: 2 }
@@ -12308,6 +12317,11 @@
         set('wMod', String(Number(w.mod) || 0));
         set('wMag', String(Number(w.magMax) || 0));
         form.$('wExotic').checked = Boolean(w.exotic);
+        // HALF SP follows the skill (on for melee weapons) until it's switched by hand
+        const half = form.$('wHalfSp');
+        half.checked = weaponHalfSp(w);
+        if (typeof w.halfSp === 'boolean') half.dataset.set = '1'; else delete half.dataset.set;
+        half.oninput = () => { half.dataset.set = '1'; };
         set('wNotes', w.desc || '');
         weaponEditor.mi = Math.min(Number(w.mode) || 0, weaponModes(w).length - 1);
         weaponEditor.sig = null;

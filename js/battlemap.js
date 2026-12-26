@@ -79,9 +79,9 @@ function shotResultText(a) {
 }
 // what the defender rolled against: Evasion against melee, a dodge or the range DV against a shot
 const defenceWord = a => a.melee ? 'EVADE' : a.choice === 'dodge' ? 'DODGE' : a.area === 'blast' ? 'BLAST' : 'DV';
-// melee weapons and Martial Arts count half the armour (rounded up)
+// half the armour (rounded up): the weapon's HALF SP switch, on for melee weapons and Martial Arts unless switched off
 const MELEE_LABELS = { weapon: 'MELEE', brawling: 'BRAWLING', martial: 'MARTIAL ARTS' };
-const halvesSp = a => a.melee === 'weapon' || a.melee === 'martial';
+const halvesSp = a => typeof a.halfSp === 'boolean' ? a.halfSp : a.melee === 'weapon' || a.melee === 'martial';
 // damage line: the dice, then (where this viewer may see them) armour and HP before → after
 function shotDamageHtml(a) {
   if (!a.hit || a.dmgTotal == null || !a.dmgDice) return '';
@@ -89,13 +89,14 @@ function shotDamageHtml(a) {
   const sum = `${(d.dice || []).join(' + ')}${add ? (add > 0 ? ` + ${add}` : ` − ${-add}`) : ''}`;
   const roll = a.dmgMult ? `(${sum}) × ${a.dmgMult} = ${a.dmgTotal}` : `${sum} = ${a.dmgTotal}`;
   const after = a.targetKind === 'cover'
-    ? ` · COVER ${a.hpBefore} → ${a.hpAfter}${a.hpAfter === 0 ? ' · <b class="text-netred-crimson">DESTROYED</b>' : ''}`
+    ? `COVER ${a.hpBefore} → ${a.hpAfter}${a.hpAfter === 0 ? ' · <b class="text-netred-crimson">DESTROYED</b>' : ''}`
     : a.useShield
-    ? ` · SHIELD ${a.shieldBefore} → ${a.shieldAfter}${a.shieldAfter === 0 ? ' · <b class="text-netred-crimson">BROKEN</b>' : ''}`
+    ? `SHIELD ${a.shieldBefore} → ${a.shieldAfter}${a.shieldAfter === 0 ? ' · <b class="text-netred-crimson">BROKEN</b>' : ''}`
     : a.hpBefore != null
-    ? ` · ${a.loc === 'head' ? 'HEAD ' : ''}SP ${a.spBefore}${halvesSp(a) ? ` (½ = ${Math.ceil(a.spBefore / 2)})` : ''} → ${a.spAfter} · HP ${a.hpBefore} → ${a.hpAfter}${a.loc === 'head' ? ' (×2)' : ''}`
-    : ` · ${a.through} to HP`;
-  return `<div class="text-[11px] text-netred-muted">DMG ${roll}${a.crit ? ` · <b class="text-netred-crimson">CRIT${a.critName ? ` ${escapeHtml(a.critName.toUpperCase())}` : ''} +5</b>` : ''}${after}</div>`;
+    ? `${a.loc === 'head' ? 'HEAD ' : ''}SP ${a.spBefore}${halvesSp(a) ? ` (½ = ${Math.ceil(a.spBefore / 2)})` : ''} → ${a.spAfter} · HP ${a.hpBefore} → ${a.hpAfter}${a.loc === 'head' ? ' (×2)' : ''}`
+    : `${a.through} to HP`;
+  return `<div class="text-[11px] text-netred-muted">DMG ${roll}${a.crit ? ` · <b class="text-netred-crimson">CRIT${a.critName ? ` ${escapeHtml(a.critName.toUpperCase())}` : ''} +5</b>` : ''}</div>
+    <div class="text-[11px] text-netred-ink">${after}</div>`;
 }
 // what the shooter hears once it's rolled: what it cost, then the result (or why it fell through)
 function shotOutcomeText(a) {
@@ -116,6 +117,12 @@ function shotsListHtml(list) {
 }
 // one shot in the ROLLS list
 function shotItemHtml(a) {
+  const act = rollCardActions(a);
+  return `<li class="py-1.5 border-0 border-t border-solid border-gray-300 first:border-t-0 first:pt-0${act ? ' cursor-pointer hover:bg-netred-tint' : ''}"${act
+    ? ` role="button" tabindex="0" aria-label="Luck and more for this roll" onclick="openRollCard('${escapeHtml(a.id)}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openRollCard('${escapeHtml(a.id)}'); }"` : ''}>${shotLinesHtml(a)}</li>`;
+}
+// a shot, a line at a time: who at whom, the weapon, the result, the attack roll, the defence roll, the damage, what it did
+function shotLinesHtml(a) {
   const head = `<div class="text-[12px] text-netred-ink"><b>${escapeHtml(a.attacker)}</b> → <b>${escapeHtml(a.target)}</b></div>
     <div class="text-[11px] text-netred-muted">${escapeHtml(a.weapon)}${a.dmg ? ` · ${escapeHtml(a.dmg)}` : ''}${a.auto ? ` · AUTOFIRE ×${a.autoMult || 3}` : ''}${a.melee ? ` · ${MELEE_LABELS[a.melee] || 'MELEE'}` : ''}${a.area ? ` · ${a.area === 'shell' ? 'SHELLS' : 'BLAST'}` : ''}${a.ammo && a.ammo !== 'Basic' ? ` · ${escapeHtml(a.ammo.toUpperCase())}` : ''}${a.loc === 'head' ? ' · <b class="text-netred-crimson">HEAD</b>' : ''}</div>`;
   const res = a.status === 'reversed'
@@ -131,12 +138,12 @@ function shotItemHtml(a) {
     ? `<div class="text-[11px] font-black uppercase tracking-wider text-netred-muted">${a.mine ? 'Your call' : 'Waiting'}</div>`
     : volleyRow(a)
     ? `<div class="text-[12px] font-black uppercase ${a.hit ? 'text-netred-crimson' : 'text-netred-muted'}">${a.hit ? 'ON TARGET' : 'MISS'} <span class="font-bold">${a.atkTotal} vs DV ${a.dv ?? 13} · ${a.targetKind === 'place' ? 'PLACED BY THE GM' : 'NO ONE CAUGHT'}</span></div>
-       <div class="text-[11px] text-netred-muted">ATK ${a.atk} + ${shotDice(a.atkDice)}${a.dmgTotal != null && (a.hit || a.area === 'blast') ? ` · DMG ${(a.dmgDice && a.dmgDice.dice || []).join(' + ')} = ${a.dmgTotal}` : ''}</div>${a.targetKind === 'place' && a.note ? `<div class="text-[11px] text-netred-muted">${escapeHtml(a.note)}</div>` : ''}${coverHitsText(a) ? `<div class="text-[11px] font-bold text-netred-ink">${escapeHtml(coverHitsText(a).toUpperCase())}</div>` : ''}`
+       <div class="text-[11px] text-netred-muted">ATK ${a.atk} + ${shotDice(a.atkDice)}</div>${a.dmgTotal != null && (a.hit || a.area === 'blast') ? `
+       <div class="text-[11px] text-netred-muted">DMG ${(a.dmgDice && a.dmgDice.dice || []).join(' + ')} = ${a.dmgTotal}</div>` : ''}${a.targetKind === 'place' && a.note ? `<div class="text-[11px] text-netred-muted">${escapeHtml(a.note)}</div>` : ''}${coverHitsText(a) ? `<div class="text-[11px] font-bold text-netred-ink">${escapeHtml(coverHitsText(a).toUpperCase())}</div>` : ''}`
     : `<div class="text-[12px] font-black uppercase ${a.hit ? 'text-netred-crimson' : 'text-netred-muted'}">${a.hit ? 'HIT' : 'MISS'} <span class="font-bold">${a.area === 'blast' && a.defTotal == null ? 'IN THE BLAST' : `${a.atkTotal} vs ${defenceWord(a)} ${a.defTotal}`}${a.rangeM != null ? ` · ${a.rangeM} M` : ''}</span></div>
-       <div class="text-[11px] text-netred-muted">ATK ${a.atk} + ${shotDice(a.atkDice)}${a.atkLuck ? ` + LUCK ${a.atkLuck}` : ''}${a.choice === 'dodge' && a.defDice ? ` · ${defenceWord(a)} ${a.defTotal - (Number(a.defDice.total) || 0) - (a.defLuck || 0)} + ${shotDice(a.defDice)}${a.defLuck ? ` + LUCK ${a.defLuck}` : ''}` : ''}</div>${a.resist ? '' : shotDamageHtml(a)}${ammoOutcomeText(a) ? `<div class="text-[11px] font-bold ${a.ignited || (a.resist && !a.resist.ok) ? 'text-netred-crimson' : 'text-netred-ink'}">${escapeHtml(ammoOutcomeText(a))}</div>` : ''}`;
-  const act = rollCardActions(a);
-  return `<li class="py-1.5 border-0 border-t border-solid border-gray-300 first:border-t-0 first:pt-0${act ? ' cursor-pointer hover:bg-netred-tint' : ''}"${act
-    ? ` role="button" tabindex="0" aria-label="Luck and more for this roll" onclick="openRollCard('${escapeHtml(a.id)}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openRollCard('${escapeHtml(a.id)}'); }"` : ''}>${head}${res}</li>`;
+       <div class="text-[11px] text-netred-muted">ATK ${a.atk} + ${shotDice(a.atkDice)}${a.atkLuck ? ` + LUCK ${a.atkLuck}` : ''}</div>${a.choice === 'dodge' && a.defDice ? `
+       <div class="text-[11px] text-netred-muted">${defenceWord(a)} ${a.defTotal - (Number(a.defDice.total) || 0) - (a.defLuck || 0)} + ${shotDice(a.defDice)}${a.defLuck ? ` + LUCK ${a.defLuck}` : ''}</div>` : ''}${a.resist ? '' : shotDamageHtml(a)}${ammoOutcomeText(a) ? `<div class="text-[11px] font-bold ${a.ignited || (a.resist && !a.resist.ok) ? 'text-netred-crimson' : 'text-netred-ink'}">${escapeHtml(ammoOutcomeText(a))}</div>` : ''}`;
+  return head + res;
 }
 let defending = null;      // the shot the card is showing
 const shotSeen = {};       // shot id -> last status seen, so the shooter hears when theirs is rolled
@@ -422,7 +429,9 @@ const Battlemap = (() => {
       // cover lower ones; with a view height, higher than the view is see-through, the view's own level solid, lower dimmed
       const vz = viewZ(), levels = new Map(), level = z => { if (!levels.has(z)) levels.set(z, { out: [], bars: [] }); return levels.get(z); };
       const ground = level(0);
-      ground.out.push(`<rect class="bm-bg" width="${W}" height="${H}"/><rect width="${W}" height="${H}" fill="url(#bmGrid)"/>`);
+      // the map's background goes under everything: a pit or basement shows through the ground it's dug into
+      out.push(`<rect class="bm-bg" width="${W}" height="${H}"/>`);
+      ground.out.push(`<rect width="${W}" height="${H}" fill="url(#bmGrid)"/>`);
       // raised ground: the higher, the darker, with an edge where the height changes; at the view height it's solid
       const hs = data.heights || {}, edges = new Map();
       Object.keys(hs).forEach(k => {
@@ -1077,18 +1086,14 @@ function openRollCard(id) {
       <button type="button" class="btn-red disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="spendShotLuck('${side}')">SPEND</button>
     </div>`;
   document.getElementById('rollCardBody').innerHTML = `
-    <div>
-      <div id="rollCardTitle" class="text-[15px] font-black uppercase text-netred-ink">${escapeHtml(a.attacker)} → ${escapeHtml(a.target)}</div>
-      <div class="text-[12px] font-bold text-netred-muted mt-0.5">${escapeHtml([a.weapon, a.dmg].filter(Boolean).join(' · '))}</div>
-      <div class="text-[12px] text-netred-ink mt-1">${escapeHtml(shotResultText(a))}</div>
-    </div>
+    <div id="rollCardTitle" class="flex flex-col gap-0.5">${shotLinesHtml(a)}</div>
     ${act.atk ? luckRow('atk', 'LUCK ON THE ATTACK') : ''}
     ${act.def ? luckRow('def', `LUCK ON THE ${defenceWord(a) === 'EVADE' ? 'EVADE' : 'DODGE'}`) : ''}
     ${act.reverse || act.del ? `<div class="grid ${act.reverse && act.del ? 'grid-cols-2' : 'grid-cols-1'} gap-2 pt-3 border-0 border-t border-solid border-gray-300">
       ${act.reverse ? '<button type="button" class="btn-outline w-full" onclick="reverseShot()">REVERSE</button>' : ''}
       ${act.del ? '<button type="button" class="btn-dark w-full" onclick="deleteShot()">DELETE</button>' : ''}
     </div>` : ''}
-    <button type="button" class="btn-outline w-full" onclick="closeRollCard()">CLOSE</button>`;
+    <div><button type="button" class="btn-outline w-full" onclick="closeRollCard()">CLOSE</button></div>`;
   const card = document.getElementById('rollCard'); card.classList.remove('hidden'); card.classList.add('flex');
   setTimeout(() => document.getElementById('rollCardBox')?.focus(), 0);
 }
