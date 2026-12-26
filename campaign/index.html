@@ -843,7 +843,8 @@
         tokenInfo: mapTokenInfo,
         canMove: () => !app.aim,
         ...mapTargetOptions(),
-        onChange: () => { scheduleSave(m); renderMapSide(); },
+        // a map action saves as soon as it ends (no wait): the players see it straight away
+        onChange: kind => { saveItem(m.id); renderMapSide(); if (kind === 'move') sendLiveMove(m, app.bm.selected()); },
         onSelect: () => renderMapSide(),
         onTool: () => renderMapTools(),
         paintHeight: () => app.paintHeight ?? ELEV_STEP,
@@ -911,6 +912,9 @@
       const key = sel ? `${sel.type}:${sel.id}` : '';
       // typing in this panel: don't redraw under the cursor
       if (el.dataset.key === key && el.contains(document.activeElement) && document.activeElement.matches('input[type=text], textarea')) return;
+      // choosing in a dropdown here: don't redraw under it; redraw as soon as it closes
+      clearTimeout(app.sideRetry);
+      if (el.dataset.key === key && el.querySelector('.cp-select-wrap.open')) { app.sideRetry = setTimeout(renderMapSide, 150); return; }
       el.dataset.key = key;
       const panel = (title, body) => `<div class="bm-panel"><div class="bm-panel-bar">${title}</div><div class="bm-panel-body">${body}</div></div>`;
       const field = (label, inner) => `<label class="f-field"><span class="f-label">${label}</span>${inner}</label>`;
@@ -1030,7 +1034,7 @@
       act: async (action, token) => {
         const m = currentMap();
         if (app.saveTimers[m.id] || app.saving[m.id]) await saveItem(m.id);   // tokens just added count
-        return app.client.rpc('campaign_initiative_act', { p_campaign_id: app.selectedId, p_map_id: m.id, p_action: action, p_token: token });
+        return gmPingAfter(app.client.rpc('campaign_initiative_act', { p_campaign_id: app.selectedId, p_map_id: m.id, p_action: action, p_token: token }));
       },
       set: data => { const m = currentMap(); if (m) { app.mapInit = app.mapInit || {}; app.mapInit[m.id] = data; } },
       redraw: () => renderMapSide()
@@ -1065,7 +1069,7 @@
         if (app.bm && !app.bm.busy()) app.bm.render();
         renderMapSide();
       },
-      call: (fn, args) => app.client.rpc(fn, Object.assign({ p_campaign_id: app.selectedId, p_map_id: currentMap().id }, args)),
+      call: (fn, args) => gmPingAfter(app.client.rpc(fn, Object.assign({ p_campaign_id: app.selectedId, p_map_id: currentMap().id }, args))),
       done: async roll => {
         const m = currentMap(); if (!m) return;
         if (roll) { app.mapRolls = app.mapRolls || {}; app.mapRolls[m.id] = [roll].concat(app.mapRolls[m.id] || []); }
@@ -1084,7 +1088,7 @@
         const x = mapNpcToken(tokenId);
         // unsaved edits to the map or the NPC go first, so the server fires from what's on screen
         await Promise.all([x.m.id, x.n.id].filter(id => app.saveTimers[id] || app.saving[id]).map(id => saveItem(id)));
-        return app.client.rpc('gm_weapon_ammo', Object.assign({ p_campaign_id: app.selectedId, p_map_id: x.m.id, p_token_id: tokenId, p_index: index }, params));
+        return gmPingAfter(app.client.rpc('gm_weapon_ammo', Object.assign({ p_campaign_id: app.selectedId, p_map_id: x.m.id, p_token_id: tokenId, p_index: index }, params)));
       },
       done: async (tokenId, index, data) => {
         const x = mapNpcToken(tokenId); if (!x) return;
@@ -1255,35 +1259,30 @@
       const cur = app.tab === 'map' ? currentMap() : null;
       const maps = mapItems().filter(m => m.data.live === true || m === cur);
       app.mapAttacks = app.mapAttacks || {};
+      // every live map's shots, and the order and other rolls on the map being shown, all at once
+      const call = (fn, args) => app.client.rpc(fn, args).then(r => r, e => ({ error: e }));
+      const [shots, rolls, init] = await Promise.all([
+        Promise.all(maps.map(m => call('campaign_map_attacks', { p_campaign_id: c.id, p_map_id: m.id }))),
+        cur ? call('campaign_map_rolls', { p_campaign_id: c.id, p_map_id: cur.id }) : null,
+        cur ? call('campaign_map_initiative', { p_campaign_id: c.id, p_map_id: cur.id }) : null
+      ]);
+      if (app.selectedId !== c.id) return;
       const all = [];
-      for (const m of maps) {
-        let data = null, error = null;
-        try { ({ data, error } = await app.client.rpc('campaign_map_attacks', { p_campaign_id: c.id, p_map_id: m.id })); }
-        catch (e) { error = e; }
-        if (app.selectedId !== c.id) return;
-        if (error) { (app.mapAttacks[m.id] || []).forEach(a => all.push(a)); continue; }
-        app.mapAttacks[m.id] = Array.isArray(data) ? data : [];
-        all.push(...app.mapAttacks[m.id]);
-      }
+      maps.forEach((m, i) => {
+        const { data, error } = shots[i] || {};
+        if (!error) app.mapAttacks[m.id] = Array.isArray(data) ? data : [];
+        all.push(...(app.mapAttacks[m.id] || []));
+      });
       noteShots(all);
-      // and the initiative order and the other rolls on the map being shown
-      if (cur) {
-        try {
-          const { data, error } = await app.client.rpc('campaign_map_rolls', { p_campaign_id: c.id, p_map_id: cur.id });
-          if (!error && Array.isArray(data) && app.selectedId === c.id) { app.mapRolls = app.mapRolls || {}; app.mapRolls[cur.id] = data; noteRolls(data); }
-        } catch (_) { /* keep the last list */ }
-        try {
-          const { data, error } = await app.client.rpc('campaign_map_initiative', { p_campaign_id: c.id, p_map_id: cur.id });
-          if (!error && data && app.selectedId === c.id) { app.mapInit = app.mapInit || {}; app.mapInit[cur.id] = data; }
-        } catch (_) { /* keep the last order */ }
-      }
+      if (cur && rolls && !rolls.error && Array.isArray(rolls.data)) { app.mapRolls = app.mapRolls || {}; app.mapRolls[cur.id] = rolls.data; noteRolls(rolls.data); }
+      if (cur && init && !init.error && init.data) { app.mapInit = app.mapInit || {}; app.mapInit[cur.id] = init.data; }
       if (app.tab === 'map' && app.bm && !app.bm.busy()) renderMapSide();
     }
     async function refreshMapMoves() {
       const c = selectedCampaign(); if (!c || app.itemsFor !== c.id) return;
-      loadMapAttacks();
+      const shots = loadMapAttacks();
       const maps = mapItems().filter(m => m.data.live === true);
-      if (!maps.length) return;
+      if (!maps.length) return shots;
       try {
         const { data, error } = await app.client.from('campaign_items').select('id, data').in('id', maps.map(m => m.id));
         if (error || app.selectedId !== c.id) return;
@@ -1291,7 +1290,7 @@
         (data || []).forEach(row => {
           const m = findItem(row.id); if (!m || !row.data) return;
           // players' moves (playerPos) and weapon picks (weaponPick): take the newer entry per token
-          ['playerPos', 'weaponPick', 'coverDmg', 'conditions', 'playerElev'].forEach(key => {
+          ['playerPos', 'weaponPick', 'coverDmg', 'conditions', 'playerElev', 'burning'].forEach(key => {
             const remote = row.data[key];
             if (!remote || typeof remote !== 'object') return;
             m.data[key] = m.data[key] && typeof m.data[key] === 'object' ? m.data[key] : {};
@@ -1794,7 +1793,7 @@
       if (app.saveFailed[id]) { delete app.saveFailed[id]; showToast(`${itemName(it)} saved.`); }
       if (id === app.editingId) setSaveState('SAVED', true);
       if (it.kind === 'npc') loadNpcCards([id]);
-      notifyPlayers();
+      notifyPlayers(it.kind === 'map');
       saveCache();
       settleSave(id, true);
     }
@@ -1831,20 +1830,48 @@
         app.liveChannel = null;
         try {
           app.liveChannel = app.client.channel(`campaign-live-${campaignId}`)
-            .on('broadcast', { event: 'changed' }, msg => { if (msg && msg.payload && msg.payload.map && app.selectedId === campaignId) refreshMapMoves(); }); // a player moved
-          app.liveChannel.subscribe();
-        } catch (_) { app.liveChannel = null; }
+            .on('broadcast', { event: 'changed' }, msg => {
+              const p = msg && msg.payload; if (!p || !p.map || app.selectedId !== campaignId) return;
+              if (p.move) applyLiveMove(p.move);   // a player's move: show it now, the refresh confirms it
+              refreshMapMoves();
+            });
+          app.liveUp = false;
+          app.liveChannel.subscribe(status => { app.liveUp = status === 'SUBSCRIBED'; });
+        } catch (_) { app.liveChannel = null; app.liveUp = false; }
       }
       return app.liveChannel;
     }
+    // an action on the server changed the map: the players' maps reload it at once
+    const gmPingAfter = p => Promise.resolve(p).then(r => { if (r && !r.error) notifyPlayers(true); return r; });
     let notifyTimer = null;
-    function notifyPlayers() {
+    // tell the players something changed: a map save at once (they reload just the map), anything else after a moment
+    function notifyPlayers(map) {
+      if (map) {
+        const ch = liveChannelFor(app.itemsFor);
+        try { if (ch) Promise.resolve(ch.send({ type: 'broadcast', event: 'changed', payload: { at: Date.now(), map: true } })).catch(() => {}); } catch (_) { /* polling covers it */ }
+        return;
+      }
       clearTimeout(notifyTimer);
       notifyTimer = setTimeout(() => {
         const ch = liveChannelFor(app.itemsFor);
         if (!ch) return;
         try { Promise.resolve(ch.send({ type: 'broadcast', event: 'changed', payload: { at: Date.now() } })).catch(() => {}); } catch (_) { /* polling covers it */ }
       }, 250);
+    }
+    // a token the players can see moved on the GM's map: send its square with the ping, so their maps move it at once
+    function sendLiveMove(m, sel) {
+      const t = sel && sel.type === 'token' ? m.data.tokens.find(x => x.id === sel.id) : null;
+      if (!t || t.hidden || m.data.live !== true) return;
+      const ch = liveChannelFor(app.itemsFor);
+      try { if (ch) Promise.resolve(ch.send({ type: 'broadcast', event: 'changed', payload: { at: Date.now(), map: true, move: { map: m.id, token: t.id, x: t.x, y: t.y, at: t.at } } })).catch(() => {}); } catch (_) { /* the save's ping follows */ }
+    }
+    // a player's move from their ping: newer than what's here, so it shows at once (the database has it a moment later)
+    function applyLiveMove(mv) {
+      const m = mv && findItem(mv.map); if (!m || m.kind !== 'map' || !Number.isInteger(mv.x) || !Number.isInteger(mv.y)) return;
+      const cur = (m.data.playerPos || {})[mv.token];
+      if (cur && (Number(cur.at) || 0) >= (Number(mv.at) || 0)) return;
+      m.data.playerPos = Object.assign({}, m.data.playerPos || {}, { [mv.token]: { x: mv.x, y: mv.y, at: mv.at } });
+      if (app.bm && app.bmFor === m.id && !app.bm.busy()) app.bm.setData(m.data);
     }
     function flushSaves() { Object.keys(app.saveTimers).forEach(saveItem); }
     // lets a save that starts as the tab closes finish (browsers cap these at 64 KB, so big pictures go the normal way)
@@ -2598,8 +2625,11 @@
     // Start
     // ---------------------------------------------------------------------
     function startRefreshing() {
-      clearInterval(app.refreshTimer);
-      app.refreshTimer = setInterval(() => { if (app.user && !document.hidden) { loadCharacters(true); if (app.tab === 'npcs' || app.editingId) loadPlayerContacts(true); if (app.tab === 'map') { loadPartyHp(); refreshMapMoves(); } else if (mapItems().some(m => m.data.live === true)) loadMapAttacks(); } }, 10000);
+      clearInterval(app.refreshTimer); clearInterval(app.mapTimer);
+      // the map, as a backup for a missed ping: every 15 s while the live connection is up, every 3 s while it's down
+      let tick = 0;
+      app.mapTimer = setInterval(() => { tick++; if (app.user && !document.hidden && app.tab === 'map' && (!app.liveUp || tick % 5 === 0)) refreshMapMoves(); }, 3000);
+      app.refreshTimer = setInterval(() => { if (app.user && !document.hidden) { loadCharacters(true); if (app.tab === 'npcs' || app.editingId) loadPlayerContacts(true); if (app.tab === 'map') loadPartyHp(); else if (mapItems().some(m => m.data.live === true)) loadMapAttacks(); } }, 10000);
     }
     document.addEventListener('visibilitychange', () => {
       if (document.hidden || !app.user) return;
@@ -2628,7 +2658,7 @@
         if (!app.user) {
           app.campaigns = []; app.characters = []; app.selectedId = null; app.charsFor = null;
           app.items = []; app.itemsFor = null; setCached(false);
-          clearInterval(app.refreshTimer);
+          clearInterval(app.refreshTimer); clearInterval(app.mapTimer);
         }
       });
       renderAuthState();

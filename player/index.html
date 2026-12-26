@@ -155,6 +155,12 @@
     }
 
     function shotLanded() { /* the view reload brings the new HP */ }
+    // something this player did changed the map: tell the others at once (their maps reload just the map)
+    function pingMap() {
+      app.viewSig = '';
+      try { if (app.liveChannel) Promise.resolve(app.liveChannel.send({ type: 'broadcast', event: 'changed', payload: { map: true } })).catch(() => {}); } catch (_) { /* the backup check covers it */ }
+    }
+    const pingAfter = p => Promise.resolve(p).then(r => { if (r && !r.error) pingMap(); return r; });
     function shotsChanged() {
       app.viewSig = '';
       loadView(true);
@@ -288,7 +294,7 @@
       } else {
         const sig = JSON.stringify(data || null);
         const changed = sig !== app.viewSig || app.viewFor !== c.id || app.viewError;
-        app.view = data || null; app.viewError = ''; app.viewSig = sig;
+        app.view = data || null; app.viewError = ''; app.viewSig = sig; app.mapSig = null;
         app.viewFor = c.id;
         noteShots(app.view && app.view.map ? app.view.map.attacks : []);
         noteRolls(app.view && app.view.map ? app.view.map.rolls : []);
@@ -326,6 +332,42 @@
       window.scrollTo(0, pageY);
       document.body.scrollTop = bodyY;
     }
+    // a token someone moved: put it there now, if it's on this player's map (the reload that follows confirms it)
+    function applyLiveMove(mv) {
+      const map = app.view && app.view.map;
+      if (!map || !mv || mv.map !== map.id || !Number.isInteger(mv.x) || !Number.isInteger(mv.y)) return;
+      if (!(map.tokens || []).some(t => t.id === mv.token)) return;   // not one this player can see
+      const cur = (map.playerPos || {})[mv.token];
+      if (cur && (Number(cur.at) || 0) >= (Number(mv.at) || 0)) return;
+      map.playerPos = Object.assign({}, map.playerPos || {}, { [mv.token]: { x: mv.x, y: mv.y, at: mv.at } });
+      if (app.bm && app.bmFor === map.id && !app.bm.busy()) app.bm.setData(map);
+    }
+    // just the live map (player_map_view): what a map change reloads, much smaller than the whole campaign
+    async function loadMapOnly() {
+      const c = selectedCampaign();
+      if (!c || !app.view || app.viewFor !== c.id || app.cached || app.loadingView === c.id) return loadView(true);
+      if (app.loadingMap) { app.mapAgain = true; return; }
+      app.loadingMap = true;
+      let data = null, error = null;
+      // with the fingerprint of the map we have: if nothing changed, the answer is a few bytes
+      try { ({ data, error } = await app.client.rpc('player_map_view', { p_campaign_id: c.id, p_sig: app.mapSig || null })); }
+      catch (e) { error = { message: String(e?.message || e) }; }
+      app.loadingMap = false;
+      const again = app.mapAgain; app.mapAgain = false;
+      if (app.selectedId !== c.id || !app.view) return;
+      if (!error && data && !data.same) {
+        app.mapSig = data.sig || null;
+        app.view.map = data.map || null;
+        const sig = JSON.stringify(app.view);
+        if (sig !== app.viewSig) {
+          app.viewSig = sig;
+          noteShots(app.view.map ? app.view.map.attacks : []);
+          noteRolls(app.view.map ? app.view.map.rolls : []);
+          redrawView(); saveCache();
+        }
+      }
+      if (again) loadMapOnly();
+    }
     // The GM's portal pings this campaign's channel each time it saves; reload straight away.
     function listenFor(campaignId) {
       if (app.liveFor === campaignId || !app.client?.channel) return;
@@ -334,12 +376,16 @@
       let t = null;
       try {
         app.liveChannel = app.client.channel(`campaign-live-${campaignId}`)
-          .on('broadcast', { event: 'changed' }, () => {
+          .on('broadcast', { event: 'changed' }, msg => {
             if (app.selectedId !== campaignId) return;
+            const p = (msg && msg.payload) || {};
+            if (p.move) applyLiveMove(p.move);
+            if (p.map) { loadMapOnly(); return; }
             clearTimeout(t); t = setTimeout(() => loadView(true), 200);
           });
-        app.liveChannel.subscribe();
-      } catch (_) { app.liveChannel = null; /* polling still runs */ }
+        app.liveUp = false;
+        app.liveChannel.subscribe(status => { app.liveUp = status === 'SUBSCRIBED'; });
+      } catch (_) { app.liveChannel = null; app.liveUp = false; /* polling still runs */ }
     }
 
     // ---------------------------------------------------------------------
@@ -429,7 +475,7 @@
       const t = (map.tokens || []).find(x => x.id === tokenId); if (!t) return;
       app.elevBusy = true;
       let data = null, error = null;
-      try { ({ data, error } = await app.client.rpc('player_set_elevation', { p_campaign_id: app.selectedId, p_map_id: map.id, p_token: tokenId, p_elev: elevClamp(Battlemap.elevOf(t, Battlemap.normalize(map)) + d) })); }
+      try { ({ data, error } = await pingAfter(app.client.rpc('player_set_elevation', { p_campaign_id: app.selectedId, p_map_id: map.id, p_token: tokenId, p_elev: elevClamp(Battlemap.elevOf(t, Battlemap.normalize(map)) + d) }))); }
       catch (e) { error = { message: String(e?.message || e) }; }
       app.elevBusy = false;
       if (error) { showToast(errText(error), true); return; }
@@ -503,14 +549,14 @@
     setInitHost({
       gm: false,
       data: () => (app.view && app.view.map && app.view.map.initiative) || null,
-      act: (action, token) => app.client.rpc('campaign_initiative_act', { p_campaign_id: app.selectedId, p_map_id: app.view.map.id, p_action: action, p_token: token }),
+      act: (action, token) => pingAfter(app.client.rpc('campaign_initiative_act', { p_campaign_id: app.selectedId, p_map_id: app.view.map.id, p_action: action, p_token: token })),
       set: data => { if (app.view && app.view.map) app.view.map.initiative = data; },
       redraw: () => { if (app.view && app.view.map) renderPlayerMapSide(app.view.map); }
     });
     // a Death Save for your own Mortally Wounded character (and Luck on your own shots and dodges, from the ROLLS list)
     setRollHost({
       gm: false,
-      call: (fn, args) => app.client.rpc(fn, Object.assign({ p_campaign_id: app.selectedId, p_map_id: app.view.map.id }, args)),
+      call: (fn, args) => pingAfter(app.client.rpc(fn, Object.assign({ p_campaign_id: app.selectedId, p_map_id: app.view.map.id }, args))),
       done: roll => {
         const map = app.view && app.view.map; if (!map) return;
         if (roll) map.rolls = [roll].concat(Array.isArray(map.rolls) ? map.rolls : []);
@@ -529,7 +575,7 @@
       // what's in the magazine ({ caliber, type }): shotgun shells and grenades fire at an area
       loaded: (tokenId, index) => { const t = playerMapToken(tokenId), c = t && playerAmmoChoices(t, index), l = c && c.loaded ? String(c.loaded) : '';
         return l.includes('|') ? { caliber: l.split('|')[0], type: l.split('|')[1] } : null; },
-      call: (tokenId, index, params) => app.client.rpc('player_weapon_ammo', Object.assign({ p_campaign_id: app.selectedId, p_map_id: app.view.map.id, p_token_id: tokenId, p_index: index }, params)),
+      call: (tokenId, index, params) => pingAfter(app.client.rpc('player_weapon_ammo', Object.assign({ p_campaign_id: app.selectedId, p_map_id: app.view.map.id, p_token_id: tokenId, p_index: index }, params))),
       done: (tokenId, index, data) => {
         const map = app.view && app.view.map, t = playerMapToken(tokenId); if (!map || !t) return;
         if (data.weapon && Array.isArray(t.weapons)) { t.weapons[index] = data.weapon; if (t.weaponPick === index || !Number.isInteger(t.weaponPick)) t.weapon = data.weapon; }
@@ -588,6 +634,8 @@
     }
     async function movePlayerToken(map, t, x, y, prev) {
       const camp = app.selectedId;
+      // everyone else's map moves it now; the ping after the save confirms it
+      try { if (app.liveChannel) Promise.resolve(app.liveChannel.send({ type: 'broadcast', event: 'changed', payload: { map: true, move: { map: map.id, token: t.id, x, y, at: Date.now() } } })).catch(() => {}); } catch (_) { /* the save's ping follows */ }
       let res = null, error = null;
       try { ({ data: res, error } = await app.client.rpc('player_move_token', { p_campaign_id: camp, p_map_id: map.id, p_token_id: t.id, p_x: x, p_y: y })); }
       catch (e) { error = { message: String(e?.message || e) }; }
@@ -844,6 +892,9 @@
     function startRefreshing() {
       clearInterval(app.refreshTimer);
       app.refreshTimer = setInterval(() => { if (app.user && !document.hidden) loadView(true); }, 8000); // backup for a missed ping, and party HP from sheets
+      // the map, as a backup for a missed ping: every 15 s while the live connection is up, every 3 s while it's down
+      clearInterval(app.mapTimer); let tick = 0;
+      app.mapTimer = setInterval(() => { tick++; if (app.user && !document.hidden && app.tab === 'map' && app.view && app.view.map && (!app.liveUp || tick % 5 === 0)) loadMapOnly(); }, 3000);
     }
     document.addEventListener('visibilitychange', () => {
       if (document.hidden || !app.user) return;
@@ -872,7 +923,7 @@
         if (!app.user) {
           setCached(false);
           app.campaigns = []; app.selectedId = null; app.view = null; app.viewFor = null; app.campaignsLoaded = false;
-          clearInterval(app.refreshTimer);
+          clearInterval(app.refreshTimer); clearInterval(app.mapTimer);
           closeDetail();
         }
       });
