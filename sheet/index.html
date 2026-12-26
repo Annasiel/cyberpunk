@@ -10418,20 +10418,41 @@
       if (it.worn) delete it.worn; else it.worn = true;
       renderFashion(); scheduleLocalSave();
     }
-    const OUTFIT_ORDER = ['Hats', 'Contact Lenses', 'Glasses', 'Mirrorshades', 'Jewelry', 'Top', 'Jacket', 'Bottoms', 'Footwear'];   // head to toes
+    const OUTFIT_ORDER = ['Hats', 'Ears', 'Contact Lenses', 'Glasses', 'Mirrorshades', 'Jewelry', 'Top', 'Jacket', 'Gloves', 'Bottoms', 'Footwear', 'Frame'];   // head to toes, then what goes over it all
+    // equipped Tech Gear that's worn on the body, and where it sits in the outfit (by its own item, else its baseline, else its group)
+    const WORN_GEAR = { smart_ears: 'Ears', smart_lens: 'Contact Lenses', smart_glasses: 'Glasses', battleglove: 'Gloves', cyberdude_smart_glove: 'Gloves',
+      mechaman_smart_glove: 'Gloves', xtra_dex_smart_glove: 'Gloves', hydraulic_underjack: 'Frame' };
+    const WORN_GEAR_GROUPS = { 'Eyewear & Audio Gear': 'Glasses', 'Gloves & Exoskeletons': 'Gloves', 'External Linear Frames': 'Frame' };
+    function wornTechGear() {
+      const cat = [...CYBERGEAR_CATALOG, ...(Array.isArray(state.customCybergear) ? state.customCybergear : [])];
+      return (Array.isArray(state.cybergear) ? state.cybergear : []).filter(e => e && e.equipped !== false).map((e, k) => {
+        const def = cat.find(c => c.id === e.itemId); if (!def) return null;
+        const piece = WORN_GEAR[def.id] || WORN_GEAR[def.baselineId] || WORN_GEAR_GROUPS[def.group];
+        return piece ? { id: `tg_${k}_${def.id}`, kind: 'techgear', piece, name: def.name, cost: def.cost, worn: true } : null;
+      }).filter(Boolean);
+    }
     function removeFashionItem(id) {
       state.fashion = laterFashion().filter(it => it.id !== id);
       renderFashion(); scheduleLocalSave();
     }
     function renderFashion() {
       const list = document.getElementById('fashionList'); if (!list) return;
-      const items = startingFashion().filter(it => it.kind !== 'fashionware').map(it => ({ it, start: true })).concat(laterFashion().map(it => ({ it, start: false })))
+      const items = startingFashion().filter(it => it.kind !== 'fashionware').map(it => ({ it, start: true })).concat(laterFashion().map(it => ({ it, start: false })), wornTechGear().map(it => ({ it, gear: true })))
         .sort((a, b) => (b.it.worn === true) - (a.it.worn === true) || OUTFIT_ORDER.indexOf(a.it.piece) - OUTFIT_ORDER.indexOf(b.it.piece));
       const badge = document.getElementById('fashionCountBadge');
-      if (badge) badge.textContent = `${items.length} ITEM${items.length === 1 ? '' : 'S'}`;
-      const rows = items.map(({ it, start }) => {
-        const id = escapeHtml(it.id), name = escapeHtml(fashionName(it));
-        return `<li class="grid grid-cols-[minmax(0,1fr)_4.5rem_auto_4.75rem_1rem] sm:grid-cols-[minmax(0,14rem)_4.5rem_8rem_minmax(0,1fr)_4.75rem_1rem] items-center gap-x-2 gap-y-1 py-1.5">
+      const clothes = items.filter(x => !x.gear).length;
+      if (badge) badge.textContent = `${clothes} ITEM${clothes === 1 ? '' : 'S'}`;
+      const rows = items.map(({ it, start, gear }) => {
+        const id = escapeHtml(it.id), name = escapeHtml(gear ? it.name : fashionName(it));
+        // equipped tech gear: shown with the outfit, equipped and unequipped in Tech Gear
+        if (gear) return `<li class="grid grid-cols-[minmax(0,1fr)_4.5rem_auto_4.75rem_1rem] sm:grid-cols-[minmax(0,14rem)_4.5rem_8rem_minmax(0,1fr)_4.75rem_1rem] items-center gap-x-2 gap-y-1 py-1.5 min-h-[45px]">
+            <span class="min-w-0 truncate text-[12px] font-black uppercase" title="${name}">${name}</span>
+            <span><span class="bg-netred-border text-white px-1.5 py-0.5 text-[10px] font-black">TECH GEAR</span></span>
+            <span class="text-right text-[11px] font-black uppercase">${escapeHtml(it.cost || '')}</span>
+            <span class="text-[11px] font-black uppercase text-netred-muted col-span-full sm:col-span-1 order-last sm:order-none">Equipped</span>
+            <span></span><span></span>
+          </li>`;
+        return `<li class="grid grid-cols-[minmax(0,1fr)_4.5rem_auto_4.75rem_1rem] sm:grid-cols-[minmax(0,14rem)_4.5rem_8rem_minmax(0,1fr)_4.75rem_1rem] items-center gap-x-2 gap-y-1 py-1.5 min-h-[45px]">
             <span class="min-w-0 truncate text-[12px] font-black uppercase" title="${name}">${name}</span>
             <span>${start ? '<span class="bg-netred-crimson text-white px-1.5 py-0.5 text-[10px] font-black">STARTING</span>' : ''}</span>
             <span class="text-right text-[11px] font-black uppercase sm:order-none">${priceText(fashionPrice(it))}</span>
@@ -10807,6 +10828,7 @@
       } else if (field === 'equipped') {
         entry.equipped = Boolean(val);
       }
+      renderFashion();   // worn tech gear is part of the outfit
       renderSkills();
       renderNetrunnerSection();
       recalculateAll();
@@ -11035,6 +11057,7 @@
 
     function renderCybergear() {
       migrateCybergearEntries();
+      renderFashion();   // worn tech gear is part of the outfit
       const list = document.getElementById('cybergearList');
       const badge = document.getElementById('cybergearCountBadge');
       if (!list) return;
