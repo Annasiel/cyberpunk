@@ -2674,44 +2674,12 @@ html.in-frame .sheet-tab.home-tab:where(body:is(.page-sheet,.page-portal,.page-p
 #weaponsBody > .wpn-card.dark-box, #weaponsBody > .wpn-card.dark-box:nth-child(even) { background: #f6f6f6; display: flex; flex-direction: column; min-width: 0; }
 #weaponsBody [hidden] { display: none; }
 #weaponsBody .wpn-head.sub-section-bar { flex-wrap: nowrap; }
-#weaponsBody .wpn-head input.wpn-name { flex: 1; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; color: #fff; font: inherit; letter-spacing: inherit; text-transform: uppercase; }
-#weaponsBody .wpn-head input.wpn-name::placeholder { color: #9a9a9a; }
 
-#weaponsBody .wpn-atk { border: 0; min-width: 40px; font-family: inherit; font-size: 11px; font-weight: 900; cursor: pointer; }
-#weaponsBody .wpn-atk:hover { background: #fff; color: #b20000; }
-.wpn-body { display: flex; flex-direction: column; gap: 6px; padding: 8px; }
-.wpn-line { display: flex; flex-direction: column; gap: 6px; padding: 6px; background: #fff; border: 1px solid #d1d5db; min-width: 0; }
-.wpn-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-.wpn-top .wpn-tabs { flex: 1; min-width: 0; }
-.wpn-adv { border: 1px solid #b20000; background: #fff4f4; }
-.wpn-adv .adv-head { padding: 7px 8px; color: #b20000; font-size: 11px; font-weight: 900; letter-spacing: .03em; }
-.wpn-options { display: flex; flex-direction: column; gap: 8px; padding: 8px; border-top: 1px solid rgb(var(--c-gray-300)); }
-.wpn-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.wpn-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-#weaponsBody .wpn-options input.field-input.wpn-box { width: 100%; height: 30px; margin: 0; padding: 0 8px; border: 1px solid #d1d5db; background: #fff; font-size: 11px; font-weight: 700; }
-.wpn-check { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 900; text-transform: uppercase; cursor: pointer; }
-.wpn-check input { width: 14px; height: 14px; margin: 0; accent-color: #b20000; }
-.wpn-mode-actions { display: flex; align-items: stretch; gap: 6px; }
-.wpn-mode-actions .cp-select-wrap, .wpn-mode-actions .cp-select-btn { width: 100%; }
-#weaponsBody .wpn-mode-actions .cp-select-btn, #weaponsBody .wpn-mode-actions button.btn-outline { height: 30px; min-height: 30px; margin: 0; font-size: 11px; text-transform: uppercase; }
-#weaponsBody .wpn-mode-actions button.btn-outline { padding: 0 10px; white-space: nowrap; }
 .wpn-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
 #weaponsBody .wpn-tab { padding: 3px 10px; font-size: 11px; }
-.wpn-row { display: flex; align-items: center; gap: 6px; }
-.wpn-grow { flex: 1 1 0; min-width: 0; }
 .wpn-inc { flex: 0 0 auto; width: auto; padding: 2px 5px; font-size: 11px; opacity: .65; cursor: default; }
-.wpn-stats { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; }
 .wpn-stat { display: flex; align-items: center; gap: 4px; }
 .wpn-label { font-size: 11px; font-weight: 900; letter-spacing: .03em; text-transform: uppercase; color: #6b6b72; white-space: nowrap; }
-#weaponsBody input.field-input.wpn-in { width: 30px; flex: 0 0 auto; min-width: 0; padding: 4px 2px; text-align: center; font-weight: 700; font-size: 11px; }
-#weaponsBody input.field-input.wpn-in.wpn-dmg { width: 44px; }
-#weaponsBody input.field-input.wpn-in[readonly] { cursor: default; }
-#weaponsBody textarea.field-input.wpn-notes { width: 100%; min-width: 0; padding: 4px 6px; font-size: 11px; background: #f8f8f8; }
-.wpn-source { font-size: 11px; line-height: 1.4; color: #6b6b72; }
-.wpn-magrow { flex-wrap: wrap; row-gap: 6px; }
-.wpn-actions { display: flex; gap: 4px; margin-left: auto; }
-#weaponsBody .wpn-actions button { padding: 4px 10px; font-size: 11px; }
-@media (max-width: 639.98px) { #weaponsBody input.field-input.wpn-in { padding: 6px 2px; font-size: 11px; } #weaponsBody textarea.field-input.wpn-notes { font-size: 11px; } }
 
 /* ======================= CHARACTER SHEET: BORDERLESS DROPDOWNS ======================= */
 body.page-sheet .cp-select-wrap .cp-select-btn { border: 1px solid transparent; background-color: #efeff2; }
@@ -2731,14 +2699,12 @@ body.page-sheet .dark-box:not(.skill-group):not(#_) { background: #fff; border: 
 body.page-sheet .dark-box:not(#_) > .sub-section-bar { border-bottom: 0; }
 
 /* rows inside cards: no white boxes, no outlines */
-body.page-sheet .dark-box .cw-row, body.page-sheet #weaponsBody .wpn-line { background: transparent; border: 0; padding: 0; }
+body.page-sheet .dark-box .cw-row { background: transparent; border: 0; padding: 0; }
 body.page-sheet .dark-box .cyberware-dropdown-container > * + * { margin-top: 10px; }
-body.page-sheet #weaponsBody .wpn-body { gap: 10px; }
 
 /* typed fields are light grey so they show on white cards; dropdowns are white */
 body.page-sheet .dark-box:not(.skill-group) input:not([type="checkbox"]):not([type="radio"]):not(#_),
 body.page-sheet .dark-box:not(.skill-group) textarea:not(#_) { background-color: #efeff2; }
-body.page-sheet #weaponsBody .wpn-head input.wpn-name { background: transparent; }
 
 /* secondary buttons: flat fill, no outline */
 body.page-sheet .tab-panel .btn-outline { border-color: transparent; background-color: #e4e4e7; }
@@ -2746,20 +2712,8 @@ body.page-sheet .tab-panel .dark-box .btn-outline { background-color: #e4e4e7; }
 body.page-sheet .tab-panel .btn-outline:hover:not(:disabled) { background-color: #111; color: #fff; }
 
 /* weapon values as tiles */
-body.page-sheet #weaponsBody .wpn-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); gap: 8px; }
 body.page-sheet #weaponsBody .wpn-stat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 44px; padding: 3px 4px; background: #efeff2; min-width: 0; }
 body.page-sheet #weaponsBody .wpn-stat .wpn-label { color: #b20000; font-size: 11px; letter-spacing: .1em; }
-body.page-sheet #weaponsBody .wpn-stat input.field-input.wpn-in { width: 100%; padding: 0; background: transparent; font-size: 16px; font-weight: 900; }
-body.page-sheet #weaponsBody .wpn-magrow { flex-wrap: nowrap; }
-body.page-sheet #weaponsBody .wpn-magtile { flex: 1; }
-body.page-sheet #weaponsBody .wpn-magnums { display: flex; align-items: center; justify-content: center; gap: 2px; }
-body.page-sheet #weaponsBody .wpn-magnums input.field-input.wpn-in { width: 36px; }
-body.page-sheet #weaponsBody .wpn-magnums .wpn-label { color: #6b6b72; }
-body.page-sheet #weaponsBody .wpn-actions { margin-left: 0; }
-body.page-sheet #weaponsBody .wpn-adv { border: 0; background: transparent; }
-body.page-sheet #weaponsBody .wpn-adv .adv-head { padding: 2px; }
-body.page-sheet #weaponsBody .wpn-options { padding: 8px 0 0; border: 0; }
-body.page-sheet #weaponsBody .wpn-options input.field-input.wpn-box { border: 0; }
 
 /* skills: white / grey rows without dividers, matching LVL and BASE boxes */
 body.page-sheet .skill-group > div:last-child > * { border-width: 0 !important; }
@@ -2792,19 +2746,12 @@ body.page-sheet .tab-panel input:not([type="checkbox"]):not([type="radio"]):not(
 body.page-sheet .tab-panel textarea:not([readonly]):focus { background-color: #fff4f4; }
 
 /* MAG label sits on its own line, so FIRE / RELOAD only match the x / x row */
-body.page-sheet #weaponsBody .wpn-magrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; row-gap: 0; }
-body.page-sheet #weaponsBody .wpn-magtile { display: contents; }
-body.page-sheet #weaponsBody .wpn-magtile > .wpn-label { grid-column: 1; grid-row: 1; text-align: center; }
-body.page-sheet #weaponsBody .wpn-magnums { grid-column: 1; grid-row: 2; min-height: 30px; }
-body.page-sheet #weaponsBody .wpn-actions { grid-column: 2; grid-row: 2; }
-body.page-sheet #weaponsBody .wpn-actions button { height: 30px; min-height: 30px; padding: 0 14px; }
 
 /* faint line between entries: roles and cyberware */
 body.page-sheet .dark-box .cyberware-dropdown-container > * + * { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgb(var(--c-gray-300)); }
 body.page-sheet #rolesList > * ~ .role-slot-row { padding-top: 8px; border-top: 1px solid rgb(var(--c-gray-300)); }
 
 /* ATK sits in the row of weapon numbers */
-body.page-sheet #weaponsBody .wpn-stat .wpn-atk { width: 100%; height: 20px; padding: 0; font-size: 16px; line-height: 1; }
 
 /* ======================= CHARACTER SHEET: SHEET-WIDE TYPE, HEADERS, BUTTONS ======================= */
 /* three text sizes: 16 titles and values, 13 regular text, 11 labels and badges */
@@ -2846,8 +2793,6 @@ body.page-sheet #weaponsBody .wpn-stat .wpn-atk { width: 100%; height: 20px; pad
 .gm-link-note:where(body.page-sheet, body.page-sheet *):not(#_),
 .gm-link-row:where(body.page-sheet, body.page-sheet *) .field-input:not(#_),
 body.page-sheet #sheetSettingsModal .cloud-list-title:not(#_),
-body.page-sheet #weaponsBody .wpn-atk:not(#_),
-body.page-sheet #weaponsBody .wpn-options input.field-input.wpn-box:not(#_),
 body.page-sheet .skill-group input.field-input[type="number"]:not(#_#_),
 body.page-sheet .skill-group [id^="skillBase_"]:not(#_#_) { font-size: 13px; }
 @media (max-width: 639.98px) {
@@ -2857,8 +2802,6 @@ body.page-sheet .skill-group [id^="skillBase_"]:not(#_#_) { font-size: 13px; }
 .cw-row:where(body.page-sheet, body.page-sheet *) .cw-col2:not(#_),
 .cw-row:where(body.page-sheet, body.page-sheet *) .cw-notes:not(#_),
 .role-slot-row:where(body.page-sheet, body.page-sheet *) .cp-select-btn:not(#_),
-body.page-sheet #weaponsBody input.field-input.wpn-in:not(#_),
-body.page-sheet #weaponsBody textarea.field-input.wpn-notes:not(#_) { font-size: 13px; }
 }
 @media (max-width: 639.98px) {
 .sub-section-bar:where(body.page-sheet, body.page-sheet *):not(#_),
@@ -2901,7 +2844,6 @@ body.page-sheet #weaponsBody textarea.field-input.wpn-notes:not(#_) { font-size:
 body:is(.page-sheet,.page-portal,.page-player) .red-box > .section-bar:not(#_) { min-height: 40px; padding-top: 4px; padding-bottom: 4px; letter-spacing: .06em; }
 body:is(.page-sheet,.page-portal,.page-player) .red-box > .section-bar:not(#_), body:is(.page-sheet,.page-portal,.page-player) .red-box > .section-bar .section-bar-title:not(#_), body:is(.page-sheet,.page-portal,.page-player) .red-box > .section-bar .section-bar-title span:not(.section-collapse-icon):not(#_), body:is(.page-sheet,.page-portal,.page-player) .red-box > .section-bar > span:not(#_) { font-size: 16px; }
 body:is(.page-sheet,.page-portal,.page-player) .sub-section-bar:not(#_) { min-height: 36px; letter-spacing: .04em; font-size: 13px; }
-body.page-sheet .sub-section-bar > span:not([class*="text-["]):not(.wpn-atk-badge):not(.sub-section-bar-meta):not(.sub-section-badge):not(#_), body.page-sheet #weaponsBody .wpn-head input.wpn-name:not(#_) { font-size: 13px; }
 body.page-sheet .tab-panel thead th { font-size: 11px; }
 
 /* buttons: flat rectangles, one height, no outline */
@@ -2922,7 +2864,6 @@ body.page-sheet .fixed:not(#sheetSettingsModal) .btn-outline:not(#_) { backgroun
 @media (max-width: 639.98px) { body.page-sheet .tab-panel button:is(.btn-red, .btn-dark, .btn-outline):not(.step-btn):not(#_#_#_) { padding-left: 6px; padding-right: 6px; letter-spacing: .02em; } }
 
 /* faint line between a weapon's numbers / notes and its ammo */
-body.page-sheet #weaponsBody .wpn-line + .wpn-line { border-top: 1px solid rgb(var(--c-gray-300)); padding-top: 10px; }
 
 /* PROFILE: portrait and handle on the left, roles on the right */
 body.page-sheet .prof-grid { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; }
@@ -2944,7 +2885,6 @@ body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="
 body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.cp-select-search), textarea):not([readonly]):not([disabled]):focus { outline: 1px solid #b20000; outline-offset: -1px; background-color: #fff4f4; }
 
 /* flat fill on text fields and dropdowns (weapon name and floating bar excluded) */
-body.page-sheet :is(.tab-panel, .fixed) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]), textarea):not([readonly]):not([disabled]):not(.wpn-name):not(.sub-section-bar input):not(:focus):not(#_#_#_#_#_) { background-color: #efeff2 !important; border-radius: 0; padding-left: 6px; }
 body.page-sheet .cp-select-wrap .cp-select-btn:not(.sbar *):not(#_#_#_#_#_), body.page-netarch .cp-select-wrap .cp-select-btn:not(#_#_#_#_#_), body.page-sheet :is(.tab-panel, .fixed) select:not(#_#_#_#_#_) { background-color: #efeff2 !important; border-radius: 0; }
 body.page-sheet .cp-select-wrap .cp-select-btn:hover:not(:disabled):not(#_#_#_#_#_),body.page-sheet .cp-select-wrap.open .cp-select-btn:not(#_#_#_#_#_),body.page-netarch .cp-select-wrap .cp-select-btn:hover:not(:disabled):not(#_#_#_#_#_),body.page-netarch .cp-select-wrap.open .cp-select-btn:not(#_#_#_#_#_) { background-color: #fff4f4 !important; }
 
@@ -2952,11 +2892,9 @@ body.page-sheet .cp-select-wrap .cp-select-btn:hover:not(:disabled):not(#_#_#_#_
 body.page-sheet .sub-section-bar input:focus { background-color: transparent; color: #fff; caret-color: #fff; outline: 1px solid #ff6a6f; outline-offset: -1px; box-shadow: none; border-color: transparent; }
 
 /* ATK box matches the height of the typed boxes beside it */
-body.page-sheet #weaponsBody .wpn-stat .wpn-atk { height: 24px; min-height: 24px; border-radius: 0; }
 
 /* number boxes: narrow and centered. text boxes: left-aligned, full width of their space */
 body.page-sheet input.f-num:not(.lg-in-amt):not(.skill-group input):not(.wpn-stat input):not(#statusBar input):not(#_#_#_#_#_#_) { max-width: 80px; text-align: center !important; padding-left: 4px; padding-right: 4px; }
-body.page-sheet .tab-panel input.f-num:not(.lg-in-amt):not(.wpn-magnums input):not(.cw-row input):not(#_#_) { margin-left: auto; margin-right: auto; }
 body.page-sheet input.f-txt:not(.wpn-stat input):not(#_#_#_#_#_#_) { text-align: left !important; padding-left: 6px; }
 
 /* Advanced section in the custom item popups: no box around it */
@@ -2967,7 +2905,6 @@ body.page-sheet .cw-row textarea.cw-notes:not(#_#_#_#_#_#_) { background: transp
 body.page-sheet .cw-row textarea.cw-notes:placeholder-shown:not(#_#_) { display: none !important; }
 
 /* Titles sit centered over their centered number boxes */
-body.page-sheet .wpn-field:has(> input.f-num) > .wpn-label,
 body.page-sheet label:has(+ input.f-num),
 body.page-sheet label:has(+ div > input.f-num:only-child) { display: block; width: 100%; text-align: center !important; }
 body.page-sheet label + input.f-num { display: block; margin-left: auto !important; margin-right: auto !important; }
@@ -3234,11 +3171,9 @@ html body.page-sheet .status-bar input#statusLuck:not(#_#_#_#_#_#_#_) { box-sizi
 /* ---------- One inner padding and gap: 12px, 8px on phones ---------- */
 :root { --pad: 12px; }
 @media (max-width: 639.98px) { :root { --pad: 8px; } }
-html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(.red-box,.dark-box,.item-card) > :is(.p-2,.p-2\.5,.p-3,.p-4,.item-body,.wpn-body,.section-body,.sub-section-body):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { padding: var(--pad) !important; }
 html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(.red-box,.dark-box,.item-card) > :is(.gap-2,.gap-2\.5,.gap-3,.gap-4) { gap: var(--pad) !important; }
 html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(.red-box,.dark-box,.item-card) > :is(.space-y-1\.5,.space-y-2,.space-y-3,.space-y-4) > :not([hidden]) ~ :not([hidden]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { margin-top: var(--pad) !important; }
 
-html body.page-sheet :is(button[id^="skillBase_"],button[id^="subskillBase_"],.wpn-atk,#initiativeDisplay,#manualHlOffset,.lg-sign button):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { box-sizing: border-box !important; height: 32px !important; min-height: 32px !important; max-height: 32px !important; }
 
 /* card title bars stay on one row; long titles wrap inside their own space */
 @media (max-width: 639.98px) {
@@ -3288,8 +3223,6 @@ body button.rounded-sm.w-4::after { content: ""; position: absolute; inset: -6px
 /* number boxes: equal padding on both sides so the value sits dead centre */
 html body.page-sheet input.f-num:not(#_#_#_#_#_#_#_#_#_#_#_#_) { padding-left: 0 !important; padding-right: 0 !important; }
 /* a lone weapon setting (rounds per shot) lines up with the left edge of the dropdown below it */
-html body.page-sheet #weaponsBody .wpn-fields > .wpn-field:only-child > .wpn-label { text-align: left; }
-html body.page-sheet #weaponsBody .wpn-fields > .wpn-field:only-child > input.f-num { margin-left: 0; margin-right: auto; }
 
 /* =========================================================================
    BATTLEMAP (GM Portal + Player Portal)

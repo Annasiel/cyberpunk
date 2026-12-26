@@ -670,14 +670,7 @@ html.theme-dark .cp-select-menu .cp-select-item.is-active { background: #b20000;
 
 /* ======================= CHARACTER SHEET: WEAPON CARDS ======================= */
 html.theme-dark #weaponsBody > .wpn-card.dark-box, html.theme-dark #weaponsBody > .wpn-card.dark-box:nth-child(even) { background: var(--dm-panel); border-color: var(--dm-line); }
-html.theme-dark .wpn-line { background: var(--dm-panel); border-color: var(--dm-line-soft); }
-html.theme-dark .wpn-label, html.theme-dark .wpn-source { color: var(--dm-muted); }
-html.theme-dark #weaponsBody textarea.field-input.wpn-notes { background: var(--dm-field); }
-html.theme-dark #weaponsBody .wpn-options input.field-input.wpn-box { background: var(--dm-field); border-color: var(--dm-line-soft); }
-html.theme-dark .wpn-options { border-color: rgb(var(--c-gray-300)); }
-html.theme-dark .wpn-check { color: var(--dm-ink); }
-html.theme-dark .wpn-adv { background: #1a1214; border-color: var(--dm-red); }
-html.theme-dark .wpn-adv .adv-head { color: #ff4d52; }
+html.theme-dark .wpn-label { color: var(--dm-muted); }
 
 /* ======================= CHARACTER SHEET: BORDERLESS DROPDOWNS ======================= */
 html.theme-dark body.page-sheet .cp-select-wrap .cp-select-btn { background-color: var(--dm-field); }
@@ -691,20 +684,17 @@ html.theme-dark body.page-netarch .cp-select-wrap .cp-select-btn:disabled { back
 
 /* ======================= CHARACTER SHEET: STANDARD STYLE ======================= */
 html.theme-dark body.page-sheet .dark-box:not(.skill-group):not(#_) { background: var(--dm-panel); border-color: var(--dm-line); }
-html.theme-dark body.page-sheet .dark-box .cw-row:not(#_), html.theme-dark body.page-sheet #weaponsBody .wpn-line:not(#_) { background: transparent; border: 0; }
+html.theme-dark body.page-sheet .dark-box .cw-row:not(#_) { background: transparent; border: 0; }
 html.theme-dark body.page-sheet .dark-box:not(.skill-group) input:not([type="checkbox"]):not([type="radio"]):not(#_),
 html.theme-dark body.page-sheet .dark-box:not(.skill-group) textarea:not(#_),
 html.theme-dark body.page-sheet .dark-box:not(.skill-group) .cp-select-wrap .cp-select-btn:not(#_) { background-color: #141418; }
 html.theme-dark body.page-sheet .dark-box:not(.skill-group) .cp-select-wrap .cp-select-btn:hover:not(:disabled):not(#_),
 html.theme-dark body.page-sheet .dark-box:not(.skill-group) .cp-select-wrap.open .cp-select-btn:not(#_) { background-color: #2a1417; }
-html.theme-dark body.page-sheet #weaponsBody .wpn-head input.wpn-name { background: transparent; }
 html.theme-dark body.page-sheet .tab-panel .btn-outline { border-color: transparent; background-color: #34343c; color: #ececf0; }
 html.theme-dark body.page-sheet .tab-panel .dark-box .btn-outline { background-color: #141418; }
 html.theme-dark body.page-sheet .tab-panel .btn-outline:hover:not(:disabled) { background-color: #ececf0; color: #111; }
 html.theme-dark body.page-sheet #weaponsBody .wpn-stat { background: #141418; }
 html.theme-dark body.page-sheet #weaponsBody .wpn-stat .wpn-label { color: #ff5a5f; }
-html.theme-dark body.page-sheet #weaponsBody .wpn-stat input.field-input.wpn-in { background: transparent; }
-html.theme-dark body.page-sheet #weaponsBody .wpn-adv { background: transparent; }
 html.theme-dark body.page-sheet .skill-group input.field-input[type="number"] { background: #2a2a31; }
 html.theme-dark body.page-sheet .tab-panel [data-breakdown-trigger="true"]:not(#_),
 html.theme-dark body.page-sheet .tab-panel #initiativeDisplay:not(#_) { background: #331518 !important; color: #ff6a6f !important; }
@@ -724,7 +714,7 @@ html.theme-dark body.page-sheet .tab-panel .cp-select-wrap.open .cp-select-btn:n
 html.theme-dark body.page-sheet .dark-box .cyberware-dropdown-container > * + *,
 html.theme-dark body.page-sheet #rolesList > * ~ .role-slot-row { border-top: 1px solid rgb(var(--c-gray-300)); }
 html.theme-dark body.page-sheet .fixed:not(#sheetSettingsModal) .btn-outline:not(#_#_) { background-color: #34343c; color: #ececf0; }
-html.theme-dark body.page-sheet #weaponsBody .wpn-line + .wpn-line:not(#_):not(#_) { border-top: 1px solid rgb(var(--c-gray-300)); }   /* the reset above clears borders at two ids */
+   /* the reset above clears borders at two ids */
 html.theme-dark body.page-sheet .prof-money { border-top-color: rgb(var(--c-gray-300)); }
 
 /* every typed field: no border at rest, grey on hover, red while editing */
@@ -733,7 +723,6 @@ html.theme-dark body.page-sheet :is(input:not([type="checkbox"]):not([type="radi
 html.theme-dark body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.cp-select-search), textarea):not([readonly]):not([disabled]):focus { outline: 1px solid #ff6a6f; outline-offset: -1px; background-color: #2a1417; }
 
 /* flat fill on text fields and dropdowns (weapon name and floating bar excluded) */
-html.theme-dark body.page-sheet :is(.tab-panel, .fixed) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]), textarea):not([readonly]):not([disabled]):not(.wpn-name):not(.sub-section-bar input):not(:focus):not(#_#_#_#_#_) { background-color: #26262d !important; border-radius: 0; padding-left: 6px; }
 html.theme-dark body.page-sheet .cp-select-wrap .cp-select-btn:not(.sbar *):not(#_#_#_#_#_), html.theme-dark body.page-netarch .cp-select-wrap .cp-select-btn:not(#_#_#_#_#_), html.theme-dark body.page-sheet :is(.tab-panel, .fixed) select:not(#_#_#_#_#_) { background-color: #26262d !important; border-radius: 0; }
 html.theme-dark body.page-sheet .cp-select-wrap .cp-select-btn:hover:not(:disabled):not(#_#_#_#_#_),html.theme-dark body.page-sheet .cp-select-wrap.open .cp-select-btn:not(#_#_#_#_#_),html.theme-dark body.page-netarch .cp-select-wrap .cp-select-btn:hover:not(:disabled):not(#_#_#_#_#_),html.theme-dark body.page-netarch .cp-select-wrap.open .cp-select-btn:not(#_#_#_#_#_) { background-color: #2a1417 !important; }
 

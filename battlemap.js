@@ -7,7 +7,7 @@
 // Drawn by this script, so both portals get the same markup (it runs at the end of <body>).
 document.body.insertAdjacentHTML('afterbegin', `
 <!-- follows the pointer while aiming: left click fires, right click cancels -->
-<div id="aimTip" class="fixed z-[70] pointer-events-none hidden flex-col gap-1 px-1.5 py-1 bg-netred-border text-white text-[11px] font-black uppercase tracking-wider leading-none shadow-[3px_3px_0_rgba(0,0,0,0.35)]" aria-hidden="true"><span class="flex items-center gap-1.5"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="12.5" rx="4.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 0.75 A4.25 4.25 0 0 0 0.75 5 V6 H5 Z" fill="#ff4d52"/><line x1="5" y1="0.75" x2="5" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="0.75" y1="6" x2="9.25" y2="6" stroke="currentColor" stroke-width="1.2"/></svg>FIRE</span><span class="flex items-center gap-1.5"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="12.5" rx="4.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 0.75 A4.25 4.25 0 0 1 9.25 5 V6 H5 Z" fill="#ff4d52"/><line x1="5" y1="0.75" x2="5" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="0.75" y1="6" x2="9.25" y2="6" stroke="currentColor" stroke-width="1.2"/></svg>CANCEL</span></div>
+<div id="aimTip" class="fixed z-[70] pointer-events-none hidden flex-col gap-1 px-1.5 py-1 bg-netred-border text-white text-[11px] font-black uppercase tracking-wider leading-none shadow-[3px_3px_0_rgba(0,0,0,0.35)]" aria-hidden="true"><span class="flex items-center gap-1.5"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="12.5" rx="4.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 0.75 A4.25 4.25 0 0 0 0.75 5 V6 H5 Z" fill="#ff4d52"/><line x1="5" y1="0.75" x2="5" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="0.75" y1="6" x2="9.25" y2="6" stroke="currentColor" stroke-width="1.2"/></svg>FIRE</span><span class="flex items-center gap-1.5"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="12.5" rx="4.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 0.75 A4.25 4.25 0 0 1 9.25 5 V6 H5 Z" fill="#ff4d52"/><line x1="5" y1="0.75" x2="5" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="0.75" y1="6" x2="9.25" y2="6" stroke="currentColor" stroke-width="1.2"/></svg>CANCEL</span><span id="aimRange" class="pt-1 border-0 border-t border-solid border-white/30"></span></div>
 <!-- a shot at someone this viewer answers for: DODGE or TAKE DV (only closes by answering) -->
 <div id="defendCard" class="fixed inset-0 z-[75] hidden items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="defendTitle">
   <div id="defendBox" class="red-box w-full max-w-sm outline-none" tabindex="-1">
@@ -35,7 +35,7 @@ function shotResultText(a) {
   const dmg = !(a.hit && a.dmgTotal != null) ? ''
     : a.useShield ? ` ${a.dmgTotal} damage to the shield${a.shieldAfter === 0 ? ', it breaks' : ''}.`
     : ` ${a.dmgTotal} damage${a.loc === 'head' ? ' to the head' : ''}${a.crit ? `, critical injury${a.critName ? `: ${a.critName}` : ''}` : ''}, ${a.through} to HP.`;
-  return `${a.hit ? 'Hit' : 'Miss'}: ${a.atkTotal} vs ${a.choice === 'dodge' ? 'dodge' : 'DV'} ${a.defTotal}.${dmg}`;
+  return `${a.hit ? 'Hit' : 'Miss'}: ${a.atkTotal} vs ${a.choice === 'dodge' ? 'dodge' : 'DV'} ${a.defTotal}${a.rangeM != null ? ` at ${a.rangeM} m` : ''}.${dmg}`;
 }
 // damage line: the dice, then (where this viewer may see them) armour and HP before → after
 function shotDamageHtml(a) {
@@ -68,7 +68,7 @@ function shotsListHtml(list) {
       ? `<div class="text-[11px] font-black uppercase tracking-wider text-netred-muted">Fell through</div><div class="text-[11px] text-netred-muted">${escapeHtml(a.note || '')}</div>`
       : a.status !== 'resolved'
       ? `<div class="text-[11px] font-black uppercase tracking-wider text-netred-muted">${a.mine ? 'Your call' : 'Waiting'}</div>`
-      : `<div class="text-[12px] font-black uppercase ${a.hit ? 'text-netred-crimson' : 'text-netred-muted'}">${a.hit ? 'HIT' : 'MISS'} <span class="font-bold">${a.atkTotal} vs ${a.choice === 'dodge' ? 'DODGE' : 'DV'} ${a.defTotal}</span></div>
+      : `<div class="text-[12px] font-black uppercase ${a.hit ? 'text-netred-crimson' : 'text-netred-muted'}">${a.hit ? 'HIT' : 'MISS'} <span class="font-bold">${a.atkTotal} vs ${a.choice === 'dodge' ? 'DODGE' : 'DV'} ${a.defTotal}${a.rangeM != null ? ` · ${a.rangeM} M` : ''}</span></div>
          <div class="text-[11px] text-netred-muted">ATK ${a.atk} + ${shotDice(a.atkDice)}${a.choice === 'dodge' && a.defDice ? ` · DODGE ${a.defTotal - (Number(a.defDice.total) || 0)} + ${shotDice(a.defDice)}` : ''}</div>${shotDamageHtml(a)}`;
     return `<li class="py-1.5 border-0 border-t border-solid border-gray-300 first:border-t-0 first:pt-0">${head}${res}</li>`;
   }).join('')}</ul>`;
@@ -90,6 +90,7 @@ function noteShots(list) {
   if (!defending) { card.classList.add('hidden'); card.classList.remove('flex'); return; }
   document.getElementById('defendTitle').textContent = `${defending.attacker} fires at ${defending.target}`;
   document.getElementById('defendWeapon').textContent = [defending.weapon, `ATK ${defending.atk >= 0 ? '+' : ''}${defending.atk}`, defending.dmg ? `DMG ${defending.dmg}` : '',
+    defending.dv != null ? `DV ${defending.dv} AT ${defending.rangeM} M` : '',
     defending.auto ? `AUTOFIRE ×${defending.autoMult || 3}` : '', defending.loc === 'head' ? 'AIMED AT THE HEAD' : ''].filter(Boolean).join(' · ');
   ['defendDodge', 'defendDv', 'defendShield'].forEach(id => { document.getElementById(id).disabled = false; });
   // dodging needs REF 8+; a shield is offered while it has HP
@@ -416,6 +417,7 @@ const Battlemap = (() => {
       el: host,
       setData(d) { data = normalize(d || {}); if (sel && !(sel.type === 'cell' ? data.cells[sel.id] === 'cover' : byId(sel.type === 'token' ? data.tokens : sel.type === 'shape' ? data.shapes : data.labels, sel.id))) { sel = null; o.onSelect(null); } if (!drag) render(); },
       data: () => data,
+      cellAt,   // the square under a pointer event
       render() { if (!drag) render(); },
       busy: () => Boolean(drag),
       setTool(t) { tool = t; if (t !== 'ruler') ruler = null; render(); },
@@ -537,7 +539,23 @@ function showAimTip(e) {
   const tip = document.getElementById('aimTip'); if (!tip) return;
   const on = !!(app.aim && e && e.pointerType === 'mouse');
   tip.classList.toggle('hidden', !on); tip.classList.toggle('flex', on);
-  if (on) { tip.style.left = `${e.clientX + 16}px`; tip.style.top = `${e.clientY + 18}px`; }
+  if (on) {
+    tip.style.left = `${e.clientX + 16}px`; tip.style.top = `${e.clientY + 18}px`;
+    document.getElementById('aimRange').textContent = aimRangeText(e);
+  }
+}
+// distance from the shooter to the square under the pointer, and the DV there (the same tables the server rolls against)
+function aimRangeText(e) {
+  const bm = app.bm, aim = app.aim; if (!bm || !aim) return '';
+  const data = bm.data(), shooter = data.tokens.find(t => t.id === aim.tokenId);
+  const w = mapWeaponHost.weapon(aim.tokenId, aim.index); if (!shooter || !w) return '';
+  const p = bm.cellAt(e), from = Battlemap.posOf(shooter, data.playerPos);
+  if (p.x < 0 || p.y < 0 || p.x >= data.cols || p.y >= data.rows) return '';
+  const m = 2 * Battlemap.distance(from, p);   // a square is 2 m/yds
+  const C = window.CPCombat;
+  if (w.auto ? !w.autoType : !w.table) return `${m} M · NO RANGE TABLE`;
+  const dv = w.auto ? C.autofireDv(w.autoType, m) : C.singleDv(w.table, m);
+  return dv == null ? `${m} M · OUT OF RANGE` : `${m} M · DV ${dv}${!w.auto && m >= 51 && w.atkFar ? ` · +${w.atkFar} ATK` : ''}`;
 }
 // leave aiming; keepTool: the caller is switching to another tool itself
 function stopMapAim(keepTool) {

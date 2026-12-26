@@ -396,6 +396,7 @@
 
   <!-- Custom Skill Creator Modal -->
   <div id="customSkillModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4"></div>
+  <div id="weaponModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4"></div>
 
   <!-- Netrunner Program / Hardware Picker Modal -->
   <div id="netrunnerItemModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4">
@@ -6612,11 +6613,12 @@
         const cwBonus = skDef ? (d.cwSkillBonuses[skDef.id] || 0) : 0;
         const drugBonus = skDef ? (d.drugEffects?.skillMods?.[skDef.id] || 0) : 0;
         const weapMod = Number(w.mod) || 0;
-        const totalAtk = statVal + effLvl + cwBonus + drugBonus + soloPrecisionBonus + weapMod + d.woundPenalty;
+        const fc = weaponCombat(w, smartgunLinked());   // Excellent Quality, a connected Smartgun Link
+        const totalAtk = statVal + effLvl + cwBonus + drugBonus + soloPrecisionBonus + weapMod + fc.atk + d.woundPenalty;
         atkEl.textContent = totalAtk >= 0 ? `+${totalAtk}` : String(totalAtk);
         atkEl.dataset.modeAtks = JSON.stringify(weaponModes(w).map(mode => {
           const sk = getAllSkillsCatalog().find(s => s.id === mode.skillId);
-          let total = weapMod + soloPrecisionBonus + d.woundPenalty;
+          let total = weapMod + fc.atk + soloPrecisionBonus + d.woundPenalty;
           if (sk) {
             const lvl = Number(state.skills[sk.id]) || 0;
             const chip = (d.installedSkillChips || []).some(c => c.skillId === sk.id);
@@ -6638,6 +6640,8 @@
         }
         if (soloPrecisionBonus) parts.push(`Combat Awareness (Precision): +${soloPrecisionBonus}`);
         if (weapMod) parts.push(`Weapon Mod: ${sgn(weapMod)}`);
+        if (w.quality === 'excellent') parts.push('Excellent Quality: +1');
+        if ((w.attachments || []).some(x => x.id === 'smartgun_link')) parts.push(smartgunLinked() ? 'Smartgun Link: +1' : 'Smartgun Link (not connected): +0');
         if (d.woundPenalty - (d.acpaFatigue || 0) !== 0) parts.push(`Wound Penalty: ${d.woundPenalty - (d.acpaFatigue || 0)}`);
         if (d.acpaFatigue) parts.push(`ACPA Operation Time: ${d.acpaFatigue}`);
         atkEl.dataset.breakdownTitle = `${(w.name || '').trim() || 'Weapon'} (${atkEl.textContent})`;
@@ -6653,12 +6657,16 @@
           const modes = weaponModes(w);
           const sk = catalog.find(x => x.id === mode.skillId);
           const magMax = Number(mag.magMax) || 0;
+          const fc = weaponCombat(w, smartgunLinked());
           return {
+            table: fc.table,       // the range table its Single Shots use (map range DVs)
+            atkFar: fc.atkFar,     // + this at 51 m/yds or further (Single Shot / Aimed Shot)
+            autoType: hasMultiplier(mode) ? modeAutoType(w, mode) : null,
             name: String(w.name || '').trim().slice(0, 80) || 'Weapon',
             mode: modes.length > 1 ? modeLabel(w, modes.indexOf(mode)) : '',
             skill: sk ? sk.name : '',
             atk: document.getElementById(`weaponAtk_${idx}`)?.textContent || '',
-            dmg: String(mode.dmg || w.dmg || '').slice(0, 20),
+            dmg: String(weaponDamage(w, mode.dmg || w.dmg) || '').slice(0, 20),
             rof: String(mode.rof ?? w.rof ?? '').slice(0, 6),
             mag: magMax > 0 ? `${Number(mag.magCurr) || 0}/${magMax}` : '',
             i: idx,                // which weapon on the sheet, so the map can fire / reload it
@@ -6675,7 +6683,8 @@
                 label: modeLabel(w, k).slice(0, 30),
                 skill: msk ? msk.name : '',
                 atk: String(atks[k] || ''),
-                dmg: String(md.dmg || (k ? '' : w.dmg) || '').slice(0, 20),
+                dmg: String(weaponDamage(w, md.dmg || (k ? '' : w.dmg)) || '').slice(0, 20),
+                autoType: hasMultiplier(md) ? modeAutoType(w, md) : null,
                 rof: String(md.rof ?? '').slice(0, 6),
                 mag: mm > 0 ? `${Number(mg.magCurr) || 0}/${mm}` : '',
                 rounds: roundsPerShot(md),
@@ -8592,40 +8601,20 @@
     }
 
     function addWeapon() {
-      if (!Array.isArray(state.weapons)) state.weapons = [];
-      state.weapons.push({ name: '', skillId: 'handgun', dmg: '2d6', rof: 2, magCurr: 0, magMax: 12, mod: 0, desc: '' });
-      renderWeapons();
-      recalculateAll();
+      weaponModal.open({ idx: null, w: { name: '', skillId: 'handgun', dmg: '2d6', rof: 2, magCurr: 0, magMax: 12, mod: 0, desc: '' } });
+    }
+    function editWeapon(idx) {
+      const w = state.weapons?.[idx];
+      if (!w) return;
+      // the editor works on a copy: CANCEL leaves the weapon as it was
+      const copy = structuredClone(w);
+      (copy.modes || []).forEach((md, k) => { md._k = k; });
+      weaponModal.open({ idx, w: copy });
     }
 
     function removeWeapon(idx) {
       state.weapons.splice(idx, 1);
       renderWeapons();
-      recalculateAll();
-    }
-
-    function updateWeapon(idx, field, val) {
-      const w = state.weapons[idx];
-      if (!w) return;
-      // name, mod and description belong to the weapon; the rest to the mode or magazine in use
-      const m = activeMode(w);
-      const target = ['skillId', 'dmg', 'rof', 'rounds', 'mult', 'desc'].includes(field) ? m
-        : (['magCurr', 'magMax'].includes(field) ? magOf(w) : w);
-      if (['rof', 'magCurr', 'magMax', 'mod', 'rounds', 'mult'].includes(field)) {
-        target[field] = Number(val) || 0;
-      } else if (field === 'modeName') {
-        if (m === w) w.modeName = val; else m.name = val;
-        const chip = document.getElementById(`weaponMode_${idx}_${Number(w.mode) || 0}`);
-        if (chip) chip.textContent = modeLabel(w, Number(w.mode) || 0);
-      } else {
-        target[field] = val;
-      }
-      if (field === 'skillId' || field === 'magMax') {
-        const row = document.getElementById(`weaponAmmo_${idx}`);
-        if (row) row.hidden = !usesAmmo(w);
-        refreshWeaponAmmoSelects();
-      }
-      if (field === 'skillId') renderWeapons();
       recalculateAll();
     }
 
@@ -8682,59 +8671,63 @@
         const mag = magOf(w);
         const card = document.createElement('div');
         card.className = 'dark-box bg-netred-subpanel wpn-card';
-        const skillOptions = WEAPON_SKILL_IDS.map(skId => {
-          const def = allSkills.find(s => s.id === skId);
-          return `<option value="${skId}" ${m.skillId === skId ? 'selected' : ''}>${def ? def.name : skId}</option>`;
-        }).join('');
-
         const modes = weaponModes(w);
         const at = modes.indexOf(m);
+        const fc = weaponCombat(w, smartgunLinked());
+        const skill = allSkills.find(sk => sk.id === m.skillId);
+        const melee = ['melee_weapon', 'brawling', 'martial_arts'].includes(m.skillId);
         const removeBtn = w.cwSource
           ? `<span class="btn-remove-x wpn-inc" title="Added automatically while ${escapeHtml(w.cwSource)} is installed">INC</span>`
-          : `<button type="button" onclick="removeWeapon(${idx})" class="inline-flex items-center justify-center w-4 h-4 shrink-0 rounded-sm bg-netred-crimson text-white text-[11px] font-bold leading-none hover:bg-black no-print" title="Remove weapon" aria-label="Remove weapon">\u00d7</button>`;
-        const tabs = modes.length < 2 ? '' : `<div class="wpn-tabs no-print" role="group" aria-label="Firing mode">${modes.map((_, n) =>
-          `<button type="button" id="weaponMode_${idx}_${n}" class="wpn-tab ${n === at ? 'btn-red' : 'btn-outline'}" onclick="setWeaponMode(${idx}, ${n})" aria-pressed="${n === at}">${escapeHtml(modeLabel(w, n))}</button>`).join('')}</div>`;
-        const stat = (label, inner) => `<span class="wpn-stat"><span class="wpn-label">${label}</span>${inner}</span>`;
-        const open = openWeapons.has(w);
+          : `<button type="button" onclick="removeWeapon(${idx})" class="inline-flex items-center justify-center w-4 h-4 shrink-0 rounded-sm bg-netred-crimson text-white text-[11px] font-bold leading-none hover:bg-black no-print" aria-label="Remove weapon">\u00d7</button>`;
+        const tag = (text, on = false) => `<span class="${on ? 'bg-netred-crimson text-white' : 'bg-gray-200'} px-1.5 py-0.5 text-[11px] font-black uppercase">${escapeHtml(text)}</span>`;
+        const tags = [
+          weaponType(w.type) && tag(weaponType(w.type).label),
+          skill && tag(skill.name),
+          w.quality === 'poor' && tag('Poor'),
+          w.quality === 'excellent' && tag('Excellent', true),
+          w.exotic && tag('Exotic'),
+          w.cwSource && tag(`Cyberware: ${w.cwSource}`)
+        ].filter(Boolean).join('');
+        const tile = (label, inner) => `<div class="wpn-stat"><span class="wpn-label">${label}</span>${inner}</div>`;
+        const val = (text) => `<span class="text-[16px] font-black">${escapeHtml(String(text))}</span>`;
+        const stats = [
+          tile('ATK', `<button type="button" id="weaponAtk_${idx}" data-breakdown-trigger="true" onclick="showWeaponBreakdown(this)" class="text-[16px] font-black text-netred-crimson hover:underline" title="Attack breakdown">+0</button>`),
+          tile('DMG', val(weaponDamage(w, m.dmg) || '\u2014')),
+          hasMultiplier(m) && tile('\u00d7 MAX', val(multiplierOf(m))),
+          tile('ROF', val(Number(m.rof) || 1)),
+          Number(mag.magMax) > 0 && tile('MAG', `<span id="weaponMag_${idx}" class="text-[16px] font-black">${Number(mag.magCurr) || 0}/${Number(mag.magMax) || 0}</span>`)
+        ].filter(Boolean);
+        const tabs = modes.length < 2 ? '' : modes.map((_, n) =>
+          `<button type="button" id="weaponMode_${idx}_${n}" class="wpn-tab ${n === at ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px]" onclick="setWeaponMode(${idx}, ${n})" aria-pressed="${n === at}">${escapeHtml(modeLabel(w, n))}</button>`).join('');
+        // the DV at each distance band: Autofire on its own table, Single Shots on the weapon's range table
+        const autoTable = hasMultiplier(m) ? modeAutoType(w, m) : null;
+        const dvs = autoTable ? AUTOFIRE_DV[autoTable] : (fc.table ? SINGLE_DV[fc.table] : null);
+        const rangeDv = melee ? '' : `<div class="flex justify-between gap-2"><span class="wpn-label">Range DV</span><span class="text-[11px] font-black uppercase ${dvs ? '' : 'text-netred-crimson'}">${dvs ? escapeHtml(autoTable ? `${autoTable} Autofire` : fc.table) : 'Not set'}</span></div>
+          ${dvs ? `<div class="grid grid-cols-8 text-center text-[11px] font-black">${dvs.map((_, k) => `<span class="wpn-label">${RANGE_BANDS[k]}</span>`).join('')}${dvs.map(dv => dv == null ? '<span class="text-netred-muted">\u2014</span>' : `<span>${dv}</span>`).join('')}</div>` : ''}`;
+        const fitted = (Array.isArray(w.attachments) ? w.attachments : []).map(x => {
+          const a = attachment(x.id);
+          if (!a) return '';
+          const name = a.choice === 'range' ? ((RANGE_MODS[weaponType(w.type)?.family] || []).find(r => r[1] === x.choice)?.[0] || a.name) : a.name;
+          return `<span class="border border-gray-300 px-1.5 py-0.5 text-[11px] font-black uppercase${a.rules.needsLink && !smartgunLinked() ? ' text-netred-crimson' : ''}" title="${escapeHtml(a.effect)}">${escapeHtml(name)}</span>`;
+        }).join('');
+        const notes = String(m.desc || (m === w ? '' : w.desc) || '').trim();
+        const sec = (inner, cls = '') => `<div class="py-2.5 first:pt-0 last:pb-0 ${cls}">${inner}</div>`;
 
         card.innerHTML = `
-          <div class="sub-section-bar wpn-head">
-            <input type="text" value="${escapeHtml(w.name)}" placeholder="Weapon Name..." aria-label="Weapon name" oninput="updateWeapon(${idx}, 'name', this.value)" class="wpn-name" />
+          <div class="sub-section-bar wpn-head gap-2">
+            <span class="flex-1 min-w-0 truncate">${escapeHtml(String(w.name || '').trim() || 'Weapon')}</span>
+            <button type="button" onclick="editWeapon(${idx})" class="btn-red px-2 py-[3px] text-[11px] no-print" aria-label="Edit ${escapeHtml(String(w.name || '').trim() || 'weapon')}">EDIT</button>
             ${removeBtn}
           </div>
-          <div class="wpn-body">
-            ${tabs ? `<div class="wpn-top">${tabs}</div>` : ''}
-            <div class="wpn-line">
-              <div class="wpn-row">
-                <div class="wpn-grow"><select onchange="updateWeapon(${idx}, 'skillId', this.value)" class="field-input w-full" aria-label="Weapon skill">${skillOptions}</select></div>
-              </div>
-              <div class="wpn-stats">
-                ${stat('ATK', `<button type="button" id="weaponAtk_${idx}" data-breakdown-trigger="true" onclick="showWeaponBreakdown(this)" class="wpn-atk" title="Click to view attack breakdown">+0</button>`)}
-                ${stat('DMG', `<input type="text" value="${escapeHtml(m.dmg)}" aria-label="Damage" oninput="updateWeapon(${idx}, 'dmg', this.value)" class="field-input wpn-in wpn-dmg" />`)}
-                ${hasMultiplier(m) ? stat('\u00d7 MAX', `<input type="number" min="1" value="${multiplierOf(m)}" aria-label="Maximum damage multiplier" oninput="updateWeapon(${idx}, 'mult', this.value)" class="field-input wpn-in" />`) : ''}
-                ${stat('ROF', `<input type="number" min="1" value="${Number(m.rof) || 1}" aria-label="Rate of fire" oninput="updateWeapon(${idx}, 'rof', this.value)" class="field-input wpn-in" />`)}
-                ${stat('MOD', `<input type="number" value="${Number(w.mod) || 0}" aria-label="Attack modifier" oninput="updateWeapon(${idx}, 'mod', this.value)" class="field-input wpn-in" />`)}
-              </div>
-              <textarea rows="1" placeholder="Notes" aria-label="Weapon description" oninput="updateWeapon(${idx}, 'desc', this.value)" class="field-input auto-grow wpn-notes">${escapeHtml(m.desc || '')}</textarea>
-              ${w.cwSource ? `<div class="wpn-source">From cyberware: ${escapeHtml(w.cwSource)}</div>` : ''}
-            </div>
-            ${['melee_weapon', 'brawling', 'martial_arts'].includes(m.skillId) ? '' : `<div class="wpn-line">
-              <div id="weaponAmmo_${idx}" ${usesAmmo(w) ? '' : 'hidden'}>
-                <select id="weaponAmmoSel_${idx}" onchange="chooseWeaponAmmo(${idx}, this.value)" class="field-input w-full" aria-label="Ammo from storage">${weaponAmmoOptions(w)}</select>
-              </div>
-              <div class="wpn-row wpn-magrow">
-                <span class="wpn-stat wpn-magtile"><span class="wpn-label">MAG</span><span class="wpn-magnums">
-                <input type="number" value="${Number(mag.magCurr) || 0}" id="weaponMag_${idx}" readonly tabindex="-1" aria-label="Rounds loaded" title="Rounds loaded: use Reload to add more" class="field-input wpn-in" />
-                <span class="wpn-label">/</span>
-                <input type="number" min="0" value="${Number(mag.magMax) || 0}" aria-label="Magazine size" oninput="updateWeapon(${idx}, 'magMax', this.value)" class="field-input wpn-in" />
-                </span></span>
-                ${usesAmmo(w) ? `<span class="wpn-actions no-print"><button type="button" onclick="fireWeapon(${idx})" class="btn-red">FIRE</button><button type="button" onclick="reloadWeapon(${idx})" class="btn-outline">RELOAD</button></span>` : ''}
-              </div>
-            </div>`}
-            <div class="adv-collapsible wpn-adv ${open ? '' : 'adv-collapsed'} border border-netred-crimson bg-netred-tint no-print">
-              <div class="adv-head text-[11px] font-black uppercase text-netred-crimson" role="button" tabindex="0" aria-expanded="${open}" onclick="toggleWeaponOptions(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleWeaponOptions(${idx});}"><span class="adv-chev">&#9656;</span><span>SETTINGS</span></div>
-              ${open ? `<div class="wpn-options">${weaponModesHtml(w, idx)}</div>` : ''}
-            </div>
+          <div class="p-3 divide-y divide-gray-300">
+            ${tags ? sec(tags, 'flex flex-wrap gap-1') : ''}
+            ${tabs ? sec(tabs, 'flex flex-wrap gap-1 no-print') : ''}
+            ${sec(stats.join(''), `grid ${stats.length > 4 ? 'grid-cols-5' : stats.length > 3 ? 'grid-cols-4' : 'grid-cols-3'} gap-2`)}
+            ${melee ? '' : sec(`<div id="weaponAmmo_${idx}" class="flex-1 min-w-0" ${usesAmmo(w) ? '' : 'hidden'}><select id="weaponAmmoSel_${idx}" onchange="chooseWeaponAmmo(${idx}, this.value)" class="field-input w-full" aria-label="Ammo from storage">${weaponAmmoOptions(w)}</select></div>
+              ${usesAmmo(w) ? `<button type="button" onclick="fireWeapon(${idx})" class="btn-red">FIRE</button><button type="button" onclick="reloadWeapon(${idx})" class="btn-outline">RELOAD</button>` : ''}`, `flex items-center gap-2 no-print${usesAmmo(w) ? '' : ' hidden'}`)}
+            ${rangeDv ? sec(rangeDv, 'space-y-1') : ''}
+            ${fitted ? sec(`<span class="wpn-label mr-1">Attachments</span>${fitted}`, 'flex flex-wrap gap-1 items-center') : ''}
+            ${notes ? sec(`<p class="text-[12px] font-bold whitespace-pre-line">${escapeHtml(notes)}</p>`) : ''}
           </div>
         `;
         container.appendChild(card);
@@ -11169,16 +11162,6 @@
       w.mode = i;
       redrawWeapons();
     }
-    function addWeaponMode(idx, key) {
-      const w = state.weapons[idx];
-      if (!w) return;
-      if (!MODE_PRESETS[key]) return;
-      if (!Array.isArray(w.modes)) w.modes = [];
-      const base = { name: `Mode ${w.modes.length + 2}`, skillId: w.skillId, dmg: w.dmg, rof: w.rof, rounds: 1 };
-      w.modes.push({ ...base, ...MODE_PRESETS[key] });
-      w.mode = w.modes.length;
-      redrawWeapons();
-    }
     // Put a separate magazine's rounds back into storage before it goes away
     function unloadMagazine(mag) {
       const n = Number(mag.magCurr) || 0;
@@ -11191,56 +11174,27 @@
       mag.magCurr = 0;
       delete mag.loaded;
     }
-    function removeWeaponMode(idx) {
-      const w = state.weapons[idx];
-      const i = Number(w?.mode) || 0;
-      if (!w || i < 1) return;
-      if (w.modes[i - 1].own) unloadMagazine(w.modes[i - 1]);
-      w.modes.splice(i - 1, 1);
-      w.mode = 0;
-      renderAmmo();
-      redrawWeapons();
-    }
-    function setModeOwnMagazine(idx, on) {
-      const w = state.weapons[idx];
-      const m = w && activeMode(w);
-      if (!m || m === w) return;
-      if (on) { m.magCurr = 0; m.magMax = Number(m.magMax) || 1; } else unloadMagazine(m);
-      m.own = Boolean(on);
-      renderAmmo();
-      redrawWeapons();
-    }
-    const openWeapons = new WeakSet(); // cards with their details open
-    function toggleWeaponOptions(idx) {
-      const w = state.weapons[idx];
-      if (!w) return;
-      if (openWeapons.has(w)) openWeapons.delete(w); else openWeapons.add(w);
-      renderWeapons();
-      recalculateAll();
-    }
     // autofire multiplies its damage by how far you beat the DV, up to this number
     function hasMultiplier(m) { return m.skillId === 'autofire' && String(m.dmg || '').trim() !== '\u2014'; }
     function multiplierOf(m) { return Number(m.mult) > 0 ? Number(m.mult) : 3; }
-    function weaponModesHtml(w, idx) {
-      const modes = weaponModes(w);
-      const i = modes.indexOf(activeMode(w));
-      const m = modes[i];
-      const many = modes.length > 1;
-      const field = (label, inner) => `<label class="wpn-field"><span class="wpn-label">${label}</span>${inner}</label>`;
-      return `
-        <div class="wpn-fields">
-          ${many ? field('Mode name', `<input type="text" value="${escapeHtml(i === 0 ? (w.modeName || '') : (m.name || ''))}" placeholder="${i === 0 ? 'Single' : 'Mode name'}" oninput="updateWeapon(${idx}, 'modeName', this.value)" class="field-input wpn-box" />`) : ''}
-          ${field('Rounds per shot', `<input type="number" min="1" value="${roundsPerShot(m)}" oninput="updateWeapon(${idx}, 'rounds', this.value)" class="field-input wpn-box" />`)}
-        </div>
-        ${i === 0 ? '' : `<label class="wpn-check"><input type="checkbox" ${m.own ? 'checked' : ''} onchange="setModeOwnMagazine(${idx}, this.checked)" /> <span>Separate magazine</span></label>`}
-        <div class="wpn-mode-actions">
-          <div class="wpn-grow"><select onchange="addWeaponMode(${idx}, this.value)" class="field-input w-full" aria-label="Add a firing mode">
-            <option value="" selected disabled>+ Add mode</option><option value="single">Single</option><option value="autofire">Auto</option><option value="suppressive">Suppressive</option><option value="custom">Custom</option>
-          </select></div>
-          ${i === 0 ? '' : `<button type="button" onclick="removeWeaponMode(${idx})" class="btn-outline">Remove mode</button>`}
-        </div>`;
+    // ---------- Weapon type, quality, range table and attachments (combat.js: the same rules the map fires with) ----------
+    const { WEAPON_TYPES, SINGLE_DV, AUTOFIRE_DV, RANGE_BANDS, RANGE_MODS, AUTOFIRE_TYPES, CYCLIC_CHOICES, weaponType, attachment, attachmentsFor, attachmentSlots, weaponCombat } = window.CPCombat;
+    // a smartgun needs a Neural Link and Interface Plugs or a Subdermal Grip
+    function smartgunLinked() {
+      const names = new Set();
+      document.querySelectorAll('.cyberware-block .cw-select').forEach(sel => {
+        if (!sel.value) return;
+        names.add(sel.value);
+        const custom = (Array.isArray(state.customCyberware) ? state.customCyberware : []).find(c => c.name === sel.value);
+        if (custom?.baselineName) names.add(custom.baselineName);
+      });
+      const has = n => [...names].some(x => x === n || x.startsWith(`${n} (`));
+      return (has('Neural Link') || has('Neuroport')) && (has('Interface Plugs') || has('Subdermal Grip') || has('Neuroport'));
     }
-
+    // damage dice an attachment adds (+1d6, up to a maximum number of dice)
+    const weaponDamage = (w, dmg) => window.CPCombat.attachmentDamage(w, dmg);
+    // the Autofire an autofire mode fires on (its own pick, else the weapon type's)
+    const modeAutoType = (w, md) => (md && md.autoType) || weaponType(w.type)?.auto || 'SMG';
     // ---------- Firing and reloading from Ammo Storage ----------
     function usesAmmo(w) {
       return Boolean(w) && !['melee_weapon', 'brawling', 'martial_arts'].includes(activeMode(w).skillId) && Number(magOf(w).magMax) > 0;
@@ -11274,7 +11228,8 @@
     }
     function refreshAmmoViews(idx) {
       const el = document.getElementById(`weaponMag_${idx}`);
-      if (el) el.value = String(Number(magOf(state.weapons[idx]).magCurr) || 0);
+      const mg = magOf(state.weapons[idx]);
+      if (el) el.textContent = `${Number(mg.magCurr) || 0}/${Number(mg.magMax) || 0}`;
       renderAmmo();
       recalculateAll();
       scheduleCloudAutosave();
@@ -12605,7 +12560,8 @@
     //   onChange   (form) => {}
     //
     // definition hooks: onReset(form), read(form), validate(data), store(data),
-    // refresh(data), savedMessage(data)
+    // refresh(data), savedMessage(data), onUpdate(form)
+    // open(ctx) keeps ctx on the form (form.ctx), for a popup that edits an existing item
     // and, to list saved items with a delete button:
     // savedTitle, saved() -> [[key, name]], inUse(key) -> boolean, remove(key, form)
     class FormModal {
@@ -12777,7 +12733,8 @@
         this.update();
         this.renderSaved();
       }
-      open() {
+      open(ctx = null) {
+        this.ctx = ctx;
         this.reset();
         enhanceAllSelects(this.el);
         this.el.classList.remove('hidden');
@@ -12796,6 +12753,240 @@
         showToast(this.def.savedMessage(data));
       }
     }
+
+
+    // ---------- Edit Weapon: the shared FormModal, working on a copy of the weapon (form.ctx.w) ----------
+    // Attachments and firing modes are lists, so their two panels are drawn from the copy and redrawn when it changes.
+    const weaponEditor = {
+      mi: 0,     // the firing mode being edited
+      sig: null, // the fields the panels depend on, last time they were drawn
+      get w() { return weaponModal.ctx?.w; },
+      label: FormModal.LABEL,
+      fits(w) {
+        // attachments that no longer fit come off, with the modes they added
+        (w.attachments || []).map((x, k) => attachmentsFor(w.type, w.exotic).some(a => a.id === x.id) ? -1 : k)
+          .filter(k => k >= 0).reverse().forEach(k => this.dropAttachment(w, k));
+      },
+      dropAttachment(w, k) {
+        const gone = w.attachments.splice(k, 1)[0];
+        if (Array.isArray(w.modes)) w.modes = w.modes.filter(md => md.fromAttachment !== gone.id);
+        if ((Number(w.mode) || 0) > (w.modes || []).length) w.mode = 0;
+        if (gone.id === 'smg_cyclic') weaponModes(w).forEach(md => { if (md.cyclic) { delete md.cyclic; md.autoType = 'SMG'; md.mult = 3; } });
+      },
+      // Pistol Autosear / Shotgun Automatic Control Group add Autofire (and Suppressive Fire); SMG Cyclic Internals upgrades Autofire (SMG 3)
+      attachmentModes(w, entry) {
+        const a = attachment(entry.id); if (!a) return;
+        const autos = weaponModes(w).filter(md => md.skillId === 'autofire' && hasMultiplier(md));
+        if (a.rules.grantsAuto) {
+          const four = w.quality === 'excellent' || autos.length > 0;
+          if (!Array.isArray(w.modes)) w.modes = [];
+          w.modes = w.modes.filter(md => !(md.skillId === 'autofire' && hasMultiplier(md))); // the new Autofire replaces any it had
+          w.modes.push({ name: 'Auto', skillId: 'autofire', dmg: w.dmg, rof: 1, rounds: a.rules.rounds || 10, mult: four ? 4 : 3, autoType: a.rules.grantsAuto, fromAttachment: a.id });
+          if (entry.id === 'pistol_autosear' && !w.modes.some(md => md.skillId === 'autofire' && !hasMultiplier(md))) w.modes.push({ name: 'Suppressive', skillId: 'autofire', dmg: '\u2014', rof: 1, rounds: 10, fromAttachment: a.id });
+          if ((Number(w.mode) || 0) > w.modes.length) w.mode = 0;
+        }
+        if (a.rules.autofireSwap) {
+          const [type, mult] = CYCLIC_CHOICES.find(c => c[0] === entry.choice) || CYCLIC_CHOICES[0];
+          autos.filter(md => (md.autoType || weaponType(w.type)?.auto) === 'SMG' || md.cyclic).forEach(md => { md.autoType = type; md.mult = mult; md.cyclic = true; });
+        }
+      },
+      addAttachment(id) {
+        const w = this.w, a = attachment(id); if (!w || !a) return;
+        if (!Array.isArray(w.attachments)) w.attachments = [];
+        const slots = attachmentSlots(w.exotic, w.attachments);
+        if (a.slots && slots.used + a.slots > slots.max) { showToast(`NOT ENOUGH ATTACHMENT SLOTS (${slots.used}/${slots.max})`, true); this.draw(); return; }
+        const entry = { id };
+        if (a.choice === 'range') entry.choice = (RANGE_MODS[weaponType(w.type)?.family] || [])[0]?.[1] || '';
+        if (a.choice === 'cyclic') entry.choice = CYCLIC_CHOICES[0][0];
+        w.attachments.push(entry);
+        this.attachmentModes(w, entry);
+        this.draw();
+      },
+      removeAttachment(k) { if (this.w?.attachments?.[k]) { this.dropAttachment(this.w, k); this.draw(); } },
+      choose(k, val) {
+        const x = this.w?.attachments?.[k]; if (!x) return;
+        x.choice = val;
+        this.attachmentModes(this.w, x);
+        this.draw();
+      },
+      // ----- firing modes -----
+      mode() { return weaponModes(this.w)[this.mi] || this.w; },
+      pick(n) { this.mi = n; this.w.mode = n; this.draw(); },
+      addMode(key) {
+        const w = this.w; if (!MODE_PRESETS[key]) return;
+        if (!Array.isArray(w.modes)) w.modes = [];
+        w.modes.push({ name: `Mode ${w.modes.length + 2}`, skillId: w.skillId, dmg: w.dmg, rof: w.rof, rounds: 1, ...MODE_PRESETS[key] });
+        this.pick(w.modes.length);
+      },
+      removeMode() {
+        const w = this.w; if (this.mi < 1) return;
+        w.modes.splice(this.mi - 1, 1);
+        this.pick(0);
+      },
+      set(field, val) {
+        const m = this.mode();
+        if (['rof', 'rounds', 'mult', 'magMax'].includes(field)) m[field] = Number(val) || 0;
+        else if (field === 'name') { if (m === this.w) this.w.modeName = val; else m.name = val; }
+        else if (field === 'autoType') { if (val) m.autoType = val; else delete m.autoType; }
+        else m[field] = val;
+        if (['skillId', 'autoType'].includes(field)) this.draw();
+      },
+      own(on) {
+        const m = this.mode(); if (m === this.w) return;
+        m.own = Boolean(on);
+        m.magCurr = 0; delete m.loaded;
+        if (on) m.magMax = Number(m.magMax) || 1;
+        this.draw();
+      },
+      // ----- drawing -----
+      draw() {
+        const w = this.w, el = weaponModal.el; if (!w) return;
+        this.sig = [w.type, w.exotic, w.skillId, w.quality].join('|');
+        const L = this.label;
+        const opt = (v, label, cur) => `<option value="${escapeHtml(v)}" ${String(cur ?? '') === String(v) ? 'selected' : ''}>${escapeHtml(label)}</option>`;
+        const head = (title, right) => `<div class="flex items-center justify-between flex-wrap gap-1"><span class="text-[11px] font-black uppercase text-netred-crimson">${title}</span>${right}</div>`;
+        const t = weaponType(w.type);
+        const list = Array.isArray(w.attachments) ? w.attachments : [];
+        const slots = attachmentSlots(w.exotic, list);
+        const can = attachmentsFor(w.type, w.exotic).filter(a => !list.some(x => x.id === a.id));
+        const rows = list.map((x, k) => {
+          const a = attachment(x.id); if (!a) return '';
+          const choice = a.choice === 'range'
+            ? `<div class="w-full sm:w-56"><select onchange="weaponEditor.choose(${k}, this.value)" class="field-input" aria-label="Barrel">${(RANGE_MODS[t?.family] || []).map(([name, table]) => opt(table, name, x.choice)).join('')}</select></div>`
+            : a.choice === 'cyclic'
+              ? `<div class="w-full sm:w-56"><select onchange="weaponEditor.choose(${k}, this.value)" class="field-input" aria-label="Autofire">${CYCLIC_CHOICES.map(([type, n]) => opt(type, `${type} ${n}`, x.choice)).join('')}</select></div>` : '';
+          return `<div class="py-1.5 flex flex-wrap sm:flex-nowrap items-center gap-2">
+              <span class="flex-1 text-[11px] font-black uppercase" title="${escapeHtml(a.effect)}">${escapeHtml(a.name)}${a.slots ? ` <span class="text-netred-muted">\u00b7 ${a.slots} slot${a.slots > 1 ? 's' : ''}</span>` : ''}${a.rules.needsLink && !smartgunLinked() ? ' <span class="text-netred-crimson">\u00b7 Not connected</span>' : ''}</span>
+              ${choice}
+              <button type="button" onclick="weaponEditor.removeAttachment(${k})" class="btn-remove-x" aria-label="Remove ${escapeHtml(a.name)}">\u00d7</button>
+            </div>`;
+        }).join('');
+        el.querySelector('#wAttach').innerHTML = `${head('ATTACHMENTS', `<span class="text-[11px] font-black uppercase text-netred-muted">SLOTS ${slots.used}/${slots.max}</span>`)}
+          ${rows ? `<div class="divide-y divide-gray-300 border-t border-gray-300">${rows}</div>` : ''}
+          ${can.length ? `<div class="pt-1.5 border-t border-gray-300"><select onchange="weaponEditor.addAttachment(this.value)" class="field-input" aria-label="Add an attachment"><option value="" selected disabled>+ Add attachment</option>${can.map(a => opt(a.id, `${a.name} (${a.cost}${a.slots ? `, ${a.slots} slot${a.slots > 1 ? 's' : ''}` : ''})`, '')).join('')}</select></div>` : ''}`;
+
+        const modes = weaponModes(w);
+        if (this.mi >= modes.length) this.mi = 0;
+        const m = this.mode(), base = m === w;
+        const field = (label, inner, cls = '') => `<div class="${cls}"><label class="${L}">${label}</label>${inner}</div>`;
+        const num = (label, key, v, min = 0) => field(label, `<input type="number" min="${min}" value="${v}" oninput="weaponEditor.set('${key}', this.value)" class="field-input text-center font-bold" />`);
+        const skills = getAllSkillsCatalog();
+        const tabs = modes.length < 2 ? '' : `<div class="flex flex-wrap gap-1">${modes.map((_, n) =>
+          `<button type="button" onclick="weaponEditor.pick(${n})" class="wpn-tab ${n === this.mi ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px]" aria-pressed="${n === this.mi}">${escapeHtml(modeLabel(w, n))}</button>`).join('')}</div>`;
+        el.querySelector('#wModes').innerHTML = `${head('FIRING MODES', tabs)}
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            ${field('MODE NAME', `<input type="text" value="${escapeHtml(base ? (w.modeName || '') : (m.name || ''))}" placeholder="${base ? 'Single' : 'Mode name'}" oninput="weaponEditor.set('name', this.value)" class="field-input" />`)}
+            ${base ? '' : field('SKILL', `<select onchange="weaponEditor.set('skillId', this.value)" class="field-input" aria-label="Mode skill">${WEAPON_SKILL_IDS.map(id => opt(id, skills.find(x => x.id === id)?.name || id, m.skillId)).join('')}</select>`)}
+            ${base ? '' : field('DMG', `<input type="text" value="${escapeHtml(m.dmg || '')}" oninput="weaponEditor.set('dmg', this.value)" class="field-input text-center font-bold" />`)}
+            ${base ? '' : num('ROF', 'rof', Number(m.rof) || 1, 1)}
+            ${num('ROUNDS / SHOT', 'rounds', roundsPerShot(m), 1)}
+            ${hasMultiplier(m) ? field('AUTOFIRE', `<select onchange="weaponEditor.set('autoType', this.value)" class="field-input" aria-label="Autofire type">${['', ...AUTOFIRE_TYPES].map(k => opt(k, k || `By type: ${modeAutoType(w, {})}`, m.autoType || '')).join('')}</select>`) : ''}
+            ${hasMultiplier(m) ? num('\u00d7 MAX', 'mult', multiplierOf(m), 1) : ''}
+            ${!base && m.own ? num('MAG SIZE', 'magMax', Number(m.magMax) || 0) : ''}
+          </div>
+          ${base ? '' : `<label class="flex items-center gap-2 cursor-pointer font-bold text-[11px] uppercase"><input type="checkbox" class="accent-netred-crimson" ${m.own ? 'checked' : ''} onchange="weaponEditor.own(this.checked)" /><span>Separate magazine</span></label>`}
+          <div class="flex gap-2">
+            <div class="flex-1 min-w-0"><select onchange="weaponEditor.addMode(this.value)" class="field-input" aria-label="Add a firing mode"><option value="" selected disabled>+ Add mode</option><option value="single">Single</option><option value="autofire">Auto</option><option value="suppressive">Suppressive</option><option value="custom">Custom</option></select></div>
+            ${base ? '' : '<button type="button" onclick="weaponEditor.removeMode()" class="btn-outline">REMOVE MODE</button>'}
+          </div>`;
+        enhanceAllSelects(el.querySelector('#wAttach'));
+        enhanceAllSelects(el.querySelector('#wModes'));
+      },
+      // the fixed fields, into the copy
+      pull(form) {
+        const w = this.w; if (!w) return;
+        const v = id => form.text(id);
+        const type = v('wType');
+        if (type !== (w.type || '')) {
+          if (type) w.type = type; else delete w.type;
+          const t = weaponType(type);
+          if (t && w.skillId !== 'autofire') { w.skillId = t.skill; form.$('wSkill').value = t.skill; syncCustomSelect(form.$('wSkill')); }
+        }
+        w.name = v('wName');
+        w.skillId = v('wSkill') || w.skillId;
+        if (['poor', 'excellent'].includes(v('wQuality'))) w.quality = v('wQuality'); else delete w.quality;
+        if (v('wTable')) w.rangeTable = v('wTable'); else delete w.rangeTable;
+        w.exotic = form.$('wExotic').checked; if (!w.exotic) delete w.exotic;
+        w.dmg = v('wDmg');
+        w.rof = Math.max(1, Number(v('wRof')) || 1);
+        w.mod = Number(v('wMod')) || 0;
+        w.magMax = Math.max(0, Number(v('wMag')) || 0);
+        w.desc = String(form.$('wNotes').value || '');
+        this.fits(w);
+        if ([w.type, w.exotic, w.skillId, w.quality].join('|') !== this.sig) this.draw();
+      }
+    };
+    const weaponModal = new FormModal({
+      id: 'weaponModal', title: 'EDIT WEAPON', saveLabel: 'SAVE WEAPON', width: 'max-w-2xl',
+      fields: [
+        { row: 'grid-cols-1 sm:grid-cols-3', fields: [
+          { type: 'text', id: 'wName', label: 'WEAPON NAME *', placeholder: 'e.g., Militech Avenger', wrapClass: 'sm:col-span-2' },
+          { type: 'select', id: 'wSkill', label: 'SKILL', options: [] }
+        ] },
+        { row: 'grid-cols-1 sm:grid-cols-3', fields: [
+          { type: 'select', id: 'wType', label: 'WEAPON TYPE', options: [['', 'Not set'], ...WEAPON_TYPES.map(t => [t.id, t.label])] },
+          { type: 'select', id: 'wQuality', label: 'QUALITY', options: [['poor', 'Poor'], ['standard', 'Standard'], ['excellent', 'Excellent']], value: 'standard' },
+          { type: 'select', id: 'wTable', label: 'RANGE TABLE', options: [['', 'By type'], ...Object.keys(SINGLE_DV).map(k => [k, k])] }
+        ] },
+        { row: 'grid-cols-4', fields: [
+          { type: 'text', id: 'wDmg', label: 'DMG', placeholder: '2d6' },
+          { type: 'number', id: 'wRof', label: 'ROF', min: 1, value: '1' },
+          { type: 'number', id: 'wMod', label: 'MOD', value: '0' },
+          { type: 'number', id: 'wMag', label: 'MAG SIZE', min: 0, value: '0' }
+        ] },
+        { type: 'checkbox', id: 'wExotic', label: 'Exotic weapon' },
+        { group: `${FormModal.BOX} space-y-1.5`, id: 'wAttach', fields: [] },
+        { group: `${FormModal.BOX} space-y-2`, id: 'wModes', fields: [] },
+        { type: 'textarea', id: 'wNotes', label: 'NOTES', rows: 2 }
+      ],
+      onReset(form) {
+        const w = form.ctx?.w; if (!w) return;
+        const skills = getAllSkillsCatalog();
+        form.setOptions('wSkill', WEAPON_SKILL_IDS.map(id => [id, skills.find(x => x.id === id)?.name || id]));
+        const set = (id, val) => { form.$(id).value = val; };
+        set('wName', w.name || '');
+        set('wSkill', w.skillId || 'handgun');
+        set('wType', w.type || '');
+        set('wQuality', w.quality || 'standard');
+        set('wTable', w.rangeTable || '');
+        set('wDmg', w.dmg || '');
+        set('wRof', String(Number(w.rof) || 1));
+        set('wMod', String(Number(w.mod) || 0));
+        set('wMag', String(Number(w.magMax) || 0));
+        form.$('wExotic').checked = Boolean(w.exotic);
+        set('wNotes', w.desc || '');
+        weaponEditor.mi = Math.min(Number(w.mode) || 0, weaponModes(w).length - 1);
+        weaponEditor.sig = null;
+      },
+      onUpdate(form) { weaponEditor.pull(form); },
+      read(form) { weaponEditor.pull(form); return form.ctx; },
+      validate(ctx) { return String(ctx.w.name || '').trim() ? '' : 'ENTER WEAPON NAME'; },
+      store(ctx) {
+        const w = ctx.w;
+        w.name = w.name.trim();
+        const live = ctx.idx == null ? null : state.weapons[ctx.idx];
+        if (live) {
+          // rounds in the magazines stay as they are now: the sheet may have fired or reloaded while the popup was open
+          w.magCurr = live.magCurr;
+          if (live.loaded) w.loaded = live.loaded; else delete w.loaded;
+          (live.modes || []).forEach((om, k) => {
+            if (!om.own) return;
+            const dm = (w.modes || []).find(md => md._k === k);
+            if (dm && dm.own) { dm.magCurr = om.magCurr; if (om.loaded) dm.loaded = om.loaded; else delete dm.loaded; }
+            else unloadMagazine(om); // a separate magazine that went away: its rounds go back to storage
+          });
+        }
+        (w.modes || []).forEach(md => { delete md._k; });
+        if (!(Number(w.mode) < weaponModes(w).length)) w.mode = 0;
+        if (!Array.isArray(state.weapons)) state.weapons = [];
+        if (live) state.weapons[ctx.idx] = w; else state.weapons.push(w);
+      },
+      refresh() {
+        renderAmmo();
+        redrawWeapons();
+      },
+      savedMessage(ctx) { return `${ctx.idx == null ? 'Added' : 'Updated'} weapon: ${ctx.w.name}.`; }
+    });
 
     const CUSTOM_SKILL_CATEGORIES = ['Awareness Skills', 'Body Skills', 'Control Skills', 'Education Skills', 'Fighting Skills',
       'Performance Skills', 'Ranged Weapon Skills', 'Social Skills', 'Technique Skills'];

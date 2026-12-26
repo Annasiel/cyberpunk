@@ -1923,7 +1923,85 @@
             <input class="field-input text-center" type="number" inputmode="numeric" min="1" data-f="weapons.${i}.mult" data-num="1" value="${escapeHtml(w.mult ?? '')}" placeholder="×3" aria-label="Autofire multiplier" ${w.auto === true ? '' : 'disabled'} />
             <input class="field-input" type="text" data-f="weapons.${i}.notes" value="${escapeHtml(w.notes ?? '')}" placeholder="Notes" aria-label="Weapon notes" />
           </div>
+          ${npcWeaponGearHtml(w, i, opts)}
         </div>`;
+    }
+    // weapon type, quality, range table and attachments: the same rules as the character sheet (combat.js)
+    function npcWeaponGearHtml(w, i, opts) {
+      const C = window.CPCombat, t = C.weaponType(w.type);
+      const list = Array.isArray(w.attachments) ? w.attachments : [];
+      const slots = C.attachmentSlots(w.exotic, list);
+      const can = C.attachmentsFor(w.type, w.exotic).filter(a => !list.some(x => x.id === a.id));
+      const fc = C.weaponCombat(w, w.linked === true);
+      const chips = list.map((x, k) => {
+        const a = C.attachment(x.id); if (!a) return '';
+        const choice = a.choice === 'range'
+          ? `<select class="field-input" onchange="npcAttachChoice(${i}, ${k}, this.value)" aria-label="Barrel">${opts((C.RANGE_MODS[t?.family] || []).map(([name, table]) => [table, name]), x.choice)}</select>`
+          : a.choice === 'cyclic' ? `<select class="field-input" onchange="npcAttachChoice(${i}, ${k}, this.value)" aria-label="Autofire">${opts(C.CYCLIC_CHOICES.map(([type, n]) => [type, `${type} ${n}`]), x.choice)}</select>` : '';
+        return `<div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_22px] gap-1.5 items-center pt-1.5 border-0 border-t border-solid border-gray-300">
+            <span class="text-[11px] font-black uppercase" title="${escapeHtml(a.effect)}">${escapeHtml(a.name)}${a.slots ? ` <span class="text-netred-muted">· ${a.slots} slot${a.slots > 1 ? 's' : ''}</span>` : ''}</span>
+            <span>${choice || (x.id === 'smartgun_link' ? `<label class="bm-check"><input type="checkbox" data-f="weapons.${i}.linked" data-redraw="1" ${w.linked === true ? 'checked' : ''} /> Linked</label>` : '')}</span>
+            <button type="button" class="btn-remove-x" onclick="npcDetach(${i}, ${k})" aria-label="Remove ${escapeHtml(a.name)}">×</button>
+          </div>`;
+      }).join('');
+      return `<div class="grid grid-cols-2 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_64px] gap-1.5 items-center">
+            <select class="field-input" data-f="weapons.${i}.type" data-redraw="1" aria-label="Weapon type">${opts([['', 'Type']].concat(C.WEAPON_TYPES.map(x => [x.id, x.label])), w.type)}</select>
+            <select class="field-input" data-f="weapons.${i}.quality" data-redraw="1" aria-label="Weapon quality">${opts([['', 'Standard'], ['poor', 'Poor'], ['excellent', 'Excellent']], w.quality)}</select>
+            <select class="field-input" data-f="weapons.${i}.rangeTable" data-redraw="1" aria-label="Range table">${opts([['', fc.table && !w.rangeTable ? `Range: ${fc.table}` : 'Range table']].concat(Object.keys(C.SINGLE_DV).map(k => [k, k])), w.rangeTable)}</select>
+            <label class="bm-check"><input type="checkbox" data-f="weapons.${i}.exotic" data-redraw="1" ${w.exotic === true ? 'checked' : ''} /> Exotic</label>
+          </div>
+          ${w.auto === true ? `<div class="grid grid-cols-[auto_minmax(0,1fr)] gap-1.5 items-center"><span class="text-[11px] font-black uppercase">Autofire</span>
+            <select class="field-input" data-f="weapons.${i}.autoType" aria-label="Autofire type">${opts([['', `By type: ${fc.autoType || 'SMG'}`]].concat(C.AUTOFIRE_TYPES.map(k => [k, k])), w.autoType)}</select></div>` : ''}
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-black uppercase">Attachments</span><span class="text-[11px] font-black uppercase text-netred-muted">Slots ${slots.used}/${slots.max}</span></div>
+            ${chips}
+            ${can.length ? `<select class="field-input" onchange="npcAttach(${i}, this.value)" aria-label="Add an attachment"><option value="" selected disabled>+ Add attachment</option>${can.map(a => `<option value="${escapeHtml(a.id)}">${escapeHtml(`${a.name} (${a.cost}${a.slots ? `, ${a.slots} slot${a.slots > 1 ? 's' : ''}` : ''})`)}</option>`).join('')}</select>` : ''}
+          </div>`;
+    }
+    // what the server fires an NPC weapon with: range table, ATK bonus, Autofire type and damage with attachments
+    function npcWeaponCombat(w) {
+      const C = window.CPCombat;
+      if (!w || typeof w !== 'object') return;
+      if (Array.isArray(w.attachments)) w.attachments = w.attachments.filter(x => C.attachmentsFor(w.type, w.exotic).some(a => a.id === x.id));
+      const fc = C.weaponCombat(w, w.linked === true);
+      w.combat = { table: fc.table, atk: fc.atk, atkFar: fc.atkFar, autoType: fc.autoType, dmg: C.attachmentDamage(w, w.damage) };
+    }
+    function npcWeaponEdit(i, change) {
+      const it = findItem(app.editingId), w = it?.data.weapons?.[i]; if (!w) return;
+      change(w, window.CPCombat);
+      npcWeaponCombat(w);
+      scheduleSave(it);
+      renderItemBody();
+    }
+    function npcAttach(i, id) {
+      npcWeaponEdit(i, (w, C) => {
+        const a = C.attachment(id); if (!a) return;
+        if (!Array.isArray(w.attachments)) w.attachments = [];
+        const slots = C.attachmentSlots(w.exotic, w.attachments);
+        if (a.slots && slots.used + a.slots > slots.max) { showToast(`Not enough attachment slots (${slots.used}/${slots.max}).`, true); return; }
+        const entry = { id };
+        if (a.choice === 'range') entry.choice = (C.RANGE_MODS[C.weaponType(w.type)?.family] || [])[0]?.[1] || '';
+        if (a.choice === 'cyclic') entry.choice = C.CYCLIC_CHOICES[0][0];
+        w.attachments.push(entry);
+        const fc = C.weaponCombat(w, false);
+        if (a.rules.grantsAuto || a.rules.autofireSwap) { w.auto = true; w.mult = fc.autoMult; delete w.autoType; }
+      });
+    }
+    function npcDetach(i, k) {
+      npcWeaponEdit(i, (w, C) => {
+        const gone = (w.attachments || []).splice(k, 1)[0]; if (!gone) return;
+        const a = C.attachment(gone.id);
+        if (a?.rules.grantsAuto) { w.auto = false; w.mode = 0; }
+        if (a?.rules.autofireSwap) w.mult = 3;
+        if (gone.id === 'smartgun_link') delete w.linked;
+      });
+    }
+    function npcAttachChoice(i, k, val) {
+      npcWeaponEdit(i, (w, C) => {
+        const x = w.attachments?.[k]; if (!x) return;
+        x.choice = val;
+        if (x.id === 'smg_cyclic') w.mult = C.weaponCombat(w, false).autoMult;
+      });
     }
     function npcFormHtml(d) {
       const st = d.stats || {};
@@ -2073,6 +2151,15 @@
         if (!v) delete w.ammo; else if (!window.CPCombat.ammoTypesFor(v).includes(w.ammo)) w.ammo = 'Basic';
       }
       if (it.kind === 'npc' && /^skills\.\d+\.name$/.test(el.dataset.f) && e.type === 'input') refreshNpcSkillSelects(it.data);
+      const wpn = it.kind === 'npc' ? /^weapons\.(\d+)\.(\w+)$/.exec(el.dataset.f) : null;
+      if (wpn && it.data.weapons?.[wpn[1]]) {
+        const w = it.data.weapons[wpn[1]], t = window.CPCombat.weaponType(w.type);
+        if (wpn[2] === 'type' && t) w.skill = t.skill.split('_').map(p => p[0].toUpperCase() + p.slice(1)).join(' '); // the type's skill, as an NPC skill name
+        ['type', 'quality', 'rangeTable', 'autoType'].forEach(k => { if (w[k] === '') delete w[k]; });
+        if (w.exotic === false) delete w.exotic;
+        if (w.linked === false) delete w.linked;
+        npcWeaponCombat(w);
+      }
       if (it.kind === 'gig' && el.dataset.f === 'status' && v === 'completed' && !String(it.data.date || '').trim()) it.data.date = gigToday();
       scheduleSave(it);
       if (el.dataset.redraw) renderItemBody();
