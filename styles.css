@@ -3276,6 +3276,8 @@ html body.page-sheet input.f-num:not(#_#_#_#_#_#_#_#_#_#_#_#_) { padding-left: 0
 .bm-ruler-box:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #b20000; }
 .bm-ruler:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) text { fill: #fff; font: 900 11px "Courier New", Courier, monospace; }
 .bm-side:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left: 1.5px solid #111; padding: 10px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.bm-layout.has-left:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { grid-template-columns: 260px minmax(0, 1fr) 260px; }
+.bm-side-left:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left: 0; border-right: 1.5px solid #111; }
 .bm-panel:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border: 1.5px solid #111; background: #fff; }
 .bm-panel-bar:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; justify-content: space-between; align-items: center; padding: 3px 8px; background: #111; color: #fff; font-size: 11px; font-weight: 900; letter-spacing: .06em; }
 .bm-panel-bar:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) b { background: #b20000; padding: 0 5px; }
@@ -3299,7 +3301,9 @@ html body.page-sheet input.f-num:not(#_#_#_#_#_#_#_#_#_#_#_#_) { padding-left: 0
 .bm-tok-dot.k-other:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #111; transform: rotate(45deg) scale(.8); }
 @media (max-width: 860px) {
   .bm-layout:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { grid-template-columns: minmax(0, 1fr); }
+  .bm-layout.has-left:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { grid-template-columns: minmax(0, 1fr); }
   .bm-side:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left: 0; border-top: 1.5px solid #111; }
+  .bm-side-left:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-right: 0; border-top: 0; border-bottom: 1.5px solid #111; }
 }
 .bm-svg:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { --bm-ink: #111; }
 .bm-size:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) input.field-input { width: 3.6rem; padding: 2px 4px; }

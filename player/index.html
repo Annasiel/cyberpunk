@@ -435,7 +435,7 @@
           : '';
         return panel(mine.length > 1 ? `WEAPON · ${escapeHtml(nameOf(t))}` : 'YOUR WEAPON', select + mapWeaponHtml(t.weapon || list[pick], list[pick] ? { tokenId: t.id, index: pick, choices: playerAmmoChoices(t, pick), waiting: (map.attacks || []).some(a => a.byMe && a.status === 'pending' && a.attackerToken === t.id) } : null));
       }).join('') + ((map.attacks || []).length ? panel('SHOTS', shotsListHtml(map.attacks)) : '') + (others.length ? panel('PARTY', `<ul class="bm-party-weapons">${others.map(t => `<li><b>${escapeHtml(nameOf(t))}</b><span>${t.weapon ? `${escapeHtml(t.weapon.name || 'Weapon')}${t.weapon.atk ? ` · ${escapeHtml(t.weapon.atk)}` : ''}` : '\u2014'}</span></li>`).join('')}</ul>`) : '');
-      if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
+      if (el.dataset.html !== html) withScrollKept(el, () => { el.innerHTML = html; el.dataset.html = html; });
     }
     async function pickMapWeapon(tokenId, value) {
       const map = app.view && app.view.map; if (!map || app.cached) return;

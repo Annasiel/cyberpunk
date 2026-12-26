@@ -81,8 +81,8 @@
 
     <!-- signed in -->
     <div id="appBox" class="portal-grid hidden">
-      <!-- campaigns -->
-      <section class="red-box">
+      <!-- campaigns (on the Players tab: the other tabs get the whole width) -->
+      <section id="campBox" class="red-box">
         <div class="section-bar"><div class="section-bar-title"><span>CAMPAIGNS</span></div><div class="section-bar-meta"><span id="campCount" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">0</span></div></div>
         <form class="p-2.5 flex gap-1.5 border-b border-gray-300" onsubmit="event.preventDefault(); createCampaign();">
           <input id="newCampName" type="text" maxlength="80" placeholder="New campaign name" class="field-input flex-1 min-w-0 text-xs" aria-label="New campaign name" />
@@ -505,6 +505,9 @@
     function renderDetail() {
       const box = document.getElementById('campDetail');
       const c = selectedCampaign();
+      const wide = Boolean(c) && app.tab !== 'characters';
+      document.getElementById('campBox').classList.toggle('hidden', wide);
+      document.getElementById('appBox').classList.toggle('grid-cols-1', wide);
       renderTopTabs();
       if (!c) {
         box.innerHTML = app.campaigns.length ? '' : `
@@ -554,7 +557,7 @@
           <div id="charGrid" class="p-3"></div>
         </section>`;
       box.innerHTML = `
-        <section class="red-box">
+        ${app.tab !== 'characters' ? '' : `<section class="red-box">
           <div class="section-bar">
             <div class="section-bar-title"><span>${escapeHtml(c.name)}</span></div>
             <div class="section-bar-meta">
@@ -562,7 +565,7 @@
               <button type="button" onclick="deleteCampaign()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember">DELETE</button>
             </div>
           </div>
-        </section>
+        </section>`}
         ${app.tab === 'npcs' ? itemsSectionHtml('npc') : app.tab === 'locations' ? itemsSectionHtml('location') : app.tab === 'gigs' ? itemsSectionHtml('gig') : app.tab === 'hq' ? '<div id="hqBody" class="space-y-3.5"></div>' : app.tab === 'map' ? '<div id="mapBody"></div>' : charactersTab}`;
       renderTopTabs();
       if (app.itemsFor !== c.id) loadItems();
@@ -822,7 +825,8 @@
           </div>
           <div class="bm-maps"><select class="field-input bm-map-select" aria-label="Map" onchange="pickMap(this.value)">${maps.map(x => `<option value="${escapeHtml(x.id)}" ${x.id === m.id ? 'selected' : ''}>${escapeHtml(String(x.data.name || '').trim() || 'Untitled map')}${x.data.live === true ? ' · LIVE' : ''}</option>`).join('')}</select></div>
           <div class="bm-toolbar" id="mapTools"></div>
-          <div class="bm-layout">
+          <div class="bm-layout has-left">
+            <aside id="bmLeft" class="bm-side bm-side-left" aria-label="Initiative and shots"></aside>
             <div id="bmHost" class="bm-host"></div>
             <aside id="bmSide" class="bm-side"></aside>
           </div>
@@ -881,6 +885,7 @@
     function renderMapSide() {
       const el = document.getElementById('bmSide'); const m = currentMap();
       if (!el || !app.bm || !m) return;
+      renderMapLeft();
       const d = m.data, sel = app.bm.selected();
       const key = sel ? `${sel.type}:${sel.id}` : '';
       // typing in this panel: don't redraw under the cursor
@@ -949,11 +954,13 @@
             <button type="button" class="btn-red f-open" onclick="mapAddToken()">+ ADD</button>
           </div>`) + panel(`TOKENS <b>${d.tokens.length}</b>`, d.tokens.length ? `<ul class="bm-tok-list">${list}</ul>` : '<p class="empty-note">None yet.</p>');
       }
-      const order = initiativeHtml();
-      if (order && el.innerHTML) el.insertAdjacentHTML('afterbegin', panel('INITIATIVE', order));
-      // recent shots on this map
-      const shots = (app.mapAttacks || {})[m.id];
-      if (shots && shots.length && el.innerHTML) el.insertAdjacentHTML('beforeend', `<div class="bm-panel"><div class="bm-panel-bar">SHOTS</div><div class="bm-panel-body">${shotsListHtml(shots)}</div></div>`);
+    }
+    // the left column: the initiative order, then the shots on this map
+    function renderMapLeft() {
+      const el = document.getElementById('bmLeft'), m = currentMap(); if (!el || !m) return;
+      const panel = (title, body) => `<div class="bm-panel"><div class="bm-panel-bar">${title}</div><div class="bm-panel-body">${body}</div></div>`;
+      const order = initiativeHtml(), shots = (app.mapAttacks || {})[m.id] || [];
+      withScrollKept(el, () => { el.innerHTML = (order ? panel('INITIATIVE', order) : '') + panel('SHOTS', shots.length ? shotsListHtml(shots) : '<p class="empty-note">None yet.</p>'); });
     }
     function mapPickNpcWeapon(v) {
       const m = currentMap(); if (!m || !app.bm) return;

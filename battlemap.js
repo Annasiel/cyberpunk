@@ -58,8 +58,15 @@ function shotOutcomeText(a) {
   const fired = String(a.fireMsg || '').replace(/^(Fired [^.]*)\./, `$1 at ${a.target}.`);
   return `${fired} ${shotResultText(a)}`.trim();
 }
+// a scrolling list keeps its place when its panel is redrawn (by data-scroll key; a new key starts at the top)
+function withScrollKept(el, render) {
+  const at = {};
+  el.querySelectorAll('[data-scroll]').forEach(x => { at[x.dataset.scroll] = x.scrollTop; });
+  render();
+  el.querySelectorAll('[data-scroll]').forEach(x => { if (x.dataset.scroll in at) x.scrollTop = at[x.dataset.scroll]; });
+}
 function shotsListHtml(list) {
-  return `<ul class="m-0 p-0 list-none">${(list || []).slice(0, 5).map(a => {
+  return `<ul class="m-0 p-0 list-none h-[300px] overflow-y-auto pr-1" data-scroll="shots">${(list || []).map(a => {
     const head = `<div class="text-[12px] text-netred-ink"><b>${escapeHtml(a.attacker)}</b> → <b>${escapeHtml(a.target)}</b></div>
       <div class="text-[11px] text-netred-muted">${escapeHtml(a.weapon)}${a.dmg ? ` · ${escapeHtml(a.dmg)}` : ''}${a.auto ? ` · AUTOFIRE ×${a.autoMult || 3}` : ''}${a.loc === 'head' ? ' · <b class="text-netred-crimson">HEAD</b>' : ''}</div>`;
     const res = a.targetKind === 'cover' && a.status === 'resolved'
@@ -625,13 +632,18 @@ function initiativeHtml() {
   const list = init && Array.isArray(init.entries) ? init.entries : [];
   if (!list.length) return '';
   const busy = app.initBusy || app.cached;
-  const rows = list.map(e => {
+  // the current turn on top, then the turns after it, looping round to the top of the order; unrolled at the bottom
+  const rolled = list.filter(e => e.total != null), unrolled = list.filter(e => e.total == null);
+  const at = Math.max(0, rolled.findIndex(e => e.token === init.current));
+  const shown = rolled.slice(at).concat(rolled.slice(0, at), unrolled);
+  const wrapAt = at > 0 ? rolled[0].token : null;   // where the order starts again
+  const rows = shown.map(e => {
     const cur = e.token === init.current, rolled = e.total != null;
     const kind = e.mine ? 'You' : e.kind === 'pc' ? 'Player' : 'NPC';
     const how = rolled && (gm || e.mine) ? ` · INIT ${e.base} + ${shotDice(e.dice)}` : '';
     const roll = !rolled && (gm || e.mine)
       ? `<button type="button" class="${gm ? 'btn-outline' : 'btn-red'} px-2 py-[3px] text-[11px]" onclick="initAct('roll', '${escapeHtml(e.token)}')" ${busy ? 'disabled' : ''}>ROLL</button>` : '';
-    return `<li class="flex items-center gap-2 py-1.5 px-1.5${cur ? ' bg-netred-tint shadow-[inset_3px_0_0_#b20000]' : ''}"${cur ? ' aria-current="true"' : ''}>
+    return `<li class="flex items-center gap-2 py-1.5 px-1.5${cur ? ' bg-netred-tint shadow-[inset_3px_0_0_#b20000]' : ''}${e.token === wrapAt ? ' !border-t-2 !border-netred-crimson' : ''}"${cur ? ' aria-current="true"' : ''}>
         <span class="w-3 text-netred-crimson text-[11px] font-black" aria-hidden="true">${cur ? '&#9654;' : ''}</span>
         <span class="flex-1 min-w-0"><span class="block text-[12px] font-black uppercase truncate">${escapeHtml(e.name)}${e.hidden ? ' <span class="text-netred-muted">· hidden</span>' : ''}</span>
         <span class="block text-[11px] text-netred-muted">${kind}${how}</span></span>
@@ -641,7 +653,7 @@ function initiativeHtml() {
   }).join('');
   const anyRolled = list.some(e => e.total != null), npcsLeft = list.some(e => e.kind === 'npc' && e.total == null);
   const btn = (cls, action, label, on) => `<button type="button" class="${cls} flex-1" onclick="initAct('${action}')" ${busy || !on ? 'disabled' : ''}>${label}</button>`;
-  return `<ul class="m-0 p-0 list-none divide-y divide-gray-300">${rows}</ul>${gm ? `
+  return `<ul class="m-0 p-0 list-none divide-y divide-gray-300 h-[236px] overflow-y-auto pr-1" data-scroll="init:${escapeHtml(init.current || '')}">${rows}</ul>${gm ? `
     <div class="flex gap-1.5 pt-2 border-0 border-t border-solid border-gray-300">${btn('btn-outline', 'back', 'BACK', anyRolled)}${btn('btn-red', 'next', 'NEXT', anyRolled)}</div>
     <div class="flex gap-1.5">${btn('btn-outline', 'roll_npcs', 'ROLL NPCS', npcsLeft)}${btn('btn-outline', 'clear', 'CLEAR', anyRolled)}</div>` : ''}`;
 }
