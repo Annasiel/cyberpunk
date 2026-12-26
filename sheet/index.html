@@ -1101,6 +1101,21 @@
         </div>
       </section>
 
+      <!-- CLOTHING (the starting clothes from Notes > Starting Fashion, then anything bought later) -->
+      <section class="red-box" id="fashionSection">
+        <div class="section-bar">
+          <div class="section-bar-title">
+            <span>CLOTHING</span>
+          </div>
+          <div class="section-bar-meta">
+            <span id="fashionCountBadge" class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">0 ITEMS</span>
+          </div>
+        </div>
+        <div class="p-3">
+          <div id="fashionList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
       <!-- ACPA -->
       <section class="red-box" id="acpaSection">
         <div class="section-bar">
@@ -1254,6 +1269,19 @@
           </div>
         </section>
       </div>
+
+      <!-- STARTING FASHION (character creation: up to 800eb of clothes and Fashionware) -->
+      <section class="red-box" id="startFashionSection">
+        <div class="section-bar">
+          <div class="section-bar-title">
+            <span>STARTING FASHION</span>
+          </div>
+          <div class="section-bar-meta">
+            <span id="startFashionBadge" class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">0/800 EB</span>
+          </div>
+        </div>
+        <div id="startFashionBody" class="p-3 space-y-2.5 text-[13px]"></div>
+      </section>
 
       <section class="red-box flex flex-col">
         <div class="section-bar">
@@ -2330,6 +2358,8 @@
         skillChips: [],
         customSkills: [],
         drugs: [],
+        fashion: [],
+        startingFashion: [],
         customDrugs: [],
         cwArmor: {},
         isFbc: false,
@@ -6806,6 +6836,8 @@
       // are read from the cyberware rows, so rebuild the skill list now that those rows are restored.
       renderSkills();
       renderDrugs();
+      renderFashion();
+      renderStartingFashion();
       renderCybergear();
       renderAcpa();
       renderPortrait();
@@ -10290,6 +10322,132 @@
         list.appendChild(card);
         enhanceSelect(sel);
       });
+    }
+
+    // ---------- Fashion: the core rulebook's clothing table ----------
+    // Notes > Starting Fashion: what was bought at character creation, up to 800eb of clothes and Fashionware.
+    // Gear > Clothing: those clothes, then anything bought later. Neither touches the cyberware or the eddies ledger.
+    const FASHION_BUDGET = 800;
+    const FASHION_PIECES = ['Bottoms', 'Top', 'Jacket', 'Footwear', 'Jewelry', 'Mirrorshades', 'Glasses', 'Contact Lenses', 'Hats'];
+    const FASHION_STYLES = [   // cost of each piece, in FASHION_PIECES order
+      ['Bag Lady Chic', [20, 10, 20, 20, 20, 20, 10, 10, 10]],
+      ['Gang Colors', [50, 20, 50, 20, 50, 20, 20, 10, 10]],
+      ['Generic Chic', [50, 20, 50, 20, 50, 20, 20, 10, 10]],
+      ['Bohemian', [50, 20, 50, 50, 100, 50, 50, 10, 10]],
+      ['Leisurewear', [100, 20, 100, 50, 100, 50, 50, 20, 50]],
+      ['Nomad Leathers', [100, 20, 100, 100, 100, 50, 50, 20, 100]],
+      ['Asia Pop', [100, 20, 100, 100, 100, 100, 100, 100, 100]],
+      ['Urban Flash', [100, 20, 100, 100, 100, 100, 100, 100, 100]],
+      ['Businesswear', [500, 50, 500, 500, 5000, 500, 500, 100, 500]],
+      ['High Fashion', [1000, 500, 1000, 5000, 5000, 1000, 1000, 1000, 5000]]
+    ];
+    const FASHIONWARE_COST = [['Biomonitor', 100], ['Chemskin', 100], ['EMP Threading', 10], ['Heuristic Health Monitor', 500], ['Kill Display', 100],
+      ['Turn-On Show-Off Nails', 100], ['Light Tattoo', 100], ['Mood Eye', 100], ['Shift Tacts', 100], ['Skinwatch', 100], ['TechHair', 100]];
+    const PRICE_CATEGORY = { 10: 'Cheap', 20: 'Everyday', 50: 'Costly', 100: 'Premium', 500: 'Expensive', 1000: 'V. Expensive', 5000: 'Luxury' };
+    const fashionPrice = it => {
+      if (it.kind === 'fashionware') return (FASHIONWARE_COST.find(x => x[0] === it.item) || [0, 0])[1];
+      const st = FASHION_STYLES.find(x => x[0] === it.style), k = FASHION_PIECES.indexOf(it.piece);
+      return st && k >= 0 ? st[1][k] : 0;
+    };
+    const fashionName = it => it.kind === 'fashionware' ? it.item : [it.style, it.piece].filter(Boolean).join(' ') || 'Clothing';
+    const priceText = n => n ? `${n.toLocaleString('en-US')}eb (${PRICE_CATEGORY[n]})` : '\u2014';
+    const fashionId = p => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    const startingFashion = () => (Array.isArray(state.startingFashion) ? state.startingFashion : []);
+    const laterFashion = () => (Array.isArray(state.fashion) ? state.fashion : []);
+    const startingSpent = () => startingFashion().reduce((n, it) => n + fashionPrice(it), 0);
+    const fashionOpt = (v, label, cur) => `<option value="${escapeHtml(v)}" ${v === cur ? 'selected' : ''}>${escapeHtml(label)}</option>`;
+
+    // ----- Starting Fashion (Notes) -----
+    function addStartingFashion(kind) {
+      const it = kind === 'fashionware'
+        ? { kind, item: document.getElementById('sfWare')?.value || '' }
+        : { kind: 'clothing', piece: document.getElementById('sfPiece')?.value || '', style: document.getElementById('sfStyle')?.value || '' };
+      const price = fashionPrice(it);
+      if (!price) { showToast(kind === 'fashionware' ? 'Pick the Fashionware.' : 'Pick a piece and a style.'); return; }
+      const left = FASHION_BUDGET - startingSpent();
+      if (price > left) { showToast(`Only ${left.toLocaleString('en-US')}eb of the starting 800eb left.`); return; }
+      if (!Array.isArray(state.startingFashion)) state.startingFashion = [];
+      state.startingFashion.push({ id: fashionId('sf'), ...it, notes: '' });
+      renderStartingFashion(); renderFashion(); scheduleLocalSave();
+    }
+    function removeStartingFashion(id) {
+      state.startingFashion = startingFashion().filter(it => it.id !== id);
+      renderStartingFashion(); renderFashion(); scheduleLocalSave();
+    }
+    function renderStartingFashion() {
+      const body = document.getElementById('startFashionBody'); if (!body) return;
+      const spent = startingSpent(), left = FASHION_BUDGET - spent;
+      const badge = document.getElementById('startFashionBadge');
+      if (badge) badge.textContent = `${spent.toLocaleString('en-US')}/${FASHION_BUDGET} EB`;
+      const rows = startingFashion().map(it => `<li class="flex items-center gap-2 py-1.5">
+          <span class="flex-1 min-w-0 truncate text-[12px] font-black uppercase">${escapeHtml(fashionName(it))}</span>
+          <span class="text-[11px] font-black uppercase text-netred-muted">${it.kind === 'fashionware' ? 'Fashionware' : 'Clothing'}</span>
+          <span class="w-32 text-right text-[11px] font-black uppercase">${priceText(fashionPrice(it))}</span>
+          <button type="button" class="${CARD_X_CLASS}" onclick="removeStartingFashion('${escapeHtml(it.id)}')" aria-label="Remove ${escapeHtml(fashionName(it))}">\u00d7</button>
+        </li>`).join('');
+      const canCloth = FASHION_STYLES.some(([, c]) => c.some(n => n <= left)), canWare = FASHIONWARE_COST.some(([, n]) => n <= left);
+      body.innerHTML = `
+        ${rows ? `<ul class="m-0 p-0 list-none divide-y divide-gray-300">${rows}</ul>` : '<div class="empty-line">Nothing bought yet.</div>'}
+        <div class="pt-2.5 border-t border-gray-300 grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 items-center no-print">
+          <select id="sfPiece" class="field-input py-1 text-[13px] font-bold" aria-label="Piece">${fashionOpt('', 'Piece', '')}${FASHION_PIECES.map(p => fashionOpt(p, p, '')).join('')}</select>
+          <select id="sfStyle" class="field-input py-1 text-[13px] font-bold" aria-label="Style">${fashionOpt('', 'Style', '')}${FASHION_STYLES.map(([st]) => fashionOpt(st, st, '')).join('')}</select>
+          <button type="button" class="btn-red" onclick="addStartingFashion('clothing')" ${canCloth ? '' : 'disabled'}>+ CLOTHING</button>
+          <div class="sm:col-span-2 min-w-0"><select id="sfWare" class="field-input py-1 text-[13px] font-bold" aria-label="Fashionware">${fashionOpt('', 'Fashionware', '')}${FASHIONWARE_COST.map(([n, c]) => fashionOpt(n, `${n} (${priceText(c)})`, '')).join('')}</select></div>
+          <button type="button" class="btn-red" onclick="addStartingFashion('fashionware')" ${canWare ? '' : 'disabled'}>+ FASHIONWARE</button>
+        </div>
+        <div class="flex justify-between text-[11px] font-black uppercase"><span class="text-netred-muted">Left</span><span class="${left ? '' : 'text-netred-crimson'}">${left.toLocaleString('en-US')}eb</span></div>`;
+      enhanceAllSelects(body);
+    }
+
+    // ----- Clothing (Gear): the starting clothes, then anything bought later -----
+    function addFashionItem() {
+      const it = { kind: 'clothing', piece: document.getElementById('fsPiece')?.value || '', style: document.getElementById('fsStyle')?.value || '' };
+      if (!fashionPrice(it)) { showToast('Pick a piece and a style.'); return; }
+      if (!Array.isArray(state.fashion)) state.fashion = [];
+      state.fashion.push({ id: fashionId('fs'), ...it, notes: '' });
+      renderFashion(); scheduleLocalSave();
+    }
+    function updateFashionItem(id, field, val) {
+      const it = laterFashion().find(x => x.id === id) || startingFashion().find(x => x.id === id); if (!it) return;
+      it[field] = val;
+      scheduleLocalSave();
+    }
+    // what you're wearing now (WEAR / REMOVE): it goes to the top of the list
+    function toggleOutfit(id) {
+      const it = laterFashion().find(x => x.id === id) || startingFashion().find(x => x.id === id); if (!it) return;
+      if (it.worn) delete it.worn; else it.worn = true;
+      renderFashion(); scheduleLocalSave();
+    }
+    const OUTFIT_ORDER = ['Hats', 'Contact Lenses', 'Glasses', 'Mirrorshades', 'Jewelry', 'Top', 'Jacket', 'Bottoms', 'Footwear'];   // head to toes
+    function removeFashionItem(id) {
+      state.fashion = laterFashion().filter(it => it.id !== id);
+      renderFashion(); scheduleLocalSave();
+    }
+    function renderFashion() {
+      const list = document.getElementById('fashionList'); if (!list) return;
+      const items = startingFashion().filter(it => it.kind !== 'fashionware').map(it => ({ it, start: true })).concat(laterFashion().map(it => ({ it, start: false })))
+        .sort((a, b) => (b.it.worn === true) - (a.it.worn === true) || OUTFIT_ORDER.indexOf(a.it.piece) - OUTFIT_ORDER.indexOf(b.it.piece));
+      const badge = document.getElementById('fashionCountBadge');
+      if (badge) badge.textContent = `${items.length} ITEM${items.length === 1 ? '' : 'S'}`;
+      const rows = items.map(({ it, start }) => {
+        const id = escapeHtml(it.id), name = escapeHtml(fashionName(it));
+        return `<li class="grid grid-cols-[minmax(0,1fr)_4.5rem_auto_4.75rem_1rem] sm:grid-cols-[minmax(0,14rem)_4.5rem_8rem_minmax(0,1fr)_4.75rem_1rem] items-center gap-x-2 gap-y-1 py-1.5">
+            <span class="min-w-0 truncate text-[12px] font-black uppercase" title="${name}">${name}</span>
+            <span>${start ? '<span class="bg-netred-crimson text-white px-1.5 py-0.5 text-[10px] font-black">STARTING</span>' : ''}</span>
+            <span class="text-right text-[11px] font-black uppercase sm:order-none">${priceText(fashionPrice(it))}</span>
+            <input type="text" class="field-input py-0.5 text-[12px] col-span-full sm:col-span-1 order-last sm:order-none" placeholder="Notes" aria-label="Notes for ${name}" value="${escapeHtml(it.notes || '')}" oninput="updateFashionItem('${id}', 'notes', this.value)" />
+            <button type="button" class="${it.worn ? 'btn-red' : 'btn-outline'} px-2 py-[3px] text-[11px] no-print" onclick="toggleOutfit('${id}')" aria-pressed="${it.worn === true}" aria-label="${it.worn ? 'Take off' : 'Wear'} ${name}">${it.worn ? 'REMOVE' : 'WEAR'}</button>
+            ${start ? '<span></span>' : `<button type="button" class="${CARD_X_CLASS}" onclick="removeFashionItem('${id}')" aria-label="Remove ${name}">\u00d7</button>`}
+          </li>`;
+      }).join('');
+      list.innerHTML = `
+        ${rows ? `<ul class="m-0 p-0 list-none divide-y divide-gray-300">${rows}</ul>` : '<div class="empty-line">No clothes.</div>'}
+        <div class="pt-2.5 border-t border-gray-300 grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 items-center no-print">
+          <select id="fsPiece" class="field-input py-1 text-[13px] font-bold" aria-label="Piece">${fashionOpt('', 'Piece', '')}${FASHION_PIECES.map(p => fashionOpt(p, p, '')).join('')}</select>
+          <select id="fsStyle" class="field-input py-1 text-[13px] font-bold" aria-label="Style">${fashionOpt('', 'Style', '')}${FASHION_STYLES.map(([st]) => fashionOpt(st, st, '')).join('')}</select>
+          <button type="button" class="btn-red" onclick="addFashionItem()">+ ADD</button>
+        </div>`;
+      enhanceAllSelects(list);
     }
 
     // Street Drugs
