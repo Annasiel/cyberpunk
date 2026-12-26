@@ -70,6 +70,7 @@ function shotResultText(a) {
   if (volleyRow(a)) return volleyText(a);
   if (a.targetKind === 'cover') return `${a.dmgTotal ?? 0} damage to the cover${a.hpAfter === 0 ? ', destroyed' : `, ${a.hpAfter}/${a.hpMax} HP left`}.`;
   const dmg = !(a.hit && a.dmgTotal != null) ? ''
+    : a.useShield && a.spBefore != null ? ` ${a.dmgTotal} damage: it breaks the shield, ${a.through} to HP.`
     : a.useShield ? ` ${a.dmgTotal} damage to the shield${a.shieldAfter === 0 ? ', it breaks' : ''}.`
     : ` ${a.dmgTotal} damage${a.loc === 'head' ? ' to the head' : ''}${a.crit ? `, critical injury${a.critName ? `: ${a.critName}` : ''}` : ''}, ${a.through} to HP.`;
   const extra = ammoOutcomeText(a);
@@ -88,15 +89,18 @@ function shotDamageHtml(a) {
   const d = a.dmgDice, add = Number(d.add) || 0;
   const sum = `${(d.dice || []).join(' + ')}${add ? (add > 0 ? ` + ${add}` : ` − ${-add}`) : ''}`;
   const roll = a.dmgMult ? `(${sum}) × ${a.dmgMult} = ${a.dmgTotal}` : `${sum} = ${a.dmgTotal}`;
+  const shield = a.useShield ? `SHIELD ${a.shieldBefore} → ${a.shieldAfter}${a.shieldAfter === 0 ? ' · <b class="text-netred-crimson">BROKEN</b>' : ''}` : '';
+  // an explosive that broke the shield carried on to its holder: the shield line, then what reached them
+  const through = a.useShield && a.spBefore != null;
   const after = a.targetKind === 'cover'
     ? `COVER ${a.hpBefore} → ${a.hpAfter}${a.hpAfter === 0 ? ' · <b class="text-netred-crimson">DESTROYED</b>' : ''}`
-    : a.useShield
-    ? `SHIELD ${a.shieldBefore} → ${a.shieldAfter}${a.shieldAfter === 0 ? ' · <b class="text-netred-crimson">BROKEN</b>' : ''}`
+    : a.useShield && !through
+    ? shield
     : a.hpBefore != null
     ? `${a.loc === 'head' ? 'HEAD ' : ''}SP ${a.spBefore}${halvesSp(a) ? ` (½ = ${Math.ceil(a.spBefore / 2)})` : ''} → ${a.spAfter} · HP ${a.hpBefore} → ${a.hpAfter}${a.loc === 'head' ? ' (×2)' : ''}`
     : `${a.through} to HP`;
   return `<div class="text-[11px] text-netred-muted">DMG ${roll}${a.crit ? ` · <b class="text-netred-crimson">CRIT${a.critName ? ` ${escapeHtml(a.critName.toUpperCase())}` : ''} +5</b>` : ''}</div>
-    <div class="text-[11px] text-netred-ink">${after}</div>`;
+    ${through ? `<div class="text-[11px] text-netred-ink">${shield}</div>` : ''}<div class="text-[11px] text-netred-ink">${after}</div>`;
 }
 // what the shooter hears once it's rolled: what it cost, then the result (or why it fell through)
 function shotOutcomeText(a) {
