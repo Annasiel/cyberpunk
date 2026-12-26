@@ -130,6 +130,9 @@
     const THEME_META_KEY = 'cpred_theme';
     // [key, label, short label for the phone bottom bar]
     const TABS = [['party', 'Party', 'Party'], ['npcs', 'NPCs', 'NPCs'], ['locations', 'Locations', 'Locs'], ['gigs', 'Gigs', 'Gigs']];
+    // tabs that only show some of the time (once the GM has an HQ / is showing a map): still valid to save and come back to
+    const LATER_TABS = ['hq', 'map'];
+    const isTab = t => TABS.some(x => x[0] === t) || LATER_TABS.includes(t);
     const GIG_STATUS = [['open', 'Available'], ['active', 'In progress'], ['completed', 'Completed'], ['failed', 'Failed']];
     const NPC_STATUS = [['active', 'Active'], ['down', 'Down'], ['dead', 'Dead'], ['missing', 'Missing']];
     const ATTITUDES = [['hostile', 'Hostile'], ['unfriendly', 'Unfriendly'], ['neutral', 'Neutral'], ['friendly', 'Friendly'], ['ally', 'Ally']];
@@ -155,7 +158,7 @@
       client: null, user: null,
       campaigns: [], campaignsLoaded: false, campaignsError: '', selectedId: null,
       view: null, viewFor: null, viewError: '', loadingView: null, viewAgain: false, viewSig: '', liveChannel: null, liveFor: null,
-      tab: (() => { try { const t = localStorage.getItem(TAB_KEY); return TABS.some(x => x[0] === t) || t === 'hq' ? t : 'party'; } catch (_) { return 'party'; } })(),
+      tab: (() => { try { const t = localStorage.getItem(TAB_KEY); return isTab(t) ? t : 'party'; } catch (_) { return 'party'; } })(),
       detail: null, refreshTimer: null
     };
 
@@ -555,7 +558,7 @@
     // Tabs: Party, NPCs, Locations
     // ---------------------------------------------------------------------
     function setTab(t) {
-      if (!TABS.some(x => x[0] === t) && t !== 'hq' && t !== 'map') return;
+      if (!isTab(t)) return;
       app.tab = t;
       try { localStorage.setItem(TAB_KEY, t); } catch (_) { /* storage off */ }
       renderTopTabs(); renderDetail();
