@@ -6659,7 +6659,17 @@
         const defense = {
           ref,
           evasion: Number.isFinite(evasion) ? evasion : (Number(d.effectiveStats?.DEX) || 0),
-          canDodge: ref >= 8 && !(state.injuries || []).some(e => e && e.injuryId === 'dismembered_leg')
+          canDodge: ref >= 8 && !(state.injuries || []).some(e => e && e.injuryId === 'dismembered_leg'),
+          // the SP a hit meets per location: the higher of worn and cyberware armour, and which one that is (it's the one that wears down)
+          sp: (() => {
+            const cwArmor = computeCwArmor();
+            const at = loc => {
+              const worn = Number(state.armor?.[loc]?.currSp) || 0;
+              const cw = cwArmor[loc] ? getCwArmorCurr(loc, cwArmor[loc].max) : 0;
+              return cw > worn ? { sp: cw, layer: 'cw' } : { sp: worn, layer: 'worn' };
+            };
+            return { head: at('head'), body: at('body') };
+          })()
         };
         if (JSON.stringify(state.mapDefense || null) !== JSON.stringify(defense)) { state.mapDefense = defense; mapCopyChanged = true; }
         // the battlemap reads these from the cloud copy, so send them there (after any cloud update being applied right now)

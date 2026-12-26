@@ -171,16 +171,35 @@
     // Same code in both portals; shotsChanged() is each page's own refresh.
     const shotDice = d => d && Array.isArray(d.dice) ? d.dice.map((n, i) => i ? (n < 0 ? ` − ${-n}` : ` + ${n}`) : String(n)).join('') : '';
     function shotResultText(a) {
-      return `${a.hit ? 'Hit' : 'Miss'}: ${a.atkTotal} vs ${a.choice === 'dodge' ? 'dodge' : 'DV'} ${a.defTotal}.`;
+      const dmg = a.hit && a.dmgTotal != null ? ` ${a.dmgTotal} damage${a.crit ? ', critical injury' : ''}, ${a.through} to HP.` : '';
+      return `${a.hit ? 'Hit' : 'Miss'}: ${a.atkTotal} vs ${a.choice === 'dodge' ? 'dodge' : 'DV'} ${a.defTotal}.${dmg}`;
+    }
+    // damage line: the dice, then (where this viewer may see them) armour and HP before → after
+    function shotDamageHtml(a) {
+      if (!a.hit || a.dmgTotal == null || !a.dmgDice) return '';
+      const d = a.dmgDice, add = Number(d.add) || 0;
+      const roll = `${(d.dice || []).join(' + ')}${add ? (add > 0 ? ` + ${add}` : ` − ${-add}`) : ''} = ${a.dmgTotal}`;
+      const after = a.hpBefore != null
+        ? ` · SP ${a.spBefore} → ${a.spAfter} · HP ${a.hpBefore} → ${a.hpAfter}`
+        : ` · ${a.through} to HP`;
+      return `<div class="text-[11px] text-netred-muted">DMG ${roll}${a.crit ? ' · <b class="text-netred-crimson">CRIT +5</b>' : ''}${after}</div>`;
+    }
+    // what the shooter hears once it's rolled: what it cost, then the result (or why it fell through)
+    function shotOutcomeText(a) {
+      if (a.status === 'cancelled') return `Shot at ${a.target} fell through: ${a.note || 'no ammo.'}`;
+      const fired = String(a.fireMsg || '').replace(/^(Fired [^.]*)\./, `$1 at ${a.target}.`);
+      return `${fired} ${shotResultText(a)}`.trim();
     }
     function shotsListHtml(list) {
       return `<ul class="m-0 p-0 list-none">${(list || []).slice(0, 5).map(a => {
         const head = `<div class="text-[12px] text-netred-ink"><b>${escapeHtml(a.attacker)}</b> → <b>${escapeHtml(a.target)}</b></div>
           <div class="text-[11px] text-netred-muted">${escapeHtml(a.weapon)}${a.dmg ? ` · ${escapeHtml(a.dmg)}` : ''}</div>`;
-        const res = a.status !== 'resolved'
+        const res = a.status === 'cancelled'
+          ? `<div class="text-[11px] font-black uppercase tracking-wider text-netred-muted">Fell through</div><div class="text-[11px] text-netred-muted">${escapeHtml(a.note || '')}</div>`
+          : a.status !== 'resolved'
           ? `<div class="text-[11px] font-black uppercase tracking-wider text-netred-muted">${a.mine ? 'Your call' : 'Waiting'}</div>`
           : `<div class="text-[12px] font-black uppercase ${a.hit ? 'text-netred-crimson' : 'text-netred-muted'}">${a.hit ? 'HIT' : 'MISS'} <span class="font-bold">${a.atkTotal} vs ${a.choice === 'dodge' ? 'DODGE' : 'DV'} ${a.defTotal}</span></div>
-             <div class="text-[11px] text-netred-muted">ATK ${a.atk} + ${shotDice(a.atkDice)}${a.choice === 'dodge' && a.defDice ? ` · DODGE ${a.defTotal - (Number(a.defDice.total) || 0)} + ${shotDice(a.defDice)}` : ''}</div>`;
+             <div class="text-[11px] text-netred-muted">ATK ${a.atk} + ${shotDice(a.atkDice)}${a.choice === 'dodge' && a.defDice ? ` · DODGE ${a.defTotal - (Number(a.defDice.total) || 0)} + ${shotDice(a.defDice)}` : ''}</div>${shotDamageHtml(a)}`;
         return `<li class="py-1.5 border-0 border-t border-dashed border-gray-300 first:border-t-0 first:pt-0">${head}${res}</li>`;
       }).join('')}</ul>`;
     }
@@ -189,7 +208,8 @@
     let shotsPrimed = false;
     function noteShots(list) {
       (list || []).forEach(a => {
-        if (shotsPrimed && a.byMe && a.status === 'resolved' && shotSeen[a.id] === 'pending') showToast(`${a.target}: ${shotResultText(a)}`);
+        if (shotsPrimed && a.byMe && a.status !== 'pending' && shotSeen[a.id] === 'pending') showToast(shotOutcomeText(a));
+        if (shotsPrimed && a.status === 'resolved' && shotSeen[a.id] !== 'resolved') shotLanded(a);
         shotSeen[a.id] = a.status;
       });
       shotsPrimed = true;
@@ -219,9 +239,10 @@
       }
       a.mine = false; defending = null;
       const card = document.getElementById('defendCard'); card.classList.add('hidden'); card.classList.remove('flex');
-      if (data) { Object.assign(a, data); showToast(`${data.target}: ${shotResultText(data)}`); }
+      if (data) { Object.assign(a, data); showToast(data.status === 'cancelled' ? `${data.attacker}'s shot fell through: ${data.note || ''}` : `${data.target}: ${shotResultText(data)}`); }
       shotsChanged();
     }
+    function shotLanded() { /* the view reload brings the new HP */ }
     function shotsChanged() {
       app.viewSig = '';
       loadView(true);
@@ -587,13 +608,15 @@
       const off = app.cached || app.ammoBusy ? 'disabled' : '';
       const tid = act ? escapeHtml(act.tokenId) : '';
       const aiming = !!(act && app.aim && app.aim.tokenId === act.tokenId && app.aim.index === act.index);
+      // one shot at a time: FIRE waits while the last one is still with the defender
+      const waiting = !!(act && act.waiting);
       const stat = (label, v) => `<div class="bm-weapon-stat"><span>${label}</span><b>${escapeHtml(String(v || '\u2014'))}</b></div>`;
       return `<div class="bm-weapon">
           <div class="bm-weapon-name">${escapeHtml(w.name || 'Weapon')}${w.mode ? ` <em>${escapeHtml(w.mode)}</em>` : ''}</div>
           ${w.skill ? `<div class="bm-weapon-skill">${escapeHtml(w.skill)}</div>` : ''}
           <div class="bm-weapon-stats">${stat('ATK', w.atk)}${stat('DMG', w.dmg)}${stat('ROF', w.rof)}${stat('MAG', w.mag)}</div>
           ${act && w.ammo === true ? `<div class="grid grid-cols-2 gap-1.5 mt-2">
-            <button type="button" class="btn-red w-full" onclick="mapWeaponFire('${tid}', ${act.index})" aria-pressed="${aiming}" ${off}>${aiming ? 'CANCEL' : 'FIRE'}</button>
+            <button type="button" class="btn-red w-full" onclick="mapWeaponFire('${tid}', ${act.index})" aria-pressed="${aiming}" ${off || (waiting ? 'disabled' : '')}>${aiming ? 'CANCEL' : waiting ? 'WAITING' : 'FIRE'}</button>
             <button type="button" class="btn-outline w-full" onclick="mapWeaponAmmo('${tid}', ${act.index}, 'reload')" ${off || (aiming ? 'disabled' : '')}>RELOAD</button>
           </div>` : ''}
         </div>`;
@@ -611,7 +634,7 @@
         const select = list.length > 1
           ? `<label class="f-field"><span class="f-label">Showing</span><select class="field-input" aria-label="Weapon showing on the map" onchange="pickMapWeapon('${escapeHtml(t.id)}', this.value)" ${app.cached ? 'disabled' : ''}>${list.map((w, i) => `<option value="${i}" ${i === pick ? 'selected' : ''}>${escapeHtml(w.name || 'Weapon')}${w.mode ? ` (${escapeHtml(w.mode)})` : ''}</option>`).join('')}</select></label>`
           : '';
-        return panel(mine.length > 1 ? `WEAPON · ${escapeHtml(nameOf(t))}` : 'YOUR WEAPON', select + mapWeaponHtml(t.weapon || list[pick], list[pick] ? { tokenId: t.id, index: pick } : null));
+        return panel(mine.length > 1 ? `WEAPON · ${escapeHtml(nameOf(t))}` : 'YOUR WEAPON', select + mapWeaponHtml(t.weapon || list[pick], list[pick] ? { tokenId: t.id, index: pick, waiting: (map.attacks || []).some(a => a.byMe && a.status === 'pending' && a.attackerToken === t.id) } : null));
       }).join('') + ((map.attacks || []).length ? panel('SHOTS', shotsListHtml(map.attacks)) : '') + (others.length ? panel('PARTY', `<ul class="bm-party-weapons">${others.map(t => `<li><b>${escapeHtml(nameOf(t))}</b><span>${t.weapon ? `${escapeHtml(t.weapon.name || 'Weapon')}${t.weapon.atk ? ` · ${escapeHtml(t.weapon.atk)}` : ''}` : '\u2014'}</span></li>`).join('')}</ul>`) : '');
       if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }
     }
@@ -668,7 +691,6 @@
       mapWeaponAmmo(aim.tokenId, aim.index, 'fire', { id: t.id, name: String(t.label || '').trim() || t.name || (t.kind === 'pc' ? 'Character' : 'NPC') });
     }
     async function mapWeaponAmmo(tokenId, index, action, target) {
-      const targetName = target ? target.name : '';
       const map = app.view && app.view.map; if (!map || app.cached || app.ammoBusy) return;
       const t = (map.tokens || []).find(x => x.id === tokenId); if (!t || !Array.isArray(t.weapons) || !t.weapons[index]) return;
       app.ammoBusy = true; renderPlayerMapSide(map);
@@ -684,11 +706,9 @@
       const shot = data && data.attack;
       if (shot) { shotSeen[shot.id] = shot.status; map.attacks = [shot].concat(Array.isArray(map.attacks) ? map.attacks : []); }
       renderPlayerMapSide(map);
-      if (data && data.msg) {
-        const fired = targetName && action === 'fire' ? data.msg.replace(/^(Fired [^.]*)\./, `$1 at ${targetName}.`) : data.msg;
-        showToast(shot && shot.status === 'resolved' ? `${fired} ${shotResultText(shot)}` : fired);
-      }
-      if (data && data.changed) {
+      if (shot) showToast(shot.status === 'pending' ? `Waiting for ${shot.targetKind === 'npc' ? 'the GM' : shot.target}.` : shotOutcomeText(shot));
+      else if (data && data.msg) showToast(data.msg);
+      if (data && (data.changed || data.attack)) { // a new shot needs the defender to hear about it too
         app.viewSig = ''; // our own copy changed; take the next load as new
         try { if (app.liveChannel) Promise.resolve(app.liveChannel.send({ type: 'broadcast', event: 'changed', payload: { map: true } })).catch(() => {}); } catch (_) { /* the 8s check covers it */ }
       }
