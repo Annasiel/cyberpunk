@@ -23,6 +23,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
   <!-- shared combat data (canon ammo, calibers per weapon skill) -->
   <script src="https://annasiel.github.io/cyberpunk/js/combat.js"></script>
+  <script src="https://annasiel.github.io/cyberpunk/js/catalog.js"></script>
   <!-- open the database connection while the page is still loading -->
   <link rel="preconnect" href="https://uqunjccerypqfycyctjr.supabase.co" crossorigin />
   <!-- all styling lives in the shared site stylesheets -->
@@ -509,7 +510,7 @@
       const mine = pcTokens(map).filter(t => t.mine), others = pcTokens(map).filter(t => !t.mine);
       const html = mine.map(t => {
         const dying = deathSaveHtml(t.id, t.hp, t.hpMax);
-        const cond = conditionsHtml(t.id, map, { mine: true });
+        const cond = conditionsHtml(t.id, map, { mine: true, injuries: t.injuries, fix: true });
         const elev = `<label class="f-field"><span class="f-label">Above ground</span>${elevStepperHtml(Battlemap.elevOf(t, Battlemap.normalize(map)), `stepMyElev.bind(null, '${escapeHtml(t.id)}')`, 'Height above the ground')}</label>`;
         return (dying ? panel(mine.length > 1 ? `MORTALLY WOUNDED · ${escapeHtml(nameOf(t))}` : 'MORTALLY WOUNDED', dying) : '')
           + (cond ? panel(mine.length > 1 ? `CONDITIONS · ${escapeHtml(nameOf(t))}` : 'CONDITIONS', cond) : '')
@@ -566,6 +567,12 @@
       done: roll => {
         const map = app.view && app.view.map; if (!map) return;
         if (roll) map.rolls = [roll].concat(Array.isArray(map.rolls) ? map.rolls : []);
+        renderPlayerMapSide(map);
+      },
+      // a Critical Injury quick-fixed or healed on their own character: the list as the server left it
+      injuriesChanged: (tokenId, injuries) => {
+        const map = app.view && app.view.map; if (!map) return;
+        const t = (map.tokens || []).find(x => x.id === tokenId); if (t && Array.isArray(injuries)) t.injuries = injuries;
         renderPlayerMapSide(map);
       },
       // got up (Prone cleared): the server's entry for the token, shown at once

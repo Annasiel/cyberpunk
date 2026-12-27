@@ -962,7 +962,9 @@
         const nd = t.kind === 'npc' && findItem(t.npcId) ? findItem(t.npcId).data : null, luckMax = nd ? Number(nd.stats?.LUCK) || 0 : 0;
         const luckLeft = nd && typeof nd.luckLeft === 'number' ? nd.luckLeft : luckMax;
         const luck = luckMax > 0 ? `<div class="flex items-center justify-between gap-2 text-[12px] font-black uppercase"><span>LUCK ${luckLeft}/${luckMax}</span>${luckLeft < luckMax ? `<button type="button" class="btn-outline px-2 py-[3px] text-[11px]" onclick="refillNpcLuck('${escapeHtml(t.npcId)}')">REFILL</button>` : ''}</div>` : '';
-        const conditions = t.kind !== 'other' ? conditionsHtml(t.id, d, { gm: true }) : '';
+        // Critical Injuries: an NPC's the GM looks after; a character's are their player's (shown, not changed, here)
+        const injuries = t.kind === 'npc' ? (nd && Array.isArray(nd.injuries) ? nd.injuries : []) : t.kind === 'pc' ? (((app.partyHp || {})[t.sheetId] || {}).injuries || []) : [];
+        const conditions = t.kind !== 'other' ? conditionsHtml(t.id, d, { gm: true, injuries, fix: t.kind === 'npc' }) : '';
         const elev = `<label class="f-field"><span class="f-label">Above ground</span>${elevStepperHtml(Battlemap.elevOf(t, d), 'stepTokenElev', 'Height above the ground')}</label>`;
         el.innerHTML = (dying ? panel('MORTALLY WOUNDED', dying) : '') + (conditions ? panel('CONDITIONS', conditions) : '') + weaponBox + panel('TOKEN', `${link}${hp}${luck}${elev}
           ${field(t.kind === 'other' ? 'Name' : 'Label (optional)', `<input type="text" class="field-input" value="${escapeHtml(t.label || '')}" placeholder="${escapeHtml(t.kind === 'other' ? 'Token' : info.name || '')}" oninput="mapEditSel('label', this.value)" />`)}
@@ -1104,6 +1106,8 @@
     setRollHost({
       gm: true,
       confirm: uiConfirm,
+      // an NPC's Critical Injury quick-fixed or healed: its card as the server left it
+      injuriesChanged: async tokenId => { const x = mapNpcToken(tokenId); if (x) await refreshNpcRows([x.n.id]); renderMapSide(); },
       // DELETE on a roll that isn't a shot: off the list, and what it changed fetched again (HP, a fire lit again)
       rollDeleted: async r => {
         const m = currentMap(); if (!m) return;
@@ -1320,7 +1324,7 @@
         const { data, error } = await app.client.rpc('campaign_party_hp', { p_campaign_id: c.id });
         if (error || app.selectedId !== c.id) return;
         const next = {};
-        (Array.isArray(data) ? data : []).forEach(r => { if (r && r.sheetId) next[r.sheetId] = { hp: r.hp, hpMax: r.hpMax, weapons: Array.isArray(r.weapons) ? r.weapons : [] }; });
+        (Array.isArray(data) ? data : []).forEach(r => { if (r && r.sheetId) next[r.sheetId] = { hp: r.hp, hpMax: r.hpMax, weapons: Array.isArray(r.weapons) ? r.weapons : [], injuries: Array.isArray(r.injuries) ? r.injuries : [] }; });
         const changed = JSON.stringify(next) !== JSON.stringify(app.partyHp || {});
         app.partyHp = next;
         if (changed && app.bm) { app.bm.render(); renderMapSide(); }

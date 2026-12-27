@@ -2053,6 +2053,37 @@ function burningOf(d, tokenId) {
   const b = d && d.burning && d.burning[tokenId];
   return b && b.on === true ? (FIRE_WORDS[b.level] ? b.level : 'mild') : null;
 }
+// Critical Injuries in the conditions list: name, where, quick-fixed; the full effect on hover. QUICK FIX (not for the ones
+// that can't be) and HEAL for whoever looks after them: a character's own player, the GM for an NPC.
+function critInfo(id) {
+  const cat = typeof CRITICAL_INJURIES_CATALOG !== 'undefined' ? CRITICAL_INJURIES_CATALOG : [];
+  return cat.find(c => c.id === id) || null;
+}
+const NO_QUICK_FIX = ['brain_injury', 'crushed_windpipe', 'dismembered_arm', 'dismembered_hand', 'dismembered_leg', 'lost_ear', 'lost_eye'];
+function injuriesHtml(tokenId, list, fix, off) {
+  if (!list.length) return '';
+  const tid = escapeHtml(tokenId);
+  return `<div class="pt-2 text-[11px] font-black uppercase tracking-[.08em] text-netred-muted">Critical injuries</div>` + list.map(({ x, i }) => {
+    const c = critInfo(x.injuryId), name = (c && c.name) || x.name || String(x.injuryId).replace(/_/g, ' ');
+    const sub = [c && c.location, x.quickFixed ? 'quick-fixed' : ''].filter(Boolean).join(' · ');
+    const canQf = fix && !x.quickFixed && !NO_QUICK_FIX.includes(x.injuryId);
+    return `<div class="flex items-center justify-between gap-1.5 py-1 border-0 border-b border-solid border-gray-300 last:border-b-0">
+      <span class="min-w-0 text-[12px] font-black uppercase text-netred-crimson"${c && c.effect ? ` title="${escapeHtml(c.effect)}"` : ''}>${escapeHtml(name)}${sub ? ` <em class="not-italic font-bold text-netred-muted">· ${escapeHtml(sub)}</em>` : ''}</span>
+      ${fix ? `<span class="flex shrink-0 gap-1">${canQf ? `<button type="button" class="btn-outline px-2 text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapInjury('${tid}', ${i}, 'quickfix')" aria-label="Quick fix ${escapeHtml(name)}" ${off}>QUICK FIX</button>` : ''}<button type="button" class="btn-dark px-2 text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapInjury('${tid}', ${i}, 'heal')" aria-label="Heal ${escapeHtml(name)}" ${off}>HEAL</button></span>` : ''}
+    </div>`;
+  }).join('');
+}
+async function mapInjury(tokenId, index, action) {
+  if (!rollHost || app.rollBusy || app.cached) return;
+  app.rollBusy = true;
+  let data = null, error = null;
+  try { ({ data, error } = await rollHost.call('campaign_injury_act', { p_token: tokenId, p_index: index, p_action: action })); }
+  catch (e) { error = { message: String(e?.message || e) }; }
+  app.rollBusy = false;
+  if (error) { showToast(errText(error), true); rollHost.done(null); return; }
+  if (rollHost.injuriesChanged) await rollHost.injuriesChanged(tokenId, data && data.injuries);
+  else rollHost.done(null);
+}
 // The Empress's guaranteed crits waiting on a token (from anyone), and the weapons of one The Hierophant destroyed
 function empressOn(d, tokenId) {
   return Object.values((d && d.empress) || {}).filter(e => e && e.on === true && e.target === tokenId).reduce((n, e) => n + Math.max(0, Number(e.left) || 0), 0);
@@ -2067,7 +2098,9 @@ function conditionsHtml(tokenId, d, opts) {
   const taken = d && d.taken && d.taken[tokenId] && d.taken[tokenId].on === true ? d.taken[tokenId] : null;
   const dropped = d && d.dropped && d.dropped[tokenId] && d.dropped[tokenId].on === true ? d.dropped[tokenId] : null;
   const emp = empressOn(d, tokenId), broke = brokenOf(d, tokenId), fire = burningOf(d, tokenId);
-  const grip = !!(holding || heldBy || taken || dropped || emp || broke.length || fire);
+  // Critical Injuries (not the minute-long ones, which have their own rows): opts.injuries, opts.fix: QUICK FIX and HEAL
+  const injuries = (Array.isArray(opts && opts.injuries) ? opts.injuries : []).map((x, i) => ({ x, i })).filter(({ x }) => x && x.injuryId && x.timed !== true);
+  const grip = !!(holding || heldBy || taken || dropped || emp || broke.length || fire || injuries.length);
   if (!gm && !hasConditions(c) && !grip) return '';
   const off = app.rollBusy || app.cached ? 'disabled' : '', tid = escapeHtml(tokenId);
   const row = (label, key, opts2) => `<div class="flex items-center justify-between gap-1.5 py-1 border-0 border-b border-solid border-gray-300 last:border-b-0">
@@ -2092,7 +2125,7 @@ function conditionsHtml(tokenId, d, opts) {
     ...broke.map(b => row(`${b.name || 'Weapon'} destroyed`, `broken:${b.i}`, { sub: 'the Hierophant', clear: gm })),
     emp ? row('The Empress', 'empress', { red: true, sub: `${emp} more crit${emp === 1 ? '' : 's'}`, clear: gm }) : '',
     ...c.timed.map(x => row(x.name || x.injuryId, x.injuryId, { red: true, sub: '1 min', clear: gm }))
-  ].join('');
+  ].join('') + injuriesHtml(tokenId, injuries, !!(opts && opts.fix), off);
   if (!gm) return `<div class="grid">${list}</div>`;
   const fireTab = lvl => `<button type="button" class="wpn-tab ${fire === lvl ? 'btn-red' : 'btn-outline'} text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${fire === lvl}" onclick="mapBurning('${tid}', '${lvl}')" ${off}>${lvl.toUpperCase()}</button>`;
   const toggle = (key, label, on) => `<button type="button" class="wpn-tab ${on ? 'btn-red' : 'btn-outline'} text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${on}" onclick="mapCondition('${tid}', 'toggle', '${key}')" ${off}>${label}</button>`;
