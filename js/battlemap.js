@@ -251,14 +251,17 @@ function motionReduced() {
 const diceSeen = {};    // shot id -> parts that had dice when this page last saw it ('atk', 'def', 'dmg')
 const diceAnim = {};    // 'id:part' -> when its dice started rolling
 const luckPass = {};    // shot id -> when Luck tipped it over
-const DIE_ROLL = 520, DIE_STEP = 560, DIE_SPREAD = 240;
+const DIE_ROLL = 520, DIE_STEP = 560, DIE_SPREAD = 240, DIE_SPREAD_MAX = 1200;
+// damage dice land one after another, 240ms apart, but a big pool still lands within about 1.2s of the first
+const dieSpread = n => n > 1 ? Math.min(DIE_SPREAD, Math.round(DIE_SPREAD_MAX / (n - 1))) : DIE_SPREAD;
 // a roll's dice as faces: a d10 that chains (10 adds, 1 takes off) or damage d6s
 function diceFaces(part, d) {
   const list = d && Array.isArray(d.dice) ? d.dice : [];
-  return list.map((n, i) => ({ face: Math.abs(Number(n) || 0), sign: part === 'dmg' || !i ? '' : n < 0 ? '−' : '+', sides: part === 'dmg' ? 6 : 10, first: !i }));
+  const spread = dieSpread(list.length);
+  return list.map((n, i) => ({ face: Math.abs(Number(n) || 0), sign: part === 'dmg' || !i ? '' : n < 0 ? '−' : '+', sides: part === 'dmg' ? 6 : 10, first: !i, spread }));
 }
 // when part's dice are all down, counted from start
-function diceLength(part, n) { return part === 'dmg' ? DIE_ROLL + Math.max(0, n - 1) * DIE_SPREAD + 80 : Math.max(0, n - 1) * DIE_STEP + DIE_ROLL + 80; }
+function diceLength(part, n) { return part === 'dmg' ? DIE_ROLL + Math.max(0, n - 1) * dieSpread(n) + 80 : Math.max(0, n - 1) * DIE_STEP + DIE_ROLL + 80; }
 function diceDown(id) {
   let end = 0;
   ['def', 'atk', 'dmg'].forEach(p => { const t = diceAnim[`${id}:${p}`], a = shotById[id]; if (t && a) end = Math.max(end, t + diceLength(p, diceFaces(p, p === 'atk' ? a.atkDice : p === 'def' ? a.defDice : a.dmgDice).length)); });
@@ -297,15 +300,18 @@ const DIE_AIR = { 6: 'bg-white text-netred-ink border-netred-ink dark:border-[#e
 function dieHtml(f, part, i, start, small) {
   const size = small ? 'w-6 h-6 text-[12px]' : 'w-[30px] h-[30px] text-[15px]', base = `inline-flex shrink-0 items-center justify-center ${size} box-border border-[1.5px] border-solid font-black`;
   const sign = f.sign ? `<span class="${small ? 'text-[11px]' : 'text-[13px]'} font-black">${f.sign}</span>` : '';
-  const now = Date.now(), from = part === 'dmg' ? start : start + i * DIE_STEP, until = part === 'dmg' ? start + DIE_ROLL + i * DIE_SPREAD : from + DIE_ROLL;
+  const now = Date.now(), from = part === 'dmg' ? start : start + i * DIE_STEP, until = part === 'dmg' ? start + DIE_ROLL + i * (f.spread || DIE_SPREAD) : from + DIE_ROLL;
   const glow = f.glow && now < f.glow ? ` data-glow-until="${f.glow}"` : '';
+  if (glow) startDiceTicker();
   if (!start || now >= until) return `${sign}<span class="${base} ${dieLook(f)}${glow ? ' motion-safe:animate-tarot-six' : ''}"${glow}>${f.face}</span>`;
   const up = now >= from, face = 1 + Math.floor(Math.random() * f.sides);
+  startDiceTicker();   // drawn in the air: the ticker lands it (it stops when there's nothing on screen to move)
   return `${sign}<span class="${base} ${DIE_AIR[f.sides]}${up ? ' motion-safe:animate-die-tumble' : ' invisible'}" data-roll-from="${from}" data-roll-until="${until}" data-face="${f.face}" data-sides="${f.sides}" data-look="${dieLook(f)}" data-air="${DIE_AIR[f.sides]}"${glow}>${face}</span>`;
 }
 // something that waits for the dice: hidden until they're down (pre: what it says until then, final: what it says after)
 function revealAt(end, pre, finalHtml) {
   if (!(end > Date.now())) return '';
+  startDiceTicker();
   return pre != null ? ` data-reveal-at="${end}" data-final="${escapeHtml(finalHtml)}"` : ` data-reveal-at="${end}" data-hide=""`;
 }
 const revealAttrs = (id, pre, finalHtml) => revealAt(diceEnd(id), pre, finalHtml);
