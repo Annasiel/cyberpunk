@@ -273,7 +273,7 @@ function fxKind(a) {
   if (/sniper|anti-materiel|marksman|scout/i.test(tb)) return 'sniper';
   if (a.auto) return 'auto';
   if (/smg|machine pistol/i.test(tb)) return 'smg';
-  if (/shotgun/i.test(tb)) return 'shotgun';
+  if (/shotgun/i.test(tb)) return 'rifle';   // a slug: one heavy line, no spread (shells are the area attack above)
   if (/rifle|carbine|machine gun/i.test(tb)) return 'rifle';
   return 'pistol';
 }
