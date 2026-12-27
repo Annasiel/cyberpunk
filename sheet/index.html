@@ -5841,6 +5841,13 @@
       const medTechEl = document.getElementById('medtechMedicalTechBaseDisplay');
       if (medTechEl) medTechEl.textContent = document.getElementById('skillBase_medical_tech')?.textContent || '0';
 
+      // the bare-hand cards (Brawling, Martial Arts, Grab): redrawn when their numbers change
+      {
+        const un = unarmedMapWeapons(d, soloPrecisionBonus);
+        const brawl = un.find(u => u.melee === 'brawling');
+        const cards = un.concat([{ name: 'Grab', melee: 'grab', skill: 'Brawling', atk: brawl ? brawl.atk : '+0', dmg: '\u2014', rof: '1', reach: 2 }]);
+        if (JSON.stringify(cards) !== JSON.stringify(lastUnarmedCards)) { lastUnarmedCards = cards; renderUnarmedCards(); }
+      }
       (state.weapons || []).forEach((w, idx) => {
         const atkEl = document.getElementById(`weaponAtk_${idx}`);
         if (!atkEl) return;
@@ -7923,10 +7930,6 @@
       if (!container) return;
       container.innerHTML = '';
       const weapons = Array.isArray(state.weapons) ? state.weapons : [];
-      if (weapons.length === 0) {
-        container.innerHTML = `<div class="empty-line">No weapons.</div>`;
-        return;
-      }
 
       const allSkills = getAllSkillsCatalog();
       weapons.forEach((w, idx) => {
@@ -7999,7 +8002,29 @@
         `;
         container.appendChild(card);
       });
+      // bare hands, after the weapons: Brawling, each Martial Arts form, and Grab (the same cards the map uses)
+      renderUnarmedCards(container);
       enhanceAllSelects(container);
+    }
+    let lastUnarmedCards = [];
+    function renderUnarmedCards(container) {
+      const box = container || document.getElementById('weaponsBody'); if (!box) return;
+      box.querySelectorAll('[data-unarmed-card]').forEach(el => el.remove());
+      lastUnarmedCards.forEach(u => {
+        const card = document.createElement('div');
+        card.className = 'dark-box bg-netred-subpanel wpn-card';
+        card.dataset.unarmedCard = u.name;
+        const tile = (label, inner) => `<div class="wpn-stat"><span class="wpn-label">${label}</span>${inner}</div>`;
+        const val = (text, cls = '') => `<span class="text-[16px] font-black ${cls}">${escapeHtml(String(text))}</span>`;
+        const tag = (text) => `<span class="bg-gray-200 px-1.5 py-0.5 text-[11px] font-black uppercase">${escapeHtml(text)}</span>`;
+        card.innerHTML = `
+          <div class="sub-section-bar wpn-head gap-2"><span class="flex-1 min-w-0 truncate">${escapeHtml(u.name)}</span></div>
+          <div class="p-3 divide-y divide-gray-300">
+            <div class="py-2.5 first:pt-0 last:pb-0 flex flex-wrap gap-1">${tag(u.skill)}${tag(u.melee === 'grab' ? 'Grapple' : 'Unarmed')}</div>
+            <div class="py-2.5 first:pt-0 last:pb-0 grid grid-cols-4 gap-2">${tile('ATK', val(u.atk, 'text-netred-crimson'))}${tile('DMG', val(u.dmg || '\u2014'))}${tile('ROF', val(u.rof))}${tile('REACH', val(`${u.reach || 2} M`))}</div>
+          </div>`;
+        box.appendChild(card);
+      });
     }
 
     function updateSkillLevel(skillId, val) {
