@@ -1825,7 +1825,9 @@ async function mapWeaponAmmo(tokenId, index, action, target, ammo, mode) {
   if (error) { mapWeaponHost.redraw(); showToast(errText(error), true); return; }
   data = data || {};
   const shot = data.attack || null;
-  (Array.isArray(data.attacks) ? data.attacks : []).forEach(a => { shotSeen[a.id] = a.status; });
+  // every row an area attack made (Suppressive Fire: one per target in range): kept here, so its animation covers all of
+  // them, also those this page's list of rolls doesn't carry
+  (Array.isArray(data.attacks) ? data.attacks : []).forEach(a => { shotSeen[a.id] = a.status; if (a && a.id && !shotById[a.id]) shotById[a.id] = a; });
   if (shot) { shotSeen[shot.id] = shot.status; app.aimAt = null; }   // an Aimed Shot is one shot: the aim comes off
   if (shot && shot.move) delete mapMoves[`${tokenId}:${index}`];   // and a Special Move is used once
   await mapWeaponHost.done(tokenId, index, data);
