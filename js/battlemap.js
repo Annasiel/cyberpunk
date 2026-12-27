@@ -256,7 +256,7 @@ function diceParts(a) {
 const diceOrder = a => a.grapple ? ['atk', 'def', 'dmg'] : ['def', 'atk', 'res', 'dmg'];
 // dice that weren't there last time start rolling now (one after another, in that order)
 function noteDice(a, animate) {
-  const fresh = !(a.id in diceSeen), before = diceSeen[a.id] || [], now = diceParts(a), t0 = Date.now();
+  const before = diceSeen[a.id] || [], now = diceParts(a), t0 = Date.now();
   let at = t0;
   diceOrder(a).forEach(p => {
     if (!now.includes(p) || before.includes(p)) return;
@@ -265,13 +265,26 @@ function noteDice(a, animate) {
   diceSeen[a.id] = now;
   if (at > t0) startDiceTicker();
   if (a.tarot && diceAnim[`${a.id}:dmg`] && at > t0) setTimeout(() => playTarot(a.id), Math.max(0, diceDown(a.id) - Date.now()));
-  // the attack's animation on the map, as its attack dice land
-  const as = diceAnim[`${a.id}:atk`];
-  if (as && as >= t0 && !before.includes('atk')) setTimeout(() => shotFx(a.id), Math.max(0, as + diceLength('atk', diceFaces('atk', a.atkDice).length) - Date.now()));
-  // one with no attack roll (a shot at cover, a choke or a throw, a placed explosive): as soon as it's there
-  else if (animate && fresh && !a.atkDice && a.status === 'resolved') setTimeout(() => shotFx(a.id), 0);
+  // the attack's animation on the map: once it's settled (below)
+  settleFx(a, animate);
 }
 const fxPlayed = {};   // shot ids and area groups whose animation has played
+const fxQueued = {};   // area groups whose animation is waiting on the last dice
+// An attack's animation plays when it's settled: everyone it's aimed at has answered (DODGE or TAKE DV, Evasion, a
+// resist roll) and its damage is rolled, as the last of those dice land. An area attack (an explosive, shells,
+// Suppressive Fire) plays once for its whole group. One already settled when the page first looks plays nothing.
+const FX_WAITING = ['pending', 'roll', 'damage', 'resist'];
+function settleFx(a, animate) {
+  const key = a.group ? `group:${a.group}` : a.id;
+  if (fxPlayed[key] || fxQueued[key]) return;
+  const rows = a.group ? Object.values(shotById).filter(x => x.group === a.group) : [a];
+  if (!rows.length || rows.some(x => FX_WAITING.includes(x.status) || x.placing)) return;
+  if (!animate) { fxPlayed[key] = true; return; }
+  fxQueued[key] = true;
+  const lead = rows.find(x => !volleyRow(x)) || rows[0];
+  const end = Math.max(0, ...rows.map(x => diceEnd(x.id)));
+  setTimeout(() => { delete fxQueued[key]; shotFx(lead.id); }, Math.max(0, end - Date.now()));
+}
 // which animation a shot gets: its kind of attack, then the weapon's range table
 function fxKind(a) {
   const tb = String(a.wtable || ''), wn = String(a.weapon || '');

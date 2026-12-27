@@ -255,11 +255,17 @@
     };
 
     // a shot was rolled: the NPC it hit, and the NPC that fired it (its magazine), as the server left them
+    // the NPC an attack row hit: the row names it, or (rows an area attack returns don't) its token on the map does
+    function rowNpcId(a) {
+      if (a.targetRef) return a.targetRef;
+      const t = (currentMap()?.data?.tokens || []).find(x => x.id === a.targetToken);
+      return t && t.kind === 'npc' ? t.npcId : null;
+    }
     async function shotLanded(a) {
       if (a.ignited && currentMap()) await refreshMapRow(currentMap().id);   // Incendiary: they're on fire now
       // a player's area attack can damage cover: fetch the map once per volley
       if (a.group && currentMap() && !(app.areaSeen || (app.areaSeen = {}))[a.group]) { app.areaSeen[a.group] = true; await refreshMapRow(currentMap().id); }
-      const ids = [a.targetKind === 'npc' && a.hit ? a.targetRef : null, a.shooterRef].filter(Boolean);
+      const ids = [a.targetKind === 'npc' && a.hit ? rowNpcId(a) : null, a.shooterRef].filter(Boolean);
       if (!ids.length) { if (a.ignited && app.bm && !app.bm.busy()) { app.bm.render(); renderMapSide(); } return; }
       await refreshNpcRows([...new Set(ids)]);
       if (app.tab === 'map' && app.bm && !app.bm.busy()) { app.bm.render(); renderMapSide(); }
@@ -1156,7 +1162,7 @@
       },
       // Luck or DELETE changed an NPC's card (HP, armour, Luck, a magazine): fetch it again
       attackChanged: async a => {
-        const ids = [a.targetKind === 'npc' ? a.targetRef : null, a.shooterRef].filter(Boolean); if (ids.length) await refreshNpcRows(ids);
+        const ids = [a.targetKind === 'npc' ? rowNpcId(a) : null, a.shooterRef].filter(Boolean); if (ids.length) await refreshNpcRows(ids);
         if (currentMap()) await refreshMapRow(currentMap().id);   // a fire it started may have gone out
       },
       // a condition changed: the server's entry for that token, and (cleared injuries) the NPC it came off
@@ -1174,7 +1180,7 @@
         const list = Array.isArray(data.attacks) ? data.attacks : [];
         app.mapAttacks = app.mapAttacks || {};
         app.mapAttacks[m.id] = list.concat((app.mapAttacks[m.id] || []).map(a => a.id === (data.attack && data.attack.id) ? data.attack : a));
-        const hit = [...new Set(list.filter(a => a.targetKind === 'npc' && a.targetRef && a.status === 'resolved').map(a => a.targetRef))];
+        const hit = [...new Set(list.filter(a => a.targetKind === 'npc' && a.status === 'resolved').map(rowNpcId).filter(Boolean))];
         if (hit.length) await refreshNpcRows(hit);
         if (data.smoke) m.data.smoke = data.smoke;
         if ((data.coverDmg && Object.keys(data.coverDmg).length) || data.smoke) { m.data.coverDmg = Object.assign({}, m.data.coverDmg || {}, data.coverDmg || {}); if (app.bm && !app.bm.busy()) app.bm.setData(m.data); }
@@ -1212,7 +1218,7 @@
           const list = Array.isArray(data.attacks) ? data.attacks : [];
           app.mapAttacks = app.mapAttacks || {};
           app.mapAttacks[x.m.id] = list.concat(app.mapAttacks[x.m.id] || []);
-          const hit = list.filter(a => a.targetKind === 'npc' && a.targetRef && a.status === 'resolved').map(a => a.targetRef);
+          const hit = list.filter(a => a.targetKind === 'npc' && a.status === 'resolved').map(rowNpcId).filter(Boolean);
           if (hit.length) await refreshNpcRows([...new Set(hit)]);
           if (data.smoke) x.m.data.smoke = data.smoke;   // a smoke grenade's cloud
           if ((data.coverDmg && Object.keys(data.coverDmg).length) || data.smoke) {
