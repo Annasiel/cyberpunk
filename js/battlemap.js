@@ -270,6 +270,30 @@ function noteDice(a, animate) {
 }
 const fxPlayed = {};   // shot ids and area groups whose animation has played
 const fxQueued = {};   // area groups whose animation is waiting on the last dice
+// A token's HP bar keeps what it showed before an attack until that attack's animation has played, then shows the
+// change. tokenId -> { key (the attack or its group), hp (its HP before, where the row says), pct (the bar as it was) }
+const hpHold = {}, hpShown = {};
+const HOLD_MAX = 60000;   // a hold that's never released (an attack deleted before it played) lets go after a minute
+function holdHp(a) {
+  const key = a.group ? `group:${a.group}` : a.id, tok = a.targetToken;
+  if (!tok || volleyRow(a) || fxPlayed[key] || ['cancelled', 'reversed'].includes(a.status)) return;
+  if (hpHold[tok] && hpHold[tok].key !== key) return;   // an earlier attack's change still to show first
+  const h = hpHold[tok] || (hpHold[tok] = { key, at: Date.now(), pct: tok in hpShown ? hpShown[tok] : null });
+  if (h.hp == null && a.hpBefore != null) h.hp = Number(a.hpBefore);
+}
+function releaseHp(key) {
+  let any = false;
+  Object.keys(hpHold).forEach(tok => { if (hpHold[tok].key === key || Date.now() - hpHold[tok].at > HOLD_MAX) { delete hpHold[tok]; any = true; } });
+  if (any && app.bm && !app.bm.busy()) app.bm.render();
+}
+// the bar a token shows: held through an attack's animation (above), else its HP now
+function shownPct(tokId, pct, hpMax) {
+  const h = hpHold[tokId];
+  if (h && Date.now() - h.at > HOLD_MAX) delete hpHold[tokId];
+  else if (h) return h.hp != null && hpMax > 0 ? Math.max(0, Math.min(1, h.hp / hpMax)) : h.pct != null ? h.pct : pct;
+  hpShown[tokId] = pct;
+  return pct;
+}
 // An attack's animation plays when it's settled: everyone it's aimed at has answered (DODGE or TAKE DV, Evasion, a
 // resist roll) and its damage is rolled, as the last of those dice land. An area attack (an explosive, shells,
 // Suppressive Fire) plays once for its whole group. One already settled when the page first looks plays nothing.
@@ -277,9 +301,11 @@ const FX_WAITING = ['pending', 'roll', 'damage', 'resist'];
 function settleFx(a, animate) {
   const key = a.group ? `group:${a.group}` : a.id;
   if (fxPlayed[key] || fxQueued[key]) return;
+  if (animate) holdHp(a);
+  if (['cancelled', 'reversed'].includes(a.status)) releaseHp(key);
   const rows = a.group ? Object.values(shotById).filter(x => x.group === a.group) : [a];
   if (!rows.length || rows.some(x => FX_WAITING.includes(x.status) || x.placing)) return;
-  if (!animate) { fxPlayed[key] = true; return; }
+  if (!animate) { fxPlayed[key] = true; releaseHp(key); return; }
   fxQueued[key] = true;
   const lead = rows.find(x => !volleyRow(x)) || rows[0];
   const end = Math.max(0, ...rows.map(x => diceEnd(x.id)));
@@ -314,10 +340,12 @@ function groupMid(group) {
 }
 const cellOf = k => { const m = /^(-?\d+),(-?\d+)$/.exec(String(k || '')); return m ? { x: +m[1], y: +m[2] } : null; };
 function shotFx(id) {
-  const a = shotById[id]; if (!a || !app.bm || !app.bm.playFx || motionReduced()) return;
+  const a = shotById[id]; if (!a) return;
   // an area attack plays once for the whole group (each one caught has its own row, all landing together)
   const key = a.group ? `group:${a.group}` : a.id;
+  if (!app.bm || !app.bm.playFx || motionReduced()) { fxPlayed[key] = true; releaseHp(key); return; }
   if (fxPlayed[key]) return; fxPlayed[key] = true;
+  setTimeout(() => releaseHp(key), Battlemap.FX_LEN);   // the HP bars show the change as it finishes
   const kind = fxKind(a), group = a.group ? Object.values(shotById).filter(x => x.group === a.group && !volleyRow(x)) : [];
   // where it went: an explosive's square, else the one shot at; a cone or a volley at the middle of who it caught
   const swept = Array.isArray(a.suppress) ? a.suppress.map(r => ({ targetToken: r.token })) : [];
@@ -1183,6 +1211,7 @@ const Battlemap = (() => {
         let pct = null;
         if (Number(info.hpMax) > 0) pct = Math.max(0, Math.min(1, (Number(info.hp) || 0) / Number(info.hpMax)));
         else if (info.hpState && info.hpState in STATE_PCT) pct = STATE_PCT[info.hpState];
+        if (pct !== null) pct = shownPct(t.id, pct, Number(info.hpMax) || 0);   // held until an attack's animation has played
         const down = pct === 0;
         out.push(`<g data-token="${esc(t.id)}" role="img" aria-label="${esc(name)}${Number(info.hpMax) > 0 ? ` · ${Number(info.hp) || 0}/${Number(info.hpMax)} HP` : ''}${t.hidden ? ' · hidden from players' : ''}" class="bm-token${on ? ' is-sel' : ''}${t.hidden ? ' is-hidden' : ''}${info.mine ? ' is-mine' : ''}${down ? ' is-down' : ''}${o.canMove(t) ? ' can-move' : ''}${tool === 'target' && o.canTarget(t) ? ' can-target' : ''}">
           ${on ? shapeSvg(t.shape || defaultShape(t.kind), cx, cy, r + 2, 'class="bm-ring"') : ''}
@@ -1533,7 +1562,7 @@ const Battlemap = (() => {
       }
     };
   }
-  return { create, normalize, posOf, distance, losBlock, smokeOnLine, grappleHolder, grappleHeld, smokeClouds, SMOKE_REACH, areaOf, dirTo, groundAt, cellBase, elevOf, eyeOf, dist3, levelOpacity, COLORS, SHAPES, defaultShape, uid, initials, COVER_TYPES, COVER_DEFAULT, coverState, coverId };
+  return { create, normalize, FX_LEN, posOf, distance, losBlock, smokeOnLine, grappleHolder, grappleHeld, smokeClouds, SMOKE_REACH, areaOf, dirTo, groundAt, cellBase, elevOf, eyeOf, dist3, levelOpacity, COLORS, SHAPES, defaultShape, uid, initials, COVER_TYPES, COVER_DEFAULT, coverState, coverId };
 })();
 
 // ---- The map weapon card (the same in both portals) ----
@@ -1842,6 +1871,8 @@ async function mapWeaponAmmo(tokenId, index, action, target, ammo, mode) {
   // them, also those this page's list of rolls doesn't carry
   (Array.isArray(data.attacks) ? data.attacks : []).forEach(a => { shotSeen[a.id] = a.status; if (a && a.id && !shotById[a.id]) shotById[a.id] = a; });
   if (shot) { shotSeen[shot.id] = shot.status; app.aimAt = null; }   // an Aimed Shot is one shot: the aim comes off
+  // the HP bars of everyone it hit keep what they showed until its animation has played
+  if (!motionReduced()) [shot].concat(Array.isArray(data.attacks) ? data.attacks : []).forEach(a => { if (a && a.id) holdHp(a); });
   if (shot && shot.move) delete mapMoves[`${tokenId}:${index}`];   // and a Special Move is used once
   await mapWeaponHost.done(tokenId, index, data);
   mapTakeGrip(data);
