@@ -440,6 +440,7 @@ function rollButtonsHtml(a) {
 // opens its roll card (the full arithmetic)
 function shotItemHtml(a) {
   shotById[a.id] = a;   // the roll card reads it from here
+  noteDice(a, shotsPrimed);   // new dice roll out now, however this ticket came to be drawn (not on the page's first look)
   const t = shotTicket(a), single = !volleyRow(a) && !a.grapple && a.targetKind !== 'cover';
   const dice = diceParts(a).map(p => diceRowHtml(a, p)).join('');
   const revealEnd = diceEnd(a.id);
@@ -1720,15 +1721,23 @@ function rollResultText(r) {
 function noteRolls(list) {
   (list || []).forEach(r => {
     if (rollsPrimed && !rollSeen[r.id]) {
-      const start = r.kind === 'death_save' && !motionReduced() ? Date.now() : 0;
-      if (start) { diceAnim[`roll:${r.id}`] = start; startDiceTicker(); }
-      if (!r.byMe) setTimeout(() => showToast(rollResultText(r)), start ? looseEnd(start, 1) - Date.now() : 0);
+      noteRollDice(r, true);
+      const start = diceAnim[`roll:${r.id}`] || 0;
+      if (!r.byMe) setTimeout(() => showToast(rollResultText(r)), start ? Math.max(0, looseEnd(start, 1) - Date.now()) : 0);
     }
     rollSeen[r.id] = true;
   });
   rollsPrimed = true;
 }
+// a Death Save's die rolls out once, the first time it's seen (whatever draws it first)
+const rollDiceSeen = {};
+function noteRollDice(r, animate) {
+  if (r.id in rollDiceSeen) return;
+  rollDiceSeen[r.id] = true;
+  if (animate && r.kind === 'death_save' && !motionReduced()) { diceAnim[`roll:${r.id}`] = Date.now(); startDiceTicker(); }
+}
 function rollItemHtml(r) {
+  noteRollDice(r, rollsPrimed);
   if (r.kind === 'burn') return ticketHtml({ names: tName(r.name), fullNames: r.name, detail: 'On fire', score: 'Burns', flag: [`−${r.roll} HP`, 'red'], line: [r.target != null ? `${r.target} HP left` : '', 'grey'] });
   if (r.kind === 'fire_out') return ticketHtml({ names: tName(r.name), fullNames: r.name, detail: 'On fire', score: 'Fire out', flag: ['Put out', 'grey'] });
   const start = diceAnim[`roll:${r.id}`] || 0, end = looseEnd(start, 1), score = `${r.roll + (r.penalty || 0)} vs BODY ${r.target}`;
@@ -1880,9 +1889,9 @@ async function mapDeathSave(tokenId) {
   // your own Death Save rolls out on its ticket too; the toast waits for the die
   if (r) {
     rollSeen[r.id] = true;
-    const start = motionReduced() ? 0 : Date.now();
-    if (start) { diceAnim[`roll:${r.id}`] = start; startDiceTicker(); }
-    setTimeout(() => showToast(rollResultText(r), !r.success), start ? looseEnd(start, 1) - Date.now() : 0);
+    noteRollDice(r, true);
+    const start = diceAnim[`roll:${r.id}`] || 0;
+    setTimeout(() => showToast(rollResultText(r), !r.success), start ? Math.max(0, looseEnd(start, 1) - Date.now()) : 0);
   }
   rollHost.done(r);
 }
