@@ -15,11 +15,22 @@ module.exports = {
         'die-land': { '0%': { transform: 'scale(1.4)' }, '60%': { transform: 'scale(.92)' }, '100%': { transform: 'scale(1)' } },
         'die-stamp': { '0%': { transform: 'scale(1.9)', opacity: '0' }, '70%': { transform: 'scale(.94)', opacity: '1' }, '100%': { transform: 'scale(1)', opacity: '1' } },
         'die-rise': { '0%': { transform: 'translateY(10px)', opacity: '0' }, '100%': { transform: 'translateY(0)', opacity: '1' } },
-        'luck-pass': { '0%': { backgroundColor: 'rgb(var(--c-tint))', boxShadow: 'inset 0 0 0 2px #b20000' }, '100%': { backgroundColor: 'transparent', boxShadow: 'inset 0 0 0 0 #b20000' } }
+        'luck-pass': { '0%': { backgroundColor: 'rgb(var(--c-tint))', boxShadow: 'inset 0 0 0 2px #b20000' }, '100%': { backgroundColor: 'transparent', boxShadow: 'inset 0 0 0 0 #b20000' } },
+        // Night City Tarot: the three 6s glow, the card rises face down, flips with a glitch and a scan line, then drops into the ticket
+        'tarot-six': { '0%, 100%': { boxShadow: '0 0 0 0 rgba(178,0,0,0)' }, '50%': { boxShadow: '0 0 0 4px rgba(178,0,0,.45), 0 0 14px 2px rgba(255,40,40,.7)' } },
+        'tarot-rise': { '0%': { transform: 'translateY(140px) scale(.55) rotate(-8deg)', opacity: '0' }, '60%': { opacity: '1' }, '100%': { transform: 'translateY(0) scale(1) rotate(0)', opacity: '1' } },
+        'tarot-flip': { '0%': { transform: 'rotateY(0)' }, '100%': { transform: 'rotateY(180deg)' } },
+        'tarot-glitch': { '0%, 100%': { clipPath: 'inset(0 0 0 0)', transform: 'translateX(0)' }, '20%': { clipPath: 'inset(12% 0 64% 0)', transform: 'translateX(-6px)' }, '40%': { clipPath: 'inset(58% 0 18% 0)', transform: 'translateX(5px)' },
+          '60%': { clipPath: 'inset(30% 0 44% 0)', transform: 'translateX(-3px)' }, '80%': { clipPath: 'inset(80% 0 4% 0)', transform: 'translateX(4px)' } },
+        'tarot-scan': { '0%': { top: '-20%' }, '100%': { top: '120%' } },
+        'tarot-settle': { '0%': { transform: 'translateY(0) scale(1)', opacity: '1' }, '100%': { transform: 'translateY(40px) scale(.3)', opacity: '0' } },
+        'tarot-fade': { '0%': { opacity: '0' }, '100%': { opacity: '1' } }
       },
       animation: {
         'die-tumble': 'die-tumble 180ms linear infinite', 'die-land': 'die-land 280ms ease-out', 'die-stamp': 'die-stamp 320ms ease-out',
-        'die-rise': 'die-rise 260ms ease-out', 'luck-pass': 'luck-pass 900ms ease-out'
+        'die-rise': 'die-rise 260ms ease-out', 'luck-pass': 'luck-pass 900ms ease-out',
+        'tarot-six': 'tarot-six 450ms ease-in-out infinite', 'tarot-rise': 'tarot-rise 650ms cubic-bezier(.2,.8,.3,1) forwards', 'tarot-flip': 'tarot-flip 700ms cubic-bezier(.5,0,.3,1) forwards',
+        'tarot-glitch': 'tarot-glitch 420ms steps(1) 2', 'tarot-scan': 'tarot-scan 900ms linear forwards', 'tarot-settle': 'tarot-settle 400ms ease-in forwards', 'tarot-fade': 'tarot-fade 250ms ease-out'
       },
       colors: {
         netred: {
