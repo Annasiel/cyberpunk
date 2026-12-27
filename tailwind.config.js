@@ -25,13 +25,26 @@ module.exports = {
           '60%': { clipPath: 'inset(30% 0 44% 0)', transform: 'translateX(-3px)' }, '80%': { clipPath: 'inset(80% 0 4% 0)', transform: 'translateX(4px)' } },
         'tarot-scan': { '0%': { top: '-20%' }, '100%': { top: '120%' } },
         'tarot-settle': { '0%': { transform: 'translateY(0) scale(1)', opacity: '1' }, '100%': { transform: 'translateY(40px) scale(.3)', opacity: '0' } },
-        'tarot-fade': { '0%': { opacity: '0' }, '100%': { opacity: '1' } }
+        'tarot-fade': { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+        // the map's HUD attack animations: lock-on brackets, vectors drawing out, packets along them, readout tags
+        'fx-draw': { '0%': { strokeDashoffset: 'var(--len)', opacity: '1' }, '100%': { strokeDashoffset: '0', opacity: '1' } },
+        'fx-inout': { '0%': { opacity: '0' }, '15%': { opacity: '1' }, '75%': { opacity: '1' }, '100%': { opacity: '0' } },
+        'fx-lock': { '0%': { opacity: '0', transform: 'scale(2.2)' }, '40%': { opacity: '1', transform: 'scale(1)' }, '80%': { opacity: '1' }, '100%': { opacity: '0', transform: 'scale(1)' } },
+        'fx-pulse': { '0%': { offsetDistance: '0%', opacity: '1' }, '100%': { offsetDistance: '100%', opacity: '1' } },
+        'fx-tag': { '0%': { opacity: '0', transform: 'translateY(6px)' }, '20%': { opacity: '1', transform: 'translateY(0)' }, '80%': { opacity: '1', transform: 'translateY(-4px)' }, '100%': { opacity: '0', transform: 'translateY(-8px)' } },
+        'fx-ring': { '0%': { opacity: '1', transform: 'scale(.15)' }, '70%': { opacity: '.9' }, '100%': { opacity: '0', transform: 'scale(1)' } },
+        'fx-jit': { '0%, 100%': { opacity: '1', transform: 'translate(0,0)' }, '20%': { transform: 'translate(-4px,1px)' }, '40%': { transform: 'translate(3px,-1px)' }, '60%': { transform: 'translate(-2px,0)' }, '80%': { opacity: '1', transform: 'translate(2px,1px)' } }
       },
       animation: {
         'die-tumble': 'die-tumble 180ms linear infinite', 'die-land': 'die-land 280ms ease-out', 'die-stamp': 'die-stamp 320ms ease-out',
         'die-rise': 'die-rise 260ms ease-out', 'luck-pass': 'luck-pass 900ms ease-out',
         'tarot-six': 'tarot-six 450ms ease-in-out infinite', 'tarot-rise': 'tarot-rise 650ms cubic-bezier(.2,.8,.3,1) forwards', 'tarot-flip-out': 'tarot-flip-out 350ms cubic-bezier(.5,0,1,1) forwards', 'tarot-flip-in': 'tarot-flip-in 350ms cubic-bezier(0,0,.3,1) forwards',
-        'tarot-glitch': 'tarot-glitch 420ms steps(1) 2', 'tarot-scan': 'tarot-scan 900ms linear forwards', 'tarot-settle': 'tarot-settle 400ms ease-in forwards', 'tarot-fade': 'tarot-fade 250ms ease-out'
+        'tarot-glitch': 'tarot-glitch 420ms steps(1) 2', 'tarot-scan': 'tarot-scan 900ms linear forwards', 'tarot-settle': 'tarot-settle 400ms ease-in forwards', 'tarot-fade': 'tarot-fade 250ms ease-out',
+        // timing comes from each element (--t how long, --d when, counted from the attack: negative once it's under way)
+        'fx-draw': 'fx-draw var(--t,180ms) linear var(--d,0ms) forwards', 'fx-inout': 'fx-inout var(--t,800ms) linear var(--d,0ms) forwards',
+        'fx-lock': 'fx-lock var(--t,700ms) cubic-bezier(.2,.8,.3,1) var(--d,0ms) forwards', 'fx-pulse': 'fx-pulse var(--t,160ms) var(--e,linear) var(--d,0ms) forwards',
+        'fx-tag': 'fx-tag var(--t,1000ms) linear var(--d,0ms) forwards', 'fx-ring': 'fx-ring var(--t,600ms) cubic-bezier(.2,.8,.3,1) var(--d,0ms) forwards',
+        'fx-jit': 'fx-jit var(--t,220ms) steps(1) var(--d,0ms) forwards'
       },
       colors: {
         netred: {

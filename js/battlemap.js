@@ -250,6 +250,40 @@ function noteDice(a, animate) {
   diceSeen[a.id] = now;
   if (at > t0) startDiceTicker();
   if (a.tarot && diceAnim[`${a.id}:dmg`] && at > t0) setTimeout(() => playTarot(a.id), Math.max(0, diceDown(a.id) - Date.now()));
+  // the attack's animation on the map, as its attack dice land
+  const as = diceAnim[`${a.id}:atk`];
+  if (as && as >= t0 && !before.includes('atk')) setTimeout(() => shotFx(a.id), Math.max(0, as + diceLength('atk', diceFaces('atk', a.atkDice).length) - Date.now()));
+}
+// which animation a shot gets: its kind of attack, then the weapon's range table
+function fxKind(a) {
+  const tb = String(a.wtable || ''), wn = String(a.weapon || '');
+  if (a.grapple) return 'grapple';
+  if (a.targetKind === 'move' || a.melee === 'martial') return 'martial';
+  if (a.melee === 'brawling') return 'brawl';
+  if (a.melee) return 'melee';
+  if (a.area === 'suppress') return 'suppress';
+  if (/flame/i.test(wn) || /flame/i.test(tb)) return 'flame';
+  if (a.area === 'shell') return 'shotgun';
+  if (/rocket|missile/i.test(tb)) return 'rocket';
+  if (/grenade/i.test(tb) || a.area === 'blast') return 'grenade';
+  if (/bow/i.test(tb)) return 'bow';
+  if (/sniper|anti-materiel|marksman|scout/i.test(tb)) return 'sniper';
+  if (a.auto) return 'auto';
+  if (/smg|machine pistol/i.test(tb)) return 'smg';
+  if (/shotgun/i.test(tb)) return 'shotgun';
+  if (/rifle|carbine|machine gun/i.test(tb)) return 'rifle';
+  return 'pistol';
+}
+const cellOf = k => { const m = /^(-?\d+),(-?\d+)$/.exec(String(k || '')); return m ? { x: +m[1], y: +m[2] } : null; };
+function shotFx(id) {
+  const a = shotById[id]; if (!a || !app.bm || !app.bm.playFx || motionReduced()) return;
+  if (a.group_id || a.group) { if (!volleyRow(a)) return; }   // an area attack plays once, from its volley
+  const kind = fxKind(a), group = a.group ? Object.values(shotById).filter(x => x.group === a.group && !volleyRow(x)) : [];
+  const to = cellOf(a.center) || cellOf(a.targetToken) || a.targetToken;
+  const lost = a.hpBefore != null && a.hpAfter != null ? a.hpBefore - a.hpAfter : Number(a.through) || 0;
+  const text = volleyRow(a) ? (a.hit || a.area === 'blast' ? 'AREA' : 'MISS') : a.ignited ? 'ON FIRE' : a.status === 'damage' || a.dmgTotal == null ? 'HIT' : lost > 0 ? `−${lost} HP` : 'NO DAMAGE';
+  app.bm.playFx({ id: a.id, kind, from: a.attackerToken, to, hit: !!a.hit || (volleyRow(a) && a.area === 'blast'), text, mult: a.auto ? a.autoMult || 3 : 0,
+    zone: group.map(x => x.targetToken), marked: Array.isArray(a.suppress) ? a.suppress.filter(r => r.suppressed).map(r => r.token) : [] });
 }
 // one die's markup, as it is right now, so a redraw mid-roll changes nothing: not up yet (invisible), in the air (the plain
 // colour and any face, tumbling: a 10 doesn't show red early), or down (its own look). The ticker moves it along.
@@ -860,6 +894,83 @@ const Battlemap = (() => {
   // the map sits a few pixels down, so a health bar over a token in the top row still shows
   const PAD = 10;
 
+
+  // ---- HUD attack animations (one language for every weapon): a lock tick at the attacker, a thin vector out with
+  // packets along it, corner brackets snapping onto the target, a jitter on a hit, and a black readout tag. Times are
+  // counted from the attack, so a redraw mid-way carries on where it was. Nothing plays under Reduce motion. ----
+  const FX_LEN = 2000;
+  const FXC = { draw: 'motion-safe:animate-fx-draw', inout: 'motion-safe:animate-fx-inout', pulse: 'motion-safe:animate-fx-pulse', tag: 'motion-safe:animate-fx-tag',
+    lock: 'motion-safe:animate-fx-lock [transform-box:fill-box] [transform-origin:center]', ring: 'motion-safe:animate-fx-ring [transform-box:fill-box] [transform-origin:center]',
+    jit: 'motion-safe:animate-fx-jit' };
+  function fxSvg(f, P, cell, now) {
+    const z = cell / 40, el = now - f.start, out = [];
+    const v = (d, t, extra) => `style="--d:${Math.round(d - el)}ms;--t:${t}ms${extra ? `;${extra}` : ''}"`;
+    const n = x => x.toFixed(1), A = P.a, T = P.t;
+    if (!A || !T) return '';
+    const dx = T.x - A.x, dy = T.y - A.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+    const M = { x: A.x + ux * 18 * z, y: A.y + uy * 18 * z };   // the muzzle: the attacker's edge toward them
+    const RED = '#b20000', HOT = '#ff4d52', GREY = '#6b6b75';
+    const line = (a, b, d, t, o = {}) => { const len = Math.hypot(b.x - a.x, b.y - a.y);
+      out.push(`<g opacity="0" class="${FXC.inout}" ${v(d, t + (o.hold ?? 500) + 200)}><line x1="${n(a.x)}" y1="${n(a.y)}" x2="${n(b.x)}" y2="${n(b.y)}" stroke="${o.col || RED}" stroke-width="${(o.w || 1.5) * z}"`
+        + (o.dash ? ` stroke-dasharray="${o.dash}"/>` : ` stroke-dasharray="${n(len)}" class="${FXC.draw}" ${v(d, t, `--len:${n(len)}px;stroke-dashoffset:${n(len)}px`)}/>`) + '</g>'); };
+    const pulse = (path, d, t, o = {}) => out.push(o.shape === 'arrow'
+      ? `<path d="M${-6 * z} 0 L${6 * z} 0 M${2 * z} ${-4 * z} L${6 * z} 0 L${2 * z} ${4 * z}" fill="none" stroke="${HOT}" stroke-width="${2 * z}" opacity="0" class="${FXC.pulse}" ${v(d, t, `offset-path:path('${path}');offset-rotate:auto;--e:${o.ease || 'linear'}`)}/>`
+      : o.shape === 'box' ? `<rect x="${-4 * z}" y="${-4 * z}" width="${8 * z}" height="${8 * z}" fill="none" stroke="${HOT}" stroke-width="${2 * z}" opacity="0" class="${FXC.pulse}" ${v(d, t, `offset-path:path('${path}');--e:${o.ease || 'linear'}`)}/>`
+      : o.shape === 'rocket' ? `<rect x="${-6 * z}" y="${-3 * z}" width="${12 * z}" height="${6 * z}" fill="${HOT}" opacity="0" class="${FXC.pulse}" ${v(d, t, `offset-path:path('${path}');offset-rotate:auto;--e:${o.ease || 'linear'}`)}/>`
+      : `<circle r="${(o.r || 2.5) * z}" fill="${o.col || HOT}" opacity="0" class="${FXC.pulse}" ${v(d, t, `offset-path:path('${path}')`)}/>`);
+    const seg = (a, b) => `M${n(a.x)} ${n(a.y)} L${n(b.x)} ${n(b.y)}`;
+    const bracket = (c, d, o = {}) => { const r = (o.r || 24) * z, k = Math.max(8 * z, r * .3), x = c.x, y = c.y;
+      out.push(`<path d="M${n(x - r)} ${n(y - r + k)} V${n(y - r)} H${n(x - r + k)} M${n(x + r - k)} ${n(y - r)} H${n(x + r)} V${n(y - r + k)} M${n(x + r)} ${n(y + r - k)} V${n(y + r)} H${n(x + r - k)} M${n(x - r + k)} ${n(y + r)} H${n(x - r)} V${n(y + r - k)}" fill="none" stroke="${o.col || RED}" stroke-width="${2 * z}" opacity="0" class="${FXC.lock}" ${v(d, o.t || 700)}/>`); };
+    const tick = () => { const r = 22 * z; out.push(`<path d="M${n(A.x - r)} ${n(A.y - 6 * z)} V${n(A.y - r)} H${n(A.x - r + 6 * z)} M${n(A.x + r)} ${n(A.y + 6 * z)} V${n(A.y + r)} H${n(A.x + r - 6 * z)}" fill="none" stroke="${RED}" stroke-width="${1.5 * z}" opacity="0" class="${FXC.lock}" ${v(0, 500)}/>`); };
+    const tag = (c, d, text, o = {}) => { const fs = 11 * z, w = String(text).length * 7.6 * z + 10 * z, y = c.y + (o.dy ?? -30) * z;
+      out.push(`<g opacity="0" class="${FXC.tag}" ${v(d, 1000)}><rect x="${n(c.x - w / 2)}" y="${n(y - 11 * z)}" width="${n(w)}" height="${n(16 * z)}" fill="#111111"/><text x="${n(c.x)}" y="${n(y + z)}" text-anchor="middle" font-size="${n(fs)}" font-weight="900" font-family="Courier New, Courier, monospace" letter-spacing="1" fill="${o.col || HOT}">${esc(text)}</text></g>`); };
+    const jit = (c, d) => { const r = 19 * z; out.push(`<rect x="${n(c.x - r)}" y="${n(c.y - r)}" width="${n(2 * r)}" height="${n(2 * r)}" fill="none" stroke="${HOT}" stroke-width="${2 * z}" opacity="0" class="${FXC.jit}" ${v(d, 220)}/>`); };
+    const hex = (c, d, R, t) => { const p = [0, 1, 2, 3, 4, 5].map(i => `${n(c.x + R * z * Math.cos(Math.PI / 3 * i + Math.PI / 6))},${n(c.y + R * z * Math.sin(Math.PI / 3 * i + Math.PI / 6))}`).join(' ');
+      out.push(`<polygon points="${p}" fill="none" stroke="${RED}" stroke-width="${1.5 * z}" opacity="0" class="${FXC.ring}" ${v(d, t || 600)}/>`); };
+    const chev = (c, d) => out.push(`<path d="M${n(c.x - 10 * z)} ${n(c.y + 6 * z)} L${n(c.x)} ${n(c.y - 5 * z)} L${n(c.x + 10 * z)} ${n(c.y + 6 * z)}" fill="none" stroke="${HOT}" stroke-width="${2.5 * z}" opacity="0" class="${FXC.tag}" ${v(d, 520)}/>`);
+    const xmark = (c, d) => out.push(`<path d="M${n(c.x - 4 * z)} ${n(c.y - 4 * z)} L${n(c.x + 4 * z)} ${n(c.y + 4 * z)} M${n(c.x + 4 * z)} ${n(c.y - 4 * z)} L${n(c.x - 4 * z)} ${n(c.y + 4 * z)}" stroke="${RED}" stroke-width="${1.5 * z}" opacity="0" class="${FXC.inout}" ${v(d, 900)}/>`);
+    const perp = (c, k) => ({ x: c.x - uy * k * z, y: c.y + ux * k * z });
+    const along = (c, k) => ({ x: c.x + ux * k * z, y: c.y + uy * k * z });
+    const arc = (a, b, lift) => { const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, q = { x: m.x - uy * lift * z * (ux < 0 ? -1 : 1), y: m.y - Math.abs(ux) * lift * z - (ux === 0 ? lift * z : 0) };
+      return `M${n(a.x)} ${n(a.y)} Q${n(q.x)} ${n(q.y)} ${n(b.x)} ${n(b.y)}`; };
+    const hit = f.hit, text = f.text || (hit ? 'HIT' : 'MISS');
+    const end = (d, at) => { if (hit) { bracket(T, d - 200); jit(T, d); tag(T, d, text); } else { bracket(T, d - 200, { col: GREY }); tag(T, d, 'MISS', { col: '#d4d4d8' }); } };
+    tick();
+    const k = f.kind;
+    if (!hit && ['pistol', 'smg', 'auto', 'rifle', 'sniper'].includes(k)) {   // a miss: a grey lock that breaks
+      const past = perp(along(T, 40), -30); line(M, past, 60, 200, { col: GREY }); pulse(seg(M, past), 120, 180, { col: GREY }); bracket(T, 100, { col: GREY }); tag(T, 300, 'MISS', { col: '#d4d4d8' });
+    } else if (k === 'pistol') { line(M, T, 60, 180); pulse(seg(M, T), 120, 160); end(300); }
+    else if (k === 'smg') { line(M, T, 60, 180); [-3, 0, 3].forEach((o, i) => pulse(seg(M, perp(T, o)), 120 + i * 80, 150)); end(360); }
+    else if (k === 'auto') { line(M, T, 60, 160, { dash: `${4 * z} ${4 * z}` }); [[-4, -8], [3, 6], [0, -2], [5, 9], [-3, 3], [2, -9], [-5, 5], [4, -4]].forEach(([a, b], i) => pulse(seg(M, perp(along(T, a), b)), 100 + i * 55, 140, { r: 2 })); end(300); if (f.mult) tag(T, 300, `×${f.mult}`, { dy: 34, col: '#d4d4d8' }); }
+    else if (k === 'rifle') { line(M, T, 60, 150, { w: 2.5 }); pulse(seg(M, T), 110, 130, { r: 3.5 }); end(260); }
+    else if (k === 'shotgun') { [-26, -13, 0, 13, 26].forEach(o => { const p = perp(along(T, -30), o); line(M, p, 60, 150, { w: 1 }); pulse(seg(M, p), 100, 140, { r: 2 }); }); end(260); }
+    else if (k === 'sniper') { bracket(T, 0, { r: 30, col: GREY, t: 800 }); line(M, T, 600, 90, { w: 1 }); pulse(seg(M, T), 620, 80, { r: 3, col: '#ffffff' }); end(720); }
+    else if (k === 'bow') { const pa = arc(M, T, 30); out.push(`<g opacity="0" class="${FXC.inout}" ${v(60, 1100)}><path d="${pa}" fill="none" stroke="${RED}" stroke-width="${z}" stroke-dasharray="${3 * z} ${5 * z}"/></g>`); pulse(pa, 120, 420, { shape: 'arrow' }); end(540); }
+    else if (k === 'grenade') { const pa = arc(M, T, 70); out.push(`<g opacity="0" class="${FXC.inout}" ${v(60, 1300)}><path d="${pa}" fill="none" stroke="${RED}" stroke-width="${z}" stroke-dasharray="${3 * z} ${5 * z}"/></g>`); pulse(pa, 60, 600, { shape: 'box', ease: 'cubic-bezier(.35,0,.65,1)' }); hex(T, 660, 46); hex(T, 760, 70, 700); end(700); }
+    else if (k === 'rocket') { line(M, T, 60, 380, { dash: `${10 * z} ${4 * z}` }); pulse(seg(M, T), 60, 380, { shape: 'rocket', ease: 'cubic-bezier(.5,0,.9,.6)' }); hex(T, 440, 60); hex(T, 540, 92, 700); end(500); }
+    else if (k === 'flame') {
+      const ang = Math.atan2(dy, dx), CL = Math.max(L + 20 * z, 120 * z), sp = .34, e1 = { x: M.x + CL * Math.cos(ang - sp), y: M.y + CL * Math.sin(ang - sp) }, e2 = { x: M.x + CL * Math.cos(ang + sp), y: M.y + CL * Math.sin(ang + sp) };
+      out.push(`<g opacity="0" class="${FXC.inout}" ${v(40, 1500)}><path d="M${n(M.x)} ${n(M.y)} L${n(e1.x)} ${n(e1.y)} M${n(M.x)} ${n(M.y)} L${n(e2.x)} ${n(e2.y)}" stroke="${RED}" stroke-width="${1.5 * z}" stroke-dasharray="${6 * z} ${4 * z}" fill="none"/><path d="M${n(e1.x)} ${n(e1.y)} A${n(CL)} ${n(CL)} 0 0 1 ${n(e2.x)} ${n(e2.y)}" stroke="${RED}" stroke-width="${2.5 * z}" fill="none"/></g>`);
+      [[.55, -.25], [.85, .2], [.7, 0], [.95, -.1], [.45, .22], [.8, -.3]].forEach(([r, o], i) => { const p = { x: M.x + CL * r * Math.cos(ang + o), y: M.y + CL * r * Math.sin(ang + o) }; pulse(seg(M, p), 120 + i * 60, 130, { r: 2 }); chev({ x: p.x, y: p.y - 8 * z }, 240 + i * 60); });
+      (f.zone && f.zone.length ? f.zone : [T]).forEach(c => bracket(c, 420)); jit(T, 460); tag(T, 620, f.text || 'ON FIRE', { dy: -34 });
+    } else if (k === 'suppress') {
+      const Z = f.zone && f.zone.length ? f.zone : [T], cx = Z.reduce((a, c) => a + c.x, 0) / Z.length, cy = Z.reduce((a, c) => a + c.y, 0) / Z.length;
+      const R = Math.max(70, ...Z.map(c => Math.max(Math.abs(c.x - cx), Math.abs(c.y - cy)) / z + 34)), C = { x: cx, y: cy };
+      bracket(C, 0, { r: R, t: 1500 });
+      [[-50, -30], [40, 28], [-10, -40], [55, -18], [-60, 20], [10, 40], [25, -35], [-30, 5]].forEach(([a, b], i) => { const p = { x: cx + a * z * R / 70, y: cy + b * z * R / 70 }; pulse(seg(M, p), 120 + i * 70, 140, { r: 2 }); xmark(p, 260 + i * 70); });
+      (f.marked || []).forEach(c => { bracket(c, 700, { r: 22 }); tag(c, 800, 'SUPPRESSED', { col: '#d4d4d8' }); });
+    } else if (k === 'melee') { const s1 = perp(along(T, -10), -24), s2 = perp(along(T, 10), 24);
+      out.push(`<path d="M${n(s1.x)} ${n(s1.y)} Q${n(T.x + ux * 30 * z)} ${n(T.y + uy * 30 * z)} ${n(s2.x)} ${n(s2.y)}" fill="none" stroke="${HOT}" stroke-width="${2.5 * z}" stroke-dasharray="${80 * z}" opacity="0" class="${FXC.draw}" ${v(120, 180, `--len:${80 * z}px;stroke-dashoffset:${80 * z}px`)}/>`); end(300); }
+    else if (k === 'brawl' || k === 'martial') {
+      (k === 'brawl' ? [0] : [0, 1]).forEach(i => { const c = perp(along(T, -26), (i ? 6 : -6) * (k === 'brawl' ? 0 : 1)), a = perp(along(c, -6), -8), b = perp(along(c, -6), 8);
+        out.push(`<path d="M${n(a.x)} ${n(a.y)} L${n(c.x)} ${n(c.y)} L${n(b.x)} ${n(b.y)}" fill="none" stroke="${HOT}" stroke-width="${2.5 * z}" opacity="0" class="${FXC.inout}" ${v(100 + i * 160, 300)}/>`); });
+      end(k === 'brawl' ? 220 : 380); }
+    else if (k === 'grapple') { const mid = { x: (A.x + T.x) / 2, y: (A.y + T.y) / 2 }, a = along(A, 17), b = along(T, -17);
+      out.push(`<g opacity="0" class="${FXC.inout}" ${v(100, 1200)}><line x1="${n(a.x)}" y1="${n(a.y)}" x2="${n(b.x)}" y2="${n(b.y)}" stroke="#111111" stroke-width="${2 * z}" stroke-dasharray="${4 * z} ${3 * z}"/><rect x="${n(mid.x - 4 * z)}" y="${n(mid.y - 4 * z)}" width="${n(8 * z)}" height="${n(8 * z)}" fill="${RED}"/></g>`);
+      if (hit) { bracket(T, 150); tag(T, 300, f.text || 'GRAPPLED'); } else end(300); }
+    else { line(M, T, 60, 180); pulse(seg(M, T), 120, 160); end(300); }
+    return `<g data-fx="${esc(f.id)}">${out.join('')}</g>`;
+  }
   function create(host, opts) {
     const o = Object.assign({ editable: false, cell: 32, tokenInfo: () => ({}), canMove: () => false, canTarget: () => false, canTargetCell: () => false, onChange() {}, onMove() {}, onSelect() {}, onTarget() {}, onTargetCell() {} }, opts || {});
     host.innerHTML = '<div class="bm-scroll"><svg class="bm-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Battlemap"></svg></div>';
@@ -885,6 +996,15 @@ const Battlemap = (() => {
     let drag = null;    // what the pointer is doing
     let ruler = null;   // { a, b }
     let aim = null;     // the aim line while firing: { from, to } (squares)
+    let fxList = [];    // attack animations playing: { id, kind, from, to, zone, marked, hit, text, start }
+    // where a token or a square is, in the SVG's own pixels (the middle of its square)
+    const fxAt = p => { if (!p) return null; if (typeof p === 'string') { const t = byId(visibleTokens(), p); if (!t) return null; const q = posOf(t, data.playerPos); return { x: q.x * cell + cell / 2, y: q.y * cell + cell / 2 }; }
+      return { x: p.x * cell + cell / 2, y: p.y * cell + cell / 2 }; };
+    function fxNow() {
+      const now = Date.now(); fxList = fxList.filter(f => now - f.start < FX_LEN);
+      return fxList.map(f => { const a = fxAt(f.from), t = fxAt(f.to); if (!a || !t) return '';
+        return fxSvg(Object.assign({}, f, { zone: (f.zone || []).map(fxAt).filter(Boolean), marked: (f.marked || []).map(fxAt).filter(Boolean) }), { a, t }, cell, now); }).join('');
+    }
 
     const cellAt = e => {
       const r = svg.getBoundingClientRect();
@@ -1042,6 +1162,7 @@ const Battlemap = (() => {
         out.push(`<g class="bm-ruler"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle cx="${x1}" cy="${y1}" r="3"/><circle cx="${x2}" cy="${y2}" r="3"/>
           <rect x="${tx - 4}" y="${ty - 12}" width="${String(`${d} sq · ${d * 2} m`).length * 7 + 8}" height="17" class="bm-ruler-box"/><text x="${tx}" y="${ty}">${d} sq · ${d * 2} m</text></g>`);
       }
+      out.push(`<g class="bm-fx pointer-events-none" aria-hidden="true">${fxNow()}</g>`);
       out.push(`<g class="bm-aim pointer-events-none">${aimSvg()}</g>`);
       svg.innerHTML = out.join('');
       svg.dataset.tool = tool;
@@ -1285,6 +1406,13 @@ const Battlemap = (() => {
         const g = svg.querySelector('.bm-aim'); if (g) g.innerHTML = aimSvg(); else render();
       },
       zoom(step) { cell = Math.min(64, Math.max(16, cell + step * 8)); render(); return cell; },
+      // play an attack's animation (only its own layer is redrawn); it clears itself when it's done
+      playFx(f) {
+        if (fxList.some(x => x.id === f.id)) return;
+        fxList.push(Object.assign({ start: Date.now() }, f));
+        const g = svg.querySelector('.bm-fx'); if (g) g.innerHTML = fxNow(); else render();
+        setTimeout(() => { const g2 = svg.querySelector('.bm-fx'); if (g2) g2.innerHTML = fxNow(); }, FX_LEN + 50);
+      },
       cellSize: () => cell,
       deleteSelected() {
         if (!sel || !o.editable) return false;

@@ -253,8 +253,12 @@
     }
     function errText(err) {
       const msg = String(err?.message || err || '');
-      if (err?.code === 'PGRST202' || err?.code === '42P01' || /campaign_create|campaign_characters|relation .*campaign/i.test(msg)) {
+      if (/campaign_create|campaign_characters|relation .*campaigns?\b/i.test(msg)) {
         return 'Campaigns aren\'t set up yet: run campaign-setup.sql in your Supabase SQL editor (once).';
+      }
+      // a function or table the page needs isn't on the server yet: the setup SQL is older than the page
+      if (err?.code === 'PGRST202' || err?.code === '42883' || err?.code === '42P01') {
+        return 'The server is behind this page: run the latest campaign-content-setup.sql in your Supabase SQL editor.';
       }
       return msg || 'Something went wrong.';
     }
