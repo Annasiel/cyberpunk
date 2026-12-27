@@ -1109,7 +1109,7 @@
       }
       const types = w.caliber ? window.CPCombat.ammoTypesFor(w.caliber) : window.CPCombat.AMMO_CATALOG.map(c => c.type);
       const list = w.loaded && !types.includes(w.loaded) ? [w.loaded, ...types] : types;
-      return { loaded: w.loaded, opts: list.map(k => ({ k, label: k })) };
+      return { loaded: w.loaded, opts: list.map(k => ({ k, label: w.caliber === 'Arrow' ? `Arrow · ${k}` : k })) };
     }
     function mapNpcToken(tokenId) {
       const m = currentMap(); const t = m && m.data.tokens.find(x => x.id === tokenId);
@@ -2588,7 +2588,7 @@
         </div>
         ${stats.length ? `${boxHtml('Stats', `<div class="stat-grid read-stats">${stats.map(s => `<div class="stat-cell"><span>${s}</span><b>${escapeHtml(st[s])}</b></div>`).join('')}</div>`)}` : ''}
         ${skills.length ? `${boxHtml('Skills', `<div class="npc-chips">${skills.map(s => `<span class="chip chip-line">${escapeHtml(s.name)}${s.value != null && s.value !== '' ? ` <b>${escapeHtml(s.value)}</b>` : ''}</span>`).join('')}</div>`)}` : ''}
-        ${weapons.length ? `${boxHtml('Weapons', `<ul class="read-rows">${weapons.map(w => `<li><b>${escapeHtml(w.name)}</b>${[`ATK ${w.modes.length ? w.modes[0].atk : w.atk}`, w.dmg, w.rof ? `ROF ${w.rof}` : '', w.ammo ? `MAG ${w.mag.split('/')[1]}` : '', w.loaded ? w.loaded : '', w.modes.length ? `AUTOFIRE ×${w.modes[1].mult}` : ''].filter(Boolean).map(c => `<span class="chip chip-line">${escapeHtml(c)}</span>`).join('')}${w.notes ? `<small>${escapeHtml(w.notes)}</small>` : ''}</li>`).join('')}</ul>`)}` : ''}
+        ${weapons.length ? `${boxHtml('Weapons', `<ul class="read-rows">${weapons.map(w => `<li><b>${escapeHtml(w.name)}</b>${[`ATK ${w.modes.length ? w.modes[0].atk : w.atk}`, w.dmg, w.rof ? `ROF ${w.rof}` : '', w.mag ? `MAG ${w.mag.split('/')[1]}` : '', w.loaded ? w.loaded : '', w.modes.length ? `AUTOFIRE ×${w.modes[1].mult}` : ''].filter(Boolean).map(c => `<span class="chip chip-line">${escapeHtml(c)}</span>`).join('')}${w.notes ? `<small>${escapeHtml(w.notes)}</small>` : ''}</li>`).join('')}</ul>`)}` : ''}
         ${injuries.length ? `${boxHtml('Critical injuries', `<div class="npc-chips">${injuries.map(x => `<span class="chip chip-line">${escapeHtml(injuryName(x))}</span>`).join('')}</div>`)}` : ''}
         ${readBox('Notes', readText('Cyberware &amp; gear', d.gear) + readText('Notes for players', d.publicNotes) + readText('GM notes', d.notes))}
         ${foundAt.length ? `${boxHtml('Found at', `<div class="npc-chips">${foundAt.map(l => `<button type="button" class="chip chip-btn" onclick="openItem('${escapeHtml(l.id)}')">${escapeHtml(String(l.data.name || '').trim() || 'Unnamed location')}</button>`).join('')}</div>`)}` : ''}

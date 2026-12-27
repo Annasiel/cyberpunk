@@ -5981,7 +5981,7 @@
             rof: String(mode.rof ?? w.rof ?? '').slice(0, 6),
             mag: magMax > 0 ? `${Number(mag.magCurr) || 0}/${magMax}` : '',
             i: idx,                // which weapon on the sheet, so the map can fire / reload it
-            ammo: usesAmmo(w),
+            ammo: usesAmmo(w) || isBow(w),
             auto: hasMultiplier(mode),
             mult: hasMultiplier(mode) ? multiplierOf(mode) : 0,
             // every firing mode, so the map can show tabs and fire the right one (autofire: rounds and multiplier)
@@ -8005,8 +8005,8 @@
           atk: `<button type="button" id="weaponAtk_${idx}" data-breakdown-trigger="true" onclick="showWeaponBreakdown(this)" class="text-[16px] font-black text-netred-crimson hover:underline" title="Attack breakdown">+0</button>`,
           magId: `weaponMag_${idx}`,
           tab: n => `id="weaponMode_${idx}_${n}" onclick="setWeaponMode(${idx}, ${n})"`,
-          ammo: melee ? '' : sec(`<div id="weaponAmmo_${idx}" class="flex-1 min-w-0" ${usesAmmo(w) ? '' : 'hidden'}><select id="weaponAmmoSel_${idx}" onchange="chooseWeaponAmmo(${idx}, this.value)" class="field-input w-full" aria-label="Ammo from storage">${weaponAmmoOptions(w)}</select></div>
-              ${usesAmmo(w) ? `<button type="button" onclick="fireWeapon(${idx})" class="btn-red">FIRE</button><button type="button" onclick="reloadWeapon(${idx})" class="btn-outline">RELOAD</button>` : ''}`, `flex items-center gap-2 no-print${usesAmmo(w) ? '' : ' hidden'}`)
+          ammo: melee ? '' : sec(`<div id="weaponAmmo_${idx}" class="flex-1 min-w-0" ${usesAmmo(w) || isBow(w) ? '' : 'hidden'}><select id="weaponAmmoSel_${idx}" onchange="chooseWeaponAmmo(${idx}, this.value)" class="field-input w-full" aria-label="Ammo from storage">${weaponAmmoOptions(w)}</select></div>
+              ${usesAmmo(w) || isBow(w) ? `<button type="button" onclick="fireWeapon(${idx})" class="btn-red">FIRE</button>` : ''}${usesAmmo(w) ? `<button type="button" onclick="reloadWeapon(${idx})" class="btn-outline">RELOAD</button>` : ''}`, `flex items-center gap-2 no-print${usesAmmo(w) || isBow(w) ? '' : ' hidden'}`)
         });
         container.appendChild(card);
       });
@@ -10596,11 +10596,18 @@
     function usesAmmo(w) {
       return Boolean(w) && !meleeKind(activeMode(w).skillId) && Number(magOf(w).magMax) > 0;
     }
+    // a bow or crossbow has no magazine: each shot takes an arrow straight from Ammo Storage
+    function isBow(w) {
+      return Boolean(w) && !meleeKind(activeMode(w).skillId) && !(Number(magOf(w).magMax) > 0)
+        && (w.type === 'bow' || w.type === 'crossbow' || weaponCombat(w, false).table === 'Bow');
+    }
+    const arrowCount = loaded => (Array.isArray(state.ammo) ? state.ammo : [])
+      .filter(a => loaded && ammoKey(a) === ammoKey(loaded)).reduce((n, a) => n + (Number(a.qty) || 0), 0);
     const ammoKey = (a) => `${a.caliber}|${a.type}`;
     // Only ammo that is in storage (plus whatever is already in the magazine), with how many are left
     function weaponAmmoOptions(weapon) {
       const w = magOf(weapon); // the magazine in use
-      const fits = AMMO_BY_SKILL[w.skillId];
+      const fits = isBow(weapon) ? AMMO_BY_SKILL.archery : AMMO_BY_SKILL[w.skillId];
       const stock = new Map();
       (Array.isArray(state.ammo) ? state.ammo : []).forEach(a => {
         if (fits && a.caliber !== 'Other' && !fits.includes(a.caliber)) return;
@@ -10635,6 +10642,7 @@
       const weapon = state.weapons[idx];
       if (!weapon) return;
       const w = magOf(weapon);
+      if (isBow(weapon)) { fireBow(idx, w); return; }
       const rounds = roundsPerShot(activeMode(weapon));
       const have = Number(w.magCurr) || 0;
       if (have < rounds) {
@@ -10644,11 +10652,20 @@
       w.magCurr = have - rounds;
       refreshAmmoViews(idx);
     }
+    function fireBow(idx, w) {
+      if (!w.loaded) { showToast('Pick an arrow type first.'); return; }
+      const home = state.ammo?.find(a => ammoKey(a) === ammoKey(w.loaded) && Number(a.qty) > 0);
+      if (!home) { showToast(`No ${String(w.loaded.type).toLowerCase()} arrows left.`); return; }
+      home.qty = Number(home.qty) - 1;
+      refreshAmmoViews(idx);
+    }
     // Fill the magazine with the chosen ammo; any other ammo in it goes back to storage first
     function loadWeapon(idx, want) {
       if (!state.weapons[idx]) return;
       const w = magOf(state.weapons[idx]);
       if (!Array.isArray(state.ammo)) state.ammo = [];
+      // a bow: only remember which arrow to draw
+      if (isBow(state.weapons[idx])) { w.loaded = { caliber: want.caliber, type: want.type }; refreshAmmoViews(idx); return; }
       const same = (a, b) => ammoKey(a) === ammoKey(b);
       const max = Number(w.magMax) || 0;
 

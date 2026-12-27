@@ -1556,14 +1556,14 @@ function mapWeaponHtml(w, act, none) {
   const aimTab = (k, label, title) => `<button type="button" class="wpn-tab ${aimAt === k ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${aimAt === k}" onclick="mapAim('${k}')" title="${title}"
       ${canAim && !(mv && mv.head) && (!mv || k === 'head') && !off && !waiting && !aiming ? '' : 'disabled'}>${label}</button>`;
   const fireLabel = mv && !mv.strike ? 'ROLL MOVE' : w.melee ? 'ATTACK' : 'FIRE';
-  // a bow or crossbow: no magazine, an arrow drawn for each shot (FIRE, no RELOAD)
-  const noMag = !w.melee && w.table === 'Bow' && w.ammo !== true;
+  // a bow or crossbow: no magazine (no MAG count, no RELOAD), each shot takes an arrow of the picked type
+  const noMag = !w.melee && w.table === 'Bow' && !w.mag;
   return `<div class="bm-weapon">
       <div class="bm-weapon-name">${escapeHtml(w.name || 'Weapon')}${w.mode && !(act && modes.length) ? ` <em>${escapeHtml(w.mode)}</em>` : ''}</div>
       ${w.skill ? `<div class="bm-weapon-skill">${escapeHtml(w.skill)}</div>` : ''}
       ${act && modes.length ? `<div class="wpn-tabs mb-2" role="group" aria-label="Firing mode">${modes.map((md, k) =>
         `<button type="button" class="wpn-tab ${k === (w.modeIdx || 0) ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${k === (w.modeIdx || 0)}" onclick="mapWeaponMode('${tid}', ${act.index}, ${k})" ${off || (aiming || waiting ? 'disabled' : '')}>${escapeHtml(md.label || `Mode ${k + 1}`)}</button>`).join('')}</div>` : ''}
-      <div class="bm-weapon-stats">${stat('ATK', atk)}${stat(w.auto && w.mult ? `DMG ×${w.mult}` : 'DMG', w.dmg)}${stat('ROF', w.rof)}${w.melee ? stat('REACH', `${w.reach || 2} M`) : stat('MAG', w.mag)}</div>
+      <div class="bm-weapon-stats">${stat('ATK', atk)}${stat(w.auto && w.mult ? `DMG ×${w.mult}` : 'DMG', w.dmg)}${stat('ROF', w.rof)}${w.melee ? stat('REACH', `${w.reach || 2} M`) : noMag ? '' : stat('MAG', w.mag)}</div>
       ${act && mapDroppedHere(act) ? `<div class="flex items-center justify-between gap-1.5 mt-2"><span class="text-[11px] font-black uppercase text-netred-crimson">${mapDroppedHere(act).stuck ? `STUCK IN ${escapeHtml(String(mapDroppedHere(act).stuck).toUpperCase())}` : 'ON THE FLOOR'}</span>
         <button type="button" class="btn-outline px-2 py-[3px] text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapCondition('${tid}', 'clear', 'dropped')" ${off}>${mapDroppedHere(act).stuck ? 'PULL OUT' : 'PICK UP'}</button></div>` : ''}
       ${act && mapBrokenHere(act) ? `<div class="mt-2 text-[11px] font-black uppercase text-netred-crimson">DESTROYED</div>` : ''}
