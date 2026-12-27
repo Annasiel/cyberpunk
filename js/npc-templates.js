@@ -119,8 +119,10 @@
     ['spHead', 'spBody'].forEach(k => {
       if (isNum(out[k]) && isNum(base[k]) && isNum(d[k]) && d[k] < base[k]) out[k] = Math.max(0, out[k] - (base[k] - d[k]));
     });
-    if (isNum(out.hpMax) && isNum(base.hpMax) && isNum(d.hp)) {
-      if (d.hp < base.hpMax) out.hp = Math.max(0, out.hpMax - (base.hpMax - d.hp)); else delete out.hp;
+    // current HP is always written (the server reads a missing one as 0)
+    if (isNum(out.hpMax)) {
+      if (!isNum(d.hp)) out.hp = out.hpMax;
+      else if (isNum(base.hpMax)) out.hp = d.hp < base.hpMax ? Math.max(0, out.hpMax - (base.hpMax - d.hp)) : out.hpMax;
     }
     out.tplBase = {};
     ['hpMax', 'spHead', 'spBody'].forEach(k => { const v = has(own, k) ? own[k] : t[k]; if (isNum(v)) out.tplBase[k] = v; });
