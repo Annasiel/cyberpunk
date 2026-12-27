@@ -61,7 +61,15 @@ function coverHitsText(a) {
   const total = hits.reduce((n, h) => n + (Number(h && h.dmg) || 0), 0);
   return hits.length === 1 ? `${total} damage to cover` : `${total} damage to ${hits.length} cover squares`;
 }
+// Suppressive Fire: who held their ground and who's Suppressed
+function suppressText(a) {
+  const list = Array.isArray(a.suppress) ? a.suppress : [];
+  if (!list.length) return 'Suppressive Fire: no one in range.';
+  const out = list.filter(r => r.suppressed).map(r => r.name), held = list.filter(r => !r.suppressed).map(r => r.name);
+  return `Suppressive Fire, ${a.atkTotal}: ${out.length ? `${out.join(', ')} suppressed` : 'no one suppressed'}${held.length ? `; ${held.join(', ')} held` : ''}.`;
+}
 function volleyText(a) {
+  if (a.area === 'suppress') return suppressText(a);
   const vs = `${a.atkTotal} vs DV ${a.dv ?? 13}`;
   const where = a.targetKind === 'place' ? (a.note || '') : a.hit || a.area === 'blast' ? 'No one was caught in it.' : '';
   return [`${a.hit ? 'On target' : 'Miss'}: ${vs}.`, where, coverHitsText(a) ? `${coverHitsText(a)}.` : ''].filter(Boolean).join(' ');
@@ -128,7 +136,7 @@ function shotItemHtml(a) {
 // a shot, a line at a time: who at whom, the weapon, the result, the attack roll, the defence roll, the damage, what it did
 function shotLinesHtml(a) {
   const head = `<div class="text-[12px] text-netred-ink"><b>${escapeHtml(a.attacker)}</b> → <b>${escapeHtml(a.target)}</b></div>
-    <div class="text-[11px] text-netred-muted">${escapeHtml(a.weapon)}${a.dmg ? ` · ${escapeHtml(a.dmg)}` : ''}${a.auto ? ` · AUTOFIRE ×${a.autoMult || 3}` : ''}${a.melee ? ` · ${MELEE_LABELS[a.melee] || 'MELEE'}` : ''}${a.area ? ` · ${a.area === 'shell' ? 'SHELLS' : 'BLAST'}` : ''}${a.ammo && a.ammo !== 'Basic' ? ` · ${escapeHtml(a.ammo.toUpperCase())}` : ''}${a.loc === 'head' ? ' · <b class="text-netred-crimson">HEAD</b>' : ''}</div>`;
+    <div class="text-[11px] text-netred-muted">${escapeHtml(a.weapon)}${a.dmg ? ` · ${escapeHtml(a.dmg)}` : ''}${a.auto ? ` · AUTOFIRE ×${a.autoMult || 3}` : ''}${a.melee ? ` · ${MELEE_LABELS[a.melee] || 'MELEE'}` : ''}${a.area ? ` · ${a.area === 'shell' ? 'SHELLS' : a.area === 'suppress' ? 'SUPPRESSIVE FIRE' : 'BLAST'}` : ''}${a.ammo && a.ammo !== 'Basic' ? ` · ${escapeHtml(a.ammo.toUpperCase())}` : ''}${a.loc === 'head' ? ' · <b class="text-netred-crimson">HEAD</b>' : ''}</div>`;
   const res = a.status === 'reversed'
     ? `<div class="text-[12px] font-black uppercase text-netred-muted">REVERSED</div>
        <div class="text-[11px] text-netred-muted">WAS ${a.hit ? 'A HIT' : 'A MISS'}: ${a.atkTotal ?? '—'} vs ${defenceWord(a)} ${a.defTotal ?? '—'}</div>`
@@ -140,6 +148,10 @@ function shotLinesHtml(a) {
     ? `<div class="text-[12px] font-black uppercase text-netred-muted">MISS <span class="font-bold">${a.atkTotal} vs DV ${a.dv} · THE GM PLACES IT</span></div>`
     : a.status !== 'resolved'
     ? `<div class="text-[11px] font-black uppercase tracking-wider text-netred-muted">${a.mine ? 'Your call' : 'Waiting'}</div>`
+    : a.area === 'suppress'
+    ? `<div class="text-[12px] font-black uppercase ${a.hit ? 'text-netred-crimson' : 'text-netred-muted'}">${(a.suppress || []).length ? `${(a.suppress || []).filter(r => r.suppressed).length} OF ${(a.suppress || []).length} SUPPRESSED` : 'NO ONE IN RANGE'}</div>
+       <div class="text-[11px] text-netred-muted">ATK ${a.atk} + ${shotDice(a.atkDice)} = ${a.atkTotal}</div>${(a.suppress || []).map(r => `
+       <div class="text-[11px] ${r.suppressed ? 'text-netred-crimson font-black' : 'text-netred-muted'}">${escapeHtml(r.name)}: ${r.base} + ${shotDice(r.dice)} = ${r.total}${r.smoke ? ' · SMOKE' : ''} · ${r.suppressed ? 'SUPPRESSED' : 'HOLDS'}</div>`).join('')}`
     : volleyRow(a)
     ? `<div class="text-[12px] font-black uppercase ${a.hit ? 'text-netred-crimson' : 'text-netred-muted'}">${a.hit ? 'ON TARGET' : 'MISS'} <span class="font-bold">${a.atkTotal} vs DV ${a.dv ?? 13} · ${a.targetKind === 'place' ? 'PLACED BY THE GM' : 'NO ONE CAUGHT'}</span></div>
        <div class="text-[11px] text-netred-muted">ATK ${a.atk} + ${shotDice(a.atkDice)}${a.smoke ? ' · SMOKE −4' : ''}</div>${a.dmgTotal != null && (a.hit || a.area === 'blast') ? `
@@ -534,6 +546,7 @@ const Battlemap = (() => {
         const cd = tokenConditions(data, t.id), marks = [];
         if (cd.prone) marks.push(['P', 'fill-[#111111]', 'Prone']);
         if (cd.unconscious) marks.push(['U', 'fill-[#6b6b75]', 'Unconscious']);
+        if (cd.suppressed) marks.push(['S', 'fill-[#111111]', 'Suppressed: their next move goes to getting into cover']);
         if (cd.timed.length) marks.push([String(cd.timed.length), 'fill-netred-crimson', `${cd.timed.map(x => x.name || x.injuryId).join(', ')} (1 minute)`]);
         if (marks.length) {
           const s = Math.max(10, cell * .42), gap = 2, y = p.y * cell + cell - s * .6;
@@ -910,13 +923,16 @@ function mapToolButtonHtml(key, label, on, onclick) {
 let mapWeaponHost = null;
 function setMapWeaponHost(host) { mapWeaponHost = host; }
 const mapHasDamage = w => /\d+\s*d\s*\d+/i.test(String(w && w.dmg || ''));
+// an Autofire weapon's Suppressive mode (the server's is_suppressive): Autofire skill, no damage
+const mapIsSuppressive = w => !!w && !w.melee && !w.auto && String(w.skill || '').trim().toLowerCase() === 'autofire' && !mapHasDamage(w);
 function toggleAimHead() { app.aimHead = !app.aimHead; mapWeaponHost.redraw(); }
 function mapWeaponFire(tokenId, index) {
   if (!app.bm || app.cached || app.ammoBusy) return;
   if (app.aim) { stopMapAim(); return; }
   const w = mapWeaponHost.weapon(tokenId, index); if (!w) return;
   if (/^0\//.test(String(w.mag || ''))) { showToast('Magazine empty. Reload first.', true); return; }
-  // a mode with no damage (suppressive fire) isn't fired at anyone: spend the rounds now
+  // Suppressive Fire: everyone in range rolls to hold their ground (the server finds who); any other mode with no damage: spend the rounds
+  if (mapIsSuppressive(w)) { mapWeaponAmmo(tokenId, index, 'fire', 'suppress'); return; }
   if (!mapHasDamage(w)) { mapWeaponAmmo(tokenId, index, 'fire', null); return; }
   app.aim = { tokenId, index, prevTool: app.bm.tool(), area: mapAreaKind(mapWeaponHost.loaded ? mapWeaponHost.loaded(tokenId, index) : null) };
   app.bm.setTool('target');
@@ -1033,7 +1049,7 @@ async function mapWeaponAmmo(tokenId, index, action, target, ammo, mode) {
   let data = null, error = null;
   try {
     ({ data, error } = await mapWeaponHost.call(tokenId, index, { p_action: action, p_target: target || null,
-      p_aim: target && !/^(cell|area|blast):/.test(String(target)) && app.aimHead && !w.auto ? 'head' : null,
+      p_aim: target && target !== 'suppress' && !/^(cell|area|blast):/.test(String(target)) && app.aimHead && !w.auto ? 'head' : null,
       p_ammo: ammo || null, p_mode: Number.isInteger(mode) ? mode : null }));
   } catch (e) { error = { message: String(e?.message || e) }; }
   app.ammoBusy = false;
@@ -1043,6 +1059,10 @@ async function mapWeaponAmmo(tokenId, index, action, target, ammo, mode) {
   (Array.isArray(data.attacks) ? data.attacks : []).forEach(a => { shotSeen[a.id] = a.status; });
   if (shot) { shotSeen[shot.id] = shot.status; app.aimHead = false; }   // an aimed shot is one shot: HEAD switches off
   await mapWeaponHost.done(tokenId, index, data);
+  // Suppressive Fire: the Suppressed marks it gave
+  if (shot && shot.area === 'suppress' && data.conditions && rollHost && rollHost.conditionsChanged) {
+    for (const r of (shot.suppress || []).filter(r => r.suppressed)) await rollHost.conditionsChanged(r.token, data.conditions[r.token]);
+  }
   mapWeaponHost.redraw();
   if (data.area) showToast(areaOutcomeText(data));
   else if (shot) showToast(shot.status === 'pending' ? `${shot.loc === 'head' ? 'Aimed at the head. ' : ''}Waiting for ${mapWeaponHost.waitingFor(shot)}.` : shotOutcomeText(shot));
@@ -1307,9 +1327,9 @@ const elevStepperHtml = (value, onStep, label) => `<span class="flex items-cente
 // The GM turns Prone and Unconscious on and off and clears anything; a player can get their own character up (clear Prone).
 function tokenConditions(d, id) {
   const c = d && d.conditions && d.conditions[id];
-  return { prone: !!(c && c.prone === true), unconscious: !!(c && c.unconscious === true), timed: c && Array.isArray(c.timed) ? c.timed : [] };
+  return { prone: !!(c && c.prone === true), unconscious: !!(c && c.unconscious === true), suppressed: !!(c && c.suppressed === true), timed: c && Array.isArray(c.timed) ? c.timed : [] };
 }
-const hasConditions = c => c.prone || c.unconscious || c.timed.length > 0;
+const hasConditions = c => c.prone || c.unconscious || c.suppressed || c.timed.length > 0;
 // the panel's body; opts: { gm, mine } (mine: the viewer's own character). Empty for a player with nothing to show.
 function conditionsHtml(tokenId, d, opts) {
   const c = tokenConditions(d, tokenId), gm = !!(opts && opts.gm), mine = !!(opts && opts.mine);
@@ -1322,6 +1342,7 @@ function conditionsHtml(tokenId, d, opts) {
   const list = [
     c.prone ? row('Prone', 'prone', { clear: gm || mine }) : '',
     c.unconscious ? row('Unconscious', 'unconscious', { clear: gm }) : '',
+    c.suppressed ? row('Suppressed', 'suppressed', { sub: 'their turn', clear: gm }) : '',
     ...c.timed.map(x => row(x.name || x.injuryId, x.injuryId, { red: true, sub: '1 min', clear: gm }))
   ].join('');
   if (!gm) return `<div class="grid">${list}</div>`;

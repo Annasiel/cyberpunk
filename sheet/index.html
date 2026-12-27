@@ -5959,7 +5959,7 @@
           init: Number.parseInt(document.getElementById('initiativeDisplay')?.textContent || '', 10) || ref,   // what the INIT box shows: REF + bonuses (map initiative)
           canDodge: ref >= 8 && !(state.injuries || []).some(e => e && e.injuryId === 'dismembered_leg'),
           // no-damage ammo (Biotoxin, Poison, Sleep, Flashbang, Teargas, EMP): the resist checks' bases
-          resist: Object.fromEntries([['Resist Torture/Drugs', 'resist_torture_drugs'], ['Cybertech', 'cybertech']]
+          resist: Object.fromEntries([['Resist Torture/Drugs', 'resist_torture_drugs'], ['Cybertech', 'cybertech'], ['Concentration', 'concentration']]
             .map(([name, id]) => [name, Number.parseInt(document.getElementById(`skillBase_${id}`)?.textContent || '', 10) || 0])),
           // Smart ammo's second try needs a Targeting Scope in the cybereyes
           targetingScope: [...document.querySelectorAll('.cyberware-block .cw-select')].some(sel => sel.value && (findCustomCwByName(sel.value)?.baselineName || sel.value) === 'Targeting Scope'),

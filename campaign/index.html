@@ -1063,7 +1063,12 @@
         if (app.saveTimers[m.id] || app.saving[m.id]) await saveItem(m.id);   // tokens just added count
         return gmPingAfter(app.client.rpc('campaign_initiative_act', { p_campaign_id: app.selectedId, p_map_id: m.id, p_action: action, p_token: token }));
       },
-      set: data => { const m = currentMap(); if (m) { app.mapInit = app.mapInit || {}; app.mapInit[m.id] = data; } },
+      set: data => {
+        const m = currentMap(); if (!m) return;
+        app.mapInit = app.mapInit || {}; app.mapInit[m.id] = data;
+        // NEXT ended someone's Suppressed: the conditions the server sent back
+        if (data && data.conditions && typeof data.conditions === 'object') { m.data.conditions = data.conditions; if (app.bm && !app.bm.busy()) app.bm.setData(m.data); renderMapSide(); }
+      },
       redraw: () => renderMapSide()
     });
     // Death Saves on the map being shown, and the GM's side of a rolled shot's card (Luck for NPCs, REVERSE, DELETE)
