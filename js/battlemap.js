@@ -16,16 +16,9 @@ document.body.insertAdjacentHTML('afterbegin', `
 </div>
 `);
 // ---- Shots on the battlemap ----
-// The ROLLS tickets (the defender answers on theirs), the roll card and the shooter's result message.
+// The ROLLS tickets (the defender answers on theirs) and the roll card.
 // Same code in both portals; shotsChanged() is each page's own refresh.
 const shotDice = d => d && Array.isArray(d.dice) ? d.dice.map((n, i) => i ? (n < 0 ? ` − ${-n}` : ` + ${n}`) : String(n)).join('') : '';
-// an area attack, as the shooter hears it: the roll, then who was caught and how it went for each
-function areaOutcomeText(data) {
-  const A = data.area || {}, list = Array.isArray(data.attacks) ? data.attacks : [];
-  const head = `${A.kind === 'shell' ? 'Shells' : 'Blast'}: ${A.atkTotal} vs DV ${A.kind === 'shell' ? 13 : A.dv}, ${A.hit ? 'on target' : 'a miss'}.`;
-  const each = list.filter(a => !volleyRow(a)).map(a => `${a.target}: ${a.status === 'pending' ? 'dodging' : a.hit ? `hit${a.through != null ? `, ${a.through} to HP` : ''}` : 'missed'}`).join('; ');
-  return `${data.msg || ''} ${head}${each ? ` ${each}.` : ''}`.trim();
-}
 // what the loaded ammo did on top: the resist check, Smart's second try, a second injury, fire, other notes
 // (ticket: the ticket's line, where a Night City Tarot card's own words are left to its strip)
 function ammoOutcomeText(a, ticket = false) {
@@ -45,33 +38,6 @@ function coverHitsText(a) {
   if (!hits.length) return '';
   const total = hits.reduce((n, h) => n + (Number(h && h.dmg) || 0), 0);
   return hits.length === 1 ? `${total} damage to cover` : `${total} damage to ${hits.length} cover squares`;
-}
-// Suppressive Fire: who held their ground and who's Suppressed
-function suppressText(a) {
-  const list = Array.isArray(a.suppress) ? a.suppress : [];
-  if (!list.length) return 'Suppressive Fire: no one in range.';
-  const out = list.filter(r => r.suppressed).map(r => r.name), held = list.filter(r => !r.suppressed).map(r => r.name);
-  return `Suppressive Fire, ${a.atkTotal}: ${out.length ? `${out.join(', ')} suppressed` : 'no one suppressed'}${held.length ? `; ${held.join(', ')} held` : ''}.`;
-}
-function volleyText(a) {
-  if (a.area === 'suppress') return suppressText(a);
-  if (a.targetKind === 'move') return `${a.target}: ${a.atkTotal}${a.dv == null ? ', against their roll' : ` vs DV ${a.dv}, ${a.hit ? 'success' : 'failed'}`}.`;
-  const vs = `${a.atkTotal} vs DV ${a.dv ?? 13}`;
-  const where = a.targetKind === 'place' ? (a.note || '') : a.hit || a.area === 'blast' ? 'No one was caught in it.' : '';
-  return [`${a.hit ? 'On target' : 'Miss'}: ${vs}.`, where, coverHitsText(a) ? `${coverHitsText(a)}.` : ''].filter(Boolean).join(' ');
-}
-function shotResultText(a) {
-  if (a.grapple) return a.note || '';
-  if (volleyRow(a)) return volleyText(a);
-  if (a.targetKind === 'cover') return `${a.dmgTotal ?? 0} damage to the cover${a.hpAfter === 0 ? ', destroyed' : `, ${a.hpAfter}/${a.hpMax} HP left`}.`;
-  const dmg = !(a.hit && a.dmgTotal != null) ? ''
-    : a.useShield && a.spBefore != null ? ` ${a.dmgTotal} damage: it breaks the shield, ${a.through} to HP.`
-    : a.useShield ? ` ${a.dmgTotal} damage to the shield${a.shieldAfter === 0 ? ', it breaks' : ''}.`
-    : ` ${a.dmgTotal} damage${a.loc === 'head' ? ' to the head' : ''}${a.crit ? `, critical injury${a.critName ? `: ${a.critName}` : ''}` : ''}, ${a.through} to HP.`;
-  const extra = ammoOutcomeText(a);
-  const hitDmg = a.resist ? '' : dmg;   // a resist check says what got through
-  const vs = a.area === 'blast' && a.defTotal == null ? 'caught in the blast' : `${a.atkTotal} vs ${defenceWord(a).toLowerCase()} ${a.defTotal}`;
-  return `${a.hit ? 'Hit' : 'Miss'}: ${vs}${a.rangeM != null ? ` at ${a.rangeM} m` : ''}.${hitDmg}${extra ? ` ${extra}` : ''}`;
 }
 // what the defender rolled against: Evasion against melee, a dodge or the range DV against a shot
 const defenceWord = a => a.melee ? 'EVADE' : a.choice === 'dodge' ? 'DODGE' : a.area === 'blast' ? 'BLAST' : 'DV';
@@ -97,13 +63,6 @@ function shotDamageHtml(a) {
   // a Critical Injury: from the dice, or the one a Martial Arts strike move adds
   return `<div class="text-[11px] text-netred-muted">DMG ${roll}${a.crit ? ` · <b class="text-netred-crimson">CRIT${a.critName ? ` ${escapeHtml(a.critName.toUpperCase())}` : ''} +5</b>` : (a.move || a.aim === 'leg') && a.critName ? ` · <b class="text-netred-crimson">${escapeHtml(a.critName.toUpperCase())} +5</b>` : ''}</div>
     ${through ? `<div class="text-[11px] text-netred-ink">${shield}</div>` : ''}<div class="text-[11px] text-netred-ink">${after}</div>`;
-}
-// what the shooter hears once it's rolled: what it cost, then the result (or why it fell through)
-function shotOutcomeText(a) {
-  if (a.status === 'cancelled') return `Shot at ${a.target} fell through: ${a.note || 'no ammo.'}`;
-  if (volleyRow(a)) return `${a.weapon}: ${volleyText(a)}`;
-  const fired = String(a.fireMsg || '').replace(/^(Fired [^.]*)\./, `$1 at ${a.target}.`);
-  return `${fired} ${shotResultText(a)}`.trim();
 }
 // a scrolling list keeps its place when its panel is redrawn (by data-scroll key; a new key starts at the top)
 function withScrollKept(el, render) {
@@ -141,7 +100,8 @@ function ticketHtml(t, { pending = false, body = '', li = '', click = false, dic
         <span class="min-w-0 text-[13px] font-black text-netred-ink"${scoreAt}>${scoreAt ? scorePre : t.score}</span>
         ${t.flag ? `<span class="shrink-0 px-2 py-[3px] text-[11px] font-black uppercase tracking-[.08em] ${FLAG_TONE[t.flag[1]]}"${reveal}>${escapeHtml(t.flag[0])}</span>` : ''}
       </div>${dice}
-      ${t.line && t.line[0] ? `<div class="px-2 ${dice ? 'pt-1.5 ' : ''}pb-[7px] text-[11px] font-black uppercase tracking-[.06em] ${LINE_TONE[t.line[1]]}"${reveal}>${escapeHtml(t.line[0])}</div>` : ''}${body}
+      ${(t.line && t.line[0]) || t.sp ? `<div class="flex items-start justify-between gap-2 px-2 ${dice ? 'pt-1.5 ' : ''}pb-[7px] text-[11px] font-black uppercase tracking-[.06em]"${reveal}>
+        <span class="min-w-0 ${LINE_TONE[(t.line && t.line[1]) || 'grey']}">${escapeHtml((t.line && t.line[0]) || '')}</span>${t.sp ? `<span class="shrink-0 text-netred-muted">${escapeHtml(t.sp)}</span>` : ''}</div>` : ''}${body}
     </div>
   </li>`;
 }
@@ -166,7 +126,7 @@ function shotDetail(a, withWeapon) {
   return [a.loc === 'head' || a.aim === 'head' ? 'Head' : a.aim === 'leg' ? 'Leg' : a.aim === 'item' ? 'Held item' : '',
     a.auto ? `Autofire ×${a.autoMult || 3}` : '', a.area === 'shell' ? 'Shells' : a.area === 'blast' ? 'Blast' : a.area === 'suppress' ? 'Suppressive' : '',
     a.ammo && a.ammo !== 'Basic' ? a.ammo : '', a.move && a.targetKind !== 'move' ? a.move.name : '', a.smoke ? 'Smoke −4' : '',
-    a.rangeM != null && !a.melee ? `${a.rangeM} m` : '', withWeapon ? a.weapon : ''].filter(Boolean).join(' · ');
+    withWeapon ? a.weapon : ''].filter(Boolean).join(' · ');
 }
 // HP lost on a hit (or what reached the shield or the cover)
 function shotHitLine(a) {
@@ -238,6 +198,7 @@ function shotTicket(a) {
     t.line = a.hit ? [shotHitLine(a), 'red'] : [a.choice === 'dodge' ? (a.melee ? 'Evaded' : 'Dodged') : ammoOutcomeText(a, true).replace(/\.$/, ''), 'grey'];
     if (a.gmRolled) t.line = [[t.line[0], 'Rolled by the GM'].filter(Boolean).join(' · '), t.line[1]];
     if (a.tarotFrom) t.score = /^Wheel/.test(a.note || '') ? 'Went wild' : 'Passed through';
+    if (a.hit && a.spLost > 0) t.sp = `−${a.spLost} SP`;   // what it took off their armour
     if (a.tarotSend && !(rollHost && rollHost.gm)) t.line = ['Waiting on the GM: a new target', 'grey'];
   }
   return t;
@@ -361,7 +322,6 @@ async function tarotSend(id, how, token) {
   }
   const data = await rollCardCall('campaign_tarot_send', { p_attack_id: id, p_how: how, p_token: token || null }); if (!data) { shotsChanged(); return; }
   [data.from, data.attack].forEach(x => { if (x && x.id) { shotById[x.id] = x; shotSeen[x.id] = x.status; } });
-  afterDice(data.attack.id, () => showToast(`${data.attack.target}: ${shotResultText(data.attack)}`));
   if (rollHost && rollHost.placed) await rollHost.placed({ attack: data.from, attacks: [data.attack] });
   shotsChanged();
 }
@@ -493,8 +453,6 @@ function startDiceTicker() {
 }
 // a roll that isn't a shot (an initiative roll, a Death Save): when its dice are down, and what waits for that
 const looseEnd = (start, n) => start ? start + diceLength('atk', n) : 0;
-// what a toast says waits for the dice to land
-function afterDice(id, fn) { const wait = Math.max(0, diceEnd(id) - Date.now()); if (wait) setTimeout(fn, wait); else fn(); }
 
 // ---- ROLL ATTACK / ROLL DAMAGE (the shooter's player), ROLL FOR THEM (the GM) ----
 async function rollShot(id) {
@@ -561,7 +519,6 @@ async function spendTicketLuck(id, side) {
   delete luckPick[`${id}:${side}`];
   noteDice(a, true);
   syncShotTicket(id);
-  showToast(`Spent ${n} Luck (${data.luckLeft} left). ${shotResultText(a)}`);
   if (rollHost && rollHost.attackChanged) await rollHost.attackChanged(a);
   shotsChanged();
 }
@@ -639,12 +596,7 @@ function noteShots(list) {
     shotById[a.id] = a;
     const was = shotSeen[a.id], waiting = s => s === 'pending' || s === 'roll' || s === 'damage';
     noteDice(a, shotsPrimed);
-    if (shotsPrimed && a.byMe && waiting(was) && (a.status === 'resolved' || a.status === 'cancelled')) afterDice(a.id, () => showToast(shotOutcomeText(a)));
-    // the defender has answered: the shooter's player rolls
-    if (shotsPrimed && a.myRoll && a.status === 'roll' && was !== 'roll') showToast(`${a.target}: your roll.`);
     if (shotsPrimed && a.status === 'resolved' && shotSeen[a.id] !== 'resolved') shotLanded(a);
-    // a new one to answer: say so (the ticket is at the top of ROLLS)
-    if (shotsPrimed && a.mine && a.status === 'pending' && !(a.id in shotSeen)) showToast(`${a.attacker} ${a.melee ? 'attacks' : 'fires at'} ${a.target}: your call.`);
     shotSeen[a.id] = a.status;
   });
   shotsPrimed = true;
@@ -715,9 +667,6 @@ async function answerShot(choice, pick) {
   a.mine = false; defending = null; defendShield = false; defendHuman = false;
   if (data) {
     Object.assign(a, data); shotById[a.id] = a; noteDice(a, true);   // a dodge's dice roll out on the ticket
-    if (data.status === 'cancelled') showToast(`${data.attacker}'s shot fell through: ${data.note || ''}`);
-    else if (data.status === 'roll') showToast(`Waiting for ${data.attacker}'s roll.`);
-    else afterDice(a.id, () => showToast(`${data.target}: ${shotResultText(data)}`));
   }
   shotsChanged();
 }
@@ -1457,7 +1406,6 @@ function mapToolButtonHtml(key, label, on, onclick) {
 //   done(tokenId, index, data)    take in the answer (the weapon's new card, a shot, ...)
 //   redraw()                      redraw the map's tools and side panel
 //   changed(shot)                 something others should hear about changed
-//   waitingFor(shot)              who a pending shot waits on, for the toast
 let mapWeaponHost = null;
 function setMapWeaponHost(host) { mapWeaponHost = host; }
 // Martial Arts Special Moves: the one picked on a weapon card (by token and weapon), or null for an ordinary attack
@@ -1487,7 +1435,7 @@ function mapGrabActionsHtml(act, off, aiming, waiting) {
     const g = d.grapples[act.tokenId] || {};
     return `<div class="mt-2 text-[11px] font-black uppercase text-netred-crimson">HOLDING ${escapeHtml(name(holding))}${g.chokes ? ` <span class="text-netred-muted">· ${g.chokes} OF 3 CHOKES</span>` : ''}</div>
       <div class="grid grid-cols-2 gap-1.5 mt-1.5">${btn('btn-red', 'choke', 'CHOKE')}${btn('btn-red', 'throw', 'THROW')}
-        <button type="button" class="wpn-tab ${g.shield ? 'btn-red' : 'btn-outline'} w-full text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${!!g.shield}" onclick="mapWeaponAmmo('${tid}', ${i}, 'fire', 'shield')" ${dis}>${g.shield ? 'DROP SHIELD' : 'HUMAN SHIELD'}</button>
+        <button type="button" class="${g.shield ? 'btn-red' : 'wpn-tab btn-outline'} w-full text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${!!g.shield}" onclick="mapWeaponAmmo('${tid}', ${i}, 'fire', 'shield')" ${dis}>${g.shield ? 'DROP SHIELD' : 'HUMAN SHIELD'}</button>
         ${btn('btn-outline', 'release', 'RELEASE')}</div>`;
   }
   const mode = grabModes[act.tokenId] || 'grab', hand = d && d.inHand && d.inHand[act.tokenId] && d.inHand[act.tokenId].on === true ? d.inHand[act.tokenId] : null;
@@ -1678,10 +1626,6 @@ async function mapWeaponAmmo(tokenId, index, action, target, ammo, mode) {
     for (const r of (shot.suppress || []).filter(r => r.suppressed)) await rollHost.conditionsChanged(r.token, data.conditions[r.token]);
   }
   mapWeaponHost.redraw();
-  if (data.area) showToast(areaOutcomeText(data));
-  else if (shot && shot.status === 'roll') showToast(shot.myRoll ? 'Your roll.' : `Waiting for ${shot.attacker}.`);
-  else if (shot) showToast(shot.status === 'pending' ? `${({ head: 'Aimed at the head. ', leg: 'Aimed at a leg. ', item: 'Aimed at what they hold. ' })[shot.aim] || ''}Waiting for ${mapWeaponHost.waitingFor(shot)}.` : shotOutcomeText(shot));
-  else if (data.msg) showToast(data.msg);
   if (data.changed || shot) mapWeaponHost.changed(shot);
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && app.aim) { e.preventDefault(); stopMapAim(); } });
@@ -1811,9 +1755,8 @@ function startBlastPlace(id) {
 async function placeBlast(id, p) {
   const data = await rollCardCall('campaign_blast_place', { p_attack_id: id, p_x: p.x, p_y: p.y }); if (!data) { mapWeaponHost.redraw(); return; }
   const a = shotById[id]; if (a && data.attack) Object.assign(a, data.attack);
-  shotSeen[id] = 'resolved';   // this toast says it all
+  shotSeen[id] = 'resolved';
   (Array.isArray(data.attacks) ? data.attacks : []).forEach(x => { shotSeen[x.id] = x.status; shotById[x.id] = x; });
-  showToast(areaOutcomeText({ msg: data.msg, area: { kind: 'blast', atkTotal: a ? a.atkTotal : '', dv: a ? a.dv : '', hit: false }, attacks: data.attacks }));
   if (rollHost && rollHost.placed) await rollHost.placed(data);
   shotsChanged();
 }
@@ -1835,7 +1778,6 @@ async function spendShotLuck(side) {
   const data = await rollCardCall('campaign_attack_luck', { p_attack_id: a.id, p_side: side, p_points: n }); if (!data) return;
   const b = data.attack || a;
   shotById[b.id] = b; shotSeen[b.id] = b.status;
-  showToast(`Spent ${n} Luck (${data.luckLeft} left). ${shotResultText(b)}`);
   closeRollCard();
   if (rollHost && rollHost.attackChanged) await rollHost.attackChanged(b);
   shotsChanged();
@@ -1846,7 +1788,6 @@ async function deleteShot() {
   if (rollHost && rollHost.confirm && !(await rollHost.confirm('Delete this roll?', `${a.attacker} → ${a.target}: what it did is undone (damage off, rounds and Luck back) and it leaves the list.`, 'DELETE'))) return;
   const data = await rollCardCall('campaign_attack_delete', { p_attack_id: a.id }); if (!data) return;
   delete shotById[a.id];
-  showToast('Roll deleted. What it did is undone.');
   if (rollHost && rollHost.attackChanged) await rollHost.attackChanged(a);   // the HP, armour, Luck and magazines it put back
   shotsChanged();
 }
@@ -1857,18 +1798,11 @@ let rollHost = null;
 function setRollHost(host) { rollHost = host; }
 const rollSeen = {};
 let rollsPrimed = false;
-function rollResultText(r) {
-  if (r.kind === 'burn') return `${r.name} burns: ${r.roll} HP${r.target != null ? `, ${r.target} left` : ''}.`;
-  if (r.kind === 'fire_out') return `${r.name} is no longer on fire.`;
-  return `${r.name} Death Save: ${r.roll}${r.penalty ? ` + ${r.penalty}` : ''} = ${r.roll + (r.penalty || 0)} vs BODY ${r.target}${r.roll === 10 ? ' (a 10 always fails)' : ''}: ${r.success ? 'survives' : 'dies'}.`;
-}
 // a new roll by someone else: say so once
 function noteRolls(list) {
   (list || []).forEach(r => {
     if (rollsPrimed && !rollSeen[r.id]) {
       noteRollDice(r, true);
-      const start = diceAnim[`roll:${r.id}`] || 0;
-      if (!r.byMe) setTimeout(() => showToast(rollResultText(r)), start ? Math.max(0, looseEnd(start, 1) - Date.now()) : 0);
     }
     rollSeen[r.id] = true;
   });
@@ -1881,10 +1815,13 @@ function noteRollDice(r, animate) {
   rollDiceSeen[r.id] = true;
   if (animate && r.kind === 'death_save' && !motionReduced()) { diceAnim[`roll:${r.id}`] = Date.now(); startDiceTicker(); }
 }
+const rollById = {};
 function rollItemHtml(r) {
+  rollById[r.id] = r;
   noteRollDice(r, rollsPrimed);
-  if (r.kind === 'burn') return ticketHtml({ names: tName(r.name), fullNames: r.name, detail: 'On fire', score: 'Burns', flag: [`−${r.roll} HP`, 'red'], line: [r.target != null ? `${r.target} HP left` : '', 'grey'] });
-  if (r.kind === 'fire_out') return ticketHtml({ names: tName(r.name), fullNames: r.name, detail: 'On fire', score: 'Fire out', flag: ['Put out', 'grey'] });
+  const del = rollDeleteAttrs(r);
+  if (r.kind === 'burn') return ticketHtml({ names: tName(r.name), fullNames: r.name, detail: `${FIRE_WORDS[r.detail] || 'Mildly'} on fire`, score: 'Burns at the start of their turn', flag: [`−${r.roll} HP`, 'red'], line: [r.target != null ? `${r.target} HP left` : '', 'grey'] }, del);
+  if (r.kind === 'fire_out') return ticketHtml({ names: tName(r.name), fullNames: r.name, detail: 'On fire', score: 'Fire out', flag: ['Put out', 'grey'] }, del);
   const start = diceAnim[`roll:${r.id}`] || 0, end = looseEnd(start, 1), score = `${r.roll + (r.penalty || 0)} vs BODY ${r.target}`;
   const dice = `<div class="flex items-center gap-1.5 px-2 py-1.5 border-0 border-t border-solid border-netred-border">
       <span class="text-[10px] font-black uppercase tracking-[.08em] text-netred-muted">D10${r.penalty ? ` + ${r.penalty} penalty` : ''}</span>
@@ -1893,7 +1830,25 @@ function rollItemHtml(r) {
     </div>`;
   return ticketHtml({ names: tName(r.name), fullNames: r.name, detail: 'Death save', score,
     flag: r.success ? ['Survives', 'green'] : ['Dies', 'red'], line: [r.roll === 10 ? 'A 10 always fails' : '', 'grey'] },
-    { dice, revealEnd: end });
+    Object.assign({ dice, revealEnd: end }, del));
+}
+// the GM: a roll's ticket opens DELETE (asked first, in the page), which takes back what it did
+function rollDeleteAttrs(r) {
+  if (!(rollHost && rollHost.gm) || app.cached) return { id: `roll:${r.id}` };
+  const id = escapeHtml(r.id);
+  return { id: `roll:${r.id}`, click: true, li: ` role="button" tabindex="0" aria-label="Delete this roll" onclick="deleteRoll('${id}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); deleteRoll('${id}'); }"` };
+}
+const ROLL_UNDO = { burn: 'the HP it burned comes back', fire_out: 'they\'re on fire again', death_save: 'what it did is undone' };
+async function deleteRoll(id) {
+  const r = rollById[id]; if (!r || !rollHost || app.rollBusy || app.cached) return;
+  if (rollHost.confirm && !(await rollHost.confirm('Delete this roll?', `${r.name}: ${ROLL_UNDO[r.kind] || 'it'} and it leaves the list.`, 'DELETE'))) return;
+  app.rollBusy = true;
+  let data = null, error = null;
+  try { ({ data, error } = await app.client.rpc('campaign_roll_delete', { p_roll_id: id })); } catch (e) { error = { message: String(e?.message || e) }; }
+  app.rollBusy = false;
+  if (error) { showToast(errText(error), true); return; }
+  delete rollById[id];
+  if (rollHost.rollDeleted) await rollHost.rollDeleted(r);
 }
 // shots and other rolls, newest first, in one scrolling list
 function rollsListHtml(shots, rolls) {
@@ -1904,14 +1859,7 @@ function rollsListHtml(shots, rolls) {
   if (!items.length) return '<p class="empty-note">None yet.</p>';
   return `<ul class="m-0 p-0 list-none h-[560px] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden flex flex-col gap-2" data-scroll="rolls">${items.map(x => x.shot ? shotItemHtml(x.shot) : rollItemHtml(x.roll)).join('')}</ul>`;
 }
-// someone on fire (Incendiary): BURN takes 2 HP off (the GM runs the turns), PUT OUT ends it
-function burningHtml(tokenId) {
-  const off = app.rollBusy || app.cached ? 'disabled' : '';
-  return `<div class="grid grid-cols-2 gap-2">
-      <button type="button" class="btn-red w-full" onclick="mapBurning('${escapeHtml(tokenId)}', 'burn')" ${off}>BURN −2 HP</button>
-      <button type="button" class="btn-outline w-full" onclick="mapBurning('${escapeHtml(tokenId)}', 'out')" ${off}>PUT OUT</button>
-    </div>`;
-}
+
 async function mapBurning(tokenId, action) {
   if (!rollHost || app.rollBusy || app.cached) return;
   app.rollBusy = true;
@@ -1920,8 +1868,9 @@ async function mapBurning(tokenId, action) {
   catch (e) { error = { message: String(e?.message || e) }; }
   app.rollBusy = false;
   if (error) { showToast(errText(error), true); rollHost.done(null); return; }
+  if (data && data.burning && app.bm) { const d = app.bm.data(); d.burning = data.burning; if (!app.bm.busy()) app.bm.setData(d); }
   const r = data && data.roll;
-  if (r) { rollSeen[r.id] = true; showToast(rollResultText(r)); }
+  if (r) rollSeen[r.id] = true;
   rollHost.done(r);
 }
 // ---- Elevation controls (both portals) ----
@@ -1969,6 +1918,13 @@ function tokenConditions(d, id) {
 }
 const hasConditions = c => c.prone || c.unconscious || c.suppressed || c.timed.length > 0;
 // the panel's body; opts: { gm, mine } (mine: the viewer's own character). Empty for a player with nothing to show.
+// on fire: Mildly, Strongly or Deadly (2, 4 or 6 HP at the start of each of their turns), or not (null)
+const FIRE_WORDS = { mild: 'Mildly', strong: 'Strongly', deadly: 'Deadly' };
+const burnHp = l => (l === 'deadly' ? 6 : l === 'strong' ? 4 : 2);
+function burningOf(d, tokenId) {
+  const b = d && d.burning && d.burning[tokenId];
+  return b && b.on === true ? (FIRE_WORDS[b.level] ? b.level : 'mild') : null;
+}
 // The Empress's guaranteed crits waiting on a token (from anyone), and the weapons of one The Hierophant destroyed
 function empressOn(d, tokenId) {
   return Object.values((d && d.empress) || {}).filter(e => e && e.on === true && e.target === tokenId).reduce((n, e) => n + Math.max(0, Number(e.left) || 0), 0);
@@ -1982,15 +1938,21 @@ function conditionsHtml(tokenId, d, opts) {
   const holding = Battlemap.grappleHeld(d, tokenId), heldBy = Battlemap.grappleHolder(d, tokenId);
   const taken = d && d.taken && d.taken[tokenId] && d.taken[tokenId].on === true ? d.taken[tokenId] : null;
   const dropped = d && d.dropped && d.dropped[tokenId] && d.dropped[tokenId].on === true ? d.dropped[tokenId] : null;
-  const emp = empressOn(d, tokenId), broke = brokenOf(d, tokenId);
-  const grip = !!(holding || heldBy || taken || dropped || emp || broke.length);
+  const emp = empressOn(d, tokenId), broke = brokenOf(d, tokenId), fire = burningOf(d, tokenId);
+  const grip = !!(holding || heldBy || taken || dropped || emp || broke.length || fire);
   if (!gm && !hasConditions(c) && !grip) return '';
   const off = app.rollBusy || app.cached ? 'disabled' : '', tid = escapeHtml(tokenId);
   const row = (label, key, opts2) => `<div class="flex items-center justify-between gap-1.5 py-1 border-0 border-b border-solid border-gray-300 last:border-b-0">
       <span class="text-[12px] font-black uppercase ${opts2.red ? 'text-netred-crimson' : 'text-netred-ink'}">${escapeHtml(label)}${opts2.sub ? ` <em class="not-italic font-bold text-netred-muted">· ${escapeHtml(opts2.sub)}</em>` : ''}</span>
       ${opts2.clear ? `<button type="button" class="btn-remove-x disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapCondition('${tid}', 'clear', '${escapeHtml(key)}')" aria-label="Clear ${escapeHtml(label)}" ${off}>×</button>` : ''}
     </div>`;
+  // on fire: PUT OUT (the GM for anyone, a player for their own character)
+  const fireRow = fire ? `<div class="flex items-center justify-between gap-1.5 py-1 border-0 border-b border-solid border-gray-300 last:border-b-0">
+      <span class="text-[12px] font-black uppercase text-netred-crimson">${FIRE_WORDS[fire]} on Fire <em class="not-italic font-bold text-netred-muted">· ${burnHp(fire)} HP at turn start</em></span>
+      ${gm || mine ? `<button type="button" class="btn-dark shrink-0 px-2.5 text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapBurning('${tid}', 'out')" ${off}>PUT OUT</button>` : ''}
+    </div>` : '';
   const list = [
+    fireRow,
     c.prone ? row('Prone', 'prone', { clear: gm || mine }) : '',
     c.unconscious ? row('Unconscious', 'unconscious', { clear: gm }) : '',
     c.suppressed ? row('Suppressed', 'suppressed', { sub: 'their turn', clear: gm }) : '',
@@ -2004,10 +1966,13 @@ function conditionsHtml(tokenId, d, opts) {
     ...c.timed.map(x => row(x.name || x.injuryId, x.injuryId, { red: true, sub: '1 min', clear: gm }))
   ].join('');
   if (!gm) return `<div class="grid">${list}</div>`;
+  const fireTab = lvl => `<button type="button" class="wpn-tab ${fire === lvl ? 'btn-red' : 'btn-outline'} text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${fire === lvl}" onclick="mapBurning('${tid}', '${lvl}')" ${off}>${lvl.toUpperCase()}</button>`;
   const toggle = (key, label, on) => `<button type="button" class="wpn-tab ${on ? 'btn-red' : 'btn-outline'} text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${on}" onclick="mapCondition('${tid}', 'toggle', '${key}')" ${off}>${label}</button>`;
   return `${list ? `<div class="grid">${list}</div>` : '<p class="empty-note">None.</p>'}
     <div class="grid grid-cols-2 gap-1.5 mt-2.5">${toggle('prone', 'PRONE', c.prone)}${toggle('unconscious', 'UNCONSCIOUS', c.unconscious)}</div>
-    <button type="button" class="btn-red w-full mt-1.5 text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapCondition('${tid}', 'clear_all')" ${hasConditions(c) && !off ? '' : 'disabled'}>CLEAR ALL</button>`;
+    <div class="mt-2.5 text-[11px] font-black uppercase tracking-[.08em] text-netred-ink" id="fireLbl_${tid}">On fire</div>
+    <div class="grid grid-cols-3 gap-1.5 mt-1" role="group" aria-labelledby="fireLbl_${tid}">${fireTab('mild')}${fireTab('strong')}${fireTab('deadly')}</div>
+    <button type="button" class="btn-red w-full mt-1.5 text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapCondition('${tid}', 'clear_all')" ${(hasConditions(c) || fire) && !off ? '' : 'disabled'}>CLEAR ALL</button>`;
 }
 // the grapple state a server answer carries (grapples, inHand, taken) goes into the map at once
 function mapTakeGrip(data) {
@@ -2042,12 +2007,10 @@ async function mapDeathSave(tokenId) {
   app.rollBusy = false;
   if (error) { showToast(errText(error), true); rollHost.done(null); return; }
   const r = data && data.roll;
-  // your own Death Save rolls out on its ticket too; the toast waits for the die
+  // your own Death Save rolls out on its ticket too
   if (r) {
     rollSeen[r.id] = true;
     noteRollDice(r, true);
-    const start = diceAnim[`roll:${r.id}`] || 0;
-    setTimeout(() => showToast(rollResultText(r), !r.success), start ? Math.max(0, looseEnd(start, 1) - Date.now()) : 0);
   }
   rollHost.done(r);
 }

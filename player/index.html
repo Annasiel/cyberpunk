@@ -509,11 +509,9 @@
       const mine = pcTokens(map).filter(t => t.mine), others = pcTokens(map).filter(t => !t.mine);
       const html = mine.map(t => {
         const dying = deathSaveHtml(t.id, t.hp, t.hpMax);
-        const fire = map.burning && map.burning[t.id] && map.burning[t.id].on === true ? burningHtml(t.id) : '';
         const cond = conditionsHtml(t.id, map, { mine: true });
         const elev = `<label class="f-field"><span class="f-label">Above ground</span>${elevStepperHtml(Battlemap.elevOf(t, Battlemap.normalize(map)), `stepMyElev.bind(null, '${escapeHtml(t.id)}')`, 'Height above the ground')}</label>`;
         return (dying ? panel(mine.length > 1 ? `MORTALLY WOUNDED · ${escapeHtml(nameOf(t))}` : 'MORTALLY WOUNDED', dying) : '')
-          + (fire ? panel(mine.length > 1 ? `ON FIRE · ${escapeHtml(nameOf(t))}` : 'ON FIRE', fire) : '')
           + (cond ? panel(mine.length > 1 ? `CONDITIONS · ${escapeHtml(nameOf(t))}` : 'CONDITIONS', cond) : '')
           + panel(mine.length > 1 ? `HEIGHT · ${escapeHtml(nameOf(t))}` : 'HEIGHT', elev);
       }).join('') + mine.map(t => {
@@ -612,8 +610,7 @@
       changed: () => {   // the defender has to hear about a new shot too
         app.viewSig = ''; app.srvSig = null; // our own copy changed; take the next load as new
         try { if (app.liveChannel) Promise.resolve(app.liveChannel.send({ type: 'broadcast', event: 'changed', payload: { map: true } })).catch(() => {}); } catch (_) { /* the 8s check covers it */ }
-      },
-      waitingFor: shot => shot.targetKind === 'npc' ? 'the GM' : shot.target
+      }
     });
     // the height this player views the map from: saved for them on the server
     function renderPlayerView(map) { const el = document.getElementById('pmView'); if (el && map) el.innerHTML = viewControlHtml(mapViewOf(map.id), 'stepPlayerView'); }

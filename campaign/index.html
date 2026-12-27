@@ -477,7 +477,6 @@
       if (error) { flash(errText(error), false); return; }
       c.join_code = data;
       renderDetail();
-      flash('New join code ready.', true);
     }
 
     async function deleteCampaign() {
@@ -490,7 +489,7 @@
     }
 
     async function copyText(text, label) {
-      try { await navigator.clipboard.writeText(text); flash(`${label} copied.`, true); }
+      try { await navigator.clipboard.writeText(text); }
       catch (_) { openDialog({ kind: `COPY ${label.toUpperCase()}`, field: { label, value: text, readOnly: true, maxLength: 2000 }, ok: 'DONE', cancel: '' }); }
     }
 
@@ -636,7 +635,6 @@
       app.characters.splice(i, 1);
       app.counts[c.id] = app.characters.length;
       renderCampaignList(); renderCharacters();
-      flash(`${ch.handle} removed.`, true);
     }
 
     // ---------------------------------------------------------------------
@@ -960,10 +958,9 @@
         const nd = t.kind === 'npc' && findItem(t.npcId) ? findItem(t.npcId).data : null, luckMax = nd ? Number(nd.stats?.LUCK) || 0 : 0;
         const luckLeft = nd && typeof nd.luckLeft === 'number' ? nd.luckLeft : luckMax;
         const luck = luckMax > 0 ? `<div class="flex items-center justify-between gap-2 text-[12px] font-black uppercase"><span>LUCK ${luckLeft}/${luckMax}</span>${luckLeft < luckMax ? `<button type="button" class="btn-outline px-2 py-[3px] text-[11px]" onclick="refillNpcLuck('${escapeHtml(t.npcId)}')">REFILL</button>` : ''}</div>` : '';
-        const burning = t.kind !== 'other' && d.burning && d.burning[t.id] && d.burning[t.id].on === true ? burningHtml(t.id) : '';
         const conditions = t.kind !== 'other' ? conditionsHtml(t.id, d, { gm: true }) : '';
         const elev = `<label class="f-field"><span class="f-label">Above ground</span>${elevStepperHtml(Battlemap.elevOf(t, d), 'stepTokenElev', 'Height above the ground')}</label>`;
-        el.innerHTML = (dying ? panel('MORTALLY WOUNDED', dying) : '') + (burning ? panel('ON FIRE', burning) : '') + (conditions ? panel('CONDITIONS', conditions) : '') + weaponBox + panel('TOKEN', `${link}${hp}${luck}${elev}
+        el.innerHTML = (dying ? panel('MORTALLY WOUNDED', dying) : '') + (conditions ? panel('CONDITIONS', conditions) : '') + weaponBox + panel('TOKEN', `${link}${hp}${luck}${elev}
           ${field(t.kind === 'other' ? 'Name' : 'Label (optional)', `<input type="text" class="field-input" value="${escapeHtml(t.label || '')}" placeholder="${escapeHtml(t.kind === 'other' ? 'Token' : info.name || '')}" oninput="mapEditSel('label', this.value)" />`)}
           <div class="bm-two">
             ${field('Shape', `<select class="field-input" onchange="mapEditSel('shape', this.value)">${opts(Battlemap.SHAPES, t.shape || Battlemap.defaultShape(t.kind))}</select>`)}
@@ -1036,7 +1033,6 @@
       m.data.smoke = data || {};
       if (app.bm && !app.bm.busy()) app.bm.setData(m.data);
       renderMapSide();
-      showToast('Smoke cleared.');
     }
     // the left column: the initiative order, then the shots on this map
     function renderMapLeft() {
@@ -1090,6 +1086,13 @@
         app.mapInit = app.mapInit || {}; app.mapInit[m.id] = data;
         // NEXT ended someone's Suppressed: the conditions the server sent back
         if (data && data.conditions && typeof data.conditions === 'object') { m.data.conditions = data.conditions; if (app.bm && !app.bm.busy()) app.bm.setData(m.data); renderMapSide(); }
+        // NEXT may have burned someone at the start of their turn: the rolls, and the HP it took
+        if (data && Array.isArray(data.rolls)) {
+          app.mapRolls = app.mapRolls || {}; app.mapRolls[m.id] = data.rolls;
+          const t = (m.data.tokens || []).find(x => x.id === data.current), burnt = data.rolls.find(r => r.kind === 'burn' && r.token === data.current && !rollSeen[r.id]);
+          if (burnt) { rollSeen[burnt.id] = true; if (t && t.kind === 'npc') refreshNpcRows([t.npcId]).then(renderMapSide); else loadPartyHp(); }
+          renderMapLeft();
+        }
       },
       redraw: () => renderMapSide()
     });
@@ -1097,6 +1100,15 @@
     setRollHost({
       gm: true,
       confirm: uiConfirm,
+      // DELETE on a roll that isn't a shot: off the list, and what it changed fetched again (HP, a fire lit again)
+      rollDeleted: async r => {
+        const m = currentMap(); if (!m) return;
+        app.mapRolls = app.mapRolls || {}; app.mapRolls[m.id] = (app.mapRolls[m.id] || []).filter(x => x.id !== r.id);
+        const x = mapNpcToken(r.token);
+        if (x) await refreshNpcRows([x.n.id]); else await loadPartyHp();
+        await refreshMapRow(m.id);
+        renderMapSide();
+      },
       // Luck or DELETE changed an NPC's card (HP, armour, Luck, a magazine): fetch it again
       attackChanged: async a => {
         const ids = [a.targetKind === 'npc' ? a.targetRef : null, a.shooterRef].filter(Boolean); if (ids.length) await refreshNpcRows(ids);
@@ -1173,8 +1185,7 @@
         if (shot.targetKind === 'cover') await refreshMapRow(x.m.id);
       },
       redraw: () => { renderMapTools(); renderMapSide(); },
-      changed: shot => { if (shot) shotsChanged(); },
-      waitingFor: shot => shot.targetKind === 'npc' ? 'your answer' : shot.target
+      changed: shot => { if (shot) shotsChanged(); }
     });
     // take the server's copy of NPC fields that shots change (HP, armour, injuries, weapon magazines), keeping the GM's other edits
     async function refreshNpcRows(ids) {
@@ -1297,7 +1308,6 @@
         const want = on && x.id === m.id;
         if ((x.data.live === true) !== want) { x.data.live = want; scheduleSave(x); }
       });
-      showToast(on ? `${String(m.data.name || '').trim() || 'Map'} is showing to players.` : 'Map hidden from players.');
       renderMapTab(true);
     }
     async function loadPartyHp() {
@@ -1530,7 +1540,6 @@
         notes: String(ct.notes || '').trim(), publicNotes: '',
         fromContact: { sheetId: p.sheetId, contactId: ct.id, handle: p.handle }
       });
-      showToast(`Added ${String(ct.name || '').trim() || 'contact'} from ${p.handle}'s contacts.`);
     }
 
     // ---- Location cards ----
@@ -1597,7 +1606,6 @@
       scheduleSave(it);
       renderGigGrid();
       if (app.editingId === id) renderItemBody();
-      showToast(`Gig completed: ${String(it.data.name || '').trim() || 'Untitled gig'}.`);
     }
 
 
@@ -1701,19 +1709,16 @@
       const ip = hqIpInfo();
       if (ip.balance < HQ_COST) { showToast(`Not enough HQ IP: ${def.name} costs ${HQ_COST}, you have ${ip.balance}.`, true); return; }
       hqChange(hq => { if (hq.data.improvements.some(x => x.key === key)) return false; hq.data.improvements.push({ key, level: 0 }); });
-      showToast(`${def.name} added (−${HQ_COST} HQ IP).`);
     }
     function hqUpgrade(key) {
       const def = hqDef(key); if (!def) return;
       const ip = hqIpInfo();
       if (ip.balance < HQ_COST) { showToast(`Not enough HQ IP: the upgrade costs ${HQ_COST}, you have ${ip.balance}.`, true); return; }
       hqChange(hq => { const x = hq.data.improvements.find(y => y.key === key); if (!x || (Number(x.level) || 0) >= hqMaxUpgrades(def)) return false; x.level = (Number(x.level) || 0) + 1; });
-      showToast(`${def.name} upgraded (−${HQ_COST} HQ IP).`);
     }
     function hqDowngrade(key) {
       const def = hqDef(key); if (!def) return;
       hqChange(hq => { const x = hq.data.improvements.find(y => y.key === key); if (!x || !(Number(x.level) > 0)) return false; x.level = Number(x.level) - 1; });
-      showToast(`${def.name} upgrade undone (+${HQ_COST} HQ IP).`);
     }
     async function hqRemove(key) {
       const def = hqDef(key); const hq = hqItem(); if (!def || !hq) return;
@@ -1721,7 +1726,6 @@
       const refund = HQ_COST * (1 + (Number(x.level) || 0));
       if (!await uiConfirm('REMOVE IMPROVEMENT', `Remove ${def.name}? Refunds ${refund} HQ IP.`, 'REMOVE')) return;
       hqChange(h => { h.data.improvements = h.data.improvements.filter(y => y.key !== key); });
-      showToast(`${def.name} removed (+${refund} HQ IP).`);
     }
     async function hqAdjust() {
       const raw = await uiPrompt('ADJUST HQ IP', 'Amount (put - in front to take away)', '', 'ADD');
@@ -1850,7 +1854,7 @@
         settleSave(id, false);
         return;
       }
-      if (app.saveFailed[id]) { delete app.saveFailed[id]; showToast(`${itemName(it)} saved.`); }
+      delete app.saveFailed[id];
       if (id === app.editingId) setSaveState('SAVED', true);
       if (it.kind === 'npc') loadNpcCards([id]);
       notifyPlayers(it.kind === 'map');
@@ -2023,7 +2027,6 @@
       if (btn) btn.disabled = false;
       if (app.editingId !== id) return;
       if (!ok) return; // stays open; the toast says what went wrong and it keeps retrying
-      showToast(`${itemName(findItem(id) || { data: {}, kind: '' })} saved.`);
       if (HAS_VIEW[findItem(id)?.kind]) { setItemMode('view'); renderTabBody(); return; }
       closeItem();
     }
@@ -2683,7 +2686,7 @@
       const { data, error } = await app.client.rpc('campaign_set_players_roll', { p_campaign_id: c.id, p_on: c.players_roll === false });
       btn.disabled = false;
       if (error) { showToast(errText(error), true); return; }
-      c.players_roll = data !== false; syncPlayersRoll(); showToast('Changes saved.');
+      c.players_roll = data !== false; syncPlayersRoll();
     }
     // Night City Tarot: three or more 6s on a single target's damage draw a card instead of a typical Critical Injury.
     // The server keeps the deck; this only shows how many cards are left.
@@ -2710,7 +2713,7 @@
       const { data, error } = await app.client.rpc('campaign_tarot', { p_campaign_id: c.id, p_on: !(c.tarotState ? c.tarotState.on : true) });
       btn.disabled = false;
       if (error) { showToast(errText(error), true); return; }
-      syncTarot(data); showToast('Changes saved.');
+      syncTarot(data);
     }
     function openSettings() {
       syncPlayersRoll(); syncTarot(); loadTarot();
