@@ -186,6 +186,11 @@
             <span id="playersRollLabel" class="text-[11px] font-black uppercase">Players roll their own dice</span>
             <button type="button" id="playersRollToggle" class="wpn-tab btn-outline px-3 disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="false" aria-labelledby="playersRollLabel" onclick="togglePlayersRoll()">OFF</button>
           </div>
+          <div class="flex items-center justify-between gap-2">
+            <span id="tarotLabel" class="text-[11px] font-black uppercase">Night City Tarot</span>
+            <button type="button" id="tarotToggle" class="wpn-tab btn-outline px-3 disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="false" aria-labelledby="tarotLabel" aria-describedby="tarotDeck" onclick="toggleTarot()">OFF</button>
+          </div>
+          <div id="tarotDeck" class="text-[11px] font-black uppercase tracking-[.08em] text-netred-muted"></div>
         </div>
       </div>
     </div>
@@ -2674,8 +2679,31 @@
       if (error) { showToast(errText(error), true); return; }
       c.players_roll = data !== false; syncPlayersRoll(); showToast('Changes saved.');
     }
+    // Night City Tarot: three or more 6s on a single target's damage draw a card instead of a typical Critical Injury.
+    // The server keeps the deck; this only shows how many cards are left.
+    function syncTarot(st) {
+      const c = selectedCampaign(), btn = document.getElementById('tarotToggle'); if (!c) return;
+      if (st) c.tarotState = st;
+      const s = c.tarotState || { on: true, left: 22, of: 22 };
+      btn.textContent = s.on ? 'ON' : 'OFF'; btn.setAttribute('aria-pressed', String(!!s.on));
+      btn.classList.toggle('btn-red', !!s.on); btn.classList.toggle('btn-outline', !s.on);
+      document.getElementById('tarotDeck').textContent = `Deck · ${s.left} of ${s.of} left`;
+    }
+    async function loadTarot() {
+      const c = selectedCampaign(); if (!c || app.cached) return;
+      const { data, error } = await app.client.rpc('campaign_tarot', { p_campaign_id: c.id, p_on: null });
+      if (!error && data && selectedCampaign() === c) syncTarot(data);
+    }
+    async function toggleTarot() {
+      const c = selectedCampaign(), btn = document.getElementById('tarotToggle'); if (!c || btn.disabled) return;
+      btn.disabled = true;
+      const { data, error } = await app.client.rpc('campaign_tarot', { p_campaign_id: c.id, p_on: !(c.tarotState ? c.tarotState.on : true) });
+      btn.disabled = false;
+      if (error) { showToast(errText(error), true); return; }
+      syncTarot(data); showToast('Changes saved.');
+    }
     function openSettings() {
-      syncPlayersRoll();
+      syncPlayersRoll(); syncTarot(); loadTarot();
       document.getElementById('sheetUrlInput').value = getSheetUrl();
       document.getElementById('settingsModal').classList.remove('hidden');
     }

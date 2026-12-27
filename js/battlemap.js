@@ -27,13 +27,15 @@ function areaOutcomeText(data) {
   return `${data.msg || ''} ${head}${each ? ` ${each}.` : ''}`.trim();
 }
 // what the loaded ammo did on top: the resist check, Smart's second try, a second injury, fire, other notes
-function ammoOutcomeText(a) {
+// (ticket: the ticket's line, where a Night City Tarot card's own words are left to its strip)
+function ammoOutcomeText(a, ticket = false) {
   const out = [];
   if (a.smart) out.push(`Smart second try: ${a.smart.total}${a.hit ? ', a hit' : ', a miss'}.`);
   if (a.resist) out.push(`${a.resist.skill} ${a.resist.total} vs DV ${a.resist.dv}: ${a.resist.ok ? 'resisted' : 'failed'}${!a.resist.ok && a.through ? `, ${a.through} to HP` : ''}.`);
   if (a.crit2Name) out.push(`Second injury: ${a.crit2Name}.`);
   if (a.ignited) out.push('On fire.');
-  if (a.effect) out.push(a.effect);
+  const eff = a.effect && ticket && a.tarot ? a.effect.replace(`Tarot, ${a.tarot.name}: ${a.tarot.text}`, '').trim() : a.effect;
+  if (eff) out.push(eff);
   return out.join(' ');
 }
 // an area attack's record of the volley itself (no one caught, or a missed explosive the GM placed): the roll and the cover it hit
@@ -178,7 +180,7 @@ function shotHitLine(a) {
   }
   const crit = a.crit ? (a.critName || 'Critical injury') : (a.move || a.aim === 'leg') && a.critName ? a.critName : '';
   if (crit) out.push(crit);
-  const extra = ammoOutcomeText(a);
+  const extra = ammoOutcomeText(a, true);
   if (extra) out.push(extra.replace(/\.$/, ''));
   return out.join(' · ');
 }
@@ -232,8 +234,8 @@ function shotTicket(a) {
     t.line = [[a.targetKind === 'place' ? (a.note || '').replace(/\.$/, '') : a.hit || a.area === 'blast' ? 'No one caught' : '', coverHitsText(a)].filter(Boolean).join(' · '), 'grey'];
   } else {
     t.score = a.area === 'blast' && a.defTotal == null ? 'In the blast' : vs(`${defenceWord(a) === 'EVADE' ? 'Evade' : defenceWord(a) === 'DODGE' ? 'Dodge' : defenceWord(a) === 'BLAST' ? 'Blast' : 'DV'} ${a.defTotal}`);
-    t.flag = a.hit ? [a.crit ? 'Crit' : 'Hit', 'red'] : ['Miss', 'grey'];
-    t.line = a.hit ? [shotHitLine(a), 'red'] : [a.choice === 'dodge' ? (a.melee ? 'Evaded' : 'Dodged') : ammoOutcomeText(a).replace(/\.$/, ''), 'grey'];
+    t.flag = a.tarot ? ['Tarot', a.hit ? 'red' : 'grey'] : a.hit ? [a.crit ? 'Crit' : 'Hit', 'red'] : ['Miss', 'grey'];
+    t.line = a.hit ? [shotHitLine(a), 'red'] : [a.choice === 'dodge' ? (a.melee ? 'Evaded' : 'Dodged') : ammoOutcomeText(a, true).replace(/\.$/, ''), 'grey'];
     if (a.gmRolled) t.line = [[t.line[0], 'Rolled by the GM'].filter(Boolean).join(' · '), t.line[1]];
   }
   return t;
@@ -257,11 +259,13 @@ function diceFaces(part, d) {
 }
 // when part's dice are all down, counted from start
 function diceLength(part, n) { return part === 'dmg' ? DIE_ROLL + Math.max(0, n - 1) * DIE_SPREAD + 80 : Math.max(0, n - 1) * DIE_STEP + DIE_ROLL + 80; }
-function diceEnd(id) {
+function diceDown(id) {
   let end = 0;
   ['def', 'atk', 'dmg'].forEach(p => { const t = diceAnim[`${id}:${p}`], a = shotById[id]; if (t && a) end = Math.max(end, t + diceLength(p, diceFaces(p, p === 'atk' ? a.atkDice : p === 'def' ? a.defDice : a.dmgDice).length)); });
   return end;
 }
+// everything that waits for the dice also waits for a Night City Tarot card to play out
+const diceEnd = id => { const end = diceDown(id), a = shotById[id]; return end && a && a.tarot && diceAnim[`${id}:dmg`] ? end + TAROT_HOLD : end; };
 // the parts of a shot with dice on it now
 function diceParts(a) {
   const has = { def: a.defDice && (a.choice === 'dodge' || a.grapple), atk: a.atkDice && a.status !== 'pending' && a.status !== 'roll', dmg: a.dmgDice && Array.isArray(a.dmgDice.dice) };
@@ -279,6 +283,7 @@ function noteDice(a, animate) {
   });
   diceSeen[a.id] = now;
   if (at > t0) startDiceTicker();
+  if (a.tarot && diceAnim[`${a.id}:dmg`] && at > t0) setTimeout(() => playTarot(a.id), Math.max(0, diceDown(a.id) - Date.now()));
 }
 // one die's markup, as it is right now, so a redraw mid-roll changes nothing: not up yet (invisible), in the air (the plain
 // colour and any face, tumbling: a 10 doesn't show red early), or down (its own look). The ticker moves it along.
@@ -293,9 +298,10 @@ function dieHtml(f, part, i, start, small) {
   const size = small ? 'w-6 h-6 text-[12px]' : 'w-[30px] h-[30px] text-[15px]', base = `inline-flex shrink-0 items-center justify-center ${size} box-border border-[1.5px] border-solid font-black`;
   const sign = f.sign ? `<span class="${small ? 'text-[11px]' : 'text-[13px]'} font-black">${f.sign}</span>` : '';
   const now = Date.now(), from = part === 'dmg' ? start : start + i * DIE_STEP, until = part === 'dmg' ? start + DIE_ROLL + i * DIE_SPREAD : from + DIE_ROLL;
-  if (!start || now >= until) return `${sign}<span class="${base} ${dieLook(f)}">${f.face}</span>`;
+  const glow = f.glow && now < f.glow ? ` data-glow-until="${f.glow}"` : '';
+  if (!start || now >= until) return `${sign}<span class="${base} ${dieLook(f)}${glow ? ' motion-safe:animate-tarot-six' : ''}"${glow}>${f.face}</span>`;
   const up = now >= from, face = 1 + Math.floor(Math.random() * f.sides);
-  return `${sign}<span class="${base} ${DIE_AIR[f.sides]}${up ? ' motion-safe:animate-die-tumble' : ' invisible'}" data-roll-from="${from}" data-roll-until="${until}" data-face="${f.face}" data-sides="${f.sides}" data-look="${dieLook(f)}" data-air="${DIE_AIR[f.sides]}">${face}</span>`;
+  return `${sign}<span class="${base} ${DIE_AIR[f.sides]}${up ? ' motion-safe:animate-die-tumble' : ' invisible'}" data-roll-from="${from}" data-roll-until="${until}" data-face="${f.face}" data-sides="${f.sides}" data-look="${dieLook(f)}" data-air="${DIE_AIR[f.sides]}"${glow}>${face}</span>`;
 }
 // something that waits for the dice: hidden until they're down (pre: what it says until then, final: what it says after)
 function revealAt(end, pre, finalHtml) {
@@ -310,6 +316,8 @@ function diceRowHtml(a, part) {
   const d = part === 'atk' ? a.atkDice : part === 'def' ? a.defDice : a.dmgDice, faces = diceFaces(part, d);
   if (!faces.length) return '';
   const start = diceAnim[`${a.id}:${part}`] || 0;
+  if (part === 'dmg' && a.tarot && start) { const g = diceDown(a.id) + TAROT_GLOW; faces.forEach(f => { if (f.face === 6) f.glow = g; }); }
+  const chip = part === 'dmg' ? tarotChip(a) : '';
   const luck = part === 'atk' ? a.atkLuck : part === 'def' ? a.defLuck : 0;
   const total = part === 'atk' ? a.atkTotal : part === 'def' ? a.defTotal : a.dmgTotal;
   const label = part === 'dmg' ? (a.targetKind === 'cover' ? 'Damage to cover' : 'Damage')
@@ -321,8 +329,96 @@ function diceRowHtml(a, part) {
       ${faces.map((f, i) => dieHtml(f, part, i, start)).join('')}
       ${luck ? `<span class="text-[10px] font-black uppercase tracking-[.06em] bg-netred-crimson text-white px-1.5 py-[3px]${pass ? ' motion-safe:animate-die-rise' : ''}">+${luck} Luck</span>` : ''}
       ${part === 'dmg' && a.crit ? `<span class="shrink-0 text-[11px] font-black bg-netred-crimson text-white px-1.5 py-[3px]"${revealAttrs(a.id)}>+5</span>` : ''}
+      ${chip ? `<span class="shrink-0 text-[11px] font-black bg-netred-crimson text-white px-1.5 py-[3px]"${revealAttrs(a.id)}>${chip}</span>` : ''}
       <span class="ml-auto shrink-0 whitespace-nowrap text-[13px] font-black text-netred-ink"${revealAttrs(a.id, '= …', `= ${total ?? '—'}`)}>${revealText(diceEnd(a.id), '= …', `= ${total ?? '—'}`)}</span>
+    </div>${part === 'dmg' && a.tarot ? tarotStripHtml(a) : ''}`;
+}
+// ---- Night City Tarot ----
+// Three or more 6s on a single target's damage draw a Major Arcana card instead of a typical Critical Injury (the server
+// draws it and does what can be done on the map). The 6s glow, the card rises face down over the ROLLS list, flips with a
+// glitch, holds to be read, then drops into the ticket as a strip. With Reduce motion it's simply there.
+const TAROT_GLOW = 4300, TAROT_HOLD = 4700;
+// what the card adds to the damage row
+const TAROT_HURT = { priestess: 1, hermit: 2, hanged: 2, moon: 2, judgement: 2, devil: 2 };
+function tarotChip(a) {
+  const id = a.tarot && a.tarot.id;
+  if (!id || !a.hit) return '';
+  if (id === 'strength') return '+25';
+  if (id === 'hierophant') return '×2';
+  const n = TAROT_HURT[id] || (id === 'star' && a.melee ? 2 : 0);
+  return n ? `+${5 * n}` : '';
+}
+// the strip under the damage: numeral, TAROT · name, what it does
+function tarotStripHtml(a) {
+  const c = a.tarot;
+  return `<div class="flex items-start gap-2 px-2 py-1.5 bg-[#111] text-white"${revealAttrs(a.id)}>
+      <span class="inline-flex shrink-0 items-center justify-center min-w-[22px] h-[30px] px-0.5 box-border border-[1.5px] border-solid border-netred-crimson text-[10px] font-black text-[#ff4d52]">${escapeHtml(c.num)}</span>
+      <span class="flex min-w-0 flex-col"><span class="text-[11px] font-black uppercase tracking-[.08em]">Tarot · ${escapeHtml(c.name)}</span><span class="text-[10px] text-[#d4d4d8]">${escapeHtml(c.text)}</span></span>
     </div>`;
+}
+// each card's symbol (110 × 110, drawn in red lines): our own, not the printed deck's art
+const TAROT_GLYPH = {
+  fool: '<circle cx="55" cy="32" r="12"/><path d="M20 92 L55 52 L90 92"/><path d="M14 92 H96"/>',
+  magician: '<path d="M30 55 C30 35 50 35 55 55 C60 75 80 75 80 55 C80 35 60 35 55 55 C50 75 30 75 30 55 Z"/><path d="M55 80 V100"/>',
+  priestess: '<path d="M30 20 V90 M80 20 V90"/><circle cx="55" cy="55" r="14"/>',
+  empress: '<path d="M20 70 L30 35 L45 60 L55 25 L65 60 L80 35 L90 70 Z"/><path d="M20 82 H90"/>',
+  emperor: '<rect x="25" y="25" width="60" height="60"/><path d="M25 25 L85 85 M85 25 L25 85"/>',
+  hierophant: '<path d="M55 15 V95 M35 35 H75 M40 55 H70 M45 75 H65"/>',
+  lovers: '<circle cx="40" cy="55" r="24"/><circle cx="70" cy="55" r="24"/><path d="M55 20 V90"/>',
+  chariot: '<rect x="25" y="30" width="60" height="40"/><circle cx="35" cy="82" r="10"/><circle cx="75" cy="82" r="10"/>',
+  strength: '<path d="M20 80 L55 20 L90 80 Z"/><path d="M38 80 L55 50 L72 80"/><circle cx="55" cy="92" r="6" fill="#b20000"/>',
+  hermit: '<path d="M55 15 L80 95 H30 Z"/><circle cx="55" cy="55" r="8" fill="#b20000"/>',
+  wheel: '<circle cx="55" cy="55" r="36"/><circle cx="55" cy="55" r="10"/><path d="M55 19 V91 M19 55 H91 M30 30 L80 80 M80 30 L30 80"/>',
+  justice: '<path d="M55 15 V95 M20 35 H90"/><path d="M20 35 L10 65 H30 Z M90 35 L80 65 H100 Z"/>',
+  hanged: '<path d="M20 18 H90 M55 18 V45"/><circle cx="55" cy="80" r="12"/><path d="M55 45 V68"/>',
+  death: '<path d="M25 85 L55 20 L85 85"/><path d="M35 65 H75"/><path d="M15 95 H95"/>',
+  temperance: '<path d="M25 30 H50 L45 60 H30 Z M60 50 H85 L80 80 H65 Z"/><path d="M47 45 C55 45 60 50 62 55"/>',
+  devil: '<path d="M30 20 L40 45 M80 20 L70 45"/><path d="M30 45 H80 L55 95 Z"/>',
+  tower: '<rect x="35" y="25" width="40" height="70"/><path d="M35 25 L45 12 L55 25 L65 12 L75 25"/><path d="M80 15 L60 50 L72 50 L52 85"/>',
+  star: '<path d="M55 12 L65 45 L98 55 L65 65 L55 98 L45 65 L12 55 L45 45 Z"/>',
+  moon: '<path d="M70 18 A38 38 0 1 0 70 92 A28 28 0 1 1 70 18 Z"/>',
+  sun: '<circle cx="55" cy="55" r="20"/><path d="M55 12 V25 M55 85 V98 M12 55 H25 M85 55 H98 M25 25 L34 34 M76 76 L85 85 M85 25 L76 34 M34 76 L25 85"/>',
+  judgement: '<path d="M20 70 L80 40 V90 L20 70 Z"/><path d="M80 40 L95 30 M80 65 H98 M80 90 L95 100"/>',
+  world: '<ellipse cx="55" cy="55" rx="28" ry="40"/><path d="M27 55 H83 M55 15 V95"/>'
+};
+// the card itself, face down then face up
+function tarotCardHtml(c) {
+  const cut = '[clip-path:polygon(0_0,calc(100%-16px)_0,100%_16px,100%_100%,16px_100%,0_calc(100%-16px))]';
+  return `<div class="w-[190px] h-[300px] [perspective:900px]" data-tarot-card>
+      <div class="relative w-full h-full [transform-style:preserve-3d]" data-tarot-flip>
+        <div class="absolute inset-0 [backface-visibility:hidden] bg-[#111] border-2 border-solid border-netred-crimson box-border flex items-center justify-center ${cut}">
+          <svg width="150" height="250" viewBox="0 0 150 250" aria-hidden="true"><rect x="8" y="8" width="134" height="234" fill="none" stroke="#b20000" stroke-width="1.5"/><rect x="18" y="18" width="114" height="214" fill="none" stroke="#6e0000" stroke-width="1"/><path d="M75 40 L115 125 L75 210 L35 125 Z" fill="none" stroke="#b20000" stroke-width="2"/><path d="M75 70 L100 125 L75 180 L50 125 Z" fill="none" stroke="#ff4d52" stroke-width="1"/><circle cx="75" cy="125" r="10" fill="#b20000"/><path d="M18 60 H45 M105 60 H132 M18 190 H45 M105 190 H132" stroke="#6e0000" stroke-width="1"/></svg>
+        </div>
+        <div class="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)] bg-[#fff] text-[#111] border-2 border-solid border-[#111] box-border overflow-hidden ${cut}">
+          <div class="absolute inset-0 flex flex-col" data-tarot-face>
+            <div class="flex items-center justify-between bg-[#111] text-white px-2.5 py-2"><span class="text-[18px] font-black text-[#ff4d52]">${escapeHtml(c.num)}</span><span class="text-[10px] font-black tracking-[.12em] text-[#d4d4d8]">TAROT</span></div>
+            <div class="flex flex-1 min-h-0 items-center justify-center bg-[#fff4f4]"><svg width="96" height="96" viewBox="0 0 110 110" aria-hidden="true"><g fill="none" stroke="#b20000" stroke-width="3">${TAROT_GLYPH[c.id] || ''}</g></svg></div>
+            <div class="px-2.5 pt-2 pb-3 border-0 border-t-2 border-solid border-[#111]"><div class="text-[15px] font-black tracking-[.06em]">${escapeHtml(c.name)}</div><div class="text-[10px] leading-snug text-[#444] mt-0.5">${escapeHtml(c.text)}</div></div>
+          </div>
+          <div class="absolute inset-x-0 h-[18%] -top-[20%] bg-[linear-gradient(180deg,rgba(178,0,0,0),rgba(178,0,0,.35),rgba(178,0,0,0))]" data-tarot-scan></div>
+        </div>
+      </div>
+    </div>`;
+}
+// play a shot's card over the ROLLS list, then let the ticket show it
+const tarotPlayed = {};
+function playTarot(id) {
+  const a = shotById[id], list = document.querySelector('[data-scroll="rolls"]');
+  if (!a || !a.tarot || tarotPlayed[id] || motionReduced()) return;
+  tarotPlayed[id] = true;
+  const box = list && list.getBoundingClientRect();
+  if (!box || !box.width || !box.height) return;   // the ROLLS list isn't on screen: the ticket just shows it
+  const veil = document.createElement('div');
+  veil.className = 'fixed z-[60] pointer-events-none flex items-center justify-center bg-[rgba(17,17,17,.55)] motion-safe:animate-tarot-fade';
+  veil.setAttribute('aria-hidden', 'true');
+  Object.assign(veil.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px` });
+  veil.innerHTML = tarotCardHtml(a.tarot);
+  const at = (ms, fn) => setTimeout(fn, ms), q = sel => veil.querySelector(sel);
+  at(900, () => { document.body.appendChild(veil); q('[data-tarot-card]').classList.add('motion-safe:animate-tarot-rise'); });   // up, face down
+  at(1600, () => { q('[data-tarot-flip]').classList.add('motion-safe:animate-tarot-flip'); q('[data-tarot-face]').classList.add('motion-safe:animate-tarot-glitch'); });
+  at(2700, () => { q('[data-tarot-scan]').classList.add('motion-safe:animate-tarot-scan'); });   // held to be read
+  at(4300, () => { const c = q('[data-tarot-card]'); c.classList.remove('motion-safe:animate-tarot-rise'); c.classList.add('motion-safe:animate-tarot-settle'); });
+  at(TAROT_HOLD, () => veil.remove());
 }
 // spin the dice in the air, land them, and show what waited for them
 let diceTicker = null;
@@ -342,8 +438,12 @@ function startDiceTicker() {
       // down: its face and its own look, with a little bounce
       el.textContent = el.dataset.face;
       el.classList.remove('invisible', 'motion-safe:animate-die-tumble', ...String(el.dataset.air).split(' '));
-      el.classList.add(...String(el.dataset.look).split(' '), 'motion-safe:animate-die-land');
+      el.classList.add(...String(el.dataset.look).split(' '), el.dataset.glowUntil ? 'motion-safe:animate-tarot-six' : 'motion-safe:animate-die-land');
       ['rollFrom', 'rollUntil', 'face', 'sides', 'look', 'air'].forEach(k => delete el.dataset[k]);
+    });
+    document.querySelectorAll('[data-glow-until]:not([data-roll-until])').forEach(el => {   // a card's 6s stop glowing as it settles
+      if (now < Number(el.dataset.glowUntil)) { busy = true; return; }
+      el.classList.remove('motion-safe:animate-tarot-six'); delete el.dataset.glowUntil;
     });
     document.querySelectorAll('[data-reveal-at]').forEach(el => {
       if (now < Number(el.dataset.revealAt)) { busy = true; return; }
