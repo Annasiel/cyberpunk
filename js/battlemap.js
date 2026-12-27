@@ -123,12 +123,15 @@ const LINE_TONE = { red: 'text-netred-crimson', grey: 'text-netred-muted', green
 // t: { names, detail, score, flag: [text, tone], line: [text, tone] }, pending: a red ticket, body: more under the line,
 // li: the list item's own attributes, click: the ticket opens the roll card
 function ticketHtml(t, { pending = false, body = '', li = '', click = false, dice = '', reveal = '', scorePre = null, id = '' } = {}) {
+  t.plainNames = String(t.names).replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
   const detail = t.detail ? `<span class="min-w-0 truncate text-[10px] font-black uppercase tracking-[.08em] text-[#d4d4d8]" title="${escapeHtml(t.detail)}">${escapeHtml(t.detail)}</span>` : '';
   const scoreAt = reveal && scorePre != null ? `${reveal} data-pre="${escapeHtml(scorePre)}"` : '';
   return `<li${id ? ` data-ticket="${escapeHtml(id)}"` : ''} class="group list-none p-[1.5px] ${pending ? 'bg-netred-crimson' : 'bg-[#111] dark:bg-[#52525b]'} ${TICKET_CUT}${click ? ' cursor-pointer' : ''}"${li}>
     <div class="bg-white ${TICKET_CUT_IN}${click ? ' group-hover:bg-netred-tint' : ''}">
       <div class="flex items-center justify-between gap-2 px-2 py-[5px] ${pending ? 'bg-netred-crimson' : 'bg-netred-border'} text-white">
-        <span class="shrink-0 max-w-[62%] truncate text-[11px] font-black uppercase tracking-[.08em]">${t.names}</span>${detail}
+        ${t.fullNames && t.fullNames !== t.plainNames
+          ? `<span class="shrink-0 max-w-[62%] truncate text-[11px] font-black uppercase tracking-[.08em]" title="${escapeHtml(t.fullNames)}"><span class="sr-only">${escapeHtml(t.fullNames)}</span><span aria-hidden="true">${t.names}</span></span>`
+          : `<span class="shrink-0 max-w-[62%] truncate text-[11px] font-black uppercase tracking-[.08em]">${t.names}</span>`}${detail}
       </div>
       <div class="flex items-center justify-between gap-2 px-2 py-[7px]">
         <span class="min-w-0 text-[13px] font-black text-netred-ink"${scoreAt}>${t.score}</span>
@@ -138,6 +141,20 @@ function ticketHtml(t, { pending = false, body = '', li = '', click = false, dic
     </div>
   </li>`;
 }
+// a name in a title strip: over 12 letters, the first word and the rest as initials ("Militech S. O."), or one long word cut
+// short ("Cyberpsychot…"). The full name is on the strip's title and label.
+const NAME_MAX = 12;
+function shortName(n) {
+  const s = String(n ?? '').trim();
+  if (s.length <= NAME_MAX) return s;
+  const words = s.split(/\s+/);
+  if (words.length > 1) {
+    const short = `${words[0]} ${words.slice(1).map(w => `${w[0]}.`).join(' ')}`;
+    if (short.length <= NAME_MAX + 4) return short;
+  }
+  return `${s.slice(0, NAME_MAX - 1)}…`;
+}
+const tName = n => escapeHtml(shortName(n));
 const GRAPPLE_WORDS = { grab: 'Grab', take: 'Take item', escape: 'Escape', choke: 'Choke', throw: 'Throw', release: 'Release', shield: 'Human shield' };
 // the small print in the title strip: the weapon, its range, and what changed the roll
 function shotDetail(a, withWeapon) {
@@ -167,8 +184,10 @@ function shotHitLine(a) {
 function shotTicket(a) {
   const named = volleyRow(a);
   const t = {
-    names: a.targetKind === 'move' ? `${escapeHtml(a.attacker)} · ${escapeHtml(a.move ? a.move.name : a.target)}`
-      : named && a.targetKind !== 'place' ? `${escapeHtml(a.attacker)} · ${escapeHtml(a.weapon)}` : `${escapeHtml(a.attacker)} → ${escapeHtml(a.target)}`,
+    names: a.targetKind === 'move' ? `${tName(a.attacker)} · ${tName(a.move ? a.move.name : a.target)}`
+      : named && a.targetKind !== 'place' ? `${tName(a.attacker)} · ${tName(a.weapon)}` : `${tName(a.attacker)} → ${tName(a.target)}`,
+    fullNames: a.targetKind === 'move' ? `${a.attacker} · ${a.move ? a.move.name : a.target}`
+      : named && a.targetKind !== 'place' ? `${a.attacker} · ${a.weapon}` : `${a.attacker} → ${a.target}`,
     detail: a.grapple ? GRAPPLE_WORDS[a.grapple.kind] || 'Grapple' : shotDetail(a, !(named && a.targetKind !== 'place') && a.targetKind !== 'move'),
     score: '', flag: null, line: null
   };
@@ -1678,9 +1697,9 @@ function noteRolls(list) {
   rollsPrimed = true;
 }
 function rollItemHtml(r) {
-  if (r.kind === 'burn') return ticketHtml({ names: escapeHtml(r.name), detail: 'On fire', score: 'Burns', flag: [`−${r.roll} HP`, 'red'], line: [r.target != null ? `${r.target} HP left` : '', 'grey'] });
-  if (r.kind === 'fire_out') return ticketHtml({ names: escapeHtml(r.name), detail: 'On fire', score: 'Fire out', flag: ['Put out', 'grey'] });
-  return ticketHtml({ names: escapeHtml(r.name), detail: 'Death save', score: `${r.roll + (r.penalty || 0)} vs BODY ${r.target}`,
+  if (r.kind === 'burn') return ticketHtml({ names: tName(r.name), fullNames: r.name, detail: 'On fire', score: 'Burns', flag: [`−${r.roll} HP`, 'red'], line: [r.target != null ? `${r.target} HP left` : '', 'grey'] });
+  if (r.kind === 'fire_out') return ticketHtml({ names: tName(r.name), fullNames: r.name, detail: 'On fire', score: 'Fire out', flag: ['Put out', 'grey'] });
+  return ticketHtml({ names: tName(r.name), fullNames: r.name, detail: 'Death save', score: `${r.roll + (r.penalty || 0)} vs BODY ${r.target}`,
     flag: r.success ? ['Survives', 'green'] : ['Dies', 'red'], line: [r.roll === 10 ? 'A 10 always fails' : '', 'grey'] });
 }
 // shots and other rolls, newest first, in one scrolling list
