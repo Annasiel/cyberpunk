@@ -60,6 +60,7 @@
         <div id="portalTabs" class="portal-tabs-top" role="tablist" aria-label="Campaign sections" hidden></div>
         <div class="tab-actions">
           <button type="button" id="themeToggle" onclick="toggleTheme()" class="sheet-tab tab-action theme-toggle" aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="tt-icon" aria-hidden="true">☾</span></button>
+          <button type="button" id="motionToggle" onclick="toggleMotion()" class="sheet-tab tab-action theme-toggle" aria-pressed="false" aria-label="Reduce motion" title="Reduce motion: off"><span class="tt-icon" aria-hidden="true">⚄</span></button>
           <button type="button" onclick="openSettings()" class="sheet-tab tab-action" title="Portal settings">Settings</button>
           <button type="button" id="signOutBtn" onclick="signOut()" class="sheet-tab tab-action hidden">Sign out</button>
         </div>
@@ -177,6 +178,16 @@
           <button type="submit" class="btn-red">SAVE</button>
         </div>
       </form>
+      <!-- the open campaign's own settings: saved as soon as they change -->
+      <div id="settingsCampaign" class="hidden px-4 pb-4 text-xs">
+        <div class="pt-3 border-0 border-t border-solid border-gray-300 space-y-2">
+          <div id="settingsCampaignName" class="text-[11px] font-black uppercase text-netred-muted"></div>
+          <div class="flex items-center justify-between gap-2">
+            <span id="playersRollLabel" class="text-[11px] font-black uppercase">Players roll their own dice</span>
+            <button type="button" id="playersRollToggle" class="wpn-tab btn-outline px-3 disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="false" aria-labelledby="playersRollLabel" onclick="togglePlayersRoll()">OFF</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -292,7 +303,7 @@
         // and start on the last-open campaign's characters and cards while they come back
         prefetchCampaign(app.selectedId || (() => { try { return localStorage.getItem(SELECTED_KEY); } catch (_) { return null; } })());
         const [{ data, error }, { data: mem }] = await Promise.all([
-          app.client.from('campaigns').select('id, name, join_code, created_at').order('created_at', { ascending: true }),
+          app.client.from('campaigns').select('id, name, join_code, created_at, players_roll').order('created_at', { ascending: true }),
           app.client.from('campaign_members').select('campaign_id')
         ]);
         if (error) throw error;
@@ -934,7 +945,7 @@
         const weaponBox = t.kind === 'pc' ? panel('WEAPON', mapWeaponHtml(info.weapon))
           : t.kind === 'npc' && findItem(t.npcId) ? panel('WEAPON', npcPick + mapWeaponHtml(info.weapon, info.weapon ? {
               tokenId: t.id, index: info.weaponPick, choices: npcAmmoChoices(info.weapon),
-              waiting: ((app.mapAttacks || {})[m.id] || []).some(a => a.status === 'pending' && a.attackerToken === t.id) } : null, 'No weapons on the NPC.')) : '';
+              waiting: ((app.mapAttacks || {})[m.id] || []).some(a => ['pending', 'roll', 'damage'].includes(a.status) && a.attackerToken === t.id) } : null, 'No weapons on the NPC.')) : '';
         const dying = t.kind !== 'other' ? deathSaveHtml(t.id, info.hp, info.hpMax) : '';
         // an NPC's Luck: spent from the ROLLS list after a roll; REFILL for a new session
         const nd = t.kind === 'npc' && findItem(t.npcId) ? findItem(t.npcId).data : null, luckMax = nd ? Number(nd.stats?.LUCK) || 0 : 0;
@@ -2645,7 +2656,26 @@
     // ---------------------------------------------------------------------
     // Settings
     // ---------------------------------------------------------------------
+    function syncPlayersRoll() {
+      const c = selectedCampaign(), box = document.getElementById('settingsCampaign'), btn = document.getElementById('playersRollToggle');
+      box.classList.toggle('hidden', !c);
+      if (!c) return;
+      const on = c.players_roll !== false;
+      document.getElementById('settingsCampaignName').textContent = c.name;
+      btn.textContent = on ? 'ON' : 'OFF'; btn.setAttribute('aria-pressed', String(on));
+      btn.classList.toggle('btn-red', on); btn.classList.toggle('btn-outline', !on);
+    }
+    // players press ROLL for their own attacks and damage (on), or every roll happens at once (off)
+    async function togglePlayersRoll() {
+      const c = selectedCampaign(), btn = document.getElementById('playersRollToggle'); if (!c || btn.disabled) return;
+      btn.disabled = true;
+      const { data, error } = await app.client.rpc('campaign_set_players_roll', { p_campaign_id: c.id, p_on: c.players_roll === false });
+      btn.disabled = false;
+      if (error) { showToast(errText(error), true); return; }
+      c.players_roll = data !== false; syncPlayersRoll(); showToast('Changes saved.');
+    }
     function openSettings() {
+      syncPlayersRoll();
       document.getElementById('sheetUrlInput').value = getSheetUrl();
       document.getElementById('settingsModal').classList.remove('hidden');
     }
@@ -2677,7 +2707,7 @@
     });
 
     function init() {
-      syncThemeToggle();
+      syncThemeToggle(); syncMotionToggle();
       if (!window.supabase || typeof window.supabase.createClient !== 'function') {
         document.getElementById('authBox').classList.remove('hidden');
         setAuthMsg('Couldn\'t load the database library. Check your connection and reload.');

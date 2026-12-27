@@ -9,6 +9,18 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: { mono: ['"Courier New"', 'Courier', 'monospace'] },
+      // the dice on a ROLLS ticket: tumbling, landing, the result stamping in, Luck tipping a roll over
+      keyframes: {
+        'die-tumble': { '0%, 100%': { transform: 'rotate(-14deg) scale(.9)' }, '50%': { transform: 'rotate(12deg) scale(1.05)' } },
+        'die-land': { '0%': { transform: 'scale(1.4)' }, '60%': { transform: 'scale(.92)' }, '100%': { transform: 'scale(1)' } },
+        'die-stamp': { '0%': { transform: 'scale(1.9)', opacity: '0' }, '70%': { transform: 'scale(.94)', opacity: '1' }, '100%': { transform: 'scale(1)', opacity: '1' } },
+        'die-rise': { '0%': { transform: 'translateY(10px)', opacity: '0' }, '100%': { transform: 'translateY(0)', opacity: '1' } },
+        'luck-pass': { '0%': { backgroundColor: 'rgb(var(--c-tint))', boxShadow: 'inset 0 0 0 2px #b20000' }, '100%': { backgroundColor: 'transparent', boxShadow: 'inset 0 0 0 0 #b20000' } }
+      },
+      animation: {
+        'die-tumble': 'die-tumble 180ms linear infinite', 'die-land': 'die-land 280ms ease-out', 'die-stamp': 'die-stamp 320ms ease-out',
+        'die-rise': 'die-rise 260ms ease-out', 'luck-pass': 'luck-pass 900ms ease-out'
+      },
       colors: {
         netred: {
           crimson: '#b20000', crimsonDark: '#8a0000', ember: '#6e0000', shared: '#15803d', sharedDark: '#0f5f2c', backdrop: '#333333', gridBg: '#dfe3e8',

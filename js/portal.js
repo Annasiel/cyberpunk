@@ -72,6 +72,28 @@ function toggleTheme() {
 window.addEventListener('storage', e => { if (e.key === THEME_KEY && (e.newValue === 'dark' || e.newValue === 'light')) applyTheme(e.newValue, false); });
 
 // ---------------------------------------------------------------------
+// Reduce motion: this device's own choice (the dice on the ROLLS tickets land without rolling); the device's
+// own reduce-motion setting counts too (battlemap.js motionReduced)
+// ---------------------------------------------------------------------
+function syncMotionToggle() {
+  const btn = document.getElementById('motionToggle'); if (!btn) return;
+  let on = false; try { on = localStorage.getItem('cpred_motion_v1') === 'reduce'; } catch (_) { /* storage off */ }
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  btn.title = on ? 'Reduce motion: on' : 'Reduce motion: off';
+  btn.setAttribute('aria-label', 'Reduce motion');
+  btn.querySelector('.tt-icon').classList.toggle('text-netred-crimson', on);
+}
+function toggleMotion() {
+  try {
+    if (localStorage.getItem('cpred_motion_v1') === 'reduce') localStorage.removeItem('cpred_motion_v1');
+    else localStorage.setItem('cpred_motion_v1', 'reduce');
+  } catch (_) { /* storage off: nothing to keep */ }
+  syncMotionToggle();
+}
+window.addEventListener('storage', e => { if (e.key === 'cpred_motion_v1') syncMotionToggle(); });
+document.addEventListener('DOMContentLoaded', syncMotionToggle);
+
+// ---------------------------------------------------------------------
 // Sign in
 // ---------------------------------------------------------------------
 function setAuthMsg(text, ok) {

@@ -111,7 +111,7 @@ function withScrollKept(el, render) {
   el.querySelectorAll('[data-scroll]').forEach(x => { if (x.dataset.scroll in at) x.scrollTop = at[x.dataset.scroll]; });
 }
 function shotsListHtml(list) {
-  return `<ul class="m-0 p-0 list-none h-[300px] overflow-y-auto pr-1 flex flex-col gap-2" data-scroll="shots">${(list || []).map(shotItemHtml).join('')}</ul>`;
+  return `<ul class="m-0 p-0 list-none h-[560px] overflow-y-auto pr-1 flex flex-col gap-2" data-scroll="shots">${(list || []).map(shotItemHtml).join('')}</ul>`;
 }
 // ---- A ticket in the ROLLS list ----
 // One card per roll: a title strip (who, and the weapon and anything that changed the roll), the roll against what it
@@ -122,18 +122,19 @@ const FLAG_TONE = { red: 'bg-netred-crimson text-white', grey: 'bg-gray-200 text
 const LINE_TONE = { red: 'text-netred-crimson', grey: 'text-netred-muted', green: 'text-netred-green' };
 // t: { names, detail, score, flag: [text, tone], line: [text, tone] }, pending: a red ticket, body: more under the line,
 // li: the list item's own attributes, click: the ticket opens the roll card
-function ticketHtml(t, { pending = false, body = '', li = '', click = false } = {}) {
+function ticketHtml(t, { pending = false, body = '', li = '', click = false, dice = '', reveal = '', scorePre = null, id = '' } = {}) {
   const detail = t.detail ? `<span class="min-w-0 truncate text-[10px] font-black uppercase tracking-[.08em] text-[#d4d4d8]" title="${escapeHtml(t.detail)}">${escapeHtml(t.detail)}</span>` : '';
-  return `<li class="group list-none p-[1.5px] ${pending ? 'bg-netred-crimson' : 'bg-[#111] dark:bg-[#52525b]'} ${TICKET_CUT}${click ? ' cursor-pointer' : ''}"${li}>
+  const scoreAt = reveal && scorePre != null ? `${reveal} data-pre="${escapeHtml(scorePre)}"` : '';
+  return `<li${id ? ` data-ticket="${escapeHtml(id)}"` : ''} class="group list-none p-[1.5px] ${pending ? 'bg-netred-crimson' : 'bg-[#111] dark:bg-[#52525b]'} ${TICKET_CUT}${click ? ' cursor-pointer' : ''}"${li}>
     <div class="bg-white ${TICKET_CUT_IN}${click ? ' group-hover:bg-netred-tint' : ''}">
       <div class="flex items-center justify-between gap-2 px-2 py-[5px] ${pending ? 'bg-netred-crimson' : 'bg-netred-border'} text-white">
         <span class="shrink-0 max-w-[62%] truncate text-[11px] font-black uppercase tracking-[.08em]">${t.names}</span>${detail}
       </div>
       <div class="flex items-center justify-between gap-2 px-2 py-[7px]">
-        <span class="min-w-0 text-[13px] font-black text-netred-ink">${t.score}</span>
-        ${t.flag ? `<span class="shrink-0 px-2 py-[3px] text-[11px] font-black uppercase tracking-[.08em] ${FLAG_TONE[t.flag[1]]}">${escapeHtml(t.flag[0])}</span>` : ''}
-      </div>
-      ${t.line && t.line[0] ? `<div class="px-2 pb-[7px] text-[11px] font-black uppercase tracking-[.06em] ${LINE_TONE[t.line[1]]}">${escapeHtml(t.line[0])}</div>` : ''}${body}
+        <span class="min-w-0 text-[13px] font-black text-netred-ink"${scoreAt}>${t.score}</span>
+        ${t.flag ? `<span class="shrink-0 px-2 py-[3px] text-[11px] font-black uppercase tracking-[.08em] ${FLAG_TONE[t.flag[1]]}"${reveal}>${escapeHtml(t.flag[0])}</span>` : ''}
+      </div>${dice}
+      ${t.line && t.line[0] ? `<div class="px-2 ${dice ? 'pt-1.5 ' : ''}pb-[7px] text-[11px] font-black uppercase tracking-[.06em] ${LINE_TONE[t.line[1]]}"${reveal}>${escapeHtml(t.line[0])}</div>` : ''}${body}
     </div>
   </li>`;
 }
@@ -183,6 +184,11 @@ function shotTicket(a) {
     t.line = [a.hpAfter === 0 ? 'Cover destroyed' : `−${(a.hpBefore ?? 0) - (a.hpAfter ?? 0)} cover HP`, 'red'];
   } else if (a.status === 'pending' && a.targetKind === 'place') {
     t.score = vs(`DV ${a.dv}`); t.flag = ['Miss', 'grey']; t.line = ['The GM places it', 'grey'];
+  } else if (a.status === 'roll' || a.status === 'damage') {
+    // a player's own roll to press: the defence is set (their dodge is rolled), the attack (or its damage) is theirs
+    const def = a.choice === 'dodge' ? `${a.melee ? 'Evade' : 'Dodge'} ${a.defTotal}` : a.defTotal != null ? `DV ${a.defTotal}` : 'the blast';
+    t.score = a.status === 'roll' ? `${dim} vs ${def}` : vs(def);
+    t.flag = a.status === 'damage' ? ['Hit', 'red'] : a.myRoll ? ['Your roll', 'red'] : a.forThem ? [`Waiting on ${a.attacker}`, 'grey'] : ['Waiting', 'grey'];
   } else if (a.status !== 'resolved') {
     t.score = `${dim} vs ${a.melee ? 'Evade' : a.dv != null ? `DV ${a.dv}` : 'DV'}`;
     t.flag = a.mine ? ['Your call', 'red'] : ['Waiting', 'grey'];
@@ -207,15 +213,209 @@ function shotTicket(a) {
     t.score = a.area === 'blast' && a.defTotal == null ? 'In the blast' : vs(`${defenceWord(a) === 'EVADE' ? 'Evade' : defenceWord(a) === 'DODGE' ? 'Dodge' : defenceWord(a) === 'BLAST' ? 'Blast' : 'DV'} ${a.defTotal}`);
     t.flag = a.hit ? ['Hit', 'red'] : ['Miss', 'grey'];
     t.line = a.hit ? [shotHitLine(a), 'red'] : [a.choice === 'dodge' ? (a.melee ? 'Evaded' : 'Dodged') : ammoOutcomeText(a).replace(/\.$/, ''), 'grey'];
+    if (a.gmRolled) t.line = [[t.line[0], 'Rolled by the GM'].filter(Boolean).join(' · '), t.line[1]];
   }
   return t;
 }
-// one shot in the ROLLS list: a pending one this viewer answers carries the choice; a rolled one opens its roll card
+// ---- Dice on a ticket ----
+// A roll that lands while the page is open plays out: each die tumbles, then lands (a d10's 10 or 1 chains the next one),
+// then the total and the result stamp in. It only happens once, and not with Reduce motion (the dice are simply there).
+const MOTION_KEY = 'cpred_motion_v1';
+function motionReduced() {
+  try { if (localStorage.getItem(MOTION_KEY) === 'reduce') return true; } catch (_) { /* fine: no storage */ }
+  return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+const diceSeen = {};    // shot id -> parts that had dice when this page last saw it ('atk', 'def', 'dmg')
+const diceAnim = {};    // 'id:part' -> when its dice started rolling
+const luckPass = {};    // shot id -> when Luck tipped it over
+const DIE_ROLL = 520, DIE_STEP = 560, DIE_SPREAD = 240;
+// a roll's dice as faces: a d10 that chains (10 adds, 1 takes off) or damage d6s
+function diceFaces(part, d) {
+  const list = d && Array.isArray(d.dice) ? d.dice : [];
+  return list.map((n, i) => ({ face: Math.abs(Number(n) || 0), sign: part === 'dmg' || !i ? '' : n < 0 ? '−' : '+', sides: part === 'dmg' ? 6 : 10, first: !i }));
+}
+// when part's dice are all down, counted from start
+function diceLength(part, n) { return part === 'dmg' ? DIE_ROLL + Math.max(0, n - 1) * DIE_SPREAD + 80 : Math.max(0, n - 1) * DIE_STEP + DIE_ROLL + 80; }
+function diceEnd(id) {
+  let end = 0;
+  ['def', 'atk', 'dmg'].forEach(p => { const t = diceAnim[`${id}:${p}`], a = shotById[id]; if (t && a) end = Math.max(end, t + diceLength(p, diceFaces(p, p === 'atk' ? a.atkDice : p === 'def' ? a.defDice : a.dmgDice).length)); });
+  return end;
+}
+// the parts of a shot with dice on it now
+function diceParts(a) {
+  return [a.defDice && a.choice === 'dodge' ? 'def' : '', a.atkDice && a.status !== 'pending' && a.status !== 'roll' ? 'atk' : '', a.dmgDice ? 'dmg' : ''].filter(Boolean);
+}
+// dice that weren't there last time start rolling now (one after another: defence, attack, damage)
+function noteDice(a, animate) {
+  const before = diceSeen[a.id] || [], now = diceParts(a), t0 = Date.now();
+  let at = t0;
+  ['def', 'atk', 'dmg'].forEach(p => {
+    if (!now.includes(p) || before.includes(p)) return;
+    if (animate && !motionReduced()) { diceAnim[`${a.id}:${p}`] = at; at += diceLength(p, diceFaces(p, p === 'atk' ? a.atkDice : p === 'def' ? a.defDice : a.dmgDice).length); }
+  });
+  diceSeen[a.id] = now;
+  if (at > t0) startDiceTicker();
+}
+// one die's markup: data-roll-from / -until while it's in the air (the ticker spins it), then it lands
+function dieHtml(f, part, i, start) {
+  const look = f.sides === 6
+    ? (f.face === 6 ? 'bg-netred-crimson text-white border-netred-crimson' : 'bg-white text-netred-ink border-netred-ink dark:border-[#e9e9ec]')
+    : f.first && f.face === 10 ? 'bg-netred-crimson text-white border-netred-crimson'
+    : f.first && f.face === 1 ? 'bg-gray-200 text-netred-muted border-transparent' : 'bg-netred-border text-white border-transparent';
+  let timing = '';
+  if (start) {
+    const from = part === 'dmg' ? start : start + i * DIE_STEP, until = part === 'dmg' ? start + DIE_ROLL + i * DIE_SPREAD : from + DIE_ROLL;
+    if (Date.now() < until) timing = ` data-roll-from="${from}" data-roll-until="${until}" data-face="${f.face}" data-sides="${f.sides}"`;
+  }
+  return `${f.sign ? `<span class="text-[13px] font-black">${f.sign}</span>` : ''}<span class="inline-flex items-center justify-center w-[30px] h-[30px] box-border border-[1.5px] border-solid text-[15px] font-black ${look}"${timing}>${f.face}</span>`;
+}
+// something that shows once the dice are down: the total, the flag, the outcome (pre: what shows until then)
+function revealAttrs(id, pre) {
+  const end = diceEnd(id);
+  return end > Date.now() ? ` data-reveal-at="${end}"${pre != null ? ` data-pre="${escapeHtml(pre)}"` : ''}` : '';
+}
+// a ticket's row of dice: the label (what's added), the dice, any Luck, the total
+function diceRowHtml(a, part) {
+  const d = part === 'atk' ? a.atkDice : part === 'def' ? a.defDice : a.dmgDice, faces = diceFaces(part, d);
+  if (!faces.length) return '';
+  const start = diceAnim[`${a.id}:${part}`] || 0;
+  const luck = part === 'atk' ? a.atkLuck : part === 'def' ? a.defLuck : 0;
+  const total = part === 'atk' ? a.atkTotal : part === 'def' ? a.defTotal : a.dmgTotal;
+  const label = part === 'dmg' ? 'Damage' : part === 'def' ? `${a.melee ? 'Evade' : 'Dodge'} ${(a.defTotal ?? 0) - (Number(d.total) || 0) - (a.defLuck || 0)}` : `Attack ${a.atk}`;
+  const pass = luckPass[a.id] && Date.now() - luckPass[a.id] < 900 && luck ? ' motion-safe:animate-luck-pass' : '';
+  return `<div class="flex items-center gap-1.5 px-2 py-1.5 border-0 border-t border-solid ${part === 'dmg' ? 'border-gray-300' : 'border-netred-border'}${pass}">
+      <span class="text-[10px] font-black uppercase tracking-[.08em] text-netred-muted">${escapeHtml(label)}</span>
+      ${faces.map((f, i) => dieHtml(f, part, i, start)).join('')}
+      ${luck ? `<span class="text-[10px] font-black uppercase tracking-[.06em] bg-netred-crimson text-white px-1.5 py-[3px]${pass ? ' motion-safe:animate-die-rise' : ''}">+${luck} Luck</span>` : ''}
+      ${part === 'dmg' && a.crit ? `<span class="text-[10px] font-black uppercase tracking-[.08em] bg-netred-crimson text-white px-1.5 py-[3px]"${revealAttrs(a.id)}>Critical +5</span>` : ''}
+      <span class="ml-auto text-[13px] font-black text-netred-ink"${revealAttrs(a.id, '= …')}>= ${total ?? '—'}</span>
+    </div>`;
+}
+// spin the dice in the air, land them, and show what waited for them
+let diceTicker = null;
+function startDiceTicker() {
+  if (diceTicker) return;
+  diceTicker = setInterval(() => {
+    const now = Date.now();
+    let busy = false;
+    document.querySelectorAll('[data-roll-until]').forEach(el => {
+      const from = Number(el.dataset.rollFrom), until = Number(el.dataset.rollUntil);
+      if (now < from) { el.style.visibility = 'hidden'; busy = true; return; }
+      if (now < until) {
+        el.style.visibility = ''; el.classList.add('motion-safe:animate-die-tumble');
+        el.textContent = String(1 + Math.floor(Math.random() * (Number(el.dataset.sides) || 10)));
+        busy = true; return;
+      }
+      el.textContent = el.dataset.face; el.style.visibility = '';
+      el.classList.remove('motion-safe:animate-die-tumble'); el.classList.add('motion-safe:animate-die-land');
+      ['rollFrom', 'rollUntil', 'face', 'sides'].forEach(k => delete el.dataset[k]);
+    });
+    document.querySelectorAll('[data-reveal-at]').forEach(el => {
+      if (now < Number(el.dataset.revealAt)) {
+        busy = true;
+        if (el.dataset.pre != null) { if (!el.dataset.final) { el.dataset.final = el.textContent; el.textContent = el.dataset.pre; } }
+        else el.style.visibility = 'hidden';
+        return;
+      }
+      if (el.dataset.final != null) el.textContent = el.dataset.final;
+      el.style.visibility = ''; el.classList.add('motion-safe:animate-die-stamp');
+      ['revealAt', 'pre', 'final'].forEach(k => delete el.dataset[k]);
+    });
+    if (!busy) { clearInterval(diceTicker); diceTicker = null; }
+  }, 55);
+}
+// what a toast says waits for the dice to land
+function afterDice(id, fn) { const wait = Math.max(0, diceEnd(id) - Date.now()); if (wait) setTimeout(fn, wait); else fn(); }
+
+// ---- ROLL ATTACK / ROLL DAMAGE (the shooter's player), ROLL FOR THEM (the GM) ----
+async function rollShot(id) {
+  const a = shotById[id]; if (!a || app.rollShotBusy || app.cached) return;
+  app.rollShotBusy = true; syncShotTicket(id);
+  let data = null, error = null;
+  try { ({ data, error } = await app.client.rpc('campaign_attack_roll', { p_attack_id: id })); }
+  catch (e) { error = { message: String(e?.message || e) }; }
+  app.rollShotBusy = false;
+  if (error) { syncShotTicket(id); showToast(errText(error), true); return; }
+  Object.assign(a, data);
+  noteDice(a, true);
+  syncShotTicket(id);
+  shotsChanged();   // the shooter hears how it went once the dice are down (noteShots)
+}
+// redraw one ticket where it stands
+function syncShotTicket(id) {
+  const el = document.querySelector(`[data-ticket="${CSS.escape(id)}"]`), a = shotById[id];
+  if (!el || !a) return;
+  const focus = document.activeElement && el.contains(document.activeElement) ? document.activeElement.getAttribute('data-act') : '';
+  el.outerHTML = shotItemHtml(a);
+  if (focus) document.querySelector(`[data-ticket="${CSS.escape(id)}"] [data-act="${focus}"]`)?.focus();
+  startDiceTicker();
+}
+// ---- Luck, offered on the ticket when the roll fell short (and the viewer has enough to make it) ----
+const luckPick = {};   // 'id:side' -> points picked
+function luckShort(a) {
+  if (rollHost && rollHost.gm) return null;   // the GM's NPCs keep Luck on the roll card
+  if (volleyRow(a) || a.grapple || a.targetKind === 'cover' || a.atkTotal == null || a.defTotal == null) return null;
+  if (a.status === 'resolved' && !a.hit && a.iShoot && a.luckAtk > 0) { const n = a.defTotal - a.atkTotal + 1; if (n > 0 && n <= a.luckAtk) return { side: 'atk', n, have: a.luckAtk }; }
+  if ((a.status === 'damage' || (a.status === 'resolved' && a.hit)) && a.choice === 'dodge' && a.iDefend && a.luckDef > 0) {
+    const n = a.atkTotal - a.defTotal; if (n > 0 && n <= a.luckDef) return { side: 'def', n, have: a.luckDef };
+  }
+  return null;
+}
+function luckOfferHtml(a, s) {
+  const k = `${a.id}:${s.side}`, n = Math.min(s.have, Math.max(s.n, luckPick[k] || s.n)), off = app.luckBusy || app.cached ? ' disabled' : '';
+  const tick = 'w-8 border-0 bg-netred-ember text-white text-[15px] font-black cursor-pointer hover:bg-netred-crimson disabled:opacity-[.45] disabled:cursor-not-allowed disabled:hover:bg-netred-ember';
+  return `<div class="flex items-center gap-1.5 px-2 py-1.5 bg-netred-tint border-0 border-t border-solid border-gray-300"${revealAttrs(a.id)}>
+      <span class="flex-1 text-[11px] font-black uppercase tracking-[.06em] text-netred-crimson">Short by ${s.n}</span>
+      <button type="button" class="${tick}" data-act="luck-down" aria-label="Less Luck" onclick="pickTicketLuck('${escapeHtml(a.id)}', '${s.side}', -1)"${n <= s.n || off ? ' disabled' : ''}>−</button>
+      <span class="w-7 text-center text-[15px] font-black text-netred-ink" aria-live="polite">${n}</span>
+      <button type="button" class="${tick}" data-act="luck-up" aria-label="More Luck" onclick="pickTicketLuck('${escapeHtml(a.id)}', '${s.side}', 1)"${n >= s.have || off ? ' disabled' : ''}>+</button>
+      <button type="button" class="btn-red" data-act="luck-spend" onclick="spendTicketLuck('${escapeHtml(a.id)}', '${s.side}')"${off}>SPEND LUCK</button>
+    </div>`;
+}
+function pickTicketLuck(id, side, by) {
+  const a = shotById[id], s = a && luckShort(a); if (!s) return;
+  const k = `${id}:${side}`; luckPick[k] = Math.min(s.have, Math.max(s.n, (luckPick[k] || s.n) + by)); syncShotTicket(id);
+}
+async function spendTicketLuck(id, side) {
+  const a = shotById[id], s = a && luckShort(a); if (!s || app.luckBusy) return;
+  const n = Math.min(s.have, Math.max(s.n, luckPick[`${id}:${side}`] || s.n));
+  app.luckBusy = true; syncShotTicket(id);
+  let data = null, error = null;
+  try { ({ data, error } = await app.client.rpc('campaign_attack_luck', { p_attack_id: id, p_side: side, p_points: n })); }
+  catch (e) { error = { message: String(e?.message || e) }; }
+  app.luckBusy = false;
+  if (error) { syncShotTicket(id); showToast(errText(error), true); return; }
+  const b = data && data.attack ? data.attack : a, wasHit = !!a.hit;
+  Object.assign(a, b);
+  // it went the viewer's way: the dice row flashes and the new total stamps in
+  if ((side === 'atk' && !wasHit && a.hit) || (side === 'def' && wasHit && !a.hit)) luckPass[id] = Date.now();
+  delete luckPick[`${id}:${side}`];
+  noteDice(a, true);
+  syncShotTicket(id);
+  showToast(`Spent ${n} Luck (${data.luckLeft} left). ${shotResultText(a)}`);
+  if (rollHost && rollHost.attackChanged) await rollHost.attackChanged(a);
+  shotsChanged();
+}
+// the ticket's ROLL buttons: the shooter's own, or the GM's for them
+function rollButtonsHtml(a) {
+  const off = app.rollShotBusy || app.cached ? ' disabled' : '';
+  if (a.myRoll) return `<div class="px-2 pb-2"${revealAttrs(a.id)}><button type="button" class="btn-red w-full" data-act="roll" onclick="rollShot('${escapeHtml(a.id)}')"${off}>${a.status === 'damage' ? `ROLL DAMAGE${a.dmg ? ` · ${escapeHtml(String(a.dmg).toUpperCase())}` : ''}` : 'ROLL ATTACK'}</button></div>`;
+  if (a.forThem) return `<div class="px-2 pb-2"${revealAttrs(a.id)}><button type="button" class="btn-dark w-full" data-act="roll" onclick="rollShot('${escapeHtml(a.id)}')"${off}>ROLL FOR THEM</button></div>`;
+  return '';
+}
+
+// one shot in the ROLLS list: a pending one this viewer answers carries the choice; one with dice shows them; a rolled one
+// opens its roll card (the full arithmetic)
 function shotItemHtml(a) {
   shotById[a.id] = a;   // the roll card reads it from here
-  if (defending && a.id === defending.id) return ticketHtml(shotTicket(a), { pending: true, body: defendHtml(a), li: ' id="defendCard"' });
-  const click = a.status !== 'pending';
-  return ticketHtml(shotTicket(a), { pending: a.status === 'pending' && a.mine, click, li: click
+  const t = shotTicket(a), single = !volleyRow(a) && !a.grapple && a.targetKind !== 'cover';
+  const dice = single ? diceParts(a).map(p => diceRowHtml(a, p)).join('') : '';
+  const reveal = revealAttrs(a.id), scorePre = reveal ? String(t.score).replace(/^-?\d+/, '…') : null;
+  const s = single ? luckShort(a) : null;
+  const extra = (s ? luckOfferHtml(a, s) : '') + rollButtonsHtml(a);
+  if (defending && a.id === defending.id) return ticketHtml(t, { pending: true, dice, body: defendHtml(a), li: ' id="defendCard"', id: a.id });
+  const click = a.status !== 'pending' && a.status !== 'roll' && !(a.status === 'damage' && (a.myRoll || a.forThem)) && !s;
+  return ticketHtml(t, { pending: (a.status === 'pending' && a.mine) || a.myRoll, click, dice, body: extra, reveal, scorePre, id: a.id, li: click
     ? ` role="button" tabindex="0" aria-label="Roll details" onclick="openRollCard('${escapeHtml(a.id)}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openRollCard('${escapeHtml(a.id)}'); }"` : '' });
 }
 // a shot, a line at a time: who at whom, the weapon, the result, the attack roll, the defence roll, the damage, what it did
@@ -266,7 +466,11 @@ let defendShield = false, defendHuman = false;
 function noteShots(list) {
   (list || []).forEach(a => {
     shotById[a.id] = a;
-    if (shotsPrimed && a.byMe && a.status !== 'pending' && shotSeen[a.id] === 'pending') showToast(shotOutcomeText(a));
+    const was = shotSeen[a.id], waiting = s => s === 'pending' || s === 'roll' || s === 'damage';
+    noteDice(a, shotsPrimed);
+    if (shotsPrimed && a.byMe && waiting(was) && (a.status === 'resolved' || a.status === 'cancelled')) afterDice(a.id, () => showToast(shotOutcomeText(a)));
+    // the defender has answered: the shooter's player rolls
+    if (shotsPrimed && a.myRoll && a.status === 'roll' && was !== 'roll') showToast(`${a.target}: your roll.`);
     if (shotsPrimed && a.status === 'resolved' && shotSeen[a.id] !== 'resolved') shotLanded(a);
     // a new one to answer: say so (the ticket is at the top of ROLLS)
     if (shotsPrimed && a.mine && a.status === 'pending' && !(a.id in shotSeen)) showToast(`${a.attacker} ${a.melee ? 'attacks' : 'fires at'} ${a.target}: your call.`);
@@ -338,7 +542,12 @@ async function answerShot(choice, pick) {
     return;
   }
   a.mine = false; defending = null; defendShield = false; defendHuman = false;
-  if (data) { Object.assign(a, data); showToast(data.status === 'cancelled' ? `${data.attacker}'s shot fell through: ${data.note || ''}` : `${data.target}: ${shotResultText(data)}`); }
+  if (data) {
+    Object.assign(a, data); shotById[a.id] = a; noteDice(a, true);   // a dodge's dice roll out on the ticket
+    if (data.status === 'cancelled') showToast(`${data.attacker}'s shot fell through: ${data.note || ''}`);
+    else if (data.status === 'roll') showToast(`Waiting for ${data.attacker}'s roll.`);
+    else afterDice(a.id, () => showToast(`${data.target}: ${shotResultText(data)}`));
+  }
   shotsChanged();
 }
 
@@ -1284,6 +1493,7 @@ async function mapWeaponAmmo(tokenId, index, action, target, ammo, mode) {
   }
   mapWeaponHost.redraw();
   if (data.area) showToast(areaOutcomeText(data));
+  else if (shot && shot.status === 'roll') showToast(shot.myRoll ? 'Your roll.' : `Waiting for ${shot.attacker}.`);
   else if (shot) showToast(shot.status === 'pending' ? `${({ head: 'Aimed at the head. ', leg: 'Aimed at a leg. ', item: 'Aimed at what they hold. ' })[shot.aim] || ''}Waiting for ${mapWeaponHost.waitingFor(shot)}.` : shotOutcomeText(shot));
   else if (data.msg) showToast(data.msg);
   if (data.changed || shot) mapWeaponHost.changed(shot);
@@ -1313,13 +1523,14 @@ function initiativeHtml() {
     const kind = e.mine ? 'You' : e.kind === 'pc' ? 'Player' : 'NPC';
     const how = rolled && (gm || e.mine) ? ` · INIT ${e.base} + ${shotDice(e.dice)}` : '';
     const roll = !rolled && (gm || e.mine)
-      ? `<button type="button" class="${gm ? 'btn-outline' : 'btn-red'} px-2 py-[3px] text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="initAct('roll', '${escapeHtml(e.token)}')" ${busy ? 'disabled' : ''}>ROLL</button>` : '';
-    return `<li class="flex items-center gap-2 py-1.5 px-1.5${cur ? ' bg-netred-tint shadow-[inset_3px_0_0_#b20000]' : ''}${e.token === wrapAt ? ' !border-t-2 !border-netred-crimson' : ''}"${cur ? ' aria-current="true"' : ''}>
+      ? `<button type="button" class="${gm ? 'btn-outline' : 'btn-red'} px-2 text-[10px] disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="initAct('roll', '${escapeHtml(e.token)}')" ${busy ? 'disabled' : ''}>ROLL</button>` : '';
+    // one line a row: the name, then whose it is (and how it was rolled), the roll on the right
+    return `<li class="flex items-center gap-2 py-1 px-1.5 min-h-[26px]${cur ? ' bg-netred-tint shadow-[inset_3px_0_0_#b20000]' : ''}${e.token === wrapAt ? ' !border-t-2 !border-netred-crimson' : ''}"${cur ? ' aria-current="true"' : ''}>
         <span class="w-3 text-netred-crimson text-[11px] font-black" aria-hidden="true">${cur ? '&#9654;' : ''}</span>
-        <span class="flex-1 min-w-0"><span class="block text-[12px] font-black uppercase truncate">${escapeHtml(e.name)}${e.hidden ? ' <span class="text-netred-muted">· hidden</span>' : ''}</span>
-        <span class="block text-[11px] text-netred-muted">${kind}${how}</span></span>
+        <span class="flex-1 min-w-0 flex items-baseline gap-1.5"><span class="shrink-0 max-w-[60%] truncate text-[12px] font-black uppercase">${escapeHtml(e.name)}</span>
+        <span class="min-w-0 truncate text-[10px] text-netred-muted">${kind}${e.hidden ? ' · hidden' : ''}${how}</span></span>
         ${roll}
-        <span class="w-8 text-right text-[16px] font-black ${rolled ? 'text-netred-crimson' : 'text-netred-muted'}">${rolled ? e.total : '\u2014'}</span>
+        <span class="w-7 text-right text-[14px] font-black ${rolled ? 'text-netred-crimson' : 'text-netred-muted'}">${rolled ? e.total : '\u2014'}</span>
       </li>`;
   }).join('');
   const anyRolled = list.some(e => e.total != null), npcsLeft = list.some(e => e.kind === 'npc' && e.total == null);
@@ -1479,7 +1690,7 @@ function rollsListHtml(shots, rolls) {
   // the one this viewer answers comes first, even from another live map
   if (defending) { const i = items.findIndex(x => x.shot && x.shot.id === defending.id); items.unshift(i >= 0 ? items.splice(i, 1)[0] : { shot: defending }); }
   if (!items.length) return '<p class="empty-note">None yet.</p>';
-  return `<ul class="m-0 p-0 list-none h-[300px] overflow-y-auto pr-1 flex flex-col gap-2" data-scroll="rolls">${items.map(x => x.shot ? shotItemHtml(x.shot) : rollItemHtml(x.roll)).join('')}</ul>`;
+  return `<ul class="m-0 p-0 list-none h-[560px] overflow-y-auto pr-1 flex flex-col gap-2" data-scroll="rolls">${items.map(x => x.shot ? shotItemHtml(x.shot) : rollItemHtml(x.roll)).join('')}</ul>`;
 }
 // someone on fire (Incendiary): BURN takes 2 HP off (the GM runs the turns), PUT OUT ends it
 function burningHtml(tokenId) {
