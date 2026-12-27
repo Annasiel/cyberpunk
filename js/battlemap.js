@@ -142,10 +142,10 @@ function shotLinesHtml(a) {
     ? `<div class="text-[11px] font-black uppercase tracking-wider text-netred-muted">${a.mine ? 'Your call' : 'Waiting'}</div>`
     : volleyRow(a)
     ? `<div class="text-[12px] font-black uppercase ${a.hit ? 'text-netred-crimson' : 'text-netred-muted'}">${a.hit ? 'ON TARGET' : 'MISS'} <span class="font-bold">${a.atkTotal} vs DV ${a.dv ?? 13} · ${a.targetKind === 'place' ? 'PLACED BY THE GM' : 'NO ONE CAUGHT'}</span></div>
-       <div class="text-[11px] text-netred-muted">ATK ${a.atk} + ${shotDice(a.atkDice)}</div>${a.dmgTotal != null && (a.hit || a.area === 'blast') ? `
+       <div class="text-[11px] text-netred-muted">ATK ${a.atk} + ${shotDice(a.atkDice)}${a.smoke ? ' · SMOKE −4' : ''}</div>${a.dmgTotal != null && (a.hit || a.area === 'blast') ? `
        <div class="text-[11px] text-netred-muted">DMG ${(a.dmgDice && a.dmgDice.dice || []).join(' + ')} = ${a.dmgTotal}</div>` : ''}${a.targetKind === 'place' && a.note ? `<div class="text-[11px] text-netred-muted">${escapeHtml(a.note)}</div>` : ''}${coverHitsText(a) ? `<div class="text-[11px] font-bold text-netred-ink">${escapeHtml(coverHitsText(a).toUpperCase())}</div>` : ''}`
     : `<div class="text-[12px] font-black uppercase ${a.hit ? 'text-netred-crimson' : 'text-netred-muted'}">${a.hit ? 'HIT' : 'MISS'} <span class="font-bold">${a.area === 'blast' && a.defTotal == null ? 'IN THE BLAST' : `${a.atkTotal} vs ${defenceWord(a)} ${a.defTotal}`}${a.rangeM != null ? ` · ${a.rangeM} M` : ''}</span></div>
-       <div class="text-[11px] text-netred-muted">ATK ${a.atk} + ${shotDice(a.atkDice)}${a.atkLuck ? ` + LUCK ${a.atkLuck}` : ''}</div>${a.choice === 'dodge' && a.defDice ? `
+       <div class="text-[11px] text-netred-muted">ATK ${a.atk} + ${shotDice(a.atkDice)}${a.atkLuck ? ` + LUCK ${a.atkLuck}` : ''}${a.smoke ? ' · SMOKE −4' : ''}</div>${a.choice === 'dodge' && a.defDice ? `
        <div class="text-[11px] text-netred-muted">${defenceWord(a)} ${a.defTotal - (Number(a.defDice.total) || 0) - (a.defLuck || 0)} + ${shotDice(a.defDice)}${a.defLuck ? ` + LUCK ${a.defLuck}` : ''}</div>` : ''}${a.resist ? '' : shotDamageHtml(a)}${ammoOutcomeText(a) ? `<div class="text-[11px] font-bold ${a.ignited || (a.resist && !a.resist.ok) ? 'text-netred-crimson' : 'text-netred-ink'}">${escapeHtml(ammoOutcomeText(a))}</div>` : ''}`;
   return head + res;
 }
@@ -232,7 +232,7 @@ const Battlemap = (() => {
     if (!d.cells || typeof d.cells !== 'object' || Array.isArray(d.cells)) d.cells = {};
     ['shapes', 'labels', 'tokens'].forEach(k => { if (!Array.isArray(d[k])) d[k] = []; });
     if (!d.playerPos || typeof d.playerPos !== 'object' || Array.isArray(d.playerPos)) d.playerPos = {};
-    ['coverHp', 'coverDmg', 'burning', 'conditions', 'heights', 'playerElev', 'cellZ'].forEach(k => { if (!d[k] || typeof d[k] !== 'object' || Array.isArray(d[k])) d[k] = {}; });
+    ['coverHp', 'coverDmg', 'burning', 'conditions', 'heights', 'playerElev', 'cellZ', 'smoke'].forEach(k => { if (!d[k] || typeof d[k] !== 'object' || Array.isArray(d[k])) d[k] = {}; });
     return d;
   }
   function posOf(t, playerPos) {
@@ -316,6 +316,25 @@ const Battlemap = (() => {
   // the first square that blocks the line from a to b ({ x, y }, with z: eye height in metres): { k, kind: wall | terrain | cover, t } or null.
   // Walls always block; raised ground blocks a line that passes below its top; cover (1 m tall) a line no higher than 1 m above its ground.
   // strict (area attacks): cover next to a blocks too; a single shot fires over cover right beside the shooter
+  // ---- Smoke (the server's smoke_on_line works the same way) ----
+  // d.smoke: { id: { x, y, z, on, at } } — a 5 x 5 square cloud around x,y, from the ground z up 4 m.
+  // a, b: { x, y, z } (z in metres, as eyeOf gives). True when the line goes into, out of or through a cloud that's on.
+  const SMOKE_REACH = 2, SMOKE_TALL = 4;
+  function smokeClouds(d) { return Object.entries((d && d.smoke && typeof d.smoke === 'object' && !Array.isArray(d.smoke)) ? d.smoke : {}).filter(([, c]) => c && c.on === true).map(([id, c]) => ({ id, x: Math.round(Number(c.x) || 0), y: Math.round(Number(c.y) || 0), z: Math.round(Number(c.z) || 0) })); }
+  function smokeOnLine(d, a, b) {
+    const e = 0.001, p0 = [a.x + .5, a.y + .5, a.z], dd = [b.x - a.x, b.y - a.y, b.z - a.z];
+    return smokeClouds(d).some(c => {
+      const lo = [c.x - SMOKE_REACH + e, c.y - SMOKE_REACH + e, c.z + e], hi = [c.x + SMOKE_REACH + 1 - e, c.y + SMOKE_REACH + 1 - e, c.z + SMOKE_TALL - e];
+      let t0 = 0, t1 = 1;
+      for (let i = 0; i < 3; i++) {
+        if (Math.abs(dd[i]) < 1e-9) { if (p0[i] < lo[i] || p0[i] > hi[i]) return false; continue; }
+        const ta = (lo[i] - p0[i]) / dd[i], tb = (hi[i] - p0[i]) / dd[i];
+        t0 = Math.max(t0, Math.min(ta, tb)); t1 = Math.min(t1, Math.max(ta, tb));
+        if (t0 > t1) return false;
+      }
+      return true;
+    });
+  }
   function losBlock(d, a, b, strict) {
     const za = a.z != null ? a.z : groundAt(d, a) + 1, zb = b.z != null ? b.z : groundAt(d, b) + 1;
     // squares to check: those with walls, cover or a height set; below 0 m every square counts (its ground is in the way)
@@ -493,8 +512,7 @@ const Battlemap = (() => {
         if (Number(info.hpMax) > 0) pct = Math.max(0, Math.min(1, (Number(info.hp) || 0) / Number(info.hpMax)));
         else if (info.hpState && info.hpState in STATE_PCT) pct = STATE_PCT[info.hpState];
         const down = pct === 0;
-        out.push(`<g data-token="${esc(t.id)}" class="bm-token${on ? ' is-sel' : ''}${t.hidden ? ' is-hidden' : ''}${info.mine ? ' is-mine' : ''}${down ? ' is-down' : ''}${o.canMove(t) ? ' can-move' : ''}${tool === 'target' && o.canTarget(t) ? ' can-target' : ''}">
-          <title>${esc(name)}${Number(info.hpMax) > 0 ? ` · ${Number(info.hp) || 0}/${Number(info.hpMax)} HP` : ''}${t.hidden ? ' · hidden from players' : ''}</title>
+        out.push(`<g data-token="${esc(t.id)}" role="img" aria-label="${esc(name)}${Number(info.hpMax) > 0 ? ` · ${Number(info.hp) || 0}/${Number(info.hpMax)} HP` : ''}${t.hidden ? ' · hidden from players' : ''}" class="bm-token${on ? ' is-sel' : ''}${t.hidden ? ' is-hidden' : ''}${info.mine ? ' is-mine' : ''}${down ? ' is-down' : ''}${o.canMove(t) ? ' can-move' : ''}${tool === 'target' && o.canTarget(t) ? ' can-target' : ''}">
           ${on ? shapeSvg(t.shape || defaultShape(t.kind), cx, cy, r + 2, 'class="bm-ring"') : ''}
           ${shapeSvg(t.shape || defaultShape(t.kind), cx, cy, r, `fill="${col}" class="bm-tok-body${col === COLORS.black ? ' is-black' : ''}"`)}
           <text x="${cx}" y="${cy}" class="bm-tok-text" dominant-baseline="central" text-anchor="middle" font-size="${Math.max(9, cell * .36)}">${esc(initials(name))}</text>
@@ -531,6 +549,16 @@ const Battlemap = (() => {
       [...levels.keys()].sort((a, b) => a - b).forEach(z => {
         const L = levels.get(z), op = levelOpacity(z, vz);
         out.push(`<g data-level="${z}" class="bm-level"${op < 1 ? ` opacity="${op}"` : ''}>${L.out.join('')}${L.bars.join('')}</g>`);
+      });
+      // smoke clouds: a grey haze over their 5 x 5 squares (cut at the map's edge), dimmed like the level they sit on
+      smokeClouds(data).forEach(c => {
+        const x0 = Math.max(0, c.x - SMOKE_REACH), y0 = Math.max(0, c.y - SMOKE_REACH), x1 = Math.min(data.cols, c.x + SMOKE_REACH + 1), y1 = Math.min(data.rows, c.y + SMOKE_REACH + 1);
+        if (x1 <= x0 || y1 <= y0) return;
+        const op = levelOpacity(c.z, vz), tw = Math.max(40, cell * 1.5), th = Math.max(12, cell * .36);
+        out.push(`<g data-smoke="${esc(c.id)}" class="pointer-events-none"${op < 1 ? ` opacity="${op}"` : ''}><title>Smoke: −4 to attacks into, out of or through it (1 minute)</title>`
+          + `<rect x="${x0 * cell}" y="${y0 * cell}" width="${(x1 - x0) * cell}" height="${(y1 - y0) * cell}" class="fill-[#6b6b75] [fill-opacity:.42] stroke-[#3f3f46] [stroke-width:2] [stroke-dasharray:6_4]"/>`
+          + `<rect x="${x0 * cell + 3}" y="${y0 * cell + 3}" width="${tw.toFixed(1)}" height="${th.toFixed(1)}" class="fill-[#3f3f46]"/>`
+          + `<text x="${(x0 * cell + 3 + tw / 2).toFixed(1)}" y="${(y0 * cell + 3 + th / 2 + .5).toFixed(1)}" dominant-baseline="central" text-anchor="middle" font-size="${(th * .66).toFixed(1)}" class="fill-white font-mono font-black">SMOKE</text></g>`);
       });
       if (drag && drag.kind === 'rect') {
         const a = drag.a, b = drag.b, x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
@@ -802,7 +830,7 @@ const Battlemap = (() => {
       }
     };
   }
-  return { create, normalize, posOf, distance, losBlock, areaOf, dirTo, groundAt, cellBase, elevOf, eyeOf, dist3, levelOpacity, COLORS, SHAPES, defaultShape, uid, initials, COVER_TYPES, COVER_DEFAULT, coverState, coverId };
+  return { create, normalize, posOf, distance, losBlock, smokeOnLine, smokeClouds, SMOKE_REACH, areaOf, dirTo, groundAt, cellBase, elevOf, eyeOf, dist3, levelOpacity, COLORS, SHAPES, defaultShape, uid, initials, COVER_TYPES, COVER_DEFAULT, coverState, coverId };
 })();
 
 // ---- The map weapon card (the same in both portals) ----
@@ -934,15 +962,17 @@ function aimRangeText(e) {
   const m = 2 * Battlemap.dist3(fe, te), dz = te.z - fe.z;
   const updown = dz > 0 ? ` · ${dz} M UP` : dz < 0 ? ` · ${-dz} M DOWN` : '';
   const blocked = b => `${m} M${updown} · ${b.kind === 'wall' ? 'NO LINE OF SIGHT' : b.kind === 'terrain' ? 'HIGHER GROUND IN THE WAY' : 'BEHIND COVER'}`;
+  // smoke into, out of or through: -4 (not with low-light / IR / UV eyes or an IR scope)
+  const smoke = (a, b) => !w.seesSmoke && !w.melee && Battlemap.smokeOnLine(data, a, b) ? ' · SMOKE −4' : '';
   if (aim.area) {
     const A = Battlemap.areaOf(data, aim.area, from, p, shooter.id), caught = `${A.tokens.length} CAUGHT`;
-    if (aim.area === 'shell') return `SHELLS · DV 13 · ${caught}`;
+    if (aim.area === 'shell') { const [dx, dy] = Battlemap.dirTo(from, p); return `SHELLS · DV 13${smoke(fe, { x: from.x + 2 * dx, y: from.y + 2 * dy, z: fe.z })} · ${caught}`; }
     const ground = { x: p.x, y: p.y, z: Battlemap.groundAt(data, p) + 1 }, mb = 2 * Battlemap.dist3({ x: fe.x, y: fe.y, z: fe.z - 1 }, { x: p.x, y: p.y, z: ground.z - 1 });
     const b = Battlemap.losBlock(data, fe, ground);
     const ud = ground.z - fe.z > 0 ? ` · ${ground.z - fe.z} M UP` : ground.z - fe.z < 0 ? ` · ${fe.z - ground.z} M DOWN` : '';
     if (b) return `${mb} M${ud} · ${b.kind === 'wall' ? 'NO LINE OF SIGHT' : b.kind === 'terrain' ? 'HIGHER GROUND IN THE WAY' : 'BEHIND COVER'}`;
     const dvb = w.table ? window.CPCombat.singleDv(w.table, mb) : null;
-    return dvb == null ? `${mb} M${ud} · ${w.table ? 'OUT OF RANGE' : 'NO RANGE TABLE'}` : `${mb} M${ud} · DV ${dvb} · ${caught}`;
+    return dvb == null ? `${mb} M${ud} · ${w.table ? 'OUT OF RANGE' : 'NO RANGE TABLE'}` : `${mb} M${ud} · DV ${dvb}${smoke(fe, ground)} · ${caught}`;
   }
   const blk = Battlemap.losBlock(data, fe, te);
   if (blk) return blocked(blk);
@@ -950,7 +980,7 @@ function aimRangeText(e) {
   const C = window.CPCombat;
   if (w.auto ? !w.autoType : !w.table) return `${m} M${updown} · NO RANGE TABLE`;
   const dv = w.auto ? C.autofireDv(w.autoType, m) : C.singleDv(w.table, m);
-  return dv == null ? `${m} M${updown} · OUT OF RANGE` : `${m} M${updown} · DV ${dv}${!w.auto && m >= 51 && w.atkFar ? ` · +${w.atkFar} ATK` : ''}`;
+  return dv == null ? `${m} M${updown} · OUT OF RANGE` : `${m} M${updown} · DV ${dv}${!w.auto && m >= 51 && w.atkFar ? ` · +${w.atkFar} ATK` : ''}${smoke(fe, te)}`;
 }
 // leave aiming; keepTool: the caller is switching to another tool itself
 function stopMapAim(keepTool) {
@@ -1044,7 +1074,7 @@ function initiativeHtml() {
     const kind = e.mine ? 'You' : e.kind === 'pc' ? 'Player' : 'NPC';
     const how = rolled && (gm || e.mine) ? ` · INIT ${e.base} + ${shotDice(e.dice)}` : '';
     const roll = !rolled && (gm || e.mine)
-      ? `<button type="button" class="${gm ? 'btn-outline' : 'btn-red'} px-2 py-[3px] text-[11px]" onclick="initAct('roll', '${escapeHtml(e.token)}')" ${busy ? 'disabled' : ''}>ROLL</button>` : '';
+      ? `<button type="button" class="${gm ? 'btn-outline' : 'btn-red'} px-2 py-[3px] text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="initAct('roll', '${escapeHtml(e.token)}')" ${busy ? 'disabled' : ''}>ROLL</button>` : '';
     return `<li class="flex items-center gap-2 py-1.5 px-1.5${cur ? ' bg-netred-tint shadow-[inset_3px_0_0_#b20000]' : ''}${e.token === wrapAt ? ' !border-t-2 !border-netred-crimson' : ''}"${cur ? ' aria-current="true"' : ''}>
         <span class="w-3 text-netred-crimson text-[11px] font-black" aria-hidden="true">${cur ? '&#9654;' : ''}</span>
         <span class="flex-1 min-w-0"><span class="block text-[12px] font-black uppercase truncate">${escapeHtml(e.name)}${e.hidden ? ' <span class="text-netred-muted">· hidden</span>' : ''}</span>
@@ -1054,7 +1084,7 @@ function initiativeHtml() {
       </li>`;
   }).join('');
   const anyRolled = list.some(e => e.total != null), npcsLeft = list.some(e => e.kind === 'npc' && e.total == null);
-  const btn = (cls, action, label, on) => `<button type="button" class="${cls} flex-1" onclick="initAct('${action}')" ${busy || !on ? 'disabled' : ''}>${label}</button>`;
+  const btn = (cls, action, label, on) => `<button type="button" class="${cls} flex-1 disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="initAct('${action}')" ${busy || !on ? 'disabled' : ''}>${label}</button>`;
   return `<ul class="m-0 p-0 list-none divide-y divide-gray-300 h-[236px] overflow-y-auto pr-1" data-scroll="init:${escapeHtml(init.current || '')}">${rows}</ul>${gm ? `
     <div class="flex gap-1.5 pt-2 border-0 border-t border-solid border-gray-300">${btn('btn-outline', 'back', 'BACK', anyRolled)}${btn('btn-red', 'next', 'NEXT', anyRolled)}</div>
     <div class="flex gap-1.5">${btn('btn-outline', 'roll_npcs', 'ROLL NPCS', npcsLeft)}${btn('btn-outline', 'clear', 'CLEAR', anyRolled)}</div>` : ''}`;
@@ -1314,7 +1344,7 @@ async function mapCondition(tokenId, action, key) {
 // a Mortally Wounded character or NPC: the Death Save button
 function deathSaveHtml(tokenId, hp, hpMax) {
   if (!(Number(hpMax) > 0) || Number(hp) > 0) return '';
-  return `<button type="button" class="btn-red w-full" onclick="mapDeathSave('${escapeHtml(tokenId)}')" ${app.rollBusy || app.cached ? 'disabled' : ''}>DEATH SAVE</button>`;
+  return `<button type="button" class="btn-red w-full disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapDeathSave('${escapeHtml(tokenId)}')" ${app.rollBusy || app.cached ? 'disabled' : ''}>DEATH SAVE</button>`;
 }
 async function mapDeathSave(tokenId) {
   if (!rollHost || app.rollBusy || app.cached) return;

@@ -991,7 +991,30 @@
       }
       // a missed explosive waits on the GM, whatever is selected: first in the panel
       const toPlace = ((app.mapAttacks || {})[m.id] || []).filter(a => a.placing);
+      // smoke on the map: the GM clears each cloud when its minute is up
+      const clouds = Battlemap.smokeClouds(m.data);
+      if (clouds.length) el.insertAdjacentHTML('afterbegin', panel(`SMOKE <b>${clouds.length}</b>`, smokeListHtml(clouds)));
       if (toPlace.length) el.insertAdjacentHTML('afterbegin', toPlace.map(a => panel('MISSED EXPLOSIVE', placeBlastHtml(a))).join(''));
+    }
+    function smokeListHtml(clouds) {
+      const off = app.rollBusy ? 'disabled' : '';
+      return `<div class="grid">${clouds.map(c => `<div class="flex items-center justify-between gap-1.5 py-1 border-0 border-b border-solid border-gray-300 last:border-b-0">
+          <span class="text-[12px] font-black uppercase text-netred-ink">Cloud at ${c.x + 1}, ${c.y + 1}${c.z ? ` · ${c.z} M` : ''} <em class="not-italic font-bold text-netred-muted">· 1 min</em></span>
+          <button type="button" class="btn-remove-x disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapSmokeClear('${escapeHtml(c.id)}')" aria-label="Clear the smoke at ${c.x + 1}, ${c.y + 1}" ${off}>×</button>
+        </div>`).join('')}</div>`;
+    }
+    async function mapSmokeClear(key) {
+      const m = currentMap(); if (!m || app.rollBusy) return;
+      app.rollBusy = true;
+      let data = null, error = null;
+      try { ({ data, error } = await gmPingAfter(app.client.rpc('campaign_smoke_clear', { p_campaign_id: app.selectedId, p_map_id: m.id, p_key: key }))); }
+      catch (e) { error = { message: String(e?.message || e) }; }
+      app.rollBusy = false;
+      if (error) { showToast(errText(error), true); renderMapSide(); return; }
+      m.data.smoke = data || {};
+      if (app.bm && !app.bm.busy()) app.bm.setData(m.data);
+      renderMapSide();
+      showToast('Smoke cleared.');
     }
     // the left column: the initiative order, then the shots on this map
     function renderMapLeft() {
@@ -1069,7 +1092,8 @@
         app.mapAttacks[m.id] = list.concat((app.mapAttacks[m.id] || []).map(a => a.id === (data.attack && data.attack.id) ? data.attack : a));
         const hit = [...new Set(list.filter(a => a.targetKind === 'npc' && a.targetRef && a.status === 'resolved').map(a => a.targetRef))];
         if (hit.length) await refreshNpcRows(hit);
-        if (data.coverDmg && Object.keys(data.coverDmg).length) { m.data.coverDmg = Object.assign({}, m.data.coverDmg || {}, data.coverDmg); if (app.bm && !app.bm.busy()) app.bm.setData(m.data); }
+        if (data.smoke) m.data.smoke = data.smoke;
+        if ((data.coverDmg && Object.keys(data.coverDmg).length) || data.smoke) { m.data.coverDmg = Object.assign({}, m.data.coverDmg || {}, data.coverDmg || {}); if (app.bm && !app.bm.busy()) app.bm.setData(m.data); }
         if (app.bm && !app.bm.busy()) app.bm.render();
         renderMapSide();
       },
@@ -1105,10 +1129,12 @@
           app.mapAttacks[x.m.id] = list.concat(app.mapAttacks[x.m.id] || []);
           const hit = list.filter(a => a.targetKind === 'npc' && a.targetRef && a.status === 'resolved').map(a => a.targetRef);
           if (hit.length) await refreshNpcRows([...new Set(hit)]);
-          if (data.coverDmg && Object.keys(data.coverDmg).length) {
-            x.m.data.coverDmg = Object.assign({}, x.m.data.coverDmg || {}, data.coverDmg);
+          if (data.smoke) x.m.data.smoke = data.smoke;   // a smoke grenade's cloud
+          if ((data.coverDmg && Object.keys(data.coverDmg).length) || data.smoke) {
+            x.m.data.coverDmg = Object.assign({}, x.m.data.coverDmg || {}, data.coverDmg || {});
             if (app.bm && !app.bm.busy()) app.bm.setData(x.m.data);
           }
+          if (data.smoke) renderMapSide();
           return;
         }
         const shot = data.attack;
@@ -1145,6 +1171,7 @@
       m.data.burning = row.data.burning;   // who's on fire (the server sets it)
       m.data.conditions = row.data.conditions;   // Prone, Unconscious, minute-long injuries (the server sets them too)
       m.data.playerElev = row.data.playerElev;   // the heights players set for their own characters
+      m.data.smoke = row.data.smoke;   // smoke clouds (the server puts them there)
       if (app.bm && app.bmFor === m.id) app.bm.setData(m.data);
     }
     function mapSelectToken(id) { if (app.bm) app.bm.select({ type: 'token', id }); }
@@ -1294,7 +1321,7 @@
         (data || []).forEach(row => {
           const m = findItem(row.id); if (!m || !row.data) return;
           // players' moves (playerPos) and weapon picks (weaponPick): take the newer entry per token
-          ['playerPos', 'weaponPick', 'coverDmg', 'conditions', 'playerElev', 'burning'].forEach(key => {
+          ['playerPos', 'weaponPick', 'coverDmg', 'conditions', 'playerElev', 'burning', 'smoke'].forEach(key => {
             const remote = row.data[key];
             if (!remote || typeof remote !== 'object') return;
             m.data[key] = m.data[key] && typeof m.data[key] === 'object' ? m.data[key] : {};
@@ -2171,7 +2198,7 @@
       if (!w || typeof w !== 'object') return;
       if (Array.isArray(w.attachments)) w.attachments = w.attachments.filter(x => C.attachmentsFor(w.type, w.exotic).some(a => a.id === x.id));
       const fc = C.weaponCombat(w, w.linked === true);
-      w.combat = { table: fc.table, atk: fc.atk, atkFar: fc.atkFar, autoType: fc.autoType, dmg: C.attachmentDamage(w, w.damage) };
+      w.combat = { table: fc.table, atk: fc.atk, atkFar: fc.atkFar, seeThrough: fc.seeThrough, autoType: fc.autoType, dmg: C.attachmentDamage(w, w.damage) };
     }
     function npcWeaponEdit(i, change) {
       const it = findItem(app.editingId), w = it?.data.weapons?.[i]; if (!w) return;

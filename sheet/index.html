@@ -5904,6 +5904,7 @@
           return {
             table: fc.table,       // the range table its Single Shots use (map range DVs)
             atkFar: fc.atkFar,     // + this at 51 m/yds or further (Single Shot / Aimed Shot)
+            seeThrough: fc.seeThrough,   // an Infrared Nightvision Scope: no smoke penalty
             autoType: hasMultiplier(mode) ? modeAutoType(w, mode) : null,
             name: String(w.name || '').trim().slice(0, 80) || 'Weapon',
             melee: meleeKind(mode.skillId),   // melee weapons and Martial Arts count half the target's SP; Brawling doesn't
@@ -5962,6 +5963,10 @@
             .map(([name, id]) => [name, Number.parseInt(document.getElementById(`skillBase_${id}`)?.textContent || '', 10) || 0])),
           // Smart ammo's second try needs a Targeting Scope in the cybereyes
           targetingScope: [...document.querySelectorAll('.cyberware-block .cw-select')].some(sel => sel.value && (findCustomCwByName(sel.value)?.baselineName || sel.value) === 'Targeting Scope'),
+          // Low Light/IR/UV in the cybereyes, or in equipped Smart Glasses or lenses: smoke doesn't hurt this character's attacks
+          lowLight: [...document.querySelectorAll('.cyberware-block .cw-select')].some(sel => sel.value && (findCustomCwByName(sel.value)?.baselineName || sel.value) === 'Low Light/IR/UV')
+            || (Array.isArray(state.cybergear) ? state.cybergear : []).some(e => e && e.equipped
+              && [...(Array.isArray(e.options) ? e.options : []), ...(Array.isArray(e.secondaryOptions) ? e.secondaryOptions : [])].some(o => o && (findCustomCwByName(o)?.baselineName || o) === 'Low Light/IR/UV')),
           // the SP a hit meets per location: the higher of worn and cyberware armour, and which one that is (it's the one that wears down)
           sp: (() => {
             const cwArmor = computeCwArmor();

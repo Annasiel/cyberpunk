@@ -177,7 +177,8 @@ function weaponCombat(w, linked) {
   const cyc = cyclic && (CYCLIC_CHOICES.find(c => c[0] === cyclic.choice) || CYCLIC_CHOICES[0]);
   const autoType = cyc ? cyc[0] : grant ? grant.rules.grantsAuto : (t ? t.auto : null);
   const autoMult = cyc ? cyc[1] : grant ? (w.quality === 'excellent' ? 4 : 3) : null;
-  return { table, atk, atkFar: has('sniping_scope') ? 1 : 0, autoType, autoMult, grantsAuto: Boolean(grant) };
+  // seeThrough: an Infrared Nightvision Scope (no smoke or darkness penalty)
+  return { table, atk, atkFar: has('sniping_scope') ? 1 : 0, seeThrough: has('ir_scope'), autoType, autoMult, grantsAuto: Boolean(grant) };
 }
 
 // damage dice the attachments add (+1d6 each, up to the attachment's maximum number of dice)

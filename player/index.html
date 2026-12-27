@@ -590,8 +590,9 @@
         if (data.area) {
           // an area attack: every row, and the cover it damaged, shown at once (the server's copy comes with the next load)
           map.attacks = (Array.isArray(data.attacks) ? data.attacks : []).concat(Array.isArray(map.attacks) ? map.attacks : []);
-          if (data.coverDmg && Object.keys(data.coverDmg).length) {
-            map.coverDmg = Object.assign({}, map.coverDmg || {}, data.coverDmg);
+          if (data.smoke) map.smoke = data.smoke;   // a smoke grenade's cloud
+          if ((data.coverDmg && Object.keys(data.coverDmg).length) || data.smoke) {
+            map.coverDmg = Object.assign({}, map.coverDmg || {}, data.coverDmg || {});
             if (app.bm && app.bmFor === map.id) app.bm.setData(map);
           }
           return;
