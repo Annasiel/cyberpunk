@@ -129,6 +129,22 @@
     </div>
   </div>
 
+  <!-- Library: Edit Weapon (weapons.js, the same popup as the character sheet's) -->
+  <div id="weaponModal" class="fixed inset-0 z-[60] hidden bg-black/70 flex items-center justify-center p-4"></div>
+
+  <!-- Library: give a weapon to an NPC or a player -->
+  <div id="giveModal" class="item-modal hidden" role="dialog" aria-modal="true" aria-labelledby="giveTitle" onclick="if (event.target === this) closeGive()">
+    <div class="red-box w-full max-w-md shadow-[8px_8px_0_rgba(0,0,0,0.6)]">
+      <div class="section-bar">
+        <div class="section-bar-title"><span id="giveTitle">GIVE</span></div>
+        <div class="section-bar-meta">
+          <button type="button" onclick="closeGive()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember">DONE</button>
+        </div>
+      </div>
+      <div id="giveBody" class="p-3 space-y-2"></div>
+    </div>
+  </div>
+
   <!-- Players' contacts -> NPCs -->
   <div id="contactPicker" class="item-modal hidden" role="dialog" aria-modal="true" aria-labelledby="contactPickerTitle" onclick="if (event.target === this) closeContactPicker()">
     <div class="red-box item-box">
@@ -203,6 +219,8 @@
   <!-- shared by both portals: escaping, theme, sign-in, toast, search, HQ catalogue, dropdowns; then the battlemap, shots and map weapons -->
   <script src="https://annasiel.github.io/cyberpunk/js/select.js"></script>
   <script src="https://annasiel.github.io/cyberpunk/js/portal.js"></script>
+  <script src="https://annasiel.github.io/cyberpunk/js/formmodal.js"></script>
+  <script src="https://annasiel.github.io/cyberpunk/js/weapons.js"></script>
   <script src="https://annasiel.github.io/cyberpunk/js/battlemap.js"></script>
   <script>
     // ---------------------------------------------------------------------
@@ -594,7 +612,7 @@
             </div>
           </div>
         </section>`}
-        ${app.tab === 'npcs' ? itemsSectionHtml('npc') : app.tab === 'locations' ? itemsSectionHtml('location') : app.tab === 'gigs' ? itemsSectionHtml('gig') : app.tab === 'hq' ? '<div id="hqBody" class="space-y-3.5"></div>' : app.tab === 'map' ? '<div id="mapBody"></div>' : charactersTab}`;
+        ${app.tab === 'npcs' ? itemsSectionHtml('npc') : app.tab === 'locations' ? itemsSectionHtml('location') : app.tab === 'library' ? librarySectionHtml() : app.tab === 'gigs' ? itemsSectionHtml('gig') : app.tab === 'hq' ? '<div id="hqBody" class="space-y-3.5"></div>' : app.tab === 'map' ? '<div id="mapBody"></div>' : charactersTab}`;
       renderTopTabs();
       if (app.itemsFor !== c.id) loadItems();
       renderTabBody();
@@ -647,7 +665,7 @@
     const TAB_KEY = 'cpred_portal_tab_v1';
     const DEFAULT_NET_URL = 'https://annasiel.github.io/cyberpunk/netarch/';
     // [key, label, short label for the phone bottom bar]
-    const TABS = [['characters', 'Players', 'PCs'], ['npcs', 'NPCs', 'NPCs'], ['locations', 'Locations', 'Locs'], ['gigs', 'Gigs', 'Gigs'], ['hq', 'HQ', 'HQ'], ['map', 'Map', 'Map']];
+    const TABS = [['characters', 'Players', 'PCs'], ['npcs', 'NPCs', 'NPCs'], ['locations', 'Locations', 'Locs'], ['library', 'Library', 'Lib'], ['gigs', 'Gigs', 'Gigs'], ['hq', 'HQ', 'HQ'], ['map', 'Map', 'Map']];
     const GIG_STATUS = [['open', 'Available'], ['active', 'In progress'], ['completed', 'Completed'], ['failed', 'Failed']];
     // same date style as the sheet's archives (e.g. "Dec 2026")
     const gigToday = () => new Date().toLocaleString('en-US', { month: 'short', year: 'numeric' });
@@ -664,7 +682,7 @@
     Object.assign(app, {
       tab: (() => { try { const t = localStorage.getItem(TAB_KEY); return TABS.some(x => x[0] === t) ? t : 'characters'; } catch (_) { return 'characters'; } })(),
       items: [], itemsFor: null, itemsLoading: null, itemsError: '', playerContacts: [], contactsFor: null, contactsLoading: null, contactsError: '',
-      search: { npcs: '', locations: '', gigs: '' },
+      search: { npcs: '', locations: '', gigs: '', library: '' }, libGroup: 'all', libModes: {}, coreWeapons: null, offers: undefined,
       editingId: null, saveTimers: {}, saving: {}, savePending: {}, saveFailed: {}, saveWaiters: {}, liveChannel: null, liveFor: null,
       mySheets: null, myArchs: null
     });
@@ -710,6 +728,7 @@
       updateTabCounts();
       if (wasCached) renderDetail(); else renderTabBody();
       loadNpcCards();
+      loadCoreWeapons();
       saveCache();
       if (!error && (app.tab === 'map' || mapItems().some(m => m.data.live === true))) loadMapAttacks();
     }
@@ -728,6 +747,7 @@
       set('characters', app.charsFor === app.selectedId ? String(app.characters.length) : '');
       set('npcs', ready && !app.itemsError ? String(npcItems().length) : '');
       set('locations', ready && !app.itemsError ? String(locItems().length) : '');
+      set('library', ready && !app.itemsError && app.coreWeapons ? String(libAll().length) : '');
       set('gigs', ready && !app.itemsError ? String(gigItems().length) : '');
       set('hq', ready && !app.itemsError && hqItem() ? String((hqItem().data.improvements || []).length) : '');
       set('map', ready && !app.itemsError && mapItems().length ? String(mapItems().length) : '');
@@ -737,7 +757,8 @@
       npc: { key: 'npcs', title: 'NPCS', add: 'NPC', grid: 'npcGrid', render: 'renderNpcGrid', label: 'NPC', none: 'this NPC' },
       location: { key: 'locations', title: 'LOCATIONS', add: 'LOCATION', grid: 'locGrid', render: 'renderLocGrid', label: 'LOCATION', none: 'this location' },
       gig: { key: 'gigs', title: 'GIGS', add: 'GIG', grid: 'gigGrid', render: 'renderGigGrid', label: 'GIG', none: 'this gig' },
-      hq: { key: 'hq', title: 'HEADQUARTERS', label: 'HQ', none: 'this HQ' }
+      hq: { key: 'hq', title: 'HEADQUARTERS', label: 'HQ', none: 'this HQ' },
+      weapon: { key: 'library', title: 'LIBRARY', label: 'WEAPON', none: 'this weapon' }
     };
     function itemsSectionHtml(kind) {
       const k = KIND[kind];
@@ -760,6 +781,7 @@
     function renderTabBody() {
       if (app.tab === 'npcs') { renderNpcGrid(); loadPlayerContacts(); }
       else if (app.tab === 'locations') renderLocGrid();
+      else if (app.tab === 'library') renderLibrary();
       else if (app.tab === 'gigs') renderGigGrid();
       else if (app.tab === 'hq') renderHq();
       else if (app.tab === 'map') renderMapTab();
@@ -1574,6 +1596,220 @@
       }).join('')}</div>`;
     }
 
+    // ---- Library: the campaign's weapons and the core rulebook's (weapons.js: the same card and Edit Weapon popup as the sheet) ----
+    // A campaign weapon is a card of kind 'weapon'. NPCs carry them as links ({ lib, magCurr, ... }): the weapon follows the
+    // Library, each NPC keeps its own magazine. The core weapons come from the server (core_weapons) and aren't stored.
+    const W = window.CPWeapons;
+    const libItems = () => app.items.filter(i => i.kind === 'weapon').sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0));
+    const libAll = () => libItems().map(i => ({ id: i.id, core: false, w: i.data }))
+      .concat((app.coreWeapons || []).map(w => ({ id: w.id, core: true, w })));
+    const libFind = id => libAll().find(x => x.id === id) || null;
+    const libName = x => String((x && x.w.name) || '').trim() || 'Weapon';
+    // the NPCs carrying a Library weapon
+    const libHolders = id => npcItems().filter(n => (Array.isArray(n.data.weapons) ? n.data.weapons : []).some(w => w && w.lib === id));
+    async function loadCoreWeapons() {
+      if (app.coreWeapons || app.coreLoading || !app.client) return;
+      app.coreLoading = true;
+      let data = null, error = null;
+      try { ({ data, error } = await app.client.rpc('core_weapons')); } catch (e) { error = e; }
+      app.coreLoading = false;
+      if (error) { app.coreError = errText(error); app.coreWeapons = null; }
+      else { app.coreWeapons = Array.isArray(data) ? data : []; app.coreError = ''; }
+      updateTabCounts();
+      if (app.tab === 'library') renderLibrary();
+      if (app.editingId) renderItemBody();
+    }
+    function librarySectionHtml() {
+      return `<section class="red-box">
+          <div class="section-bar">
+            <div class="section-bar-title"><span>LIBRARY</span></div>
+            <div class="section-bar-meta">
+              <button type="button" onclick="libEdit(null)" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember">+ WEAPON</button>
+            </div>
+          </div>
+          <div class="p-3 space-y-3">
+            <div class="item-tools">
+              <input type="search" class="field-input item-search" placeholder="Search" aria-label="Search the library" value="${escapeHtml(app.search.library || '')}" oninput="app.search.library = this.value; renderLibrary()" />
+              <div id="libTabs" class="flex flex-wrap gap-1" role="tablist" aria-label="Weapon type"></div>
+            </div>
+            <div id="libGrid"></div>
+          </div>
+        </section>`;
+    }
+    function renderLibrary() {
+      const grid = document.getElementById('libGrid'), tabs = document.getElementById('libTabs');
+      if (!grid || !tabs) return;
+      loadCoreWeapons();
+      const all = libAll();
+      const groups = [['all', 'All']].concat(W.LIBRARY_GROUPS.map(g => [g[0], g[1]]));
+      if (all.some(x => W.groupOf(x.w) === 'other')) groups.push(['other', 'Other']);
+      if (!groups.some(g => g[0] === app.libGroup)) app.libGroup = 'all';
+      const count = k => k === 'all' ? all.length : all.filter(x => W.groupOf(x.w) === k).length;
+      tabs.innerHTML = groups.map(([k, label]) => `<button type="button" role="tab" aria-selected="${k === app.libGroup}" onclick="app.libGroup = '${k}'; renderLibrary()" class="wpn-tab ${k === app.libGroup ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px]">${escapeHtml(label)} ${count(k)}</button>`).join('');
+      const q = app.search.library.trim().toLowerCase();
+      const list = all.filter(x => (app.libGroup === 'all' || W.groupOf(x.w) === app.libGroup) && (!q || searchMatch([x.w.name, (window.CPCombat.weaponType(x.w.type) || {}).label, W.SKILL_NAMES[x.w.skillId]].join(' '), q)));
+      const state = app.coreError ? `<p class="portal-msg bad">${escapeHtml(app.coreError)}</p>` : app.coreWeapons ? itemsStateHtml(all.length, list.length, 'No weapons yet.') : '<p class="empty-note">Loading…</p>';
+      if (state) { grid.innerHTML = state; return; }
+      const btn = 'bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember';
+      grid.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 items-start">${list.map(x => {
+        const id = escapeHtml(x.id), n = libHolders(x.id).length;
+        const mode = app.libModes[x.id];
+        const w = Number.isInteger(mode) ? Object.assign({}, x.w, { mode }) : x.w;
+        return `<div class="dark-box bg-netred-subpanel wpn-card" data-lib="${id}">${W.cardHtml(w, {
+          tags: x.core ? ['Core'] : [],
+          head: `<button type="button" onclick="libEdit('${id}')" class="btn-red px-2 py-[3px] text-[11px]" aria-label="Edit ${escapeHtml(libName(x))}">EDIT</button>
+            <button type="button" onclick="openGive('${id}')" class="btn-outline px-2 py-[3px] text-[11px]" aria-label="Give ${escapeHtml(libName(x))}">GIVE</button>
+            ${x.core ? '' : `<button type="button" onclick="libDelete('${id}')" class="inline-flex items-center justify-center w-4 h-4 shrink-0 rounded-sm bg-netred-crimson text-white text-[11px] font-bold leading-none hover:bg-black" aria-label="Delete ${escapeHtml(libName(x))}">×</button>`}`,
+          capacity: true,
+          tab: k => `onclick="app.libModes['${id}'] = ${k}; renderLibrary()"`,
+          foot: n ? `<div class="py-2.5 first:pt-0 last:pb-0 text-[11px] font-black uppercase text-netred-muted">On ${n} NPC${n === 1 ? '' : 's'}</div>` : ''
+        })}</div>`;
+      }).join('')}</div>`;
+    }
+    // Edit Weapon (the same popup as the sheet's): a campaign weapon in place, a core one as the campaign's own copy, or a new one
+    let weaponForm = null;
+    function libEdit(id) {
+      if (app.cached || app.itemsFor !== app.selectedId) return;
+      weaponForm = weaponForm || W.makeEditor({ id: 'weaponModal', skills: () => W.LIBRARY_SKILLS, caliber: true, store: libStore });
+      const x = id ? libFind(id) : null;
+      if (id && !x) return;
+      const w = x ? structuredClone(x.w) : { name: '', skillId: 'handgun', type: 'heavy_pistol', dmg: '3d6', rof: 2, mod: 0, magMax: 8, caliber: 'Heavy Pistol', desc: '' };
+      delete w.id; delete w.mode;
+      weaponForm.open({ id: x && !x.core ? x.id : null, w });
+    }
+    async function libStore(ctx) {
+      const w = ctx.w;
+      w.combat = W.combatOf(w);   // what the server fires an NPC's copy with
+      delete w.mode;
+      const it = ctx.id ? findItem(ctx.id) : null;
+      if (it) { it.data = w; scheduleSave(it); renderLibrary(); return; }
+      const c = selectedCampaign(); if (!c) return;
+      const sort = app.items.reduce((m, i) => Math.max(m, Number(i.sort_order) || 0), 0) + 1;
+      const { data: row, error } = await app.client.from('campaign_items')
+        .insert({ campaign_id: c.id, kind: 'weapon', data: w, sort_order: sort })
+        .select('id, kind, data, sort_order, updated_at').single();
+      if (error) { showToast(`Couldn't save ${w.name}: ${itemsErrText(error)}`, true); return; }
+      if (app.selectedId !== c.id) return;
+      app.items.push({ ...row, data: row.data || w });
+      updateTabCounts(); renderLibrary(); saveCache();
+    }
+    // deleting a weapon takes it off the NPCs carrying it (saved first, so their cards stay in step)
+    async function libDelete(id) {
+      const it = findItem(id); if (!it || it.kind !== 'weapon') return;
+      const on = libHolders(id);
+      if (!await uiConfirm('DELETE WEAPON', `Delete ${itemName(it)}?${on.length ? ` It comes off ${on.map(n => String(n.data.name || '').trim() || 'Unnamed NPC').join(', ')}.` : ''} This can't be undone.`, 'DELETE')) return;
+      for (const n of on) { n.data.weapons = n.data.weapons.filter(w => !(w && w.lib === id)); scheduleSave(n); }
+      if (!(await Promise.all(on.map(n => saveItem(n.id)))).every(Boolean)) return;
+      clearTimeout(app.saveTimers[id]); delete app.saveTimers[id];
+      const { error } = await app.client.from('campaign_items').delete().eq('id', id);
+      if (error) { showToast(itemsErrText(error), true); return; }
+      app.items = app.items.filter(i => i.id !== id);
+      delete app.saveFailed[id];
+      if (on.length) loadNpcCards(on.map(n => n.id));
+      updateTabCounts(); renderLibrary(); saveCache();
+    }
+    // ---- GIVE: to an NPC (a link: it follows the Library) ----
+    function openGive(id) {
+      if (app.cached || !libFind(id)) return;
+      app.giveId = id;
+      renderGive();
+      document.getElementById('giveModal').classList.remove('hidden');
+      loadOffers();
+    }
+    // ---- GIVE to a player: an offer they ACCEPT on their sheet (campaign_weapon_offer); it's their own copy from then on ----
+    async function loadOffers() {
+      const c = selectedCampaign(); if (!c || !app.client) return;
+      let data = null, error = null;
+      try { ({ data, error } = await app.client.rpc('campaign_weapon_offers', { p_campaign_id: c.id })); } catch (e) { error = e; }
+      if (app.selectedId !== c.id) return;
+      app.offers = error ? null : (Array.isArray(data) ? data : []);
+      app.offersError = error ? errText(error) : '';
+      if (app.giveId) renderGive();
+    }
+    async function giveToPlayer(sheetId) {
+      const c = selectedCampaign(); if (!c || !sheetId || !app.giveId) return;
+      const { error } = await app.client.rpc('campaign_weapon_offer', { p_campaign_id: c.id, p_sheet_id: sheetId, p_lib: app.giveId });
+      if (error) { showToast(errText(error), true); return; }
+      loadOffers();
+    }
+    async function takeBackOffer(id) {
+      const { error } = await app.client.rpc('campaign_weapon_offer_cancel', { p_offer_id: id });
+      if (error) showToast(errText(error), true);
+      loadOffers();
+    }
+    function closeGive() { app.giveId = null; app.offers = undefined; closeAllCustomSelects(); document.getElementById('giveModal').classList.add('hidden'); }
+    function renderGive() {
+      const x = libFind(app.giveId), body = document.getElementById('giveBody');
+      if (!x || !body) { closeGive(); return; }
+      document.getElementById('giveTitle').textContent = `GIVE · ${libName(x).toUpperCase()}`;
+      const npcs = npcItems().slice().sort((a, b) => String(a.data.name || '').localeCompare(String(b.data.name || '')));
+      const on = libHolders(x.id);
+      const head = text => `<div class="text-[11px] font-black uppercase tracking-[.08em] text-netred-muted">${text}</div>`;
+      const row = (label, btn) => `<div class="flex items-center justify-between gap-2 py-1 border-0 border-b border-solid border-gray-300"><span class="text-[12px] font-black uppercase">${label}</span>${btn}</div>`;
+      const charName = id => (app.characters.find(ch => ch.sheetId === id) || {}).handle || 'A character';
+      const offers = (app.offers || []).filter(o => o.lib === x.id && app.characters.some(ch => ch.sheetId === o.sheetId));
+      const free = app.characters.filter(ch => !offers.some(o => o.sheetId === ch.sheetId && o.status === 'waiting'));
+      body.innerHTML = `
+        ${head('To an NPC (follows the library)')}
+        ${npcs.length ? `<div class="flex gap-1.5"><div class="flex-1 min-w-0"><select id="giveNpc" class="field-input" aria-label="NPC">${npcs.map(n => `<option value="${escapeHtml(n.id)}">${escapeHtml(String(n.data.name || '').trim() || 'Unnamed NPC')}</option>`).join('')}</select></div>
+          <button type="button" class="btn-red" onclick="giveToNpc(document.getElementById('giveNpc').value)">GIVE</button></div>` : '<p class="empty-note">No NPCs yet.</p>'}
+        <div class="pt-2">${head('To a player (a copy on their sheet)')}</div>
+        ${app.offersError ? `<p class="portal-msg bad">${escapeHtml(app.offersError)}</p>` : app.offers === undefined ? '<p class="empty-note">Loading…</p>'
+          : free.length ? `<div class="flex gap-1.5"><div class="flex-1 min-w-0"><select id="givePc" class="field-input" aria-label="Character">${free.map(ch => `<option value="${escapeHtml(ch.sheetId)}">${escapeHtml(ch.handle)}</option>`).join('')}</select></div>
+          <button type="button" class="btn-red" onclick="giveToPlayer(document.getElementById('givePc').value)">GIVE</button></div>`
+          : `<p class="empty-note">${app.characters.length ? 'Offered to every character.' : 'No characters in the campaign yet.'}</p>`}
+        ${on.length ? `<div class="pt-2">${head('Carried by')}${on.map(n => row(escapeHtml(String(n.data.name || '').trim() || 'Unnamed NPC'),
+          `<button type="button" class="btn-remove-x" onclick="takeFromNpc('${escapeHtml(n.id)}')" aria-label="Take it off ${escapeHtml(String(n.data.name || '').trim() || 'the NPC')}">×</button>`)).join('')}</div>` : ''}
+        ${offers.length ? `<div class="pt-2">${head('Players')}${offers.map(o => row(`${escapeHtml(charName(o.sheetId))} <em class="not-italic font-bold text-netred-muted">· ${o.status === 'accepted' ? 'accepted' : 'waiting'}</em>`,
+          o.status === 'waiting' ? `<button type="button" class="btn-outline px-2 py-[3px] text-[11px]" onclick="takeBackOffer('${escapeHtml(o.id)}')" aria-label="Take back the offer to ${escapeHtml(charName(o.sheetId))}">TAKE BACK</button>` : '')).join('')}</div>` : ''}`;
+      enhanceAllSelects(body);
+    }
+    function npcLink(npc, lib) {
+      const x = libFind(lib); if (!npc || !x) return;
+      if (!Array.isArray(npc.data.weapons)) npc.data.weapons = [];
+      npc.data.weapons.push({ lib, magCurr: Math.max(0, Number(x.w.magMax) || 0) });   // starts full
+      scheduleSave(npc);
+    }
+    function giveToNpc(npcId) {
+      const n = findItem(npcId); if (!n || n.kind !== 'npc') return;
+      npcLink(n, app.giveId);
+      renderGive(); renderLibrary();
+    }
+    function takeFromNpc(npcId) {
+      const n = findItem(npcId); if (!n || !Array.isArray(n.data.weapons)) return;
+      const k = n.data.weapons.findIndex(w => w && w.lib === app.giveId); if (k < 0) return;
+      n.data.weapons.splice(k, 1);
+      scheduleSave(n);
+      renderGive(); renderLibrary();
+    }
+    // ---- the NPC editor's Weapons: Library links (with this NPC's magazine), and weapons it took on the map ----
+    function npcWeaponsHtml(weapons) {
+      const all = libAll();
+      const rows = weapons.map((w, i) => {
+        if (!w || typeof w !== 'object') return '';
+        const x = w.lib ? libFind(w.lib) : null;
+        const mx = x ? Math.max(0, Number(x.w.magMax) || 0) : 0;
+        const name = w.lib ? (x ? libName(x) : (app.coreWeapons ? 'Weapon not in the Library' : 'Loading…')) : (String(w.name || '').trim() || 'Weapon');
+        const bits = [x ? x.w.dmg : w.damage, x ? (x.core ? 'core' : 'library') : w.takenFrom ? `taken from ${w.takenFrom}` : ''].filter(Boolean);
+        const mag = x && mx > 0 ? `<span class="flex items-center gap-1 shrink-0"><input class="field-input w-14 text-center" type="number" inputmode="numeric" min="0" max="${mx}" data-f="weapons.${i}.magCurr" data-num="1" value="${escapeHtml(w.magCurr ?? mx)}" aria-label="${escapeHtml(name)} rounds loaded" /><span class="text-[11px] font-black text-netred-muted">/${mx}</span></span>` : '';
+        return `<div class="flex items-center justify-between gap-2 py-1 border-0 border-b border-solid border-gray-300">
+            <span class="flex-1 min-w-0 text-[12px] font-black uppercase">${escapeHtml(name)}${bits.length ? ` <em class="not-italic font-bold text-netred-muted">· ${escapeHtml(bits.join(' · '))}</em>` : ''}</span>
+            ${mag}
+            <button type="button" class="btn-remove-x" onclick="itemRemoveRow('weapons', ${i})" aria-label="Remove ${escapeHtml(name)}">×</button>
+          </div>`;
+      }).join('');
+      return `${rows}
+        <div class="flex gap-1.5 pt-1.5">
+          <div class="flex-1 min-w-0"><select id="npcLibPick" class="field-input" aria-label="Weapon from the library">${all.length ? all.map(x => `<option value="${escapeHtml(x.id)}">${escapeHtml(libName(x))}${x.core ? ' (core)' : ''}</option>`).join('') : `<option value="">${app.coreWeapons ? 'The library is empty' : 'Loading…'}</option>`}</select></div>
+          <button type="button" class="btn-red" onclick="npcAddLib(document.getElementById('npcLibPick').value)" ${all.length ? '' : 'disabled'}>+ ADD</button>
+        </div>`;
+    }
+    function npcAddLib(lib) {
+      const it = findItem(app.editingId); if (!it || it.kind !== 'npc' || !lib) return;
+      npcLink(it, lib);
+      renderItemBody();
+    }
+
     // ---- Gig cards ----
     function gigPayoutText(d) {
       const p = d.payout || {};
@@ -1865,6 +2101,7 @@
       delete app.saveFailed[id];
       if (id === app.editingId) setSaveState('SAVED', true);
       if (it.kind === 'npc') loadNpcCards([id]);
+      if (it.kind === 'weapon') loadNpcCards(libHolders(id).map(n => n.id));   // NPCs carrying it follow the change
       notifyPlayers(it.kind === 'map');
       saveCache();
       settleSave(id, true);
@@ -2174,109 +2411,6 @@
       if (value && !names.some(n => n.toLowerCase() === String(value).trim().toLowerCase())) names.push(value);
       return `<option value="" ${value ? '' : 'selected'}>Skill: REF</option>${names.map(n => `<option value="${escapeHtml(n)}" ${n === value ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('')}`;
     }
-    function npcWeaponRowHtml(d, w, i) {
-      const types = w.caliber ? window.CPCombat.ammoTypesFor(w.caliber) : [];
-      const ammoOpts = [['', w.caliber ? 'Ammo' : 'No ammo']].concat((w.ammo && !types.includes(w.ammo) ? [w.ammo] : []).concat(types).map(t => [t, t]));
-      const opts = (list, v) => list.map(([k, l]) => `<option value="${escapeHtml(k)}" ${String(v ?? '') === String(k) ? 'selected' : ''}>${escapeHtml(l)}</option>`).join('');
-      return `<div class="space-y-1.5 pb-2 border-0 border-b border-solid border-gray-300 last-of-type:border-b-0">
-          <div class="grid grid-cols-[minmax(0,1fr)_76px_52px_22px] gap-1.5 items-center">
-            <input class="field-input" type="text" data-f="weapons.${i}.name" value="${escapeHtml(w.name ?? '')}" placeholder="Weapon" aria-label="Weapon" />
-            <input class="field-input text-center" type="text" data-f="weapons.${i}.damage" value="${escapeHtml(w.damage ?? '')}" placeholder="3d6" aria-label="Damage" />
-            <input class="field-input text-center" type="text" data-f="weapons.${i}.rof" value="${escapeHtml(w.rof ?? '')}" placeholder="ROF" aria-label="ROF" />
-            <button type="button" class="btn-remove-x" onclick="itemRemoveRow('weapons', ${i})" aria-label="Remove weapon">×</button>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_64px] gap-1.5 items-center">
-            <select class="field-input" data-f="weapons.${i}.skill" data-skill-select="1" aria-label="Weapon skill">${npcSkillOptions(d, w.skill || '')}</select>
-            <select class="field-input" data-f="weapons.${i}.caliber" data-redraw="1" aria-label="Ammo caliber">${opts([['', 'No caliber']].concat(window.CPCombat.AMMO_CALIBERS.map(c => [c, c])), w.caliber)}</select>
-            <select class="field-input" data-f="weapons.${i}.ammo" aria-label="Ammo type" ${w.caliber ? '' : 'disabled'}>${opts(ammoOpts, w.ammo)}</select>
-            <input class="field-input text-center" type="number" inputmode="numeric" min="0" data-f="weapons.${i}.magMax" data-num="1" value="${escapeHtml(w.magMax ?? '')}" placeholder="MAG" aria-label="Magazine size" />
-          </div>
-          <div class="grid grid-cols-[auto_56px_minmax(0,1fr)] gap-1.5 items-center">
-            <label class="bm-check"><input type="checkbox" data-f="weapons.${i}.auto" data-redraw="1" ${w.auto === true ? 'checked' : ''} /> Autofire</label>
-            <input class="field-input text-center" type="number" inputmode="numeric" min="1" data-f="weapons.${i}.mult" data-num="1" value="${escapeHtml(w.mult ?? '')}" placeholder="×3" aria-label="Autofire multiplier" ${w.auto === true ? '' : 'disabled'} />
-            <input class="field-input" type="text" data-f="weapons.${i}.notes" value="${escapeHtml(w.notes ?? '')}" placeholder="Notes" aria-label="Weapon notes" />
-          </div>
-          ${npcWeaponGearHtml(w, i, opts)}
-        </div>`;
-    }
-    // weapon type, quality, range table and attachments: the same rules as the character sheet (combat.js)
-    function npcWeaponGearHtml(w, i, opts) {
-      const C = window.CPCombat, t = C.weaponType(w.type);
-      const list = Array.isArray(w.attachments) ? w.attachments : [];
-      const slots = C.attachmentSlots(w.exotic, list);
-      const can = C.attachmentsFor(w.type, w.exotic).filter(a => !list.some(x => x.id === a.id));
-      const fc = C.weaponCombat(w, w.linked === true);
-      const chips = list.map((x, k) => {
-        const a = C.attachment(x.id); if (!a) return '';
-        const choice = a.choice === 'range'
-          ? `<select class="field-input" onchange="npcAttachChoice(${i}, ${k}, this.value)" aria-label="Barrel">${opts((C.RANGE_MODS[t?.family] || []).map(([name, table]) => [table, name]), x.choice)}</select>`
-          : a.choice === 'cyclic' ? `<select class="field-input" onchange="npcAttachChoice(${i}, ${k}, this.value)" aria-label="Autofire">${opts(C.CYCLIC_CHOICES.map(([type, n]) => [type, `${type} ${n}`]), x.choice)}</select>` : '';
-        return `<div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_22px] gap-1.5 items-center pt-1.5 border-0 border-t border-solid border-gray-300">
-            <span class="text-[11px] font-black uppercase" title="${escapeHtml(a.effect)}">${escapeHtml(a.name)}${a.slots ? ` <span class="text-netred-muted">· ${a.slots} slot${a.slots > 1 ? 's' : ''}</span>` : ''}</span>
-            <span>${choice || (x.id === 'smartgun_link' ? `<label class="bm-check"><input type="checkbox" data-f="weapons.${i}.linked" data-redraw="1" ${w.linked === true ? 'checked' : ''} /> Linked</label>` : '')}</span>
-            <button type="button" class="btn-remove-x" onclick="npcDetach(${i}, ${k})" aria-label="Remove ${escapeHtml(a.name)}">×</button>
-          </div>`;
-      }).join('');
-      return `<div class="grid grid-cols-2 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_64px] gap-1.5 items-center">
-            <select class="field-input" data-f="weapons.${i}.type" data-redraw="1" aria-label="Weapon type">${opts([['', 'Type']].concat(C.WEAPON_TYPES.map(x => [x.id, x.label])), w.type)}</select>
-            <select class="field-input" data-f="weapons.${i}.quality" data-redraw="1" aria-label="Weapon quality">${opts([['', 'Standard'], ['poor', 'Poor'], ['excellent', 'Excellent']], w.quality)}</select>
-            <select class="field-input" data-f="weapons.${i}.rangeTable" data-redraw="1" aria-label="Range table">${opts([['', fc.table && !w.rangeTable ? `Range: ${fc.table}` : 'Range table']].concat(Object.keys(C.SINGLE_DV).map(k => [k, k])), w.rangeTable)}</select>
-            <label class="bm-check"><input type="checkbox" data-f="weapons.${i}.exotic" data-redraw="1" ${w.exotic === true ? 'checked' : ''} /> Exotic</label>
-            <label class="bm-check"><input type="checkbox" data-f="weapons.${i}.halfSp" data-redraw="1" ${npcHalfSp(w) ? 'checked' : ''} /> Half SP</label>
-          </div>
-          ${w.auto === true ? `<div class="grid grid-cols-[auto_minmax(0,1fr)] gap-1.5 items-center"><span class="text-[11px] font-black uppercase">Autofire</span>
-            <select class="field-input" data-f="weapons.${i}.autoType" aria-label="Autofire type">${opts([['', `By type: ${fc.autoType || 'SMG'}`]].concat(C.AUTOFIRE_TYPES.map(k => [k, k])), w.autoType)}</select></div>` : ''}
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-black uppercase">Attachments</span><span class="text-[11px] font-black uppercase text-netred-muted">Slots ${slots.used}/${slots.max}</span></div>
-            ${chips}
-            ${can.length ? `<select class="field-input" onchange="npcAttach(${i}, this.value)" aria-label="Add an attachment"><option value="" selected disabled>+ Add attachment</option>${can.map(a => `<option value="${escapeHtml(a.id)}">${escapeHtml(`${a.name} (${a.cost}${a.slots ? `, ${a.slots} slot${a.slots > 1 ? 's' : ''}` : ''})`)}</option>`).join('')}</select>` : ''}
-          </div>`;
-    }
-    // what the server fires an NPC weapon with: range table, ATK bonus, Autofire type and damage with attachments
-    function npcWeaponCombat(w) {
-      const C = window.CPCombat;
-      if (!w || typeof w !== 'object') return;
-      if (Array.isArray(w.attachments)) w.attachments = w.attachments.filter(x => C.attachmentsFor(w.type, w.exotic).some(a => a.id === x.id));
-      const fc = C.weaponCombat(w, w.linked === true);
-      w.combat = { table: fc.table, atk: fc.atk, atkFar: fc.atkFar, seeThrough: fc.seeThrough, autoType: fc.autoType, dmg: C.attachmentDamage(w, w.damage) };
-    }
-    function npcWeaponEdit(i, change) {
-      const it = findItem(app.editingId), w = it?.data.weapons?.[i]; if (!w) return;
-      change(w, window.CPCombat);
-      npcWeaponCombat(w);
-      scheduleSave(it);
-      renderItemBody();
-    }
-    function npcAttach(i, id) {
-      npcWeaponEdit(i, (w, C) => {
-        const a = C.attachment(id); if (!a) return;
-        if (!Array.isArray(w.attachments)) w.attachments = [];
-        const slots = C.attachmentSlots(w.exotic, w.attachments);
-        if (a.slots && slots.used + a.slots > slots.max) { showToast(`Not enough attachment slots (${slots.used}/${slots.max}).`, true); return; }
-        const entry = { id };
-        if (a.choice === 'range') entry.choice = (C.RANGE_MODS[C.weaponType(w.type)?.family] || [])[0]?.[1] || '';
-        if (a.choice === 'cyclic') entry.choice = C.CYCLIC_CHOICES[0][0];
-        w.attachments.push(entry);
-        const fc = C.weaponCombat(w, false);
-        if (a.rules.grantsAuto || a.rules.autofireSwap) { w.auto = true; w.mult = fc.autoMult; delete w.autoType; }
-      });
-    }
-    function npcDetach(i, k) {
-      npcWeaponEdit(i, (w, C) => {
-        const gone = (w.attachments || []).splice(k, 1)[0]; if (!gone) return;
-        const a = C.attachment(gone.id);
-        if (a?.rules.grantsAuto) { w.auto = false; w.mode = 0; }
-        if (a?.rules.autofireSwap) w.mult = 3;
-        if (gone.id === 'smartgun_link') delete w.linked;
-      });
-    }
-    function npcAttachChoice(i, k, val) {
-      npcWeaponEdit(i, (w, C) => {
-        const x = w.attachments?.[k]; if (!x) return;
-        x.choice = val;
-        if (x.id === 'smg_cyclic') w.mult = C.weaponCombat(w, false).autoMult;
-      });
-    }
     function npcFormHtml(d) {
       const st = d.stats || {};
       const h = npcHpInfo(d);
@@ -2326,9 +2460,7 @@
             <input class="field-input text-center" type="number" inputmode="numeric" data-f="skills.${i}.value" data-num="1" value="${escapeHtml(s.value ?? '')}" placeholder="Base" aria-label="Skill base" />
             <button type="button" class="btn-remove-x" onclick="itemRemoveRow('skills', ${i})" aria-label="Remove skill">×</button></div>`).join('')}
           <button type="button" class="btn-outline py-0.5 px-2 text-[11px]" onclick="itemAddRow('skills')">+ SKILL</button>`)}
-        ${boxHtml('Weapons', `
-          ${weapons.map((w, i) => npcWeaponRowHtml(d, w, i)).join('')}
-          <button type="button" class="btn-outline py-0.5 px-2 text-[11px]" onclick="itemAddRow('weapons')">+ WEAPON</button>`)}
+        ${boxHtml('Weapons', npcWeaponsHtml(weapons))}
         ${boxHtml('Critical injuries', `
           ${(Array.isArray(d.injuries) ? d.injuries : []).map((x, i) => `<div class="f-row flex items-center gap-2">
             <span class="flex-1 min-w-0 text-[12px] font-bold">${escapeHtml(injuryName(x))}</span>
@@ -2517,23 +2649,9 @@
       if (e.type === 'input' && el.type === 'checkbox') return; // checkboxes save on change
       const v = el.type === 'checkbox' ? el.checked : el.dataset.num ? (el.value === '' ? null : Number(el.value)) : el.value;
       setPath(it.data, el.dataset.f, v);
-      const cal = /^weapons\.(\d+)\.caliber$/.exec(el.dataset.f);
-      if (cal && it.data.weapons?.[cal[1]]) {
-        const w = it.data.weapons[cal[1]];
-        if (!v) delete w.ammo; else if (!window.CPCombat.ammoTypesFor(v).includes(w.ammo)) w.ammo = 'Basic';
-      }
       if (it.kind === 'npc' && /^skills\.\d+\.name$/.test(el.dataset.f) && e.type === 'input') refreshNpcSkillSelects(it.data);
       if (it.kind === 'npc' && /^drugs\.\d+\./.test(el.dataset.f)) it.data.combatMods = npcCombatMods(it.data);   // High / Addicted
       if (it.kind === 'npc' && el.dataset.f === 'hp' && Number(v) > 0) delete it.data.deathSavesMade;
-      const wpn = it.kind === 'npc' ? /^weapons\.(\d+)\.(\w+)$/.exec(el.dataset.f) : null;
-      if (wpn && it.data.weapons?.[wpn[1]]) {
-        const w = it.data.weapons[wpn[1]], t = window.CPCombat.weaponType(w.type);
-        if (wpn[2] === 'type' && t) w.skill = t.skill.split('_').map(p => p[0].toUpperCase() + p.slice(1)).join(' '); // the type's skill, as an NPC skill name
-        ['type', 'quality', 'rangeTable', 'autoType'].forEach(k => { if (w[k] === '') delete w[k]; });
-        if (w.exotic === false) delete w.exotic;
-        if (w.linked === false) delete w.linked;
-        npcWeaponCombat(w);
-      }
       if (it.kind === 'gig' && el.dataset.f === 'status' && v === 'completed' && !String(it.data.date || '').trim()) it.data.date = gigToday();
       scheduleSave(it);
       if (el.dataset.redraw) renderItemBody();
@@ -2548,7 +2666,7 @@
     function itemAddRow(key) {
       const it = findItem(app.editingId); if (!it) return;
       if (!Array.isArray(it.data[key])) it.data[key] = [];
-      it.data[key].push(key === 'skills' ? { name: '', value: null } : { name: '', damage: '', notes: '' });
+      it.data[key].push({ name: '', value: null });
       scheduleSave(it);
       renderItemBody();
       if (key === 'skills') {

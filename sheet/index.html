@@ -28,6 +28,8 @@
   <script src="https://annasiel.github.io/cyberpunk/js/combat.js"></script>
   <script src="https://annasiel.github.io/cyberpunk/js/catalog.js"></script>
   <script src="https://annasiel.github.io/cyberpunk/js/select.js"></script>
+  <script src="https://annasiel.github.io/cyberpunk/js/formmodal.js"></script>
+  <script src="https://annasiel.github.io/cyberpunk/js/weapons.js"></script>
   <!-- open the database connection while the page is still loading -->
   <link rel="preconnect" href="https://uqunjccerypqfycyctjr.supabase.co" crossorigin />
   <!-- Tailwind base reset, then the site CSS, then Tailwind utilities (utilities always win); built by GitHub Actions -->
@@ -132,6 +134,24 @@
   </div>
 
   <!-- Add a campaign NPC to Contacts (from the Player Portal) -->
+  <!-- a weapon the GM gave this character (the GM Portal's Library) -->
+  <div id="weaponOfferModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="weaponOfferTitle">
+    <div class="red-box max-w-md w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)]">
+      <div class="section-bar">
+        <span id="weaponOfferTitle">NEW WEAPON</span>
+        <span id="weaponOfferCampaign"></span>
+      </div>
+      <div class="p-4 space-y-4">
+        <p id="weaponOfferText" class="text-[13px] font-bold text-netred-ink leading-relaxed"></p>
+        <div id="weaponOfferCard" class="dark-box bg-netred-subpanel wpn-card"></div>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="weaponOfferNo" onclick="answerWeaponOffer(false)" class="btn-outline">DECLINE</button>
+          <button type="button" id="weaponOfferYes" onclick="answerWeaponOffer(true)" class="btn-red">ACCEPT</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="contactImportModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4" onclick="if (event.target === this) closeContactImport()">
     <div class="red-box max-w-md w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)]">
       <div class="section-bar">
@@ -1146,6 +1166,9 @@
   </nav>
 
   <script>
+    // firing modes, melee kinds and Half SP: shared with the GM Portal's Library (weapons.js)
+    const { MODE_PRESETS, weaponModes, activeMode, magOf, roundsPerShot, modeLabel, hasMultiplier, multiplierOf, modeAutoType,
+            meleeKind, halfSpByDefault, weaponHalfSp } = window.CPWeapons;
     const ROLE_ABILITIES = {
       '': '—',
       'Rockerboy': 'Charismatic Impact',
@@ -3044,6 +3067,7 @@
     }
     function ensureContactLinks(force) {
       if (document.documentElement.classList.contains('gm-mode')) return;
+      ensureWeaponOffers(force);
       const sheetId = String(activeCloudSheetId || '');
       const userId = currentSupabaseUser?.id || '';
       const key = sheetId && userId && sbClient ? `${userId}|${sheetId}` : '';
@@ -3062,6 +3086,57 @@
       }).catch(() => { if (contactLinks.loading === key) contactLinks.loading = ''; });
     }
     document.addEventListener('visibilitychange', () => { if (!document.hidden) ensureContactLinks(true); });
+
+    // ---------- Weapons the GM gives this character (GIVE in the GM Portal's Library) ----------
+    // Each waits for an answer here: ACCEPT adds the copy to Weapons (saved like any edit), DECLINE drops it.
+    let weaponOffers = { key: '', loading: '', list: [], answering: false };
+    function ensureWeaponOffers(force) {
+      if (document.documentElement.classList.contains('gm-mode') || !sbClient) return;
+      const sheetId = String(activeCloudSheetId || ''), userId = currentSupabaseUser?.id || '';
+      const key = sheetId && userId ? `${userId}|${sheetId}` : '';
+      if (!key) { if (weaponOffers.key) { weaponOffers = { key: '', loading: '', list: [], answering: false }; showWeaponOffer(); } return; }
+      if (!force && (weaponOffers.key === key || weaponOffers.loading === key)) return;
+      if (weaponOffers.answering) return;
+      weaponOffers.loading = key;
+      Promise.resolve(sbClient.rpc('sheet_weapon_offers', { p_sheet_id: sheetId })).then(({ data, error }) => {
+        if (weaponOffers.loading === key) weaponOffers.loading = '';
+        if (error || String(activeCloudSheetId || '') !== sheetId) return; // older database: no offers
+        weaponOffers = { key, loading: '', list: Array.isArray(data) ? data.filter(o => o && o.weapon && typeof o.weapon === 'object') : [], answering: false };
+        showWeaponOffer();
+      }).catch(() => { if (weaponOffers.loading === key) weaponOffers.loading = ''; });
+    }
+    function showWeaponOffer() {
+      const modal = document.getElementById('weaponOfferModal'); if (!modal) return;
+      const o = weaponOffers.list[0];
+      if (!o) { modal.classList.add('hidden'); return; }
+      const handle = String(state.identity?.handle || '').trim() || 'this character';
+      const all = getAllSkillsCatalog();
+      document.getElementById('weaponOfferCampaign').textContent = String(o.campaign || '').toUpperCase();
+      document.getElementById('weaponOfferText').textContent = `The GM gave ${handle} a weapon: ${o.name}. Add it to Weapons?`;
+      document.getElementById('weaponOfferCard').innerHTML = window.CPWeapons.cardHtml(o.weapon, { skillName: id => all.find(sk => sk.id === id)?.name || window.CPWeapons.SKILL_NAMES[id] || '', linked: smartgunLinked() });
+      ['weaponOfferYes', 'weaponOfferNo'].forEach(id => { document.getElementById(id).disabled = false; });
+      modal.classList.remove('hidden');
+    }
+    async function answerWeaponOffer(accept) {
+      const o = weaponOffers.list[0]; if (!o || weaponOffers.answering) return;
+      weaponOffers.answering = true;
+      ['weaponOfferYes', 'weaponOfferNo'].forEach(id => { document.getElementById(id).disabled = true; });
+      let data = null, error = null;
+      try { ({ data, error } = await sbClient.rpc('sheet_weapon_offer_answer', { p_offer_id: o.id, p_accept: Boolean(accept) })); } catch (e) { error = e; }
+      weaponOffers.answering = false;
+      weaponOffers.list = weaponOffers.list.filter(x => x !== o);
+      if (error) { showToast(`Couldn't answer: ${error.message || error}`); showWeaponOffer(); return; }
+      if (data && data.accepted && data.weapon && typeof data.weapon === 'object') {
+        if (!Array.isArray(state.weapons)) state.weapons = [];
+        state.weapons.push(Object.assign({}, data.weapon, { magCurr: 0 }));
+        renderAmmo();
+        redrawWeapons();
+        scheduleLocalSave();
+      }
+      showWeaponOffer();
+    }
+    // an offer made while the sheet is open shows up within half a minute
+    setInterval(() => { if (!document.hidden) ensureWeaponOffers(true); }, 30000);
 
     // ?contact=<packed NPC> (with ?open=, from the Player Portal): offer to add a campaign NPC to Contacts
     let sheetContactPending = (() => {
@@ -6470,6 +6545,7 @@
     }
 
     function subscribeToActiveCloudSheet(sheetId) {
+      setTimeout(() => ensureWeaponOffers(true), 0);   // weapons the GM gave the character that's now open
       isRealtimeSubscribed = false;
       stopActiveCloudPolling();
       if (activeCloudRealtimeChannel && sbClient) {
@@ -7911,68 +7987,25 @@
           delete x.notes;
         });
         const m = activeMode(w);
-        const mag = magOf(w);
         const card = document.createElement('div');
         card.className = 'dark-box bg-netred-subpanel wpn-card';
-        const modes = weaponModes(w);
-        const at = modes.indexOf(m);
-        const fc = weaponCombat(w, smartgunLinked());
-        const skill = allSkills.find(sk => sk.id === m.skillId);
         const melee = Boolean(meleeKind(m.skillId));
         const removeBtn = w.cwSource
           ? `<span class="btn-remove-x wpn-inc" title="Added automatically while ${escapeHtml(w.cwSource)} is installed">INC</span>`
           : `<button type="button" onclick="removeWeapon(${idx})" class="inline-flex items-center justify-center w-4 h-4 shrink-0 rounded-sm bg-netred-crimson text-white text-[11px] font-bold leading-none hover:bg-black no-print" aria-label="Remove weapon">\u00d7</button>`;
-        const tag = (text, on = false) => `<span class="${on ? 'bg-netred-crimson text-white' : 'bg-gray-200'} px-1.5 py-0.5 text-[11px] font-black uppercase">${escapeHtml(text)}</span>`;
-        const tags = [
-          weaponType(w.type) && tag(weaponType(w.type).label),
-          skill && tag(skill.name),
-          w.quality === 'poor' && tag('Poor'),
-          w.quality === 'excellent' && tag('Excellent', true),
-          w.exotic && tag('Exotic'),
-          w.cwSource && tag(`Cyberware: ${w.cwSource}`)
-        ].filter(Boolean).join('');
-        const tile = (label, inner) => `<div class="wpn-stat"><span class="wpn-label">${label}</span>${inner}</div>`;
-        const val = (text) => `<span class="text-[16px] font-black">${escapeHtml(String(text))}</span>`;
-        const stats = [
-          tile('ATK', `<button type="button" id="weaponAtk_${idx}" data-breakdown-trigger="true" onclick="showWeaponBreakdown(this)" class="text-[16px] font-black text-netred-crimson hover:underline" title="Attack breakdown">+0</button>`),
-          tile('DMG', val(weaponDamage(w, m.dmg) || '\u2014')),
-          hasMultiplier(m) && tile('\u00d7 MAX', val(multiplierOf(m))),
-          tile('ROF', val(Number(m.rof) || 1)),
-          Number(mag.magMax) > 0 && tile('MAG', `<span id="weaponMag_${idx}" class="text-[16px] font-black">${Number(mag.magCurr) || 0}/${Number(mag.magMax) || 0}</span>`)
-        ].filter(Boolean);
-        const tabs = modes.length < 2 ? '' : modes.map((_, n) =>
-          `<button type="button" id="weaponMode_${idx}_${n}" class="wpn-tab ${n === at ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px]" onclick="setWeaponMode(${idx}, ${n})" aria-pressed="${n === at}">${escapeHtml(modeLabel(w, n))}</button>`).join('');
-        // the DV at each distance band: Autofire on its own table, Single Shots on the weapon's range table
-        const autoTable = hasMultiplier(m) ? modeAutoType(w, m) : null;
-        const dvs = autoTable ? AUTOFIRE_DV[autoTable] : (fc.table ? SINGLE_DV[fc.table] : null);
-        const rangeDv = melee ? '' : `<div class="flex justify-between gap-2"><span class="wpn-label">Range DV</span><span class="text-[11px] font-black uppercase ${dvs ? '' : 'text-netred-crimson'}">${dvs ? escapeHtml(autoTable ? `${autoTable} Autofire` : fc.table) : 'Not set'}</span></div>
-          ${dvs ? `<div class="grid grid-cols-8 text-center text-[11px] font-black">${dvs.map((_, k) => `<span class="wpn-label">${RANGE_BANDS[k]}</span>`).join('')}${dvs.map(dv => dv == null ? '<span class="text-netred-muted">\u2014</span>' : `<span>${dv}</span>`).join('')}</div>` : ''}`;
-        const fitted = (Array.isArray(w.attachments) ? w.attachments : []).map(x => {
-          const a = attachment(x.id);
-          if (!a) return '';
-          const name = a.choice === 'range' ? ((RANGE_MODS[weaponType(w.type)?.family] || []).find(r => r[1] === x.choice)?.[0] || a.name) : a.name;
-          return `<span class="border border-gray-300 px-1.5 py-0.5 text-[11px] font-black uppercase${a.rules.needsLink && !smartgunLinked() ? ' text-netred-crimson' : ''}" title="${escapeHtml(a.effect)}">${escapeHtml(name)}</span>`;
-        }).join('');
-        const notes = String(m.desc || (m === w ? '' : w.desc) || '').trim();
         const sec = (inner, cls = '') => `<div class="py-2.5 first:pt-0 last:pb-0 ${cls}">${inner}</div>`;
-
-        card.innerHTML = `
-          <div class="sub-section-bar wpn-head gap-2">
-            <span class="flex-1 min-w-0 truncate">${escapeHtml(String(w.name || '').trim() || 'Weapon')}</span>
-            <button type="button" onclick="editWeapon(${idx})" class="btn-red px-2 py-[3px] text-[11px] no-print" aria-label="Edit ${escapeHtml(String(w.name || '').trim() || 'weapon')}">EDIT</button>
-            ${removeBtn}
-          </div>
-          <div class="p-3 divide-y divide-gray-300">
-            ${tags ? sec(tags, 'flex flex-wrap gap-1') : ''}
-            ${tabs ? sec(tabs, 'flex flex-wrap gap-1 no-print') : ''}
-            ${sec(stats.join(''), `grid ${stats.length > 4 ? 'grid-cols-5' : stats.length > 3 ? 'grid-cols-4' : 'grid-cols-3'} gap-2`)}
-            ${melee ? '' : sec(`<div id="weaponAmmo_${idx}" class="flex-1 min-w-0" ${usesAmmo(w) ? '' : 'hidden'}><select id="weaponAmmoSel_${idx}" onchange="chooseWeaponAmmo(${idx}, this.value)" class="field-input w-full" aria-label="Ammo from storage">${weaponAmmoOptions(w)}</select></div>
-              ${usesAmmo(w) ? `<button type="button" onclick="fireWeapon(${idx})" class="btn-red">FIRE</button><button type="button" onclick="reloadWeapon(${idx})" class="btn-outline">RELOAD</button>` : ''}`, `flex items-center gap-2 no-print${usesAmmo(w) ? '' : ' hidden'}`)}
-            ${rangeDv ? sec(rangeDv, 'space-y-1') : ''}
-            ${fitted ? sec(`<span class="wpn-label mr-1">Attachments</span>${fitted}`, 'flex flex-wrap gap-1 items-center') : ''}
-            ${notes ? sec(`<p class="text-[12px] font-bold whitespace-pre-line">${escapeHtml(notes)}</p>`) : ''}
-          </div>
-        `;
+        // the shared card (weapons.js), with this sheet's ATK breakdown, mode tabs, ammo and FIRE / RELOAD
+        card.innerHTML = window.CPWeapons.cardHtml(w, {
+          skillName: id => allSkills.find(sk => sk.id === id)?.name || '',
+          linked: smartgunLinked(),
+          head: `<button type="button" onclick="editWeapon(${idx})" class="btn-red px-2 py-[3px] text-[11px] no-print" aria-label="Edit ${escapeHtml(String(w.name || '').trim() || 'weapon')}">EDIT</button>
+            ${removeBtn}`,
+          atk: `<button type="button" id="weaponAtk_${idx}" data-breakdown-trigger="true" onclick="showWeaponBreakdown(this)" class="text-[16px] font-black text-netred-crimson hover:underline" title="Attack breakdown">+0</button>`,
+          magId: `weaponMag_${idx}`,
+          tab: n => `id="weaponMode_${idx}_${n}" onclick="setWeaponMode(${idx}, ${n})"`,
+          ammo: melee ? '' : sec(`<div id="weaponAmmo_${idx}" class="flex-1 min-w-0" ${usesAmmo(w) ? '' : 'hidden'}><select id="weaponAmmoSel_${idx}" onchange="chooseWeaponAmmo(${idx}, this.value)" class="field-input w-full" aria-label="Ammo from storage">${weaponAmmoOptions(w)}</select></div>
+              ${usesAmmo(w) ? `<button type="button" onclick="fireWeapon(${idx})" class="btn-red">FIRE</button><button type="button" onclick="reloadWeapon(${idx})" class="btn-outline">RELOAD</button>` : ''}`, `flex items-center gap-2 no-print${usesAmmo(w) ? '' : ' hidden'}`)
+        });
         container.appendChild(card);
       });
       // bare hands, after the weapons: Brawling, each Martial Arts form, and Grab (the same cards the map uses)
@@ -10478,31 +10511,7 @@
       enhanceAllSelects(box);
     }
 
-    // ---------- Firing modes ----------
-    // The weapon's own fields are its first mode; extra modes live in weapon.modes.
-    // A mode draws from the weapon's magazine unless it has its own (mode.own).
-    const MODE_PRESETS = {
-      autofire: { name: 'Auto', skillId: 'autofire', dmg: '2d6', mult: 3, rof: 1, rounds: 10 },
-      suppressive: { name: 'Suppressive', skillId: 'autofire', dmg: '\u2014', rof: 1, rounds: 10 },
-      single: { name: 'Single', rounds: 1 },
-      custom: { name: 'Custom' }
-    };
-    function weaponModes(w) { return [w, ...(Array.isArray(w.modes) ? w.modes : [])]; }
-    function activeMode(w) { return weaponModes(w)[Number(w.mode) || 0] || w; }
-    function magOf(w) { const m = activeMode(w); return m !== w && m.own ? m : w; }
-    function roundsPerShot(m) { return Number(m.rounds) > 0 ? Number(m.rounds) : (m.skillId === 'autofire' ? 10 : 1); }
-    function modeLabel(w, i) {
-      const base = (n) => {
-        if (n === 0) return w.modeName || 'Single';
-        const name = w.modes[n - 1].name || `Mode ${n + 1}`;
-        return name === 'Autofire' ? 'Auto' : name; // name used by earlier saves
-      };
-      // number repeats so two tabs of the same type can be told apart
-      const label = base(i);
-      let earlier = 0;
-      for (let n = 0; n < i; n++) if (base(n) === label) earlier++;
-      return earlier ? `${label} ${earlier + 1}` : label;
-    }
+    // ---------- Firing modes (weapons.js) ----------
     // Reminder text that earlier versions pre-filled into mode notes
     const OLD_MODE_REMINDERS = [
       'Multiply damage by how much you beat the DV, up to the max multiplier (usually 3 for SMGs, 4 for assault rifles).',
@@ -10532,9 +10541,6 @@
       mag.magCurr = 0;
       delete mag.loaded;
     }
-    // autofire multiplies its damage by how far you beat the DV, up to this number
-    function hasMultiplier(m) { return m.skillId === 'autofire' && String(m.dmg || '').trim() !== '\u2014'; }
-    function multiplierOf(m) { return Number(m.mult) > 0 ? Number(m.mult) : 3; }
     // ---------- Weapon type, quality, range table and attachments (combat.js: the same rules the map fires with) ----------
     const { WEAPON_TYPES, SINGLE_DV, AUTOFIRE_DV, RANGE_BANDS, RANGE_MODS, AUTOFIRE_TYPES, CYCLIC_CHOICES, weaponType, attachment, attachmentsFor, attachmentSlots, weaponCombat } = window.CPCombat;
     // a smartgun needs a Neural Link and Interface Plugs or a Subdermal Grip
@@ -10555,12 +10561,6 @@
     const deathSaveText = d => `${d.deathSave}${Number(d.deathSavePenalty) > 0 ? ` · +${d.deathSavePenalty}` : ''}`;
 
     // ---- Melee on the battlemap ----
-    const MELEE_KINDS = { melee_weapon: 'weapon', brawling: 'brawling' };
-    // any Martial Arts form (martial_arts_<form>), or the old single skill
-    const meleeKind = skillId => MELEE_KINDS[skillId] || (/^martial_arts(_|$)/.test(String(skillId || '')) ? 'martial' : null);
-    // HALF SP: a weapon's own switch; until it's set, on for melee weapons and Martial Arts
-    const halfSpByDefault = skillId => ['weapon', 'martial'].includes(meleeKind(skillId));
-    const weaponHalfSp = w => typeof w.halfSp === 'boolean' ? w.halfSp : halfSpByDefault(activeMode(w).skillId);
     // metres a melee weapon reaches: 2 (the next square), or the range its cyberware gives (Monowire: 6)
     function meleeReach(w) {
       const m = /(\d+)\s*m\b/i.exec(String((w.cwSource && getCwAdv(w.cwSource)?.range) || ''));
@@ -10590,8 +10590,6 @@
                  ammo: false, auto: false, mult: 0, modeIdx: 0, modes: [], table: null, atkFar: 0, autoType: null };
       });
     }
-    // the Autofire an autofire mode fires on (its own pick, else the weapon type's)
-    const modeAutoType = (w, md) => (md && md.autoType) || weaponType(w.type)?.auto || 'SMG';
     // ---------- Firing and reloading from Ammo Storage ----------
     function usesAmmo(w) {
       return Boolean(w) && !meleeKind(activeMode(w).skillId) && Number(magOf(w).magMax) > 0;
@@ -11752,439 +11750,15 @@
     }
 
 
-    // ---------- Custom item modals ----------
-    // One class draws and runs every "add custom ..." popup. A popup is described by a
-    // definition object (below), so adding a field is one line of data.
-    //
-    // fields (in the order they appear):
-    //   { type: 'text' | 'number', id, label, value, placeholder, min, max, title }
-    //   { type: 'textarea', id, label, rows, placeholder }
-    //   { type: 'select', id, label, options: [[value, text], ...], value }
-    //   { type: 'checkbox', id, label }
-    //   { row: 'grid-cols-...', fields: [...] }      side by side
-    //   { group: 'css classes', id, fields: [...] }  a box around some fields
-    //   { type: 'extras', id, fieldsId, class }      slot for settings a baseline adds
-    //   { type: 'bonuses', title, tone, lists: [ids], buttons: [[text, onClick, title]] }
-    //   { type: 'template', id }                     hand-written HTML kept in a <template>
-    // on any field:
-    //   key        name of the field in form.values()
-    //   keep       not put back to its default when the popup reopens
-    //   showIf     (values) => boolean
-    //   onChange   (form) => {}
-    //
-    // definition hooks: onReset(form), read(form), validate(data), store(data),
-    // refresh(data), savedMessage(data), onUpdate(form)
-    // open(ctx) keeps ctx on the form (form.ctx), for a popup that edits an existing item
-    // and, to list saved items with a delete button:
-    // savedTitle, saved() -> [[key, name]], inUse(key) -> boolean, remove(key, form)
-    class FormModal {
-      static BOX = 'border border-gray-300 bg-netred-subpanel p-2';
-      static LABEL = 'block text-[11px] font-black uppercase text-netred-ink mb-1';
-
-      constructor(def) {
-        this.def = def;
-        this.fields = [];       // every field with an id, for reset / values / events
-        this.conditional = [];  // [element id, showIf]
-        this.actions = [];      // bonus button handlers
-        this.el = document.getElementById(def.id);
-        this.el.innerHTML = this.build();
-        this.el.addEventListener('change', e => {
-          this.fields.find(f => f.id === e.target.id)?.onChange?.(this);
-          this.update();
-        });
-        this.el.addEventListener('click', e => {
-          const saved = e.target.closest('[data-saved]');
-          if (saved) { this.clickSaved(saved.dataset.saved, saved.dataset.key); return; }
-          const button = e.target.closest('[data-action]');
-          if (!button) return;
-          const { action } = button.dataset;
-          if (action === 'save') this.save();
-          else if (action === 'close') this.close();
-          else this.actions[Number(action)]?.();
-        });
-      }
-
-      // ----- building -----
-      build() {
-        const { title, saveLabel, width = 'max-w-lg', scroll = true, fields } = this.def;
-        return `<div class="red-box ${width} w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)]${scroll ? ' max-h-[90vh] overflow-y-auto' : ''}">
-          <div class="section-bar"><span>${title}</span></div>
-          <div class="p-4 space-y-3 text-[13px]">
-            ${fields.map(f => this.render(f)).join('')}
-            <div class="flex justify-end gap-2 pt-2 border-t border-gray-300">
-              <button type="button" data-action="close" class="btn-outline">CANCEL</button>
-              <button type="button" data-action="save" class="btn-red">${saveLabel}</button>
-            </div>
-            ${this.def.saved ? '<div class="saved-custom hidden"></div>' : ''}
-          </div>
-        </div>`;
-      }
-
-      render(f) {
-        const children = () => f.fields.map(c => this.render(c)).join('');
-        if (f.row) return `<div class="grid ${f.row} gap-2.5">${children()}</div>`;
-        if (f.group !== undefined) {
-          if (f.showIf) this.conditional.push([f.id, f.showIf]);
-          const idAttr = f.id ? ` id="${f.id}"` : '';
-          return `<div${idAttr} class="${f.showIf ? 'hidden ' : ''}${f.group}">${children()}</div>`;
-        }
-        if (f.id && f.type !== 'extras' && f.type !== 'template') this.fields.push(f);
-        return this['render_' + f.type](f);
-      }
-
-      attrs(f, names) {
-        return names.filter(n => f[n] !== undefined).map(n => ` ${n}="${escapeHtml(String(f[n]))}"`).join('');
-      }
-      labelled(f, control) {
-        const wrap = f.wrapClass ? ` class="${f.wrapClass}"` : '';
-        return `<div${wrap}><label for="${f.id}" class="${FormModal.LABEL}">${f.label}</label>${control}</div>`;
-      }
-      render_text(f) {
-        return this.labelled(f, `<input id="${f.id}" type="text"${this.attrs(f, ['placeholder', 'value'])} class="field-input" />`);
-      }
-      render_number(f) {
-        return this.labelled(f, `<input id="${f.id}" type="number"${this.attrs(f, ['min', 'max', 'placeholder', 'value', 'title'])} class="field-input text-center font-bold" />`);
-      }
-      render_textarea(f) {
-        return this.labelled(f, `<textarea id="${f.id}"${this.attrs(f, ['rows', 'placeholder'])} class="field-input resize-y"></textarea>`);
-      }
-      render_select(f) {
-        const options = (f.options || []).map(([v, t]) =>
-          `<option value="${escapeHtml(v)}"${v === f.value ? ' selected' : ''}>${escapeHtml(t)}</option>`).join('');
-        return this.labelled(f, `<select id="${f.id}" class="field-input">${options}</select>`);
-      }
-      render_checkbox(f) {
-        return `<label class="flex items-center gap-2 cursor-pointer font-bold text-[11px] uppercase">
-          <input id="${f.id}" type="checkbox" class="accent-netred-crimson" /><span>${f.label}</span></label>`;
-      }
-      render_extras(f) {
-        this.extras = f;
-        return `<div id="${f.id}" class="hidden border border-netred-crimson bg-netred-tint p-2 ${f.class}">
-          <div class="text-[11px] font-black uppercase text-netred-crimson">BASELINE SPECIAL MECHANIC PARAMETERS</div>
-          <div id="${f.fieldsId}" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div></div>`;
-      }
-      render_bonuses(f) {
-        (this.bonusLists ||= []).push(...f.lists);
-        const buttons = f.buttons.map(([text, onClick, title]) => {
-          const n = this.actions.push(onClick) - 1;
-          const tip = title ? ` title="${title}"` : '';
-          return `<button type="button" data-action="${n}" class="btn-dark py-0.5 text-[11px]"${tip}>${text}</button>`;
-        }).join('');
-        return `<div class="${FormModal.BOX} space-y-1.5">
-          <div class="flex items-center justify-between flex-wrap gap-1">
-            <span class="text-[11px] font-black uppercase ${f.tone || 'text-netred-crimson'}">${f.title}</span>
-            <div class="flex items-center gap-1">${buttons}</div>
-          </div>
-          ${f.lists.map(id => `<div id="${id}" class="space-y-1"></div>`).join('')}</div>`;
-      }
-      render_template(f) { return document.getElementById(f.id).innerHTML; }
-
-      // ----- saved items -----
-      renderSaved(asking = null) {
-        const box = this.el.querySelector('.saved-custom');
-        if (!box) return;
-        const items = this.def.saved();
-        box.classList.toggle('hidden', !items.length);
-        const button = (act, key, cls, text, label) =>
-          `<button type="button" data-saved="${act}" data-key="${escapeHtml(key)}" class="${cls} shrink-0" aria-label="${escapeHtml(label)}">${text}</button>`;
-        box.innerHTML = `<div class="saved-title">${this.def.savedTitle}</div>` + items.map(([key, name]) => {
-          const confirm = key === asking;
-          const warning = confirm && this.def.inUse(key)
-            ? '<span class="saved-warning">On your sheet. Deleting removes it there too.</span>' : '';
-          const controls = confirm
-            ? button('keep', key, 'btn-outline', 'CANCEL', `Cancel deleting ${name}`) + button('delete', key, 'btn-red', 'DELETE', `Delete ${name}`)
-            : button('ask', key, 'btn-remove-x', '&times;', `Delete ${name}`);
-          return `<div class="saved-row"><span class="saved-name">${escapeHtml(name)}${warning}</span>${controls}</div>`;
-        }).join('');
-      }
-      clickSaved(act, key) {
-        if (act !== 'delete') { this.renderSaved(act === 'ask' ? key : null); return; }
-        const name = this.def.saved().find(([k]) => k === key)?.[1];
-        if (name === undefined) return;
-        this.def.remove(key, this);
-        this.renderSaved();
-      }
-
-      // ----- using -----
-      $(id) { return this.el.querySelector('#' + id); }
-      text(id) { return String(this.$(id)?.value || '').trim(); }
-      values() {
-        const out = {};
-        this.fields.filter(f => f.key).forEach(f => {
-          out[f.key] = f.type === 'checkbox' ? this.$(f.id).checked : this.text(f.id);
-        });
-        return out;
-      }
-      // options for a select whose list is only known when the popup opens
-      setOptions(id, options) {
-        this.$(id).innerHTML = options.map(([v, t]) => `<option value="${escapeHtml(v)}">${escapeHtml(t)}</option>`).join('');
-      }
-      // show or hide the parts that depend on other fields
-      update() {
-        const values = this.values();
-        this.conditional.forEach(([id, showIf]) => this.$(id).classList.toggle('hidden', !showIf(values)));
-        this.def.onUpdate?.(this);
-      }
-      clearBonuses() {
-        (this.bonusLists || []).forEach(id => { this.$(id).innerHTML = ''; });
-      }
-      clearExtras() {
-        if (!this.extras) return;
-        this.$(this.extras.id).classList.add('hidden');
-        this.$(this.extras.fieldsId).innerHTML = '';
-      }
-      reset() {
-        this.fields.filter(f => !f.keep).forEach(f => {
-          const input = this.$(f.id);
-          if (f.type === 'checkbox') input.checked = false;
-          else input.value = f.value ?? (f.type === 'select' ? f.options?.[0]?.[0] ?? '' : '');
-        });
-        this.clearBonuses();
-        this.clearExtras();
-        this.def.onReset?.(this);
-        this.update();
-        this.renderSaved();
-      }
-      open(ctx = null) {
-        this.ctx = ctx;
-        this.reset();
-        enhanceAllSelects(this.el);
-        this.el.classList.remove('hidden');
-      }
-      close() {
-        closeAllCustomSelects();
-        this.el.classList.add('hidden');
-      }
-      save() {
-        const data = this.def.read(this);
-        const error = this.def.validate(data);
-        if (error) { showToast(error); return; }
-        this.def.store(data);
-        this.def.refresh(data);
-        this.close();
-      }
-    }
 
 
-    // ---------- Edit Weapon: the shared FormModal, working on a copy of the weapon (form.ctx.w) ----------
-    // Attachments and firing modes are lists, so their two panels are drawn from the copy and redrawn when it changes.
-    const weaponEditor = {
-      mi: 0,     // the firing mode being edited
-      sig: null, // the fields the panels depend on, last time they were drawn
-      get w() { return weaponModal.ctx?.w; },
-      label: FormModal.LABEL,
-      fits(w) {
-        // attachments that no longer fit come off, with the modes they added
-        (w.attachments || []).map((x, k) => attachmentsFor(w.type, w.exotic).some(a => a.id === x.id) ? -1 : k)
-          .filter(k => k >= 0).reverse().forEach(k => this.dropAttachment(w, k));
-      },
-      dropAttachment(w, k) {
-        const gone = w.attachments.splice(k, 1)[0];
-        if (Array.isArray(w.modes)) w.modes = w.modes.filter(md => md.fromAttachment !== gone.id);
-        if ((Number(w.mode) || 0) > (w.modes || []).length) w.mode = 0;
-        if (gone.id === 'smg_cyclic') weaponModes(w).forEach(md => { if (md.cyclic) { delete md.cyclic; md.autoType = 'SMG'; md.mult = 3; } });
-      },
-      // Pistol Autosear / Shotgun Automatic Control Group add Autofire (and Suppressive Fire); SMG Cyclic Internals upgrades Autofire (SMG 3)
-      attachmentModes(w, entry) {
-        const a = attachment(entry.id); if (!a) return;
-        const autos = weaponModes(w).filter(md => md.skillId === 'autofire' && hasMultiplier(md));
-        if (a.rules.grantsAuto) {
-          const four = w.quality === 'excellent' || autos.length > 0;
-          if (!Array.isArray(w.modes)) w.modes = [];
-          w.modes = w.modes.filter(md => !(md.skillId === 'autofire' && hasMultiplier(md))); // the new Autofire replaces any it had
-          w.modes.push({ name: 'Auto', skillId: 'autofire', dmg: w.dmg, rof: 1, rounds: a.rules.rounds || 10, mult: four ? 4 : 3, autoType: a.rules.grantsAuto, fromAttachment: a.id });
-          if (entry.id === 'pistol_autosear' && !w.modes.some(md => md.skillId === 'autofire' && !hasMultiplier(md))) w.modes.push({ name: 'Suppressive', skillId: 'autofire', dmg: '\u2014', rof: 1, rounds: 10, fromAttachment: a.id });
-          if ((Number(w.mode) || 0) > w.modes.length) w.mode = 0;
-        }
-        if (a.rules.autofireSwap) {
-          const [type, mult] = CYCLIC_CHOICES.find(c => c[0] === entry.choice) || CYCLIC_CHOICES[0];
-          autos.filter(md => (md.autoType || weaponType(w.type)?.auto) === 'SMG' || md.cyclic).forEach(md => { md.autoType = type; md.mult = mult; md.cyclic = true; });
-        }
-      },
-      addAttachment(id) {
-        const w = this.w, a = attachment(id); if (!w || !a) return;
-        if (!Array.isArray(w.attachments)) w.attachments = [];
-        const slots = attachmentSlots(w.exotic, w.attachments);
-        if (a.slots && slots.used + a.slots > slots.max) { showToast(`Not enough attachment slots (${slots.used}/${slots.max}).`, true); this.draw(); return; }
-        const entry = { id };
-        if (a.choice === 'range') entry.choice = (RANGE_MODS[weaponType(w.type)?.family] || [])[0]?.[1] || '';
-        if (a.choice === 'cyclic') entry.choice = CYCLIC_CHOICES[0][0];
-        w.attachments.push(entry);
-        this.attachmentModes(w, entry);
-        this.draw();
-      },
-      removeAttachment(k) { if (this.w?.attachments?.[k]) { this.dropAttachment(this.w, k); this.draw(); } },
-      choose(k, val) {
-        const x = this.w?.attachments?.[k]; if (!x) return;
-        x.choice = val;
-        this.attachmentModes(this.w, x);
-        this.draw();
-      },
-      // ----- firing modes -----
-      mode() { return weaponModes(this.w)[this.mi] || this.w; },
-      pick(n) { this.mi = n; this.w.mode = n; this.draw(); },
-      addMode(key) {
-        const w = this.w; if (!MODE_PRESETS[key]) return;
-        if (!Array.isArray(w.modes)) w.modes = [];
-        w.modes.push({ name: `Mode ${w.modes.length + 2}`, skillId: w.skillId, dmg: w.dmg, rof: w.rof, rounds: 1, ...MODE_PRESETS[key] });
-        this.pick(w.modes.length);
-      },
-      removeMode() {
-        const w = this.w; if (this.mi < 1) return;
-        w.modes.splice(this.mi - 1, 1);
-        this.pick(0);
-      },
-      set(field, val) {
-        const m = this.mode();
-        if (['rof', 'rounds', 'mult', 'magMax'].includes(field)) m[field] = Number(val) || 0;
-        else if (field === 'name') { if (m === this.w) this.w.modeName = val; else m.name = val; }
-        else if (field === 'autoType') { if (val) m.autoType = val; else delete m.autoType; }
-        else m[field] = val;
-        if (['skillId', 'autoType'].includes(field)) this.draw();
-      },
-      own(on) {
-        const m = this.mode(); if (m === this.w) return;
-        m.own = Boolean(on);
-        m.magCurr = 0; delete m.loaded;
-        if (on) m.magMax = Number(m.magMax) || 1;
-        this.draw();
-      },
-      // ----- drawing -----
-      draw() {
-        const w = this.w, el = weaponModal.el; if (!w) return;
-        this.sig = [w.type, w.exotic, w.skillId, w.quality].join('|');
-        const L = this.label;
-        const opt = (v, label, cur) => `<option value="${escapeHtml(v)}" ${String(cur ?? '') === String(v) ? 'selected' : ''}>${escapeHtml(label)}</option>`;
-        const head = (title, right) => `<div class="flex items-center justify-between flex-wrap gap-1"><span class="text-[11px] font-black uppercase text-netred-crimson">${title}</span>${right}</div>`;
-        const t = weaponType(w.type);
-        const list = Array.isArray(w.attachments) ? w.attachments : [];
-        const slots = attachmentSlots(w.exotic, list);
-        const can = attachmentsFor(w.type, w.exotic).filter(a => !list.some(x => x.id === a.id));
-        const rows = list.map((x, k) => {
-          const a = attachment(x.id); if (!a) return '';
-          const choice = a.choice === 'range'
-            ? `<div class="w-full sm:w-56"><select onchange="weaponEditor.choose(${k}, this.value)" class="field-input" aria-label="Barrel">${(RANGE_MODS[t?.family] || []).map(([name, table]) => opt(table, name, x.choice)).join('')}</select></div>`
-            : a.choice === 'cyclic'
-              ? `<div class="w-full sm:w-56"><select onchange="weaponEditor.choose(${k}, this.value)" class="field-input" aria-label="Autofire">${CYCLIC_CHOICES.map(([type, n]) => opt(type, `${type} ${n}`, x.choice)).join('')}</select></div>` : '';
-          return `<div class="py-1.5 flex flex-wrap sm:flex-nowrap items-center gap-2">
-              <span class="flex-1 text-[11px] font-black uppercase" title="${escapeHtml(a.effect)}">${escapeHtml(a.name)}${a.slots ? ` <span class="text-netred-muted">\u00b7 ${a.slots} slot${a.slots > 1 ? 's' : ''}</span>` : ''}${a.rules.needsLink && !smartgunLinked() ? ' <span class="text-netred-crimson">\u00b7 Not connected</span>' : ''}</span>
-              ${choice}
-              <button type="button" onclick="weaponEditor.removeAttachment(${k})" class="btn-remove-x" aria-label="Remove ${escapeHtml(a.name)}">\u00d7</button>
-            </div>`;
-        }).join('');
-        el.querySelector('#wAttach').innerHTML = `${head('ATTACHMENTS', `<span class="text-[11px] font-black uppercase text-netred-muted">SLOTS ${slots.used}/${slots.max}</span>`)}
-          ${rows ? `<div class="divide-y divide-gray-300 border-t border-gray-300">${rows}</div>` : ''}
-          ${can.length ? `<div class="pt-1.5 border-t border-gray-300"><select onchange="weaponEditor.addAttachment(this.value)" class="field-input" aria-label="Add an attachment"><option value="" selected disabled>+ Add attachment</option>${can.map(a => opt(a.id, `${a.name} (${a.cost}${a.slots ? `, ${a.slots} slot${a.slots > 1 ? 's' : ''}` : ''})`, '')).join('')}</select></div>` : ''}`;
-
-        const modes = weaponModes(w);
-        if (this.mi >= modes.length) this.mi = 0;
-        const m = this.mode(), base = m === w;
-        const field = (label, inner, cls = '') => `<div class="${cls}"><label class="${L}">${label}</label>${inner}</div>`;
-        const num = (label, key, v, min = 0) => field(label, `<input type="number" min="${min}" value="${v}" oninput="weaponEditor.set('${key}', this.value)" class="field-input text-center font-bold" />`);
-        const skills = getAllSkillsCatalog();
-        const tabs = modes.length < 2 ? '' : `<div class="flex flex-wrap gap-1">${modes.map((_, n) =>
-          `<button type="button" onclick="weaponEditor.pick(${n})" class="wpn-tab ${n === this.mi ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px]" aria-pressed="${n === this.mi}">${escapeHtml(modeLabel(w, n))}</button>`).join('')}</div>`;
-        el.querySelector('#wModes').innerHTML = `${head('FIRING MODES', tabs)}
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            ${field('MODE NAME', `<input type="text" value="${escapeHtml(base ? (w.modeName || '') : (m.name || ''))}" placeholder="${base ? 'Single' : 'Mode name'}" oninput="weaponEditor.set('name', this.value)" class="field-input" />`)}
-            ${base ? '' : field('SKILL', `<select onchange="weaponEditor.set('skillId', this.value)" class="field-input" aria-label="Mode skill">${weaponSkillIds().map(id => opt(id, skills.find(x => x.id === id)?.name || id, m.skillId)).join('')}</select>`)}
-            ${base ? '' : field('DMG', `<input type="text" value="${escapeHtml(m.dmg || '')}" oninput="weaponEditor.set('dmg', this.value)" class="field-input text-center font-bold" />`)}
-            ${base ? '' : num('ROF', 'rof', Number(m.rof) || 1, 1)}
-            ${num('ROUNDS / SHOT', 'rounds', roundsPerShot(m), 1)}
-            ${hasMultiplier(m) ? field('AUTOFIRE', `<select onchange="weaponEditor.set('autoType', this.value)" class="field-input" aria-label="Autofire type">${['', ...AUTOFIRE_TYPES].map(k => opt(k, k || `By type: ${modeAutoType(w, {})}`, m.autoType || '')).join('')}</select>`) : ''}
-            ${hasMultiplier(m) ? num('\u00d7 MAX', 'mult', multiplierOf(m), 1) : ''}
-            ${!base && m.own ? num('MAG SIZE', 'magMax', Number(m.magMax) || 0) : ''}
-          </div>
-          ${base ? '' : `<label class="flex items-center gap-2 cursor-pointer font-bold text-[11px] uppercase"><input type="checkbox" class="accent-netred-crimson" ${m.own ? 'checked' : ''} onchange="weaponEditor.own(this.checked)" /><span>Separate magazine</span></label>`}
-          <div class="flex gap-2">
-            <div class="flex-1 min-w-0"><select onchange="weaponEditor.addMode(this.value)" class="field-input" aria-label="Add a firing mode"><option value="" selected disabled>+ Add mode</option><option value="single">Single</option><option value="autofire">Auto</option><option value="suppressive">Suppressive</option><option value="custom">Custom</option></select></div>
-            ${base ? '' : '<button type="button" onclick="weaponEditor.removeMode()" class="btn-outline">REMOVE MODE</button>'}
-          </div>`;
-        enhanceAllSelects(el.querySelector('#wAttach'));
-        enhanceAllSelects(el.querySelector('#wModes'));
-      },
-      // the fixed fields, into the copy
-      pull(form) {
-        const w = this.w; if (!w) return;
-        const v = id => form.text(id);
-        const type = v('wType');
-        if (type !== (w.type || '')) {
-          if (type) w.type = type; else delete w.type;
-          const t = weaponType(type);
-          if (t && w.skillId !== 'autofire') { w.skillId = t.skill; form.$('wSkill').value = t.skill; syncCustomSelect(form.$('wSkill')); }
-        }
-        w.name = v('wName');
-        w.skillId = v('wSkill') || w.skillId;
-        if (['poor', 'excellent'].includes(v('wQuality'))) w.quality = v('wQuality'); else delete w.quality;
-        if (v('wTable')) w.rangeTable = v('wTable'); else delete w.rangeTable;
-        w.exotic = form.$('wExotic').checked; if (!w.exotic) delete w.exotic;
-        const half = form.$('wHalfSp');
-        if (half.dataset.set) w.halfSp = half.checked; else { delete w.halfSp; half.checked = weaponHalfSp(w); }
-        w.dmg = v('wDmg');
-        w.rof = Math.max(1, Number(v('wRof')) || 1);
-        w.mod = Number(v('wMod')) || 0;
-        w.magMax = Math.max(0, Number(v('wMag')) || 0);
-        w.desc = String(form.$('wNotes').value || '');
-        this.fits(w);
-        if ([w.type, w.exotic, w.skillId, w.quality].join('|') !== this.sig) this.draw();
-      }
-    };
-    const weaponModal = new FormModal({
-      id: 'weaponModal', title: 'EDIT WEAPON', saveLabel: 'SAVE WEAPON', width: 'max-w-2xl',
-      fields: [
-        { row: 'grid-cols-1 sm:grid-cols-3', fields: [
-          { type: 'text', id: 'wName', label: 'WEAPON NAME *', placeholder: 'e.g., Militech Avenger', wrapClass: 'sm:col-span-2' },
-          { type: 'select', id: 'wSkill', label: 'SKILL', options: [] }
-        ] },
-        { row: 'grid-cols-1 sm:grid-cols-3', fields: [
-          { type: 'select', id: 'wType', label: 'WEAPON TYPE', options: [['', 'Not set'], ...WEAPON_TYPES.map(t => [t.id, t.label])] },
-          { type: 'select', id: 'wQuality', label: 'QUALITY', options: [['poor', 'Poor'], ['standard', 'Standard'], ['excellent', 'Excellent']], value: 'standard' },
-          { type: 'select', id: 'wTable', label: 'RANGE TABLE', options: [['', 'By type'], ...Object.keys(SINGLE_DV).map(k => [k, k])] }
-        ] },
-        { row: 'grid-cols-4', fields: [
-          { type: 'text', id: 'wDmg', label: 'DMG', placeholder: '2d6' },
-          { type: 'number', id: 'wRof', label: 'ROF', min: 1, value: '1' },
-          { type: 'number', id: 'wMod', label: 'MOD', value: '0' },
-          { type: 'number', id: 'wMag', label: 'MAG SIZE', min: 0, value: '0' }
-        ] },
-        { row: 'grid-cols-1 sm:grid-cols-2', fields: [
-          { type: 'checkbox', id: 'wExotic', label: 'Exotic weapon' },
-          { type: 'checkbox', id: 'wHalfSp', label: 'Half SP (counts half the target\'s armour)' }
-        ] },
-        { group: `${FormModal.BOX} space-y-1.5`, id: 'wAttach', fields: [] },
-        { group: `${FormModal.BOX} space-y-2`, id: 'wModes', fields: [] },
-        { type: 'textarea', id: 'wNotes', label: 'NOTES', rows: 2 }
-      ],
-      onReset(form) {
-        const w = form.ctx?.w; if (!w) return;
-        const skills = getAllSkillsCatalog();
-        form.setOptions('wSkill', weaponSkillIds().map(id => [id, skills.find(x => x.id === id)?.name || id]));
-        const set = (id, val) => { form.$(id).value = val; };
-        set('wName', w.name || '');
-        set('wSkill', w.skillId || 'handgun');
-        set('wType', w.type || '');
-        set('wQuality', w.quality || 'standard');
-        set('wTable', w.rangeTable || '');
-        set('wDmg', w.dmg || '');
-        set('wRof', String(Number(w.rof) || 1));
-        set('wMod', String(Number(w.mod) || 0));
-        set('wMag', String(Number(w.magMax) || 0));
-        form.$('wExotic').checked = Boolean(w.exotic);
-        // HALF SP follows the skill (on for melee weapons) until it's switched by hand
-        const half = form.$('wHalfSp');
-        half.checked = weaponHalfSp(w);
-        if (typeof w.halfSp === 'boolean') half.dataset.set = '1'; else delete half.dataset.set;
-        half.oninput = () => { half.dataset.set = '1'; };
-        set('wNotes', w.desc || '');
-        weaponEditor.mi = Math.min(Number(w.mode) || 0, weaponModes(w).length - 1);
-        weaponEditor.sig = null;
-      },
-      onUpdate(form) { weaponEditor.pull(form); },
-      read(form) { weaponEditor.pull(form); return form.ctx; },
-      validate(ctx) { return String(ctx.w.name || '').trim() ? '' : 'Enter a weapon name.'; },
+    // ---------- Edit Weapon (weapons.js: the same popup as the GM Portal's Library), working on a copy of the weapon ----------
+    const weaponModal = window.CPWeapons.makeEditor({
+      id: 'weaponModal',
+      skills: () => { const all = getAllSkillsCatalog(); return weaponSkillIds().map(id => [id, all.find(x => x.id === id)?.name || id]); },
+      linked: smartgunLinked,
       store(ctx) {
         const w = ctx.w;
-        w.name = w.name.trim();
         const live = ctx.idx == null ? null : state.weapons[ctx.idx];
         if (live) {
           // rounds in the magazines stay as they are now: the sheet may have fired or reloaded while the popup was open
@@ -12205,8 +11779,7 @@
       refresh() {
         renderAmmo();
         redrawWeapons();
-      },
-      savedMessage(ctx) { return `Weapon ${ctx.idx == null ? 'added' : 'updated'}: ${ctx.w.name}.`; }
+      }
     });
 
     const CUSTOM_SKILL_CATEGORIES = ['Awareness Skills', 'Body Skills', 'Control Skills', 'Education Skills', 'Fighting Skills',
