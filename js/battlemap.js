@@ -381,15 +381,16 @@ const TAROT_GLYPH = {
   judgement: '<path d="M20 70 L80 40 V90 L20 70 Z"/><path d="M80 40 L95 30 M80 65 H98 M80 90 L95 100"/>',
   world: '<ellipse cx="55" cy="55" rx="28" ry="40"/><path d="M27 55 H83 M55 15 V95"/>'
 };
-// the card itself, face down then face up
+// the card itself, face down then face up. It turns edge-on, swaps sides, and turns back: no 3D backface needed, so it
+// flips the same in every browser.
 function tarotCardHtml(c) {
   const cut = '[clip-path:polygon(0_0,calc(100%-16px)_0,100%_16px,100%_100%,16px_100%,0_calc(100%-16px))]';
   return `<div class="w-[190px] h-[300px] [perspective:900px]" data-tarot-card>
-      <div class="relative w-full h-full [transform-style:preserve-3d]" data-tarot-flip>
-        <div class="absolute inset-0 [backface-visibility:hidden] bg-[#111] border-2 border-solid border-netred-crimson box-border flex items-center justify-center ${cut}">
+      <div class="relative w-full h-full" data-tarot-flip>
+        <div class="absolute inset-0 bg-[#111] border-2 border-solid border-netred-crimson box-border flex items-center justify-center ${cut}" data-tarot-back>
           <svg width="150" height="250" viewBox="0 0 150 250" aria-hidden="true"><rect x="8" y="8" width="134" height="234" fill="none" stroke="#b20000" stroke-width="1.5"/><rect x="18" y="18" width="114" height="214" fill="none" stroke="#6e0000" stroke-width="1"/><path d="M75 40 L115 125 L75 210 L35 125 Z" fill="none" stroke="#b20000" stroke-width="2"/><path d="M75 70 L100 125 L75 180 L50 125 Z" fill="none" stroke="#ff4d52" stroke-width="1"/><circle cx="75" cy="125" r="10" fill="#b20000"/><path d="M18 60 H45 M105 60 H132 M18 190 H45 M105 190 H132" stroke="#6e0000" stroke-width="1"/></svg>
         </div>
-        <div class="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)] bg-[#fff] text-[#111] border-2 border-solid border-[#111] box-border overflow-hidden ${cut}">
+        <div class="hidden absolute inset-0 bg-[#fff] text-[#111] border-2 border-solid border-[#111] box-border overflow-hidden ${cut}" data-tarot-front>
           <div class="absolute inset-0 flex flex-col" data-tarot-face>
             <div class="flex items-center justify-between bg-[#111] text-white px-2.5 py-2"><span class="text-[18px] font-black text-[#ff4d52]">${escapeHtml(c.num)}</span><span class="text-[10px] font-black tracking-[.12em] text-[#d4d4d8]">TAROT</span></div>
             <div class="flex flex-1 min-h-0 items-center justify-center bg-[#fff4f4]"><svg width="96" height="96" viewBox="0 0 110 110" aria-hidden="true"><g fill="none" stroke="#b20000" stroke-width="3">${TAROT_GLYPH[c.id] || ''}</g></svg></div>
@@ -415,7 +416,12 @@ function playTarot(id) {
   veil.innerHTML = tarotCardHtml(a.tarot);
   const at = (ms, fn) => setTimeout(fn, ms), q = sel => veil.querySelector(sel);
   at(900, () => { document.body.appendChild(veil); q('[data-tarot-card]').classList.add('motion-safe:animate-tarot-rise'); });   // up, face down
-  at(1600, () => { q('[data-tarot-flip]').classList.add('motion-safe:animate-tarot-flip'); q('[data-tarot-face]').classList.add('motion-safe:animate-tarot-glitch'); });
+  at(1600, () => q('[data-tarot-flip]').classList.add('motion-safe:animate-tarot-flip-out'));   // edge-on…
+  at(1950, () => {                                                                                // …face up, with a glitch
+    q('[data-tarot-back]').classList.add('hidden'); q('[data-tarot-front]').classList.remove('hidden');
+    const f = q('[data-tarot-flip]'); f.classList.remove('motion-safe:animate-tarot-flip-out'); f.classList.add('motion-safe:animate-tarot-flip-in');
+    q('[data-tarot-face]').classList.add('motion-safe:animate-tarot-glitch');
+  });
   at(2700, () => { q('[data-tarot-scan]').classList.add('motion-safe:animate-tarot-scan'); });   // held to be read
   at(4300, () => { const c = q('[data-tarot-card]'); c.classList.remove('motion-safe:animate-tarot-rise'); c.classList.add('motion-safe:animate-tarot-settle'); });
   at(TAROT_HOLD, () => veil.remove());
