@@ -1178,7 +1178,7 @@
       m.data.conditions = row.data.conditions;   // Prone, Unconscious, minute-long injuries (the server sets them too)
       m.data.playerElev = row.data.playerElev;   // the heights players set for their own characters
       m.data.smoke = row.data.smoke;   // smoke clouds (the server puts them there)
-      ['grapples', 'inHand', 'taken'].forEach(k => { m.data[k] = row.data[k]; });   // Grapples, what's in hand, weapons taken
+      ['grapples', 'inHand', 'taken', 'dropped'].forEach(k => { m.data[k] = row.data[k]; });   // Grapples, what's in hand, weapons taken
       if (app.bm && app.bmFor === m.id) app.bm.setData(m.data);
     }
     function mapSelectToken(id) { if (app.bm) app.bm.select({ type: 'token', id }); }
@@ -1328,7 +1328,7 @@
         (data || []).forEach(row => {
           const m = findItem(row.id); if (!m || !row.data) return;
           // players' moves (playerPos) and weapon picks (weaponPick): take the newer entry per token
-          ['playerPos', 'weaponPick', 'coverDmg', 'conditions', 'playerElev', 'burning', 'smoke', 'grapples', 'inHand', 'taken'].forEach(key => {
+          ['playerPos', 'weaponPick', 'coverDmg', 'conditions', 'playerElev', 'burning', 'smoke', 'grapples', 'inHand', 'taken', 'dropped'].forEach(key => {
             const remote = row.data[key];
             if (!remote || typeof remote !== 'object') return;
             m.data[key] = m.data[key] && typeof m.data[key] === 'object' ? m.data[key] : {};

@@ -111,7 +111,7 @@ function shotDamageHtml(a) {
     ? `${a.loc === 'head' ? 'HEAD ' : ''}SP ${a.spBefore}${halvesSp(a) ? ` (½ = ${Math.ceil(a.spBefore / 2)})` : ''} → ${a.spAfter} · HP ${a.hpBefore} → ${a.hpAfter}${a.loc === 'head' ? ' (×2)' : ''}`
     : `${a.through} to HP`;
   // a Critical Injury: from the dice, or the one a Martial Arts strike move adds
-  return `<div class="text-[11px] text-netred-muted">DMG ${roll}${a.crit ? ` · <b class="text-netred-crimson">CRIT${a.critName ? ` ${escapeHtml(a.critName.toUpperCase())}` : ''} +5</b>` : a.move && a.critName ? ` · <b class="text-netred-crimson">${escapeHtml(a.critName.toUpperCase())} +5</b>` : ''}</div>
+  return `<div class="text-[11px] text-netred-muted">DMG ${roll}${a.crit ? ` · <b class="text-netred-crimson">CRIT${a.critName ? ` ${escapeHtml(a.critName.toUpperCase())}` : ''} +5</b>` : (a.move || a.aim === 'leg') && a.critName ? ` · <b class="text-netred-crimson">${escapeHtml(a.critName.toUpperCase())} +5</b>` : ''}</div>
     ${through ? `<div class="text-[11px] text-netred-ink">${shield}</div>` : ''}<div class="text-[11px] text-netred-ink">${after}</div>`;
 }
 // what the shooter hears once it's rolled: what it cost, then the result (or why it fell through)
@@ -140,7 +140,7 @@ function shotItemHtml(a) {
 // a shot, a line at a time: who at whom, the weapon, the result, the attack roll, the defence roll, the damage, what it did
 function shotLinesHtml(a) {
   const head = `<div class="text-[12px] text-netred-ink"><b>${escapeHtml(a.attacker)}</b> → <b>${escapeHtml(a.target)}</b></div>
-    <div class="text-[11px] text-netred-muted">${escapeHtml(a.weapon)}${a.dmg ? ` · ${escapeHtml(a.dmg)}` : ''}${a.auto ? ` · AUTOFIRE ×${a.autoMult || 3}` : ''}${a.melee ? ` · ${MELEE_LABELS[a.melee] || 'MELEE'}` : ''}${a.area ? ` · ${a.area === 'shell' ? 'SHELLS' : a.area === 'suppress' ? 'SUPPRESSIVE FIRE' : 'BLAST'}` : ''}${a.ammo && a.ammo !== 'Basic' ? ` · ${escapeHtml(a.ammo.toUpperCase())}` : ''}${a.grapple ? ` · <b class="text-netred-crimson">${({ grab: 'GRAB', take: 'TAKE ITEM', escape: 'ESCAPE', choke: 'CHOKE', throw: 'THROW', release: 'RELEASE', shield: 'HUMAN SHIELD' })[a.grapple.kind] || 'GRAPPLE'}</b>` : ''}${a.move && a.targetKind !== 'move' ? ` · <b class="text-netred-crimson">${escapeHtml(String(a.move.name).toUpperCase())}</b>` : ''}${a.loc === 'head' ? ' · <b class="text-netred-crimson">HEAD</b>' : ''}</div>`;
+    <div class="text-[11px] text-netred-muted">${escapeHtml(a.weapon)}${a.dmg ? ` · ${escapeHtml(a.dmg)}` : ''}${a.auto ? ` · AUTOFIRE ×${a.autoMult || 3}` : ''}${a.melee ? ` · ${MELEE_LABELS[a.melee] || 'MELEE'}` : ''}${a.area ? ` · ${a.area === 'shell' ? 'SHELLS' : a.area === 'suppress' ? 'SUPPRESSIVE FIRE' : 'BLAST'}` : ''}${a.ammo && a.ammo !== 'Basic' ? ` · ${escapeHtml(a.ammo.toUpperCase())}` : ''}${a.grapple ? ` · <b class="text-netred-crimson">${({ grab: 'GRAB', take: 'TAKE ITEM', escape: 'ESCAPE', choke: 'CHOKE', throw: 'THROW', release: 'RELEASE', shield: 'HUMAN SHIELD' })[a.grapple.kind] || 'GRAPPLE'}</b>` : ''}${a.move && a.targetKind !== 'move' ? ` · <b class="text-netred-crimson">${escapeHtml(String(a.move.name).toUpperCase())}</b>` : ''}${a.loc === 'head' ? ' · <b class="text-netred-crimson">HEAD</b>' : a.aim === 'leg' ? ' · <b class="text-netred-crimson">LEG</b>' : a.aim === 'item' ? ' · <b class="text-netred-crimson">HELD ITEM</b>' : ''}</div>`;
   const res = a.status === 'reversed'
     ? `<div class="text-[12px] font-black uppercase text-netred-muted">REVERSED</div>
        <div class="text-[11px] text-netred-muted">WAS ${a.hit ? 'A HIT' : 'A MISS'}: ${a.atkTotal ?? '—'} vs ${defenceWord(a)} ${a.defTotal ?? '—'}</div>`
@@ -199,7 +199,7 @@ function noteShots(list) {
   document.getElementById('defendDv').textContent = defending.area === 'blast' ? 'TAKE IT' : 'TAKE DV';
   document.getElementById('defendWeapon').textContent = [defending.weapon, `ATK ${defending.atk >= 0 ? '+' : ''}${defending.atk}`, defending.dmg ? `DMG ${defending.dmg}` : '',
     defending.dv != null ? `DV ${defending.dv} AT ${defending.rangeM} M` : '',
-    defending.auto ? `AUTOFIRE ×${defending.autoMult || 3}` : '', defending.loc === 'head' ? 'AIMED AT THE HEAD' : '',
+    defending.auto ? `AUTOFIRE ×${defending.autoMult || 3}` : '', ({ head: 'AIMED AT THE HEAD', leg: 'AIMED AT A LEG', item: 'AIMED AT WHAT YOU HOLD' })[defending.aim || (defending.loc === 'head' ? 'head' : '')] || '',
     defending.ammo && defending.ammo !== 'Basic' ? `${defending.ammo.toUpperCase()} AMMO` : ''].filter(Boolean).join(' · ');
   ['defendDodge', 'defendDv', 'defendShield', 'defendHuman'].forEach(id => { document.getElementById(id).disabled = false; });
   // dodging needs REF 8+; a shield is offered while it has HP
@@ -269,7 +269,7 @@ const Battlemap = (() => {
     if (!d.cells || typeof d.cells !== 'object' || Array.isArray(d.cells)) d.cells = {};
     ['shapes', 'labels', 'tokens'].forEach(k => { if (!Array.isArray(d[k])) d[k] = []; });
     if (!d.playerPos || typeof d.playerPos !== 'object' || Array.isArray(d.playerPos)) d.playerPos = {};
-    ['coverHp', 'coverDmg', 'burning', 'conditions', 'heights', 'playerElev', 'cellZ', 'smoke', 'grapples', 'inHand', 'taken'].forEach(k => { if (!d[k] || typeof d[k] !== 'object' || Array.isArray(d[k])) d[k] = {}; });
+    ['coverHp', 'coverDmg', 'burning', 'conditions', 'heights', 'playerElev', 'cellZ', 'smoke', 'grapples', 'inHand', 'taken', 'dropped'].forEach(k => { if (!d[k] || typeof d[k] !== 'object' || Array.isArray(d[k])) d[k] = {}; });
     return d;
   }
   function posOf(t, playerPos) {
@@ -914,8 +914,11 @@ function mapWeaponHtml(w, act, none) {
   const mv = act ? mapPickedMove(act.tokenId, act.index, w) : null;
   // a Special Move: a strike may go at the head (Bone Breaking, Pressure Point) or always does (Knockout Punch); a rolled move never
   const canAim = mv ? !!mv.canHead : !w.auto && mapHasDamage(w) && !noAim;
-  const head = !!(act && ((mv && mv.head) || (app.aimHead && canAim)));
-  const atk = head ? (n => `${n >= 0 ? '+' : ''}${n}`)((parseInt(w.atk, 10) || 0) - (mv && mv.headAtk ? mv.headAtk : 8)) : w.atk;
+  // the Aimed Shot picked: HEAD, LEG or ITEM (a strike move: the head only)
+  const aimAt = !act ? null : mv && mv.head ? 'head' : canAim && (!mv || app.aimAt === 'head') ? app.aimAt || null : null;
+  const atk = aimAt ? (n => `${n >= 0 ? '+' : ''}${n}`)((parseInt(w.atk, 10) || 0) - (aimAt === 'head' && mv && mv.headAtk ? mv.headAtk : 8)) : w.atk;
+  const aimTab = (k, label, title) => `<button type="button" class="wpn-tab ${aimAt === k ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${aimAt === k}" onclick="mapAim('${k}')" title="${title}"
+      ${canAim && !(mv && mv.head) && (!mv || k === 'head') && !off && !waiting && !aiming ? '' : 'disabled'}>${label}</button>`;
   const fireLabel = mv && !mv.strike ? 'ROLL MOVE' : w.melee ? 'ATTACK' : 'FIRE';
   return `<div class="bm-weapon">
       <div class="bm-weapon-name">${escapeHtml(w.name || 'Weapon')}${w.mode && !(act && modes.length) ? ` <em>${escapeHtml(w.mode)}</em>` : ''}</div>
@@ -923,22 +926,27 @@ function mapWeaponHtml(w, act, none) {
       ${act && modes.length ? `<div class="wpn-tabs mb-2" role="group" aria-label="Firing mode">${modes.map((md, k) =>
         `<button type="button" class="wpn-tab ${k === (w.modeIdx || 0) ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${k === (w.modeIdx || 0)}" onclick="mapWeaponMode('${tid}', ${act.index}, ${k})" ${off || (aiming || waiting ? 'disabled' : '')}>${escapeHtml(md.label || `Mode ${k + 1}`)}</button>`).join('')}</div>` : ''}
       <div class="bm-weapon-stats">${stat('ATK', atk)}${stat(w.auto && w.mult ? `DMG ×${w.mult}` : 'DMG', w.dmg)}${stat('ROF', w.rof)}${w.melee ? stat('REACH', `${w.reach || 2} M`) : stat('MAG', w.mag)}</div>
+      ${act && mapDroppedHere(act) ? `<div class="flex items-center justify-between gap-1.5 mt-2"><span class="text-[11px] font-black uppercase text-netred-crimson">ON THE FLOOR</span>
+        <button type="button" class="btn-outline px-2 py-[3px] text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapCondition('${tid}', 'clear', 'dropped')" ${off}>PICK UP</button></div>` : ''}
       ${act && w.ammo === true && act.choices ? mapAmmoSelectHtml(act, aiming || waiting) : ''}
       ${act && w.melee === 'martial' && Array.isArray(w.moves) && w.moves.length ? mapMoveSelectHtml(w, act, aiming || waiting) : ''}
       ${act && w.melee === 'grab' ? mapGrabActionsHtml(act, off, aiming, waiting) : ''}
-      ${act && (w.ammo === true || w.melee) && w.melee !== 'grab' ? `<div class="grid ${w.melee ? 'grid-cols-1' : 'grid-cols-[minmax(0,1fr)_auto]'} gap-1.5 mt-2">
-        <!-- FIRE with its HEAD switch attached: one control, the switch on the left, FIRE's cut corner closing it off -->
+      ${act && (w.ammo === true || w.melee) && w.melee !== 'grab' ? `<div class="flex items-center gap-1.5 mt-2" role="group" aria-label="Aimed Shot">
+        <span class="text-[11px] font-black tracking-[.08em] text-netred-ink">AIM</span>
+        <div class="wpn-tabs">${aimTab('head', 'HEAD', 'Aimed Shot at the head: −8, damage through the armour doubled')}${aimTab('leg', 'LEG', 'Aimed Shot at a leg: −8, damage through the armour breaks it')}${aimTab('item', 'ITEM', 'Aimed Shot at what they hold: −8, damage through the armour makes them drop it')}</div>
+      </div>
+      <div class="grid ${w.melee ? 'grid-cols-1' : 'grid-cols-[minmax(0,1fr)_auto]'} gap-1.5 mt-2">
         <div class="flex items-stretch gap-0.5 min-w-0" role="group" aria-label="${w.melee ? 'Attack' : 'Fire'}">
-          <button type="button" role="switch" aria-checked="${head}" onclick="toggleAimHead()"
-            class="wpn-tab ${head ? 'btn-red' : 'btn-outline'} flex shrink-0 items-center gap-1.5 px-2 text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed"
-            title="Aimed shot at the head: −8 to hit, damage through the armour doubled" ${canAim && !(mv && mv.head) && !off && !waiting && !aiming ? '' : 'disabled'}>
-            <span class="block w-2.5 h-2.5 border-[1.5px] border-solid border-current ${head ? 'bg-white' : ''}" aria-hidden="true"></span>HEAD
-          </button>
           <button type="button" class="btn-red flex-1 min-w-0 disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponFire('${tid}', ${act.index})" aria-pressed="${aiming}" ${off || (waiting ? 'disabled' : '')}>${aiming ? 'CANCEL' : waiting ? 'WAITING' : fireLabel}</button>
         </div>
         ${w.melee ? '' : `<button type="button" class="btn-outline px-3 disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponAmmo('${tid}', ${act.index}, 'reload')" ${off || (aiming ? 'disabled' : '')}>RELOAD</button>`}
       </div>` : ''}
     </div>`;
+}
+// the weapon card showing was knocked out of their hand (an Aimed Shot at it)
+function mapDroppedHere(act) {
+  const d = app.bm && app.bm.data(), x = d && d.dropped && d.dropped[act.tokenId];
+  return !!(x && x.on === true && x.i === act.index);
 }
 // which ammo is in the magazine; picking one swaps it in and fills up. choices: { loaded, opts: [{ k, label }] }
 function mapAmmoSelectHtml(act, busy) {
@@ -977,7 +985,7 @@ function mapPickedMove(tokenId, index, w) {
 }
 function mapPickMove(tokenId, index, name) {
   if (name) mapMoves[`${tokenId}:${index}`] = name; else delete mapMoves[`${tokenId}:${index}`];
-  app.aimHead = false;
+  app.aimAt = null;
   if (app.aim) stopMapAim(); else mapWeaponHost.redraw();
 }
 // ---- The Grab card: HOLD or TAKE, then GRAB someone in reach; holding someone: CHOKE, THROW, HUMAN SHIELD, RELEASE; held: ESCAPE ----
@@ -1033,7 +1041,7 @@ function mapFiveFormsHtml(act, off) {
 const mapHasDamage = w => /\d+\s*d\s*\d+/i.test(String(w && w.dmg || ''));
 // an Autofire weapon's Suppressive mode (the server's is_suppressive): Autofire skill, no damage
 const mapIsSuppressive = w => !!w && !w.melee && !w.auto && String(w.skill || '').trim().toLowerCase() === 'autofire' && !mapHasDamage(w);
-function toggleAimHead() { app.aimHead = !app.aimHead; mapWeaponHost.redraw(); }
+function mapAim(k) { app.aimAt = app.aimAt === k ? null : k; mapWeaponHost.redraw(); }
 function mapWeaponFire(tokenId, index) {
   if (!app.bm || app.cached || app.ammoBusy) return;
   if (app.aim) { stopMapAim(); return; }
@@ -1162,7 +1170,7 @@ async function mapWeaponAmmo(tokenId, index, action, target, ammo, mode) {
   const atToken = target && target !== 'suppress' && !/^(cell|area|blast|move|grab|take):/.test(String(target)) && !(w.melee === 'grab' && ['choke', 'throw', 'release', 'escape', 'shield', 'stow'].includes(target));
   const mv = atToken ? mapPickedMove(tokenId, index, w) : null;
   if (atToken && w.melee === 'grab') target = `${grabModes[tokenId] || 'grab'}:${target}`;
-  const aimFor = () => !atToken || w.melee === 'grab' ? null : mv && mv.strike ? `move:${mv.name}${mv.name === 'Five Forms' ? `|ff:${mapFiveForms(tokenId, index).join(',')}` : app.aimHead && mv.canHead ? '|head' : ''}` : app.aimHead && !w.auto ? 'head' : null;
+  const aimFor = () => !atToken || w.melee === 'grab' ? null : mv && mv.strike ? `move:${mv.name}${mv.name === 'Five Forms' ? `|ff:${mapFiveForms(tokenId, index).join(',')}` : app.aimAt === 'head' && mv.canHead ? '|head' : ''}` : app.aimAt && !w.auto ? app.aimAt : null;
   app.ammoBusy = true; mapWeaponHost.redraw();
   let data = null, error = null;
   try {
@@ -1175,7 +1183,7 @@ async function mapWeaponAmmo(tokenId, index, action, target, ammo, mode) {
   data = data || {};
   const shot = data.attack || null;
   (Array.isArray(data.attacks) ? data.attacks : []).forEach(a => { shotSeen[a.id] = a.status; });
-  if (shot) { shotSeen[shot.id] = shot.status; app.aimHead = false; }   // an aimed shot is one shot: HEAD switches off
+  if (shot) { shotSeen[shot.id] = shot.status; app.aimAt = null; }   // an Aimed Shot is one shot: the aim comes off
   if (shot && shot.move) delete mapMoves[`${tokenId}:${index}`];   // and a Special Move is used once
   await mapWeaponHost.done(tokenId, index, data);
   mapTakeGrip(data);
@@ -1187,7 +1195,7 @@ async function mapWeaponAmmo(tokenId, index, action, target, ammo, mode) {
   }
   mapWeaponHost.redraw();
   if (data.area) showToast(areaOutcomeText(data));
-  else if (shot) showToast(shot.status === 'pending' ? `${shot.loc === 'head' ? 'Aimed at the head. ' : ''}Waiting for ${mapWeaponHost.waitingFor(shot)}.` : shotOutcomeText(shot));
+  else if (shot) showToast(shot.status === 'pending' ? `${({ head: 'Aimed at the head. ', leg: 'Aimed at a leg. ', item: 'Aimed at what they hold. ' })[shot.aim] || ''}Waiting for ${mapWeaponHost.waitingFor(shot)}.` : shotOutcomeText(shot));
   else if (data.msg) showToast(data.msg);
   if (data.changed || shot) mapWeaponHost.changed(shot);
 }
@@ -1458,7 +1466,8 @@ function conditionsHtml(tokenId, d, opts) {
   // a Grapple, and a weapon taken in one
   const holding = Battlemap.grappleHeld(d, tokenId), heldBy = Battlemap.grappleHolder(d, tokenId);
   const taken = d && d.taken && d.taken[tokenId] && d.taken[tokenId].on === true ? d.taken[tokenId] : null;
-  const grip = !!(holding || heldBy || taken);
+  const dropped = d && d.dropped && d.dropped[tokenId] && d.dropped[tokenId].on === true ? d.dropped[tokenId] : null;
+  const grip = !!(holding || heldBy || taken || dropped);
   if (!gm && !hasConditions(c) && !grip) return '';
   const off = app.rollBusy || app.cached ? 'disabled' : '', tid = escapeHtml(tokenId);
   const row = (label, key, opts2) => `<div class="flex items-center justify-between gap-1.5 py-1 border-0 border-b border-solid border-gray-300 last:border-b-0">
@@ -1472,6 +1481,7 @@ function conditionsHtml(tokenId, d, opts) {
     holding ? row('Grappling', 'grapple', { sub: d.grapples[tokenId].shield ? 'human shield' : (d.grapples[tokenId].chokes ? `${d.grapples[tokenId].chokes} choke${d.grapples[tokenId].chokes === 1 ? '' : 's'}` : ''), clear: gm }) : '',
     heldBy ? row('Held in a Grapple', 'grapple', { clear: gm }) : '',
     taken ? row(`${taken.name || 'Weapon'} taken`, 'taken', { clear: gm }) : '',
+    dropped ? row(`${dropped.name || 'Weapon'} dropped`, 'dropped', { sub: 'on the floor', clear: gm || mine }) : '',
     ...c.timed.map(x => row(x.name || x.injuryId, x.injuryId, { red: true, sub: '1 min', clear: gm }))
   ].join('');
   if (!gm) return `<div class="grid">${list}</div>`;
@@ -1484,7 +1494,7 @@ function conditionsHtml(tokenId, d, opts) {
 function mapTakeGrip(data) {
   if (!data || !app.bm) return;
   const d = app.bm.data(); let any = false;
-  ['grapples', 'inHand', 'taken'].forEach(k => { if (data[k] && typeof data[k] === 'object') { d[k] = data[k]; any = true; } });
+  ['grapples', 'inHand', 'taken', 'dropped'].forEach(k => { if (data[k] && typeof data[k] === 'object') { d[k] = data[k]; any = true; } });
   if (any && !app.bm.busy()) app.bm.setData(d);
 }
 async function mapCondition(tokenId, action, key) {
