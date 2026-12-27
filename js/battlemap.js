@@ -972,7 +972,8 @@ function setMapWeaponHost(host) { mapWeaponHost = host; }
 const mapMoves = {};
 function mapPickedMove(tokenId, index, w) {
   const name = mapMoves[`${tokenId}:${index}`];
-  return name && w && Array.isArray(w.moves) ? w.moves.find(m => m.name === name) || null : null;
+  const m = name && w && Array.isArray(w.moves) ? w.moves.find(x => x.name === name) : null;
+  return m && !m.unmet ? m : null;   // a move they no longer qualify for isn't picked
 }
 function mapPickMove(tokenId, index, name) {
   if (name) mapMoves[`${tokenId}:${index}`] = name; else delete mapMoves[`${tokenId}:${index}`];
@@ -1008,10 +1009,26 @@ function mapMoveSelectHtml(w, act, busy) {
   const mv = mapPickedMove(act.tokenId, act.index, w), off = app.cached || app.ammoBusy || busy;
   return `<label class="f-field mt-2"><span class="f-label">Special move</span><select class="field-input" aria-label="Special move" onchange="mapPickMove('${escapeHtml(act.tokenId)}', ${act.index}, this.value)" ${off ? 'disabled' : ''}>
       <option value="" ${mv ? '' : 'selected'}>None: a Martial Arts Attack</option>
-      ${w.moves.map(m => `<option value="${escapeHtml(m.name)}" ${mv && mv.name === m.name ? 'selected' : ''}>${escapeHtml(m.name)}${m.strike ? ' · strike' : m.dv != null ? ` · DV ${m.dv}` : ''}</option>`).join('')}
+      ${w.moves.map(m => `<option value="${escapeHtml(m.name)}" ${mv && mv.name === m.name ? 'selected' : ''} ${m.unmet ? 'disabled' : ''}>${escapeHtml(m.name)}${m.unmet ? ` · needs ${escapeHtml(m.unmet)}` : m.strike ? ' · strike' : m.dv != null ? ` · DV ${m.dv}` : ''}</option>`).join('')}
     </select></label>${mv ? `
     <div class="mt-1.5 text-[11px] leading-snug text-netred-muted"><b class="text-netred-ink">NEEDS</b> ${escapeHtml(mv.req)}</div>
-    <div class="mt-1 text-[11px] leading-snug text-netred-muted"><b class="text-netred-ink">DOES</b> ${escapeHtml(mv.effect)}</div>` : ''}`;
+    <div class="mt-1 text-[11px] leading-snug text-netred-muted"><b class="text-netred-ink">DOES</b> ${escapeHtml(mv.effect)}</div>
+    ${mv.name === 'Five Forms' ? mapFiveFormsHtml(act, off) : ''}` : ''}`;
+}
+// Five Forms: the form a hit gives now, and the one the next melee hit on them (on a later Turn) gives
+const FIVE_FORMS = [['crane', 'Crane'], ['dragon', 'Dragon'], ['leopard', 'Leopard'], ['snake', 'Snake'], ['tiger', 'Tiger']];
+const fiveFormPicks = {};
+function mapFiveForms(tokenId, index) { const k = `${tokenId}:${index}`; return fiveFormPicks[k] || (fiveFormPicks[k] = ['crane', 'tiger']); }
+function mapPickFiveForm(tokenId, index, slot, v) {
+  const f = mapFiveForms(tokenId, index); f[slot] = v;
+  if (f[0] === f[1]) f[1 - slot] = FIVE_FORMS.map(x => x[0]).find(x => x !== v);
+  mapWeaponHost.redraw();
+}
+function mapFiveFormsHtml(act, off) {
+  const f = mapFiveForms(act.tokenId, act.index), tid = escapeHtml(act.tokenId);
+  const sel = (slot, label) => `<label class="f-field"><span class="f-label">${label}</span><select class="field-input" aria-label="Five Forms: ${label}" onchange="mapPickFiveForm('${tid}', ${act.index}, ${slot}, this.value)" ${off ? 'disabled' : ''}>
+      ${FIVE_FORMS.map(([k, n]) => `<option value="${k}" ${f[slot] === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
+  return `<div class="grid grid-cols-2 gap-1.5 mt-2">${sel(0, 'On this hit')}${sel(1, 'On the next')}</div>`;
 }
 const mapHasDamage = w => /\d+\s*d\s*\d+/i.test(String(w && w.dmg || ''));
 // an Autofire weapon's Suppressive mode (the server's is_suppressive): Autofire skill, no damage
@@ -1145,7 +1162,7 @@ async function mapWeaponAmmo(tokenId, index, action, target, ammo, mode) {
   const atToken = target && target !== 'suppress' && !/^(cell|area|blast|move|grab|take):/.test(String(target)) && !(w.melee === 'grab' && ['choke', 'throw', 'release', 'escape', 'shield', 'stow'].includes(target));
   const mv = atToken ? mapPickedMove(tokenId, index, w) : null;
   if (atToken && w.melee === 'grab') target = `${grabModes[tokenId] || 'grab'}:${target}`;
-  const aimFor = () => !atToken || w.melee === 'grab' ? null : mv && mv.strike ? `move:${mv.name}${app.aimHead && mv.canHead ? '|head' : ''}` : app.aimHead && !w.auto ? 'head' : null;
+  const aimFor = () => !atToken || w.melee === 'grab' ? null : mv && mv.strike ? `move:${mv.name}${mv.name === 'Five Forms' ? `|ff:${mapFiveForms(tokenId, index).join(',')}` : app.aimHead && mv.canHead ? '|head' : ''}` : app.aimHead && !w.auto ? 'head' : null;
   app.ammoBusy = true; mapWeaponHost.redraw();
   let data = null, error = null;
   try {
