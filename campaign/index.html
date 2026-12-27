@@ -221,6 +221,7 @@
   <script src="https://annasiel.github.io/cyberpunk/js/portal.js"></script>
   <script src="https://annasiel.github.io/cyberpunk/js/formmodal.js"></script>
   <script src="https://annasiel.github.io/cyberpunk/js/weapons.js"></script>
+  <script src="https://annasiel.github.io/cyberpunk/js/npc-templates.js"></script>
   <script src="https://annasiel.github.io/cyberpunk/js/battlemap.js"></script>
   <script>
     // ---------------------------------------------------------------------
@@ -612,7 +613,7 @@
             </div>
           </div>
         </section>`}
-        ${app.tab === 'npcs' ? itemsSectionHtml('npc') : app.tab === 'locations' ? itemsSectionHtml('location') : app.tab === 'library' ? librarySectionHtml() : app.tab === 'gigs' ? itemsSectionHtml('gig') : app.tab === 'hq' ? '<div id="hqBody" class="space-y-3.5"></div>' : app.tab === 'map' ? '<div id="mapBody"></div>' : charactersTab}`;
+        ${app.tab === 'npcs' ? itemsSectionHtml('npc') + itemsSectionHtml('template') : app.tab === 'locations' ? itemsSectionHtml('location') : app.tab === 'library' ? librarySectionHtml() : app.tab === 'gigs' ? itemsSectionHtml('gig') : app.tab === 'hq' ? '<div id="hqBody" class="space-y-3.5"></div>' : app.tab === 'map' ? '<div id="mapBody"></div>' : charactersTab}`;
       renderTopTabs();
       if (app.itemsFor !== c.id) loadItems();
       renderTabBody();
@@ -682,7 +683,7 @@
     Object.assign(app, {
       tab: (() => { try { const t = localStorage.getItem(TAB_KEY); return TABS.some(x => x[0] === t) ? t : 'characters'; } catch (_) { return 'characters'; } })(),
       items: [], itemsFor: null, itemsLoading: null, itemsError: '', playerContacts: [], contactsFor: null, contactsLoading: null, contactsError: '',
-      search: { npcs: '', locations: '', gigs: '', library: '' }, libGroup: 'all', libModes: {}, coreWeapons: null, offers: undefined,
+      search: { npcs: '', templates: '', locations: '', gigs: '', library: '' }, tplTier: 'all', placed: new Set(), libGroup: 'all', libModes: {}, coreWeapons: null, offers: undefined,
       editingId: null, saveTimers: {}, saving: {}, savePending: {}, saveFailed: {}, saveWaiters: {}, liveChannel: null, liveFor: null,
       mySheets: null, myArchs: null
     });
@@ -700,11 +701,21 @@
       }
       return msg || 'Something went wrong.';
     }
-    const npcItems = () => app.items.filter(i => i.kind === 'npc');
+    // Named NPCs; a map copy of a template (data.instance) is an NPC too, but only its token shows it
+    const allNpcs = () => app.items.filter(i => i.kind === 'npc');
+    const npcItems = () => allNpcs().filter(i => !i.data.instance);
+    // Template NPCs: the built-in ones (npc-templates.js, read-only) and the campaign's own
+    const T = window.CPTemplates;
+    const builtinTpls = T.BUILTIN.map(t => ({ ...t, data: structuredClone(t.data) }));
+    const tplItems = () => builtinTpls.concat(app.items.filter(i => i.kind === 'template'));
+    const findTpl = id => tplItems().find(t => t.id === id) || null;
+    const tplOf = it => (it && it.kind === 'npc' && it.data.tpl && findTpl(it.data.tpl)) || null;
+    const tplName = t => String(t.data.name || '').trim() || 'Unnamed template';
+    const tierName = key => (T.TIERS.find(x => x[0] === key) || T.TIERS[0])[1];
     const locItems = () => app.items.filter(i => i.kind === 'location');
     const gigItems = () => app.items.filter(i => i.kind === 'gig');
     const hqItem = () => app.items.find(i => i.kind === 'hq') || null;
-    const findItem = id => app.items.find(i => i.id === id) || null;
+    const findItem = id => app.items.find(i => i.id === id) || builtinTpls.find(t => t.id === id) || null;
     const labelOf = (list, key, fallback) => (list.find(x => x[0] === key) || [null, fallback])[1];
 
     async function loadItems(fromCache) {
@@ -722,6 +733,7 @@
       if (error) { app.items = []; app.itemsError = itemsErrText(error); }
       else { app.items = (data || []).map(r => ({ ...r, data: r.data && typeof r.data === 'object' ? r.data : {} })); app.itemsError = ''; }
       app.itemsFor = c.id;
+      app.placed = placedCopies();
       liveChannelFor(c.id); // hear players' token moves
       const wasCached = app.cached;
       if (wasCached) { setCached(false); app.bm = null; } // the real cards are in: editing is back on (and the map is rebuilt from them)
@@ -754,11 +766,12 @@
     }
 
     const KIND = {
-      npc: { key: 'npcs', title: 'NPCS', add: 'NPC', grid: 'npcGrid', render: 'renderNpcGrid', label: 'NPC', none: 'this NPC' },
+      npc: { key: 'npcs', title: 'NAMED NPCS', add: 'NPC', grid: 'npcGrid', render: 'renderNpcGrid', label: 'NPC', none: 'this NPC' },
       location: { key: 'locations', title: 'LOCATIONS', add: 'LOCATION', grid: 'locGrid', render: 'renderLocGrid', label: 'LOCATION', none: 'this location' },
       gig: { key: 'gigs', title: 'GIGS', add: 'GIG', grid: 'gigGrid', render: 'renderGigGrid', label: 'GIG', none: 'this gig' },
       hq: { key: 'hq', title: 'HEADQUARTERS', label: 'HQ', none: 'this HQ' },
-      weapon: { key: 'library', title: 'LIBRARY', label: 'WEAPON', none: 'this weapon' }
+      weapon: { key: 'library', title: 'LIBRARY', label: 'WEAPON', none: 'this weapon' },
+      template: { key: 'templates', title: 'TEMPLATE NPCS', add: 'TEMPLATE', grid: 'tplGrid', render: 'renderTplGrid', label: 'TEMPLATE', none: 'this template' }
     };
     function itemsSectionHtml(kind) {
       const k = KIND[kind];
@@ -774,12 +787,13 @@
             <div class="item-tools">
               <input type="search" class="field-input item-search" placeholder="Search" aria-label="Search ${k.key}" value="${escapeHtml(app.search[k.key] || '')}" oninput="app.search.${k.key} = this.value; ${k.render}()" />
             </div>
+            ${kind === 'template' ? '<div id="tplTabs" class="flex flex-wrap gap-1" role="tablist" aria-label="Template tier"></div>' : ''}
             <div id="${k.grid}"></div>
           </div>
         </section>`;
     }
     function renderTabBody() {
-      if (app.tab === 'npcs') { renderNpcGrid(); loadPlayerContacts(); }
+      if (app.tab === 'npcs') { renderNpcGrid(); renderTplGrid(); loadPlayerContacts(); }
       else if (app.tab === 'locations') renderLocGrid();
       else if (app.tab === 'library') renderLibrary();
       else if (app.tab === 'gigs') renderGigGrid();
@@ -889,7 +903,7 @@
         canMove: () => !app.aim,
         ...mapTargetOptions(),
         // a map action saves as soon as it ends (no wait): the players see it straight away
-        onChange: kind => { saveItem(m.id); renderMapSide(); if (kind === 'move') sendLiveMove(m, app.bm.selected()); },
+        onChange: kind => { saveItem(m.id).then(ok => { if (ok) pruneCopies(); }); renderMapSide(); if (kind === 'move') sendLiveMove(m, app.bm.selected()); },
         onSelect: () => renderMapSide(),
         onTool: () => renderMapTools(),
         paintHeight: () => app.paintHeight ?? ELEV_STEP,
@@ -1031,6 +1045,7 @@
             <select id="mapAddPick" class="field-input" aria-label="Token to add" onchange="app.mapAddPick = this.value">
               ${pcs.length ? `<optgroup label="Players">${pcs.map(c => opt(`pc:${c.sheetId}`, c.handle)).join('')}</optgroup>` : ''}
               ${npcs.length ? `<optgroup label="NPCs">${npcs.map(n => opt(`npc:${n.id}`, String(n.data.name || '').trim() || 'Unnamed NPC')).join('')}</optgroup>` : ''}
+              <optgroup label="Template NPCs">${tplItems().map(t => opt(`tpl:${t.id}`, `${tplName(t)}${t.builtin ? '' : ' (campaign)'}`)).join('')}</optgroup>
               <optgroup label="Other">${opt('other:', 'Marker')}</optgroup>
             </select>
             <button type="button" class="btn-red f-open" onclick="mapAddToken()">+ ADD</button>
@@ -1283,10 +1298,18 @@
       scheduleSave(m);
       app.bm.render(); renderMapSide();
     }
-    function mapAddToken() {
+    async function mapAddToken() {
       const m = currentMap(); const pick = document.getElementById('mapAddPick');
-      if (!m || !app.bm || !pick) return;
-      const [kind, ref] = pick.value.split(':');
+      if (!m || !app.bm || !pick || app.cached || app.adding) return;
+      let [kind, ...rest] = pick.value.split(':'), ref = rest.join(':');
+      if (kind === 'tpl') {
+        app.adding = true;
+        ref = await newCopy(ref);
+        app.adding = false;
+        if (!ref || !app.bm || currentMap()?.id !== m.id) return;
+        kind = 'npc';
+        app.placed.add(ref);
+      }
       const p = app.bm.freeCell();
       // standing at the view height (above or below the ground there, as need be)
       const up = mapViewOf(m.id) - Battlemap.groundAt(m.data, p);
@@ -1295,7 +1318,7 @@
       else if (kind === 'npc') {
         t.npcId = ref;
         // more than one of the same NPC: number them
-        const same = m.data.tokens.filter(x => x.kind === 'npc' && x.npcId === ref).length;
+        const same = findItem(ref)?.data.instance ? 0 : m.data.tokens.filter(x => x.kind === 'npc' && x.npcId === ref).length;
         if (same) t.label = `${String(findItem(ref)?.data.name || 'NPC').trim()} ${same + 1}`;
       } else t.label = 'Marker';
       m.data.tokens.push(t);
@@ -1330,6 +1353,7 @@
       if (error) { showToast(itemsErrText(error), true); return; }
       app.items = app.items.filter(i => i.id !== m.id);
       app.mapId = null; app.bm = null;
+      await pruneCopies();
       notifyPlayers(); updateTabCounts(); renderMapTab(true);
     }
     function setMapLive(on) {
@@ -1444,6 +1468,32 @@
                 <div class="hp-bar ${h.state}"><i style="width:${h.pct}%"></i><span>${h.hp}/${h.max}</span></div>
                 <button type="button" class="hp-step" onclick="npcHp('${id}', 1)" aria-label="HP up">+</button>
               </div>` : ''}
+              ${tplOf(n) ? `<div class="npc-chips"><span class="chip chip-line">${escapeHtml(tplName(tplOf(n)))}</span></div>` : ''}
+            </div>
+          </div>`;
+      }).join('')}</div>`;
+    }
+    function renderTplGrid() {
+      const grid = document.getElementById('tplGrid'), tabs = document.getElementById('tplTabs');
+      if (!grid || !tabs) return;
+      const all = tplItems();
+      const groups = [['all', 'All']].concat(T.TIERS);
+      const count = k => k === 'all' ? all.length : all.filter(t => t.data.tier === k).length;
+      tabs.innerHTML = groups.map(([k, label]) => `<button type="button" role="tab" aria-selected="${k === app.tplTier}" onclick="app.tplTier = '${k}'; renderTplGrid()" class="wpn-tab ${k === app.tplTier ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px]">${label} ${count(k)}</button>`).join('');
+      const q = app.search.templates.trim().toLowerCase();
+      const list = all.filter(t => (app.tplTier === 'all' || t.data.tier === app.tplTier) && (!q || searchMatch(tplName(t), q)));
+      const state = itemsStateHtml(all.length, list.length, 'No templates yet.');
+      if (state) { grid.innerHTML = state; return; }
+      grid.innerHTML = `<div class="npc-grid">${list.map(t => {
+        const d = t.data, id = escapeHtml(t.id);
+        const sp = numOr(d.spBody, null), hp = numOr(d.hpMax, null);
+        const sub = [hp != null ? `HP ${hp}` : '', sp != null ? `SP ${sp}` : ''].filter(Boolean).join(' · ');
+        return `<div class="npc-card att-neutral" role="button" tabindex="0" onclick="openItem('${id}')" onkeydown="if (event.target === this && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); openItem('${id}'); }">
+            <div class="npc-pic">${isPic(d.portrait) ? `<img src="${escapeHtml(d.portrait)}" alt="" loading="lazy" />` : `<span class="initials">${initials(tplName(t).replace(/^Hardened |\(.*\)/g, ''))}</span>`}</div>
+            <div class="npc-info">
+              <div class="npc-name">${escapeHtml(tplName(t))}</div>
+              ${sub ? `<div class="npc-sub">${sub}</div>` : ''}
+              <div class="npc-chips"><span class="chip chip-line">${tierName(d.tier)}</span>${t.builtin ? '' : '<span class="chip chip-line">Campaign</span>'}</div>
             </div>
           </div>`;
       }).join('')}</div>`;
@@ -1606,7 +1656,8 @@
     const libFind = id => libAll().find(x => x.id === id) || null;
     const libName = x => String((x && x.w.name) || '').trim() || 'Weapon';
     // the NPCs carrying a Library weapon
-    const libHolders = id => npcItems().filter(n => (Array.isArray(n.data.weapons) ? n.data.weapons : []).some(w => w && w.lib === id));
+    const carries = (list, id) => Array.isArray(list) && list.some(w => w && w.lib === id);
+    const libHolders = id => npcItems().filter(n => carries(n.data.weapons, id));
     async function loadCoreWeapons() {
       if (app.coreWeapons || app.coreLoading || !app.client) return;
       app.coreLoading = true;
@@ -1693,13 +1744,21 @@
       app.items.push({ ...row, data: row.data || w });
       updateTabCounts(); renderLibrary(); saveCache();
     }
-    // deleting a weapon takes it off the NPCs carrying it (saved first, so their cards stay in step)
+    // deleting a weapon takes it off the NPCs, map copies and templates carrying it (saved first, so their cards stay in step)
     async function libDelete(id) {
       const it = findItem(id); if (!it || it.kind !== 'weapon') return;
-      const on = libHolders(id);
-      if (!await uiConfirm('DELETE WEAPON', `Delete ${itemName(it)}?${on.length ? ` It comes off ${on.map(n => String(n.data.name || '').trim() || 'Unnamed NPC').join(', ')}.` : ''} This can't be undone.`, 'DELETE')) return;
-      for (const n of on) { n.data.weapons = n.data.weapons.filter(w => !(w && w.lib === id)); scheduleSave(n); }
-      if (!(await Promise.all(on.map(n => saveItem(n.id)))).every(Boolean)) return;
+      const tpls = app.items.filter(i => i.kind === 'template' && carries(i.data.weapons, id));
+      const on = allNpcs().filter(n => carries(n.data.weapons, id) || carries(n.data.own && n.data.own.weapons, id) || tpls.some(t => t.id === n.data.tpl));
+      const names = npcItems().filter(n => on.includes(n)).map(n => String(n.data.name || '').trim() || 'Unnamed NPC').concat(tpls.map(tplName));
+      if (!await uiConfirm('DELETE WEAPON', `Delete ${itemName(it)}?${names.length ? ` It comes off ${names.join(', ')}.` : ''} This can't be undone.`, 'DELETE')) return;
+      const without = list => (Array.isArray(list) ? list : []).filter(w => !(w && w.lib === id));
+      tpls.forEach(t => { t.data.weapons = without(t.data.weapons); });
+      on.forEach(n => {
+        n.data.weapons = without(n.data.weapons);
+        if (n.data.own && n.data.own.weapons) n.data.own.weapons = without(n.data.own.weapons);
+        commitNpc(n);
+      });
+      if (!(await Promise.all(tpls.concat(on).map(x => saveItem(x.id)))).every(Boolean)) return;
       clearTimeout(app.saveTimers[id]); delete app.saveTimers[id];
       const { error } = await app.client.from('campaign_items').delete().eq('id', id);
       if (error) { showToast(itemsErrText(error), true); return; }
@@ -1759,15 +1818,31 @@
           <button type="button" class="btn-red" onclick="giveToPlayer(document.getElementById('givePc').value)">GIVE</button></div>`
           : `<p class="empty-note">${app.characters.length ? 'Offered to every character.' : 'No characters in the campaign yet.'}</p>`}
         ${on.length ? `<div class="pt-2">${head('Carried by')}${on.map(n => row(escapeHtml(String(n.data.name || '').trim() || 'Unnamed NPC'),
-          `<button type="button" class="btn-remove-x" onclick="takeFromNpc('${escapeHtml(n.id)}')" aria-label="Take it off ${escapeHtml(String(n.data.name || '').trim() || 'the NPC')}">×</button>`)).join('')}</div>` : ''}
+          n.data.weapons.some((w, i) => w && w.lib === x.id && i >= tplWeaponCount(n))
+            ? `<button type="button" class="btn-remove-x" onclick="takeFromNpc('${escapeHtml(n.id)}')" aria-label="Take it off ${escapeHtml(String(n.data.name || '').trim() || 'the NPC')}">×</button>`
+            : `<span class="chip chip-line">Template</span>`)).join('')}</div>` : ''}
         ${offers.length ? `<div class="pt-2">${head('Players')}${offers.map(o => row(`${escapeHtml(charName(o.sheetId))} <em class="not-italic font-bold text-netred-muted">· ${o.status === 'accepted' ? 'accepted' : 'waiting'}</em>`,
           o.status === 'waiting' ? `<button type="button" class="btn-outline px-2 py-[3px] text-[11px]" onclick="takeBackOffer('${escapeHtml(o.id)}')" aria-label="Take back the offer to ${escapeHtml(charName(o.sheetId))}">TAKE BACK</button>` : '')).join('')}</div>` : ''}`;
       enhanceAllSelects(body);
     }
     function npcLink(npc, lib) {
       const x = libFind(lib); if (!npc || !x) return;
-      if (!Array.isArray(npc.data.weapons)) npc.data.weapons = [];
-      npc.data.weapons.push({ lib, magCurr: Math.max(0, Number(x.w.magMax) || 0) });   // starts full
+      if (npc.kind === 'template') { (npc.data.weapons = npc.data.weapons || []).push({ lib }); scheduleSave(npc); return; }
+      const full = { lib, magCurr: Math.max(0, Number(x.w.magMax) || 0) };   // starts full
+      if (tplOf(npc)) editList(npc, 'weapons').push({ lib });
+      (npc.data.weapons = Array.isArray(npc.data.weapons) ? npc.data.weapons : []).push(full);
+      commitNpc(npc);
+      scheduleSave(npc);
+    }
+    // how many of an NPC's weapons (the first ones) are its template's: those it can't drop while it follows
+    const tplWeaponCount = npc => { const t = tplOf(npc); return t ? (t.data.weapons || []).filter(w => w && w.lib).length : 0; };
+    function npcDropWeapon(npc, i) {
+      const k = i - tplWeaponCount(npc);
+      if (k < 0) return;
+      const extra = (npc.data.own && npc.data.own.weapons) || [];
+      if (tplOf(npc) && k < extra.length) extra.splice(k, 1);
+      npc.data.weapons.splice(i, 1);
+      commitNpc(npc);
       scheduleSave(npc);
     }
     function giveToNpc(npcId) {
@@ -1777,13 +1852,12 @@
     }
     function takeFromNpc(npcId) {
       const n = findItem(npcId); if (!n || !Array.isArray(n.data.weapons)) return;
-      const k = n.data.weapons.findIndex(w => w && w.lib === app.giveId); if (k < 0) return;
-      n.data.weapons.splice(k, 1);
-      scheduleSave(n);
+      const k = n.data.weapons.findIndex((w, i) => w && w.lib === app.giveId && i >= tplWeaponCount(n)); if (k < 0) return;
+      npcDropWeapon(n, k);
       renderGive(); renderLibrary();
     }
     // ---- the NPC editor's Weapons: Library links (with this NPC's magazine), and weapons it took on the map ----
-    function npcWeaponsHtml(weapons) {
+    function npcWeaponsHtml(weapons, locked = 0, template = false) {
       const all = libAll();
       const rows = weapons.map((w, i) => {
         if (!w || typeof w !== 'object') return '';
@@ -1791,11 +1865,11 @@
         const mx = x ? Math.max(0, Number(x.w.magMax) || 0) : 0;
         const name = w.lib ? (x ? libName(x) : (app.coreWeapons ? 'Weapon not in the Library' : 'Loading…')) : (String(w.name || '').trim() || 'Weapon');
         const bits = [x ? x.w.dmg : w.damage, x ? (x.core ? 'core' : 'library') : w.takenFrom ? `taken from ${w.takenFrom}` : ''].filter(Boolean);
-        const mag = x && mx > 0 ? `<span class="flex items-center gap-1 shrink-0"><input class="field-input w-14 text-center" type="number" inputmode="numeric" min="0" max="${mx}" data-f="weapons.${i}.magCurr" data-num="1" value="${escapeHtml(w.magCurr ?? mx)}" aria-label="${escapeHtml(name)} rounds loaded" /><span class="text-[11px] font-black text-netred-muted">/${mx}</span></span>` : '';
+        const mag = !template && x && mx > 0 ? `<span class="flex items-center gap-1 shrink-0"><input class="field-input w-14 text-center" type="number" inputmode="numeric" min="0" max="${mx}" data-f="weapons.${i}.magCurr" data-num="1" value="${escapeHtml(w.magCurr ?? mx)}" aria-label="${escapeHtml(name)} rounds loaded" /><span class="text-[11px] font-black text-netred-muted">/${mx}</span></span>` : '';
         return `<div class="flex items-center justify-between gap-2 py-1 border-0 border-b border-solid border-gray-300">
             <span class="flex-1 min-w-0 text-[12px] font-black uppercase">${escapeHtml(name)}${bits.length ? ` <em class="not-italic font-bold text-netred-muted">· ${escapeHtml(bits.join(' · '))}</em>` : ''}</span>
             ${mag}
-            <button type="button" class="btn-remove-x" onclick="itemRemoveRow('weapons', ${i})" aria-label="Remove ${escapeHtml(name)}">×</button>
+            ${i < locked ? '' : `<button type="button" class="btn-remove-x" onclick="itemRemoveRow('weapons', ${i})" aria-label="Remove ${escapeHtml(name)}">×</button>`}
           </div>`;
       }).join('');
       return `${rows}
@@ -1805,7 +1879,7 @@
         </div>`;
     }
     function npcAddLib(lib) {
-      const it = findItem(app.editingId); if (!it || it.kind !== 'npc' || !lib) return;
+      const it = findItem(app.editingId); if (!it || (it.kind !== 'npc' && it.kind !== 'template') || !lib) return;
       npcLink(it, lib);
       renderItemBody();
     }
@@ -2001,6 +2075,171 @@
           ${fieldHtml('GM notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}`)}`;
     }
 
+    // ---- Template NPCs: following, copies for the map, editing ----
+    // the NPC's data brought in step with the template it follows, and the roll modifiers that go with it
+    function commitNpc(it) {
+      const t = tplOf(it); if (!t) return;
+      it.data = T.follow(t, it.data);
+      it.data.combatMods = npcCombatMods(it.data);
+    }
+    // where the NPC editor adds and removes: its own extras while it follows a template, else the NPC itself
+    function editList(it, key) {
+      const o = tplOf(it) ? (it.data.own = it.data.own || {}) : it.data;
+      return Array.isArray(o[key]) ? o[key] : (o[key] = []);
+    }
+    function detachNpc(it) { delete it.data.tpl; delete it.data.own; delete it.data.tplBase; }
+    function npcSetTemplate(id) {
+      const it = findItem(app.editingId); if (!it || it.kind !== 'npc') return;
+      const t = id ? findTpl(id) : null;
+      if (!t) detachNpc(it);
+      else {
+        if (!tplOf(it)) { it.data.own = T.adopt(t, it.data); delete it.data.tplBase; }
+        it.data.tpl = t.id;
+        commitNpc(it);
+      }
+      scheduleSave(it);
+      renderItemBody();
+    }
+    // × on a changed value: back to the template's
+    function npcRevert(path) {
+      const it = findItem(app.editingId); if (!it || !tplOf(it) || !it.data.own) return;
+      const [a, b] = path.split('.');
+      if (b === undefined) delete it.data.own[a]; else if (it.data.own[a]) delete it.data.own[a][b];
+      if (it.data.tplBase && /^sp/.test(a)) delete it.data.tplBase[a];
+      commitNpc(it);
+      scheduleSave(it);
+      renderItemBody();
+    }
+    // the × beside a value the NPC has changed (hidden until it has)
+    function revertHtml(d, path, label) {
+      const v = getPath(d.own || {}, path), on = v !== undefined && v !== null && v !== '';
+      return `<button type="button" class="btn-remove-x ${on ? '' : 'hidden'}" data-revert="${escapeHtml(path)}" onclick="event.preventDefault(); npcRevert(this.dataset.revert)" aria-label="Use the template's ${escapeHtml(label)}">×</button>`;
+    }
+    // a template was saved: the NPCs that follow it take the change
+    async function updateFollowers(id) {
+      const list = allNpcs().filter(n => n.data.tpl === id);
+      if (!list.length) return;
+      await refreshNpcRows(list.map(n => n.id));   // damage, ablation and magazines as the server has them
+      list.forEach(n => { commitNpc(n); saveItem(n.id); });
+      if (app.tab === 'npcs') renderNpcGrid();
+    }
+    // EDIT on a built-in template: the campaign's own copy of it
+    async function copyTemplate(id) {
+      const t = findTpl(id); if (!t || app.copying) return;
+      app.copying = true;
+      await addItem('template', structuredClone(t.data));
+      app.copying = false;
+    }
+    async function deleteTemplate(it) {
+      const on = allNpcs().filter(n => n.data.tpl === it.id);
+      const names = npcItems().filter(n => on.includes(n)).map(n => String(n.data.name || '').trim() || 'Unnamed NPC');
+      if (!await uiConfirm('DELETE TEMPLATE', `Delete ${tplName(it)}?${names.length ? ` ${names.join(', ')} will keep their stats and stop following it.` : ''} This can't be undone.`, 'DELETE')) return false;
+      on.forEach(detachNpc);
+      return (await Promise.all(on.map(n => saveItem(n.id)))).every(Boolean);
+    }
+    // the map copies that have a token on some map
+    function placedCopies() {
+      const ids = mapItems().flatMap(m => (m.data.tokens || []).filter(t => t.kind === 'npc').map(t => t.npcId));
+      return new Set(ids.filter(id => findItem(id)?.data.instance));
+    }
+    // a copy whose token was removed goes with it
+    async function pruneCopies() {
+      const now = placedCopies(), gone = [...app.placed].filter(id => !now.has(id));
+      app.placed = now;
+      for (const id of gone) {
+        clearTimeout(app.saveTimers[id]); delete app.saveTimers[id];
+        const { error } = await app.client.from('campaign_items').delete().eq('id', id);
+        if (error) { showToast(itemsErrText(error), true); app.placed.add(id); continue; }
+        app.items = app.items.filter(i => i.id !== id);
+        delete app.saveFailed[id];
+      }
+    }
+    // a numbered copy of a template ("Boosterganger 2") with its own HP, ammo and conditions
+    async function newCopy(tplId) {
+      const t = findTpl(tplId), c = selectedCampaign(); if (!t || !c) return null;
+      const base = tplName(t);
+      const used = allNpcs().filter(n => n.data.instance && String(n.data.name).startsWith(`${base} `)).map(n => Number(String(n.data.name).slice(base.length + 1)) || 0);
+      const data = T.copyOf(t, `${base} ${Math.max(0, ...used) + 1}`);
+      data.combatMods = npcCombatMods(data);
+      const sort = app.items.reduce((m, i) => Math.max(m, Number(i.sort_order) || 0), 0) + 1;
+      const { data: row, error } = await app.client.from('campaign_items')
+        .insert({ campaign_id: c.id, kind: 'npc', data, sort_order: sort })
+        .select('id, kind, data, sort_order, updated_at').single();
+      if (error) { showToast(itemsErrText(error), true); return null; }
+      if (app.selectedId !== c.id) return null;
+      app.items.push({ ...row, data: row.data || data });
+      loadNpcCards([row.id]);
+      return row.id;
+    }
+    function tplViewHtml(t) {
+      const d = t.data, st = d.stats || {};
+      const stats = STATS.filter(s => st[s] != null && st[s] !== '');
+      const skills = (d.skills || []).filter(s => String(s.name || '').trim());
+      const weapons = (d.weapons || []).filter(w => w && w.lib);
+      const cyber = d.cyberware || [];
+      const sp = [numOr(d.spHead, null) != null ? `Head <b>${numOr(d.spHead, 0)}</b>` : '', numOr(d.spBody, null) != null ? `Body <b>${numOr(d.spBody, 0)}</b>` : ''].filter(Boolean);
+      const chips = list => `<div class="npc-chips">${list.map(x => `<span class="chip chip-line">${x}</span>`).join('')}</div>`;
+      return `
+        <div class="f-top">
+          <div class="img-pick"><div class="img-frame is-static">${isPic(d.portrait) ? `<img src="${escapeHtml(d.portrait)}" alt="" />` : `<span>${initials(tplName(t))}</span>`}</div></div>
+          <div class="read-head att-neutral">
+            <div class="read-name">${escapeHtml(tplName(t))}</div>
+            ${chips([tierName(d.tier)].concat(t.builtin ? [escapeHtml(d.source || '')] : ['Campaign']))}
+            ${numOr(d.hpMax, null) != null ? `<div class="read-sp">HP <b>${numOr(d.hpMax, 0)}</b></div>` : ''}
+            ${sp.length ? `<div class="read-sp">SP ${sp.join(' · ')}</div>` : ''}
+          </div>
+        </div>
+        ${stats.length ? boxHtml('Stats', `<div class="stat-grid read-stats">${stats.map(s => `<div class="stat-cell"><span>${s}</span><b>${escapeHtml(st[s])}</b></div>`).join('')}</div>`) : ''}
+        ${readBox('Skills', skills.length ? chips(skills.map(s => `${escapeHtml(s.name)}${s.value != null ? ` <b>${escapeHtml(s.value)}</b>` : ''}`)) : '')}
+        ${readBox('Weapons', weapons.length ? `<ul class="read-rows">${weapons.map(w => { const x = libFind(w.lib); return `<li><b>${escapeHtml(x ? libName(x) : app.coreWeapons ? 'Weapon not in the Library' : 'Loading…')}</b>${[x && x.w.dmg, w.ammo].filter(Boolean).map(c => `<span class="chip chip-line">${escapeHtml(c)}</span>`).join('')}</li>`; }).join('')}</ul>` : '')}
+        ${readBox('Cyberware', cyber.length ? chips(cyber.map(c => escapeHtml(c.name))) : '')}
+        ${readBox('Notes', readText('Gear', d.gear) + readText('Notes', d.notes))}`;
+    }
+    function tplFormHtml(d) {
+      const st = d.stats || {};
+      const skills = Array.isArray(d.skills) ? d.skills : [];
+      return `
+        <div class="f-top">
+          ${imageHtml(d.portrait, false)}
+          <div class="f-grid">
+            ${fieldHtml('Name', 'name', d.name, { wrap: 'f-wide' })}
+            ${selectHtml('Tier', 'tier', d.tier || 'mook', T.TIERS)}
+          </div>
+        </div>
+        ${boxHtml('Stats', `<div class="stat-grid">${STATS.map(s => `<label class="stat-cell"><span>${s}</span><input class="field-input" type="number" inputmode="numeric" data-f="stats.${s}" data-num="1" value="${escapeHtml(st[s] ?? '')}" /></label>`).join('')}</div>`)}
+        ${boxHtml('Combat', `<div class="f-grid f-grid-tight">
+            ${fieldHtml('Max HP', 'hpMax', d.hpMax, { num: true, min: 0 })}
+            ${fieldHtml('SP head', 'spHead', d.spHead, { num: true, min: 0 })}
+            ${fieldHtml('SP body', 'spBody', d.spBody, { num: true, min: 0 })}
+          </div>`)}
+        ${boxHtml('Skills', `${skills.map((s, i) => skillRowHtml(skills, s, i, 'skills')).join('')}
+          <button type="button" class="btn-outline py-0.5 px-2 text-[11px]" onclick="itemAddRow('skills')">+ SKILL</button>`)}
+        ${boxHtml('Weapons', npcWeaponsHtml(Array.isArray(d.weapons) ? d.weapons : [], 0, true))}
+        ${boxHtml('Cyberware', npcCyberwareHtml(d))}
+        ${boxHtml('Notes', `${fieldHtml('Gear', 'gear', d.gear, { type: 'textarea', rows: 3 })}
+          ${fieldHtml('Notes', 'notes', d.notes, { type: 'textarea', rows: 3 })}`)}`;
+    }
+    // one editable skill row; path is the list it lives in (skills, or own.skills on a follower)
+    function skillRowHtml(all, s, i, path) {
+      const custom = s.custom === true || (String(s.name || '').trim() && !npcSkillKnown(s.name));
+      return `<div data-skill-row class="grid grid-cols-[minmax(0,1fr)_70px_22px] gap-1.5 mb-1.5 ${custom ? 'items-start' : 'items-center'}">
+            ${npcSkillPickHtml(all, s, all.indexOf(s), i, path)}
+            <input class="field-input text-center" type="number" inputmode="numeric" data-f="${path}.${i}.value" data-num="1" value="${escapeHtml(s.value ?? '')}" placeholder="Base" aria-label="Skill base" />
+            <button type="button" class="btn-remove-x" onclick="itemRemoveRow('skills', ${i})" aria-label="Remove skill">×</button></div>`;
+    }
+    // a follower's skills: the template's (the value can change), then its own
+    function followSkillsHtml(d, tpl) {
+      const theirs = tpl.data.skills || [], own = (d.own && d.own.skills) || [];
+      const all = theirs.concat(own);
+      return theirs.map(s => {
+        const key = String(s.name).toLowerCase(), v = getPath(d.own || {}, `skillVals.${key}`);
+        return `<div class="grid grid-cols-[minmax(0,1fr)_70px_22px] gap-1.5 mb-1.5 items-center">
+            <span class="min-w-0 text-[12px] font-bold">${escapeHtml(s.name)}</span>
+            <input class="field-input text-center" type="number" inputmode="numeric" data-f="own.skillVals.${escapeHtml(key)}" data-num="1" value="${escapeHtml(v ?? s.value ?? '')}" aria-label="${escapeHtml(s.name)} base" />
+            ${revertHtml(d, `skillVals.${key}`, s.name)}</div>`;
+      }).join('') + own.map((s, i) => skillRowHtml(all, s, i, 'own.skills')).join('');
+    }
+
     // ---- Create / delete ----
     async function addItem(kind, data) {
       const c = selectedCampaign();
@@ -2011,6 +2250,7 @@
         ? { name: '', role: '', faction: '', status: 'active', attitude: 'neutral', stats: {}, skills: [], weapons: [] }
         : kind === 'gig'
           ? { name: '', client: '', status: 'open', date: '', locationId: '', payout: { eb: null, ip: null, other: '' }, brief: '', notes: '' }
+          : kind === 'template' ? { name: '', tier: 'mook', stats: {}, hpMax: null, spHead: null, spBody: null, weapons: [], skills: [], cyberware: [], gear: '', notes: '' }
           : { name: '', area: '', npcIds: [] });
       const { data: row, error } = await app.client.from('campaign_items')
         .insert({ campaign_id: c.id, kind, data: fresh, sort_order: sort })
@@ -2026,13 +2266,21 @@
     async function deleteItem() {
       const it = findItem(app.editingId); if (!it) return;
       const name = String(it.data.name || '').trim() || KIND[it.kind].none;
-      if (!await uiConfirm(`DELETE ${KIND[it.kind].label}`, `Delete ${name}? This can't be undone.`, 'DELETE')) return;
+      if (it.kind === 'template') { if (!await deleteTemplate(it)) return; }
+      else if (!await uiConfirm(`DELETE ${KIND[it.kind].label}`, `Delete ${name}? This can't be undone.`, 'DELETE')) return;
       clearTimeout(app.saveTimers[it.id]); delete app.saveTimers[it.id];
       const { error } = await app.client.from('campaign_items').delete().eq('id', it.id);
       if (error) { flash(itemsErrText(error), false); return; }
       app.items = app.items.filter(i => i.id !== it.id);
       delete app.saveFailed[it.id];
       notifyPlayers();
+      if (it.data.instance) {   // a map copy takes its token with it
+        app.placed.delete(it.id);
+        mapItems().forEach(m => {
+          const left = (m.data.tokens || []).filter(t => t.npcId !== it.id);
+          if (left.length !== (m.data.tokens || []).length) { m.data.tokens = left; scheduleSave(m); if (app.bm && app.bmFor === m.id) app.bm.setData(m.data); }
+        });
+      }
       if (it.kind === 'npc') {
         locItems().forEach(l => {
           if (Array.isArray(l.data.npcIds) && l.data.npcIds.includes(it.id)) {
@@ -2064,7 +2312,7 @@
     // by closing the editor; edits made while a save is running are sent straight after it.
     function saveItem(id) {
       clearTimeout(app.saveTimers[id]); delete app.saveTimers[id];
-      const it = findItem(id); if (!it) return Promise.resolve(true);
+      const it = findItem(id); if (!it || it.builtin) return Promise.resolve(true);
       const done = new Promise(r => (app.saveWaiters[id] = app.saveWaiters[id] || []).push(r));
       if (app.saving[id]) { app.savePending[id] = true; return done; }
       runSave(id);
@@ -2101,7 +2349,8 @@
       delete app.saveFailed[id];
       if (id === app.editingId) setSaveState('SAVED', true);
       if (it.kind === 'npc') loadNpcCards([id]);
-      if (it.kind === 'weapon') loadNpcCards(libHolders(id).map(n => n.id));   // NPCs carrying it follow the change
+      if (it.kind === 'template') updateFollowers(id);
+      if (it.kind === 'weapon') loadNpcCards(allNpcs().filter(n => carries(n.data.weapons, id)).map(n => n.id));   // NPCs carrying it follow the change
       notifyPlayers(it.kind === 'map');
       saveCache();
       settleSave(id, true);
@@ -2209,7 +2458,7 @@
     }
     // NPCs and locations open read-only; EDIT switches to the form. Gigs and the HQ open straight in the form,
     // as do new cards.
-    const HAS_VIEW = { npc: true, location: true };
+    const HAS_VIEW = { npc: true, location: true, template: true };
     function openItem(id, focusName, mode) {
       const it = findItem(id); if (!it) return;
       if (app.editingId && app.editingId !== id) saveItem(app.editingId);
@@ -2257,6 +2506,7 @@
     }
     function setItemMode(mode) {
       const it = findItem(app.editingId); if (!it) return;
+      if (it.builtin && mode === 'edit') { copyTemplate(it.id); return; }
       app.itemMode = HAS_VIEW[it.kind] ? mode : 'edit';
       setSaveState('');
       syncItemButtons();
@@ -2331,7 +2581,7 @@
           <div class="read-head att-${escapeHtml(att)}">
             <div class="read-name">${escapeHtml(String(d.name || '').trim() || 'Unnamed NPC')}</div>
             ${sub ? `<div class="npc-sub">${sub}</div>` : ''}
-            <div class="npc-chips"><span class="chip chip-att">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="chip chip-st">${labelOf(NPC_STATUS, status, '')}</span>` : ''}${occ ? `<span class="chip chip-line">${escapeHtml(occ)}</span>` : ''}</div>
+            <div class="npc-chips">${tplOf(n) ? `<button type="button" class="chip chip-btn" onclick="openItem('${escapeHtml(d.tpl)}')">${escapeHtml(tplName(tplOf(n)))}</button>` : ''}<span class="chip chip-att">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="chip chip-st">${labelOf(NPC_STATUS, status, '')}</span>` : ''}${occ ? `<span class="chip chip-line">${escapeHtml(occ)}</span>` : ''}</div>
             ${h.max > 0 ? `<div class="read-hp"><div class="hp-bar ${h.state}"><i style="width:${h.pct}%"></i><span>${h.hp}/${h.max} HP</span></div>${sp.length ? `<div class="read-sp">SP ${sp.join(' · ')}</div>` : ''}</div>` : (sp.length ? `<div class="read-sp">SP ${sp.join(' · ')}</div>` : '')}
             ${d.sheetId ? `<div><a class="btn-outline f-open" href="${escapeHtml(withParam(getSheetUrl(), 'open', d.sheetId))}" target="_blank" rel="noopener">OPEN ${escapeHtml(String(sheetName).toUpperCase())}</a></div>` : ''}
           </div>
@@ -2367,8 +2617,8 @@
       if (!it || !body) return;
       const keep = body.scrollTop;
       const d = it.data;
-      if (app.itemMode === 'view' && HAS_VIEW[it.kind]) body.innerHTML = it.kind === 'npc' ? npcViewHtml(it) : locViewHtml(it);
-      else body.innerHTML = it.kind === 'npc' ? npcFormHtml(d) : it.kind === 'gig' ? gigFormHtml(d) : it.kind === 'hq' ? hqFormHtml(d) : locFormHtml(d);
+      if (app.itemMode === 'view' && HAS_VIEW[it.kind]) body.innerHTML = it.kind === 'npc' ? npcViewHtml(it) : it.kind === 'template' ? tplViewHtml(it) : locViewHtml(it);
+      else body.innerHTML = it.kind === 'npc' ? npcFormHtml(d) : it.kind === 'template' ? tplFormHtml(d) : it.kind === 'gig' ? gigFormHtml(d) : it.kind === 'hq' ? hqFormHtml(d) : locFormHtml(d);
       body.scrollTop = keep;
     }
     // one NPC weapon: what the map card shows and fires with. Skill: one of the NPC's skills (its base is the ATK);
@@ -2380,10 +2630,11 @@
         .concat(MARTIAL_ARTS_FORMS.map(f => ({ name: `Martial Arts (${f.name})`, category: 'Fighting Skills' })).sort((a, b) => a.name.localeCompare(b.name)));
     }
     const npcSkillKnown = name => npcSkillCatalog().find(k => k.name.toLowerCase() === String(name || '').trim().toLowerCase()) || null;
-    function npcSkillPickHtml(skills, s, i) {
+    // at: the row's place among all the NPC's skills; i and path: where it is saved
+    function npcSkillPickHtml(skills, s, at, i, path) {
       const known = npcSkillKnown(s.name), custom = s.custom === true || (!!String(s.name || '').trim() && !known);
       // a skill another row already has can't be picked twice
-      const taken = new Set(skills.filter((x, j) => j !== i).map(x => String(x && x.name || '').trim().toLowerCase()).filter(Boolean));
+      const taken = new Set(skills.filter((x, j) => j !== at).map(x => String(x && x.name || '').trim().toLowerCase()).filter(Boolean));
       const cat = npcSkillCatalog();
       const groups = SKILL_CATEGORIES.map(c => {
         const list = cat.filter(k => k.category === c); if (!list.length) return '';
@@ -2394,17 +2645,20 @@
           <option value="${NPC_SKILL_CUSTOM}" ${custom ? 'selected' : ''}>Custom skill</option>
         </select>`;
       return custom
-        ? `<div class="grid gap-1.5 min-w-0">${select}<input class="field-input" type="text" data-f="skills.${i}.name" value="${escapeHtml(s.name ?? '')}" placeholder="Skill name" aria-label="Custom skill name" /></div>`
+        ? `<div class="grid gap-1.5 min-w-0">${select}<input class="field-input" type="text" data-f="${path}.${i}.name" value="${escapeHtml(s.name ?? '')}" placeholder="Skill name" aria-label="Custom skill name" /></div>`
         : select;
     }
     function npcSkillPick(i, v) {
-      const it = findItem(app.editingId); if (!it || !Array.isArray(it.data.skills) || !it.data.skills[i]) return;
-      const s = it.data.skills[i], wasCustom = s.custom === true || (!!String(s.name || '').trim() && !npcSkillKnown(s.name));
+      const it = findItem(app.editingId); if (!it) return;
+      const s = editList(it, 'skills')[i]; if (!s) return;
+      const path = tplOf(it) ? 'own.skills' : 'skills';
+      const wasCustom = s.custom === true || (!!String(s.name || '').trim() && !npcSkillKnown(s.name));
       if (v === NPC_SKILL_CUSTOM) { if (!wasCustom) s.name = ''; s.custom = true; }
       else { s.name = v; delete s.custom; }
+      commitNpc(it);
       scheduleSave(it);
       renderItemBody();
-      if (v === NPC_SKILL_CUSTOM) document.querySelector(`#itemBody input[data-f="skills.${i}.name"]`)?.focus();
+      if (v === NPC_SKILL_CUSTOM) document.querySelector(`#itemBody input[data-f="${path}.${i}.name"]`)?.focus();
     }
     function npcSkillOptions(d, value) {
       const names = [...new Set((Array.isArray(d.skills) ? d.skills : []).map(x => String(x?.name || '').trim()).filter(Boolean))];
@@ -2420,11 +2674,21 @@
       const foundAt = locItems().filter(l => Array.isArray(l.data.npcIds) && l.data.npcIds.includes(app.editingId));
       const skills = Array.isArray(d.skills) ? d.skills : [];
       const weapons = Array.isArray(d.weapons) ? d.weapons : [];
+      const tpl = tplOf(findItem(app.editingId));
+      const own = d.own || {};
+      const tplOpts = [['', 'None']].concat(tplItems().map(t => [t.id, `${tplName(t)}${t.builtin ? '' : ' (campaign)'}`]));
+      const back = (path, label) => tpl ? revertHtml(d, path, label) : '';
       return `
         <div class="f-top">
           ${imageHtml(d.portrait, false)}
           <div class="f-grid">
             ${fieldHtml('Name', 'name', d.name, { wrap: 'f-wide' })}
+            <div class="f-field f-wide"><span class="f-label">Template</span>
+              <div class="f-inline">
+                <select class="field-input" aria-label="Template" onchange="npcSetTemplate(this.value)">${tplOpts.map(([v, t]) => `<option value="${escapeHtml(v)}" ${(tpl ? tpl.id : '') === v ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select>
+                ${tpl ? `<button type="button" class="btn-outline f-open" onclick="npcSetTemplate('')">DETACH</button>` : ''}
+              </div>
+            </div>
             ${selectHtml('Role', 'occupation', npcOccupation(d), [['', '—']].concat(NPC_OCCS.map(o => [o, o])))}
             ${fieldHtml('Title', 'role', d.role)}
             ${fieldHtml('Faction', 'faction', d.faction, { wrap: 'f-wide' })}
@@ -2439,7 +2703,7 @@
             ${npcLinksFieldHtml(findItem(app.editingId))}
           </div>
         </div>
-        ${boxHtml('Stats', `<div class="stat-grid">${STATS.map(s => `<label class="stat-cell"><span>${s}</span><input class="field-input" type="number" inputmode="numeric" data-f="stats.${s}" data-num="1" value="${escapeHtml(st[s] ?? '')}" /></label>`).join('')}</div>`)}
+        ${boxHtml('Stats', `<div class="stat-grid">${STATS.map(s => `<label class="stat-cell relative"><span>${s}</span><input class="field-input" type="number" inputmode="numeric" data-f="stats.${s}" data-num="1" value="${escapeHtml(st[s] ?? '')}" />${tpl ? `<span class="absolute top-0.5 right-0.5 leading-none">${back(`stats.${s}`, s)}</span>` : ''}</label>`).join('')}</div>`)}
         ${boxHtml('Combat', `
           <div class="f-grid f-grid-tight">
             <div class="f-field"><span class="f-label">HP</span>
@@ -2448,19 +2712,17 @@
                 <span class="f-of">/</span>
                 <input class="field-input text-center" type="number" inputmode="numeric" min="0" data-f="hpMax" data-num="1" value="${escapeHtml(d.hpMax ?? '')}" aria-label="Max HP" />
                 <button type="button" class="btn-outline f-open" onclick="npcAutoHp()" title="10 + 5 × (BODY + WILL) ÷ 2, rounded up">AUTO</button>
+                ${back('hpMax', 'max HP')}
               </div>
             </div>
-            ${fieldHtml('SP head', 'spHead', d.spHead, { num: true, min: 0 })}
-            ${fieldHtml('SP body', 'spBody', d.spBody, { num: true, min: 0 })}
+            ${['spHead', 'spBody'].map(k => `<div class="f-field"><span class="f-label">${k === 'spHead' ? 'SP head' : 'SP body'}</span>
+              <div class="f-inline"><input class="field-input" type="number" inputmode="numeric" min="0" data-f="${k}" data-num="1" value="${escapeHtml(d[k] ?? '')}" aria-label="${k === 'spHead' ? 'SP head' : 'SP body'}" />${back(k, 'SP')}</div></div>`).join('')}
           </div>
           ${h.max > 0 ? `<div class="f-readout">Seriously wounded below <b>${Math.ceil(h.max / 2)}</b> · Death save: under BODY <b>${numOr(st.BODY, 0)}</b>${npcDeathSavePenalty(d) ? `, penalty <b>+${npcDeathSavePenalty(d)}</b>` : ''}</div>` : ''}`)}
         ${boxHtml('Skills', `
-          ${skills.map((s, i) => `<div data-skill-row class="grid grid-cols-[minmax(0,1fr)_70px_22px] gap-1.5 mb-1.5 ${s.custom === true || (String(s.name || '').trim() && !npcSkillKnown(s.name)) ? 'items-start' : 'items-center'}">
-            ${npcSkillPickHtml(skills, s, i)}
-            <input class="field-input text-center" type="number" inputmode="numeric" data-f="skills.${i}.value" data-num="1" value="${escapeHtml(s.value ?? '')}" placeholder="Base" aria-label="Skill base" />
-            <button type="button" class="btn-remove-x" onclick="itemRemoveRow('skills', ${i})" aria-label="Remove skill">×</button></div>`).join('')}
+          ${tpl ? followSkillsHtml(d, tpl) : skills.map((x, i) => skillRowHtml(skills, x, i, 'skills')).join('')}
           <button type="button" class="btn-outline py-0.5 px-2 text-[11px]" onclick="itemAddRow('skills')">+ SKILL</button>`)}
-        ${boxHtml('Weapons', npcWeaponsHtml(weapons))}
+        ${boxHtml('Weapons', npcWeaponsHtml(weapons, tpl ? tplWeaponCount(findItem(app.editingId)) : 0))}
         ${boxHtml('Critical injuries', `
           ${(Array.isArray(d.injuries) ? d.injuries : []).map((x, i) => `<div class="f-row flex items-center gap-2">
             <span class="flex-1 min-w-0 text-[12px] font-bold">${escapeHtml(injuryName(x))}</span>
@@ -2469,10 +2731,11 @@
             <option value="">+ INJURY</option>
             ${CRIT_INJURIES.filter(c => !(Array.isArray(d.injuries) ? d.injuries : []).some(x => x && x.injuryId === c[0])).map(c => `<option value="${c[0]}">${escapeHtml(c[1])} (${c[2]})</option>`).join('')}
           </select>`)}
-        ${boxHtml('Cyberware', npcCyberwareHtml(d))}
+        ${boxHtml('Cyberware', npcCyberwareHtml(d, tpl))}
         ${boxHtml('Street drugs', npcDrugsHtml(d))}
         ${boxHtml('Notes', `
-          ${fieldHtml('Cyberware &amp; gear', 'gear', d.gear, { type: 'textarea', rows: 2 })}
+          ${tpl ? readText('Template gear', tpl.data.gear) + fieldHtml('Own cyberware &amp; gear', 'own.gear', own.gear, { type: 'textarea', rows: 2 })
+            : fieldHtml('Cyberware &amp; gear', 'gear', d.gear, { type: 'textarea', rows: 2 })}
           ${fieldHtml('Notes for players', 'publicNotes', d.publicNotes, { type: 'textarea', rows: 3 })}
           ${fieldHtml('GM notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}`)}
         ${foundAt.length ? boxHtml('Found at', `<div class="npc-chips">${foundAt.map(l => `<button type="button" class="chip chip-btn" onclick="openItem('${escapeHtml(l.id)}')">${escapeHtml(String(l.data.name || '').trim() || 'Unnamed location')}</button>`).join('')}</div>`) : ''}`;
@@ -2484,11 +2747,12 @@
       const names = [...new Set(groups.flatMap(g => (g.items || []).map(it => it.name)))];
       return `<optgroup label="${escapeHtml(CW_CATEGORY_NAMES[cat] || cat)}">${names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('')}</optgroup>`;
     }).join('');
-    function npcCyberwareHtml(d) {
-      const list = Array.isArray(d.cyberware) ? d.cyberware : [];
-      return `${list.map((c, i) => `<div class="f-row flex items-center gap-2">
-            <span class="flex-1 min-w-0 text-[12px] font-bold">${escapeHtml(c && c.name || '')}</span>
-            <button type="button" class="btn-remove-x" onclick="npcRemoveMod('cyberware', ${i})" aria-label="Remove ${escapeHtml(c && c.name || 'cyberware')}">×</button></div>`).join('')}
+    function npcCyberwareHtml(d, tpl) {
+      const list = tpl ? (d.own && d.own.cyberware) || [] : Array.isArray(d.cyberware) ? d.cyberware : [];
+      const row = (c, x) => `<div class="f-row flex items-center gap-2">
+            <span class="flex-1 min-w-0 text-[12px] font-bold">${escapeHtml(c && c.name || '')}</span>${x}</div>`;
+      return `${tpl ? (tpl.data.cyberware || []).map(c => row(c, '')).join('') : ''}
+          ${list.map((c, i) => row(c, `<button type="button" class="btn-remove-x" onclick="npcRemoveMod('cyberware', ${i})" aria-label="Remove ${escapeHtml(c && c.name || 'cyberware')}">×</button>`)).join('')}
           <select class="field-input" aria-label="Add cyberware" onchange="npcAddCyberware(this.value)"><option value="">+ CYBERWARE</option>${npcCwOptions()}</select>`;
     }
     function npcDrugsHtml(d) {
@@ -2552,14 +2816,14 @@
       return inj + (Number(d.combatMods?.deathSavePenalty) || 0) + (Number(d.deathSavesMade) || 0);
     }
     function npcModsChanged(it) {
-      it.data.combatMods = npcCombatMods(it.data);
+      commitNpc(it);
+      if (it.kind === 'npc') it.data.combatMods = npcCombatMods(it.data);
       scheduleSave(it);
       renderItemBody();
     }
     function npcAddCyberware(name) {
       const it = findItem(app.editingId); if (!it || !name) return;
-      if (!Array.isArray(it.data.cyberware)) it.data.cyberware = [];
-      it.data.cyberware.push({ name });
+      editList(it, 'cyberware').push({ name });
       npcModsChanged(it);
     }
     function npcAddDrug(id) {
@@ -2569,8 +2833,8 @@
       npcModsChanged(it);
     }
     function npcRemoveMod(key, i) {
-      const it = findItem(app.editingId); if (!it || !Array.isArray(it.data[key])) return;
-      it.data[key].splice(i, 1);
+      const it = findItem(app.editingId); if (!it) return;
+      (key === 'cyberware' ? editList(it, key) : it.data[key] || []).splice(i, 1);
       npcModsChanged(it);
     }
     function locFormHtml(d) {
@@ -2648,11 +2912,24 @@
       if (e.type === 'change' && el.tagName !== 'SELECT' && el.type !== 'checkbox') return; // text fields already saved on input
       if (e.type === 'input' && el.type === 'checkbox') return; // checkboxes save on change
       const v = el.type === 'checkbox' ? el.checked : el.dataset.num ? (el.value === '' ? null : Number(el.value)) : el.value;
-      setPath(it.data, el.dataset.f, v);
+      let path = el.dataset.f;
+      const follows = !!tplOf(it);
+      // a value the template sets is saved as the NPC's own change
+      if (follows && /^(stats\.|(hpMax|spHead|spBody)$)/.test(path)) {
+        if (it.data.tplBase && /^sp/.test(path)) delete it.data.tplBase[path];
+        setPath(it.data, `own.${path}`, v);
+      } else setPath(it.data, path, v);
       if (it.kind === 'npc' && /^skills\.\d+\.name$/.test(el.dataset.f) && e.type === 'input') refreshNpcSkillSelects(it.data);
       if (it.kind === 'npc' && /^drugs\.\d+\./.test(el.dataset.f)) it.data.combatMods = npcCombatMods(it.data);   // High / Addicted
       if (it.kind === 'npc' && el.dataset.f === 'hp' && Number(v) > 0) delete it.data.deathSavesMade;
       if (it.kind === 'gig' && el.dataset.f === 'status' && v === 'completed' && !String(it.data.date || '').trim()) it.data.date = gigToday();
+      if (follows) {
+        commitNpc(it);
+        document.querySelectorAll('#itemBody [data-revert]').forEach(b => {
+          const x = getPath(it.data.own || {}, b.dataset.revert);
+          b.classList.toggle('hidden', x === undefined || x === null || x === '');
+        });
+      }
       scheduleSave(it);
       if (el.dataset.redraw) renderItemBody();
     }
@@ -2665,8 +2942,7 @@
     }
     function itemAddRow(key) {
       const it = findItem(app.editingId); if (!it) return;
-      if (!Array.isArray(it.data[key])) it.data[key] = [];
-      it.data[key].push({ name: '', value: null });
+      editList(it, key).push({ name: '', value: null });
       scheduleSave(it);
       renderItemBody();
       if (key === 'skills') {
@@ -2688,9 +2964,13 @@
       renderItemBody();
     }
     function itemRemoveRow(key, i) {
-      const it = findItem(app.editingId); if (!it || !Array.isArray(it.data[key])) return;
-      it.data[key].splice(i, 1);
-      scheduleSave(it);
+      const it = findItem(app.editingId); if (!it) return;
+      if (key === 'weapons' && it.kind === 'npc') npcDropWeapon(it, i);
+      else {
+        (key === 'skills' ? editList(it, key) : it.data[key] || []).splice(i, 1);
+        commitNpc(it);
+        scheduleSave(it);
+      }
       renderItemBody();
     }
     function npcAutoHp() {
@@ -2698,8 +2978,10 @@
       const st = it.data.stats || {};
       const max = 10 + 5 * Math.ceil((numOr(st.BODY, 0) + numOr(st.WILL, 0)) / 2);
       const wasFull = it.data.hp == null || numOr(it.data.hp, 0) >= numOr(it.data.hpMax, 0);
+      if (tplOf(it)) (it.data.own = it.data.own || {}).hpMax = max;
       it.data.hpMax = max;
       if (wasFull || numOr(it.data.hp, 0) > max) it.data.hp = max;
+      commitNpc(it);
       scheduleSave(it);
       renderItemBody();
     }
