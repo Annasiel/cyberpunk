@@ -175,15 +175,16 @@ function shotTicket(a) {
   } else if (a.status === 'resist') {
     // hit: the target's resist still to roll (Suppressive Fire's Concentration against the attack, or the round's resist against its DV)
     const r = a.resist || {};
-    t.score = a.area === 'suppress' ? `${a.atkTotal ?? '—'} vs ${dim}` : `${r.skill || 'Resist'} vs DV ${r.dv ?? '—'}`;
-    t.flag = a.myResist ? ['Your roll', 'red'] : a.area === 'suppress' ? ['Waiting', 'grey'] : ['Hit', 'red'];
+    t.score = a.area === 'suppress' || a.grapple ? `${a.atkTotal ?? '—'} vs ${dim}` : `${r.skill || 'Resist'} vs DV ${r.dv ?? '—'}`;
+    t.flag = a.myResist ? ['Your roll', 'red'] : a.area === 'suppress' || a.grapple ? ['Waiting', 'grey'] : ['Hit', 'red'];
     t.line = [a.myResist ? '' : `Waiting on ${a.target}`, 'grey'];
   } else if (a.status !== 'resolved') {
     t.score = `${dim} vs ${a.melee ? 'Evade' : a.dv != null ? `DV ${a.dv}` : 'DV'}`;
     t.flag = a.mine ? ['Your call', 'red'] : ['Waiting', 'grey'];
+    if (a.defendForThem) t.line = [`Waiting on ${a.target}`, 'grey'];
   } else if (a.grapple) {
     const k = a.grapple.kind;
-    if (['grab', 'take', 'escape'].includes(k)) { t.score = `${a.atkTotal} vs ${a.defTotal}`; t.flag = a.hit ? ['Won', 'red'] : ['Lost', 'grey']; t.line = [String(a.note || '').replace(/^[^.:]*: -?\d+ vs -?\d+\.\s*/, '').replace(/\.$/, ''), a.hit ? 'red' : 'grey']; }
+    if (['grab', 'take', 'escape'].includes(k)) { t.score = `${a.atkTotal} vs ${a.defTotal}`; t.flag = a.hit ? ['Won', 'red'] : ['Lost', 'grey']; t.line = [[String(a.note || '').replace(/^[^.:]*: -?\d+ vs -?\d+\.\s*/, '').replace(/\.$/, ''), a.gmRolled ? 'Rolled by the GM' : ''].filter(Boolean).join(' · '), a.hit ? 'red' : 'grey']; }
     else if (['choke', 'throw'].includes(k)) { t.score = GRAPPLE_WORDS[k]; t.flag = ['No armor', 'red']; t.line = [`−${a.hpBefore != null ? a.hpBefore - a.hpAfter : a.dmgTotal} HP`, 'red']; }
     else { t.score = GRAPPLE_WORDS[k] || 'Grapple'; t.flag = ['Done', 'grey']; t.line = [a.note ? a.note.replace(/\.$/, '') : '', 'grey']; }
   } else if (a.targetKind === 'move') {
@@ -205,7 +206,7 @@ function shotTicket(a) {
     t.line = [[a.targetKind === 'place' ? (a.note || '').replace(/\.$/, '') : a.hit || a.area === 'blast' ? 'No one caught' : '', coverHitsText(a)].filter(Boolean).join(' · '), 'grey'];
   } else {
     t.score = a.area === 'blast' && a.defTotal == null ? 'In the blast' : vs(`${defenceWord(a) === 'EVADE' ? 'Evade' : defenceWord(a) === 'DODGE' ? 'Dodge' : defenceWord(a) === 'BLAST' ? 'Blast' : 'DV'} ${a.defTotal}`);
-    t.flag = a.tarot ? ['Tarot', a.hit ? 'red' : 'grey'] : a.hit ? [a.crit ? 'Crit' : 'Hit', 'red'] : ['Miss', 'grey'];
+    t.flag = a.tarot ? ['Tarot', a.hit ? 'red' : 'grey'] : a.hit ? [`${a.crit ? 'Crit' : 'Hit'}${a.dmgMult ? ` ×${a.dmgMult}` : ''}`, 'red'] : ['Miss', 'grey'];
     t.line = a.hit ? [shotHitLine(a), 'red'] : [a.choice === 'dodge' ? (a.melee ? 'Evaded' : 'Dodged') : ammoOutcomeText(a, true).replace(/\.$/, ''), 'grey'];
     if (a.gmRolled) t.line = [[t.line[0], 'Rolled by the GM'].filter(Boolean).join(' · '), t.line[1]];
     if (a.tarotFrom) t.score = /^Wheel/.test(a.note || '') ? 'Went wild' : 'Passed through';
@@ -532,6 +533,21 @@ async function resistShot(id) {
   noteDice(a, true);
   syncShotTicket(id);
   if (data && data.conditions && rollHost && rollHost.conditionsChanged) await rollHost.conditionsChanged(a.targetToken, data.conditions);
+  if (a.grapple) mapTakeGrip(data);   // a Grab or Escape played out: who holds whom
+  if (rollHost && rollHost.attackChanged) await rollHost.attackChanged(a);
+  shotsChanged();
+}
+async function evadeForThem(id, choice) {
+  const a = shotById[id]; if (!a || app.rollShotBusy || app.cached) return;
+  app.rollShotBusy = true; syncShotTicket(id);
+  let data = null, error = null;
+  try { ({ data, error } = await app.client.rpc('campaign_attack_defend', { p_attack_id: id, p_choice: choice === 'dv' ? 'dv' : 'dodge', p_shield: false, p_human: false })); }
+  catch (e) { error = { message: String(e?.message || e) }; }
+  app.rollShotBusy = false;
+  if (error) { syncShotTicket(id); showToast(errText(error), true); return; }
+  Object.assign(a, data || {});
+  noteDice(a, true);
+  syncShotTicket(id);
   if (rollHost && rollHost.attackChanged) await rollHost.attackChanged(a);
   shotsChanged();
 }
@@ -607,6 +623,15 @@ function rollButtonsHtml(a) {
   const off = app.rollShotBusy || app.cached ? ' disabled' : '';
   if (a.tarotSend && rollHost && rollHost.gm) return tarotSendHtml(a);
   if (a.myRoll) return `<div class="px-2 pb-2"${revealAttrs(a.id)}><button type="button" class="btn-red w-full" data-act="roll" onclick="rollShot('${escapeHtml(a.id)}')"${off}>${a.status === 'damage' ? `ROLL DAMAGE${a.dmg ? ` · ${escapeHtml(String(a.dmg).toUpperCase())}` : ''}` : 'ROLL ATTACK'}</button></div>`;
+  // a defence waiting on a player: the GM can answer it for them (Evasion against melee, DODGE or TAKE DV against a shot)
+  if (a.defendForThem) {
+    const b = 'w-full min-h-[44px] disabled:opacity-[.45] disabled:cursor-not-allowed', id = escapeHtml(a.id);
+    if (a.melee || !a.canDodge) return `<div class="px-2 pb-2"${revealAttrs(a.id)}><button type="button" class="btn-dark ${b}" data-act="evade" onclick="evadeForThem('${id}', '${a.melee ? 'dodge' : 'dv'}')"${off}>ROLL FOR THEM</button></div>`;
+    return `<div class="grid grid-cols-2 gap-1.5 px-2 pb-2"${revealAttrs(a.id)}>
+      <button type="button" class="btn-red ${b}" data-act="dodge" onclick="evadeForThem('${id}', 'dodge')"${off}>DODGE</button>
+      <button type="button" class="btn-dark ${b}" data-act="dv" onclick="evadeForThem('${id}', 'dv')"${off}>${a.area === 'blast' ? 'TAKE IT' : `TAKE DV${a.dv != null ? ` ${a.dv}` : ''}`}</button>
+    </div>`;
+  }
   if (a.forThem) return `<div class="px-2 pb-2"${revealAttrs(a.id)}><button type="button" class="btn-dark w-full" data-act="roll" onclick="rollShot('${escapeHtml(a.id)}')"${off}>ROLL FOR THEM</button></div>`;
   // a resist to roll: the target's own button (like DODGE), or the GM's for them
   if (a.status === 'resist' && (a.myResist || a.resistForThem)) {
@@ -721,7 +746,7 @@ function defendHtml(a) {
   }
   const pick = [o.shieldHp > 0 ? `<button type="button" id="defendShield" class="btn-red ${btn}" onclick="answerShot('', { shield: true })" aria-label="Block with your shield (${o.shieldHp} HP)"${off}>BLOCK</button>` : '',
     o.human ? `<button type="button" id="defendHuman" class="btn-red ${btn}" onclick="answerShot('', { human: true })"${off}>USE ${escapeHtml(o.human.toUpperCase())}</button>` : '',
-    `<button type="button" id="defendNone" class="btn-dark ${btn}" onclick="answerShot('', {})"${off}>NO SHIELD</button>`].filter(Boolean);
+    `<button type="button" id="defendNone" class="${a.melee && !o.shieldHp && !o.human ? 'btn-red' : 'btn-dark'} ${btn}" onclick="answerShot('', {})"${off}>${a.melee && !o.shieldHp && !o.human ? 'ROLL EVASION' : 'NO SHIELD'}</button>`].filter(Boolean);
   return `<div class="grid ${pick.length > 2 ? 'grid-cols-3' : 'grid-cols-2'} gap-1.5 px-2 pb-2">${pick.join('')}</div>`;
 }
 // redraw just the ticket being answered (a switch flipped, or busy)
@@ -1531,6 +1556,8 @@ function mapWeaponHtml(w, act, none) {
   const aimTab = (k, label, title) => `<button type="button" class="wpn-tab ${aimAt === k ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${aimAt === k}" onclick="mapAim('${k}')" title="${title}"
       ${canAim && !(mv && mv.head) && (!mv || k === 'head') && !off && !waiting && !aiming ? '' : 'disabled'}>${label}</button>`;
   const fireLabel = mv && !mv.strike ? 'ROLL MOVE' : w.melee ? 'ATTACK' : 'FIRE';
+  // a bow or crossbow: no magazine, an arrow drawn for each shot (FIRE, no RELOAD)
+  const noMag = !w.melee && w.table === 'Bow' && w.ammo !== true;
   return `<div class="bm-weapon">
       <div class="bm-weapon-name">${escapeHtml(w.name || 'Weapon')}${w.mode && !(act && modes.length) ? ` <em>${escapeHtml(w.mode)}</em>` : ''}</div>
       ${w.skill ? `<div class="bm-weapon-skill">${escapeHtml(w.skill)}</div>` : ''}
@@ -1543,15 +1570,15 @@ function mapWeaponHtml(w, act, none) {
       ${act && w.ammo === true && act.choices ? mapAmmoSelectHtml(act, aiming || waiting) : ''}
       ${act && w.melee === 'martial' && Array.isArray(w.moves) && w.moves.length ? mapMoveSelectHtml(w, act, aiming || waiting) : ''}
       ${act && w.melee === 'grab' ? mapGrabActionsHtml(act, off, aiming, waiting) : ''}
-      ${act && (w.ammo === true || w.melee) && w.melee !== 'grab' ? `<div class="flex items-center gap-1.5 mt-2" role="group" aria-label="Aimed Shot">
+      ${act && (w.ammo === true || w.melee || noMag) && w.melee !== 'grab' ? `<div class="flex items-center gap-1.5 mt-2" role="group" aria-label="Aimed Shot">
         <span class="text-[11px] font-black tracking-[.08em] text-netred-ink">AIM</span>
         <div class="wpn-tabs">${aimTab('head', 'HEAD', 'Aimed Shot at the head: −8, damage through the armour doubled')}${aimTab('leg', 'LEG', 'Aimed Shot at a leg: −8, damage through the armour breaks it')}${aimTab('item', 'ITEM', 'Aimed Shot at what they hold: −8, damage through the armour makes them drop it')}</div>
       </div>
-      <div class="grid ${w.melee ? 'grid-cols-1' : 'grid-cols-[minmax(0,1fr)_auto]'} gap-1.5 mt-2">
+      <div class="grid ${w.melee || noMag ? 'grid-cols-1' : 'grid-cols-[minmax(0,1fr)_auto]'} gap-1.5 mt-2">
         <div class="flex items-stretch gap-0.5 min-w-0" role="group" aria-label="${w.melee ? 'Attack' : 'Fire'}">
           <button type="button" class="btn-red flex-1 min-w-0 disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponFire('${tid}', ${act.index})" aria-pressed="${aiming}" ${off || (waiting || mapBrokenHere(act) ? 'disabled' : '')}>${aiming ? 'CANCEL' : waiting ? 'WAITING' : fireLabel}</button>
         </div>
-        ${w.melee ? '' : `<button type="button" class="btn-outline px-3 disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponAmmo('${tid}', ${act.index}, 'reload')" ${off || (aiming ? 'disabled' : '')}>RELOAD</button>`}
+        ${w.melee || noMag ? '' : `<button type="button" class="btn-outline px-3 disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponAmmo('${tid}', ${act.index}, 'reload')" ${off || (aiming ? 'disabled' : '')}>RELOAD</button>`}
       </div>` : ''}
     </div>`;
 }
