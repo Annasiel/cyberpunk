@@ -241,7 +241,7 @@ function diceParts(a) {
 const diceOrder = a => a.grapple ? ['atk', 'def', 'dmg'] : ['def', 'atk', 'dmg'];
 // dice that weren't there last time start rolling now (one after another, in that order)
 function noteDice(a, animate) {
-  const before = diceSeen[a.id] || [], now = diceParts(a), t0 = Date.now();
+  const fresh = !(a.id in diceSeen), before = diceSeen[a.id] || [], now = diceParts(a), t0 = Date.now();
   let at = t0;
   diceOrder(a).forEach(p => {
     if (!now.includes(p) || before.includes(p)) return;
@@ -253,7 +253,10 @@ function noteDice(a, animate) {
   // the attack's animation on the map, as its attack dice land
   const as = diceAnim[`${a.id}:atk`];
   if (as && as >= t0 && !before.includes('atk')) setTimeout(() => shotFx(a.id), Math.max(0, as + diceLength('atk', diceFaces('atk', a.atkDice).length) - Date.now()));
+  // one with no attack roll (a shot at cover, a choke or a throw, a placed explosive): as soon as it's there
+  else if (animate && fresh && !a.atkDice && a.status === 'resolved') setTimeout(() => shotFx(a.id), 0);
 }
+const fxPlayed = {};   // shot ids and area groups whose animation has played
 // which animation a shot gets: its kind of attack, then the weapon's range table
 function fxKind(a) {
   const tb = String(a.wtable || ''), wn = String(a.weapon || '');
@@ -274,16 +277,28 @@ function fxKind(a) {
   if (/rifle|carbine|machine gun/i.test(tb)) return 'rifle';
   return 'pistol';
 }
+// the middle of the squares a group's targets stand on (the map's own positions)
+function groupMid(group) {
+  const d = app.bm && app.bm.data(); if (!d) return null;
+  const pts = group.map(x => (d.tokens || []).find(t => t.id === x.targetToken)).filter(Boolean).map(t => Battlemap.posOf(t, d.playerPos));
+  if (!pts.length) return null;
+  return { x: Math.round(pts.reduce((n, p) => n + p.x, 0) / pts.length), y: Math.round(pts.reduce((n, p) => n + p.y, 0) / pts.length) };
+}
 const cellOf = k => { const m = /^(-?\d+),(-?\d+)$/.exec(String(k || '')); return m ? { x: +m[1], y: +m[2] } : null; };
 function shotFx(id) {
   const a = shotById[id]; if (!a || !app.bm || !app.bm.playFx || motionReduced()) return;
-  if (a.group_id || a.group) { if (!volleyRow(a)) return; }   // an area attack plays once, from its volley
+  // an area attack plays once for the whole group (each one caught has its own row, all landing together)
+  const key = a.group ? `group:${a.group}` : a.id;
+  if (fxPlayed[key]) return; fxPlayed[key] = true;
   const kind = fxKind(a), group = a.group ? Object.values(shotById).filter(x => x.group === a.group && !volleyRow(x)) : [];
-  const to = cellOf(a.center) || cellOf(a.targetToken) || a.targetToken;
+  // where it went: an explosive's square, else the one shot at; a cone or a volley at the middle of who it caught
+  const swept = Array.isArray(a.suppress) ? a.suppress.map(r => ({ targetToken: r.token })) : [];
+  const mid = !cellOf(a.center) && (group.length || swept.length) ? groupMid(group.length ? group : swept) : null;
+  const to = cellOf(a.center) || mid || cellOf(a.targetToken) || a.targetToken;
   const lost = a.hpBefore != null && a.hpAfter != null ? a.hpBefore - a.hpAfter : Number(a.through) || 0;
-  const text = volleyRow(a) ? (a.hit || a.area === 'blast' ? 'AREA' : 'MISS') : a.ignited ? 'ON FIRE' : a.status === 'damage' || a.dmgTotal == null ? 'HIT' : lost > 0 ? `−${lost} HP` : 'NO DAMAGE';
-  app.bm.playFx({ id: a.id, kind, from: a.attackerToken, to, hit: !!a.hit || (volleyRow(a) && a.area === 'blast'), text, mult: a.auto ? a.autoMult || 3 : 0,
-    zone: group.map(x => x.targetToken), marked: Array.isArray(a.suppress) ? a.suppress.filter(r => r.suppressed).map(r => r.token) : [] });
+  const text = volleyRow(a) || group.length > 1 ? (a.hit || a.area === 'blast' || group.length > 1 ? 'AREA' : 'MISS') : a.ignited ? 'ON FIRE' : a.status === 'damage' || a.dmgTotal == null ? 'HIT' : lost > 0 ? `−${lost} HP` : 'NO DAMAGE';
+  app.bm.playFx({ id: key, kind, from: a.attackerToken, to, hit: !!a.hit || a.area === 'blast' || group.some(x => x.hit), text, mult: a.auto ? a.autoMult || 3 : 0,
+    zone: (group.length ? group : swept).map(x => x.targetToken), marked: Array.isArray(a.suppress) ? a.suppress.filter(r => r.suppressed).map(r => r.token) : [] });
 }
 // one die's markup, as it is right now, so a redraw mid-roll changes nothing: not up yet (invisible), in the air (the plain
 // colour and any face, tumbling: a 10 doesn't show red early), or down (its own look). The ticker moves it along.
@@ -934,7 +949,12 @@ const Battlemap = (() => {
     const arc = (a, b, lift) => { const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, q = { x: m.x - uy * lift * z * (ux < 0 ? -1 : 1), y: m.y - Math.abs(ux) * lift * z - (ux === 0 ? lift * z : 0) };
       return `M${n(a.x)} ${n(a.y)} Q${n(q.x)} ${n(q.y)} ${n(b.x)} ${n(b.y)}`; };
     const hit = f.hit, text = f.text || (hit ? 'HIT' : 'MISS');
-    const end = (d, at) => { if (hit) { bracket(T, d - 200); jit(T, d); tag(T, d, text); } else { bracket(T, d - 200, { col: GREY }); tag(T, d, 'MISS', { col: '#d4d4d8' }); } };
+    // the end: brackets lock on (on everyone an area attack caught), a jitter on a hit, the readout tag
+    const end = d => {
+      const on = f.zone && f.zone.length ? f.zone : [T];
+      if (hit) { on.forEach(c => { bracket(c, d - 200); jit(c, d); }); tag(f.zone && f.zone.length ? { x: T.x, y: Math.min(...on.map(c => c.y)) } : T, d, text); }
+      else { bracket(T, d - 200, { col: GREY }); tag(T, d, 'MISS', { col: '#d4d4d8' }); }
+    };
     tick();
     const k = f.kind;
     if (!hit && ['pistol', 'smg', 'auto', 'rifle', 'sniper'].includes(k)) {   // a miss: a grey lock that breaks
