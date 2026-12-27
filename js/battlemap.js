@@ -1,31 +1,13 @@
-// Shared by the GM Portal and the Player Portal: the battlemap (Battlemap.create), shots (the defender's
-// DODGE / TAKE DV card, the shots list, result text), the map weapon card, and firing a map weapon.
+// Shared by the GM Portal and the Player Portal: the battlemap (Battlemap.create), shots (the ROLLS tickets, with the
+// defender's DODGE / TAKE DV on theirs, result text), the map weapon card, and firing a map weapon.
 // Each portal supplies shotLanded(), shotsChanged(), errText() and its side of firing (setMapWeaponHost).
 'use strict';
 
-// ---- The map's overlays: the aiming cursor tag and the defender's card ----
+// ---- The map's overlays: the aiming cursor tag and the roll card ----
 // Drawn by this script, so both portals get the same markup (it runs at the end of <body>).
 document.body.insertAdjacentHTML('afterbegin', `
 <!-- follows the pointer while aiming: left click fires, right click cancels -->
 <div id="aimTip" class="fixed z-[70] pointer-events-none hidden flex-col gap-1 px-1.5 py-1 bg-netred-border text-white text-[11px] font-black uppercase tracking-wider leading-none shadow-[3px_3px_0_rgba(0,0,0,0.35)]" aria-hidden="true"><span class="flex items-center gap-1.5"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="12.5" rx="4.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 0.75 A4.25 4.25 0 0 0 0.75 5 V6 H5 Z" fill="#ff4d52"/><line x1="5" y1="0.75" x2="5" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="0.75" y1="6" x2="9.25" y2="6" stroke="currentColor" stroke-width="1.2"/></svg><span id="aimTipAct">FIRE</span></span><span class="flex items-center gap-1.5"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="12.5" rx="4.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 0.75 A4.25 4.25 0 0 1 9.25 5 V6 H5 Z" fill="#ff4d52"/><line x1="5" y1="0.75" x2="5" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="0.75" y1="6" x2="9.25" y2="6" stroke="currentColor" stroke-width="1.2"/></svg>CANCEL</span><span id="aimRange" class="pt-1 border-0 border-t border-solid border-white/30"></span></div>
-<!-- a shot at someone this viewer answers for: DODGE or TAKE DV (only closes by answering) -->
-<div id="defendCard" class="fixed inset-0 z-[75] hidden items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="defendTitle">
-  <div id="defendBox" class="red-box w-full max-w-sm outline-none" tabindex="-1">
-    <div class="section-bar"><div class="section-bar-title"><span>INCOMING FIRE</span></div></div>
-    <div class="p-3 space-y-3">
-      <div>
-        <div id="defendTitle" class="text-[15px] font-black uppercase text-netred-ink"></div>
-        <div id="defendWeapon" class="text-[12px] font-bold text-netred-muted mt-0.5"></div>
-      </div>
-      <button type="button" id="defendShield" class="wpn-tab btn-outline w-full hidden disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="false" onclick="toggleDefendShield()"></button>
-      <button type="button" id="defendHuman" class="wpn-tab btn-outline w-full hidden disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="false" onclick="toggleDefendHuman()"></button>
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" id="defendDodge" class="btn-red w-full disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="answerShot('dodge')">DODGE</button>
-        <button type="button" id="defendDv" class="btn-outline w-full disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="answerShot('dv')">TAKE DV</button>
-      </div>
-    </div>
-  </div>
-</div>
 <div id="rollCard" class="fixed inset-0 z-[75] hidden items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="rollCardTitle" onclick="if (event.target === this) closeRollCard()">
   <div id="rollCardBox" class="red-box w-full max-w-sm outline-none" tabindex="-1">
     <div class="section-bar"><div class="section-bar-title"><span>ROLL</span></div></div>
@@ -34,7 +16,7 @@ document.body.insertAdjacentHTML('afterbegin', `
 </div>
 `);
 // ---- Shots on the battlemap ----
-// The defender's card (DODGE / TAKE DV), the recent-shots list and the shooter's result message.
+// The ROLLS tickets (the defender answers on theirs), the roll card and the shooter's result message.
 // Same code in both portals; shotsChanged() is each page's own refresh.
 const shotDice = d => d && Array.isArray(d.dice) ? d.dice.map((n, i) => i ? (n < 0 ? ` − ${-n}` : ` + ${n}`) : String(n)).join('') : '';
 // an area attack, as the shooter hears it: the roll, then who was caught and how it went for each
@@ -129,13 +111,112 @@ function withScrollKept(el, render) {
   el.querySelectorAll('[data-scroll]').forEach(x => { if (x.dataset.scroll in at) x.scrollTop = at[x.dataset.scroll]; });
 }
 function shotsListHtml(list) {
-  return `<ul class="m-0 p-0 list-none h-[300px] overflow-y-auto pr-1" data-scroll="shots">${(list || []).map(shotItemHtml).join('')}</ul>`;
+  return `<ul class="m-0 p-0 list-none h-[300px] overflow-y-auto pr-1 flex flex-col gap-2" data-scroll="shots">${(list || []).map(shotItemHtml).join('')}</ul>`;
 }
-// one shot in the ROLLS list
+// ---- A ticket in the ROLLS list ----
+// One card per roll: a title strip (who, and the weapon and anything that changed the roll), the roll against what it
+// had to beat with a flag for how it went, then one line for what it did. The full arithmetic is on the roll card.
+const TICKET_CUT = '[clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,10px_100%,0_calc(100%-10px))]';
+const TICKET_CUT_IN = '[clip-path:polygon(0_0,calc(100%-9.4px)_0,100%_9.4px,100%_100%,9.4px_100%,0_calc(100%-9.4px))]';
+const FLAG_TONE = { red: 'bg-netred-crimson text-white', grey: 'bg-gray-200 text-netred-ink', green: 'bg-netred-shared text-white' };
+const LINE_TONE = { red: 'text-netred-crimson', grey: 'text-netred-muted', green: 'text-netred-green' };
+// t: { names, detail, score, flag: [text, tone], line: [text, tone] }, pending: a red ticket, body: more under the line,
+// li: the list item's own attributes, click: the ticket opens the roll card
+function ticketHtml(t, { pending = false, body = '', li = '', click = false } = {}) {
+  const detail = t.detail ? `<span class="min-w-0 truncate text-[10px] font-black uppercase tracking-[.08em] text-[#d4d4d8]" title="${escapeHtml(t.detail)}">${escapeHtml(t.detail)}</span>` : '';
+  return `<li class="group list-none p-[1.5px] ${pending ? 'bg-netred-crimson' : 'bg-[#111] dark:bg-[#52525b]'} ${TICKET_CUT}${click ? ' cursor-pointer' : ''}"${li}>
+    <div class="bg-white ${TICKET_CUT_IN}${click ? ' group-hover:bg-netred-tint' : ''}">
+      <div class="flex items-center justify-between gap-2 px-2 py-[5px] ${pending ? 'bg-netred-crimson' : 'bg-netred-border'} text-white">
+        <span class="shrink-0 max-w-[62%] truncate text-[11px] font-black uppercase tracking-[.08em]">${t.names}</span>${detail}
+      </div>
+      <div class="flex items-center justify-between gap-2 px-2 py-[7px]">
+        <span class="min-w-0 text-[13px] font-black text-netred-ink">${t.score}</span>
+        ${t.flag ? `<span class="shrink-0 px-2 py-[3px] text-[11px] font-black uppercase tracking-[.08em] ${FLAG_TONE[t.flag[1]]}">${escapeHtml(t.flag[0])}</span>` : ''}
+      </div>
+      ${t.line && t.line[0] ? `<div class="px-2 pb-[7px] text-[11px] font-black uppercase tracking-[.06em] ${LINE_TONE[t.line[1]]}">${escapeHtml(t.line[0])}</div>` : ''}${body}
+    </div>
+  </li>`;
+}
+const GRAPPLE_WORDS = { grab: 'Grab', take: 'Take item', escape: 'Escape', choke: 'Choke', throw: 'Throw', release: 'Release', shield: 'Human shield' };
+// the small print in the title strip: the weapon, its range, and what changed the roll
+function shotDetail(a, withWeapon) {
+  // what changed the roll first, the weapon last (a long name is what gets cut off)
+  return [a.loc === 'head' || a.aim === 'head' ? 'Head' : a.aim === 'leg' ? 'Leg' : a.aim === 'item' ? 'Held item' : '',
+    a.auto ? `Autofire ×${a.autoMult || 3}` : '', a.area === 'shell' ? 'Shells' : a.area === 'blast' ? 'Blast' : a.area === 'suppress' ? 'Suppressive' : '',
+    a.ammo && a.ammo !== 'Basic' ? a.ammo : '', a.move && a.targetKind !== 'move' ? a.move.name : '', a.smoke ? 'Smoke −4' : '',
+    a.rangeM != null && !a.melee ? `${a.rangeM} m` : '', withWeapon ? a.weapon : ''].filter(Boolean).join(' · ');
+}
+// HP lost on a hit (or what reached the shield or the cover)
+function shotHitLine(a) {
+  const out = [];
+  if (a.note && /^Human Shield/.test(a.note)) out.push(a.note.replace(/\.$/, ''));
+  if (a.useShield && a.spBefore == null) out.push(a.shieldAfter === 0 ? 'Shield broken' : `−${(a.shieldBefore ?? 0) - (a.shieldAfter ?? 0)} shield HP`);
+  else if (!a.resist) {
+    const lost = a.hpBefore != null ? a.hpBefore - a.hpAfter : Number(a.through) || 0;
+    if (a.useShield) out.push('Shield broken');
+    out.push(lost > 0 ? `−${lost} HP` : 'No damage');
+  }
+  const crit = a.crit ? (a.critName || 'Critical injury') : (a.move || a.aim === 'leg') && a.critName ? a.critName : '';
+  if (crit) out.push(crit);
+  const extra = ammoOutcomeText(a);
+  if (extra) out.push(extra.replace(/\.$/, ''));
+  return out.join(' · ');
+}
+// the ticket's words for one shot
+function shotTicket(a) {
+  const named = volleyRow(a);
+  const t = {
+    names: a.targetKind === 'move' ? `${escapeHtml(a.attacker)} · ${escapeHtml(a.move ? a.move.name : a.target)}`
+      : named && a.targetKind !== 'place' ? `${escapeHtml(a.attacker)} · ${escapeHtml(a.weapon)}` : `${escapeHtml(a.attacker)} → ${escapeHtml(a.target)}`,
+    detail: a.grapple ? GRAPPLE_WORDS[a.grapple.kind] || 'Grapple' : shotDetail(a, !(named && a.targetKind !== 'place') && a.targetKind !== 'move'),
+    score: '', flag: null, line: null
+  };
+  const vs = word => `${a.atkTotal ?? '—'} vs ${word}`;
+  const dim = '<span class="text-netred-muted">—</span>';
+  if (a.status === 'reversed') {
+    t.score = vs(`${defenceWord(a) === 'EVADE' ? 'Evade' : defenceWord(a) === 'DODGE' ? 'Dodge' : 'DV'} ${a.defTotal ?? '—'}`);
+    t.flag = ['Reversed', 'grey']; t.line = [a.hit ? 'Was a hit' : 'Was a miss', 'grey'];
+  } else if (a.status === 'cancelled') {
+    t.score = dim; t.flag = ['Fell through', 'grey']; t.line = [a.note || '', 'grey'];
+  } else if (a.targetKind === 'cover' && a.status === 'resolved') {
+    t.score = 'No roll'; t.flag = ['Hit', 'red'];
+    t.line = [a.hpAfter === 0 ? 'Cover destroyed' : `−${(a.hpBefore ?? 0) - (a.hpAfter ?? 0)} cover HP`, 'red'];
+  } else if (a.status === 'pending' && a.targetKind === 'place') {
+    t.score = vs(`DV ${a.dv}`); t.flag = ['Miss', 'grey']; t.line = ['The GM places it', 'grey'];
+  } else if (a.status !== 'resolved') {
+    t.score = `${dim} vs ${a.melee ? 'Evade' : a.dv != null ? `DV ${a.dv}` : 'DV'}`;
+    t.flag = a.mine ? ['Your call', 'red'] : ['Waiting', 'grey'];
+  } else if (a.grapple) {
+    const k = a.grapple.kind;
+    if (['grab', 'take', 'escape'].includes(k)) { t.score = `${a.atkTotal} vs ${a.defTotal}`; t.flag = a.hit ? ['Won', 'red'] : ['Lost', 'grey']; t.line = [String(a.note || '').replace(/^[^.:]*: -?\d+ vs -?\d+\.\s*/, '').replace(/\.$/, ''), a.hit ? 'red' : 'grey']; }
+    else if (['choke', 'throw'].includes(k)) { t.score = GRAPPLE_WORDS[k]; t.flag = ['No armor', 'red']; t.line = [`−${a.hpBefore != null ? a.hpBefore - a.hpAfter : a.dmgTotal} HP`, 'red']; }
+    else { t.score = GRAPPLE_WORDS[k] || 'Grapple'; t.flag = ['Done', 'grey']; t.line = [a.note ? a.note.replace(/\.$/, '') : '', 'grey']; }
+  } else if (a.targetKind === 'move') {
+    t.score = a.dv == null ? vs('their roll') : vs(`DV ${a.dv}`);
+    t.flag = a.dv == null ? ['Rolled', 'grey'] : a.hit ? ['Success', 'red'] : ['Failed', 'grey'];
+    t.line = [a.move && a.move.effect && (a.hit || a.dv == null) ? a.move.effect.replace(/\.$/, '') : '', 'red'];
+  } else if (a.area === 'suppress') {
+    const list = a.suppress || [], out = list.filter(r => r.suppressed);
+    t.score = list.length ? `${out.length} of ${list.length} suppressed` : 'No one in range';
+    t.flag = out.length ? ['Suppressed', 'red'] : ['No effect', 'grey'];
+    t.line = [out.map(r => r.name).join(', '), 'red'];
+  } else if (volleyRow(a)) {
+    t.score = vs(`DV ${a.dv ?? 13}`); t.flag = a.hit ? ['On target', 'grey'] : ['Miss', 'grey'];
+    t.line = [[a.targetKind === 'place' ? (a.note || '').replace(/\.$/, '') : a.hit || a.area === 'blast' ? 'No one caught' : '', coverHitsText(a)].filter(Boolean).join(' · '), 'grey'];
+  } else {
+    t.score = a.area === 'blast' && a.defTotal == null ? 'In the blast' : vs(`${defenceWord(a) === 'EVADE' ? 'Evade' : defenceWord(a) === 'DODGE' ? 'Dodge' : defenceWord(a) === 'BLAST' ? 'Blast' : 'DV'} ${a.defTotal}`);
+    t.flag = a.hit ? ['Hit', 'red'] : ['Miss', 'grey'];
+    t.line = a.hit ? [shotHitLine(a), 'red'] : [a.choice === 'dodge' ? (a.melee ? 'Evaded' : 'Dodged') : ammoOutcomeText(a).replace(/\.$/, ''), 'grey'];
+  }
+  return t;
+}
+// one shot in the ROLLS list: a pending one this viewer answers carries the choice; a rolled one opens its roll card
 function shotItemHtml(a) {
-  const act = rollCardActions(a);
-  return `<li class="py-1.5 border-0 border-t border-solid border-gray-300 first:border-t-0 first:pt-0${act ? ' cursor-pointer hover:bg-netred-tint' : ''}"${act
-    ? ` role="button" tabindex="0" aria-label="Luck and more for this roll" onclick="openRollCard('${escapeHtml(a.id)}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openRollCard('${escapeHtml(a.id)}'); }"` : ''}>${shotLinesHtml(a)}</li>`;
+  shotById[a.id] = a;   // the roll card reads it from here
+  if (defending && a.id === defending.id) return ticketHtml(shotTicket(a), { pending: true, body: defendHtml(a), li: ' id="defendCard"' });
+  const click = a.status !== 'pending';
+  return ticketHtml(shotTicket(a), { pending: a.status === 'pending' && a.mine, click, li: click
+    ? ` role="button" tabindex="0" aria-label="Roll details" onclick="openRollCard('${escapeHtml(a.id)}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openRollCard('${escapeHtml(a.id)}'); }"` : '' });
 }
 // a shot, a line at a time: who at whom, the weapon, the result, the attack roll, the defence roll, the damage, what it did
 function shotLinesHtml(a) {
@@ -177,78 +258,86 @@ function shotLinesHtml(a) {
        <div class="text-[11px] text-netred-muted">${defenceWord(a)} ${a.defTotal - (Number(a.defDice.total) || 0) - (a.defLuck || 0)} + ${shotDice(a.defDice)}${a.defLuck ? ` + LUCK ${a.defLuck}` : ''}</div>` : ''}${a.resist ? '' : shotDamageHtml(a)}${ammoOutcomeText(a) ? `<div class="text-[11px] font-bold ${a.ignited || (a.resist && !a.resist.ok) ? 'text-netred-crimson' : 'text-netred-ink'}">${escapeHtml(ammoOutcomeText(a))}</div>` : ''}`;
   return head + res;
 }
-let defending = null;      // the shot the card is showing
+let defending = null;      // the oldest shot this viewer answers: its ticket carries the choice
 const shotSeen = {};       // shot id -> last status seen, so the shooter hears when theirs is rolled
 let shotsPrimed = false;
 const shotById = {};
+let defendShield = false, defendHuman = false;
 function noteShots(list) {
   (list || []).forEach(a => {
     shotById[a.id] = a;
     if (shotsPrimed && a.byMe && a.status !== 'pending' && shotSeen[a.id] === 'pending') showToast(shotOutcomeText(a));
     if (shotsPrimed && a.status === 'resolved' && shotSeen[a.id] !== 'resolved') shotLanded(a);
+    // a new one to answer: say so (the ticket is at the top of ROLLS)
+    if (shotsPrimed && a.mine && a.status === 'pending' && !(a.id in shotSeen)) showToast(`${a.attacker} ${a.melee ? 'attacks' : 'fires at'} ${a.target}: your call.`);
     shotSeen[a.id] = a.status;
   });
   shotsPrimed = true;
-  const card = document.getElementById('defendCard'); if (!card) return;
   const waiting = (list || []).filter(a => a.mine).sort((x, y) => String(x.at).localeCompare(String(y.at)));
-  if (defending && (app.defendBusy || waiting.some(a => a.id === defending.id))) return; // still on it
-  defending = waiting[0] || null;
-  if (!defending) { card.classList.add('hidden'); card.classList.remove('flex'); return; }
-  document.getElementById('defendTitle').textContent = defending.area === 'blast' ? `${defending.attacker}'s explosive goes off by ${defending.target}`
-    : defending.area === 'shell' ? `${defending.attacker} fires shells at ${defending.target}` : `${defending.attacker} ${defending.melee ? 'attacks' : 'fires at'} ${defending.target}`;
-  document.getElementById('defendDv').textContent = defending.area === 'blast' ? 'TAKE IT' : 'TAKE DV';
-  document.getElementById('defendWeapon').textContent = [defending.weapon, `ATK ${defending.atk >= 0 ? '+' : ''}${defending.atk}`, defending.dmg ? `DMG ${defending.dmg}` : '',
-    defending.dv != null ? `DV ${defending.dv} AT ${defending.rangeM} M` : '',
-    defending.auto ? `AUTOFIRE ×${defending.autoMult || 3}` : '', ({ head: 'AIMED AT THE HEAD', leg: 'AIMED AT A LEG', item: 'AIMED AT WHAT YOU HOLD' })[defending.aim || (defending.loc === 'head' ? 'head' : '')] || '',
-    defending.ammo && defending.ammo !== 'Basic' ? `${defending.ammo.toUpperCase()} AMMO` : ''].filter(Boolean).join(' · ');
-  ['defendDodge', 'defendDv', 'defendShield', 'defendHuman'].forEach(id => { document.getElementById(id).disabled = false; });
-  // dodging needs REF 8+; a shield is offered while it has HP
-  const dodgeBtn = document.getElementById('defendDodge');
-  dodgeBtn.disabled = !defending.canDodge;
-  dodgeBtn.title = defending.canDodge ? '' : "Can't dodge: REF under 8";
-  dodgeBtn.textContent = defending.melee ? 'EVADE' : 'DODGE';
-  // a melee attack is always against Evasion: no DV to take
-  document.getElementById('defendDv').classList.toggle('hidden', !!defending.melee);
-  dodgeBtn.classList.toggle('col-span-2', !!defending.melee);
-  defendShield = false; defendHuman = false; syncDefendShield();
-  card.classList.remove('hidden'); card.classList.add('flex');
-  setTimeout(() => document.getElementById('defendBox')?.focus(), 0); // focus the card itself, like any dialog
+  if (defending && (app.defendBusy || waiting.some(a => a.id === defending.id))) {
+    defending = waiting.find(a => a.id === defending.id) || defending;   // still on it (newest copy)
+    return;
+  }
+  const next = waiting[0] || null;
+  if (!next || !defending || next.id !== defending.id) { defendShield = false; defendHuman = false; }
+  defending = next;
 }
-let defendShield = false, defendHuman = false;
+// what the defender can pick. Two ways to defend (a shot they can dodge): DODGE or TAKE DV, with any shield as a
+// switch above them. One way (melee is always Evasion; no dodging under REF 8): the shields are the choice.
+// Nothing to pick never gets here: the server rolls it at once.
+function defendOptions(a) {
+  return { twoWays: !a.melee && !!a.canDodge, shieldHp: Number(a.shieldHp) || 0, human: a.humanShield ? String(a.humanShield) : '' };
+}
+function defendHtml(a) {
+  const o = defendOptions(a), off = app.defendBusy || app.cached ? ' disabled' : '';
+  const btn = 'w-full min-h-[44px] disabled:opacity-[.45] disabled:cursor-not-allowed';
+  // a shield switch: white with a black outline (the fill is ::before, inset by the outline), black on hover, red when on
+  const toggle = (id, on, label, fn) => `<button type="button" id="${id}" class="relative isolate ${btn} border-0 font-mono text-[11px] font-black uppercase tracking-[.08em] cursor-pointer
+    [clip-path:polygon(0_0,100%_0,100%_calc(100%-7px),calc(100%-7px)_100%,0_100%)]
+    before:absolute before:inset-[1.5px] before:-z-10 before:[clip-path:polygon(0_0,100%_0,100%_calc(100%-6.4px),calc(100%-6.4px)_100%,0_100%)]
+    ${on ? 'bg-[#b20000] text-white before:bg-transparent'
+         : 'bg-[#111] dark:bg-[#a3a3ad] text-netred-ink before:bg-white enabled:hover:bg-[#111] enabled:hover:text-white enabled:hover:before:bg-transparent dark:enabled:hover:bg-black'}" aria-pressed="${on}" onclick="${fn}()"${off}>${escapeHtml(label)}</button>`;
+  if (o.twoWays) {
+    return `<div class="flex flex-col gap-1.5 px-2 pb-2">
+      ${o.shieldHp > 0 ? toggle('defendShield', defendShield, `${defendShield ? 'Blocking with shield' : 'Use shield'} · ${o.shieldHp} HP`, 'toggleDefendShield') : ''}
+      ${o.human ? toggle('defendHuman', defendHuman, `${defendHuman ? 'Shielding with' : 'Use'} ${o.human}${defendHuman ? '' : ' as shield'}`, 'toggleDefendHuman') : ''}
+      <div class="grid grid-cols-2 gap-1.5">
+        <button type="button" id="defendDodge" class="btn-red ${btn}" onclick="answerShot('dodge')"${off || (defendHuman ? ' disabled' : '')}>DODGE</button>
+        <button type="button" id="defendDv" class="btn-dark ${btn}" onclick="answerShot('dv')"${off}>${a.area === 'blast' ? 'TAKE IT' : `TAKE DV${a.dv != null ? ` ${a.dv}` : ''}`}</button>
+      </div>
+    </div>`;
+  }
+  const pick = [o.shieldHp > 0 ? `<button type="button" id="defendShield" class="btn-red ${btn}" onclick="answerShot('', { shield: true })" aria-label="Block with your shield (${o.shieldHp} HP)"${off}>BLOCK</button>` : '',
+    o.human ? `<button type="button" id="defendHuman" class="btn-red ${btn}" onclick="answerShot('', { human: true })"${off}>USE ${escapeHtml(o.human.toUpperCase())}</button>` : '',
+    `<button type="button" id="defendNone" class="btn-dark ${btn}" onclick="answerShot('', {})"${off}>NO SHIELD</button>`].filter(Boolean);
+  return `<div class="grid ${pick.length > 2 ? 'grid-cols-3' : 'grid-cols-2'} gap-1.5 px-2 pb-2">${pick.join('')}</div>`;
+}
+// redraw just the ticket being answered (a switch flipped, or busy)
 function syncDefendShield() {
-  const btn = document.getElementById('defendShield'); if (!btn) return;
-  const hp = defending ? Number(defending.shieldHp) || 0 : 0;
-  btn.classList.toggle('hidden', hp <= 0);
-  btn.classList.toggle('btn-red', defendShield); btn.classList.toggle('btn-outline', !defendShield);
-  btn.setAttribute('aria-pressed', String(defendShield));
-  btn.textContent = `${defendShield ? 'BLOCKING WITH SHIELD' : 'USE SHIELD'} · ${hp} HP`;
-  // someone held as a Human Shield takes the shot instead (no dodging it)
-  const hb = document.getElementById('defendHuman'), who = defending && defending.humanShield;
-  hb.classList.toggle('hidden', !who);
-  hb.classList.toggle('btn-red', defendHuman); hb.classList.toggle('btn-outline', !defendHuman);
-  hb.setAttribute('aria-pressed', String(defendHuman));
-  hb.textContent = who ? `${defendHuman ? 'BLOCKING WITH' : 'BLOCK WITH'} ${String(who).toUpperCase()} (HUMAN SHIELD)` : '';
-  const dodge = document.getElementById('defendDodge');
-  if (defending) dodge.disabled = !defending.canDodge || defendHuman;
+  const el = document.getElementById('defendCard'); if (!el || !defending) return;
+  const focus = document.activeElement && el.contains(document.activeElement) ? document.activeElement.id : '';
+  el.outerHTML = shotItemHtml(defending);
+  if (focus) document.getElementById(focus)?.focus();
 }
 function toggleDefendShield() { defendShield = !defendShield; if (defendShield) defendHuman = false; syncDefendShield(); }
 function toggleDefendHuman() { defendHuman = !defendHuman; if (defendHuman) defendShield = false; syncDefendShield(); }
-async function answerShot(choice) {
+// choice: 'dodge' or 'dv'; pick (one way to defend): which shield, if any
+async function answerShot(choice, pick) {
   const a = defending; if (!a || app.defendBusy) return;
-  app.defendBusy = true;
-  ['defendDodge', 'defendDv', 'defendShield', 'defendHuman'].forEach(id => { document.getElementById(id).disabled = true; });
+  const o = defendOptions(a);
+  const shield = pick ? !!pick.shield : defendShield, human = pick ? !!pick.human : defendHuman;
+  const how = pick ? (a.melee ? 'dodge' : 'dv') : human ? 'dv' : choice;
+  app.defendBusy = true; syncDefendShield();
   let data = null, error = null;
-  try { ({ data, error } = await app.client.rpc('campaign_attack_defend', { p_attack_id: a.id, p_choice: defendHuman ? 'dv' : choice, p_shield: defendShield && (Number(a.shieldHp) || 0) > 0, p_human: defendHuman && !!a.humanShield })); }
+  try { ({ data, error } = await app.client.rpc('campaign_attack_defend', { p_attack_id: a.id, p_choice: how, p_shield: shield && o.shieldHp > 0, p_human: human && !!o.human })); }
   catch (e) { error = { message: String(e?.message || e) }; }
   app.defendBusy = false;
   if (error && !/already been rolled|isn't there/i.test(String(error.message || ''))) {
-    ['defendDv', 'defendShield', 'defendHuman'].forEach(id => { document.getElementById(id).disabled = false; });
-    document.getElementById('defendDodge').disabled = !a.canDodge;
+    syncDefendShield();
     showToast(errText(error), true);
     return;
   }
-  a.mine = false; defending = null;
-  const card = document.getElementById('defendCard'); card.classList.add('hidden'); card.classList.remove('flex');
+  a.mine = false; defending = null; defendShield = false; defendHuman = false;
   if (data) { Object.assign(a, data); showToast(data.status === 'cancelled' ? `${data.attacker}'s shot fell through: ${data.note || ''}` : `${data.target}: ${shotResultText(data)}`); }
   shotsChanged();
 }
@@ -1262,7 +1351,8 @@ function rollCardActions(a) {
 }
 let rollCardId = null;
 function openRollCard(id) {
-  const a = shotById[id], act = rollCardActions(a); if (!act || app.cached) return;
+  const a = shotById[id]; if (!a || a.status === 'pending' || app.cached) return;
+  const act = rollCardActions(a) || {};
   rollCardId = id;
   const luckRow = (side, label) => `<div class="grid grid-cols-[minmax(0,1fr)_64px_auto] items-center gap-2">
       <span class="f-label m-0">${label}</span>
@@ -1377,24 +1467,19 @@ function noteRolls(list) {
   rollsPrimed = true;
 }
 function rollItemHtml(r) {
-  if (r.kind === 'burn' || r.kind === 'fire_out') {
-    return `<li class="py-1.5 border-0 border-t border-solid border-gray-300 first:border-t-0 first:pt-0">
-      <div class="text-[12px] text-netred-ink"><b>${escapeHtml(r.name)}</b> · ${r.kind === 'burn' ? 'ON FIRE' : 'FIRE OUT'}</div>
-      <div class="text-[12px] font-black uppercase ${r.kind === 'burn' ? 'text-netred-crimson' : 'text-netred-muted'}">${r.kind === 'burn' ? `BURNS ${r.roll} HP${r.target != null ? ` <span class="font-bold">· ${r.target} LEFT</span>` : ''}` : 'PUT OUT'}</div>
-    </li>`;
-  }
-  return `<li class="py-1.5 border-0 border-t border-solid border-gray-300 first:border-t-0 first:pt-0">
-      <div class="text-[12px] text-netred-ink"><b>${escapeHtml(r.name)}</b> · DEATH SAVE</div>
-      <div class="text-[12px] font-black uppercase ${r.success ? 'text-netred-shared' : 'text-netred-crimson'}">${r.success ? 'SURVIVES' : 'DIES'} <span class="font-bold">${r.roll + (r.penalty || 0)} vs BODY ${r.target}</span></div>
-      <div class="text-[11px] text-netred-muted">d10 ${r.roll}${r.penalty ? ` + PENALTY ${r.penalty}` : ''}${r.roll === 10 ? ' · A 10 ALWAYS FAILS' : ''}</div>
-    </li>`;
+  if (r.kind === 'burn') return ticketHtml({ names: escapeHtml(r.name), detail: 'On fire', score: 'Burns', flag: [`−${r.roll} HP`, 'red'], line: [r.target != null ? `${r.target} HP left` : '', 'grey'] });
+  if (r.kind === 'fire_out') return ticketHtml({ names: escapeHtml(r.name), detail: 'On fire', score: 'Fire out', flag: ['Put out', 'grey'] });
+  return ticketHtml({ names: escapeHtml(r.name), detail: 'Death save', score: `${r.roll + (r.penalty || 0)} vs BODY ${r.target}`,
+    flag: r.success ? ['Survives', 'green'] : ['Dies', 'red'], line: [r.roll === 10 ? 'A 10 always fails' : '', 'grey'] });
 }
 // shots and other rolls, newest first, in one scrolling list
 function rollsListHtml(shots, rolls) {
   const items = (shots || []).map(a => ({ at: String(a.at || ''), shot: a })).concat((rolls || []).map(r => ({ at: String(r.at || ''), roll: r })))
     .sort((x, y) => y.at.localeCompare(x.at));
+  // the one this viewer answers comes first, even from another live map
+  if (defending) { const i = items.findIndex(x => x.shot && x.shot.id === defending.id); items.unshift(i >= 0 ? items.splice(i, 1)[0] : { shot: defending }); }
   if (!items.length) return '<p class="empty-note">None yet.</p>';
-  return `<ul class="m-0 p-0 list-none h-[300px] overflow-y-auto pr-1" data-scroll="rolls">${items.map(x => x.shot ? shotItemHtml(x.shot) : rollItemHtml(x.roll)).join('')}</ul>`;
+  return `<ul class="m-0 p-0 list-none h-[300px] overflow-y-auto pr-1 flex flex-col gap-2" data-scroll="rolls">${items.map(x => x.shot ? shotItemHtml(x.shot) : rollItemHtml(x.roll)).join('')}</ul>`;
 }
 // someone on fire (Incendiary): BURN takes 2 HP off (the GM runs the turns), PUT OUT ends it
 function burningHtml(tokenId) {
