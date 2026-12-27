@@ -6412,7 +6412,7 @@
       if (error || !meta || checkId !== activeCloudSheetId) return;
       if (!activeCloudSheetUpdatedAt || meta.updated_at === activeCloudSheetUpdatedAt) {
         await saveToSupabase(false, true);
-        if (!cloudSaveDirty) showToast('Your unsaved changes are saved to the cloud.');
+        if (!cloudSaveDirty) showToast('Changes saved.');
       } else {
         cloudSaveDirty = false;
         showToast('The cloud copy changed somewhere else. Loaded the newer version.');
