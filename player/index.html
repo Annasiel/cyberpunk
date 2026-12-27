@@ -578,6 +578,7 @@
       }
     });
     setMapWeaponHost({
+      tokenName: t => String(t.label || '').trim() || t.name || (t.kind === 'npc' ? 'NPC' : 'them'),
       weapon: (tokenId, index) => { const t = playerMapToken(tokenId); return t && Array.isArray(t.weapons) ? t.weapons[index] || null : null; },
       // what's in the magazine ({ caliber, type }): shotgun shells and grenades fire at an area
       loaded: (tokenId, index) => { const t = playerMapToken(tokenId), c = t && playerAmmoChoices(t, index), l = c && c.loaded ? String(c.loaded) : '';

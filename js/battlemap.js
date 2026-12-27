@@ -18,6 +18,7 @@ document.body.insertAdjacentHTML('afterbegin', `
         <div id="defendWeapon" class="text-[12px] font-bold text-netred-muted mt-0.5"></div>
       </div>
       <button type="button" id="defendShield" class="wpn-tab btn-outline w-full hidden disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="false" onclick="toggleDefendShield()"></button>
+      <button type="button" id="defendHuman" class="wpn-tab btn-outline w-full hidden disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="false" onclick="toggleDefendHuman()"></button>
       <div class="grid grid-cols-2 gap-2">
         <button type="button" id="defendDodge" class="btn-red w-full disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="answerShot('dodge')">DODGE</button>
         <button type="button" id="defendDv" class="btn-outline w-full disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="answerShot('dv')">TAKE DV</button>
@@ -76,6 +77,7 @@ function volleyText(a) {
   return [`${a.hit ? 'On target' : 'Miss'}: ${vs}.`, where, coverHitsText(a) ? `${coverHitsText(a)}.` : ''].filter(Boolean).join(' ');
 }
 function shotResultText(a) {
+  if (a.grapple) return a.note || '';
   if (volleyRow(a)) return volleyText(a);
   if (a.targetKind === 'cover') return `${a.dmgTotal ?? 0} damage to the cover${a.hpAfter === 0 ? ', destroyed' : `, ${a.hpAfter}/${a.hpMax} HP left`}.`;
   const dmg = !(a.hit && a.dmgTotal != null) ? ''
@@ -138,7 +140,7 @@ function shotItemHtml(a) {
 // a shot, a line at a time: who at whom, the weapon, the result, the attack roll, the defence roll, the damage, what it did
 function shotLinesHtml(a) {
   const head = `<div class="text-[12px] text-netred-ink"><b>${escapeHtml(a.attacker)}</b> → <b>${escapeHtml(a.target)}</b></div>
-    <div class="text-[11px] text-netred-muted">${escapeHtml(a.weapon)}${a.dmg ? ` · ${escapeHtml(a.dmg)}` : ''}${a.auto ? ` · AUTOFIRE ×${a.autoMult || 3}` : ''}${a.melee ? ` · ${MELEE_LABELS[a.melee] || 'MELEE'}` : ''}${a.area ? ` · ${a.area === 'shell' ? 'SHELLS' : a.area === 'suppress' ? 'SUPPRESSIVE FIRE' : 'BLAST'}` : ''}${a.ammo && a.ammo !== 'Basic' ? ` · ${escapeHtml(a.ammo.toUpperCase())}` : ''}${a.move && a.targetKind !== 'move' ? ` · <b class="text-netred-crimson">${escapeHtml(String(a.move.name).toUpperCase())}</b>` : ''}${a.loc === 'head' ? ' · <b class="text-netred-crimson">HEAD</b>' : ''}</div>`;
+    <div class="text-[11px] text-netred-muted">${escapeHtml(a.weapon)}${a.dmg ? ` · ${escapeHtml(a.dmg)}` : ''}${a.auto ? ` · AUTOFIRE ×${a.autoMult || 3}` : ''}${a.melee ? ` · ${MELEE_LABELS[a.melee] || 'MELEE'}` : ''}${a.area ? ` · ${a.area === 'shell' ? 'SHELLS' : a.area === 'suppress' ? 'SUPPRESSIVE FIRE' : 'BLAST'}` : ''}${a.ammo && a.ammo !== 'Basic' ? ` · ${escapeHtml(a.ammo.toUpperCase())}` : ''}${a.grapple ? ` · <b class="text-netred-crimson">${({ grab: 'GRAB', take: 'TAKE ITEM', escape: 'ESCAPE', choke: 'CHOKE', throw: 'THROW', release: 'RELEASE', shield: 'HUMAN SHIELD' })[a.grapple.kind] || 'GRAPPLE'}</b>` : ''}${a.move && a.targetKind !== 'move' ? ` · <b class="text-netred-crimson">${escapeHtml(String(a.move.name).toUpperCase())}</b>` : ''}${a.loc === 'head' ? ' · <b class="text-netred-crimson">HEAD</b>' : ''}</div>`;
   const res = a.status === 'reversed'
     ? `<div class="text-[12px] font-black uppercase text-netred-muted">REVERSED</div>
        <div class="text-[11px] text-netred-muted">WAS ${a.hit ? 'A HIT' : 'A MISS'}: ${a.atkTotal ?? '—'} vs ${defenceWord(a)} ${a.defTotal ?? '—'}</div>`
@@ -150,6 +152,14 @@ function shotLinesHtml(a) {
     ? `<div class="text-[12px] font-black uppercase text-netred-muted">MISS <span class="font-bold">${a.atkTotal} vs DV ${a.dv} · THE GM PLACES IT</span></div>`
     : a.status !== 'resolved'
     ? `<div class="text-[11px] font-black uppercase tracking-wider text-netred-muted">${a.mine ? 'Your call' : 'Waiting'}</div>`
+    : a.grapple
+    ? (['grab', 'take', 'escape'].includes(a.grapple.kind)
+      ? `<div class="text-[12px] font-black uppercase ${a.hit ? 'text-netred-crimson' : 'text-netred-muted'}">${a.hit ? 'WON' : 'LOST'} <span class="font-bold">${a.atkTotal} vs ${a.defTotal}</span></div>
+       <div class="text-[11px] text-netred-muted">BRAWLING ${a.atk} + ${shotDice(a.atkDice)} · THEIRS ${a.defTotal - (Number(a.defDice && a.defDice.total) || 0)} + ${shotDice(a.defDice)}</div>`
+      : ['choke', 'throw'].includes(a.grapple.kind)
+      ? `<div class="text-[12px] font-black uppercase text-netred-crimson">${a.dmgTotal} TO HP <span class="font-bold">· BODY, NO ARMOR</span></div>${a.hpBefore != null ? `
+       <div class="text-[11px] text-netred-ink">HP ${a.hpBefore} → ${a.hpAfter}</div>` : ''}`
+      : '') + (a.note ? `<div class="text-[11px] font-bold text-netred-ink">${escapeHtml(a.note)}</div>` : '')
     : a.targetKind === 'move'
     ? `<div class="text-[12px] font-black uppercase ${a.hit ? 'text-netred-crimson' : 'text-netred-muted'}">${a.dv == null ? `${a.atkTotal} <span class="font-bold">VS THEIR ROLL</span>` : `${a.hit ? 'SUCCESS' : 'FAILED'} <span class="font-bold">${a.atkTotal} vs DV ${a.dv}</span>`}</div>
        <div class="text-[11px] text-netred-muted">${escapeHtml(a.weapon)} ${a.atk} + ${shotDice(a.atkDice)}</div>${a.move && a.move.effect ? `
@@ -162,7 +172,7 @@ function shotLinesHtml(a) {
     ? `<div class="text-[12px] font-black uppercase ${a.hit ? 'text-netred-crimson' : 'text-netred-muted'}">${a.hit ? 'ON TARGET' : 'MISS'} <span class="font-bold">${a.atkTotal} vs DV ${a.dv ?? 13} · ${a.targetKind === 'place' ? 'PLACED BY THE GM' : 'NO ONE CAUGHT'}</span></div>
        <div class="text-[11px] text-netred-muted">ATK ${a.atk} + ${shotDice(a.atkDice)}${a.smoke ? ' · SMOKE −4' : ''}</div>${a.dmgTotal != null && (a.hit || a.area === 'blast') ? `
        <div class="text-[11px] text-netred-muted">DMG ${(a.dmgDice && a.dmgDice.dice || []).join(' + ')} = ${a.dmgTotal}</div>` : ''}${a.targetKind === 'place' && a.note ? `<div class="text-[11px] text-netred-muted">${escapeHtml(a.note)}</div>` : ''}${coverHitsText(a) ? `<div class="text-[11px] font-bold text-netred-ink">${escapeHtml(coverHitsText(a).toUpperCase())}</div>` : ''}`
-    : `<div class="text-[12px] font-black uppercase ${a.hit ? 'text-netred-crimson' : 'text-netred-muted'}">${a.hit ? 'HIT' : 'MISS'} <span class="font-bold">${a.area === 'blast' && a.defTotal == null ? 'IN THE BLAST' : `${a.atkTotal} vs ${defenceWord(a)} ${a.defTotal}`}${a.rangeM != null ? ` · ${a.rangeM} M` : ''}</span></div>
+    : `${a.note && /^Human Shield/.test(a.note) ? `<div class="text-[11px] font-black uppercase text-netred-crimson">${escapeHtml(a.note)}</div>` : ''}<div class="text-[12px] font-black uppercase ${a.hit ? 'text-netred-crimson' : 'text-netred-muted'}">${a.hit ? 'HIT' : 'MISS'} <span class="font-bold">${a.area === 'blast' && a.defTotal == null ? 'IN THE BLAST' : `${a.atkTotal} vs ${defenceWord(a)} ${a.defTotal}`}${a.rangeM != null ? ` · ${a.rangeM} M` : ''}</span></div>
        <div class="text-[11px] text-netred-muted">ATK ${a.atk} + ${shotDice(a.atkDice)}${a.atkLuck ? ` + LUCK ${a.atkLuck}` : ''}${a.smoke ? ' · SMOKE −4' : ''}</div>${a.choice === 'dodge' && a.defDice ? `
        <div class="text-[11px] text-netred-muted">${defenceWord(a)} ${a.defTotal - (Number(a.defDice.total) || 0) - (a.defLuck || 0)} + ${shotDice(a.defDice)}${a.defLuck ? ` + LUCK ${a.defLuck}` : ''}</div>` : ''}${a.resist ? '' : shotDamageHtml(a)}${ammoOutcomeText(a) ? `<div class="text-[11px] font-bold ${a.ignited || (a.resist && !a.resist.ok) ? 'text-netred-crimson' : 'text-netred-ink'}">${escapeHtml(ammoOutcomeText(a))}</div>` : ''}`;
   return head + res;
@@ -191,7 +201,7 @@ function noteShots(list) {
     defending.dv != null ? `DV ${defending.dv} AT ${defending.rangeM} M` : '',
     defending.auto ? `AUTOFIRE ×${defending.autoMult || 3}` : '', defending.loc === 'head' ? 'AIMED AT THE HEAD' : '',
     defending.ammo && defending.ammo !== 'Basic' ? `${defending.ammo.toUpperCase()} AMMO` : ''].filter(Boolean).join(' · ');
-  ['defendDodge', 'defendDv', 'defendShield'].forEach(id => { document.getElementById(id).disabled = false; });
+  ['defendDodge', 'defendDv', 'defendShield', 'defendHuman'].forEach(id => { document.getElementById(id).disabled = false; });
   // dodging needs REF 8+; a shield is offered while it has HP
   const dodgeBtn = document.getElementById('defendDodge');
   dodgeBtn.disabled = !defending.canDodge;
@@ -200,11 +210,11 @@ function noteShots(list) {
   // a melee attack is always against Evasion: no DV to take
   document.getElementById('defendDv').classList.toggle('hidden', !!defending.melee);
   dodgeBtn.classList.toggle('col-span-2', !!defending.melee);
-  defendShield = false; syncDefendShield();
+  defendShield = false; defendHuman = false; syncDefendShield();
   card.classList.remove('hidden'); card.classList.add('flex');
   setTimeout(() => document.getElementById('defendBox')?.focus(), 0); // focus the card itself, like any dialog
 }
-let defendShield = false;
+let defendShield = false, defendHuman = false;
 function syncDefendShield() {
   const btn = document.getElementById('defendShield'); if (!btn) return;
   const hp = defending ? Number(defending.shieldHp) || 0 : 0;
@@ -212,18 +222,27 @@ function syncDefendShield() {
   btn.classList.toggle('btn-red', defendShield); btn.classList.toggle('btn-outline', !defendShield);
   btn.setAttribute('aria-pressed', String(defendShield));
   btn.textContent = `${defendShield ? 'BLOCKING WITH SHIELD' : 'USE SHIELD'} · ${hp} HP`;
+  // someone held as a Human Shield takes the shot instead (no dodging it)
+  const hb = document.getElementById('defendHuman'), who = defending && defending.humanShield;
+  hb.classList.toggle('hidden', !who);
+  hb.classList.toggle('btn-red', defendHuman); hb.classList.toggle('btn-outline', !defendHuman);
+  hb.setAttribute('aria-pressed', String(defendHuman));
+  hb.textContent = who ? `${defendHuman ? 'BLOCKING WITH' : 'BLOCK WITH'} ${String(who).toUpperCase()} (HUMAN SHIELD)` : '';
+  const dodge = document.getElementById('defendDodge');
+  if (defending) dodge.disabled = !defending.canDodge || defendHuman;
 }
-function toggleDefendShield() { defendShield = !defendShield; syncDefendShield(); }
+function toggleDefendShield() { defendShield = !defendShield; if (defendShield) defendHuman = false; syncDefendShield(); }
+function toggleDefendHuman() { defendHuman = !defendHuman; if (defendHuman) defendShield = false; syncDefendShield(); }
 async function answerShot(choice) {
   const a = defending; if (!a || app.defendBusy) return;
   app.defendBusy = true;
-  ['defendDodge', 'defendDv', 'defendShield'].forEach(id => { document.getElementById(id).disabled = true; });
+  ['defendDodge', 'defendDv', 'defendShield', 'defendHuman'].forEach(id => { document.getElementById(id).disabled = true; });
   let data = null, error = null;
-  try { ({ data, error } = await app.client.rpc('campaign_attack_defend', { p_attack_id: a.id, p_choice: choice, p_shield: defendShield && (Number(a.shieldHp) || 0) > 0 })); }
+  try { ({ data, error } = await app.client.rpc('campaign_attack_defend', { p_attack_id: a.id, p_choice: defendHuman ? 'dv' : choice, p_shield: defendShield && (Number(a.shieldHp) || 0) > 0, p_human: defendHuman && !!a.humanShield })); }
   catch (e) { error = { message: String(e?.message || e) }; }
   app.defendBusy = false;
   if (error && !/already been rolled|isn't there/i.test(String(error.message || ''))) {
-    ['defendDv', 'defendShield'].forEach(id => { document.getElementById(id).disabled = false; });
+    ['defendDv', 'defendShield', 'defendHuman'].forEach(id => { document.getElementById(id).disabled = false; });
     document.getElementById('defendDodge').disabled = !a.canDodge;
     showToast(errText(error), true);
     return;
@@ -250,7 +269,7 @@ const Battlemap = (() => {
     if (!d.cells || typeof d.cells !== 'object' || Array.isArray(d.cells)) d.cells = {};
     ['shapes', 'labels', 'tokens'].forEach(k => { if (!Array.isArray(d[k])) d[k] = []; });
     if (!d.playerPos || typeof d.playerPos !== 'object' || Array.isArray(d.playerPos)) d.playerPos = {};
-    ['coverHp', 'coverDmg', 'burning', 'conditions', 'heights', 'playerElev', 'cellZ', 'smoke'].forEach(k => { if (!d[k] || typeof d[k] !== 'object' || Array.isArray(d[k])) d[k] = {}; });
+    ['coverHp', 'coverDmg', 'burning', 'conditions', 'heights', 'playerElev', 'cellZ', 'smoke', 'grapples', 'inHand', 'taken'].forEach(k => { if (!d[k] || typeof d[k] !== 'object' || Array.isArray(d[k])) d[k] = {}; });
     return d;
   }
   function posOf(t, playerPos) {
@@ -334,6 +353,9 @@ const Battlemap = (() => {
   // the first square that blocks the line from a to b ({ x, y }, with z: eye height in metres): { k, kind: wall | terrain | cover, t } or null.
   // Walls always block; raised ground blocks a line that passes below its top; cover (1 m tall) a line no higher than 1 m above its ground.
   // strict (area attacks): cover next to a blocks too; a single shot fires over cover right beside the shooter
+  // ---- Grapples (the server's grapple_holder / grapple_held): d.grapples { attackerToken: { target, on, shield, chokes } } ----
+  function grappleHolder(d, id) { const g = (d && d.grapples) || {}; return Object.keys(g).find(k => g[k] && g[k].on === true && g[k].target === id) || null; }
+  function grappleHeld(d, id) { const g = d && d.grapples && d.grapples[id]; return g && g.on === true ? g.target : null; }
   // ---- Smoke (the server's smoke_on_line works the same way) ----
   // d.smoke: { id: { x, y, z, on, at } } — a 5 x 5 square cloud around x,y, from the ground z up 4 m.
   // a, b: { x, y, z } (z in metres, as eyeOf gives). True when the line goes into, out of or through a cloud that's on.
@@ -553,6 +575,8 @@ const Battlemap = (() => {
         if (cd.prone) marks.push(['P', 'fill-[#111111]', 'Prone']);
         if (cd.unconscious) marks.push(['U', 'fill-[#6b6b75]', 'Unconscious']);
         if (cd.suppressed) marks.push(['S', 'fill-[#111111]', 'Suppressed: their next move goes to getting into cover']);
+        if (grappleHeld(data, t.id)) marks.push(['G', 'fill-[#111111]', 'Grappling']);
+        if (grappleHolder(data, t.id)) marks.push(['H', 'fill-[#6b6b75]', 'Held in a Grapple']);
         if (cd.timed.length) marks.push([String(cd.timed.length), 'fill-netred-crimson', `${cd.timed.map(x => x.name || x.injuryId).join(', ')} (1 minute)`]);
         if (marks.length) {
           const s = Math.max(10, cell * .42), gap = 2, y = p.y * cell + cell - s * .6;
@@ -693,7 +717,7 @@ const Battlemap = (() => {
         if (tokEl) {
           const t = byId(data.tokens, tokEl.dataset.token);
           if (o.editable || (t && o.canMove(t))) { select({ type: 'token', id: t.id }); picked = true; }
-          if (t && o.canMove(t)) drag = { kind: 'token', id: t.id, from: posOf(t, data.playerPos), at: posOf(t, data.playerPos), off: { x: p.x - posOf(t, data.playerPos).x, y: p.y - posOf(t, data.playerPos).y } };
+          if (t && o.canMove(t) && (o.editable || !grappleHolder(data, t.id))) drag = { kind: 'token', id: t.id, from: posOf(t, data.playerPos), at: posOf(t, data.playerPos), off: { x: p.x - posOf(t, data.playerPos).x, y: p.y - posOf(t, data.playerPos).y } };
         } else if (o.editable && labelEl) {
           const l = byId(data.labels, labelEl.dataset.label);
           select({ type: 'label', id: l.id }); picked = true;
@@ -775,8 +799,19 @@ const Battlemap = (() => {
         const t = byId(data.tokens, d.id);
         if (t) {
           if (!o.editable && data.cells[`${d.at.x},${d.at.y}`] === 'wall') { render(); return; }
-          if (o.editable) { t.x = d.at.x; t.y = d.at.y; t.at = Date.now(); o.onChange('move'); }
-          else { const prev = data.playerPos[t.id]; data.playerPos[t.id] = { x: d.at.x, y: d.at.y, at: Date.now() + 1e12 }; o.onMove(t, d.at.x, d.at.y, prev); }
+          // whoever they hold comes along, the same step (kept on the map and off walls; the server does the same for players)
+          const heldId = grappleHeld(data, t.id), h = heldId && byId(data.tokens, heldId);
+          const hp = h && posOf(h, data.playerPos), hx = h && Math.max(0, Math.min(data.cols - 1, hp.x + d.at.x - d.from.x)), hy = h && Math.max(0, Math.min(data.rows - 1, hp.y + d.at.y - d.from.y));
+          const hto = h && (data.cells[`${hx},${hy}`] === 'wall' || (hx === d.at.x && hy === d.at.y) ? d.from : { x: hx, y: hy });
+          if (o.editable) {
+            t.x = d.at.x; t.y = d.at.y; t.at = Date.now();
+            if (h) { h.x = hto.x; h.y = hto.y; h.at = Date.now(); }
+            o.onChange('move');
+          } else {
+            const prev = data.playerPos[t.id]; data.playerPos[t.id] = { x: d.at.x, y: d.at.y, at: Date.now() + 1e12 };
+            if (h) { if (h.kind === 'pc') data.playerPos[h.id] = { x: hto.x, y: hto.y, at: Date.now() + 1e12 }; else { h.x = hto.x; h.y = hto.y; h.at = Date.now() + 1e12; } }
+            o.onMove(t, d.at.x, d.at.y, prev);
+          }
         }
       }
       render();
@@ -849,7 +884,7 @@ const Battlemap = (() => {
       }
     };
   }
-  return { create, normalize, posOf, distance, losBlock, smokeOnLine, smokeClouds, SMOKE_REACH, areaOf, dirTo, groundAt, cellBase, elevOf, eyeOf, dist3, levelOpacity, COLORS, SHAPES, defaultShape, uid, initials, COVER_TYPES, COVER_DEFAULT, coverState, coverId };
+  return { create, normalize, posOf, distance, losBlock, smokeOnLine, grappleHolder, grappleHeld, smokeClouds, SMOKE_REACH, areaOf, dirTo, groundAt, cellBase, elevOf, eyeOf, dist3, levelOpacity, COLORS, SHAPES, defaultShape, uid, initials, COVER_TYPES, COVER_DEFAULT, coverState, coverId };
 })();
 
 // ---- The map weapon card (the same in both portals) ----
@@ -890,7 +925,8 @@ function mapWeaponHtml(w, act, none) {
       <div class="bm-weapon-stats">${stat('ATK', atk)}${stat(w.auto && w.mult ? `DMG ×${w.mult}` : 'DMG', w.dmg)}${stat('ROF', w.rof)}${w.melee ? stat('REACH', `${w.reach || 2} M`) : stat('MAG', w.mag)}</div>
       ${act && w.ammo === true && act.choices ? mapAmmoSelectHtml(act, aiming || waiting) : ''}
       ${act && w.melee === 'martial' && Array.isArray(w.moves) && w.moves.length ? mapMoveSelectHtml(w, act, aiming || waiting) : ''}
-      ${act && (w.ammo === true || w.melee) ? `<div class="grid ${w.melee ? 'grid-cols-1' : 'grid-cols-[minmax(0,1fr)_auto]'} gap-1.5 mt-2">
+      ${act && w.melee === 'grab' ? mapGrabActionsHtml(act, off, aiming, waiting) : ''}
+      ${act && (w.ammo === true || w.melee) && w.melee !== 'grab' ? `<div class="grid ${w.melee ? 'grid-cols-1' : 'grid-cols-[minmax(0,1fr)_auto]'} gap-1.5 mt-2">
         <!-- FIRE with its HEAD switch attached: one control, the switch on the left, FIRE's cut corner closing it off -->
         <div class="flex items-stretch gap-0.5 min-w-0" role="group" aria-label="${w.melee ? 'Attack' : 'Fire'}">
           <button type="button" role="switch" aria-checked="${head}" onclick="toggleAimHead()"
@@ -943,6 +979,31 @@ function mapPickMove(tokenId, index, name) {
   app.aimHead = false;
   if (app.aim) stopMapAim(); else mapWeaponHost.redraw();
 }
+// ---- The Grab card: HOLD or TAKE, then GRAB someone in reach; holding someone: CHOKE, THROW, HUMAN SHIELD, RELEASE; held: ESCAPE ----
+const grabModes = {};   // tokenId -> 'grab' (hold them) | 'take' (what they're holding)
+function mapGrabMode(tokenId, mode) { grabModes[tokenId] = mode === 'take' ? 'take' : 'grab'; if (app.aim) stopMapAim(); else mapWeaponHost.redraw(); }
+function mapGrabActionsHtml(act, off, aiming, waiting) {
+  const d = app.bm ? app.bm.data() : null, tid = escapeHtml(act.tokenId), i = act.index;
+  const name = id => { const t = d && d.tokens.find(x => x.id === id); return t ? (mapWeaponHost.tokenName ? mapWeaponHost.tokenName(t) : (t.label || 'them')) : 'them'; };
+  const dis = off || waiting ? 'disabled' : '';
+  const btn = (cls, act2, label, extra) => `<button type="button" class="${cls} w-full disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponAmmo('${tid}', ${i}, 'fire', '${act2}')" ${extra || ''} ${dis}>${label}</button>`;
+  const heldBy = d && Battlemap.grappleHolder(d, act.tokenId), holding = d && Battlemap.grappleHeld(d, act.tokenId);
+  if (heldBy) return `<div class="mt-2 text-[11px] font-black uppercase text-netred-crimson">HELD BY ${escapeHtml(name(heldBy))}</div>
+    <div class="grid grid-cols-1 gap-1.5 mt-1.5">${btn('btn-red', 'escape', 'ESCAPE')}</div>`;
+  if (holding) {
+    const g = d.grapples[act.tokenId] || {};
+    return `<div class="mt-2 text-[11px] font-black uppercase text-netred-crimson">HOLDING ${escapeHtml(name(holding))}${g.chokes ? ` <span class="text-netred-muted">· ${g.chokes} OF 3 CHOKES</span>` : ''}</div>
+      <div class="grid grid-cols-2 gap-1.5 mt-1.5">${btn('btn-red', 'choke', 'CHOKE')}${btn('btn-red', 'throw', 'THROW')}
+        <button type="button" class="wpn-tab ${g.shield ? 'btn-red' : 'btn-outline'} w-full text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${!!g.shield}" onclick="mapWeaponAmmo('${tid}', ${i}, 'fire', 'shield')" ${dis}>${g.shield ? 'DROP SHIELD' : 'HUMAN SHIELD'}</button>
+        ${btn('btn-outline', 'release', 'RELEASE')}</div>`;
+  }
+  const mode = grabModes[act.tokenId] || 'grab', hand = d && d.inHand && d.inHand[act.tokenId] && d.inHand[act.tokenId].on === true ? d.inHand[act.tokenId] : null;
+  const tab = (m, label) => `<button type="button" class="wpn-tab ${mode === m ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${mode === m}" onclick="mapGrabMode('${tid}', '${m}')" ${aiming || dis ? 'disabled' : ''}>${label}</button>`;
+  return `<div class="wpn-tabs mt-2" role="group" aria-label="Grab to">${tab('grab', 'HOLD')}${tab('take', 'TAKE ITEM')}</div>
+    ${hand ? `<div class="flex items-center justify-between gap-1.5 mt-2"><span class="text-[11px] font-black uppercase text-netred-ink">IN HAND <span class="text-netred-muted">· ${escapeHtml(hand.name || 'Weapon')}${hand.two ? ' · BOTH HANDS' : ''}</span></span>
+      <button type="button" class="btn-outline px-2 py-[3px] text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponAmmo('${tid}', ${i}, 'fire', 'stow')" ${aiming || dis ? 'disabled' : ''}>STOW</button></div>` : ''}
+    <div class="grid grid-cols-1 gap-1.5 mt-2"><button type="button" class="btn-red w-full disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponFire('${tid}', ${i})" aria-pressed="${aiming}" ${off || (waiting ? 'disabled' : '')}>${aiming ? 'CANCEL' : waiting ? 'WAITING' : mode === 'take' ? 'TAKE' : 'GRAB'}</button></div>`;
+}
 function mapMoveSelectHtml(w, act, busy) {
   const mv = mapPickedMove(act.tokenId, act.index, w), off = app.cached || app.ammoBusy || busy;
   return `<label class="f-field mt-2"><span class="f-label">Special move</span><select class="field-input" aria-label="Special move" onchange="mapPickMove('${escapeHtml(act.tokenId)}', ${act.index}, this.value)" ${off ? 'disabled' : ''}>
@@ -964,6 +1025,8 @@ function mapWeaponFire(tokenId, index) {
   // a Special Move that isn't a strike: rolled now, no target
   const mv = mapPickedMove(tokenId, index, w);
   if (mv && !mv.strike) { mapWeaponAmmo(tokenId, index, 'fire', `move:${mv.name}`); return; }
+  // Grab: the next click is who (in reach)
+  if (w.melee === 'grab') { app.aim = { tokenId, index, prevTool: app.bm.tool(), area: null }; app.bm.setTool('target'); mapWeaponHost.redraw(); return; }
   // Suppressive Fire: everyone in range rolls to hold their ground (the server finds who); any other mode with no damage: spend the rounds
   if (mapIsSuppressive(w)) { mapWeaponAmmo(tokenId, index, 'fire', 'suppress'); return; }
   if (!mapHasDamage(w)) { mapWeaponAmmo(tokenId, index, 'fire', null); return; }
@@ -990,7 +1053,7 @@ function showAimTip(e) {
     tip.style.left = `${e.clientX + 16}px`; tip.style.top = `${e.clientY + 18}px`;
     document.getElementById('aimRange').textContent = aimRangeText(e);
     const w = app.aim.place ? null : mapWeaponHost.weapon(app.aim.tokenId, app.aim.index);
-    document.getElementById('aimTipAct').textContent = app.aim.place ? 'PLACE' : w && w.melee ? 'ATTACK' : 'FIRE';
+    document.getElementById('aimTipAct').textContent = app.aim.place ? 'PLACE' : w && w.melee === 'grab' ? ((grabModes[app.aim.tokenId] || 'grab') === 'take' ? 'TAKE' : 'GRAB') : w && w.melee ? 'ATTACK' : 'FIRE';
   }
 }
 // distance from the shooter to the square under the pointer, and the DV there (the same tables the server rolls against)
@@ -1079,9 +1142,10 @@ async function mapWeaponAmmo(tokenId, index, action, target, ammo, mode) {
   if (app.cached || app.ammoBusy) return;
   const w = mapWeaponHost.weapon(tokenId, index); if (!w) return;
   // at a character or NPC: a Martial Arts strike move ('move:<name>', '|head' aimed at the head), else HEAD for an aimed shot
-  const atToken = target && target !== 'suppress' && !/^(cell|area|blast|move):/.test(String(target));
+  const atToken = target && target !== 'suppress' && !/^(cell|area|blast|move|grab|take):/.test(String(target)) && !(w.melee === 'grab' && ['choke', 'throw', 'release', 'escape', 'shield', 'stow'].includes(target));
   const mv = atToken ? mapPickedMove(tokenId, index, w) : null;
-  const aimFor = () => !atToken ? null : mv && mv.strike ? `move:${mv.name}${app.aimHead && mv.canHead ? '|head' : ''}` : app.aimHead && !w.auto ? 'head' : null;
+  if (atToken && w.melee === 'grab') target = `${grabModes[tokenId] || 'grab'}:${target}`;
+  const aimFor = () => !atToken || w.melee === 'grab' ? null : mv && mv.strike ? `move:${mv.name}${app.aimHead && mv.canHead ? '|head' : ''}` : app.aimHead && !w.auto ? 'head' : null;
   app.ammoBusy = true; mapWeaponHost.redraw();
   let data = null, error = null;
   try {
@@ -1097,6 +1161,9 @@ async function mapWeaponAmmo(tokenId, index, action, target, ammo, mode) {
   if (shot) { shotSeen[shot.id] = shot.status; app.aimHead = false; }   // an aimed shot is one shot: HEAD switches off
   if (shot && shot.move) delete mapMoves[`${tokenId}:${index}`];   // and a Special Move is used once
   await mapWeaponHost.done(tokenId, index, data);
+  mapTakeGrip(data);
+  // a Choke or Throw changed the one held's marks
+  if (shot && shot.grapple && data.conditions && rollHost && rollHost.conditionsChanged && data.conditions[shot.targetToken]) await rollHost.conditionsChanged(shot.targetToken, data.conditions[shot.targetToken]);
   // Suppressive Fire: the Suppressed marks it gave
   if (shot && shot.area === 'suppress' && data.conditions && rollHost && rollHost.conditionsChanged) {
     for (const r of (shot.suppress || []).filter(r => r.suppressed)) await rollHost.conditionsChanged(r.token, data.conditions[r.token]);
@@ -1163,7 +1230,7 @@ async function initAct(action, token) {
 // GM taking it back (REVERSE: damage off, rounds and Luck back) or out of the list (DELETE) ----------
 function rollCardActions(a) {
   if (!a) return null;
-  const rolled = a.status === 'resolved' && a.targetKind !== 'cover' && !volleyRow(a);
+  const rolled = a.status === 'resolved' && a.targetKind !== 'cover' && !volleyRow(a) && !a.grapple;
   const act = { atk: rolled && !!a.iShoot, def: rolled && !!a.iDefend && a.choice === 'dodge',
                 reverse: !!(rollHost && rollHost.gm) && a.status === 'resolved', del: !!(rollHost && rollHost.gm) && a.status !== 'pending' };
   return act.atk || act.def || act.reverse || act.del ? act : null;
@@ -1371,7 +1438,11 @@ const hasConditions = c => c.prone || c.unconscious || c.suppressed || c.timed.l
 // the panel's body; opts: { gm, mine } (mine: the viewer's own character). Empty for a player with nothing to show.
 function conditionsHtml(tokenId, d, opts) {
   const c = tokenConditions(d, tokenId), gm = !!(opts && opts.gm), mine = !!(opts && opts.mine);
-  if (!gm && !hasConditions(c)) return '';
+  // a Grapple, and a weapon taken in one
+  const holding = Battlemap.grappleHeld(d, tokenId), heldBy = Battlemap.grappleHolder(d, tokenId);
+  const taken = d && d.taken && d.taken[tokenId] && d.taken[tokenId].on === true ? d.taken[tokenId] : null;
+  const grip = !!(holding || heldBy || taken);
+  if (!gm && !hasConditions(c) && !grip) return '';
   const off = app.rollBusy || app.cached ? 'disabled' : '', tid = escapeHtml(tokenId);
   const row = (label, key, opts2) => `<div class="flex items-center justify-between gap-1.5 py-1 border-0 border-b border-solid border-gray-300 last:border-b-0">
       <span class="text-[12px] font-black uppercase ${opts2.red ? 'text-netred-crimson' : 'text-netred-ink'}">${escapeHtml(label)}${opts2.sub ? ` <em class="not-italic font-bold text-netred-muted">· ${escapeHtml(opts2.sub)}</em>` : ''}</span>
@@ -1381,6 +1452,9 @@ function conditionsHtml(tokenId, d, opts) {
     c.prone ? row('Prone', 'prone', { clear: gm || mine }) : '',
     c.unconscious ? row('Unconscious', 'unconscious', { clear: gm }) : '',
     c.suppressed ? row('Suppressed', 'suppressed', { sub: 'their turn', clear: gm }) : '',
+    holding ? row('Grappling', 'grapple', { sub: d.grapples[tokenId].shield ? 'human shield' : (d.grapples[tokenId].chokes ? `${d.grapples[tokenId].chokes} choke${d.grapples[tokenId].chokes === 1 ? '' : 's'}` : ''), clear: gm }) : '',
+    heldBy ? row('Held in a Grapple', 'grapple', { clear: gm }) : '',
+    taken ? row(`${taken.name || 'Weapon'} taken`, 'taken', { clear: gm }) : '',
     ...c.timed.map(x => row(x.name || x.injuryId, x.injuryId, { red: true, sub: '1 min', clear: gm }))
   ].join('');
   if (!gm) return `<div class="grid">${list}</div>`;
@@ -1388,6 +1462,13 @@ function conditionsHtml(tokenId, d, opts) {
   return `${list ? `<div class="grid">${list}</div>` : '<p class="empty-note">None.</p>'}
     <div class="grid grid-cols-2 gap-1.5 mt-2.5">${toggle('prone', 'PRONE', c.prone)}${toggle('unconscious', 'UNCONSCIOUS', c.unconscious)}</div>
     <button type="button" class="btn-red w-full mt-1.5 text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapCondition('${tid}', 'clear_all')" ${hasConditions(c) && !off ? '' : 'disabled'}>CLEAR ALL</button>`;
+}
+// the grapple state a server answer carries (grapples, inHand, taken) goes into the map at once
+function mapTakeGrip(data) {
+  if (!data || !app.bm) return;
+  const d = app.bm.data(); let any = false;
+  ['grapples', 'inHand', 'taken'].forEach(k => { if (data[k] && typeof data[k] === 'object') { d[k] = data[k]; any = true; } });
+  if (any && !app.bm.busy()) app.bm.setData(d);
 }
 async function mapCondition(tokenId, action, key) {
   if (!rollHost || app.rollBusy || app.cached) return;
@@ -1397,6 +1478,7 @@ async function mapCondition(tokenId, action, key) {
   catch (e) { error = { message: String(e?.message || e) }; }
   app.rollBusy = false;
   if (error) { showToast(errText(error), true); rollHost.done(null); return; }
+  mapTakeGrip(data);
   if (rollHost.conditionsChanged) await rollHost.conditionsChanged(tokenId, data && data.conditions);
   else rollHost.done(null);
 }
