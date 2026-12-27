@@ -122,10 +122,12 @@ const FLAG_TONE = { red: 'bg-netred-crimson text-white', grey: 'bg-gray-200 text
 const LINE_TONE = { red: 'text-netred-crimson', grey: 'text-netred-muted', green: 'text-netred-green' };
 // t: { names, detail, score, flag: [text, tone], line: [text, tone] }, pending: a red ticket, body: more under the line,
 // li: the list item's own attributes, click: the ticket opens the roll card
-function ticketHtml(t, { pending = false, body = '', li = '', click = false, dice = '', reveal = '', scorePre = null, id = '' } = {}) {
+function ticketHtml(t, { pending = false, body = '', li = '', click = false, dice = '', revealEnd = 0, id = '' } = {}) {
+  // the flag and the line wait for the dice; the score says … for the roll until then
+  const reveal = revealAt(revealEnd), scorePre = revealEnd > Date.now() ? String(t.score).replace(/^-?\d+/, '…') : null;
   t.plainNames = String(t.names).replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
   const detail = t.detail ? `<span class="min-w-0 truncate text-[10px] font-black uppercase tracking-[.08em] text-[#d4d4d8]" title="${escapeHtml(t.detail)}">${escapeHtml(t.detail)}</span>` : '';
-  const scoreAt = reveal && scorePre != null ? `${reveal} data-pre="${escapeHtml(scorePre)}"` : '';
+  const scoreAt = scorePre != null && scorePre !== t.score ? revealAt(revealEnd, scorePre, t.score) : '';
   return `<li${id ? ` data-ticket="${escapeHtml(id)}"` : ''} class="group list-none p-[1.5px] ${pending ? 'bg-netred-crimson' : 'bg-[#111] dark:bg-[#52525b]'} ${TICKET_CUT}${click ? ' cursor-pointer' : ''}"${li}>
     <div class="bg-white ${TICKET_CUT_IN}${click ? ' group-hover:bg-netred-tint' : ''}">
       <div class="flex items-center justify-between gap-2 px-2 py-[5px] ${pending ? 'bg-netred-crimson' : 'bg-netred-border'} text-white">
@@ -134,7 +136,7 @@ function ticketHtml(t, { pending = false, body = '', li = '', click = false, dic
           : `<span class="shrink-0 max-w-[62%] truncate text-[11px] font-black uppercase tracking-[.08em]">${t.names}</span>`}${detail}
       </div>
       <div class="flex items-center justify-between gap-2 px-2 py-[7px]">
-        <span class="min-w-0 text-[13px] font-black text-netred-ink"${scoreAt}>${t.score}</span>
+        <span class="min-w-0 text-[13px] font-black text-netred-ink"${scoreAt}>${scoreAt ? scorePre : t.score}</span>
         ${t.flag ? `<span class="shrink-0 px-2 py-[3px] text-[11px] font-black uppercase tracking-[.08em] ${FLAG_TONE[t.flag[1]]}"${reveal}>${escapeHtml(t.flag[0])}</span>` : ''}
       </div>${dice}
       ${t.line && t.line[0] ? `<div class="px-2 ${dice ? 'pt-1.5 ' : ''}pb-[7px] text-[11px] font-black uppercase tracking-[.06em] ${LINE_TONE[t.line[1]]}"${reveal}>${escapeHtml(t.line[0])}</div>` : ''}${body}
@@ -262,37 +264,47 @@ function diceEnd(id) {
 }
 // the parts of a shot with dice on it now
 function diceParts(a) {
-  return [a.defDice && a.choice === 'dodge' ? 'def' : '', a.atkDice && a.status !== 'pending' && a.status !== 'roll' ? 'atk' : '', a.dmgDice ? 'dmg' : ''].filter(Boolean);
+  const has = { def: a.defDice && (a.choice === 'dodge' || a.grapple), atk: a.atkDice && a.status !== 'pending' && a.status !== 'roll', dmg: a.dmgDice && Array.isArray(a.dmgDice.dice) };
+  return diceOrder(a).filter(p => has[p]);
 }
-// dice that weren't there last time start rolling now (one after another: defence, attack, damage)
+// the order a shot's dice come in: a dodge is rolled before the attack; a grapple's attacker goes first
+const diceOrder = a => a.grapple ? ['atk', 'def', 'dmg'] : ['def', 'atk', 'dmg'];
+// dice that weren't there last time start rolling now (one after another, in that order)
 function noteDice(a, animate) {
   const before = diceSeen[a.id] || [], now = diceParts(a), t0 = Date.now();
   let at = t0;
-  ['def', 'atk', 'dmg'].forEach(p => {
+  diceOrder(a).forEach(p => {
     if (!now.includes(p) || before.includes(p)) return;
     if (animate && !motionReduced()) { diceAnim[`${a.id}:${p}`] = at; at += diceLength(p, diceFaces(p, p === 'atk' ? a.atkDice : p === 'def' ? a.defDice : a.dmgDice).length); }
   });
   diceSeen[a.id] = now;
   if (at > t0) startDiceTicker();
 }
-// one die's markup: data-roll-from / -until while it's in the air (the ticker spins it), then it lands
-function dieHtml(f, part, i, start) {
-  const look = f.sides === 6
+// one die's markup, as it is right now, so a redraw mid-roll changes nothing: not up yet (invisible), in the air (the plain
+// colour and any face, tumbling: a 10 doesn't show red early), or down (its own look). The ticker moves it along.
+function dieLook(f) {
+  return f.sides === 6
     ? (f.face === 6 ? 'bg-netred-crimson text-white border-netred-crimson' : 'bg-white text-netred-ink border-netred-ink dark:border-[#e9e9ec]')
     : f.first && f.face === 10 ? 'bg-netred-crimson text-white border-netred-crimson'
     : f.first && f.face === 1 ? 'bg-gray-200 text-netred-muted border-transparent' : 'bg-netred-border text-white border-transparent';
-  let timing = '';
-  if (start) {
-    const from = part === 'dmg' ? start : start + i * DIE_STEP, until = part === 'dmg' ? start + DIE_ROLL + i * DIE_SPREAD : from + DIE_ROLL;
-    if (Date.now() < until) timing = ` data-roll-from="${from}" data-roll-until="${until}" data-face="${f.face}" data-sides="${f.sides}"`;
-  }
-  return `${f.sign ? `<span class="text-[13px] font-black">${f.sign}</span>` : ''}<span class="inline-flex items-center justify-center w-[30px] h-[30px] box-border border-[1.5px] border-solid text-[15px] font-black ${look}"${timing}>${f.face}</span>`;
 }
-// something that shows once the dice are down: the total, the flag, the outcome (pre: what shows until then)
-function revealAttrs(id, pre) {
-  const end = diceEnd(id);
-  return end > Date.now() ? ` data-reveal-at="${end}"${pre != null ? ` data-pre="${escapeHtml(pre)}"` : ''}` : '';
+const DIE_AIR = { 6: 'bg-white text-netred-ink border-netred-ink dark:border-[#e9e9ec]', 10: 'bg-netred-border text-white border-transparent' };
+function dieHtml(f, part, i, start, small) {
+  const size = small ? 'w-6 h-6 text-[12px]' : 'w-[30px] h-[30px] text-[15px]', base = `inline-flex shrink-0 items-center justify-center ${size} box-border border-[1.5px] border-solid font-black`;
+  const sign = f.sign ? `<span class="${small ? 'text-[11px]' : 'text-[13px]'} font-black">${f.sign}</span>` : '';
+  const now = Date.now(), from = part === 'dmg' ? start : start + i * DIE_STEP, until = part === 'dmg' ? start + DIE_ROLL + i * DIE_SPREAD : from + DIE_ROLL;
+  if (!start || now >= until) return `${sign}<span class="${base} ${dieLook(f)}">${f.face}</span>`;
+  const up = now >= from, face = 1 + Math.floor(Math.random() * f.sides);
+  return `${sign}<span class="${base} ${DIE_AIR[f.sides]}${up ? ' motion-safe:animate-die-tumble' : ' invisible'}" data-roll-from="${from}" data-roll-until="${until}" data-face="${f.face}" data-sides="${f.sides}" data-look="${dieLook(f)}" data-air="${DIE_AIR[f.sides]}">${face}</span>`;
 }
+// something that waits for the dice: hidden until they're down (pre: what it says until then, final: what it says after)
+function revealAt(end, pre, finalHtml) {
+  if (!(end > Date.now())) return '';
+  return pre != null ? ` data-reveal-at="${end}" data-final="${escapeHtml(finalHtml)}"` : ` data-reveal-at="${end}" data-hide=""`;
+}
+const revealAttrs = (id, pre, finalHtml) => revealAt(diceEnd(id), pre, finalHtml);
+// the text of something that waits: pre until the dice are down
+const revealText = (end, pre, finalHtml) => end > Date.now() ? escapeHtml(pre) : finalHtml;
 // a ticket's row of dice: the label (what's added), the dice, any Luck, the total
 function diceRowHtml(a, part) {
   const d = part === 'atk' ? a.atkDice : part === 'def' ? a.defDice : a.dmgDice, faces = diceFaces(part, d);
@@ -300,14 +312,16 @@ function diceRowHtml(a, part) {
   const start = diceAnim[`${a.id}:${part}`] || 0;
   const luck = part === 'atk' ? a.atkLuck : part === 'def' ? a.defLuck : 0;
   const total = part === 'atk' ? a.atkTotal : part === 'def' ? a.defTotal : a.dmgTotal;
-  const label = part === 'dmg' ? 'Damage' : part === 'def' ? `${a.melee ? 'Evade' : 'Dodge'} ${(a.defTotal ?? 0) - (Number(d.total) || 0) - (a.defLuck || 0)}` : `Attack ${a.atk}`;
+  const label = part === 'dmg' ? (a.targetKind === 'cover' ? 'Damage to cover' : 'Damage')
+    : part === 'def' ? `${a.grapple ? 'Theirs' : a.melee ? 'Evade' : 'Dodge'} ${(a.defTotal ?? 0) - (Number(d.total) || 0) - (a.defLuck || 0)}`
+    : `${a.grapple ? 'Brawling' : a.targetKind === 'move' ? 'Martial arts' : 'Attack'} ${a.atk}`;
   const pass = luckPass[a.id] && Date.now() - luckPass[a.id] < 900 && luck ? ' motion-safe:animate-luck-pass' : '';
   return `<div class="flex items-center gap-1.5 px-2 py-1.5 border-0 border-t border-solid ${part === 'dmg' ? 'border-gray-300' : 'border-netred-border'}${pass}">
       <span class="text-[10px] font-black uppercase tracking-[.08em] text-netred-muted">${escapeHtml(label)}</span>
       ${faces.map((f, i) => dieHtml(f, part, i, start)).join('')}
       ${luck ? `<span class="text-[10px] font-black uppercase tracking-[.06em] bg-netred-crimson text-white px-1.5 py-[3px]${pass ? ' motion-safe:animate-die-rise' : ''}">+${luck} Luck</span>` : ''}
       ${part === 'dmg' && a.crit ? `<span class="text-[10px] font-black uppercase tracking-[.08em] bg-netred-crimson text-white px-1.5 py-[3px]"${revealAttrs(a.id)}>Critical +5</span>` : ''}
-      <span class="ml-auto text-[13px] font-black text-netred-ink"${revealAttrs(a.id, '= …')}>= ${total ?? '—'}</span>
+      <span class="ml-auto text-[13px] font-black text-netred-ink"${revealAttrs(a.id, '= …', `= ${total ?? '—'}`)}>${revealText(diceEnd(a.id), '= …', `= ${total ?? '—'}`)}</span>
     </div>`;
 }
 // spin the dice in the air, land them, and show what waited for them
@@ -319,30 +333,29 @@ function startDiceTicker() {
     let busy = false;
     document.querySelectorAll('[data-roll-until]').forEach(el => {
       const from = Number(el.dataset.rollFrom), until = Number(el.dataset.rollUntil);
-      if (now < from) { el.style.visibility = 'hidden'; busy = true; return; }
+      if (now < from) { busy = true; return; }
       if (now < until) {
-        el.style.visibility = ''; el.classList.add('motion-safe:animate-die-tumble');
+        el.classList.remove('invisible'); el.classList.add('motion-safe:animate-die-tumble');
         el.textContent = String(1 + Math.floor(Math.random() * (Number(el.dataset.sides) || 10)));
         busy = true; return;
       }
-      el.textContent = el.dataset.face; el.style.visibility = '';
-      el.classList.remove('motion-safe:animate-die-tumble'); el.classList.add('motion-safe:animate-die-land');
-      ['rollFrom', 'rollUntil', 'face', 'sides'].forEach(k => delete el.dataset[k]);
+      // down: its face and its own look, with a little bounce
+      el.textContent = el.dataset.face;
+      el.classList.remove('invisible', 'motion-safe:animate-die-tumble', ...String(el.dataset.air).split(' '));
+      el.classList.add(...String(el.dataset.look).split(' '), 'motion-safe:animate-die-land');
+      ['rollFrom', 'rollUntil', 'face', 'sides', 'look', 'air'].forEach(k => delete el.dataset[k]);
     });
     document.querySelectorAll('[data-reveal-at]').forEach(el => {
-      if (now < Number(el.dataset.revealAt)) {
-        busy = true;
-        if (el.dataset.pre != null) { if (!el.dataset.final) { el.dataset.final = el.textContent; el.textContent = el.dataset.pre; } }
-        else el.style.visibility = 'hidden';
-        return;
-      }
-      if (el.dataset.final != null) el.textContent = el.dataset.final;
-      el.style.visibility = ''; el.classList.add('motion-safe:animate-die-stamp');
-      ['revealAt', 'pre', 'final'].forEach(k => delete el.dataset[k]);
+      if (now < Number(el.dataset.revealAt)) { busy = true; return; }
+      if (el.dataset.final != null) el.innerHTML = el.dataset.final;   // our own markup, escaped when it was drawn
+      el.classList.add('motion-safe:animate-die-stamp');
+      ['revealAt', 'final', 'hide'].forEach(k => delete el.dataset[k]);
     });
     if (!busy) { clearInterval(diceTicker); diceTicker = null; }
   }, 55);
 }
+// a roll that isn't a shot (an initiative roll, a Death Save): when its dice are down, and what waits for that
+const looseEnd = (start, n) => start ? start + diceLength('atk', n) : 0;
 // what a toast says waits for the dice to land
 function afterDice(id, fn) { const wait = Math.max(0, diceEnd(id) - Date.now()); if (wait) setTimeout(fn, wait); else fn(); }
 
@@ -428,13 +441,13 @@ function rollButtonsHtml(a) {
 function shotItemHtml(a) {
   shotById[a.id] = a;   // the roll card reads it from here
   const t = shotTicket(a), single = !volleyRow(a) && !a.grapple && a.targetKind !== 'cover';
-  const dice = single ? diceParts(a).map(p => diceRowHtml(a, p)).join('') : '';
-  const reveal = revealAttrs(a.id), scorePre = reveal ? String(t.score).replace(/^-?\d+/, '…') : null;
+  const dice = diceParts(a).map(p => diceRowHtml(a, p)).join('');
+  const revealEnd = diceEnd(a.id);
   const s = single ? luckShort(a) : null;
   const extra = (s ? luckOfferHtml(a, s) : '') + rollButtonsHtml(a);
-  if (defending && a.id === defending.id) return ticketHtml(t, { pending: true, dice, body: defendHtml(a), li: ' id="defendCard"', id: a.id });
+  if (defending && a.id === defending.id) return ticketHtml(t, { pending: true, dice, body: defendHtml(a), li: ' id="defendCard"', id: a.id, revealEnd });
   const click = a.status !== 'pending' && a.status !== 'roll' && !(a.status === 'damage' && (a.myRoll || a.forThem)) && !s;
-  return ticketHtml(t, { pending: (a.status === 'pending' && a.mine) || a.myRoll, click, dice, body: extra, reveal, scorePre, id: a.id, li: click
+  return ticketHtml(t, { pending: (a.status === 'pending' && a.mine) || a.myRoll, click, dice, body: extra, revealEnd, id: a.id, li: click
     ? ` role="button" tabindex="0" aria-label="Roll details" onclick="openRollCard('${escapeHtml(a.id)}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openRollCard('${escapeHtml(a.id)}'); }"` : '' });
 }
 // a shot, a line at a time: who at whom, the weapon, the result, the attack roll, the defence roll, the damage, what it did
@@ -1527,6 +1540,8 @@ document.addEventListener('contextmenu', e => { if (app.aim) { e.preventDefault(
 let initHost = null;
 function setInitHost(host) { initHost = host; }
 // the panel's body, or '' when there's nobody to order
+const initSeen = {};   // token -> the roll this page last saw
+let initPrimed = false;
 function initiativeHtml() {
   const init = initHost && initHost.data(), gm = initHost && initHost.gm;
   const list = init && Array.isArray(init.entries) ? init.entries : [];
@@ -1537,10 +1552,20 @@ function initiativeHtml() {
   const at = Math.max(0, rolled.findIndex(e => e.token === init.current));
   const shown = rolled.slice(at).concat(rolled.slice(0, at), unrolled);
   const wrapAt = at > 0 ? rolled[0].token : null;   // where the order starts again
+  // a roll that lands while the page is open rolls out (once; not on the first look, or with Reduce motion)
+  list.forEach(e => {
+    const k = e.total != null ? `${e.total}:${JSON.stringify(e.dice || null)}` : '';
+    if (initPrimed && k && initSeen[e.token] !== k && e.dice && !motionReduced()) { diceAnim[`init:${e.token}`] = Date.now(); startDiceTicker(); }
+    initSeen[e.token] = k;
+  });
+  initPrimed = true;
   const rows = shown.map(e => {
     const cur = e.token === init.current, rolled = e.total != null;
     const kind = e.mine ? 'You' : e.kind === 'pc' ? 'Player' : 'NPC';
-    const how = rolled && (gm || e.mine) ? ` · INIT ${e.base} + ${shotDice(e.dice)}` : '';
+    const faces = rolled && (gm || e.mine) && e.dice ? diceFaces('atk', e.dice) : [];
+    const start = faces.length ? diceAnim[`init:${e.token}`] || 0 : 0, end = looseEnd(start, faces.length);
+    const how = rolled && (gm || e.mine) ? ` · INIT ${e.base}` : '';
+    const dice = faces.length ? `<span class="flex items-center gap-1"><span class="text-[11px] font-black text-netred-muted">+</span>${faces.map((f, i) => dieHtml(f, 'atk', i, start, true)).join('')}</span>` : '';
     const roll = !rolled && (gm || e.mine)
       ? `<button type="button" class="${gm ? 'btn-outline' : 'btn-red'} px-2 text-[10px] disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="initAct('roll', '${escapeHtml(e.token)}')" ${busy ? 'disabled' : ''}>ROLL</button>` : '';
     // one line a row: the name, then whose it is (and how it was rolled), the roll on the right
@@ -1549,7 +1574,7 @@ function initiativeHtml() {
         <span class="flex-1 min-w-0 flex items-baseline gap-1.5"><span class="shrink-0 max-w-[60%] truncate text-[12px] font-black uppercase">${escapeHtml(e.name)}</span>
         <span class="min-w-0 truncate text-[10px] text-netred-muted">${kind}${e.hidden ? ' · hidden' : ''}${how}</span></span>
         ${roll}
-        <span class="w-7 text-right text-[14px] font-black ${rolled ? 'text-netred-crimson' : 'text-netred-muted'}">${rolled ? e.total : '\u2014'}</span>
+        ${dice}<span class="w-7 text-right text-[14px] font-black ${rolled ? 'text-netred-crimson' : 'text-netred-muted'}"${rolled ? revealAt(end, '…', String(e.total)) : ''}>${rolled ? revealText(end, '…', String(e.total)) : '\u2014'}</span>
       </li>`;
   }).join('');
   const anyRolled = list.some(e => e.total != null), npcsLeft = list.some(e => e.kind === 'npc' && e.total == null);
@@ -1693,14 +1718,28 @@ function rollResultText(r) {
 }
 // a new roll by someone else: say so once
 function noteRolls(list) {
-  (list || []).forEach(r => { if (rollsPrimed && !rollSeen[r.id] && !r.byMe) showToast(rollResultText(r)); rollSeen[r.id] = true; });
+  (list || []).forEach(r => {
+    if (rollsPrimed && !rollSeen[r.id]) {
+      const start = r.kind === 'death_save' && !motionReduced() ? Date.now() : 0;
+      if (start) { diceAnim[`roll:${r.id}`] = start; startDiceTicker(); }
+      if (!r.byMe) setTimeout(() => showToast(rollResultText(r)), start ? looseEnd(start, 1) - Date.now() : 0);
+    }
+    rollSeen[r.id] = true;
+  });
   rollsPrimed = true;
 }
 function rollItemHtml(r) {
   if (r.kind === 'burn') return ticketHtml({ names: tName(r.name), fullNames: r.name, detail: 'On fire', score: 'Burns', flag: [`−${r.roll} HP`, 'red'], line: [r.target != null ? `${r.target} HP left` : '', 'grey'] });
   if (r.kind === 'fire_out') return ticketHtml({ names: tName(r.name), fullNames: r.name, detail: 'On fire', score: 'Fire out', flag: ['Put out', 'grey'] });
-  return ticketHtml({ names: tName(r.name), fullNames: r.name, detail: 'Death save', score: `${r.roll + (r.penalty || 0)} vs BODY ${r.target}`,
-    flag: r.success ? ['Survives', 'green'] : ['Dies', 'red'], line: [r.roll === 10 ? 'A 10 always fails' : '', 'grey'] });
+  const start = diceAnim[`roll:${r.id}`] || 0, end = looseEnd(start, 1), score = `${r.roll + (r.penalty || 0)} vs BODY ${r.target}`;
+  const dice = `<div class="flex items-center gap-1.5 px-2 py-1.5 border-0 border-t border-solid border-netred-border">
+      <span class="text-[10px] font-black uppercase tracking-[.08em] text-netred-muted">D10${r.penalty ? ` + ${r.penalty} penalty` : ''}</span>
+      ${dieHtml({ face: r.roll, sign: '', sides: 10, first: false }, 'atk', 0, start)}
+      <span class="ml-auto text-[13px] font-black text-netred-ink"${revealAt(end, '= …', `= ${r.roll + (r.penalty || 0)}`)}>${revealText(end, '= …', `= ${r.roll + (r.penalty || 0)}`)}</span>
+    </div>`;
+  return ticketHtml({ names: tName(r.name), fullNames: r.name, detail: 'Death save', score,
+    flag: r.success ? ['Survives', 'green'] : ['Dies', 'red'], line: [r.roll === 10 ? 'A 10 always fails' : '', 'grey'] },
+    { dice, revealEnd: end });
 }
 // shots and other rolls, newest first, in one scrolling list
 function rollsListHtml(shots, rolls) {
@@ -1838,6 +1877,12 @@ async function mapDeathSave(tokenId) {
   app.rollBusy = false;
   if (error) { showToast(errText(error), true); rollHost.done(null); return; }
   const r = data && data.roll;
-  if (r) { rollSeen[r.id] = true; showToast(rollResultText(r), !r.success); }
+  // your own Death Save rolls out on its ticket too; the toast waits for the die
+  if (r) {
+    rollSeen[r.id] = true;
+    const start = motionReduced() ? 0 : Date.now();
+    if (start) { diceAnim[`roll:${r.id}`] = start; startDiceTicker(); }
+    setTimeout(() => showToast(rollResultText(r), !r.success), start ? looseEnd(start, 1) - Date.now() : 0);
+  }
   rollHost.done(r);
 }
