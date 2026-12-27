@@ -111,7 +111,7 @@ function withScrollKept(el, render) {
   el.querySelectorAll('[data-scroll]').forEach(x => { if (x.dataset.scroll in at) x.scrollTop = at[x.dataset.scroll]; });
 }
 function shotsListHtml(list) {
-  return `<ul class="m-0 p-0 list-none h-[560px] overflow-y-auto pr-1 flex flex-col gap-2" data-scroll="shots">${(list || []).map(shotItemHtml).join('')}</ul>`;
+  return `<ul class="m-0 p-0 list-none h-[560px] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden flex flex-col gap-2" data-scroll="shots">${(list || []).map(shotItemHtml).join('')}</ul>`;
 }
 // ---- A ticket in the ROLLS list ----
 // One card per roll: a title strip (who, and the weapon and anything that changed the roll), the roll against what it
@@ -1749,7 +1749,7 @@ function rollsListHtml(shots, rolls) {
   // the one this viewer answers comes first, even from another live map
   if (defending) { const i = items.findIndex(x => x.shot && x.shot.id === defending.id); items.unshift(i >= 0 ? items.splice(i, 1)[0] : { shot: defending }); }
   if (!items.length) return '<p class="empty-note">None yet.</p>';
-  return `<ul class="m-0 p-0 list-none h-[560px] overflow-y-auto pr-1 flex flex-col gap-2" data-scroll="rolls">${items.map(x => x.shot ? shotItemHtml(x.shot) : rollItemHtml(x.roll)).join('')}</ul>`;
+  return `<ul class="m-0 p-0 list-none h-[560px] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden flex flex-col gap-2" data-scroll="rolls">${items.map(x => x.shot ? shotItemHtml(x.shot) : rollItemHtml(x.roll)).join('')}</ul>`;
 }
 // someone on fire (Incendiary): BURN takes 2 HP off (the GM runs the turns), PUT OUT ends it
 function burningHtml(tokenId) {
