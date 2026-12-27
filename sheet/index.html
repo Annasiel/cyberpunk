@@ -6007,7 +6007,7 @@
         }).filter(Boolean).concat(unarmedMapWeapons(d, soloPrecisionBonus)).slice(0, 20);
         let mapCopyChanged = false;
         if (JSON.stringify(state.mapWeapons || []) !== JSON.stringify(summary)) { state.mapWeapons = summary; mapCopyChanged = true; }
-        // and how this character defends against a shot on the map: dodging needs REF 8+ and both legs
+        // and how this character defends against a shot on the map: dodging needs REF 8+ (or a Reflex Co-Processor) and both legs
         const ref = Number(d.effectiveStats?.REF) || 0;
         const evasion = parseInt(document.getElementById('skillBase_evasion')?.textContent || '', 10);
         // back above 0 HP: the death saves made while Mortally Wounded stop counting
@@ -6021,7 +6021,9 @@
           deathSavePenalty: Number(d.deathSavePenaltyBase) || 0,
           evasion: Number.isFinite(evasion) ? evasion : (Number(d.effectiveStats?.DEX) || 0),
           init: Number.parseInt(document.getElementById('initiativeDisplay')?.textContent || '', 10) || ref,   // what the INIT box shows: REF + bonuses (map initiative)
-          canDodge: ref >= 8 && !(state.injuries || []).some(e => e && e.injuryId === 'dismembered_leg'),
+          // a Reflex Co-Processor dodges bullets below REF 8
+          canDodge: (ref >= 8 || [...document.querySelectorAll('.cyberware-block .cw-select')].some(sel => sel.value && (findCustomCwByName(sel.value)?.baselineName || sel.value) === 'Reflex Co-Processor'))
+            && !(state.injuries || []).some(e => e && e.injuryId === 'dismembered_leg'),
           // no-damage ammo (Biotoxin, Poison, Sleep, Flashbang, Teargas, EMP): the resist checks' bases
           resist: Object.fromEntries([['Resist Torture/Drugs', 'resist_torture_drugs'], ['Cybertech', 'cybertech'], ['Concentration', 'concentration']]
             .map(([name, id]) => [name, Number.parseInt(document.getElementById(`skillBase_${id}`)?.textContent || '', 10) || 0])),

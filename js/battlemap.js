@@ -172,6 +172,12 @@ function shotTicket(a) {
     const def = a.choice === 'dodge' ? `${a.melee ? 'Evade' : 'Dodge'} ${a.defTotal}` : a.defTotal != null ? `DV ${a.defTotal}` : 'the blast';
     t.score = a.status === 'roll' ? `${dim} vs ${def}` : vs(def);
     t.flag = a.status === 'damage' ? ['Hit', 'red'] : a.myRoll ? ['Your roll', 'red'] : a.forThem ? [`Waiting on ${a.attacker}`, 'grey'] : ['Waiting', 'grey'];
+  } else if (a.status === 'resist') {
+    // hit: the target's resist still to roll (Suppressive Fire's Concentration against the attack, or the round's resist against its DV)
+    const r = a.resist || {};
+    t.score = a.area === 'suppress' ? `${a.atkTotal ?? '—'} vs ${dim}` : `${r.skill || 'Resist'} vs DV ${r.dv ?? '—'}`;
+    t.flag = a.myResist ? ['Your roll', 'red'] : a.area === 'suppress' ? ['Waiting', 'grey'] : ['Hit', 'red'];
+    t.line = [a.myResist ? '' : `Waiting on ${a.target}`, 'grey'];
   } else if (a.status !== 'resolved') {
     t.score = `${dim} vs ${a.melee ? 'Evade' : a.dv != null ? `DV ${a.dv}` : 'DV'}`;
     t.flag = a.mine ? ['Your call', 'red'] : ['Waiting', 'grey'];
@@ -184,6 +190,11 @@ function shotTicket(a) {
     t.score = a.dv == null ? vs('their roll') : vs(`DV ${a.dv}`);
     t.flag = a.dv == null ? ['Rolled', 'grey'] : a.hit ? ['Success', 'red'] : ['Failed', 'grey'];
     t.line = [a.move && a.move.effect && (a.hit || a.dv == null) ? a.move.effect.replace(/\.$/, '') : '', 'red'];
+  } else if (a.area === 'suppress' && (a.targetKind === 'pc' || a.targetKind === 'npc')) {
+    // one target's Concentration against the Suppressive Fire
+    t.score = vs((a.resist && a.resist.total) ?? '—');
+    t.flag = a.hit ? ['Suppressed', 'red'] : ['Holds', 'grey'];
+    t.line = [[a.hit ? 'Next move: into cover' : '', a.gmRolled ? 'Rolled by the GM' : ''].filter(Boolean).join(' · '), a.hit ? 'red' : 'grey'];
   } else if (a.area === 'suppress') {
     const list = a.suppress || [], out = list.filter(r => r.suppressed);
     t.score = list.length ? `${out.length} of ${list.length} suppressed` : 'No one in range';
@@ -225,27 +236,30 @@ function diceFaces(part, d) {
 }
 // when part's dice are all down, counted from start
 function diceLength(part, n) { return part === 'dmg' ? DIE_ROLL + Math.max(0, n - 1) * dieSpread(n) + 80 : Math.max(0, n - 1) * DIE_STEP + DIE_ROLL + 80; }
+// a part's dice: the attack, the dodge, the resist (Concentration against Suppressive Fire, a round's resist), the damage
+const partDice = (a, p) => p === 'atk' ? a.atkDice : p === 'def' ? a.defDice : p === 'res' ? (a.resist && Array.isArray(a.resist.dice) ? { dice: a.resist.dice } : null) : a.dmgDice;
 function diceDown(id) {
   let end = 0;
-  ['def', 'atk', 'dmg'].forEach(p => { const t = diceAnim[`${id}:${p}`], a = shotById[id]; if (t && a) end = Math.max(end, t + diceLength(p, diceFaces(p, p === 'atk' ? a.atkDice : p === 'def' ? a.defDice : a.dmgDice).length)); });
+  ['def', 'atk', 'res', 'dmg'].forEach(p => { const t = diceAnim[`${id}:${p}`], a = shotById[id]; if (t && a) end = Math.max(end, t + diceLength(p, diceFaces(p, partDice(a, p)).length)); });
   return end;
 }
 // everything that waits for the dice also waits for a Night City Tarot card to play out
 const diceEnd = id => { const end = diceDown(id), a = shotById[id]; return end && a && a.tarot && diceAnim[`${id}:dmg`] ? end + TAROT_HOLD : end; };
 // the parts of a shot with dice on it now
 function diceParts(a) {
-  const has = { def: a.defDice && (a.choice === 'dodge' || a.grapple), atk: a.atkDice && a.status !== 'pending' && a.status !== 'roll', dmg: a.dmgDice && Array.isArray(a.dmgDice.dice) };
+  const has = { def: a.defDice && (a.choice === 'dodge' || a.grapple), atk: a.atkDice && a.status !== 'pending' && a.status !== 'roll',
+    res: !!partDice(a, 'res'), dmg: a.dmgDice && Array.isArray(a.dmgDice.dice) };
   return diceOrder(a).filter(p => has[p]);
 }
 // the order a shot's dice come in: a dodge is rolled before the attack; a grapple's attacker goes first
-const diceOrder = a => a.grapple ? ['atk', 'def', 'dmg'] : ['def', 'atk', 'dmg'];
+const diceOrder = a => a.grapple ? ['atk', 'def', 'dmg'] : ['def', 'atk', 'res', 'dmg'];
 // dice that weren't there last time start rolling now (one after another, in that order)
 function noteDice(a, animate) {
   const fresh = !(a.id in diceSeen), before = diceSeen[a.id] || [], now = diceParts(a), t0 = Date.now();
   let at = t0;
   diceOrder(a).forEach(p => {
     if (!now.includes(p) || before.includes(p)) return;
-    if (animate && !motionReduced()) { diceAnim[`${a.id}:${p}`] = at; at += diceLength(p, diceFaces(p, p === 'atk' ? a.atkDice : p === 'def' ? a.defDice : a.dmgDice).length); }
+    if (animate && !motionReduced()) { diceAnim[`${a.id}:${p}`] = at; at += diceLength(p, diceFaces(p, partDice(a, p)).length); }
   });
   diceSeen[a.id] = now;
   if (at > t0) startDiceTicker();
@@ -298,7 +312,8 @@ function shotFx(id) {
   const lost = a.hpBefore != null && a.hpAfter != null ? a.hpBefore - a.hpAfter : Number(a.through) || 0;
   const text = volleyRow(a) || group.length > 1 ? (a.hit || a.area === 'blast' || group.length > 1 ? 'AREA' : 'MISS') : a.ignited ? 'ON FIRE' : a.status === 'damage' || a.dmgTotal == null ? 'HIT' : lost > 0 ? `−${lost} HP` : 'NO DAMAGE';
   app.bm.playFx({ id: key, kind, from: a.attackerToken, to, hit: !!a.hit || a.area === 'blast' || group.some(x => x.hit), text, mult: a.auto ? a.autoMult || 3 : 0,
-    zone: (group.length ? group : swept).map(x => x.targetToken), marked: Array.isArray(a.suppress) ? a.suppress.filter(r => r.suppressed).map(r => r.token) : [] });
+    zone: (group.length ? group : swept).map(x => x.targetToken),
+    marked: group.length ? (a.area === 'suppress' ? group.filter(x => x.hit).map(x => x.targetToken) : []) : Array.isArray(a.suppress) ? a.suppress.filter(r => r.suppressed).map(r => r.token) : [] });
 }
 // one die's markup, as it is right now, so a redraw mid-roll changes nothing: not up yet (invisible), in the air (the plain
 // colour and any face, tumbling: a 10 doesn't show red early), or down (its own look). The ticker moves it along.
@@ -331,14 +346,14 @@ const revealAttrs = (id, pre, finalHtml) => revealAt(diceEnd(id), pre, finalHtml
 const revealText = (end, pre, finalHtml) => end > Date.now() ? escapeHtml(pre) : finalHtml;
 // a ticket's row of dice: the label (what's added), the dice, any Luck, the total
 function diceRowHtml(a, part) {
-  const d = part === 'atk' ? a.atkDice : part === 'def' ? a.defDice : a.dmgDice, faces = diceFaces(part, d);
+  const d = partDice(a, part), faces = diceFaces(part, d);
   if (!faces.length) return '';
   const start = diceAnim[`${a.id}:${part}`] || 0;
   if (part === 'dmg' && a.tarot && start) { const g = diceDown(a.id) + TAROT_GLOW; faces.forEach(f => { if (f.face === 6) f.glow = g; }); }
   const chip = part === 'dmg' ? tarotChip(a) : '';
   const luck = part === 'atk' ? a.atkLuck : part === 'def' ? a.defLuck : 0;
-  const total = part === 'atk' ? a.atkTotal : part === 'def' ? a.defTotal : a.dmgTotal;
-  const label = part === 'dmg' ? (a.targetKind === 'cover' ? 'Damage to cover' : 'Damage')
+  const total = part === 'atk' ? a.atkTotal : part === 'def' ? a.defTotal : part === 'res' ? a.resist.total : a.dmgTotal;
+  const label = part === 'res' ? `${a.resist.skill} ${a.resist.base}` : part === 'dmg' ? (a.targetKind === 'cover' ? 'Damage to cover' : 'Damage')
     : part === 'def' ? `${a.grapple ? 'Theirs' : a.melee ? 'Evade' : 'Dodge'} ${(a.defTotal ?? 0) - (Number(d.total) || 0) - (a.defLuck || 0)}`
     : `${a.grapple ? 'Brawling' : a.targetKind === 'move' ? 'Martial arts' : 'Attack'} ${a.atk}`;
   const pass = luckPass[a.id] && Date.now() - luckPass[a.id] < 900 && luck ? ' motion-safe:animate-luck-pass' : '';
@@ -504,6 +519,22 @@ function startDiceTicker() {
 const looseEnd = (start, n) => start ? start + diceLength('atk', n) : 0;
 
 // ---- ROLL ATTACK / ROLL DAMAGE (the shooter's player), ROLL FOR THEM (the GM) ----
+// ROLL CONCENTRATION (or the round's resist) on a ticket: the target's, or the GM's for them
+async function resistShot(id) {
+  const a = shotById[id]; if (!a || app.rollShotBusy || app.cached) return;
+  app.rollShotBusy = true; syncShotTicket(id);
+  let data = null, error = null;
+  try { ({ data, error } = await app.client.rpc('campaign_attack_resist', { p_attack_id: id })); }
+  catch (e) { error = { message: String(e?.message || e) }; }
+  app.rollShotBusy = false;
+  if (error) { syncShotTicket(id); showToast(errText(error), true); return; }
+  Object.assign(a, data && data.attack ? data.attack : {});
+  noteDice(a, true);
+  syncShotTicket(id);
+  if (data && data.conditions && rollHost && rollHost.conditionsChanged) await rollHost.conditionsChanged(a.targetToken, data.conditions);
+  if (rollHost && rollHost.attackChanged) await rollHost.attackChanged(a);
+  shotsChanged();
+}
 async function rollShot(id) {
   const a = shotById[id]; if (!a || app.rollShotBusy || app.cached) return;
   app.rollShotBusy = true; syncShotTicket(id);
@@ -577,6 +608,11 @@ function rollButtonsHtml(a) {
   if (a.tarotSend && rollHost && rollHost.gm) return tarotSendHtml(a);
   if (a.myRoll) return `<div class="px-2 pb-2"${revealAttrs(a.id)}><button type="button" class="btn-red w-full" data-act="roll" onclick="rollShot('${escapeHtml(a.id)}')"${off}>${a.status === 'damage' ? `ROLL DAMAGE${a.dmg ? ` · ${escapeHtml(String(a.dmg).toUpperCase())}` : ''}` : 'ROLL ATTACK'}</button></div>`;
   if (a.forThem) return `<div class="px-2 pb-2"${revealAttrs(a.id)}><button type="button" class="btn-dark w-full" data-act="roll" onclick="rollShot('${escapeHtml(a.id)}')"${off}>ROLL FOR THEM</button></div>`;
+  // a resist to roll: the target's own button (like DODGE), or the GM's for them
+  if (a.status === 'resist' && (a.myResist || a.resistForThem)) {
+    const mine = a.myResist, skill = String((a.resist && a.resist.skill) || 'Resist').toUpperCase();
+    return `<div class="px-2 pb-2"${revealAttrs(a.id)}><button type="button" class="${mine ? 'btn-red' : 'btn-dark'} w-full min-h-[44px] disabled:opacity-[.45] disabled:cursor-not-allowed" data-act="resist" onclick="resistShot('${escapeHtml(a.id)}')"${off}>${mine ? `ROLL ${escapeHtml(skill)}` : 'ROLL FOR THEM'}</button></div>`;
+  }
   return '';
 }
 
@@ -591,8 +627,8 @@ function shotItemHtml(a) {
   const s = single ? luckShort(a) : null;
   const extra = (s ? luckOfferHtml(a, s) : '') + rollButtonsHtml(a);
   if (defending && a.id === defending.id) return ticketHtml(t, { pending: true, dice, body: defendHtml(a), li: ' id="defendCard"', id: a.id, revealEnd });
-  const click = a.status !== 'pending' && a.status !== 'roll' && !(a.status === 'damage' && (a.myRoll || a.forThem)) && !s;
-  return ticketHtml(t, { pending: (a.status === 'pending' && a.mine) || a.myRoll, click, dice, body: extra, revealEnd, id: a.id, li: click
+  const click = a.status !== 'pending' && a.status !== 'roll' && !(a.status === 'damage' && (a.myRoll || a.forThem)) && !(a.status === 'resist' && (a.myResist || a.resistForThem)) && !s;
+  return ticketHtml(t, { pending: (a.status === 'pending' && a.mine) || a.myRoll || a.myResist, click, dice, body: extra, revealEnd, id: a.id, li: click
     ? ` role="button" tabindex="0" aria-label="Roll details" onclick="openRollCard('${escapeHtml(a.id)}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openRollCard('${escapeHtml(a.id)}'); }"` : '' });
 }
 // a shot, a line at a time: who at whom, the weapon, the result, the attack roll, the defence roll, the damage, what it did
@@ -1772,6 +1808,7 @@ async function mapWeaponAmmo(tokenId, index, action, target, ammo, mode) {
   // Suppressive Fire: the Suppressed marks it gave
   if (shot && shot.area === 'suppress' && data.conditions && rollHost && rollHost.conditionsChanged) {
     for (const r of (shot.suppress || []).filter(r => r.suppressed)) await rollHost.conditionsChanged(r.token, data.conditions[r.token]);
+    for (const x of (data.attacks || []).filter(x => x.hit && x.targetToken && data.conditions[x.targetToken])) await rollHost.conditionsChanged(x.targetToken, data.conditions[x.targetToken]);
   }
   mapWeaponHost.redraw();
   if (data.changed || shot) mapWeaponHost.changed(shot);

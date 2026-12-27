@@ -34,8 +34,12 @@
     return earlier ? `${label} ${earlier + 1}` : label;
   }
   // autofire multiplies its damage by how far you beat the DV, up to this number
+  // Autofire rolls 2d6 whatever the weapon, times what it beat the DV or Evasion by (up to the weapon's multiplier)
+  const AUTOFIRE_DMG = '2d6';
   const hasMultiplier = m => m.skillId === 'autofire' && String(m.dmg || '').trim() !== '\u2014';
   const multiplierOf = m => Number(m.mult) > 0 ? Number(m.mult) : 3;
+  // a new Autofire mode's multiplier by the weapon's type: Assault Rifles and Machine Guns 4, the rest 3 (an Excellent weapon's Autosear 4)
+  const autoMultOf = w => ['assault_rifle', 'machine_gun'].includes(w.type) ? 4 : 3;
   // the Autofire an autofire mode fires on (its own pick, else the weapon type's)
   const modeAutoType = (w, md) => (md && md.autoType) || C.weaponType(w.type)?.auto || 'SMG';
 
@@ -107,7 +111,7 @@
     const val = text => `<span class="text-[16px] font-black">${escapeHtml(String(text))}</span>`;
     const stats = [
       o.atk != null && tile('ATK', o.atk),
-      tile('DMG', val(C.attachmentDamage(w, m.dmg) || '\u2014')),
+      tile('DMG', val(hasMultiplier(m) ? AUTOFIRE_DMG : (C.attachmentDamage(w, m.dmg) || '\u2014'))),   // Autofire: always 2d6 × the margin
       hasMultiplier(m) && tile('\u00d7 MAX', val(multiplierOf(m))),
       tile('ROF', val(Number(m.rof) || 1)),
       Number(mag.magMax) > 0 && tile('MAG', `<span${o.magId ? ` id="${o.magId}"` : ''} class="text-[16px] font-black">${o.capacity ? '' : `${Number(mag.magCurr) || 0}/`}${Number(mag.magMax) || 0}</span>`)
@@ -177,7 +181,7 @@
           const four = w.quality === 'excellent' || autos.length > 0;
           if (!Array.isArray(w.modes)) w.modes = [];
           w.modes = w.modes.filter(md => !(md.skillId === 'autofire' && hasMultiplier(md))); // the new Autofire replaces any it had
-          w.modes.push({ name: 'Auto', skillId: 'autofire', dmg: w.dmg, rof: 1, rounds: a.rules.rounds || 10, mult: four ? 4 : 3, autoType: a.rules.grantsAuto, fromAttachment: a.id });
+          w.modes.push({ name: 'Auto', skillId: 'autofire', dmg: '2d6', rof: 1, rounds: a.rules.rounds || 10, mult: four ? 4 : 3, autoType: a.rules.grantsAuto, fromAttachment: a.id });
           if (entry.id === 'pistol_autosear' && !w.modes.some(md => md.skillId === 'autofire' && !hasMultiplier(md))) w.modes.push({ name: 'Suppressive', skillId: 'autofire', dmg: '\u2014', rof: 1, rounds: 10, fromAttachment: a.id });
           if ((Number(w.mode) || 0) > w.modes.length) w.mode = 0;
         }
@@ -211,7 +215,8 @@
       addMode(key) {
         const w = this.w; if (!MODE_PRESETS[key]) return;
         if (!Array.isArray(w.modes)) w.modes = [];
-        w.modes.push({ name: `Mode ${w.modes.length + 2}`, skillId: w.skillId, dmg: w.dmg, rof: w.rof, rounds: 1, ...MODE_PRESETS[key] });
+        w.modes.push({ name: `Mode ${w.modes.length + 2}`, skillId: w.skillId, dmg: w.dmg, rof: w.rof, rounds: 1, ...MODE_PRESETS[key],
+                       ...(key === 'autofire' ? { mult: autoMultOf(w) } : {}) });
         this.pick(w.modes.length);
       },
       removeMode() {
@@ -273,7 +278,7 @@
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             ${field('MODE NAME', `<input type="text" value="${escapeHtml(base ? (w.modeName || '') : (m.name || ''))}" placeholder="${base ? 'Single' : 'Mode name'}" oninput="weaponEditor.set('name', this.value)" class="field-input" />`)}
             ${base ? '' : field('SKILL', `<select onchange="weaponEditor.set('skillId', this.value)" class="field-input" aria-label="Mode skill">${skills.map(([id, name]) => opt(id, name, m.skillId)).join('')}</select>`)}
-            ${base ? '' : field('DMG', `<input type="text" value="${escapeHtml(m.dmg || '')}" oninput="weaponEditor.set('dmg', this.value)" class="field-input text-center font-bold" />`)}
+            ${base || hasMultiplier(m) ? '' : field('DMG', `<input type="text" value="${escapeHtml(m.dmg || '')}" oninput="weaponEditor.set('dmg', this.value)" class="field-input text-center font-bold" />`)}
             ${base ? '' : num('ROF', 'rof', Number(m.rof) || 1, 1)}
             ${num('ROUNDS / SHOT', 'rounds', roundsPerShot(m), 1)}
             ${hasMultiplier(m) ? field('AUTOFIRE', `<select onchange="weaponEditor.set('autoType', this.value)" class="field-input" aria-label="Autofire type">${['', ...C.AUTOFIRE_TYPES].map(k => opt(k, k || `By type: ${modeAutoType(w, {})}`, m.autoType || '')).join('')}</select>`) : ''}
