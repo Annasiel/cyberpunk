@@ -191,6 +191,10 @@
             <button type="button" id="tarotToggle" class="wpn-tab btn-outline px-3 disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="false" aria-labelledby="tarotLabel" aria-describedby="tarotDeck" onclick="toggleTarot()">OFF</button>
           </div>
           <div id="tarotDeck" class="text-[11px] font-black uppercase tracking-[.08em] text-netred-muted"></div>
+          <div id="tarotDrawnBox" class="hidden space-y-1.5">
+            <div id="tarotDrawnLabel" class="text-[11px] font-black uppercase tracking-[.08em] text-netred-ink">Drawn this deck</div>
+            <ol id="tarotDrawn" class="m-0 p-0 list-none flex flex-wrap gap-1.5" aria-labelledby="tarotDrawnLabel"></ol>
+          </div>
         </div>
       </div>
     </div>
@@ -996,11 +1000,13 @@
           return `<li><button type="button" class="bm-tok-row" onclick="mapSelectToken('${escapeHtml(t.id)}')">
               <span class="bm-tok-dot k-${escapeHtml(t.kind)}"></span>${escapeHtml(String(t.label || '').trim() || info.name || 'Token')}${t.hidden ? ' <span class="chip chip-line">Hidden</span>' : ''}</button></li>`;
         }).join('');
+        // the pick survives a redraw (the map refreshes every few seconds; without this it went back to the first choice)
+        const pickNow = app.mapAddPick || '', opt = (v, label) => `<option value="${escapeHtml(v)}"${v === pickNow ? ' selected' : ''}>${escapeHtml(label)}</option>`;
         el.innerHTML = panel('ADD TOKEN', `<div class="bm-add">
-            <select id="mapAddPick" class="field-input" aria-label="Token to add">
-              ${pcs.length ? `<optgroup label="Players">${pcs.map(c => `<option value="pc:${escapeHtml(c.sheetId)}">${escapeHtml(c.handle)}</option>`).join('')}</optgroup>` : ''}
-              ${npcs.length ? `<optgroup label="NPCs">${npcs.map(n => `<option value="npc:${escapeHtml(n.id)}">${escapeHtml(String(n.data.name || '').trim() || 'Unnamed NPC')}</option>`).join('')}</optgroup>` : ''}
-              <optgroup label="Other"><option value="other:">Marker</option></optgroup>
+            <select id="mapAddPick" class="field-input" aria-label="Token to add" onchange="app.mapAddPick = this.value">
+              ${pcs.length ? `<optgroup label="Players">${pcs.map(c => opt(`pc:${c.sheetId}`, c.handle)).join('')}</optgroup>` : ''}
+              ${npcs.length ? `<optgroup label="NPCs">${npcs.map(n => opt(`npc:${n.id}`, String(n.data.name || '').trim() || 'Unnamed NPC')).join('')}</optgroup>` : ''}
+              <optgroup label="Other">${opt('other:', 'Marker')}</optgroup>
             </select>
             <button type="button" class="btn-red f-open" onclick="mapAddToken()">+ ADD</button>
           </div>`) + panel(`TOKENS <b>${d.tokens.length}</b>`, d.tokens.length ? `<ul class="bm-tok-list">${list}</ul>` : '<p class="empty-note">None yet.</p>');
@@ -1194,7 +1200,7 @@
       m.data.conditions = row.data.conditions;   // Prone, Unconscious, minute-long injuries (the server sets them too)
       m.data.playerElev = row.data.playerElev;   // the heights players set for their own characters
       m.data.smoke = row.data.smoke;   // smoke clouds (the server puts them there)
-      ['grapples', 'inHand', 'taken', 'dropped'].forEach(k => { m.data[k] = row.data[k]; });   // Grapples, what's in hand, weapons taken
+      ['grapples', 'inHand', 'taken', 'dropped', 'empress', 'broken'].forEach(k => { m.data[k] = row.data[k]; });   // Grapples, what's in hand, weapons taken
       if (app.bm && app.bmFor === m.id) app.bm.setData(m.data);
     }
     function mapSelectToken(id) { if (app.bm) app.bm.select({ type: 'token', id }); }
@@ -1344,7 +1350,7 @@
         (data || []).forEach(row => {
           const m = findItem(row.id); if (!m || !row.data) return;
           // players' moves (playerPos) and weapon picks (weaponPick): take the newer entry per token
-          ['playerPos', 'weaponPick', 'coverDmg', 'conditions', 'playerElev', 'burning', 'smoke', 'grapples', 'inHand', 'taken', 'dropped'].forEach(key => {
+          ['playerPos', 'weaponPick', 'coverDmg', 'conditions', 'playerElev', 'burning', 'smoke', 'grapples', 'inHand', 'taken', 'dropped', 'empress', 'broken'].forEach(key => {
             const remote = row.data[key];
             if (!remote || typeof remote !== 'object') return;
             m.data[key] = m.data[key] && typeof m.data[key] === 'object' ? m.data[key] : {};
@@ -2688,6 +2694,10 @@
       btn.textContent = s.on ? 'ON' : 'OFF'; btn.setAttribute('aria-pressed', String(!!s.on));
       btn.classList.toggle('btn-red', !!s.on); btn.classList.toggle('btn-outline', !s.on);
       document.getElementById('tarotDeck').textContent = `Deck · ${s.left} of ${s.of} left`;
+      // the cards that have come up, in the order they were drawn
+      const drawn = Array.isArray(s.drawn) ? s.drawn : [];
+      document.getElementById('tarotDrawnBox').classList.toggle('hidden', !drawn.length);
+      document.getElementById('tarotDrawn').innerHTML = drawn.map(d => `<li class="inline-flex items-center gap-1.5 px-1.5 py-[3px] border-[1.5px] border-solid border-netred-border text-[11px] font-black uppercase"><span class="text-netred-crimson">${escapeHtml(d.num)}</span>${escapeHtml(d.name)}</li>`).join('');
     }
     async function loadTarot() {
       const c = selectedCampaign(); if (!c || app.cached) return;

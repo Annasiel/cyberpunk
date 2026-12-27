@@ -237,6 +237,8 @@ function shotTicket(a) {
     t.flag = a.tarot ? ['Tarot', a.hit ? 'red' : 'grey'] : a.hit ? [a.crit ? 'Crit' : 'Hit', 'red'] : ['Miss', 'grey'];
     t.line = a.hit ? [shotHitLine(a), 'red'] : [a.choice === 'dodge' ? (a.melee ? 'Evaded' : 'Dodged') : ammoOutcomeText(a, true).replace(/\.$/, ''), 'grey'];
     if (a.gmRolled) t.line = [[t.line[0], 'Rolled by the GM'].filter(Boolean).join(' · '), t.line[1]];
+    if (a.tarotFrom) t.score = /^Wheel/.test(a.note || '') ? 'Went wild' : 'Passed through';
+    if (a.tarotSend && !(rollHost && rollHost.gm)) t.line = ['Waiting on the GM: a new target', 'grey'];
   }
   return t;
 }
@@ -340,6 +342,29 @@ function diceRowHtml(a, part) {
     </div>${part === 'dmg' && a.tarot ? tarotStripHtml(a) : ''}`;
 }
 // ---- Night City Tarot ----
+// Wheel of Fortune / The Star off a ranged attack: the GM sends the shot on (a new target at random or picked on the map;
+// The Star can hit the same one again when there's no one else)
+function tarotSendHtml(a) {
+  const id = escapeHtml(a.id), on = !!(app.aim && app.aim.tarot === a.id), off = app.rollBusy || app.cached ? ' disabled' : '';
+  const b = (cls, how, label, pressed) => `<button type="button" class="${cls} w-full disabled:opacity-[.45] disabled:cursor-not-allowed" data-act="tarot-${how}" onclick="event.stopPropagation(); tarotSend('${id}', '${how}')" onkeydown="event.stopPropagation()"${pressed != null ? ` aria-pressed="${pressed}"` : ''}${off}>${label}</button>`;
+  return `<div class="px-2 pt-2 pb-2 grid grid-cols-2 gap-1.5"${revealAttrs(a.id)}>${a.tarotSend === 'wheel'
+    ? b('btn-red', 'random', 'RANDOM TARGET') + b('btn-dark', 'pick', on ? 'CANCEL' : 'PICK TARGET', on)
+    : b('btn-red', 'pick', on ? 'CANCEL' : 'SECOND TARGET', on) + b('btn-dark', 'same', 'SAME ONE AGAIN')}</div>`;
+}
+async function tarotSend(id, how, token) {
+  const a = shotById[id]; if (!a || !app.bm || app.cached || app.rollBusy) return;
+  if (how === 'pick' && !token) {   // click someone on the map (the original target isn't a new one)
+    if (app.aim) { const was = app.aim.tarot; stopMapAim(); if (was === id) { shotsChanged(); return; } }
+    app.aim = { tarot: id, tokenId: a.attackerToken, index: null, prevTool: app.bm.tool(), area: null, skip: a.targetToken };
+    app.bm.setTool('target'); mapWeaponHost.redraw(); shotsChanged();
+    return;
+  }
+  const data = await rollCardCall('campaign_tarot_send', { p_attack_id: id, p_how: how, p_token: token || null }); if (!data) { shotsChanged(); return; }
+  [data.from, data.attack].forEach(x => { if (x && x.id) { shotById[x.id] = x; shotSeen[x.id] = x.status; } });
+  afterDice(data.attack.id, () => showToast(`${data.attack.target}: ${shotResultText(data.attack)}`));
+  if (rollHost && rollHost.placed) await rollHost.placed({ attack: data.from, attacks: [data.attack] });
+  shotsChanged();
+}
 // Three or more 6s on a single target's damage draw a Major Arcana card instead of a typical Critical Injury (the server
 // draws it and does what can be done on the map). The 6s glow, the card rises face down over the ROLLS list, flips with a
 // glitch, holds to be read, then drops into the ticket as a strip. With Reduce motion it's simply there.
@@ -543,6 +568,7 @@ async function spendTicketLuck(id, side) {
 // the ticket's ROLL buttons: the shooter's own, or the GM's for them
 function rollButtonsHtml(a) {
   const off = app.rollShotBusy || app.cached ? ' disabled' : '';
+  if (a.tarotSend && rollHost && rollHost.gm) return tarotSendHtml(a);
   if (a.myRoll) return `<div class="px-2 pb-2"${revealAttrs(a.id)}><button type="button" class="btn-red w-full" data-act="roll" onclick="rollShot('${escapeHtml(a.id)}')"${off}>${a.status === 'damage' ? `ROLL DAMAGE${a.dmg ? ` · ${escapeHtml(String(a.dmg).toUpperCase())}` : ''}` : 'ROLL ATTACK'}</button></div>`;
   if (a.forThem) return `<div class="px-2 pb-2"${revealAttrs(a.id)}><button type="button" class="btn-dark w-full" data-act="roll" onclick="rollShot('${escapeHtml(a.id)}')"${off}>ROLL FOR THEM</button></div>`;
   return '';
@@ -712,7 +738,7 @@ const Battlemap = (() => {
     if (!d.cells || typeof d.cells !== 'object' || Array.isArray(d.cells)) d.cells = {};
     ['shapes', 'labels', 'tokens'].forEach(k => { if (!Array.isArray(d[k])) d[k] = []; });
     if (!d.playerPos || typeof d.playerPos !== 'object' || Array.isArray(d.playerPos)) d.playerPos = {};
-    ['coverHp', 'coverDmg', 'burning', 'conditions', 'heights', 'playerElev', 'cellZ', 'smoke', 'grapples', 'inHand', 'taken', 'dropped'].forEach(k => { if (!d[k] || typeof d[k] !== 'object' || Array.isArray(d[k])) d[k] = {}; });
+    ['coverHp', 'coverDmg', 'burning', 'conditions', 'heights', 'playerElev', 'cellZ', 'smoke', 'grapples', 'inHand', 'taken', 'dropped', 'empress', 'broken'].forEach(k => { if (!d[k] || typeof d[k] !== 'object' || Array.isArray(d[k])) d[k] = {}; });
     return d;
   }
   function posOf(t, playerPos) {
@@ -1020,7 +1046,16 @@ const Battlemap = (() => {
         if (cd.suppressed) marks.push(['S', 'fill-[#111111]', 'Suppressed: their next move goes to getting into cover']);
         if (grappleHeld(data, t.id)) marks.push(['G', 'fill-[#111111]', 'Grappling']);
         if (grappleHolder(data, t.id)) marks.push(['H', 'fill-[#6b6b75]', 'Held in a Grapple']);
-        if (cd.timed.length) marks.push([String(cd.timed.length), 'fill-netred-crimson', `${cd.timed.map(x => x.name || x.injuryId).join(', ')} (1 minute)`]);
+        const timed = cd.timed.filter(x => x.injuryId !== 'tarot_justice');
+        if (timed.length) marks.push([String(timed.length), 'fill-netred-crimson', `${timed.map(x => x.name || x.injuryId).join(', ')} (1 minute)`]);
+        // Night City Tarot on the map: The Empress's crits waiting on them, Justice, a weapon stuck in someone, one destroyed
+        const emp = empressOn(data, t.id);
+        if (emp) marks.push(['III', 'fill-netred-crimson', `The Empress: ${emp} more hit${emp === 1 ? ' is a Critical Injury' : 's are Critical Injuries'}`]);
+        if (cd.timed.some(x => x.injuryId === 'tarot_justice')) marks.push(['J', 'fill-netred-crimson', 'Justice: −5 to Evasion against melee, no dodging ranged attacks (1 minute)']);
+        const stuck = data.dropped && data.dropped[t.id] && data.dropped[t.id].on === true && data.dropped[t.id].stuck ? data.dropped[t.id] : null;
+        if (stuck) marks.push(['D', 'fill-[#111111]', `${stuck.name || 'Weapon'} stuck in ${stuck.stuck}`]);
+        const broke = brokenOf(data, t.id);
+        if (broke.length) marks.push(['X', 'fill-[#6b6b75]', broke.map(b => `${b.name || 'Weapon'} destroyed`).join(', ')]);
         if (marks.length) {
           const s = Math.max(10, cell * .42), gap = 2, y = p.y * cell + cell - s * .6;
           let x = p.x * cell + cell / 2 - (marks.length * s + (marks.length - 1) * gap) / 2;
@@ -1369,8 +1404,9 @@ function mapWeaponHtml(w, act, none) {
       ${act && modes.length ? `<div class="wpn-tabs mb-2" role="group" aria-label="Firing mode">${modes.map((md, k) =>
         `<button type="button" class="wpn-tab ${k === (w.modeIdx || 0) ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${k === (w.modeIdx || 0)}" onclick="mapWeaponMode('${tid}', ${act.index}, ${k})" ${off || (aiming || waiting ? 'disabled' : '')}>${escapeHtml(md.label || `Mode ${k + 1}`)}</button>`).join('')}</div>` : ''}
       <div class="bm-weapon-stats">${stat('ATK', atk)}${stat(w.auto && w.mult ? `DMG ×${w.mult}` : 'DMG', w.dmg)}${stat('ROF', w.rof)}${w.melee ? stat('REACH', `${w.reach || 2} M`) : stat('MAG', w.mag)}</div>
-      ${act && mapDroppedHere(act) ? `<div class="flex items-center justify-between gap-1.5 mt-2"><span class="text-[11px] font-black uppercase text-netred-crimson">ON THE FLOOR</span>
-        <button type="button" class="btn-outline px-2 py-[3px] text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapCondition('${tid}', 'clear', 'dropped')" ${off}>PICK UP</button></div>` : ''}
+      ${act && mapDroppedHere(act) ? `<div class="flex items-center justify-between gap-1.5 mt-2"><span class="text-[11px] font-black uppercase text-netred-crimson">${mapDroppedHere(act).stuck ? `STUCK IN ${escapeHtml(String(mapDroppedHere(act).stuck).toUpperCase())}` : 'ON THE FLOOR'}</span>
+        <button type="button" class="btn-outline px-2 py-[3px] text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapCondition('${tid}', 'clear', 'dropped')" ${off}>${mapDroppedHere(act).stuck ? 'PULL OUT' : 'PICK UP'}</button></div>` : ''}
+      ${act && mapBrokenHere(act) ? `<div class="mt-2 text-[11px] font-black uppercase text-netred-crimson">DESTROYED</div>` : ''}
       ${act && w.ammo === true && act.choices ? mapAmmoSelectHtml(act, aiming || waiting) : ''}
       ${act && w.melee === 'martial' && Array.isArray(w.moves) && w.moves.length ? mapMoveSelectHtml(w, act, aiming || waiting) : ''}
       ${act && w.melee === 'grab' ? mapGrabActionsHtml(act, off, aiming, waiting) : ''}
@@ -1380,7 +1416,7 @@ function mapWeaponHtml(w, act, none) {
       </div>
       <div class="grid ${w.melee ? 'grid-cols-1' : 'grid-cols-[minmax(0,1fr)_auto]'} gap-1.5 mt-2">
         <div class="flex items-stretch gap-0.5 min-w-0" role="group" aria-label="${w.melee ? 'Attack' : 'Fire'}">
-          <button type="button" class="btn-red flex-1 min-w-0 disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponFire('${tid}', ${act.index})" aria-pressed="${aiming}" ${off || (waiting ? 'disabled' : '')}>${aiming ? 'CANCEL' : waiting ? 'WAITING' : fireLabel}</button>
+          <button type="button" class="btn-red flex-1 min-w-0 disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponFire('${tid}', ${act.index})" aria-pressed="${aiming}" ${off || (waiting || mapBrokenHere(act) ? 'disabled' : '')}>${aiming ? 'CANCEL' : waiting ? 'WAITING' : fireLabel}</button>
         </div>
         ${w.melee ? '' : `<button type="button" class="btn-outline px-3 disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponAmmo('${tid}', ${act.index}, 'reload')" ${off || (aiming ? 'disabled' : '')}>RELOAD</button>`}
       </div>` : ''}
@@ -1389,7 +1425,12 @@ function mapWeaponHtml(w, act, none) {
 // the weapon card showing was knocked out of their hand (an Aimed Shot at it)
 function mapDroppedHere(act) {
   const d = app.bm && app.bm.data(), x = d && d.dropped && d.dropped[act.tokenId];
-  return !!(x && x.on === true && x.i === act.index);
+  return x && x.on === true && x.i === act.index ? x : null;
+}
+// the weapon card showing was destroyed (The Hierophant)
+function mapBrokenHere(act) {
+  const d = app.bm && app.bm.data(), x = d && d.broken && d.broken[`${act.tokenId}|${act.index}`];
+  return !!(x && x.on === true);
 }
 // which ammo is in the magazine; picking one swaps it in and fills up. choices: { loaded, opts: [{ k, label }] }
 function mapAmmoSelectHtml(act, busy) {
@@ -1572,15 +1613,15 @@ function stopMapAim(keepTool) {
   mapWeaponHost.redraw();
 }
 function mapCanTarget(t) {
-  return !!(app.aim && !app.cached && t && t.id !== app.aim.tokenId && (t.kind === 'pc' || t.kind === 'npc'));
+  return !!(app.aim && !app.cached && t && t.id !== app.aim.tokenId && t.id !== app.aim.skip && (t.kind === 'pc' || t.kind === 'npc'));
 }
 // the map's targeting options for Battlemap.create (tokens and cover squares)
 function mapTargetOptions() {
   return {
     canTarget: t => mapCanTarget(t),
-    onTarget: t => { const aim = app.aim; if (!aim || !mapCanTarget(t)) return; stopMapAim(); mapWeaponAmmo(aim.tokenId, aim.index, 'fire', t.id); },
+    onTarget: t => { const aim = app.aim; if (!aim || !mapCanTarget(t)) return; stopMapAim(); if (aim.tarot) tarotSend(aim.tarot, 'pick', t.id); else mapWeaponAmmo(aim.tokenId, aim.index, 'fire', t.id); },
     // cover squares can be shot too (always hit, damage off their HP)
-    canTargetCell: () => !!(app.aim && !app.cached && !app.aim.area && !mapWeaponHost.weapon(app.aim.tokenId, app.aim.index)?.melee),
+    canTargetCell: () => !!(app.aim && !app.cached && !app.aim.area && !app.aim.tarot && !mapWeaponHost.weapon(app.aim.tokenId, app.aim.index)?.melee),
     // an area attack: any square, clicked, fires it (shells face it; an explosive goes off there)
     areaAim: () => !!(app.aim && app.aim.area && !app.cached),
     onTargetArea: p => {
@@ -1928,13 +1969,21 @@ function tokenConditions(d, id) {
 }
 const hasConditions = c => c.prone || c.unconscious || c.suppressed || c.timed.length > 0;
 // the panel's body; opts: { gm, mine } (mine: the viewer's own character). Empty for a player with nothing to show.
+// The Empress's guaranteed crits waiting on a token (from anyone), and the weapons of one The Hierophant destroyed
+function empressOn(d, tokenId) {
+  return Object.values((d && d.empress) || {}).filter(e => e && e.on === true && e.target === tokenId).reduce((n, e) => n + Math.max(0, Number(e.left) || 0), 0);
+}
+function brokenOf(d, tokenId) {
+  return Object.values((d && d.broken) || {}).filter(b => b && b.on === true && b.token === tokenId);
+}
 function conditionsHtml(tokenId, d, opts) {
   const c = tokenConditions(d, tokenId), gm = !!(opts && opts.gm), mine = !!(opts && opts.mine);
   // a Grapple, and a weapon taken in one
   const holding = Battlemap.grappleHeld(d, tokenId), heldBy = Battlemap.grappleHolder(d, tokenId);
   const taken = d && d.taken && d.taken[tokenId] && d.taken[tokenId].on === true ? d.taken[tokenId] : null;
   const dropped = d && d.dropped && d.dropped[tokenId] && d.dropped[tokenId].on === true ? d.dropped[tokenId] : null;
-  const grip = !!(holding || heldBy || taken || dropped);
+  const emp = empressOn(d, tokenId), broke = brokenOf(d, tokenId);
+  const grip = !!(holding || heldBy || taken || dropped || emp || broke.length);
   if (!gm && !hasConditions(c) && !grip) return '';
   const off = app.rollBusy || app.cached ? 'disabled' : '', tid = escapeHtml(tokenId);
   const row = (label, key, opts2) => `<div class="flex items-center justify-between gap-1.5 py-1 border-0 border-b border-solid border-gray-300 last:border-b-0">
@@ -1948,7 +1997,10 @@ function conditionsHtml(tokenId, d, opts) {
     holding ? row('Grappling', 'grapple', { sub: d.grapples[tokenId].shield ? 'human shield' : (d.grapples[tokenId].chokes ? `${d.grapples[tokenId].chokes} choke${d.grapples[tokenId].chokes === 1 ? '' : 's'}` : ''), clear: gm }) : '',
     heldBy ? row('Held in a Grapple', 'grapple', { clear: gm }) : '',
     taken ? row(`${taken.name || 'Weapon'} taken`, 'taken', { clear: gm }) : '',
-    dropped ? row(`${dropped.name || 'Weapon'} dropped`, 'dropped', { sub: 'on the floor', clear: gm || mine }) : '',
+    dropped ? (dropped.stuck ? row(`${dropped.name || 'Weapon'} stuck in ${dropped.stuck}`, 'dropped', { sub: 'disarmed', clear: gm || mine })
+      : row(`${dropped.name || 'Weapon'} dropped`, 'dropped', { sub: 'on the floor', clear: gm || mine })) : '',
+    ...broke.map(b => row(`${b.name || 'Weapon'} destroyed`, `broken:${b.i}`, { sub: 'the Hierophant', clear: gm })),
+    emp ? row('The Empress', 'empress', { red: true, sub: `${emp} more crit${emp === 1 ? '' : 's'}`, clear: gm }) : '',
     ...c.timed.map(x => row(x.name || x.injuryId, x.injuryId, { red: true, sub: '1 min', clear: gm }))
   ].join('');
   if (!gm) return `<div class="grid">${list}</div>`;
@@ -1961,7 +2013,7 @@ function conditionsHtml(tokenId, d, opts) {
 function mapTakeGrip(data) {
   if (!data || !app.bm) return;
   const d = app.bm.data(); let any = false;
-  ['grapples', 'inHand', 'taken', 'dropped'].forEach(k => { if (data[k] && typeof data[k] === 'object') { d[k] = data[k]; any = true; } });
+  ['grapples', 'inHand', 'taken', 'dropped', 'empress', 'broken'].forEach(k => { if (data[k] && typeof data[k] === 'object') { d[k] = data[k]; any = true; } });
   if (any && !app.bm.busy()) app.bm.setData(d);
 }
 async function mapCondition(tokenId, action, key) {
