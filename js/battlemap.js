@@ -232,7 +232,7 @@ function shotTicket(a) {
     t.line = [[a.targetKind === 'place' ? (a.note || '').replace(/\.$/, '') : a.hit || a.area === 'blast' ? 'No one caught' : '', coverHitsText(a)].filter(Boolean).join(' · '), 'grey'];
   } else {
     t.score = a.area === 'blast' && a.defTotal == null ? 'In the blast' : vs(`${defenceWord(a) === 'EVADE' ? 'Evade' : defenceWord(a) === 'DODGE' ? 'Dodge' : defenceWord(a) === 'BLAST' ? 'Blast' : 'DV'} ${a.defTotal}`);
-    t.flag = a.hit ? ['Hit', 'red'] : ['Miss', 'grey'];
+    t.flag = a.hit ? [a.crit ? 'Crit' : 'Hit', 'red'] : ['Miss', 'grey'];
     t.line = a.hit ? [shotHitLine(a), 'red'] : [a.choice === 'dodge' ? (a.melee ? 'Evaded' : 'Dodged') : ammoOutcomeText(a).replace(/\.$/, ''), 'grey'];
     if (a.gmRolled) t.line = [[t.line[0], 'Rolled by the GM'].filter(Boolean).join(' · '), t.line[1]];
   }
@@ -316,12 +316,12 @@ function diceRowHtml(a, part) {
     : part === 'def' ? `${a.grapple ? 'Theirs' : a.melee ? 'Evade' : 'Dodge'} ${(a.defTotal ?? 0) - (Number(d.total) || 0) - (a.defLuck || 0)}`
     : `${a.grapple ? 'Brawling' : a.targetKind === 'move' ? 'Martial arts' : 'Attack'} ${a.atk}`;
   const pass = luckPass[a.id] && Date.now() - luckPass[a.id] < 900 && luck ? ' motion-safe:animate-luck-pass' : '';
-  return `<div class="flex items-center gap-1.5 px-2 py-1.5 border-0 border-t border-solid ${part === 'dmg' ? 'border-gray-300' : 'border-netred-border'}${pass}">
+  return `<div class="flex flex-wrap items-center gap-1.5 px-2 py-1.5 border-0 border-t border-solid ${part === 'dmg' ? 'border-gray-300' : 'border-netred-border'}${pass}">
       <span class="text-[10px] font-black uppercase tracking-[.08em] text-netred-muted">${escapeHtml(label)}</span>
       ${faces.map((f, i) => dieHtml(f, part, i, start)).join('')}
       ${luck ? `<span class="text-[10px] font-black uppercase tracking-[.06em] bg-netred-crimson text-white px-1.5 py-[3px]${pass ? ' motion-safe:animate-die-rise' : ''}">+${luck} Luck</span>` : ''}
-      ${part === 'dmg' && a.crit ? `<span class="text-[10px] font-black uppercase tracking-[.08em] bg-netred-crimson text-white px-1.5 py-[3px]"${revealAttrs(a.id)}>Critical +5</span>` : ''}
-      <span class="ml-auto text-[13px] font-black text-netred-ink"${revealAttrs(a.id, '= …', `= ${total ?? '—'}`)}>${revealText(diceEnd(a.id), '= …', `= ${total ?? '—'}`)}</span>
+      ${part === 'dmg' && a.crit ? `<span class="shrink-0 text-[11px] font-black bg-netred-crimson text-white px-1.5 py-[3px]"${revealAttrs(a.id)}>+5</span>` : ''}
+      <span class="ml-auto shrink-0 whitespace-nowrap text-[13px] font-black text-netred-ink"${revealAttrs(a.id, '= …', `= ${total ?? '—'}`)}>${revealText(diceEnd(a.id), '= …', `= ${total ?? '—'}`)}</span>
     </div>`;
 }
 // spin the dice in the air, land them, and show what waited for them
@@ -1597,13 +1597,13 @@ async function initAct(action, token) {
 }
 
 // ---------- A rolled shot's card: Luck after the roll (the shooter on the attack, the dodger on the dodge), and the
-// GM taking it back (REVERSE: damage off, rounds and Luck back) or out of the list (DELETE) ----------
+// GM's DELETE (it's taken back first: damage off, rounds and Luck back, then it leaves the list) ----------
 function rollCardActions(a) {
   if (!a) return null;
   const rolled = a.status === 'resolved' && a.targetKind !== 'cover' && !volleyRow(a) && !a.grapple;
   const act = { atk: rolled && !!a.iShoot, def: rolled && !!a.iDefend && a.choice === 'dodge',
-                reverse: !!(rollHost && rollHost.gm) && a.status === 'resolved', del: !!(rollHost && rollHost.gm) && a.status !== 'pending' };
-  return act.atk || act.def || act.reverse || act.del ? act : null;
+                del: !!(rollHost && rollHost.gm) && a.status !== 'pending' };
+  return act.atk || act.def || act.del ? act : null;
 }
 let rollCardId = null;
 function openRollCard(id) {
@@ -1619,9 +1619,8 @@ function openRollCard(id) {
     <div id="rollCardTitle" class="flex flex-col gap-0.5">${shotLinesHtml(a)}</div>
     ${act.atk ? luckRow('atk', 'LUCK ON THE ATTACK') : ''}
     ${act.def ? luckRow('def', `LUCK ON THE ${defenceWord(a) === 'EVADE' ? 'EVADE' : 'DODGE'}`) : ''}
-    ${act.reverse || act.del ? `<div class="grid ${act.reverse && act.del ? 'grid-cols-2' : 'grid-cols-1'} gap-2 pt-3 border-0 border-t border-solid border-gray-300">
-      ${act.reverse ? '<button type="button" class="btn-outline w-full" onclick="reverseShot()">REVERSE</button>' : ''}
-      ${act.del ? '<button type="button" class="btn-dark w-full" onclick="deleteShot()">DELETE</button>' : ''}
+    ${act.del ? `<div class="pt-3 border-0 border-t border-solid border-gray-300">
+      <button type="button" class="btn-dark w-full" onclick="deleteShot()">DELETE</button>
     </div>` : ''}
     <div><button type="button" class="btn-outline w-full" onclick="closeRollCard()">CLOSE</button></div>`;
   const card = document.getElementById('rollCard'); card.classList.remove('hidden'); card.classList.add('flex');
@@ -1688,21 +1687,14 @@ async function spendShotLuck(side) {
   if (rollHost && rollHost.attackChanged) await rollHost.attackChanged(b);
   shotsChanged();
 }
-async function reverseShot() {
-  const a = shotById[rollCardId]; if (!a) return;
-  const data = await rollCardCall('campaign_attack_reverse', { p_attack_id: a.id }); if (!data) return;
-  showToast(`Reversed: ${a.attacker} → ${a.target}. Damage, rounds and Luck are back.`);
-  closeRollCard();
-  if (rollHost && rollHost.attackChanged) await rollHost.attackChanged(data.id ? data : a);
-  shotsChanged();
-}
 async function deleteShot() {
   const a = shotById[rollCardId]; if (!a) return;
   closeRollCard();
-  if (rollHost && rollHost.confirm && !(await rollHost.confirm('Delete this roll?', `${a.attacker} → ${a.target} leaves the list. Nothing it did is undone: REVERSE does that.`, 'DELETE'))) return;
+  if (rollHost && rollHost.confirm && !(await rollHost.confirm('Delete this roll?', `${a.attacker} → ${a.target}: what it did is undone (damage off, rounds and Luck back) and it leaves the list.`, 'DELETE'))) return;
   const data = await rollCardCall('campaign_attack_delete', { p_attack_id: a.id }); if (!data) return;
   delete shotById[a.id];
-  showToast('Roll deleted.');
+  showToast('Roll deleted. What it did is undone.');
+  if (rollHost && rollHost.attackChanged) await rollHost.attackChanged(a);   // the HP, armour, Luck and magazines it put back
   shotsChanged();
 }
 

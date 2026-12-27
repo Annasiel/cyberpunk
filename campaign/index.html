@@ -1082,11 +1082,11 @@
       },
       redraw: () => renderMapSide()
     });
-    // Death Saves on the map being shown, and the GM's side of a rolled shot's card (Luck for NPCs, REVERSE, DELETE)
+    // Death Saves on the map being shown, and the GM's side of a rolled shot's card (Luck for NPCs, DELETE)
     setRollHost({
       gm: true,
       confirm: uiConfirm,
-      // Luck or REVERSE changed an NPC's card (HP, armour, Luck, a magazine): fetch it again
+      // Luck or DELETE changed an NPC's card (HP, armour, Luck, a magazine): fetch it again
       attackChanged: async a => {
         const ids = [a.targetKind === 'npc' ? a.targetRef : null, a.shooterRef].filter(Boolean); if (ids.length) await refreshNpcRows(ids);
         if (currentMap()) await refreshMapRow(currentMap().id);   // a fire it started may have gone out
