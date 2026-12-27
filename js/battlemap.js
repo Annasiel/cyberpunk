@@ -54,7 +54,7 @@ function ammoOutcomeText(a) {
   return out.join(' ');
 }
 // an area attack's record of the volley itself (no one caught, or a missed explosive the GM placed): the roll and the cover it hit
-const volleyRow = a => a.targetKind === 'area' || a.targetKind === 'place';
+const volleyRow = a => a.targetKind === 'area' || a.targetKind === 'place' || a.targetKind === 'move';
 function coverHitsText(a) {
   const hits = a.coverHits && typeof a.coverHits === 'object' ? Object.values(a.coverHits) : [];
   if (!hits.length) return '';
@@ -70,6 +70,7 @@ function suppressText(a) {
 }
 function volleyText(a) {
   if (a.area === 'suppress') return suppressText(a);
+  if (a.targetKind === 'move') return `${a.target}: ${a.atkTotal}${a.dv == null ? ', against their roll' : ` vs DV ${a.dv}, ${a.hit ? 'success' : 'failed'}`}.`;
   const vs = `${a.atkTotal} vs DV ${a.dv ?? 13}`;
   const where = a.targetKind === 'place' ? (a.note || '') : a.hit || a.area === 'blast' ? 'No one was caught in it.' : '';
   return [`${a.hit ? 'On target' : 'Miss'}: ${vs}.`, where, coverHitsText(a) ? `${coverHitsText(a)}.` : ''].filter(Boolean).join(' ');
@@ -107,7 +108,8 @@ function shotDamageHtml(a) {
     : a.hpBefore != null
     ? `${a.loc === 'head' ? 'HEAD ' : ''}SP ${a.spBefore}${halvesSp(a) ? ` (½ = ${Math.ceil(a.spBefore / 2)})` : ''} → ${a.spAfter} · HP ${a.hpBefore} → ${a.hpAfter}${a.loc === 'head' ? ' (×2)' : ''}`
     : `${a.through} to HP`;
-  return `<div class="text-[11px] text-netred-muted">DMG ${roll}${a.crit ? ` · <b class="text-netred-crimson">CRIT${a.critName ? ` ${escapeHtml(a.critName.toUpperCase())}` : ''} +5</b>` : ''}</div>
+  // a Critical Injury: from the dice, or the one a Martial Arts strike move adds
+  return `<div class="text-[11px] text-netred-muted">DMG ${roll}${a.crit ? ` · <b class="text-netred-crimson">CRIT${a.critName ? ` ${escapeHtml(a.critName.toUpperCase())}` : ''} +5</b>` : a.move && a.critName ? ` · <b class="text-netred-crimson">${escapeHtml(a.critName.toUpperCase())} +5</b>` : ''}</div>
     ${through ? `<div class="text-[11px] text-netred-ink">${shield}</div>` : ''}<div class="text-[11px] text-netred-ink">${after}</div>`;
 }
 // what the shooter hears once it's rolled: what it cost, then the result (or why it fell through)
@@ -136,7 +138,7 @@ function shotItemHtml(a) {
 // a shot, a line at a time: who at whom, the weapon, the result, the attack roll, the defence roll, the damage, what it did
 function shotLinesHtml(a) {
   const head = `<div class="text-[12px] text-netred-ink"><b>${escapeHtml(a.attacker)}</b> → <b>${escapeHtml(a.target)}</b></div>
-    <div class="text-[11px] text-netred-muted">${escapeHtml(a.weapon)}${a.dmg ? ` · ${escapeHtml(a.dmg)}` : ''}${a.auto ? ` · AUTOFIRE ×${a.autoMult || 3}` : ''}${a.melee ? ` · ${MELEE_LABELS[a.melee] || 'MELEE'}` : ''}${a.area ? ` · ${a.area === 'shell' ? 'SHELLS' : a.area === 'suppress' ? 'SUPPRESSIVE FIRE' : 'BLAST'}` : ''}${a.ammo && a.ammo !== 'Basic' ? ` · ${escapeHtml(a.ammo.toUpperCase())}` : ''}${a.loc === 'head' ? ' · <b class="text-netred-crimson">HEAD</b>' : ''}</div>`;
+    <div class="text-[11px] text-netred-muted">${escapeHtml(a.weapon)}${a.dmg ? ` · ${escapeHtml(a.dmg)}` : ''}${a.auto ? ` · AUTOFIRE ×${a.autoMult || 3}` : ''}${a.melee ? ` · ${MELEE_LABELS[a.melee] || 'MELEE'}` : ''}${a.area ? ` · ${a.area === 'shell' ? 'SHELLS' : a.area === 'suppress' ? 'SUPPRESSIVE FIRE' : 'BLAST'}` : ''}${a.ammo && a.ammo !== 'Basic' ? ` · ${escapeHtml(a.ammo.toUpperCase())}` : ''}${a.move && a.targetKind !== 'move' ? ` · <b class="text-netred-crimson">${escapeHtml(String(a.move.name).toUpperCase())}</b>` : ''}${a.loc === 'head' ? ' · <b class="text-netred-crimson">HEAD</b>' : ''}</div>`;
   const res = a.status === 'reversed'
     ? `<div class="text-[12px] font-black uppercase text-netred-muted">REVERSED</div>
        <div class="text-[11px] text-netred-muted">WAS ${a.hit ? 'A HIT' : 'A MISS'}: ${a.atkTotal ?? '—'} vs ${defenceWord(a)} ${a.defTotal ?? '—'}</div>`
@@ -148,6 +150,10 @@ function shotLinesHtml(a) {
     ? `<div class="text-[12px] font-black uppercase text-netred-muted">MISS <span class="font-bold">${a.atkTotal} vs DV ${a.dv} · THE GM PLACES IT</span></div>`
     : a.status !== 'resolved'
     ? `<div class="text-[11px] font-black uppercase tracking-wider text-netred-muted">${a.mine ? 'Your call' : 'Waiting'}</div>`
+    : a.targetKind === 'move'
+    ? `<div class="text-[12px] font-black uppercase ${a.hit ? 'text-netred-crimson' : 'text-netred-muted'}">${a.dv == null ? `${a.atkTotal} <span class="font-bold">VS THEIR ROLL</span>` : `${a.hit ? 'SUCCESS' : 'FAILED'} <span class="font-bold">${a.atkTotal} vs DV ${a.dv}</span>`}</div>
+       <div class="text-[11px] text-netred-muted">${escapeHtml(a.weapon)} ${a.atk} + ${shotDice(a.atkDice)}</div>${a.move && a.move.effect ? `
+       <div class="text-[11px] text-netred-muted">${escapeHtml(a.move.effect)}</div>` : ''}`
     : a.area === 'suppress'
     ? `<div class="text-[12px] font-black uppercase ${a.hit ? 'text-netred-crimson' : 'text-netred-muted'}">${(a.suppress || []).length ? `${(a.suppress || []).filter(r => r.suppressed).length} OF ${(a.suppress || []).length} SUPPRESSED` : 'NO ONE IN RANGE'}</div>
        <div class="text-[11px] text-netred-muted">ATK ${a.atk} + ${shotDice(a.atkDice)} = ${a.atkTotal}</div>${(a.suppress || []).map(r => `
@@ -870,9 +876,12 @@ function mapWeaponHtml(w, act, none) {
   const ld = cardLoaded(w, act), loadedType = ld.type;
   // no head shots: Explosive ammo, and area attacks (shells, grenades, rockets)
   const noAim = !!(loadedType && window.CPCombat.ammoInfo(loadedType)?.rules.noAimed) || !!mapAreaKind(ld);
-  const canAim = !w.auto && mapHasDamage(w) && !noAim;
-  const head = !!(act && app.aimHead && canAim);
-  const atk = head ? (n => `${n >= 0 ? '+' : ''}${n}`)((parseInt(w.atk, 10) || 0) - 8) : w.atk;
+  const mv = act ? mapPickedMove(act.tokenId, act.index, w) : null;
+  // a Special Move: a strike may go at the head (Bone Breaking, Pressure Point) or always does (Knockout Punch); a rolled move never
+  const canAim = mv ? !!mv.canHead : !w.auto && mapHasDamage(w) && !noAim;
+  const head = !!(act && ((mv && mv.head) || (app.aimHead && canAim)));
+  const atk = head ? (n => `${n >= 0 ? '+' : ''}${n}`)((parseInt(w.atk, 10) || 0) - (mv && mv.headAtk ? mv.headAtk : 8)) : w.atk;
+  const fireLabel = mv && !mv.strike ? 'ROLL MOVE' : w.melee ? 'ATTACK' : 'FIRE';
   return `<div class="bm-weapon">
       <div class="bm-weapon-name">${escapeHtml(w.name || 'Weapon')}${w.mode && !(act && modes.length) ? ` <em>${escapeHtml(w.mode)}</em>` : ''}</div>
       ${w.skill ? `<div class="bm-weapon-skill">${escapeHtml(w.skill)}</div>` : ''}
@@ -880,15 +889,16 @@ function mapWeaponHtml(w, act, none) {
         `<button type="button" class="wpn-tab ${k === (w.modeIdx || 0) ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${k === (w.modeIdx || 0)}" onclick="mapWeaponMode('${tid}', ${act.index}, ${k})" ${off || (aiming || waiting ? 'disabled' : '')}>${escapeHtml(md.label || `Mode ${k + 1}`)}</button>`).join('')}</div>` : ''}
       <div class="bm-weapon-stats">${stat('ATK', atk)}${stat(w.auto && w.mult ? `DMG ×${w.mult}` : 'DMG', w.dmg)}${stat('ROF', w.rof)}${w.melee ? stat('REACH', `${w.reach || 2} M`) : stat('MAG', w.mag)}</div>
       ${act && w.ammo === true && act.choices ? mapAmmoSelectHtml(act, aiming || waiting) : ''}
+      ${act && w.melee === 'martial' && Array.isArray(w.moves) && w.moves.length ? mapMoveSelectHtml(w, act, aiming || waiting) : ''}
       ${act && (w.ammo === true || w.melee) ? `<div class="grid ${w.melee ? 'grid-cols-1' : 'grid-cols-[minmax(0,1fr)_auto]'} gap-1.5 mt-2">
         <!-- FIRE with its HEAD switch attached: one control, the switch on the left, FIRE's cut corner closing it off -->
         <div class="flex items-stretch gap-0.5 min-w-0" role="group" aria-label="${w.melee ? 'Attack' : 'Fire'}">
           <button type="button" role="switch" aria-checked="${head}" onclick="toggleAimHead()"
             class="wpn-tab ${head ? 'btn-red' : 'btn-outline'} flex shrink-0 items-center gap-1.5 px-2 text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed"
-            title="Aimed shot at the head: −8 to hit, damage through the armour doubled" ${canAim && !off && !waiting && !aiming ? '' : 'disabled'}>
+            title="Aimed shot at the head: −8 to hit, damage through the armour doubled" ${canAim && !(mv && mv.head) && !off && !waiting && !aiming ? '' : 'disabled'}>
             <span class="block w-2.5 h-2.5 border-[1.5px] border-solid border-current ${head ? 'bg-white' : ''}" aria-hidden="true"></span>HEAD
           </button>
-          <button type="button" class="btn-red flex-1 min-w-0 disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponFire('${tid}', ${act.index})" aria-pressed="${aiming}" ${off || (waiting ? 'disabled' : '')}>${aiming ? 'CANCEL' : waiting ? 'WAITING' : w.melee ? 'ATTACK' : 'FIRE'}</button>
+          <button type="button" class="btn-red flex-1 min-w-0 disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponFire('${tid}', ${act.index})" aria-pressed="${aiming}" ${off || (waiting ? 'disabled' : '')}>${aiming ? 'CANCEL' : waiting ? 'WAITING' : fireLabel}</button>
         </div>
         ${w.melee ? '' : `<button type="button" class="btn-outline px-3 disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponAmmo('${tid}', ${act.index}, 'reload')" ${off || (aiming ? 'disabled' : '')}>RELOAD</button>`}
       </div>` : ''}
@@ -922,6 +932,26 @@ function mapToolButtonHtml(key, label, on, onclick) {
 //   waitingFor(shot)              who a pending shot waits on, for the toast
 let mapWeaponHost = null;
 function setMapWeaponHost(host) { mapWeaponHost = host; }
+// Martial Arts Special Moves: the one picked on a weapon card (by token and weapon), or null for an ordinary attack
+const mapMoves = {};
+function mapPickedMove(tokenId, index, w) {
+  const name = mapMoves[`${tokenId}:${index}`];
+  return name && w && Array.isArray(w.moves) ? w.moves.find(m => m.name === name) || null : null;
+}
+function mapPickMove(tokenId, index, name) {
+  if (name) mapMoves[`${tokenId}:${index}`] = name; else delete mapMoves[`${tokenId}:${index}`];
+  app.aimHead = false;
+  if (app.aim) stopMapAim(); else mapWeaponHost.redraw();
+}
+function mapMoveSelectHtml(w, act, busy) {
+  const mv = mapPickedMove(act.tokenId, act.index, w), off = app.cached || app.ammoBusy || busy;
+  return `<label class="f-field mt-2"><span class="f-label">Special move</span><select class="field-input" aria-label="Special move" onchange="mapPickMove('${escapeHtml(act.tokenId)}', ${act.index}, this.value)" ${off ? 'disabled' : ''}>
+      <option value="" ${mv ? '' : 'selected'}>None: a Martial Arts Attack</option>
+      ${w.moves.map(m => `<option value="${escapeHtml(m.name)}" ${mv && mv.name === m.name ? 'selected' : ''}>${escapeHtml(m.name)}${m.strike ? ' · strike' : m.dv != null ? ` · DV ${m.dv}` : ''}</option>`).join('')}
+    </select></label>${mv ? `
+    <div class="mt-1.5 text-[11px] leading-snug text-netred-muted"><b class="text-netred-ink">NEEDS</b> ${escapeHtml(mv.req)}</div>
+    <div class="mt-1 text-[11px] leading-snug text-netred-muted"><b class="text-netred-ink">DOES</b> ${escapeHtml(mv.effect)}</div>` : ''}`;
+}
 const mapHasDamage = w => /\d+\s*d\s*\d+/i.test(String(w && w.dmg || ''));
 // an Autofire weapon's Suppressive mode (the server's is_suppressive): Autofire skill, no damage
 const mapIsSuppressive = w => !!w && !w.melee && !w.auto && String(w.skill || '').trim().toLowerCase() === 'autofire' && !mapHasDamage(w);
@@ -931,6 +961,9 @@ function mapWeaponFire(tokenId, index) {
   if (app.aim) { stopMapAim(); return; }
   const w = mapWeaponHost.weapon(tokenId, index); if (!w) return;
   if (/^0\//.test(String(w.mag || ''))) { showToast('Magazine empty. Reload first.', true); return; }
+  // a Special Move that isn't a strike: rolled now, no target
+  const mv = mapPickedMove(tokenId, index, w);
+  if (mv && !mv.strike) { mapWeaponAmmo(tokenId, index, 'fire', `move:${mv.name}`); return; }
   // Suppressive Fire: everyone in range rolls to hold their ground (the server finds who); any other mode with no damage: spend the rounds
   if (mapIsSuppressive(w)) { mapWeaponAmmo(tokenId, index, 'fire', 'suppress'); return; }
   if (!mapHasDamage(w)) { mapWeaponAmmo(tokenId, index, 'fire', null); return; }
@@ -992,7 +1025,7 @@ function aimRangeText(e) {
   }
   const blk = Battlemap.losBlock(data, fe, te);
   if (blk) return blocked(blk);
-  if (w.melee) return m <= (w.reach || 2) ? `${m} M${updown} · IN REACH` : `${m} M${updown} · OUT OF REACH`;
+  if (w.melee) { const mv = mapPickedMove(aim.tokenId, aim.index, w), reach = (mv && mv.reach) || w.reach || 2; return m <= reach ? `${m} M${updown} · IN REACH` : `${m} M${updown} · OUT OF REACH`; }
   const C = window.CPCombat;
   if (w.auto ? !w.autoType : !w.table) return `${m} M${updown} · NO RANGE TABLE`;
   const dv = w.auto ? C.autofireDv(w.autoType, m) : C.singleDv(w.table, m);
@@ -1045,11 +1078,15 @@ function mapWeaponMode(tokenId, index, k) {
 async function mapWeaponAmmo(tokenId, index, action, target, ammo, mode) {
   if (app.cached || app.ammoBusy) return;
   const w = mapWeaponHost.weapon(tokenId, index); if (!w) return;
+  // at a character or NPC: a Martial Arts strike move ('move:<name>', '|head' aimed at the head), else HEAD for an aimed shot
+  const atToken = target && target !== 'suppress' && !/^(cell|area|blast|move):/.test(String(target));
+  const mv = atToken ? mapPickedMove(tokenId, index, w) : null;
+  const aimFor = () => !atToken ? null : mv && mv.strike ? `move:${mv.name}${app.aimHead && mv.canHead ? '|head' : ''}` : app.aimHead && !w.auto ? 'head' : null;
   app.ammoBusy = true; mapWeaponHost.redraw();
   let data = null, error = null;
   try {
     ({ data, error } = await mapWeaponHost.call(tokenId, index, { p_action: action, p_target: target || null,
-      p_aim: target && target !== 'suppress' && !/^(cell|area|blast):/.test(String(target)) && app.aimHead && !w.auto ? 'head' : null,
+      p_aim: aimFor(),
       p_ammo: ammo || null, p_mode: Number.isInteger(mode) ? mode : null }));
   } catch (e) { error = { message: String(e?.message || e) }; }
   app.ammoBusy = false;
@@ -1058,6 +1095,7 @@ async function mapWeaponAmmo(tokenId, index, action, target, ammo, mode) {
   const shot = data.attack || null;
   (Array.isArray(data.attacks) ? data.attacks : []).forEach(a => { shotSeen[a.id] = a.status; });
   if (shot) { shotSeen[shot.id] = shot.status; app.aimHead = false; }   // an aimed shot is one shot: HEAD switches off
+  if (shot && shot.move) delete mapMoves[`${tokenId}:${index}`];   // and a Special Move is used once
   await mapWeaponHost.done(tokenId, index, data);
   // Suppressive Fire: the Suppressed marks it gave
   if (shot && shot.area === 'suppress' && data.conditions && rollHost && rollHost.conditionsChanged) {
