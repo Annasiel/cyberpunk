@@ -5334,6 +5334,7 @@
       const totalHl = Math.max(0, cw.totalHl + (Number(state.manualHlOffset) || 0) + getDrugHlTotal());
       const baseMaxHum = baseEmp * 10;
       const currentHum = Math.max(0, Math.min(maxHum, baseMaxHum - totalHl));
+      const humanityRaw = Math.min(maxHum, baseMaxHum - totalHl);   // can go below 0 (shown as 0): PanzerFaust moves need it
       const effectiveEmp = Math.max(0, (maxHum === 0 ? 0 : Math.floor(currentHum / 10)) + (drugs.statMods.EMP || 0));
 
       const currHp = Number(state.currentHp) || 0;
@@ -5490,6 +5491,7 @@
         maxHum,
         totalHl,
         currentHum,
+        humanityRaw,
         effectiveStats,
         statBreakdowns,
         cwBodyOverridden,
@@ -5970,6 +5972,19 @@
             .map(([name, id]) => [name, Number.parseInt(document.getElementById(`skillBase_${id}`)?.textContent || '', 10) || 0])),
           // Smart ammo's second try needs a Targeting Scope in the cybereyes
           targetingScope: [...document.querySelectorAll('.cyberware-block .cw-select')].some(sel => sel.value && (findCustomCwByName(sel.value)?.baselineName || sel.value) === 'Targeting Scope'),
+          // what the map checks of a Martial Arts Special Move's requirement: STATs, a few skill levels, Combat Awareness, Humanity, FBC
+          reqs: {
+            stats: d.effectiveStats,
+            skills: Object.fromEntries(getAllSkillsCatalog().filter(sk => sk.id === 'melee_weapon' || sk.id === 'handgun' || meleeKind(sk.id) === 'martial').map(sk => {
+              const raw = Number(state.skills?.[sk.id]) || 0, chip = (d.installedSkillChips || []).some(c => c.skillId === sk.id);
+              return [sk.name.toLowerCase(), chip ? Math.max(raw, 3) : raw];
+            })),
+            // weapon skill bases (a weapon taken in a Grab gets its map ATK from these until the sheet recalculates)
+            bases: Object.fromEntries(['handgun', 'shoulder_arms', 'heavy_weapons', 'archery', 'melee_weapon', 'autofire'].map(id => [id.replace(/_/g, ' '), Number.parseInt(document.getElementById(`skillBase_${id}`)?.textContent || '', 10) || 0])),
+            ca: getHighestRoleRank('Solo'),
+            humanity: Number.isFinite(d.humanityRaw) ? d.humanityRaw : null,
+            fbc: !!state.isFbc
+          },
           // Low Light/IR/UV in the cybereyes, or in equipped Smart Glasses or lenses: smoke doesn't hurt this character's attacks
           lowLight: [...document.querySelectorAll('.cyberware-block .cw-select')].some(sel => sel.value && (findCustomCwByName(sel.value)?.baselineName || sel.value) === 'Low Light/IR/UV')
             || (Array.isArray(state.cybergear) ? state.cybergear : []).some(e => e && e.equipped
