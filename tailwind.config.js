@@ -17,7 +17,7 @@ module.exports = {
         'die-rise': { '0%': { transform: 'none', opacity: '0' }, '100%': { transform: 'none', opacity: '1' } },
         'luck-pass': { '0%': { backgroundColor: 'rgb(var(--c-tint))', boxShadow: 'inset 0 0 0 2px #b20000' }, '100%': { backgroundColor: 'transparent', boxShadow: 'inset 0 0 0 0 #b20000' } },
         // Night City Tarot: the three 6s glow, the card rises face down, flips with a glitch and a scan line, then drops into the ticket
-        'tarot-six': { '0%': { transform: 'translateY(0) scale(1)', boxShadow: '0 0 0 0 rgba(178, 0, 0, 0)'}, '100%': {transform: 'translateY(-3px) scale(1.03)', boxShadow: '0 6px 14px -4px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(178, 0, 0, 0.5)'} },
+        'tarot-six': { '0%': { transform: 'translateY(0) scale(1)', boxShadow: '0 0 0 0 rgba(178, 0, 0, 0)'}, '100%': {transform: 'translateY(-1px) scale(1.03)', boxShadow: '0 6px 14px -4px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(178, 0, 0, 0.5)'} },
         'tarot-rise': { '0%': { transform: 'translateY(140px) scale(.55) rotate(-8deg)', opacity: '0' }, '60%': { opacity: '1' }, '100%': { transform: 'translateY(0) scale(1) rotate(0)', opacity: '1' } },
         'tarot-flip-out': { '0%': { transform: 'rotateY(0)' }, '100%': { transform: 'rotateY(90deg)' } },
         'tarot-flip-in': { '0%': { transform: 'rotateY(-90deg)' }, '100%': { transform: 'rotateY(0)' } },
