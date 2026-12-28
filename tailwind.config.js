@@ -17,12 +17,10 @@ module.exports = {
         'die-rise': { '0%': { transform: 'none', opacity: '0' }, '100%': { transform: 'none', opacity: '1' } },
         'luck-pass': { '0%': { backgroundColor: 'rgb(var(--c-tint))', boxShadow: 'inset 0 0 0 2px #b20000' }, '100%': { backgroundColor: 'transparent', boxShadow: 'inset 0 0 0 0 #b20000' } },
         // Night City Tarot: the three 6s glow, the card rises face down, flips with a glitch and a scan line, then drops into the ticket
-        'tarot-six': { '0%, 100%': { boxShadow: '0 0 0 0 rgba(178,0,0,0)' }, '50%': { boxShadow: '0 0 0 4px rgba(178,0,0,.45), 0 0 14px 2px rgba(255,40,40,.7)' } },
+        //'tarot-six': { '0%, 100%': { boxShadow: '0 0 0 0 rgba(178,0,0,0)' }, '50%': { boxShadow: '0 0 0 4px rgba(178,0,0,.45), 0 0 14px 2px rgba(255,40,40,.7)' } },
         'tarot-rise': { '0%': { transform: 'translateY(140px) scale(.55) rotate(-8deg)', opacity: '0' }, '60%': { opacity: '1' }, '100%': { transform: 'translateY(0) scale(1) rotate(0)', opacity: '1' } },
         'tarot-flip-out': { '0%': { transform: 'rotateY(0)' }, '100%': { transform: 'rotateY(90deg)' } },
         'tarot-flip-in': { '0%': { transform: 'rotateY(-90deg)' }, '100%': { transform: 'rotateY(0)' } },
-        'tarot-glitch': { '0%, 100%': { clipPath: 'inset(0 0 0 0)', transform: 'translateX(0)' }, '20%': { clipPath: 'inset(12% 0 64% 0)', transform: 'translateX(-6px)' }, '40%': { clipPath: 'inset(58% 0 18% 0)', transform: 'translateX(5px)' },
-          '60%': { clipPath: 'inset(30% 0 44% 0)', transform: 'translateX(-3px)' }, '80%': { clipPath: 'inset(80% 0 4% 0)', transform: 'translateX(4px)' } },
         'tarot-scan': { '0%': { top: '-20%' }, '100%': { top: '120%' } },
         'tarot-settle': { '0%': { transform: 'translateY(0) scale(1)', opacity: '1' }, '100%': { transform: 'translateY(40px) scale(.3)', opacity: '0' } },
         'tarot-fade': { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
@@ -40,8 +38,7 @@ module.exports = {
         'die-rise': 'none',
         'die-tumble': 'none',
         'die-stamp': 'die-rise 120ms linear forwards',
-        'tarot-six': 'tarot-six 450ms ease-in-out infinite', 'tarot-rise': 'tarot-rise 650ms cubic-bezier(.2,.8,.3,1) forwards', 'tarot-flip-out': 'tarot-flip-out 350ms cubic-bezier(.5,0,1,1) forwards', 'tarot-flip-in': 'tarot-flip-in 350ms cubic-bezier(0,0,.3,1) forwards',
-        'tarot-glitch': 'tarot-glitch 420ms steps(1) 2', 'tarot-scan': 'tarot-scan 900ms linear forwards', 'tarot-settle': 'tarot-settle 400ms ease-in forwards', 'tarot-fade': 'tarot-fade 250ms ease-out',
+        //'tarot-six': 'tarot-six 450ms ease-in-out infinite', 'tarot-rise': 'tarot-rise 650ms cubic-bezier(.2,.8,.3,1) forwards', 'tarot-flip-out': 'tarot-flip-out 350ms cubic-bezier(.5,0,1,1) forwards', 'tarot-flip-in': 'tarot-flip-in 350ms cubic-bezier(0,0,.3,1) forwards',
         // timing comes from each element (--t how long, --d when, counted from the attack: negative once it's under way)
         'fx-draw': 'fx-draw var(--t,180ms) linear var(--d,0ms) forwards', 'fx-inout': 'fx-inout var(--t,800ms) linear var(--d,0ms) forwards',
         'fx-lock': 'fx-lock var(--t,700ms) cubic-bezier(.2,.8,.3,1) var(--d,0ms) forwards', 'fx-pulse': 'fx-pulse var(--t,160ms) var(--e,linear) var(--d,0ms) forwards',
