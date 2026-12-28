@@ -17,7 +17,7 @@ module.exports = {
         'die-rise': { '0%': { transform: 'none', opacity: '0' }, '100%': { transform: 'none', opacity: '1' } },
         'luck-pass': { '0%': { backgroundColor: 'rgb(var(--c-tint))', boxShadow: 'inset 0 0 0 2px #b20000' }, '100%': { backgroundColor: 'transparent', boxShadow: 'inset 0 0 0 0 #b20000' } },
         // Night City Tarot: the three 6s glow, the card rises face down, flips with a glitch and a scan line, then drops into the ticket
-        'tarot-six': { '0%': {boxShadow: '0 0 0 0 rgba(178, 0, 0, 0)'}, '100%': {boxShadow: '0 0 0 2px rgba(178, 0, 0, 0.9)'} },
+        'tarot-six': { '0%': { transform: 'translateY(0) scale(1)', boxShadow: '0 0 0 0 rgba(178, 0, 0, 0)'}, '100%': {transform: 'translateY(-3px) scale(1.03)', boxShadow: '0 6px 14px -4px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(178, 0, 0, 0.5)'} },
         'tarot-rise': { '0%': { transform: 'translateY(140px) scale(.55) rotate(-8deg)', opacity: '0' }, '60%': { opacity: '1' }, '100%': { transform: 'translateY(0) scale(1) rotate(0)', opacity: '1' } },
         'tarot-flip-out': { '0%': { transform: 'rotateY(0)' }, '100%': { transform: 'rotateY(90deg)' } },
         'tarot-flip-in': { '0%': { transform: 'rotateY(-90deg)' }, '100%': { transform: 'rotateY(0)' } },
@@ -37,8 +37,8 @@ module.exports = {
       animation: {
         'die-tumble': 'none',
         'die-rise': 'none',
-        'die-stamp': 'die-rise 120ms linear forwards',
-        'tarot-six': 'tarot-six 900ms',
+        'die-stamp': 'die-rise 120ms linear forwards','tarot-six': 'tarot-six 0.25s ease-out forwards',
+        //'tarot-six': 'tarot-six 900ms',
         'tarot-rise': 'tarot-rise 650ms cubic-bezier(.2,.8,.3,1) forwards', 'tarot-flip-out': 'tarot-flip-out 350ms cubic-bezier(.5,0,1,1) forwards', 'tarot-flip-in': 'tarot-flip-in 350ms cubic-bezier(0,0,.3,1) forwards',
         'tarot-scan': 'tarot-scan 900ms linear forwards', 'tarot-settle': 'tarot-settle 400ms ease-in forwards', 'tarot-fade': 'tarot-fade 250ms ease-out',
         // timing comes from each element (--t how long, --d when, counted from the attack: negative once it's under way)
