@@ -1330,7 +1330,7 @@
       m.data.tokens.push(t);
       scheduleSave(m);
       app.bm.setData(m.data);
-      app.bm.select({ type: 'token', id: t.id });
+      renderMapSide();   // a new token is left unselected
     }
     async function newMap() {
       const name = String(await uiPrompt('NEW MAP', 'Map name', '', 'CREATE') || '').trim();
