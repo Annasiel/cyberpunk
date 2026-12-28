@@ -17,60 +17,53 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
   <!-- open the database connection while the page is still loading -->
   <link rel="preconnect" href="https://uqunjccerypqfycyctjr.supabase.co" crossorigin />
-  <!-- Tailwind base reset, then the site CSS, then Tailwind utilities (utilities always win); built by GitHub Actions -->
-  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/tailwind-base.css" />
-  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/styles.css" />
-  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/dark-mode.css" />
-  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/tailwind-utilities.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/ui.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/home.css" />
 </head>
-<body class="page-home blueprint-canvas">
-  <div class="home-wrap">
-    <header class="sheet-topbar">
+<body>
+  <div class="home">
+    <header class="topbar">
       <div class="status-bar">
         <div class="status-id">
-          <span class="status-id-text">
-            <span class="status-handle">Cyberpunk RED</span>
-            <span id="who" class="status-roles">Home</span>
-          </span>
+          <h1 class="status-title">Cyberpunk RED</h1>
+          <span class="status-sub">Home</span>
         </div>
         <div id="homeTiles" class="status-stats" hidden>
-          <span class="status-tile"><span class="st-label">CHARACTERS</span><span class="st-val"><b id="tileChars">0</b></span></span>
-          <span class="status-tile"><span class="st-label">NETS</span><span class="st-val"><b id="tileArchs">0</b></span></span>
-          <span class="status-tile is-key"><span class="st-label">CAMPAIGNS</span><span class="st-val"><b id="tileCamps">0</b></span></span>
+          <span class="status-tile"><b id="tileChars">0</b><span>Characters</span></span>
+          <span class="status-tile"><b id="tileArchs">0</b><span>Nets</span></span>
+          <span class="status-tile"><b id="tileCamps">0</b><span>Campaigns</span></span>
         </div>
       </div>
-      <nav class="sheet-tabs-desktop" aria-label="Home">
-          <div class="tab-actions">
-            <button type="button" id="themeToggle" class="sheet-tab tab-action theme-toggle" onclick="toggleTheme()" aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="tt-icon" aria-hidden="true">☾</span></button>
-            <button type="button" id="signOutBtn" class="sheet-tab tab-action hidden" onclick="signOut()">Sign out</button>
-          </div>
+      <nav class="nav" aria-label="Home">
+        <button type="button" id="themeToggle" class="nav-btn" onclick="toggleTheme()" aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="nav-icon" aria-hidden="true">☾</span></button>
+        <button type="button" id="signOutBtn" class="nav-btn nav-grow" onclick="signOut()" hidden>Sign out</button>
       </nav>
     </header>
 
-    <section id="authBox" class="cp-auth hidden" aria-labelledby="authTitle">
-        <div class="cp-auth-bar"><h2 id="authTitle">Sign in</h2></div>
-        <form class="cp-auth-form" onsubmit="event.preventDefault(); signIn();">
-          <div><label class="cp-auth-label" for="authEmail">Email</label><input class="cp-auth-input" id="authEmail" type="email" autocomplete="email" /></div>
-          <div><label class="cp-auth-label" for="authPassword">Password</label><input class="cp-auth-input" id="authPassword" type="password" autocomplete="current-password" /></div>
-          <p id="authMsg" class="cp-auth-msg"></p>
-          <div class="cp-auth-actions">
-            <button type="button" class="cp-auth-btn cp-auth-line" onclick="signUp()">Create account</button>
-            <button type="submit" class="cp-auth-btn cp-auth-red">Sign in</button>
-          </div>
-        </form>
-      </section>
+    <section id="authBox" class="panel signin" aria-labelledby="authTitle" hidden>
+      <div class="panel-bar"><h2 id="authTitle">Sign in</h2></div>
+      <form onsubmit="event.preventDefault(); signIn();">
+        <div class="field"><label class="label" for="authEmail">Email</label><input class="input" id="authEmail" type="email" autocomplete="email" /></div>
+        <div class="field"><label class="label" for="authPassword">Password</label><input class="input" id="authPassword" type="password" autocomplete="current-password" /></div>
+        <p id="authMsg" class="signin-msg"></p>
+        <div class="signin-actions">
+          <button type="button" class="btn btn-grey" onclick="signUp()">Create account</button>
+          <button type="submit" class="btn btn-red">Sign in</button>
+        </div>
+      </form>
+    </section>
 
-    <div id="listsBox" class="lists is-out">
-      <section class="red-box" aria-labelledby="charsTitle">
-        <div class="section-bar"><div class="section-bar-title"><span id="charsTitle">Characters</span></div><div class="section-bar-meta"><a class="bar-btn" id="newSheet" href="sheet/?new=1">+ New</a><span id="charsCount" class="count">0</span></div></div>
+    <div id="listsBox" class="lists" hidden>
+      <section class="panel" aria-labelledby="charsTitle">
+        <div class="panel-bar"><h2 id="charsTitle">Characters</h2><div class="panel-actions"><a class="btn btn-black" id="newSheet" href="sheet/?new=1">+ New</a></div></div>
         <div id="charsBody"><p class="note">Loading…</p></div>
       </section>
-      <section class="red-box" aria-labelledby="archsTitle">
-        <div class="section-bar"><div class="section-bar-title"><span id="archsTitle">NET Architectures</span></div><div class="section-bar-meta"><a class="bar-btn" id="newArch" href="netarch/">+ New</a><span id="archsCount" class="count">0</span></div></div>
+      <section class="panel" aria-labelledby="archsTitle">
+        <div class="panel-bar"><h2 id="archsTitle">NET Architectures</h2><div class="panel-actions"><a class="btn btn-black" id="newArch" href="netarch/">+ New</a></div></div>
         <div id="archsBody"><p class="note">Loading…</p></div>
       </section>
-      <section class="red-box" aria-labelledby="campsTitle">
-        <div class="section-bar"><div class="section-bar-title"><span id="campsTitle">Campaigns</span></div><div class="section-bar-meta"><a class="bar-btn" id="newCamp" href="campaign/">+ New</a><span id="campsCount" class="count">0</span></div></div>
+      <section class="panel" aria-labelledby="campsTitle">
+        <div class="panel-bar"><h2 id="campsTitle">Campaigns</h2><div class="panel-actions"><a class="btn btn-black" id="newCamp" href="campaign/">+ New</a></div></div>
         <div id="campsBody"><p class="note">Loading…</p></div>
       </section>
     </div>
@@ -123,7 +116,7 @@
     function syncThemeToggle() {
       const dark = document.documentElement.classList.contains('theme-dark');
       const btn = document.getElementById('themeToggle');
-      btn.querySelector('.tt-icon').textContent = dark ? '☀' : '☾';
+      btn.querySelector('.nav-icon').textContent = dark ? '☀' : '☾';
       btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
       btn.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
       btn.setAttribute('aria-label', btn.title);
@@ -161,7 +154,7 @@
     function authMsg(text, ok) {
       const el = document.getElementById('authMsg');
       el.textContent = text || '';
-      el.className = `cp-auth-msg ${text ? (ok ? 'ok' : 'bad') : ''}`;
+      el.className = `signin-msg ${ok ? 'ok' : ''}`;
     }
     async function signIn() {
       const email = document.getElementById('authEmail').value.trim();
@@ -185,10 +178,9 @@
 
     function renderAuth() {
       const on = Boolean(home.user);
-      document.getElementById('authBox').classList.toggle('hidden', on);
-      document.getElementById('listsBox').classList.toggle('is-out', !on);
-      document.getElementById('signOutBtn').classList.toggle('hidden', !on);
-      document.getElementById('who').textContent = 'Home';
+      document.getElementById('authBox').hidden = on;
+      document.getElementById('listsBox').hidden = !on;
+      document.getElementById('signOutBtn').hidden = !on;
       document.getElementById('homeTiles').hidden = !on;
     }
 
@@ -207,8 +199,8 @@
 
     // Instant start: the lists as this browser last saw them (they're only links, so nothing can be
     // saved from them), replaced as soon as the real ones load.
-    const HOME_CACHE = 'cp_home_cache_v1';
-    const HOME_PARTS = ['charsBody', 'charsCount', 'archsBody', 'archsCount', 'campsBody', 'campsCount', 'tileChars', 'tileArchs', 'tileCamps'];
+    const HOME_CACHE = 'cp_home_cache_v2';
+    const HOME_PARTS = ['charsBody', 'archsBody', 'campsBody', 'tileChars', 'tileArchs', 'tileCamps'];
     function saveHomeCache() {
       if (!home.user) return;
       const parts = {};
@@ -233,7 +225,7 @@
       if (error) { body.innerHTML = `<p class="note bad">${esc(notSetUp(error) ? 'Cloud saving isn\'t set up on this database yet.' : error.message)}</p>`; return; }
       const list = Array.isArray(data) ? data : [];
       home.sheets = list;
-      document.getElementById('charsCount').textContent = String(list.length); document.getElementById('tileChars').textContent = String(list.length);
+      document.getElementById('tileChars').textContent = String(list.length);
       if (!list.length) { body.innerHTML = '<p class="note">No characters yet.</p>'; return; }
       body.innerHTML = `<ul class="list">${list.map(s => {
         const name = (s.handle || '').trim() || 'Unnamed';
@@ -243,7 +235,7 @@
             <span class="thumb">${pic}</span>
             <span class="row-main">
               <span class="row-title">${esc(name)}</span>
-              <span class="tags">${roles.length ? roles.map(r => `<span class="tag">${esc(r.role)}${Number(r.rank) ? `<b>${Number(r.rank)}</b>` : ''}</span>`).join('') : '<span class="tag line">No role</span>'}</span>
+              <span class="tags">${roles.length ? roles.map(r => `<span class="tag">${esc(r.role)}${Number(r.rank) ? ` ${Number(r.rank)}` : ''}</span>`).join('') : '<span class="tag">No role</span>'}</span>
               <span class="row-meta">Saved ${esc(ago(s.updated_at))}</span>
             </span>
             <span class="row-go" aria-hidden="true">›</span>
@@ -258,13 +250,13 @@
         .order('updated_at', { ascending: false });
       if (error) { body.innerHTML = `<p class="note ${notSetUp(error) ? '' : 'bad'}">${esc(notSetUp(error) ? 'NET cloud saving isn\'t set up yet (net-arch-setup.sql).' : error.message)}</p>`; return; }
       const list = (Array.isArray(data) ? data : []).filter(a => !a.user_id || a.user_id === home.user.id);
-      document.getElementById('archsCount').textContent = String(list.length); document.getElementById('tileArchs').textContent = String(list.length);
+      document.getElementById('tileArchs').textContent = String(list.length);
       if (!list.length) { body.innerHTML = '<p class="note">No architectures yet.</p>'; return; }
       body.innerHTML = `<ul class="list">${list.map(a => `
         <li><a class="row" href="${esc(link(PATHS.netarch, 'open', a.id))}">
           <span class="row-main">
             <span class="row-title">${esc((a.title || '').trim() || 'Untitled architecture')}</span>
-            <span class="tags">${a.share_token ? '<span class="tag red">Shared</span>' : '<span class="tag line">Private</span>'}</span>
+            <span class="tags">${a.share_token ? '<span class="tag tag-green">Shared</span>' : '<span class="tag">Private</span>'}</span>
             <span class="row-meta">Saved ${esc(ago(a.updated_at))}</span>
           </span>
           <span class="row-go" aria-hidden="true">›</span>
@@ -329,22 +321,22 @@
       const gm = home.gm, joined = home.joined;
       if (!gm && !joined) return; // both still loading: keep "Loading…"
       const runList = gm ? gm.list : [];
-      if (gm && !gm.error) { document.getElementById('campsCount').textContent = String(runList.length); document.getElementById('tileCamps').textContent = String(runList.length); }
+      if (gm && !gm.error) { document.getElementById('tileCamps').textContent = String(runList.length); }
       let html = '';
       if (gm && gm.error) html += `<p class="note ${gm.bad ? 'bad' : ''}">${esc(gm.error)}</p>`;
       else if (runList.length) {
-        html += `<div class="sub-section-bar">You run</div><ul class="list">${runList.map(c => `
+        html += `<h3 class="sub-title">You run</h3><ul class="list">${runList.map(c => `
             <li><a class="row" href="${esc(link(PATHS.portal, 'c', c.id))}">
               <span class="row-main">
                 <span class="row-title">${esc(c.name)}</span>
-                <span class="tags"><span class="tag">${gm.counts[c.id] || 0} PC${(gm.counts[c.id] || 0) === 1 ? '' : 's'}</span><span class="tag line">${esc(c.join_code)}</span></span>
+                <span class="tags"><span class="tag">${gm.counts[c.id] || 0} PC${(gm.counts[c.id] || 0) === 1 ? '' : 's'}</span><span class="tag">${esc(c.join_code)}</span></span>
               </span>
               <span class="row-go" aria-hidden="true">›</span>
             </a></li>`).join('')}</ul>`;
       }
       if (joined && joined.length) {
         const rows = joined.slice().sort((a, b) => String(a.campaign).localeCompare(String(b.campaign)));
-        html += `<div class="sub-section-bar">Your characters play in</div><ul class="list">${rows.map(r => `
+        html += `<h3 class="sub-title">Your characters play in</h3><ul class="list">${rows.map(r => `
           <li><a class="row" href="${esc(link(PATHS.player, 'c', r.id))}" title="Open in the Player Portal">
             <span class="row-main">
               <span class="row-title">${esc(r.campaign)}</span>
@@ -379,7 +371,7 @@
     (function init() {
       syncThemeToggle();
       if (!window.supabase?.createClient) {
-        document.getElementById('authBox').classList.remove('hidden');
+        document.getElementById('authBox').hidden = false;
         authMsg('Couldn\'t load the database library. Check your connection and reload.');
         return;
       }
