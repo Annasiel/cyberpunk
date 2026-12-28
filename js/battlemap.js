@@ -462,7 +462,7 @@ const TAROT_GLYPH = {
   emperor: '<rect x="25" y="25" width="60" height="60"/><path d="M25 25 L85 85 M85 25 L25 85"/>',
   hierophant: '<path d="M55 15 V95 M35 35 H75 M40 55 H70 M45 75 H65"/>',
   lovers: '<circle cx="40" cy="55" r="24"/><circle cx="70" cy="55" r="24"/><path d="M55 20 V90"/>',
-  chariot: '<rect x="25" y="30" width="60" height="40"/><circle cx="35" cy="82" r="10"/><circle cx="75" cy="82" r="10"/>',
+  chariot: '<path d="M25 30 L30 40 L25 40 Z><circle cx="35" cy="82" r="10"/><circle cx="75" cy="82" r="10"/>',
   strength: '<path d="M20 80 L55 20 L90 80 Z"/><path d="M38 80 L55 50 L72 80"/><circle cx="55" cy="92" r="6" fill="#b20000"/>',
   hermit: '<path d="M55 15 L80 95 H30 Z"/><circle cx="55" cy="55" r="8" fill="#b20000"/>',
   wheel: '<circle cx="55" cy="55" r="36"/><circle cx="55" cy="55" r="10"/><path d="M55 19 V91 M19 55 H91 M30 30 L80 80 M80 30 L30 80"/>',
