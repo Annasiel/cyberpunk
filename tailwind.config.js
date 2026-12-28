@@ -11,10 +11,10 @@ module.exports = {
       fontFamily: { mono: ['"Courier New"', 'Courier', 'monospace'] },
       // the dice on a ROLLS ticket: tumbling, landing, the result stamping in, Luck tipping a roll over
       keyframes: {
-        'die-tumble': { '0%, 100%': { transform: 'rotate(-14deg) scale(.9)' }, '50%': { transform: 'rotate(12deg) scale(1.05)' } },
-        'die-land': { '0%': { transform: 'scale(1.4)' }, '60%': { transform: 'scale(.92)' }, '100%': { transform: 'scale(1)' } },
-        'die-stamp': { '0%': { transform: 'scale(1.9)', opacity: '0' }, '70%': { transform: 'scale(.94)', opacity: '1' }, '100%': { transform: 'scale(1)', opacity: '1' } },
-        'die-rise': { '0%': { transform: 'translateY(10px)', opacity: '0' }, '100%': { transform: 'translateY(0)', opacity: '1' } },
+        'die-tumble': { '0%, 100%': { transform: 'none' }, '50%': { transform: 'none' } },
+        'die-land': { '0%, 100%': { transform: 'none' } },
+        'die-stamp': { '0%': { transform: 'none', opacity: '0' }, '100%': { transform: 'none', opacity: '1' } },
+        'die-rise': { '0%': { transform: 'none', opacity: '0' }, '100%': { transform: 'none', opacity: '1' } },
         'luck-pass': { '0%': { backgroundColor: 'rgb(var(--c-tint))', boxShadow: 'inset 0 0 0 2px #b20000' }, '100%': { backgroundColor: 'transparent', boxShadow: 'inset 0 0 0 0 #b20000' } },
         // Night City Tarot: the three 6s glow, the card rises face down, flips with a glitch and a scan line, then drops into the ticket
         'tarot-six': { '0%, 100%': { boxShadow: '0 0 0 0 rgba(178,0,0,0)' }, '50%': { boxShadow: '0 0 0 4px rgba(178,0,0,.45), 0 0 14px 2px rgba(255,40,40,.7)' } },
@@ -36,8 +36,10 @@ module.exports = {
         'fx-jit': { '0%, 100%': { opacity: '1', transform: 'translate(0,0)' }, '20%': { transform: 'translate(-4px,1px)' }, '40%': { transform: 'translate(3px,-1px)' }, '60%': { transform: 'translate(-2px,0)' }, '80%': { opacity: '1', transform: 'translate(2px,1px)' } }
       },
       animation: {
-        'die-tumble': 'die-tumble 180ms linear infinite', 'die-land': 'die-land 280ms ease-out', 'die-stamp': 'die-stamp 320ms ease-out',
-        'die-rise': 'die-rise 260ms ease-out', 'luck-pass': 'luck-pass 900ms ease-out',
+        'die-tumble': 'none',
+        'die-rise': 'none',
+        'die-tumble': 'none',
+        'die-stamp': 'die-rise 120ms linear forwards',
         'tarot-six': 'tarot-six 450ms ease-in-out infinite', 'tarot-rise': 'tarot-rise 650ms cubic-bezier(.2,.8,.3,1) forwards', 'tarot-flip-out': 'tarot-flip-out 350ms cubic-bezier(.5,0,1,1) forwards', 'tarot-flip-in': 'tarot-flip-in 350ms cubic-bezier(0,0,.3,1) forwards',
         'tarot-glitch': 'tarot-glitch 420ms steps(1) 2', 'tarot-scan': 'tarot-scan 900ms linear forwards', 'tarot-settle': 'tarot-settle 400ms ease-in forwards', 'tarot-fade': 'tarot-fade 250ms ease-out',
         // timing comes from each element (--t how long, --d when, counted from the attack: negative once it's under way)
