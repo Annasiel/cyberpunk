@@ -37,8 +37,7 @@ module.exports = {
       animation: {
         'die-tumble': 'none',
         'die-rise': 'none',
-        'die-stamp': 'die-rise 120ms linear forwards','tarot-six': 'tarot-six 0.25s ease-out forwards',
-        //'tarot-six': 'tarot-six 900ms',
+        'die-stamp': 'die-rise 120ms linear forwards','tarot-six': 'tarot-six 0.5s ease-out forwards',
         'tarot-rise': 'tarot-rise 650ms cubic-bezier(.2,.8,.3,1) forwards', 'tarot-flip-out': 'tarot-flip-out 350ms cubic-bezier(.5,0,1,1) forwards', 'tarot-flip-in': 'tarot-flip-in 350ms cubic-bezier(0,0,.3,1) forwards',
         'tarot-scan': 'tarot-scan 900ms linear forwards', 'tarot-settle': 'tarot-settle 400ms ease-in forwards', 'tarot-fade': 'tarot-fade 250ms ease-out',
         // timing comes from each element (--t how long, --d when, counted from the attack: negative once it's under way)
