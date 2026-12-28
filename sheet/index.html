@@ -8005,8 +8005,8 @@
           atk: `<button type="button" id="weaponAtk_${idx}" data-breakdown-trigger="true" onclick="showWeaponBreakdown(this)" class="text-[16px] font-black text-netred-crimson hover:underline" title="Attack breakdown">+0</button>`,
           magId: `weaponMag_${idx}`,
           tab: n => `id="weaponMode_${idx}_${n}" onclick="setWeaponMode(${idx}, ${n})"`,
-          ammo: melee ? '' : sec(`<div id="weaponAmmo_${idx}" class="flex-1 min-w-0" ${usesAmmo(w) || isBow(w) ? '' : 'hidden'}><select id="weaponAmmoSel_${idx}" onchange="chooseWeaponAmmo(${idx}, this.value)" class="field-input w-full" aria-label="Ammo from storage">${weaponAmmoOptions(w)}</select></div>
-              ${usesAmmo(w) || isBow(w) ? `<button type="button" onclick="fireWeapon(${idx})" class="btn-red">FIRE</button>` : ''}${usesAmmo(w) ? `<button type="button" onclick="reloadWeapon(${idx})" class="btn-outline">RELOAD</button>` : ''}`, `flex items-center gap-2 no-print${usesAmmo(w) || isBow(w) ? '' : ' hidden'}`)
+          ammo: melee ? '' : sec(`<div id="weaponAmmo_${idx}" class="flex-1 min-w-0" ${(usesAmmo(w) && !w.battery) || isBow(w) ? '' : 'hidden'}><select id="weaponAmmoSel_${idx}" onchange="chooseWeaponAmmo(${idx}, this.value)" class="field-input w-full" aria-label="Ammo from storage">${weaponAmmoOptions(w)}</select></div>
+              ${usesAmmo(w) || isBow(w) ? `<button type="button" onclick="fireWeapon(${idx})" class="btn-red">FIRE</button>` : ''}${usesAmmo(w) ? `<button type="button" onclick="reloadWeapon(${idx})" class="btn-outline">RELOAD</button>` : ''}`, `flex items-center gap-2 no-print${usesAmmo(w) || isBow(w) ? '' : ' hidden'}${w.battery ? ' justify-end' : ''}`)
         });
         container.appendChild(card);
       });
@@ -10697,6 +10697,8 @@
     function reloadWeapon(idx) {
       if (!state.weapons[idx]) return;
       const w = magOf(state.weapons[idx]);
+      // battery powered: RELOAD just refills it
+      if (state.weapons[idx].battery) { w.magCurr = Number(w.magMax) || 0; refreshAmmoViews(idx); return; }
       if (!w.loaded) { showToast('Pick an ammo type first.'); return; }
       loadWeapon(idx, w.loaded);
     }

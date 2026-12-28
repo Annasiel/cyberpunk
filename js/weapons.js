@@ -1,6 +1,6 @@
 // Weapons shared by the character sheet and the GM Portal's Library: firing modes, the read-only weapon card and the
 // Edit Weapon popup. Weapons are stored in the sheet's shape:
-//   { name, skillId, type, quality, rangeTable, exotic, halfSp, dmg, rof, mod, magMax, magCurr, attachments: [{ id, choice }],
+//   { name, skillId, type, quality, rangeTable, exotic, halfSp, noCrit, noAblate, nonLethal, battery (RELOAD is free), dmg, rof, mod, magMax, magCurr, attachments: [{ id, choice }],
 //     modeName, modes: [{ name, skillId, dmg, rof, rounds, mult, autoType, own, magMax }], mode, desc }
 // Library weapons also keep a caliber (what an NPC loads) and combat (what the server fires an NPC's copy with).
 // Needs combat.js (CPCombat), catalog.js (WEAPON_SKILL_IDS), formmodal.js and the page's escapeHtml / showToast.
@@ -85,6 +85,9 @@
              dmg: C.attachmentDamage(w, w.dmg) };
   }
 
+  // a weapon's special rules: [form field, property, card tag]
+  const TRAITS = [['wNoCrit', 'noCrit', 'No crits'], ['wNoAblate', 'noAblate', 'No ablation'], ['wNonLethal', 'nonLethal', 'Non-lethal']];
+
   // ---------- The read-only card ----------
   // o: skillName(id) -> text, linked (smartgun), head (buttons after the name), atk (ATK tile's inside, or none),
   //    magId (id on the MAG count), capacity (MAG shows the magazine's size, not what's loaded), tab(n) -> the attributes of mode tab n (none: tabs only show), ammo (the ammo row's inside),
@@ -104,6 +107,7 @@
       w.quality === 'poor' && tag('Poor'),
       w.quality === 'excellent' && tag('Excellent', true),
       w.exotic && tag('Exotic'),
+      ...TRAITS.map(([, key, text]) => w[key] && tag(text)),
       w.cwSource && tag(`Cyberware: ${w.cwSource}`),
       ...(o.tags || []).map(t => tag(t))
     ].filter(Boolean).join('');
@@ -309,6 +313,7 @@
         if (['poor', 'excellent'].includes(v('wQuality'))) w.quality = v('wQuality'); else delete w.quality;
         if (v('wTable')) w.rangeTable = v('wTable'); else delete w.rangeTable;
         w.exotic = form.$('wExotic').checked; if (!w.exotic) delete w.exotic;
+        TRAITS.forEach(([id, key]) => { w[key] = form.$(id).checked; if (!w[key]) delete w[key]; });
         const half = form.$('wHalfSp');
         if (half.dataset.set) w.halfSp = half.checked; else { delete w.halfSp; half.checked = weaponHalfSp(w); }
         w.dmg = v('wDmg');
@@ -345,6 +350,11 @@
           { type: 'checkbox', id: 'wExotic', label: 'Exotic weapon' },
           { type: 'checkbox', id: 'wHalfSp', label: 'Half SP (counts half the target\'s armour)' }
         ] },
+        { row: 'grid-cols-1 sm:grid-cols-3', fields: [
+          { type: 'checkbox', id: 'wNoCrit', label: 'No Critical Injuries' },
+          { type: 'checkbox', id: 'wNoAblate', label: 'No armor ablation' },
+          { type: 'checkbox', id: 'wNonLethal', label: 'Non-lethal' }
+        ] },
         { group: `${BOX} space-y-1.5`, id: 'wAttach', fields: [] },
         { group: `${BOX} space-y-2`, id: 'wModes', fields: [] },
         { type: 'textarea', id: 'wNotes', label: 'NOTES', rows: 2 }
@@ -364,6 +374,7 @@
         set('wMag', String(Number(w.magMax) || 0));
         if (host.caliber) set('wCaliber', w.caliber || '');
         form.$('wExotic').checked = Boolean(w.exotic);
+        TRAITS.forEach(([id, key]) => { form.$(id).checked = Boolean(w[key]); });
         // HALF SP follows the skill (on for melee weapons) until it's switched by hand
         const half = form.$('wHalfSp');
         half.checked = weaponHalfSp(w);

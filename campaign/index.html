@@ -1106,7 +1106,7 @@
     // HALF SP: the weapon's own switch; until it's set, on for melee weapons and Martial Arts (melee_kind on the server)
     const npcHalfSp = w => typeof w.halfSp === 'boolean' ? w.halfSp : /^\s*(melee weapon|martial arts.*)\s*$/i.test(String(w.skill || ''));
     function npcAmmoChoices(w) {
-      if (!w || !w.ammo) return null;
+      if (!w || !w.ammo || w.battery) return null;   // battery powered: nothing to pick
       if (SHOTGUN_ROUNDS.includes(w.caliber)) {
         const opts = SHOTGUN_ROUNDS.flatMap(c => window.CPCombat.ammoTypesFor(c).map(t => ({ k: `${c}|${t}`, label: `${c.replace('Shotgun ', '')} · ${t}` })));
         const now = w.loaded ? `${w.caliber}|${w.loaded}` : null;
