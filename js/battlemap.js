@@ -456,13 +456,13 @@ function tarotStripHtml(a) {
 // each card's symbol (110 × 110, drawn in red lines): our own, not the printed deck's art
 const TAROT_GLYPH = {
   fool: '<circle cx="55" cy="32" r="12"/><path d="M20 92 L55 52 L90 92"/><path d="M14 92 H96"/>',
-  magician: '<path d="M30 55 C30 35 50 35 55 55 C60 75 80 75 80 55 C80 35 60 35 55 55 C50 75 30 75 30 55 Z"/><path d="M55 80 V100"/>',
+  magician: '<path d="M55 30 V57 M43 38 H67 M37 48 H73"/><path d="M30 77 C30 57 50 57 55 77 C60 97 80 97 80 77 C80 57 60 57 55 77 C50 97 30 97 30 77 Z"/>',
   priestess: '<path d="M30 20 V90 M80 20 V90"/><circle cx="55" cy="55" r="14"/>',
   empress: '<path d="M20 70 L30 35 L45 60 L55 25 L65 60 L80 35 L90 70 Z"/><path d="M20 82 H90"/>',
   emperor: '<rect x="25" y="25" width="60" height="60"/><path d="M25 25 L85 85 M85 25 L25 85"/>',
   hierophant: '<path d="M55 15 V95 M35 35 H75 M40 55 H70 M45 75 H65"/>',
   lovers: '<circle cx="40" cy="55" r="24"/><circle cx="70" cy="55" r="24"/><path d="M55 20 V90"/>',
-  chariot: '<path d="M25 30 L30 40 L25 40 Z><circle cx="35" cy="82" r="10"/><circle cx="75" cy="82" r="10"/>',
+  chariot: '<path d="M85 35 L85 73 L25 73 Z" /><circle cx="35" cy="82" r="7"/><circle cx="75" cy="82" r="7"/>',
   strength: '<path d="M20 80 L55 20 L90 80 Z"/><path d="M38 80 L55 50 L72 80"/><circle cx="55" cy="92" r="6" fill="#b20000"/>',
   hermit: '<path d="M55 15 L80 95 H30 Z"/><circle cx="55" cy="55" r="8" fill="#b20000"/>',
   wheel: '<circle cx="55" cy="55" r="36"/><circle cx="55" cy="55" r="10"/><path d="M55 19 V91 M19 55 H91 M30 30 L80 80 M80 30 L30 80"/>',
