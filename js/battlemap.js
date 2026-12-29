@@ -413,10 +413,10 @@ function diceRowHtml(a, part) {
 // The Star can hit the same one again when there's no one else)
 function tarotSendHtml(a) {
   const id = escapeHtml(a.id), on = !!(app.aim && app.aim.tarot === a.id), off = app.rollBusy || app.cached ? ' disabled' : '';
-  const b = (cls, how, label, pressed) => `<button type="button" class="${cls} w-full" data-act="tarot-${how}" onclick="event.stopPropagation(); tarotSend('${id}', '${how}')" onkeydown="event.stopPropagation()"${pressed != null ? ` aria-pressed="${pressed}"` : ''}${off}>${label}</button>`;
+  const b = (cls, how, label, pressed) => `<button type="button" class="${cls} w-full disabled:opacity-[.45] disabled:cursor-not-allowed" data-act="tarot-${how}" onclick="event.stopPropagation(); tarotSend('${id}', '${how}')" onkeydown="event.stopPropagation()"${pressed != null ? ` aria-pressed="${pressed}"` : ''}${off}>${label}</button>`;
   return `<div class="px-2 pt-2 pb-2 grid grid-cols-2 gap-1.5"${revealAttrs(a.id)}>${a.tarotSend === 'wheel'
-    ? b('btn btn-red', 'random', 'RANDOM TARGET') + b('btn btn-grey', 'pick', on ? 'CANCEL' : 'PICK TARGET', on)
-    : b('btn btn-red', 'pick', on ? 'CANCEL' : 'SECOND TARGET', on) + b('btn btn-grey', 'same', 'SAME ONE AGAIN')}</div>`;
+    ? b('btn-red', 'random', 'RANDOM TARGET') + b('btn-dark', 'pick', on ? 'CANCEL' : 'PICK TARGET', on)
+    : b('btn-red', 'pick', on ? 'CANCEL' : 'SECOND TARGET', on) + b('btn-dark', 'same', 'SAME ONE AGAIN')}</div>`;
 }
 async function tarotSend(id, how, token) {
   const a = shotById[id]; if (!a || !app.bm || app.cached || app.rollBusy) return;
@@ -633,7 +633,7 @@ function luckOfferHtml(a, s) {
       <button type="button" class="${tick}" data-act="luck-down" aria-label="Less Luck" onclick="pickTicketLuck('${escapeHtml(a.id)}', '${s.side}', -1)"${n <= s.n || off ? ' disabled' : ''}>−</button>
       <span class="w-7 text-center text-[15px] font-black text-netred-ink" aria-live="polite">${n}</span>
       <button type="button" class="${tick}" data-act="luck-up" aria-label="More Luck" onclick="pickTicketLuck('${escapeHtml(a.id)}', '${s.side}', 1)"${n >= s.have || off ? ' disabled' : ''}>+</button>
-      <button type="button" class="btn btn-red" data-act="luck-spend" onclick="spendTicketLuck('${escapeHtml(a.id)}', '${s.side}')"${off}>SPEND LUCK</button>
+      <button type="button" class="btn-red" data-act="luck-spend" onclick="spendTicketLuck('${escapeHtml(a.id)}', '${s.side}')"${off}>SPEND LUCK</button>
     </div>`;
 }
 function pickTicketLuck(id, side, by) {
@@ -663,21 +663,21 @@ async function spendTicketLuck(id, side) {
 function rollButtonsHtml(a) {
   const off = app.rollShotBusy || app.cached ? ' disabled' : '';
   if (a.tarotSend && rollHost && rollHost.gm) return tarotSendHtml(a);
-  if (a.myRoll) return `<div class="px-2 pb-2"${revealAttrs(a.id)}><button type="button" class="btn btn-red w-full" data-act="roll" onclick="rollShot('${escapeHtml(a.id)}')"${off}>${a.status === 'damage' ? `ROLL DAMAGE${a.dmg ? ` · ${escapeHtml(String(a.dmg).toUpperCase())}` : ''}` : 'ROLL ATTACK'}</button></div>`;
+  if (a.myRoll) return `<div class="px-2 pb-2"${revealAttrs(a.id)}><button type="button" class="btn-red w-full" data-act="roll" onclick="rollShot('${escapeHtml(a.id)}')"${off}>${a.status === 'damage' ? `ROLL DAMAGE${a.dmg ? ` · ${escapeHtml(String(a.dmg).toUpperCase())}` : ''}` : 'ROLL ATTACK'}</button></div>`;
   // a defence waiting on a player: the GM can answer it for them (Evasion against melee, DODGE or TAKE DV against a shot)
   if (a.defendForThem) {
-    const b = 'w-full', id = escapeHtml(a.id);
-    if (a.melee || !a.canDodge) return `<div class="px-2 pb-2"${revealAttrs(a.id)}><button type="button" class="btn btn-grey ${b}" data-act="evade" onclick="evadeForThem('${id}', '${a.melee ? 'dodge' : 'dv'}')"${off}>ROLL FOR THEM</button></div>`;
+    const b = 'w-full min-h-[44px] disabled:opacity-[.45] disabled:cursor-not-allowed', id = escapeHtml(a.id);
+    if (a.melee || !a.canDodge) return `<div class="px-2 pb-2"${revealAttrs(a.id)}><button type="button" class="btn-dark ${b}" data-act="evade" onclick="evadeForThem('${id}', '${a.melee ? 'dodge' : 'dv'}')"${off}>ROLL FOR THEM</button></div>`;
     return `<div class="grid grid-cols-2 gap-1.5 px-2 pb-2"${revealAttrs(a.id)}>
-      <button type="button" class="btn btn-red ${b}" data-act="dodge" onclick="evadeForThem('${id}', 'dodge')"${off}>DODGE</button>
-      <button type="button" class="btn btn-grey ${b}" data-act="dv" onclick="evadeForThem('${id}', 'dv')"${off}>${a.area === 'blast' ? 'TAKE IT' : `TAKE DV${a.dv != null ? ` ${a.dv}` : ''}`}</button>
+      <button type="button" class="btn-red ${b}" data-act="dodge" onclick="evadeForThem('${id}', 'dodge')"${off}>DODGE</button>
+      <button type="button" class="btn-dark ${b}" data-act="dv" onclick="evadeForThem('${id}', 'dv')"${off}>${a.area === 'blast' ? 'TAKE IT' : `TAKE DV${a.dv != null ? ` ${a.dv}` : ''}`}</button>
     </div>`;
   }
-  if (a.forThem) return `<div class="px-2 pb-2"${revealAttrs(a.id)}><button type="button" class="btn btn-grey w-full" data-act="roll" onclick="rollShot('${escapeHtml(a.id)}')"${off}>ROLL FOR THEM</button></div>`;
+  if (a.forThem) return `<div class="px-2 pb-2"${revealAttrs(a.id)}><button type="button" class="btn-dark w-full" data-act="roll" onclick="rollShot('${escapeHtml(a.id)}')"${off}>ROLL FOR THEM</button></div>`;
   // a resist to roll: the target's own button (like DODGE), or the GM's for them
   if (a.status === 'resist' && (a.myResist || a.resistForThem)) {
     const mine = a.myResist, skill = String((a.resist && a.resist.skill) || 'Resist').toUpperCase();
-    return `<div class="px-2 pb-2"${revealAttrs(a.id)}><button type="button" class="${mine ? 'btn btn-red' : 'btn btn-grey'} w-full" data-act="resist" onclick="resistShot('${escapeHtml(a.id)}')"${off}>${mine ? `ROLL ${escapeHtml(skill)}` : 'ROLL FOR THEM'}</button></div>`;
+    return `<div class="px-2 pb-2"${revealAttrs(a.id)}><button type="button" class="${mine ? 'btn-red' : 'btn-dark'} w-full min-h-[44px] disabled:opacity-[.45] disabled:cursor-not-allowed" data-act="resist" onclick="resistShot('${escapeHtml(a.id)}')"${off}>${mine ? `ROLL ${escapeHtml(skill)}` : 'ROLL FOR THEM'}</button></div>`;
   }
   return '';
 }
@@ -768,22 +768,26 @@ function defendOptions(a) {
 }
 function defendHtml(a) {
   const o = defendOptions(a), off = app.defendBusy || app.cached ? ' disabled' : '';
-  const btn = 'w-full';
-  // a shield switch: a standard toggle, red when on
-  const toggle = (id, on, label, fn) => `<button type="button" id="${id}" class="btn ${on ? 'btn btn-red' : 'btn-grey'} ${btn}" aria-pressed="${on}" onclick="${fn}()"${off}>${escapeHtml(label)}</button>`;
+  const btn = 'w-full min-h-[44px] disabled:opacity-[.45] disabled:cursor-not-allowed';
+  // a shield switch: white with a black outline (the fill is ::before, inset by the outline), black on hover, red when on
+  const toggle = (id, on, label, fn) => `<button type="button" id="${id}" class="relative isolate ${btn} border-0 font-mono text-[11px] font-black uppercase tracking-[.08em] cursor-pointer
+    [clip-path:polygon(0_0,100%_0,100%_calc(100%-7px),calc(100%-7px)_100%,0_100%)]
+    before:absolute before:inset-[1.5px] before:-z-10 before:[clip-path:polygon(0_0,100%_0,100%_calc(100%-6.4px),calc(100%-6.4px)_100%,0_100%)]
+    ${on ? 'bg-[#b20000] text-white before:bg-transparent'
+         : 'bg-[#111] dark:bg-[#a3a3ad] text-netred-ink before:bg-white enabled:hover:bg-[#111] enabled:hover:text-white enabled:hover:before:bg-transparent dark:enabled:hover:bg-black'}" aria-pressed="${on}" onclick="${fn}()"${off}>${escapeHtml(label)}</button>`;
   if (o.twoWays) {
     return `<div class="flex flex-col gap-1.5 px-2 pb-2">
       ${o.shieldHp > 0 ? toggle('defendShield', defendShield, `${defendShield ? 'Blocking with shield' : 'Use shield'} · ${o.shieldHp} HP`, 'toggleDefendShield') : ''}
       ${o.human ? toggle('defendHuman', defendHuman, `${defendHuman ? 'Shielding with' : 'Use'} ${o.human}${defendHuman ? '' : ' as shield'}`, 'toggleDefendHuman') : ''}
       <div class="grid grid-cols-2 gap-1.5">
-        <button type="button" id="defendDodge" class="btn btn-red ${btn}" onclick="answerShot('dodge')"${off || (defendHuman ? ' disabled' : '')}>DODGE</button>
-        <button type="button" id="defendDv" class="btn btn-grey ${btn}" onclick="answerShot('dv')"${off}>${a.area === 'blast' ? 'TAKE IT' : `TAKE DV${a.dv != null ? ` ${a.dv}` : ''}`}</button>
+        <button type="button" id="defendDodge" class="btn-red ${btn}" onclick="answerShot('dodge')"${off || (defendHuman ? ' disabled' : '')}>DODGE</button>
+        <button type="button" id="defendDv" class="btn-dark ${btn}" onclick="answerShot('dv')"${off}>${a.area === 'blast' ? 'TAKE IT' : `TAKE DV${a.dv != null ? ` ${a.dv}` : ''}`}</button>
       </div>
     </div>`;
   }
-  const pick = [o.shieldHp > 0 ? `<button type="button" id="defendShield" class="btn btn-red ${btn}" onclick="answerShot('', { shield: true })" aria-label="Block with your shield (${o.shieldHp} HP)"${off}>BLOCK</button>` : '',
-    o.human ? `<button type="button" id="defendHuman" class="btn btn-red ${btn}" onclick="answerShot('', { human: true })"${off}>USE ${escapeHtml(o.human.toUpperCase())}</button>` : '',
-    `<button type="button" id="defendNone" class="${a.melee && !o.shieldHp && !o.human ? 'btn btn-red' : 'btn btn-grey'}  ${btn}" onclick="answerShot('', {})"${off}>${a.melee && !o.shieldHp && !o.human ? 'ROLL EVASION' : 'NO SHIELD'}</button>`].filter(Boolean);
+  const pick = [o.shieldHp > 0 ? `<button type="button" id="defendShield" class="btn-red ${btn}" onclick="answerShot('', { shield: true })" aria-label="Block with your shield (${o.shieldHp} HP)"${off}>BLOCK</button>` : '',
+    o.human ? `<button type="button" id="defendHuman" class="btn-red ${btn}" onclick="answerShot('', { human: true })"${off}>USE ${escapeHtml(o.human.toUpperCase())}</button>` : '',
+    `<button type="button" id="defendNone" class="${a.melee && !o.shieldHp && !o.human ? 'btn-red' : 'btn-dark'} ${btn}" onclick="answerShot('', {})"${off}>${a.melee && !o.shieldHp && !o.human ? 'ROLL EVASION' : 'NO SHIELD'}</button>`].filter(Boolean);
   return `<div class="grid ${pick.length > 2 ? 'grid-cols-3' : 'grid-cols-2'} gap-1.5 px-2 pb-2">${pick.join('')}</div>`;
 }
 // redraw just the ticket being answered (a switch flipped, or busy)
@@ -1591,7 +1595,7 @@ function mapWeaponHtml(w, act, none) {
   // the Aimed Shot picked: HEAD, LEG or ITEM (a strike move: the head only)
   const aimAt = !act ? null : mv && mv.head ? 'head' : canAim && (!mv || app.aimAt === 'head') ? app.aimAt || null : null;
   const atk = aimAt ? (n => `${n >= 0 ? '+' : ''}${n}`)((parseInt(w.atk, 10) || 0) - (aimAt === 'head' && mv && mv.headAtk ? mv.headAtk : 8)) : w.atk;
-  const aimTab = (k, label, title) => `<button type="button" class="wpn-tab ${aimAt === k ? 'btn btn-red' : 'btn btn-grey'}" aria-pressed="${aimAt === k}" onclick="mapAim('${k}')" title="${title}"
+  const aimTab = (k, label, title) => `<button type="button" class="wpn-tab ${aimAt === k ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${aimAt === k}" onclick="mapAim('${k}')" title="${title}"
       ${canAim && !(mv && mv.head) && (!mv || k === 'head') && !off && !waiting && !aiming ? '' : 'disabled'}>${label}</button>`;
   const fireLabel = mv && !mv.strike ? 'ROLL MOVE' : w.melee ? 'ATTACK' : 'FIRE';
   // a bow or crossbow: no magazine (no MAG count, no RELOAD), each shot takes an arrow of the picked type
@@ -1600,10 +1604,10 @@ function mapWeaponHtml(w, act, none) {
       <div class="bm-weapon-name">${escapeHtml(w.name || 'Weapon')}${w.mode && !(act && modes.length) ? ` <em>${escapeHtml(w.mode)}</em>` : ''}</div>
       ${w.skill ? `<div class="bm-weapon-skill">${escapeHtml(w.skill)}</div>` : ''}
       ${act && modes.length ? `<div class="wpn-tabs mb-2" role="group" aria-label="Firing mode">${modes.map((md, k) =>
-        `<button type="button" class="wpn-tab ${k === (w.modeIdx || 0) ? 'btn btn-red' : 'btn btn-grey'}" aria-pressed="${k === (w.modeIdx || 0)}" onclick="mapWeaponMode('${tid}', ${act.index}, ${k})" ${off || (aiming || waiting ? 'disabled' : '')}>${escapeHtml(md.label || `Mode ${k + 1}`)}</button>`).join('')}</div>` : ''}
+        `<button type="button" class="wpn-tab ${k === (w.modeIdx || 0) ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${k === (w.modeIdx || 0)}" onclick="mapWeaponMode('${tid}', ${act.index}, ${k})" ${off || (aiming || waiting ? 'disabled' : '')}>${escapeHtml(md.label || `Mode ${k + 1}`)}</button>`).join('')}</div>` : ''}
       <div class="bm-weapon-stats">${stat('ATK', atk)}${stat(w.auto && w.mult ? `DMG ×${w.mult}` : 'DMG', w.dmg)}${stat('ROF', w.rof)}${w.melee ? stat('REACH', `${w.reach || 2} M`) : noMag ? '' : stat('MAG', w.mag)}</div>
       ${act && mapDroppedHere(act) ? `<div class="flex items-center justify-between gap-1.5 mt-2"><span class="text-[11px] font-black uppercase text-netred-crimson">${mapDroppedHere(act).stuck ? `STUCK IN ${escapeHtml(String(mapDroppedHere(act).stuck).toUpperCase())}` : 'ON THE FLOOR'}</span>
-        <button type="button" class="btn btn-grey" onclick="mapCondition('${tid}', 'clear', 'dropped')" ${off}>${mapDroppedHere(act).stuck ? 'PULL OUT' : 'PICK UP'}</button></div>` : ''}
+        <button type="button" class="btn-outline px-2 py-[3px] text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapCondition('${tid}', 'clear', 'dropped')" ${off}>${mapDroppedHere(act).stuck ? 'PULL OUT' : 'PICK UP'}</button></div>` : ''}
       ${act && mapBrokenHere(act) ? `<div class="mt-2 text-[11px] font-black uppercase text-netred-crimson">DESTROYED</div>` : ''}
       ${act && w.ammo === true && act.choices ? mapAmmoSelectHtml(act, aiming || waiting) : ''}
       ${act && w.melee === 'martial' && Array.isArray(w.moves) && w.moves.length ? mapMoveSelectHtml(w, act, aiming || waiting) : ''}
@@ -1614,9 +1618,9 @@ function mapWeaponHtml(w, act, none) {
       </div>
       <div class="grid ${w.melee || noMag ? 'grid-cols-1' : 'grid-cols-[minmax(0,1fr)_auto]'} gap-1.5 mt-2">
         <div class="flex items-stretch gap-0.5 min-w-0" role="group" aria-label="${w.melee ? 'Attack' : 'Fire'}">
-          <button type="button" class="btn btn-red flex-1 min-w-0" onclick="mapWeaponFire('${tid}', ${act.index})" aria-pressed="${aiming}" ${off || (waiting || mapBrokenHere(act) ? 'disabled' : '')}>${aiming ? 'CANCEL' : waiting ? 'WAITING' : fireLabel}</button>
+          <button type="button" class="btn-red flex-1 min-w-0 disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponFire('${tid}', ${act.index})" aria-pressed="${aiming}" ${off || (waiting || mapBrokenHere(act) ? 'disabled' : '')}>${aiming ? 'CANCEL' : waiting ? 'WAITING' : fireLabel}</button>
         </div>
-        ${w.melee || noMag ? '' : `<button type="button" class="btn btn-grey" onclick="mapWeaponAmmo('${tid}', ${act.index}, 'reload')" ${off || (aiming ? 'disabled' : '')}>RELOAD</button>`}
+        ${w.melee || noMag ? '' : `<button type="button" class="btn-outline px-3 disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponAmmo('${tid}', ${act.index}, 'reload')" ${off || (aiming ? 'disabled' : '')}>RELOAD</button>`}
       </div>` : ''}
     </div>`;
 }
@@ -1643,7 +1647,7 @@ function mapAmmoSelectHtml(act, busy) {
 
 // a map tool button (MOVE, RULER, WALL...): the same tabs as the weapon card's firing modes
 function mapToolButtonHtml(key, label, on, onclick) {
-  return `<button type="button" class="wpn-tab ${on ? 'btn btn-red' : 'btn btn-grey'}" data-tool="${key}" aria-pressed="${on}" onclick="${onclick}">${label}</button>`;
+  return `<button type="button" class="wpn-tab ${on ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px]" data-tool="${key}" aria-pressed="${on}" onclick="${onclick}">${label}</button>`;
 }
 
 // ---- Firing a map weapon (the same in both portals) ----
@@ -1676,23 +1680,23 @@ function mapGrabActionsHtml(act, off, aiming, waiting) {
   const d = app.bm ? app.bm.data() : null, tid = escapeHtml(act.tokenId), i = act.index;
   const name = id => { const t = d && d.tokens.find(x => x.id === id); return t ? (mapWeaponHost.tokenName ? mapWeaponHost.tokenName(t) : (t.label || 'them')) : 'them'; };
   const dis = off || waiting ? 'disabled' : '';
-  const btn = (cls, act2, label, extra) => `<button type="button" class="${cls} w-full" onclick="mapWeaponAmmo('${tid}', ${i}, 'fire', '${act2}')" ${extra || ''} ${dis}>${label}</button>`;
+  const btn = (cls, act2, label, extra) => `<button type="button" class="${cls} w-full disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponAmmo('${tid}', ${i}, 'fire', '${act2}')" ${extra || ''} ${dis}>${label}</button>`;
   const heldBy = d && Battlemap.grappleHolder(d, act.tokenId), holding = d && Battlemap.grappleHeld(d, act.tokenId);
   if (heldBy) return `<div class="mt-2 text-[11px] font-black uppercase text-netred-crimson">HELD BY ${escapeHtml(name(heldBy))}</div>
-    <div class="grid grid-cols-1 gap-1.5 mt-1.5">${btn('btn btn-red', 'escape', 'ESCAPE')}</div>`;
+    <div class="grid grid-cols-1 gap-1.5 mt-1.5">${btn('btn-red', 'escape', 'ESCAPE')}</div>`;
   if (holding) {
     const g = d.grapples[act.tokenId] || {};
     return `<div class="mt-2 text-[11px] font-black uppercase text-netred-crimson">HOLDING ${escapeHtml(name(holding))}${g.chokes ? ` <span class="text-netred-muted">· ${g.chokes} OF 3 CHOKES</span>` : ''}</div>
-      <div class="grid grid-cols-2 gap-1.5 mt-1.5">${btn('btn btn-red', 'choke', 'CHOKE')}${btn('btn btn-red', 'throw', 'THROW')}
-        <button type="button" class="${g.shield ? 'btn btn-red' : 'wpn-tab btn btn-grey'} w-full" aria-pressed="${!!g.shield}" onclick="mapWeaponAmmo('${tid}', ${i}, 'fire', 'shield')" ${dis}>${g.shield ? 'DROP SHIELD' : 'HUMAN SHIELD'}</button>
-        ${btn('btn btn-grey', 'release', 'RELEASE')}</div>`;
+      <div class="grid grid-cols-2 gap-1.5 mt-1.5">${btn('btn-red', 'choke', 'CHOKE')}${btn('btn-red', 'throw', 'THROW')}
+        <button type="button" class="${g.shield ? 'btn-red' : 'wpn-tab btn-outline'} w-full text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${!!g.shield}" onclick="mapWeaponAmmo('${tid}', ${i}, 'fire', 'shield')" ${dis}>${g.shield ? 'DROP SHIELD' : 'HUMAN SHIELD'}</button>
+        ${btn('btn-outline', 'release', 'RELEASE')}</div>`;
   }
   const mode = grabModes[act.tokenId] || 'grab', hand = d && d.inHand && d.inHand[act.tokenId] && d.inHand[act.tokenId].on === true ? d.inHand[act.tokenId] : null;
-  const tab = (m, label) => `<button type="button" class="wpn-tab ${mode === m ? 'btn btn-red' : 'btn btn-grey'}" aria-pressed="${mode === m}" onclick="mapGrabMode('${tid}', '${m}')" ${aiming || dis ? 'disabled' : ''}>${label}</button>`;
+  const tab = (m, label) => `<button type="button" class="wpn-tab ${mode === m ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${mode === m}" onclick="mapGrabMode('${tid}', '${m}')" ${aiming || dis ? 'disabled' : ''}>${label}</button>`;
   return `<div class="wpn-tabs mt-2" role="group" aria-label="Grab to">${tab('grab', 'HOLD')}${tab('take', 'TAKE ITEM')}</div>
     ${hand ? `<div class="flex items-center justify-between gap-1.5 mt-2"><span class="text-[11px] font-black uppercase text-netred-ink">IN HAND <span class="text-netred-muted">· ${escapeHtml(hand.name || 'Weapon')}${hand.two ? ' · BOTH HANDS' : ''}</span></span>
-      <button type="button" class="btn btn-grey" onclick="mapWeaponAmmo('${tid}', ${i}, 'fire', 'stow')" ${aiming || dis ? 'disabled' : ''}>STOW</button></div>` : ''}
-    <div class="grid grid-cols-1 gap-1.5 mt-2"><button type="button" class="btn btn-red w-full" onclick="mapWeaponFire('${tid}', ${i})" aria-pressed="${aiming}" ${off || (waiting ? 'disabled' : '')}>${aiming ? 'CANCEL' : waiting ? 'WAITING' : mode === 'take' ? 'TAKE' : 'GRAB'}</button></div>`;
+      <button type="button" class="btn-outline px-2 py-[3px] text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponAmmo('${tid}', ${i}, 'fire', 'stow')" ${aiming || dis ? 'disabled' : ''}>STOW</button></div>` : ''}
+    <div class="grid grid-cols-1 gap-1.5 mt-2"><button type="button" class="btn-red w-full disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapWeaponFire('${tid}', ${i})" aria-pressed="${aiming}" ${off || (waiting ? 'disabled' : '')}>${aiming ? 'CANCEL' : waiting ? 'WAITING' : mode === 'take' ? 'TAKE' : 'GRAB'}</button></div>`;
 }
 function mapMoveSelectHtml(w, act, busy) {
   const mv = mapPickedMove(act.tokenId, act.index, w), off = app.cached || app.ammoBusy || busy;
@@ -1919,7 +1923,7 @@ function initiativeHtml() {
     const how = rolled && (gm || e.mine) ? ` · INIT ${e.base}` : '';
     const dice = faces.length ? `<span class="flex items-center gap-1"><span class="text-[11px] font-black text-netred-muted">+</span>${faces.map((f, i) => dieHtml(f, 'atk', i, start, true)).join('')}</span>` : '';
     const roll = !rolled && (gm || e.mine)
-      ? `<button type="button" class="${gm ? 'btn btn-grey' : 'btn btn-red'}" onclick="initAct('roll', '${escapeHtml(e.token)}')" ${busy ? 'disabled' : ''}>ROLL</button>` : '';
+      ? `<button type="button" class="${gm ? 'btn-outline' : 'btn-red'} px-2 text-[10px] disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="initAct('roll', '${escapeHtml(e.token)}')" ${busy ? 'disabled' : ''}>ROLL</button>` : '';
     // one line a row: the name, then whose it is (and how it was rolled), the roll on the right
     return `<li class="flex items-center gap-2 py-1 px-1.5 min-h-[26px]${cur ? ' bg-netred-tint shadow-[inset_3px_0_0_#b20000]' : ''}${e.token === wrapAt ? ' !border-t-2 !border-netred-crimson' : ''}"${cur ? ' aria-current="true"' : ''}>
         <span class="w-3 text-netred-crimson text-[11px] font-black" aria-hidden="true">${cur ? '&#9654;' : ''}</span>
@@ -1930,10 +1934,10 @@ function initiativeHtml() {
       </li>`;
   }).join('');
   const anyRolled = list.some(e => e.total != null), npcsLeft = list.some(e => e.kind === 'npc' && e.total == null);
-  const btn = (cls, action, label, on) => `<button type="button" class="${cls} flex-1" onclick="initAct('${action}')" ${busy || !on ? 'disabled' : ''}>${label}</button>`;
+  const btn = (cls, action, label, on) => `<button type="button" class="${cls} flex-1 disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="initAct('${action}')" ${busy || !on ? 'disabled' : ''}>${label}</button>`;
   return `<ul class="m-0 p-0 list-none divide-y divide-gray-300 h-[236px] overflow-y-auto pr-1" data-scroll="init:${escapeHtml(init.current || '')}">${rows}</ul>${gm ? `
-    <div class="flex gap-1.5 pt-2 border-0 border-t border-solid border-gray-300">${btn('btn btn-grey', 'back', 'BACK', anyRolled)}${btn('btn btn-red', 'next', 'NEXT', anyRolled)}</div>
-    <div class="flex gap-1.5">${btn('btn btn-grey', 'roll_npcs', 'ROLL NPCS', npcsLeft)}${btn('btn btn-grey', 'clear', 'CLEAR', anyRolled)}</div>` : ''}`;
+    <div class="flex gap-1.5 pt-2 border-0 border-t border-solid border-gray-300">${btn('btn-outline', 'back', 'BACK', anyRolled)}${btn('btn-red', 'next', 'NEXT', anyRolled)}</div>
+    <div class="flex gap-1.5">${btn('btn-outline', 'roll_npcs', 'ROLL NPCS', npcsLeft)}${btn('btn-outline', 'clear', 'CLEAR', anyRolled)}</div>` : ''}`;
 }
 async function initAct(action, token) {
   if (!initHost || app.initBusy || app.cached) return;
@@ -1964,16 +1968,16 @@ function openRollCard(id) {
   const luckRow = (side, label) => `<div class="grid grid-cols-[minmax(0,1fr)_64px_auto] items-center gap-2">
       <span class="f-label m-0">${label}</span>
       <input type="number" id="rcLuck_${side}" class="field-input text-center font-black" min="1" max="10" value="1" aria-label="${label}: points">
-      <button type="button" class="btn btn-red" onclick="spendShotLuck('${side}')">SPEND</button>
+      <button type="button" class="btn-red disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="spendShotLuck('${side}')">SPEND</button>
     </div>`;
   document.getElementById('rollCardBody').innerHTML = `
     <div id="rollCardTitle" class="flex flex-col gap-0.5">${shotLinesHtml(a)}</div>
     ${act.atk ? luckRow('atk', 'LUCK ON THE ATTACK') : ''}
     ${act.def ? luckRow('def', `LUCK ON THE ${defenceWord(a) === 'EVADE' ? 'EVADE' : 'DODGE'}`) : ''}
     ${act.del ? `<div class="pt-3 border-0 border-t border-solid border-gray-300">
-      <button type="button" class="btn btn-grey w-full" onclick="deleteShot()">DELETE</button>
+      <button type="button" class="btn-dark w-full" onclick="deleteShot()">DELETE</button>
     </div>` : ''}
-    <div><button type="button" class="btn btn-grey w-full" onclick="closeRollCard()">CLOSE</button></div>`;
+    <div><button type="button" class="btn-outline w-full" onclick="closeRollCard()">CLOSE</button></div>`;
   const card = document.getElementById('rollCard'); card.classList.remove('hidden'); card.classList.add('flex');
   setTimeout(() => document.getElementById('rollCardBox')?.focus(), 0);
 }
@@ -1996,7 +2000,7 @@ function placeBlastHtml(a) {
   const on = !!(app.aim && app.aim.place === a.id);
   return `<div class="text-[12px] text-netred-ink"><b>${escapeHtml(a.attacker)}</b> · ${escapeHtml(a.weapon)}</div>
     <div class="text-[11px] text-netred-muted">MISSED: ${a.atkTotal} vs DV ${a.dv}${a.ammo && a.ammo !== 'Basic' ? ` · ${escapeHtml(a.ammo.toUpperCase())}` : ''}</div>
-    <button type="button" class="btn btn-red w-full mt-2" aria-pressed="${on}" onclick="startBlastPlace('${escapeHtml(a.id)}')" ${app.rollBusy || app.cached ? 'disabled' : ''}>${on ? 'CANCEL' : 'PLACE IT'}</button>`;
+    <button type="button" class="btn-red w-full mt-2 disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${on}" onclick="startBlastPlace('${escapeHtml(a.id)}')" ${app.rollBusy || app.cached ? 'disabled' : ''}>${on ? 'CANCEL' : 'PLACE IT'}</button>`;
 }
 function startBlastPlace(id) {
   if (!app.bm || app.cached || app.rollBusy) return;
@@ -2195,7 +2199,7 @@ function injuriesHtml(tokenId, list, fix, off) {
     const canQf = fix && !x.quickFixed && !NO_QUICK_FIX.includes(x.injuryId);
     return `<div class="flex items-center justify-between gap-1.5 py-1 border-0 border-b border-solid border-gray-300 last:border-b-0">
       <span class="min-w-0 text-[12px] font-black uppercase text-netred-crimson"${c && c.effect ? ` title="${escapeHtml(c.effect)}"` : ''}>${escapeHtml(name)}${sub ? ` <em class="not-italic font-bold text-netred-muted">· ${escapeHtml(sub)}</em>` : ''}</span>
-      ${fix ? `<span class="flex shrink-0 gap-1">${canQf ? `<button type="button" class="btn btn-grey" onclick="mapInjury('${tid}', ${i}, 'quickfix')" aria-label="Quick fix ${escapeHtml(name)}" ${off}>QUICK FIX</button>` : ''}<button type="button" class="btn btn-grey" onclick="mapInjury('${tid}', ${i}, 'heal')" aria-label="Heal ${escapeHtml(name)}" ${off}>HEAL</button></span>` : ''}
+      ${fix ? `<span class="flex shrink-0 gap-1">${canQf ? `<button type="button" class="btn-outline px-2 text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapInjury('${tid}', ${i}, 'quickfix')" aria-label="Quick fix ${escapeHtml(name)}" ${off}>QUICK FIX</button>` : ''}<button type="button" class="btn-dark px-2 text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapInjury('${tid}', ${i}, 'heal')" aria-label="Heal ${escapeHtml(name)}" ${off}>HEAL</button></span>` : ''}
     </div>`;
   }).join('');
 }
@@ -2236,7 +2240,7 @@ function conditionsHtml(tokenId, d, opts) {
   // on fire: PUT OUT (the GM for anyone, a player for their own character)
   const fireRow = fire ? `<div class="flex items-center justify-between gap-1.5 py-1 border-0 border-b border-solid border-gray-300 last:border-b-0">
       <span class="text-[12px] font-black uppercase text-netred-crimson">${FIRE_WORDS[fire]} on Fire <em class="not-italic font-bold text-netred-muted">· ${burnHp(fire)} HP at turn start</em></span>
-      ${gm || mine ? `<button type="button" class="btn btn-grey shrink-0" onclick="mapBurning('${tid}', 'out')" ${off}>PUT OUT</button>` : ''}
+      ${gm || mine ? `<button type="button" class="btn-dark shrink-0 px-2.5 text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapBurning('${tid}', 'out')" ${off}>PUT OUT</button>` : ''}
     </div>` : '';
   const list = [
     fireRow,
@@ -2253,13 +2257,13 @@ function conditionsHtml(tokenId, d, opts) {
     ...c.timed.map(x => row(x.name || x.injuryId, x.injuryId, { red: true, sub: '1 min', clear: gm }))
   ].join('') + injuriesHtml(tokenId, injuries, !!(opts && opts.fix), off);
   if (!gm) return `<div class="grid">${list}</div>`;
-  const fireTab = lvl => `<button type="button" class="wpn-tab ${fire === lvl ? 'btn btn-red' : 'btn btn-grey'}" aria-pressed="${fire === lvl}" onclick="mapBurning('${tid}', '${lvl}')" ${off}>${lvl.toUpperCase()}</button>`;
-  const toggle = (key, label, on) => `<button type="button" class="wpn-tab ${on ? 'btn btn-red' : 'btn btn-grey'}" aria-pressed="${on}" onclick="mapCondition('${tid}', 'toggle', '${key}')" ${off}>${label}</button>`;
+  const fireTab = lvl => `<button type="button" class="wpn-tab ${fire === lvl ? 'btn-red' : 'btn-outline'} text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${fire === lvl}" onclick="mapBurning('${tid}', '${lvl}')" ${off}>${lvl.toUpperCase()}</button>`;
+  const toggle = (key, label, on) => `<button type="button" class="wpn-tab ${on ? 'btn-red' : 'btn-outline'} text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="${on}" onclick="mapCondition('${tid}', 'toggle', '${key}')" ${off}>${label}</button>`;
   return `${list ? `<div class="grid">${list}</div>` : '<p class="empty-note">None.</p>'}
     <div class="grid grid-cols-2 gap-1.5 mt-2.5">${toggle('prone', 'PRONE', c.prone)}${toggle('unconscious', 'UNCONSCIOUS', c.unconscious)}</div>
     <div class="mt-2.5 text-[11px] font-black uppercase tracking-[.08em] text-netred-ink" id="fireLbl_${tid}">On fire</div>
     <div class="grid grid-cols-3 gap-1.5 mt-1" role="group" aria-labelledby="fireLbl_${tid}">${fireTab('mild')}${fireTab('strong')}${fireTab('deadly')}</div>
-    <button type="button" class="btn btn-red w-full mt-1.5" onclick="mapCondition('${tid}', 'clear_all')" ${(hasConditions(c) || fire) && !off ? '' : 'disabled'}>CLEAR ALL</button>`;
+    <button type="button" class="btn-red w-full mt-1.5 text-[11px] disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapCondition('${tid}', 'clear_all')" ${(hasConditions(c) || fire) && !off ? '' : 'disabled'}>CLEAR ALL</button>`;
 }
 // the grapple state a server answer carries (grapples, inHand, taken) goes into the map at once
 function mapTakeGrip(data) {
@@ -2283,7 +2287,7 @@ async function mapCondition(tokenId, action, key) {
 // a Mortally Wounded character or NPC: the Death Save button
 function deathSaveHtml(tokenId, hp, hpMax) {
   if (!(Number(hpMax) > 0) || Number(hp) > 0) return '';
-  return `<button type="button" class="btn btn-red w-full" onclick="mapDeathSave('${escapeHtml(tokenId)}')" ${app.rollBusy || app.cached ? 'disabled' : ''}>DEATH SAVE</button>`;
+  return `<button type="button" class="btn-red w-full disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapDeathSave('${escapeHtml(tokenId)}')" ${app.rollBusy || app.cached ? 'disabled' : ''}>DEATH SAVE</button>`;
 }
 async function mapDeathSave(tokenId) {
   if (!rollHost || app.rollBusy || app.cached) return;
