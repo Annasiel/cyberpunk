@@ -33,6 +33,7 @@
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/dark-mode.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/tailwind-utilities.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/components.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/buttons.css" />
   <script>if (window.self !== window.top) document.documentElement.classList.add('in-frame');</script>
 </head>
 <body class="page-player blueprint-canvas min-h-screen text-netred-ink">
@@ -74,8 +75,8 @@
           <div><label class="cp-auth-label" for="authPassword">Password</label><input class="cp-auth-input" id="authPassword" type="password" autocomplete="current-password" /></div>
           <p id="authMsg" class="cp-auth-msg"></p>
           <div class="cp-auth-actions">
-            <button type="button" class="cp-auth-btn cp-auth-line" onclick="signUp()">Create account</button>
-            <button type="submit" class="cp-auth-btn cp-auth-red">Sign in</button>
+            <button type="button" class="btn btn-grey" onclick="signUp()">Create account</button>
+            <button type="submit" class="btn btn-red">Sign in</button>
           </div>
         </form>
       </section>
@@ -97,7 +98,7 @@
       <div class="section-bar">
         <div class="section-bar-title"><span id="detailTitle">NPC</span></div>
         <div class="section-bar-meta">
-          <button type="button" onclick="closeDetail()" class="modal-act" aria-label="Close">&#10005; CLOSE</button>
+          <button type="button" onclick="closeDetail()" class="btn btn-black modal-act" aria-label="Close">CLOSE</button>
         </div>
       </div>
       <div id="detailBody" class="modal-body item-body"></div>
@@ -676,7 +677,7 @@
             <div class="char-info">
               <div class="char-name">${nameOr(ch.handle, 'Edgerunner')}</div>
               <div class="char-roles">${roleChips(ch.roles)}</div>
-              ${ch.mine ? '<div class="npc-chips"><span class="chip chip-you">You</span></div>' : ''}
+              ${ch.mine ? '<div class="npc-chips"><span class="tag tag-green">You</span></div>' : ''}
             </div>`;
         return open
           ? `<a class="char-card" href="${escapeHtml(open)}" title="Open your sheet">${inner}</a>`
@@ -715,7 +716,7 @@
         const who = escapeHtml(String(ch.handle || '').trim() || 'your sheet');
         return npcLinkedTo(n, ch)
           ? `<a class="bg-netred-shared text-white px-2.5 py-[3px] text-[11px] font-black uppercase no-underline hover:bg-netred-sharedDark" href="${escapeHtml(withParam(SHEET_URL, 'open', ch.sheetId) + '#notes')}" target="_blank" rel="noopener">&#9741; In ${who}'s contacts &rsaquo;</a>`
-          : `<a class="btn-outline px-2.5 py-[3px] text-[11px] no-underline" href="${escapeHtml(contactAddLink(n, ch))}" target="_blank" rel="noopener">+ Add to ${who}'s contacts</a>`;
+          : `<a class="btn btn-black" href="${escapeHtml(contactAddLink(n, ch))}" target="_blank" rel="noopener">+ Add to ${who}'s contacts</a>`;
       }).join('')}</div>`)}`;
     }
 
@@ -749,7 +750,7 @@
           <div class="loc-info">
             <div class="npc-name">${nameOr(l.name, 'Unknown place')}</div>
             ${String(l.area || '').trim() ? `<div class="npc-sub">${escapeHtml(l.area)}</div>` : ''}
-            <div class="npc-chips">${here ? `<span class="chip">${here} NPC${here === 1 ? '' : 'S'}</span>` : ''}</div>
+            <div class="npc-chips">${here ? `<span class="tag">${here} NPC${here === 1 ? '' : 'S'}</span>` : ''}</div>
           </div>
         </div>`;
     }
@@ -780,14 +781,14 @@
         const who = escapeHtml(String(ch.handle || '').trim() || 'your sheet');
         return done
           ? `<span class="bg-netred-shared text-white px-2.5 py-[3px] text-[11px] font-black uppercase">&#10003; In ${who}'s archives</span>`
-          : `<a class="btn-outline px-2.5 py-[3px] text-[11px] no-underline" href="${escapeHtml(gigAddLink(g, ch))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">+ Add to ${who}</a>`;
+          : `<a class="btn btn-black" href="${escapeHtml(gigAddLink(g, ch))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">+ Add to ${who}</a>`;
       }).join('')}</div>`;
     }
     function gigCardHtml(g) {
       const status = g.status || 'open'; const id = escapeHtml(g.id);
       const pay = gigPayoutText(g);
       return `<div class="gig-card gs-${escapeHtml(status)}" role="button" tabindex="0" onclick="openDetail('gig', '${id}')" onkeydown="if (event.target === this && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); openDetail('gig', '${id}'); }">
-          <div class="gig-head"><div class="npc-name">${nameOr(g.name, 'Untitled gig')}</div><span class="chip chip-gig">${labelOf(GIG_STATUS, status, 'Available')}</span></div>
+          <div class="gig-head"><div class="npc-name">${nameOr(g.name, 'Untitled gig')}</div><span class="tag chip-gig${status === 'failed' ? ' tag-red' : status === 'active' || status === 'completed' ? ' tag-green' : ''}">${labelOf(GIG_STATUS, status, 'Available')}</span></div>
           ${String(g.client || '').trim() ? `<div class="npc-sub">For ${escapeHtml(g.client)}</div>` : ''}
           <div class="gig-pay">${pay ? `<b>${escapeHtml(pay)}</b><span>each</span>` : '<span>No payout set</span>'}</div>
           ${String(g.rewards || '').trim() ? `<div class="gig-extra">+ ${escapeHtml(g.rewards)}</div>` : ''}
@@ -806,7 +807,7 @@
       const owned = (Array.isArray(hq.improvements) ? hq.improvements : []).filter(x => hqDef(x.key));
       const ownedKeys = new Set(owned.map(x => x.key));
       const card = (def, level, isOwned) => `<div class="hq-card ${isOwned ? 'is-owned' : 'is-avail'} ${isOwned && level ? 'is-up' : ''}">
-          <div class="gig-head"><div class="npc-name">${escapeHtml(def.name)}</div>${isOwned ? `<span class="chip chip-hq">${escapeHtml(hqLevelLabel(def, level))}</span>` : `<span class="chip chip-line">${HQ_COST} HQ IP</span>`}</div>
+          <div class="gig-head"><div class="npc-name">${escapeHtml(def.name)}</div>${isOwned ? `<span class="tag tag-green">${escapeHtml(hqLevelLabel(def, level))}</span>` : `<span class="tag">${HQ_COST} HQ IP</span>`}</div>
           ${isOwned ? hqEffectHtml(def, level) : `<p class="hq-fx"><b>Base</b>${escapeHtml(def.base)}</p>`}
         </div>`;
       const avail = HQ_CATALOG.filter(def => !ownedKeys.has(def.key));
@@ -853,7 +854,7 @@
       const item = (d.kind === 'npc' ? npcs : d.kind === 'gig' ? gigs : locs).find(x => x.id === d.id);
       if (!item) { closeDetail(); return; }
       document.getElementById('detailTitle').textContent = d.kind === 'npc' ? 'NPC' : d.kind === 'gig' ? 'GIG' : 'LOCATION';
-      const chipBtn = (kind, x, fallback) => `<button type="button" class="chip chip-btn" onclick="openDetail('${kind}', '${escapeHtml(x.id)}')">${nameOr(x.name, fallback)}</button>`;
+      const chipBtn = (kind, x, fallback) => `<button type="button" class="btn btn-grey chip-btn" onclick="openDetail('${kind}', '${escapeHtml(x.id)}')">${nameOr(x.name, fallback)}</button>`;
       if (d.kind === 'gig') {
         const status = item.status || 'open';
         const pay = gigPayoutText(item);
@@ -862,7 +863,7 @@
           <div class="read-head gs-${escapeHtml(status)}">
             <div class="read-name">${nameOr(item.name, 'Untitled gig')}</div>
             ${String(item.client || '').trim() ? `<div class="npc-sub">For ${escapeHtml(item.client)}</div>` : ''}
-            <div class="npc-chips"><span class="chip chip-gig">${labelOf(GIG_STATUS, status, 'Available')}</span>${String(item.date || '').trim() ? `<span class="chip chip-line">${escapeHtml(item.date)}</span>` : ''}</div>
+            <div class="npc-chips"><span class="tag chip-gig${status === 'failed' ? ' tag-red' : status === 'active' || status === 'completed' ? ' tag-green' : ''}">${labelOf(GIG_STATUS, status, 'Available')}</span>${String(item.date || '').trim() ? `<span class="tag">${escapeHtml(item.date)}</span>` : ''}</div>
           </div>
           ${boxHtml('Payout (each)', `
             <div class="gig-pay">${pay ? `<b>${escapeHtml(pay)}</b>` : '<span>No payout set</span>'}</div>
@@ -881,7 +882,7 @@
             <div class="read-head att-${escapeHtml(att)}">
               <div class="read-name">${nameOr(item.name, 'Unknown')}</div>
               ${[item.role, item.faction].some(x => String(x || '').trim()) ? `<div class="npc-sub">${[item.role, item.faction].map(x => String(x || '').trim()).filter(Boolean).map(escapeHtml).join(' · ')}</div>` : ''}
-              <div class="npc-chips"><span class="chip chip-att">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="chip chip-st">${labelOf(NPC_STATUS, status, '')}</span>` : ''}</div>
+              <div class="npc-chips"><span class="tag chip-att${att === 'hostile' || att === 'unfriendly' ? ' tag-red' : att === 'friendly' || att === 'ally' ? ' tag-green' : ''}">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="tag tag-red">${labelOf(NPC_STATUS, status, '')}</span>` : ''}</div>
             </div>
           </div>
           ${textBox('Notes', item.notes)}

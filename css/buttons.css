@@ -1,0 +1,60 @@
+/* Buttons and tags, shared by every page. Same purpose, same class.
+   Buttons: .btn plus .btn-red (main action, delete, active toggle), .btn-black (adds something, anything on a red bar)
+   or .btn-grey (everything else). .btn-green marks something shared with players.
+   Only a plain × is square (.card-x); any button with a word has the cut corner.
+   Tags: .tag (a fact), .tag-green (good or active), .tag-red (danger or damage). */
+
+.btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 0;
+  font: 900 11px / 1.2 "Courier New", Courier, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
+}
+.btn-red { background: #b20000; color: #fff; }
+.btn-black { background: #111; color: #fff; }
+.btn-grey { background: #e4e4e7; color: #111; }
+.btn-green { background: #0f6b2f; color: #fff; }
+.btn-red:hover:not(:disabled) { background: #111; color: #fff; }
+.btn-black:hover:not(:disabled) { background: #6e0000; color: #fff; }
+.btn-grey:hover:not(:disabled), .btn-green:hover:not(:disabled) { background: #111; color: #fff; }
+.btn:focus-visible { outline: 2px solid #b20000; outline-offset: -4px; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn[hidden], .btn.hidden { display: none; }
+
+html.theme-dark .btn-grey { background: #2a2a31; color: #e9e9ec; }
+html.theme-dark .btn-grey:hover:not(:disabled) { background: #000; color: #fff; }
+
+.tag {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 20px;
+  padding: 2px 7px;
+  font: 900 11px / 1.2 "Courier New", Courier, monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: #e4e4e7;
+  color: #111;
+}
+.tag b { font-weight: 900; }
+.tag-red { background: #b20000; color: #fff; }
+.tag-green { background: #0f6b2f; color: #fff; }
+.tag[hidden], .tag.hidden { display: none; }
+html.theme-dark .tag:not(.tag-red, .tag-green) { background: #2a2a31; color: #e9e9ec; }
+
+@media (pointer: coarse) {
+  .btn { min-height: 44px; }
+}

@@ -100,7 +100,7 @@
     const fc = C.weaponCombat(w, Boolean(o.linked));
     const skill = o.skillName ? o.skillName(m.skillId) : (SKILL_NAMES[m.skillId] || '');
     const melee = Boolean(meleeKind(m.skillId));
-    const tag = (text, tone = '') => `<span class="wpn-tag${tone ? ` is-${tone}` : ''}">${escapeHtml(text)}</span>`;   // grey: fact, green: good, red: bad
+    const tag = (text, tone = '') => `<span class="tag${tone === 'good' ? ' tag-green' : tone === 'bad' ? ' tag-red' : ''}">${escapeHtml(text)}</span>`;   // grey: fact, green: good, red: bad
     const tags = [
       C.weaponType(w.type) && tag(C.weaponType(w.type).label),
       skill && tag(skill),
@@ -123,8 +123,8 @@
       hasMag && tile('MAG', `<span${o.magId ? ` id="${o.magId}"` : ''}>${magText}</span>`)
     ].filter(Boolean);
     const tabs = modes.length < 2 ? '' : modes.map((_, n) => o.tab
-      ? `<button type="button" ${o.tab(n)} class="wpn-tab ${n === at ? 'btn-red' : 'btn-outline'}" aria-pressed="${n === at}">${escapeHtml(modeLabel(w, n))}</button>`
-      : `<span class="wpn-tab ${n === at ? 'btn-red' : 'btn-outline'}">${escapeHtml(modeLabel(w, n))}</span>`).join('');
+      ? `<button type="button" ${o.tab(n)} class="wpn-tab ${n === at ? 'btn btn-red' : 'btn btn-grey'}" aria-pressed="${n === at}">${escapeHtml(modeLabel(w, n))}</button>`
+      : `<span class="wpn-tab ${n === at ? 'btn btn-red' : 'btn btn-grey'}">${escapeHtml(modeLabel(w, n))}</span>`).join('');
     // the DV at each distance band: Autofire on its own table, Single Shots on the weapon's range table
     const autoTable = hasMultiplier(m) ? modeAutoType(w, m) : null;
     const table = autoTable ? C.AUTOFIRE_DV[autoTable] : (fc.table ? C.SINGLE_DV[fc.table] : null);
@@ -137,7 +137,7 @@
       const a = C.attachment(x.id);
       if (!a) return '';
       const name = a.choice === 'range' ? ((C.RANGE_MODS[C.weaponType(w.type)?.family] || []).find(r => r[1] === x.choice)?.[0] || a.name) : a.name;
-      return `<span class="wpn-tag${a.rules.needsLink && !o.linked ? ' is-bad' : ''}" title="${escapeHtml(a.effect)}">${escapeHtml(name)}</span>`;
+      return `<span class="tag${a.rules.needsLink && !o.linked ? ' tag-red' : ''}" title="${escapeHtml(a.effect)}">${escapeHtml(name)}</span>`;
     }).join('');
     const notes = String(m.desc || (m === w ? '' : w.desc) || '').trim();
     const sec = (inner, cls = '') => `<div class="wpn-sec${cls ? ` ${cls}` : ''}">${inner}</div>`;
@@ -286,7 +286,7 @@
         const num = (label, key, v, min = 0) => field(label, `<input type="number" min="${min}" value="${v}" oninput="weaponEditor.set('${key}', this.value)" class="field-input text-center font-bold" />`);
         const skills = host.skills();
         const tabs = modes.length < 2 ? '' : `<div class="flex flex-wrap gap-1">${modes.map((_, n) =>
-          `<button type="button" onclick="weaponEditor.pick(${n})" class="wpn-tab ${n === this.mi ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px]" aria-pressed="${n === this.mi}">${escapeHtml(modeLabel(w, n))}</button>`).join('')}</div>`;
+          `<button type="button" onclick="weaponEditor.pick(${n})" class="wpn-tab ${n === this.mi ? 'btn btn-red' : 'btn btn-grey'}" aria-pressed="${n === this.mi}">${escapeHtml(modeLabel(w, n))}</button>`).join('')}</div>`;
         el.querySelector('#wModes').innerHTML = `${head('FIRING MODES', tabs)}
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             ${field('MODE NAME', `<input type="text" value="${escapeHtml(base ? (w.modeName || '') : (m.name || ''))}" placeholder="${base ? 'Single' : 'Mode name'}" oninput="weaponEditor.set('name', this.value)" class="field-input" />`)}
@@ -301,7 +301,7 @@
           ${base ? '' : `<label class="flex items-center gap-2 cursor-pointer font-bold text-[11px] uppercase"><input type="checkbox" class="accent-netred-crimson" ${m.own ? 'checked' : ''} onchange="weaponEditor.own(this.checked)" /><span>Separate magazine</span></label>`}
           <div class="flex gap-2">
             <div class="flex-1 min-w-0"><select onchange="weaponEditor.addMode(this.value)" class="field-input" aria-label="Add a firing mode"><option value="" selected disabled>+ Add mode</option><option value="single">Single</option><option value="autofire">Auto</option><option value="suppressive">Suppressive</option><option value="custom">Custom</option></select></div>
-            ${base ? '' : '<button type="button" onclick="weaponEditor.removeMode()" class="btn-outline">REMOVE MODE</button>'}
+            ${base ? '' : '<button type="button" onclick="weaponEditor.removeMode()" class="btn btn-grey">REMOVE MODE</button>'}
           </div>`;
         enhanceAllSelects(el.querySelector('#wAttach'));
         enhanceAllSelects(el.querySelector('#wModes'));
