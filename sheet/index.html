@@ -1050,7 +1050,7 @@
               <div id="repPips" class="rep-pips" aria-hidden="true"></div>
             </div>
             <div class="dark-box p-2.5 space-y-2 no-print">
-              <div class="text-[11px] font-black uppercase text-netred-crimson">LOG A REP EVENT</div>
+              <div class="sub-title">LOG A REP EVENT</div>
               <div class="flex flex-wrap items-end gap-2">
                 <div class="w-[8rem]"><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">DATE</label>
                   <input id="repEventDate" type="text" placeholder="Session / date" class="field-input w-full py-0.5 text-[13px]" /></div>
@@ -2649,7 +2649,7 @@
                     <span class="lg-line-note">${escapeHtml((g.name || '').trim() || 'Untitled gig')}</span>
                     <span class="lg-line-amt gig-pay">${pay(g.eb, g.ip)}</span>
                   </button>
-                  <button type="button" onclick="deleteGig('${g.id}')" class="lg-line-del no-print" title="Delete (takes back its eddies and IP)" aria-label="Delete gig">×</button>
+                  <button type="button" onclick="deleteGig('${g.id}')" class="btn-remove-x no-print" title="Delete (takes back its eddies and IP)" aria-label="Delete gig">×</button>
                 </div>
                 ${editing ? `<div class="lg-edit no-print" data-gig="${g.id}">
                   <input type="text" value="${escapeHtml(g.name || '')}" placeholder="Gig name" oninput="updateGig('${g.id}', 'name', this.value)" class="lg-edit-note field-input" aria-label="Gig name" />
@@ -2904,7 +2904,7 @@
               <span class="lg-line-note">${escapeHtml(String(e.note || '').replace(/^Gig: /, '') || '—')}</span>
               <span class="lg-line-amt ${tone}">${signed(e.amount)}</span>
             </button>
-            <span class="lg-line-del" aria-hidden="true"></span>
+            <span class="btn-remove-x" aria-hidden="true"></span>
           </div>`;
         }
         const editing = ledgerEditingId === e.id;
@@ -2913,7 +2913,7 @@
               <span class="lg-line-note">${escapeHtml(e.note || '—')}</span>
               <span class="lg-line-amt ${tone}">${signed(e.amount)}</span>
             </button>
-            <button type="button" onclick="deleteLedgerEntry('${e.id}')" class="lg-line-del no-print" title="Delete (reverses its amount)" aria-label="Delete entry">×</button>
+            <button type="button" onclick="deleteLedgerEntry('${e.id}')" class="btn-remove-x no-print" title="Delete (reverses its amount)" aria-label="Delete entry">×</button>
           </div>
           ${editing ? `<div class="lg-edit no-print" data-id="${e.id}">
             <input type="text" value="${escapeHtml(e.note || '')}" placeholder="What for" oninput="updateLedgerEntry('${e.id}', 'note', this.value)" class="lg-edit-note field-input" aria-label="What for" />
@@ -2991,7 +2991,7 @@
 
     // Drug, tech gear and contact cards share the weapon card's layout:
     // a black title bar with a red remove button, then sections split by rules.
-    const CARD_X_CLASS = 'inline-flex items-center justify-center w-4 h-4 shrink-0 rounded-sm bg-netred-crimson text-white text-[11px] font-bold leading-none hover:bg-black no-print';
+    const CARD_X_CLASS = 'card-x no-print';
     function makeItemCard(title, onRemove, removeLabel) {
       const card = document.createElement('div');
       card.className = 'dark-box item-card';
@@ -3463,7 +3463,7 @@
             <span class="truncate">ACPA #${i + 1} // <span id="acpaTitle_${i}">${escapeHtml(b.label.toUpperCase())}</span></span>
             <div class="flex items-center gap-1.5 shrink-0">
               <span id="acpaCond_${i}" class="sub-section-badge">OPERATIONAL</span>
-              <button type="button" onclick="removeAcpa(${i})" class="inline-flex items-center justify-center w-4 h-4 rounded-sm bg-netred-crimson text-white text-[11px] font-bold leading-none hover:bg-black no-print" title="Remove ACPA">×</button>
+              <button type="button" onclick="removeAcpa(${i})" class="card-x no-print" title="Remove ACPA">×</button>
             </div>
           </div>
           <div class="p-2.5">
@@ -7635,7 +7635,7 @@
         card.innerHTML = `
           <div class="text-[11px] font-black uppercase tracking-wider text-netred-ink">${stat}</div>
           <div class="w-full mt-1">
-            <div class="text-[11px] font-black uppercase tracking-wider text-netred-crimson mb-0.5">CURR</div>
+            <div class="field-label">CURR</div>
             ${stat === 'LUCK' ? `<div class="flex gap-1">
               <input id="currentLuckInput" type="number" min="0" max="10" value="${Number(state.currentLuck) || 0}" oninput="updateCurrentLuck(this.value)" class="w-full min-w-0 border-[1.5px] border-netred-crimson bg-netred-tint py-1.5 text-center font-black text-[16px] text-netred-crimson px-0.5 leading-none" title="Current Luck (spend during play)" />
             </div>` : `<button type="button" id="statEff_${stat}" data-breakdown-trigger="true" class="w-full border-[1.5px] border-netred-crimson bg-netred-tint py-2 text-[16px] font-black text-netred-crimson leading-none flex items-center justify-center cursor-pointer hover:bg-netred-crimson hover:text-white transition-colors" title="Click to view ${stat} breakdown">0</button>`}
@@ -8004,7 +8004,7 @@
         const melee = Boolean(meleeKind(m.skillId));
         const removeBtn = w.cwSource
           ? `<span class="wpn-inc" title="Added automatically while ${escapeHtml(w.cwSource)} is installed">INC</span>`
-          : `<button type="button" onclick="removeWeapon(${idx})" class="wpn-x no-print" aria-label="Remove weapon">\u00d7</button>`;
+          : `<button type="button" onclick="removeWeapon(${idx})" class="card-x no-print" aria-label="Remove weapon">\u00d7</button>`;
         const sec = (inner, cls = '') => `<div class="wpn-sec ${cls}">${inner}</div>`;
         const fireBtn = !melee && (usesAmmo(w) || isBow(w)) ? `<button type="button" onclick="fireWeapon(${idx})" class="btn-red no-print">FIRE</button>` : '';
         // the shared card (weapons.js), with this sheet's ATK breakdown, mode tabs, ammo and FIRE / RELOAD
@@ -8040,7 +8040,7 @@
         const tag = (text) => `<span class="wpn-tag">${escapeHtml(text)}</span>`;
         const q = (label, val) => `<span><i>${label}</i>${escapeHtml(String(val))}</span>`;
         card.innerHTML = `
-          <div class="wpn-bar"><button type="button" class="wpn-toggle" aria-expanded="${openWeapons.has(key)}" onclick="toggleWeapon(this)"><span class="wpn-name">${escapeHtml(u.name)}</span><span class="wpn-quick">${q('ATK', u.atk)}${q('DMG', u.dmg || '\u2014')}</span></button></div>
+          <div class="sub-section-bar item-head wpn-bar"><button type="button" class="wpn-toggle" aria-expanded="${openWeapons.has(key)}" onclick="toggleWeapon(this)"><span class="wpn-name">${escapeHtml(u.name)}</span><span class="wpn-quick">${q('ATK', u.atk)}${q('DMG', u.dmg || '\u2014')}</span></button></div>
           <div class="wpn-body">
             <div class="wpn-sec wpn-row">${tag(u.skill)}${tag(u.melee === 'grab' ? 'Grapple' : 'Unarmed')}</div>
             <div class="wpn-sec wpn-stats">${tile('ATK', u.atk)}${tile('DMG', u.dmg || '\u2014')}${tile('ROF', u.rof)}${tile('REACH', `${u.reach || 2} M`)}</div>
@@ -11219,7 +11219,7 @@
             <span class="sub-section-badge">${usedSlots}/${maxSlots} ${model.hardwareOnly ? 'HW SLOT' : 'SLOTS'}</span>
             ${isAutoDeck
               ? `<span class="bg-netred-border text-white px-1.5 py-0.5 text-[11px] font-black uppercase">AUTO</span>`
-              : `<button type="button" onclick="removeCyberdeck(${dIdx})" class="inline-flex items-center justify-center w-4 h-4 rounded-sm bg-netred-crimson text-white text-[11px] font-bold leading-none hover:bg-black no-print">×</button>`}
+              : `<button type="button" onclick="removeCyberdeck(${dIdx})" class="card-x no-print">×</button>`}
           </div>
         `;
         deckBox.appendChild(header);
@@ -13088,7 +13088,7 @@
             <span class="truncate">TEAM MEMBER #${idx + 1} // ${escapeHtml(normalizedJob.toUpperCase())}</span>
             <div class="flex items-center gap-1.5 shrink-0">
               <span class="sub-section-badge">LOYALTY: ${loyaltyDisplay}</span>
-              <button type="button" onclick="removeExecTeamMember(${idx})" class="inline-flex items-center justify-center w-4 h-4 rounded-sm bg-netred-crimson text-white text-[11px] font-bold leading-none hover:bg-black no-print" title="Dismiss Team Member">×</button>
+              <button type="button" onclick="removeExecTeamMember(${idx})" class="card-x no-print" title="Dismiss Team Member">×</button>
             </div>
           </div>
           <div class="p-2.5 space-y-2">
@@ -13523,7 +13523,7 @@
             <span class="truncate">VEHICLE #${idx + 1} // ${escapeHtml((v.name || modelKey).toUpperCase())}</span>
             <div class="flex items-center gap-1.5 shrink-0">
               <span class="sub-section-badge">${escapeHtml((v.category || preset.category).toUpperCase())}</span>
-              <button type="button" onclick="removeNomadVehicle(${idx})" class="inline-flex items-center justify-center w-4 h-4 rounded-sm bg-netred-crimson text-white text-[11px] font-bold leading-none hover:bg-black no-print" title="Remove Vehicle">×</button>
+              <button type="button" onclick="removeNomadVehicle(${idx})" class="card-x no-print" title="Remove Vehicle">×</button>
             </div>
           </div>
           <div class="p-2.5 space-y-2">

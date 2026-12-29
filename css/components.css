@@ -215,6 +215,8 @@ body.page-sheet .item-head .cp-select-btn {
 :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly])):is([type="number"], .f-num) { padding-inline: 2px; text-align: center; font-weight: 900; }
 :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly])):focus { border-color: var(--cp-red); background: var(--cp-tint); outline: none; }
 :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly])):disabled { background: var(--cp-field-off); color: var(--cp-muted); }
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly])):hover:not(:focus, :disabled) { border-color: transparent; outline: none; box-shadow: none; background: var(--cp-field); }
+button.cp-select-btn:hover:not(:focus-visible, :disabled, [aria-expanded="true"]) { border-color: transparent; outline: none; box-shadow: none; background: var(--cp-field); }
 #charHandle:not([readonly]) { height: 40px; font-size: 20px; }
 @media (pointer: coarse) {
   :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly])) { font-size: 16px; }   /* phones don't zoom in */
@@ -247,8 +249,8 @@ body.page-sheet .item-head .cp-select-btn {
 .wpn-lib { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; align-items: start; }
 .wpn-card { min-width: 0; border: 1.5px solid #111; background: var(--cp-panel); color: var(--cp-ink); }
 .wpn-card [hidden] { display: none; }
-.wpn-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; min-height: 48px; padding: 6px 8px 6px 12px; background: #111; color: #fff; }
-.wpn-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; }
+.wpn-bar.sub-section-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; margin: 0; padding: 4px 8px 4px 12px; background: #111; color: #fff; }   /* layout only: the look is .sub-section-bar */
+.wpn-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wpn-toggle { display: flex; flex: 1 1 0; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-width: 0; min-height: var(--cp-control); padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .wpn-toggle::before { content: "\25B6"; width: 10px; font-size: 11px; }
 .wpn-toggle[aria-expanded="true"]::before { content: "\25BC"; }
@@ -273,14 +275,10 @@ body.page-sheet .item-head .cp-select-btn {
 .wpn-atk { width: 100%; height: 100%; min-height: 32px; border: 0; background: none; color: var(--cp-red-text); font: inherit; cursor: pointer; }
 .wpn-atk:hover { text-decoration: underline; }
 .wpn-val:has(.wpn-atk) { padding: 0; }
-.wpn-x { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 0; background: var(--cp-red); color: #fff; font: 900 16px/1 "Courier New", Courier, monospace; cursor: pointer; }
-.wpn-x:hover { background: #000; }
-.wpn-x:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 .wpn-fire { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .wpn-fire.hidden { display: none; }
 .wpn-ammo { flex: 1; min-width: 0; }
-.wpn-sub { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 11px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
-.wpn-sub > span:first-child { padding-left: 6px; border-left: 4px solid var(--cp-red); }
+.wpn-sub { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 11px; font-weight: 900; text-transform: uppercase; }
 .wpn-table.is-unset { color: var(--cp-red-text); }
 .wpn-dv { display: grid; grid-template-columns: repeat(8, 1fr); text-align: center; font-size: 11px; font-weight: 900; }
 .wpn-dv span { padding: 2px 0; background: var(--cp-quiet); color: var(--cp-muted); }
@@ -298,3 +296,20 @@ body.page-sheet .item-head .cp-select-btn {
   .wpn-quick, .wpn-toggle::before { display: none; }
 }
 :root.theme-dark .wpn-card { border-color: var(--cp-line); }
+
+/* ---------- headers, three levels: red bar = panel, black bar = box inside a panel, red tick = sub-section ---------- */
+.section-bar, .section-bar .section-bar-title { font-size: 16px; }
+.sub-section-bar { min-height: 40px; border-bottom: 0; font-size: 13px; }
+.sub-section-bar .sub-section-title, .sub-section-bar > span:not(.sub-section-badge, .sub-section-bar-meta, .section-bar-meta) { font-size: 13px; }
+/* a count or status on a black bar is plain text, so only buttons look like buttons */
+.sub-section-bar :is(.sub-section-badge, .sub-section-bar-meta):not(button, .bg-netred-crimson, .hidden) {
+  display: inline-flex; align-items: center; min-height: 0; padding: 0 4px; border: 0; background: none;
+  color: #c8c8c8; font-size: 11px; font-weight: 900; }
+.sub-title { padding-left: 6px; border-left: 4px solid var(--cp-red); color: var(--cp-ink); font-size: 11px; font-weight: 900; letter-spacing: 0.08em; line-height: 14px; text-transform: uppercase; }
+.field-label { margin-bottom: 2px; color: var(--cp-ink); font-size: 11px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* ---------- the close button on a black bar ---------- */
+.card-x { position: relative; display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 16px; height: 16px; padding: 0; border: 0; border-radius: 2px; background: var(--cp-red); color: #fff; font-family: "Courier New", Courier, monospace; font-size: 11px; font-weight: 700; line-height: 1; cursor: pointer; }
+.card-x:hover { background: #000; }
+.card-x:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+@media (pointer: coarse) { .card-x::after { content: ""; position: absolute; inset: -10px; } }   /* easier to tap, same look */

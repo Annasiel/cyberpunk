@@ -194,9 +194,9 @@ html.theme-dark .lg-edit:where(body:is(.page-sheet,.page-portal,.page-player,.pa
   html.theme-dark .lg-line-main:has(.is-gain):where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *)::before { background: var(--dm-green); }
   html.theme-dark .lg-line-main:has(.is-zero):where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *)::before { background: var(--dm-muted); }
   html.theme-dark .lg-line-note:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: var(--dm-ink); }
-  html.theme-dark .lg-line-del:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: #6b6b75; }
+  
   @media (hover: hover) {
-    html.theme-dark .lg-line-del:hover:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: var(--dm-red-text); }
+    
   }
   html.theme-dark .lg-line.is-editing:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .lg-line-main,
 html.theme-dark .lg-edit:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: var(--dm-tint); }
@@ -502,7 +502,6 @@ html.theme-dark .contact-link:where(body.page-sheet, body.page-sheet *) { backgr
 html.theme-dark a.contact-link:hover:where(body.page-sheet, body.page-sheet *),
 html.theme-dark a.contact-link:focus-visible:where(body.page-sheet, body.page-sheet *) { background: #b20000; color: #fff; }
 html.theme-dark .contact-link.is-off:where(body.page-sheet, body.page-sheet *) { border-color: #55555e; color: #9a9aa3; }
-html.theme-dark .contact-pick:where(body.page-sheet, body.page-sheet *) > span { color: #ff4d52; }
 html.theme-dark .lgg-rename:where(body.page-sheet, body.page-sheet *) { color: #6b6b75; border-bottom-color: rgb(var(--c-gray-300)); }
 html.theme-dark .lgg-rename:hover:where(body.page-sheet, body.page-sheet *),
 html.theme-dark .lgg-rename:focus-visible:where(body.page-sheet, body.page-sheet *) { color: #ff4d52; }

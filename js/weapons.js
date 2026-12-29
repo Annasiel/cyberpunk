@@ -130,7 +130,7 @@
     const table = autoTable ? C.AUTOFIRE_DV[autoTable] : (fc.table ? C.SINGLE_DV[fc.table] : null);
     // every band gets a cell: Autofire reaches 100 m/yds, so the rest are out of range
     const dvs = table ? C.RANGE_BANDS.map((_, k) => table[k] ?? null) : null;
-    const title = (text, side = '') => `<div class="wpn-sub"><span>${text}</span>${side}</div>`;
+    const title = (text, side = '') => `<div class="wpn-sub"><span class="sub-title">${text}</span>${side}</div>`;
     const rangeDv = melee ? '' : `${title('Range DV', `<span class="wpn-table${dvs ? '' : ' is-unset'}">${dvs ? escapeHtml(autoTable ? `${autoTable} Autofire` : fc.table) : 'Not set'}</span>`)}
           ${dvs ? `<div class="wpn-dv">${dvs.map((_, k) => `<span>${C.RANGE_BANDS[k]}</span>`).join('')}${dvs.map(dv => `<b>${dv == null ? '\u2014' : dv}</b>`).join('')}</div>` : ''}`;
     const fitted = (Array.isArray(w.attachments) ? w.attachments : []).map(x => {
@@ -152,7 +152,7 @@
             <span class="wpn-closed-only">${o.fold.action || ''}</span><span class="wpn-open-only">${o.head || ''}</span>`
       : `<span class="wpn-name">${escapeHtml(name)}</span>${o.head || ''}`;
     return `
-          <div class="wpn-bar">${bar}</div>
+          <div class="sub-section-bar item-head wpn-bar">${bar}</div>
           <div class="wpn-body">
             ${tags ? sec(tags, 'wpn-row') : ''}
             ${tabs ? sec(tabs, 'wpn-row no-print') : ''}

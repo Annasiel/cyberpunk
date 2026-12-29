@@ -1721,7 +1721,7 @@
           tags: x.core ? ['Core'] : [],
           head: `<button type="button" onclick="libEdit('${id}')" class="btn-red" aria-label="Edit ${escapeHtml(libName(x))}">EDIT</button>
             <button type="button" onclick="openGive('${id}')" class="btn-outline" aria-label="Give ${escapeHtml(libName(x))}">GIVE</button>
-            ${x.core ? '' : `<button type="button" onclick="libDelete('${id}')" class="wpn-x" aria-label="Delete ${escapeHtml(libName(x))}">×</button>`}`,
+            ${x.core ? '' : `<button type="button" onclick="libDelete('${id}')" class="card-x" aria-label="Delete ${escapeHtml(libName(x))}">×</button>`}`,
           capacity: true,
           tab: k => `onclick="app.libModes['${id}'] = ${k}; renderLibrary()"`,
           foot: n ? `<div class="wpn-sec wpn-held">On ${n} NPC${n === 1 ? '' : 's'}</div>` : ''

@@ -670,10 +670,10 @@ textarea:where(body.page-sheet, body.page-sheet *):not(:where(.field-input:not(.
 #ledgerSection:where(body.page-sheet, body.page-sheet *) .lg-unit,
 .gm-card:where(body.page-sheet, body.page-sheet *) .lg-unit { margin-left: 3px; font-size: max(11px, .78em); font-weight: 700; opacity: .7; text-transform: none; letter-spacing: 0; }
 .lg-line-amt:where(body.page-sheet, body.page-sheet *) { font-size: 12px; font-weight: 900; font-variant-numeric: tabular-nums; min-width: 4.5rem; text-align: right; }
-.lg-line-del:where(body.page-sheet, body.page-sheet *) { width: 26px; height: 26px; flex: 0 0 auto; padding: 0; border: 0; background: none; color: #bbb; font-size: 16px; line-height: 1; cursor: pointer; }
+
 @media (hover: hover) {
   .lg-line-main:hover:where(body.page-sheet, body.page-sheet *) { background: #faf3f3; }
-  .lg-line-del:hover:where(body.page-sheet, body.page-sheet *) { color: #b20000; }
+  
 }
 .lg-line.is-editing:where(body.page-sheet, body.page-sheet *) .lg-line-main { background: #fbecec; }
 .lg-edit:where(body.page-sheet, body.page-sheet *) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 6px 8px; background: #fbecec; border-left: 3px solid #b20000; }
@@ -1966,7 +1966,7 @@ a.contact-link:focus-visible:where(body.page-sheet, body.page-sheet *) { backgro
 .contact-link.is-off:where(body.page-sheet, body.page-sheet *) { border-color: #999; color: #666; }
 /* Contact: relationship + occupation */
 .contact-pick:where(body.page-sheet, body.page-sheet *) { width: 7.5rem; flex: 0 0 auto; display: flex; flex-direction: column; gap: 1px; }
-.contact-pick:where(body.page-sheet, body.page-sheet *) > span { font-family: "Courier New", Courier, monospace; font-size: 11px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: #b20000; line-height: 1; }
+.contact-pick:where(body.page-sheet, body.page-sheet *) > span { font-family: "Courier New", Courier, monospace; font-size: 11px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--cp-ink); line-height: 1; }
 /* Archives: rename a date bundle */
 .lgg-rename:where(body.page-sheet, body.page-sheet *) {
   flex: 0 0 auto; display: flex; align-items: center; padding: 0 6px; background: none; border: 0; border-bottom: 1px solid rgb(var(--c-gray-300));
@@ -2562,13 +2562,13 @@ body.page-sheet .skill-group [id^="skillBase_"]:not(#_#_) { font-size: 13px; }
 /* headers */
 body:is(.page-sheet,.page-portal,.page-player) .red-box > .section-bar:not(#_) { min-height: 40px; padding-top: 4px; padding-bottom: 4px; letter-spacing: .06em; }
 body:is(.page-sheet,.page-portal,.page-player) .red-box > .section-bar:not(#_), body:is(.page-sheet,.page-portal,.page-player) .red-box > .section-bar .section-bar-title:not(#_), body:is(.page-sheet,.page-portal,.page-player) .red-box > .section-bar .section-bar-title span:not(.section-collapse-icon):not(#_), body:is(.page-sheet,.page-portal,.page-player) .red-box > .section-bar > span:not(#_) { font-size: 16px; }
-body:is(.page-sheet,.page-portal,.page-player) .sub-section-bar:not(#_) { min-height: 36px; letter-spacing: .04em; font-size: 13px; }
+body:is(.page-sheet,.page-portal,.page-player) .sub-section-bar:not(#_) { min-height: 40px; letter-spacing: .04em; font-size: 13px; }
 body.page-sheet .tab-panel thead th { font-size: 11px; }
 
 /* buttons: flat rectangles, one height, no outline */
 body.page-sheet :is(.tab-panel, .modal) button:is(.btn-red, .btn-dark, .btn-outline, .btn-primary):not(.step-btn):not(#_#_),
 body.page-sheet .tab-panel .section-bar-meta > button:not(#_#_) { min-height: 32px; padding-left: 12px; padding-right: 12px; border-color: transparent; border-radius: 0; font-size: 11px; font-weight: 900; letter-spacing: .08em; }
-body.page-sheet :is(.section-bar, .sub-section-bar) :is(button, .section-bar-meta > span, .sub-section-badge):not(.step-btn):not(.btn-remove-x):not(.w-4):not(.cloud-close):not([aria-label="Close"]):not(#_#_) { min-height: 28px; font-size: 11px; }
+body.page-sheet :is(.section-bar, .sub-section-bar) :is(button, .section-bar-meta > span, .sub-section-badge):not(.step-btn):not(.btn-remove-x):not(.card-x):not(.cloud-close):not([aria-label="Close"]):not(#_#_) { min-height: 28px; font-size: 11px; }
 body.page-sheet :is(.section-bar, .sub-section-bar) :is(.section-bar-meta > span, .sub-section-badge):not(button):not(.hidden) { display: inline-block; line-height: 20px; padding-top: 4px; padding-bottom: 4px; }
 body.page-sheet :is(.section-bar, .sub-section-bar) .hidden { display: none; }
 body.page-sheet .tab-panel .btn-red:not(.step-btn):not(#_) { background-color: #b20000; color: #fff; }
@@ -2695,7 +2695,6 @@ html body .ice-remove-btn:not(#_#_#_#_#_#_#_#_#_),
 html body button.char-prog-x:not(#_#_#_#_#_#_#_#_#_),
 html body .hq-mini:not(#_#_#_#_#_#_#_#_#_),
 html body .char-remove:not(#_#_#_#_#_#_#_#_#_),
-html body .lg-line-del:not(#_#_#_#_#_#_#_#_#_),
 html body button[title="Destroy this program"]:not(#_#_#_#_#_#_#_#_#_),
 html body #breakdownPopover button:not(#_#_#_#_#_#_#_#_#_),
 html body .btn-remove-x:not(#_#_#_#_#_#_#_#_#_):hover:not(:disabled),
@@ -2704,7 +2703,6 @@ html body .ice-remove-btn:not(#_#_#_#_#_#_#_#_#_):hover:not(:disabled),
 html body button.char-prog-x:not(#_#_#_#_#_#_#_#_#_):hover:not(:disabled),
 html body .hq-mini:not(#_#_#_#_#_#_#_#_#_):hover:not(:disabled),
 html body .char-remove:not(#_#_#_#_#_#_#_#_#_):hover:not(:disabled),
-html body .lg-line-del:not(#_#_#_#_#_#_#_#_#_):hover:not(:disabled),
 html body button[title="Destroy this program"]:not(#_#_#_#_#_#_#_#_#_):hover:not(:disabled),
 html body #breakdownPopover button:not(#_#_#_#_#_#_#_#_#_):hover:not(:disabled),
 html body .btn-remove-x:not(#_#_#_#_#_#_#_#_#_):focus-visible,
@@ -2713,7 +2711,6 @@ html body .ice-remove-btn:not(#_#_#_#_#_#_#_#_#_):focus-visible,
 html body button.char-prog-x:not(#_#_#_#_#_#_#_#_#_):focus-visible,
 html body .hq-mini:not(#_#_#_#_#_#_#_#_#_):focus-visible,
 html body .char-remove:not(#_#_#_#_#_#_#_#_#_):focus-visible,
-html body .lg-line-del:not(#_#_#_#_#_#_#_#_#_):focus-visible,
 html body button[title="Destroy this program"]:not(#_#_#_#_#_#_#_#_#_):focus-visible,
 html body #breakdownPopover button:not(#_#_#_#_#_#_#_#_#_):focus-visible {
   background: none !important; border: 0 !important; box-shadow: none !important;
@@ -2727,7 +2724,6 @@ html body .ice-remove-btn:hover:not(:disabled),
 html body button.char-prog-x:hover:not(:disabled),
 html body .hq-mini:hover:not(:disabled),
 html body .char-remove:hover:not(:disabled),
-html body .lg-line-del:hover:not(:disabled),
 html body button[title="Destroy this program"]:hover:not(:disabled),
 html body #breakdownPopover button:hover:not(:disabled),
 html body .btn-remove-x:focus-visible,
@@ -2736,7 +2732,6 @@ html body .ice-remove-btn:focus-visible,
 html body button.char-prog-x:focus-visible,
 html body .hq-mini:focus-visible,
 html body .char-remove:focus-visible,
-html body .lg-line-del:focus-visible,
 html body button[title="Destroy this program"]:focus-visible,
 html body #breakdownPopover button:focus-visible { color: #b20000; }
 html.theme-dark body .btn-remove-x:not(#_#_#_#_#_#_#_#_#_),
@@ -2745,7 +2740,6 @@ html.theme-dark body .ice-remove-btn:not(#_#_#_#_#_#_#_#_#_),
 html.theme-dark body button.char-prog-x:not(#_#_#_#_#_#_#_#_#_),
 html.theme-dark body .hq-mini:not(#_#_#_#_#_#_#_#_#_),
 html.theme-dark body .char-remove:not(#_#_#_#_#_#_#_#_#_),
-html.theme-dark body .lg-line-del:not(#_#_#_#_#_#_#_#_#_),
 html.theme-dark body button[title="Destroy this program"]:not(#_#_#_#_#_#_#_#_#_),
 html.theme-dark body #breakdownPopover button:not(#_#_#_#_#_#_#_#_#_) { color: #a3a3ad !important; }
 html.theme-dark body .btn-remove-x:hover:not(:disabled),
@@ -2754,7 +2748,6 @@ html.theme-dark body .ice-remove-btn:hover:not(:disabled),
 html.theme-dark body button.char-prog-x:hover:not(:disabled),
 html.theme-dark body .hq-mini:hover:not(:disabled),
 html.theme-dark body .char-remove:hover:not(:disabled),
-html.theme-dark body .lg-line-del:hover:not(:disabled),
 html.theme-dark body button[title="Destroy this program"]:hover:not(:disabled),
 html.theme-dark body #breakdownPopover button:hover:not(:disabled),
 html.theme-dark body .btn-remove-x:focus-visible,
@@ -2763,7 +2756,6 @@ html.theme-dark body .ice-remove-btn:focus-visible,
 html.theme-dark body button.char-prog-x:focus-visible,
 html.theme-dark body .hq-mini:focus-visible,
 html.theme-dark body .char-remove:focus-visible,
-html.theme-dark body .lg-line-del:focus-visible,
 html.theme-dark body button[title="Destroy this program"]:focus-visible,
 html.theme-dark body #breakdownPopover button:focus-visible { color: #ff6a6f; }
 
@@ -2829,8 +2821,8 @@ html body.page-netarch .blueprint-canvas:not(#_#_#_#_#_#_#_) { padding: 16px !im
 
 /* bar heights */
 html body:is(.page-portal,.page-player,.page-home,.page-netarch) .section-bar:not(#_#_#_#_#_#_#_) { min-height: 40px !important; box-sizing: border-box; }
-html body:is(.page-portal,.page-player,.page-home,.page-netarch) .sub-section-bar { min-height: 36px !important; box-sizing: border-box; }
-html body.page-sheet #cyberwareSection .sub-section-bar { min-height: 36px; height: 36px; }
+html body:is(.page-portal,.page-player,.page-home,.page-netarch) .sub-section-bar { min-height: 40px !important; box-sizing: border-box; }
+html body.page-sheet #cyberwareSection .sub-section-bar { min-height: 40px; height: 40px; }
 
 /* button and field heights */
 html body:is(.page-portal,.page-player,.page-home,.page-netarch) :is(.btn-red,.btn-outline,.btn-dark,.btn-primary,.cp-auth-red):not(#_#_#_#_#_#_#_),
@@ -2888,7 +2880,6 @@ html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is
 html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(.step-btn,.btn-remove-x,.card-mini-btn):not(.status-bar *):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { width: 32px !important; min-width: 32px !important; }
 /* title bars */
 html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(.section-bar,.sub-section-bar) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=range]):not(#charHandle),select,.step-btn,.btn-red,.btn-outline,.btn-dark,.btn-primary,a.bar-btn,.bar-btn,.btn-remove-x,.card-mini-btn,.lg-sign button,.imp-btn):not(.sheet-tab):not(.img-frame):not(.portrait-frame):not(.img-pick):not(.status-bar *):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))) { box-sizing: border-box !important; height: 28px !important; min-height: 28px !important; max-height: 28px !important; }
-html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(.section-bar,.sub-section-bar) button.rounded-sm.w-4 { box-sizing: border-box; height: 16px; min-height: 16px; max-height: 16px; width: 16px; min-width: 16px; padding: 0; font-size: 11px; }
 html body.page-netarch .card-mini-btn[title]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { box-sizing: border-box !important; height: 28px !important; min-height: 28px !important; max-height: 28px !important; width: 28px !important; min-width: 28px !important; }
 /* floating HP / Luck island stays compact: number box matches its 20px steppers */
 html body.page-sheet .status-bar input#statusHp:not(#_#_#_#_#_#_#_):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
@@ -2910,7 +2901,7 @@ html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is
 html body.page-sheet button[data-dir] { box-sizing: border-box; height: 32px; min-height: 32px; }
 
 /* black bars with several buttons grow to fit them instead of spilling over */
-html body.page-sheet .dark-box > .sub-section-bar:not(:has(button.rounded-sm)):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { height: auto !important; min-height: 36px !important; max-height: none !important; flex-wrap: wrap; row-gap: 4px; padding-top: 4px !important; padding-bottom: 4px !important; }
+html body.page-sheet .dark-box > .sub-section-bar:not(:has(button.card-x)):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { height: auto !important; min-height: 40px !important; max-height: none !important; flex-wrap: wrap; row-gap: 4px; padding-top: 4px !important; padding-bottom: 4px !important; }
 html body.page-sheet .dark-box > .sub-section-bar:not(:has(button.rounded-sm)) > div { flex-wrap: wrap; row-gap: 4px; min-width: 0; max-width: 100%; }
 
 /* ---------- Home bars, counts and rows ---------- */
