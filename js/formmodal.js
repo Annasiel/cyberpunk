@@ -64,8 +64,8 @@ class FormModal {
         ${this.def.saved ? '<div class="saved-custom hidden"></div>' : ''}
       </div>
       <div class="modal-foot">
-        <button type="button" data-action="close" class="btn btn-grey">CANCEL</button>
-        <button type="button" data-action="save" class="btn btn-red">${saveLabel}</button>
+        <button type="button" data-action="close" class="btn-outline">CANCEL</button>
+        <button type="button" data-action="save" class="btn-red">${saveLabel}</button>
       </div>
     </div>`;
   }
@@ -118,7 +118,7 @@ class FormModal {
     const buttons = f.buttons.map(([text, onClick, title]) => {
       const n = this.actions.push(onClick) - 1;
       const tip = title ? ` title="${title}"` : '';
-      return `<button type="button" data-action="${n}" class="btn btn-grey"${tip}>${text}</button>`;
+      return `<button type="button" data-action="${n}" class="btn-dark py-0.5 text-[11px]"${tip}>${text}</button>`;
     }).join('');
     return `<div class="${FormModal.BOX} space-y-1.5">
       <div class="flex items-center justify-between flex-wrap gap-1">
@@ -142,7 +142,7 @@ class FormModal {
       const warning = confirm && this.def.inUse(key)
         ? '<span class="saved-warning">On your sheet. Deleting removes it there too.</span>' : '';
       const controls = confirm
-        ? button('keep', key, 'btn btn-grey', 'CANCEL', `Cancel deleting ${name}`) + button('delete', key, 'btn btn-red', 'DELETE', `Delete ${name}`)
+        ? button('keep', key, 'btn-outline', 'CANCEL', `Cancel deleting ${name}`) + button('delete', key, 'btn-red', 'DELETE', `Delete ${name}`)
         : button('ask', key, 'btn-remove-x', '&times;', `Delete ${name}`);
       return `<div class="saved-row"><span class="saved-name">${escapeHtml(name)}${warning}</span>${controls}</div>`;
     }).join('');
