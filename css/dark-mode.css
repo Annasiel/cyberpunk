@@ -125,7 +125,7 @@ html.theme-dark #statusLuck:where(body:is(.page-sheet,.page-portal,.page-player,
   html.theme-dark .acpa-no:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: var(--dm-red-text); }
   /* ---- Luck / Rep / ledger / contacts ---- */
   html.theme-dark #currentLuckInput:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-html.theme-dark #repLevel.rep-level-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: var(--dm-tint) !important; color: var(--dm-red-text); border-color: var(--dm-red) !important; }
+html.theme-dark #repLevel.rep-level-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *):not(:where(.field-input:not(.page-sheet .tab-panel *))) { background: var(--dm-tint) !important; color: var(--dm-red-text); border-color: var(--dm-red) !important; }
   html.theme-dark .ledger-row:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: var(--dm-panel); border-color: var(--dm-line); }
   html.theme-dark .ledger-row:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .lg-amt.is-gain { color: var(--dm-green); }
   html.theme-dark .ledger-row:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .lg-amt.is-spend { color: var(--dm-red-text); }
@@ -679,7 +679,7 @@ html.theme-dark body.page-sheet #rolesList > * ~ .role-slot-row { border-top: 1p
 html.theme-dark body.page-sheet .prof-money { border-top-color: rgb(var(--c-gray-300)); }
 
 /* every typed field: no border at rest, grey on hover, red while editing */
-html.theme-dark body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.cp-select-search), textarea):not(#_#_#_) { border-color: transparent !important; outline: 1px solid transparent; outline-offset: -1px; box-shadow: none !important; }
+html.theme-dark body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.cp-select-search), textarea):not(#_#_#_):not(:where(.field-input:not(.page-sheet .tab-panel *))) { border-color: transparent !important; outline: 1px solid transparent; outline-offset: -1px; box-shadow: none !important; }
 @media (hover: hover) { html.theme-dark body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.cp-select-search), textarea):not([readonly]):not([disabled]):hover { outline-color: #55555f; } }
 html.theme-dark body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.cp-select-search), textarea):not([readonly]):not([disabled]):focus { outline: 1px solid #ff6a6f; outline-offset: -1px; background-color: #2a1417; }
 

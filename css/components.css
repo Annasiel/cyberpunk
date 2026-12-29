@@ -195,3 +195,28 @@ body.page-sheet .item-head .cp-select-btn {
   .modal-full .modal-foot { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
   .modal-full .modal-foot > button { flex: 1 1 0; min-height: 44px; }
 }
+
+/* ---------- form fields: one look for every text box, number box and text area ----------
+   The values typed straight into the character sheet tabs (stats, armour, gear, notes) blend into their
+   boxes on purpose, so they are left out. */
+:is(input, textarea).field-input:not(.page-sheet .tab-panel *):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]) {
+  height: var(--cp-control);
+  min-height: 0;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  outline: none;
+  background: var(--cp-field);
+  color: var(--cp-ink);
+  font-size: 13px;
+  line-height: 1.3;
+}
+textarea.field-input:not(.page-sheet .tab-panel *):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]) { height: auto; min-height: 64px; padding: 6px 8px; }
+input.field-input[type="number"]:not(.page-sheet .tab-panel *):not([type="checkbox"]) { padding-inline: 2px; }
+input.field-input.f-num:not(.page-sheet .tab-panel *):not([type="checkbox"]) { max-width: none; padding-inline: 2px; text-align: center; font-weight: 700; }
+:is(input, textarea).field-input:not(.page-sheet .tab-panel *):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus { border-color: var(--cp-red); background: var(--cp-tint); }
+:is(input, textarea).field-input:not(.page-sheet .tab-panel *):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):disabled { background: var(--cp-field-off); color: var(--cp-muted); }
+@media (pointer: coarse) {
+  :is(input, textarea).field-input:not(.page-sheet .tab-panel *):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]) { font-size: 16px; }   /* phones don't zoom in */
+  input.field-input.f-num:not(.page-sheet .tab-panel *):not([type="checkbox"]) { height: 32px; }   /* numbers packed in tables stay compact */
+}

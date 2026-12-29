@@ -155,11 +155,11 @@ padding: 3px 6px;
 outline: none;
 }
 .red-input:focus:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: #fff4f4; }
-input.field-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-textarea.field-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-input.red-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-textarea:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
+input.field-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *):not(:where(.field-input:not(.page-sheet .tab-panel *))),
+textarea.field-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *):not(:where(.field-input:not(.page-sheet .tab-panel *))),
+input.red-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *):not(:where(.field-input:not(.page-sheet .tab-panel *))),
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *):not(:where(.field-input:not(.page-sheet .tab-panel *))),
+textarea:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *):not(:where(.field-input:not(.page-sheet .tab-panel *))),
 #maxHpDisplay:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
 #seriouslyWoundedDisplay:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
 #deathSaveDisplay:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
@@ -354,10 +354,10 @@ input[type="number"]:where(body:is(.page-sheet,.page-portal,.page-player,.page-h
 }
 
 /* ======================= CHARACTER SHEET ======================= */
-.field-input:where(body.page-sheet, body.page-sheet *),
-.red-input:where(body.page-sheet, body.page-sheet *),
-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):where(body.page-sheet, body.page-sheet *),
-textarea:where(body.page-sheet, body.page-sheet *),
+.field-input:where(body.page-sheet, body.page-sheet *):not(:where(.field-input:not(.page-sheet .tab-panel *))),
+.red-input:where(body.page-sheet, body.page-sheet *):not(:where(.field-input:not(.page-sheet .tab-panel *))),
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):where(body.page-sheet, body.page-sheet *):not(:where(.field-input:not(.page-sheet .tab-panel *))),
+textarea:where(body.page-sheet, body.page-sheet *):not(:where(.field-input:not(.page-sheet .tab-panel *))),
 #maxHpDisplay:where(body.page-sheet, body.page-sheet *),
 #seriouslyWoundedDisplay:where(body.page-sheet, body.page-sheet *),
 #deathSaveDisplay:where(body.page-sheet, body.page-sheet *),
@@ -523,7 +523,7 @@ textarea:where(body.page-sheet, body.page-sheet *),
 
 .rep-level:where(body.page-sheet, body.page-sheet *) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .rep-level-label:where(body.page-sheet, body.page-sheet *) { font-size: 11px; font-weight: 900; letter-spacing: .08em; color: #b20000; }
-#repLevel.rep-level-input:where(body.page-sheet, body.page-sheet *) { width: 3.2rem; text-align: center; font-weight: 900; font-size: 22px; color: #b20000; background: #fff4f4 !important; border: 1.5px solid #b20000 !important; padding: 2px 0; }
+#repLevel.rep-level-input:where(body.page-sheet, body.page-sheet *):not(:where(.field-input:not(.page-sheet .tab-panel *))) { width: 3.2rem; text-align: center; font-weight: 900; font-size: 22px; color: #b20000; background: #fff4f4 !important; border: 1.5px solid #b20000 !important; padding: 2px 0; }
 .rep-pips:where(body.page-sheet, body.page-sheet *) { display: flex; gap: 3px; flex: 1 1 10rem; max-width: 22rem; }
 .rep-pips:where(body.page-sheet, body.page-sheet *) span {
   flex: 1; height: 10px; border: 1.5px solid #111; background: #fff;
@@ -2142,7 +2142,7 @@ a.contact-link:focus-visible:where(body.page-sheet, body.page-sheet *) { backgro
 input.item-search.field-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { border: 0; border-bottom: 2px solid #b20000; }
 /* In-page confirm / text box */
 #pdInput:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background-color: #f6f6f6; padding: 5px 7px; }
-input#pdInput:not([type="checkbox"]):not([type="radio"]):not([type="file"]):where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { border: 0 !important; border-bottom: 2px solid #b20000 !important; }
+input#pdInput:not([type="checkbox"]):not([type="radio"]):not([type="file"]):where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *):not(:where(.field-input:not(.page-sheet .tab-panel *))) { border: 0 !important; border-bottom: 2px solid #b20000 !important; }
 /* Shared with players */
 .chip-shared:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #fff; color: #15803d; outline: 1px solid #15803d; outline-offset: -1px; }
 /* Player Portal (read-only) */
@@ -2339,7 +2339,7 @@ a.char-card:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page
 .cp-auth-x:focus-visible:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { background: #000000; outline: 1.5px solid #ffffff; outline-offset: -1.5px; }
 .cp-auth-form:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { margin: 0; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 .cp-auth-label:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { display: block; margin: 0 0 2px; font-family: inherit; font-size: 11px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; color: #111111; }
-.cp-auth:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) input.cp-auth-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]) { display: block; width: 100%; height: auto; margin: 0; padding: 6px 8px; border: 0 !important; border-bottom: 2px solid #b20000 !important; border-radius: 0; box-shadow: none; background: #f6f6f6; color: #111111; font-family: inherit; font-size: 13px; font-weight: 400; line-height: 1.3; }
+.cp-auth:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) input.cp-auth-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(:where(.field-input:not(.page-sheet .tab-panel *))) { display: block; width: 100%; height: auto; margin: 0; padding: 6px 8px; border: 0 !important; border-bottom: 2px solid #b20000 !important; border-radius: 0; box-shadow: none; background: #f6f6f6; color: #111111; font-family: inherit; font-size: 13px; font-weight: 400; line-height: 1.3; }
 .cp-auth:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) input.cp-auth-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus { outline: none; background: #fff4f4; box-shadow: none; }
 .cp-auth-msg:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { margin: 0; font-family: inherit; font-size: 11px; font-weight: 700; line-height: 1.4; color: #b20000; }
 .cp-auth-msg.ok:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { color: #0f6b2f; }
@@ -2630,7 +2630,7 @@ body.page-sheet .prof-roles #rolesList .grid { grid-template-columns: minmax(0, 
 }
 
 /* every typed field: no border at rest, grey on hover, red while editing */
-body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.cp-select-search), textarea):not(#_#_#_) { border-color: transparent !important; outline: 1px solid transparent; outline-offset: -1px; box-shadow: none !important; }
+body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.cp-select-search), textarea):not(#_#_#_):not(:where(.field-input:not(.page-sheet .tab-panel *))) { border-color: transparent !important; outline: 1px solid transparent; outline-offset: -1px; box-shadow: none !important; }
 @media (hover: hover) { body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.cp-select-search), textarea):not([readonly]):not([disabled]):hover { outline-color: #b9b9c2; } }
 body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.cp-select-search), textarea):not([readonly]):not([disabled]):focus { outline: 1px solid #b20000; outline-offset: -1px; background-color: #fff4f4; }
 
@@ -2643,18 +2643,18 @@ body.page-sheet .sub-section-bar input:focus { background-color: transparent; co
 /* ATK box matches the height of the typed boxes beside it */
 
 /* number boxes: narrow and centered. text boxes: left-aligned, full width of their space */
-body.page-sheet input.f-num:not(.lg-in-amt):not(.skill-group input):not(.wpn-stat input):not(#statusBar input):not(#_#_#_#_#_#_) { max-width: 80px; text-align: center !important; padding-left: 4px; padding-right: 4px; }
+body.page-sheet input.f-num:not(.lg-in-amt):not(.skill-group input):not(.wpn-stat input):not(#statusBar input):not(#_#_#_#_#_#_):not(:where(.field-input:not(.page-sheet .tab-panel *))) { max-width: 80px; text-align: center !important; padding-left: 4px; padding-right: 4px; }
 body.page-sheet input.f-txt:not(.wpn-stat input):not(#_#_#_#_#_#_) { text-align: left !important; padding-left: 6px; }
 
 /* Advanced section in the custom item popups: no box around it */
 
 /* cyberware descriptions read as plain text, like chipware */
-body.page-sheet .cw-row textarea.cw-notes:not(#_#_#_#_#_#_) { background: transparent !important; border: 0 !important; outline: 0 !important; box-shadow: none !important; padding: 0 0 0 4px; min-height: 0; resize: none; overflow: hidden; font-size: 11px; line-height: 1.45; font-weight: 400; cursor: default; }
+body.page-sheet .cw-row textarea.cw-notes:not(#_#_#_#_#_#_):not(:where(.field-input:not(.page-sheet .tab-panel *))) { background: transparent !important; border: 0 !important; outline: 0 !important; box-shadow: none !important; padding: 0 0 0 4px; min-height: 0; resize: none; overflow: hidden; font-size: 11px; line-height: 1.45; font-weight: 400; cursor: default; }
 body.page-sheet .cw-row textarea.cw-notes:placeholder-shown:not(#_#_) { display: none !important; }
 
 /* Titles sit centered over their centered number boxes */
-body.page-sheet label:has(+ input.f-num),
-body.page-sheet label:has(+ div > input.f-num:only-child) { display: block; width: 100%; text-align: center !important; }
+body.page-sheet label:has(+ input.f-num):not(:where(.modal *)),
+body.page-sheet label:has(+ div > input.f-num:only-child):not(:where(.modal *)) { display: block; width: 100%; text-align: center !important; }
 body.page-sheet label + input.f-num { display: block; margin-left: auto !important; margin-right: auto !important; }
 
 /* ---------- Buttons: one set of hover colours across every page and theme ----------
@@ -2899,11 +2899,11 @@ body.page-netarch .field-line .field-label { flex: 0 1 11rem; min-width: 0; }
 /* ---------- Portal dropdowns: same as the sheet's (flat fill, pink while hovered or open, red edge on keyboard focus) ---------- */
 
 /* ---------- Portal fields: same flat fill as the sheet ---------- */
-html body:is(.page-portal,.page-player) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not(.cp-select-search),textarea,select):not(#_#_#_#_#_#_#_#_#_#_) { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background-color: #efeff2 !important; min-height: 28px; font-size: 13px !important; }
+html body:is(.page-portal,.page-player) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not(.cp-select-search),textarea,select):not(#_#_#_#_#_#_#_#_#_#_):not(:where(.field-input:not(.page-sheet .tab-panel *))) { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background-color: #efeff2 !important; min-height: 28px; font-size: 13px !important; }
 html body:is(.page-portal,.page-player) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not(.cp-select-search),textarea,select):hover { outline: 1px solid #9ca3af; outline-offset: -1px; }
 html body:is(.page-portal,.page-player) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not(.cp-select-search),textarea,select):focus { outline: 1px solid #b20000; outline-offset: -1px; background-color: #fff4f4; }
 html body:is(.page-portal,.page-player) select { -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23b20000'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; padding-right: 24px; font-weight: 700; }
-html.theme-dark body:is(.page-portal,.page-player) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not(.cp-select-search),textarea,select):not(#_#_#_#_#_#_#_#_#_#_) { background-color: #26262d !important; }
+html.theme-dark body:is(.page-portal,.page-player) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not(.cp-select-search),textarea,select):not(#_#_#_#_#_#_#_#_#_#_):not(:where(.field-input:not(.page-sheet .tab-panel *))) { background-color: #26262d !important; }
 html.theme-dark body:is(.page-portal,.page-player) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not(.cp-select-search),textarea,select):focus { background-color: #2b1517; }
 
 /* NET Arch: floor delete matches the card X, program X matches the plain X */
@@ -2917,15 +2917,15 @@ html body.page-home .section-bar:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#
 @media (max-width: 639.98px) { html body.page-netarch .section-bar:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { padding-top: 6px !important; padding-bottom: 5px !important; } }
 
 /* ---------- One control height ---------- */
-html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=range]):not(#charHandle):not(.cp-select-search),select,.step-btn,.btn-red,.btn-outline,.btn-dark,.btn-primary,a.bar-btn,.bar-btn,.btn-remove-x,.card-mini-btn,.lg-sign button,.imp-btn):not(.sheet-tab):not(.img-frame):not(.portrait-frame):not(.img-pick):not(.status-bar *):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { box-sizing: border-box !important; height: 32px !important; min-height: 32px !important; max-height: 32px !important; padding-top: 0 !important; padding-bottom: 0 !important; margin-top: 0 !important; margin-bottom: 0 !important; }
+html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=range]):not(#charHandle):not(.cp-select-search),select,.step-btn,.btn-red,.btn-outline,.btn-dark,.btn-primary,a.bar-btn,.bar-btn,.btn-remove-x,.card-mini-btn,.lg-sign button,.imp-btn):not(.sheet-tab):not(.img-frame):not(.portrait-frame):not(.img-pick):not(.status-bar *):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):not(:where(.field-input:not(.page-sheet .tab-panel *))) { box-sizing: border-box !important; height: 32px !important; min-height: 32px !important; max-height: 32px !important; padding-top: 0 !important; padding-bottom: 0 !important; margin-top: 0 !important; margin-bottom: 0 !important; }
 html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(.step-btn,.btn-remove-x,.card-mini-btn):not(.status-bar *):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { width: 32px !important; min-width: 32px !important; }
 /* title bars */
-html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(.section-bar,.sub-section-bar) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=range]):not(#charHandle),select,.step-btn,.btn-red,.btn-outline,.btn-dark,.btn-primary,a.bar-btn,.bar-btn,.btn-remove-x,.card-mini-btn,.lg-sign button,.imp-btn):not(.sheet-tab):not(.img-frame):not(.portrait-frame):not(.img-pick):not(.status-bar *):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { box-sizing: border-box !important; height: 28px !important; min-height: 28px !important; max-height: 28px !important; }
+html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(.section-bar,.sub-section-bar) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=range]):not(#charHandle),select,.step-btn,.btn-red,.btn-outline,.btn-dark,.btn-primary,a.bar-btn,.bar-btn,.btn-remove-x,.card-mini-btn,.lg-sign button,.imp-btn):not(.sheet-tab):not(.img-frame):not(.portrait-frame):not(.img-pick):not(.status-bar *):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):not(:where(.field-input:not(.page-sheet .tab-panel *))) { box-sizing: border-box !important; height: 28px !important; min-height: 28px !important; max-height: 28px !important; }
 html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(.section-bar,.sub-section-bar) button.rounded-sm.w-4 { box-sizing: border-box; height: 16px; min-height: 16px; max-height: 16px; width: 16px; min-width: 16px; padding: 0; font-size: 11px; }
 html body.page-netarch .card-mini-btn[title]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { box-sizing: border-box !important; height: 28px !important; min-height: 28px !important; max-height: 28px !important; width: 28px !important; min-width: 28px !important; }
 /* floating HP / Luck island stays compact: number box matches its 20px steppers */
-html body.page-sheet .status-bar input#statusHp:not(#_#_#_#_#_#_#_),
-html body.page-sheet .status-bar input#statusLuck:not(#_#_#_#_#_#_#_) { box-sizing: border-box !important; height: 20px !important; min-height: 20px !important; }
+html body.page-sheet .status-bar input#statusHp:not(#_#_#_#_#_#_#_):not(:where(.field-input:not(.page-sheet .tab-panel *))),
+html body.page-sheet .status-bar input#statusLuck:not(#_#_#_#_#_#_#_):not(:where(.field-input:not(.page-sheet .tab-panel *))) { box-sizing: border-box !important; height: 20px !important; min-height: 20px !important; }
 
 /* ---------- One inner padding and gap: 12px, 8px on phones ---------- */
 :root { --pad: 12px; }
@@ -2978,7 +2978,7 @@ body button.rounded-sm.w-4 { position: relative; }
 body button.rounded-sm.w-4::after { content: ""; position: absolute; inset: -6px; }
 
 /* number boxes: equal padding on both sides so the value sits dead centre */
-html body.page-sheet input.f-num:not(#_#_#_#_#_#_#_#_#_#_#_#_) { padding-left: 0 !important; padding-right: 0 !important; }
+html body.page-sheet input.f-num:not(#_#_#_#_#_#_#_#_#_#_#_#_):not(:where(.field-input:not(.page-sheet .tab-panel *))) { padding-left: 0 !important; padding-right: 0 !important; }
 /* a lone weapon setting (rounds per shot) lines up with the left edge of the dropdown below it */
 
 /* =========================================================================
