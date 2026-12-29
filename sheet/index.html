@@ -142,7 +142,7 @@
       </div>
       <div class="modal-body">
         <p id="weaponOfferText" class="text-[13px] font-bold text-netred-ink leading-relaxed"></p>
-        <div id="weaponOfferCard" class="dark-box bg-netred-subpanel wpn-card"></div>
+        <div id="weaponOfferCard" class="wpn-card"></div>
       </div>
         <div class="modal-foot">
           <button type="button" id="weaponOfferNo" onclick="answerWeaponOffer(false)" class="btn-outline">DECLINE</button>
@@ -612,7 +612,7 @@
           </div>
         </div>
         <div class="p-3 flex-1 flex flex-col justify-between space-y-2">
-          <div id="weaponsBody" class="wpn-grid"></div>
+          <div id="weaponsBody" class="wpn-list"></div>
         </div>
       </section>
     </div>
@@ -5917,6 +5917,8 @@
         const fc = weaponCombat(w, smartgunLinked());   // Excellent Quality, a connected Smartgun Link
         const totalAtk = statVal + effLvl + cwBonus + drugBonus + soloPrecisionBonus + weapMod + fc.atk + d.woundPenalty;
         atkEl.textContent = totalAtk >= 0 ? `+${totalAtk}` : String(totalAtk);
+        const quick = document.getElementById(`weaponAtkQ_${idx}`);
+        if (quick) quick.textContent = atkEl.textContent;
         atkEl.dataset.modeAtks = JSON.stringify(weaponModes(w).map(mode => {
           const sk = getAllSkillsCatalog().find(s => s.id === mode.skillId);
           let total = weapMod + fc.atk + soloPrecisionBonus + d.woundPenalty;
@@ -7974,6 +7976,14 @@
       if (changed) renderWeapons();
     }
 
+    // weapon rows open and close; which ones are open is kept while the sheet is on screen
+    const openWeapons = new Set();
+    function toggleWeapon(btn) {
+      const card = btn.closest('.wpn-card');
+      const open = card.classList.toggle('is-closed') === false;
+      btn.setAttribute('aria-expanded', String(open));
+      openWeapons[open ? 'add' : 'delete'](card.dataset.key);
+    }
     function renderWeapons() {
       const container = document.getElementById('weaponsBody');
       if (!container) return;
@@ -7988,23 +7998,27 @@
         });
         const m = activeMode(w);
         const card = document.createElement('div');
-        card.className = 'dark-box bg-netred-subpanel wpn-card';
+        const key = `${idx}:${w.name || ''}`;
+        card.className = `wpn-card${openWeapons.has(key) ? '' : ' is-closed'}`;
+        card.dataset.key = key;
         const melee = Boolean(meleeKind(m.skillId));
         const removeBtn = w.cwSource
-          ? `<span class="btn-remove-x wpn-inc" title="Added automatically while ${escapeHtml(w.cwSource)} is installed">INC</span>`
-          : `<button type="button" onclick="removeWeapon(${idx})" class="inline-flex items-center justify-center w-4 h-4 shrink-0 rounded-sm bg-netred-crimson text-white text-[11px] font-bold leading-none hover:bg-black no-print" aria-label="Remove weapon">\u00d7</button>`;
-        const sec = (inner, cls = '') => `<div class="py-2.5 first:pt-0 last:pb-0 ${cls}">${inner}</div>`;
+          ? `<span class="wpn-inc" title="Added automatically while ${escapeHtml(w.cwSource)} is installed">INC</span>`
+          : `<button type="button" onclick="removeWeapon(${idx})" class="wpn-x no-print" aria-label="Remove weapon">\u00d7</button>`;
+        const sec = (inner, cls = '') => `<div class="wpn-sec ${cls}">${inner}</div>`;
+        const fireBtn = !melee && (usesAmmo(w) || isBow(w)) ? `<button type="button" onclick="fireWeapon(${idx})" class="btn-red no-print">FIRE</button>` : '';
         // the shared card (weapons.js), with this sheet's ATK breakdown, mode tabs, ammo and FIRE / RELOAD
         card.innerHTML = window.CPWeapons.cardHtml(w, {
           skillName: id => allSkills.find(sk => sk.id === id)?.name || '',
           linked: smartgunLinked(),
-          head: `<button type="button" onclick="editWeapon(${idx})" class="btn-red px-2 py-[3px] text-[11px] no-print" aria-label="Edit ${escapeHtml(String(w.name || '').trim() || 'weapon')}">EDIT</button>
+          fold: { open: openWeapons.has(key), onclick: 'toggleWeapon(this)', atk: `<span id="weaponAtkQ_${idx}">+0</span>`, magId: `weaponMagQ_${idx}`, action: fireBtn },
+          head: `<button type="button" onclick="editWeapon(${idx})" class="btn-red no-print" aria-label="Edit ${escapeHtml(String(w.name || '').trim() || 'weapon')}">EDIT</button>
             ${removeBtn}`,
-          atk: `<button type="button" id="weaponAtk_${idx}" data-breakdown-trigger="true" onclick="showWeaponBreakdown(this)" class="text-[16px] font-black text-netred-crimson hover:underline" title="Attack breakdown">+0</button>`,
+          atk: `<button type="button" id="weaponAtk_${idx}" data-breakdown-trigger="true" onclick="showWeaponBreakdown(this)" class="wpn-atk" title="Attack breakdown">+0</button>`,
           magId: `weaponMag_${idx}`,
           tab: n => `id="weaponMode_${idx}_${n}" onclick="setWeaponMode(${idx}, ${n})"`,
-          ammo: melee ? '' : sec(`<div id="weaponAmmo_${idx}" class="flex-1 min-w-0" ${(usesAmmo(w) && !w.battery) || isBow(w) ? '' : 'hidden'}><select id="weaponAmmoSel_${idx}" onchange="chooseWeaponAmmo(${idx}, this.value)" class="field-input w-full" aria-label="Ammo from storage">${weaponAmmoOptions(w)}</select></div>
-              ${usesAmmo(w) || isBow(w) ? `<button type="button" onclick="fireWeapon(${idx})" class="btn-red">FIRE</button>` : ''}${usesAmmo(w) ? `<button type="button" onclick="reloadWeapon(${idx})" class="btn-outline">RELOAD</button>` : ''}`, `flex items-center gap-2 no-print${usesAmmo(w) || isBow(w) ? '' : ' hidden'}${w.battery ? ' justify-end' : ''}`)
+          ammo: melee ? '' : sec(`<div id="weaponAmmo_${idx}" class="wpn-ammo" ${(usesAmmo(w) && !w.battery) || isBow(w) ? '' : 'hidden'}><select id="weaponAmmoSel_${idx}" onchange="chooseWeaponAmmo(${idx}, this.value)" class="field-input" aria-label="Ammo from storage">${weaponAmmoOptions(w)}</select></div>
+              ${usesAmmo(w) || isBow(w) ? `<button type="button" onclick="fireWeapon(${idx})" class="btn-red">FIRE</button>` : ''}${usesAmmo(w) ? `<button type="button" onclick="reloadWeapon(${idx})" class="btn-outline">RELOAD</button>` : ''}`, `wpn-fire no-print${usesAmmo(w) || isBow(w) ? '' : ' hidden'}`)
         });
         container.appendChild(card);
       });
@@ -8018,16 +8032,18 @@
       box.querySelectorAll('[data-unarmed-card]').forEach(el => el.remove());
       lastUnarmedCards.forEach(u => {
         const card = document.createElement('div');
-        card.className = 'dark-box bg-netred-subpanel wpn-card';
+        const key = `u:${u.name}`;
+        card.className = `wpn-card${openWeapons.has(key) ? '' : ' is-closed'}`;
+        card.dataset.key = key;
         card.dataset.unarmedCard = u.name;
-        const tile = (label, inner) => `<div class="wpn-stat"><span class="wpn-label">${label}</span>${inner}</div>`;
-        const val = (text, cls = '') => `<span class="text-[16px] font-black ${cls}">${escapeHtml(String(text))}</span>`;
-        const tag = (text) => `<span class="bg-gray-200 px-1.5 py-0.5 text-[11px] font-black uppercase">${escapeHtml(text)}</span>`;
+        const tile = (label, val) => `<div class="wpn-stat"><span class="wpn-label">${label}</span><span class="wpn-val">${escapeHtml(String(val))}</span></div>`;
+        const tag = (text) => `<span class="wpn-tag">${escapeHtml(text)}</span>`;
+        const q = (label, val) => `<span><i>${label}</i>${escapeHtml(String(val))}</span>`;
         card.innerHTML = `
-          <div class="sub-section-bar wpn-head gap-2"><span class="flex-1 min-w-0 truncate">${escapeHtml(u.name)}</span></div>
-          <div class="p-3 divide-y divide-gray-300">
-            <div class="py-2.5 first:pt-0 last:pb-0 flex flex-wrap gap-1">${tag(u.skill)}${tag(u.melee === 'grab' ? 'Grapple' : 'Unarmed')}</div>
-            <div class="py-2.5 first:pt-0 last:pb-0 grid grid-cols-4 gap-2">${tile('ATK', val(u.atk, 'text-netred-crimson'))}${tile('DMG', val(u.dmg || '\u2014'))}${tile('ROF', val(u.rof))}${tile('REACH', val(`${u.reach || 2} M`))}</div>
+          <div class="wpn-bar"><button type="button" class="wpn-toggle" aria-expanded="${openWeapons.has(key)}" onclick="toggleWeapon(this)"><span class="wpn-name">${escapeHtml(u.name)}</span><span class="wpn-quick">${q('ATK', u.atk)}${q('DMG', u.dmg || '\u2014')}</span></button></div>
+          <div class="wpn-body">
+            <div class="wpn-sec wpn-row">${tag(u.skill)}${tag(u.melee === 'grab' ? 'Grapple' : 'Unarmed')}</div>
+            <div class="wpn-sec wpn-stats">${tile('ATK', u.atk)}${tile('DMG', u.dmg || '\u2014')}${tile('ROF', u.rof)}${tile('REACH', `${u.reach || 2} M`)}</div>
           </div>`;
         box.appendChild(card);
       });
@@ -10631,7 +10647,8 @@
     function refreshAmmoViews(idx) {
       const el = document.getElementById(`weaponMag_${idx}`);
       const mg = magOf(state.weapons[idx]);
-      if (el) el.textContent = `${Number(mg.magCurr) || 0}/${Number(mg.magMax) || 0}`;
+      const quick = document.getElementById(`weaponMagQ_${idx}`);
+      [el, quick].forEach(x => { if (x) x.textContent = `${Number(mg.magCurr) || 0}/${Number(mg.magMax) || 0}`; });
       renderAmmo();
       recalculateAll();
       scheduleCloudAutosave();

@@ -100,58 +100,67 @@
     const fc = C.weaponCombat(w, Boolean(o.linked));
     const skill = o.skillName ? o.skillName(m.skillId) : (SKILL_NAMES[m.skillId] || '');
     const melee = Boolean(meleeKind(m.skillId));
-    const tag = (text, on = false) => `<span class="${on ? 'bg-netred-crimson text-white' : 'bg-gray-200'} px-1.5 py-0.5 text-[11px] font-black uppercase">${escapeHtml(text)}</span>`;
+    const tag = (text, tone = '') => `<span class="wpn-tag${tone ? ` is-${tone}` : ''}">${escapeHtml(text)}</span>`;   // grey: fact, green: good, red: bad
     const tags = [
       C.weaponType(w.type) && tag(C.weaponType(w.type).label),
       skill && tag(skill),
-      w.quality === 'poor' && tag('Poor'),
-      w.quality === 'excellent' && tag('Excellent', true),
+      w.quality === 'poor' && tag('Poor', 'bad'),
+      w.quality === 'excellent' && tag('Excellent', 'good'),
       w.exotic && tag('Exotic'),
       ...TRAITS.map(([, key, text]) => w[key] && tag(text)),
       w.cwSource && tag(`Cyberware: ${w.cwSource}`),
       ...(o.tags || []).map(t => tag(t))
     ].filter(Boolean).join('');
-    const tile = (label, inner) => `<div class="wpn-stat"><span class="wpn-label">${label}</span>${inner}</div>`;
-    const val = text => `<span class="text-[16px] font-black">${escapeHtml(String(text))}</span>`;
+    const tile = (label, inner) => `<div class="wpn-stat"><span class="wpn-label">${label}</span><span class="wpn-val">${inner}</span></div>`;
+    const dmg = hasMultiplier(m) ? AUTOFIRE_DMG : (C.attachmentDamage(w, m.dmg) || '\u2014');   // Autofire: always 2d6 × the margin
+    const magText = `${o.capacity ? '' : `${Number(mag.magCurr) || 0}/`}${Number(mag.magMax) || 0}`;
+    const hasMag = Number(mag.magMax) > 0;
     const stats = [
       o.atk != null && tile('ATK', o.atk),
-      tile('DMG', val(hasMultiplier(m) ? AUTOFIRE_DMG : (C.attachmentDamage(w, m.dmg) || '\u2014'))),   // Autofire: always 2d6 × the margin
-      hasMultiplier(m) && tile('\u00d7 MAX', val(multiplierOf(m))),
-      tile('ROF', val(Number(m.rof) || 1)),
-      Number(mag.magMax) > 0 && tile('MAG', `<span${o.magId ? ` id="${o.magId}"` : ''} class="text-[16px] font-black">${o.capacity ? '' : `${Number(mag.magCurr) || 0}/`}${Number(mag.magMax) || 0}</span>`)
+      tile('DMG', escapeHtml(String(dmg))),
+      hasMultiplier(m) && tile('\u00d7 MAX', escapeHtml(String(multiplierOf(m)))),
+      tile('ROF', String(Number(m.rof) || 1)),
+      hasMag && tile('MAG', `<span${o.magId ? ` id="${o.magId}"` : ''}>${magText}</span>`)
     ].filter(Boolean);
     const tabs = modes.length < 2 ? '' : modes.map((_, n) => o.tab
-      ? `<button type="button" ${o.tab(n)} class="wpn-tab ${n === at ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px]" aria-pressed="${n === at}">${escapeHtml(modeLabel(w, n))}</button>`
-      : `<span class="wpn-tab ${n === at ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px]">${escapeHtml(modeLabel(w, n))}</span>`).join('');
+      ? `<button type="button" ${o.tab(n)} class="wpn-tab ${n === at ? 'btn-red' : 'btn-outline'}" aria-pressed="${n === at}">${escapeHtml(modeLabel(w, n))}</button>`
+      : `<span class="wpn-tab ${n === at ? 'btn-red' : 'btn-outline'}">${escapeHtml(modeLabel(w, n))}</span>`).join('');
     // the DV at each distance band: Autofire on its own table, Single Shots on the weapon's range table
     const autoTable = hasMultiplier(m) ? modeAutoType(w, m) : null;
     const table = autoTable ? C.AUTOFIRE_DV[autoTable] : (fc.table ? C.SINGLE_DV[fc.table] : null);
     // every band gets a cell: Autofire reaches 100 m/yds, so the rest are out of range
     const dvs = table ? C.RANGE_BANDS.map((_, k) => table[k] ?? null) : null;
-    const rangeDv = melee ? '' : `<div class="flex justify-between gap-2"><span class="wpn-label">Range DV</span><span class="text-[11px] font-black uppercase ${dvs ? '' : 'text-netred-crimson'}">${dvs ? escapeHtml(autoTable ? `${autoTable} Autofire` : fc.table) : 'Not set'}</span></div>
-          ${dvs ? `<div class="grid grid-cols-8 text-center text-[11px] font-black">${dvs.map((_, k) => `<span class="wpn-label">${C.RANGE_BANDS[k]}</span>`).join('')}${dvs.map(dv => dv == null ? '<span class="text-netred-muted">\u2014</span>' : `<span>${dv}</span>`).join('')}</div>` : ''}`;
+    const title = (text, side = '') => `<div class="wpn-sub"><span>${text}</span>${side}</div>`;
+    const rangeDv = melee ? '' : `${title('Range DV', `<span class="wpn-table${dvs ? '' : ' is-unset'}">${dvs ? escapeHtml(autoTable ? `${autoTable} Autofire` : fc.table) : 'Not set'}</span>`)}
+          ${dvs ? `<div class="wpn-dv">${dvs.map((_, k) => `<span>${C.RANGE_BANDS[k]}</span>`).join('')}${dvs.map(dv => `<b>${dv == null ? '\u2014' : dv}</b>`).join('')}</div>` : ''}`;
     const fitted = (Array.isArray(w.attachments) ? w.attachments : []).map(x => {
       const a = C.attachment(x.id);
       if (!a) return '';
       const name = a.choice === 'range' ? ((C.RANGE_MODS[C.weaponType(w.type)?.family] || []).find(r => r[1] === x.choice)?.[0] || a.name) : a.name;
-      return `<span class="border border-gray-300 px-1.5 py-0.5 text-[11px] font-black uppercase${a.rules.needsLink && !o.linked ? ' text-netred-crimson' : ''}" title="${escapeHtml(a.effect)}">${escapeHtml(name)}</span>`;
+      return `<span class="wpn-tag${a.rules.needsLink && !o.linked ? ' is-bad' : ''}" title="${escapeHtml(a.effect)}">${escapeHtml(name)}</span>`;
     }).join('');
     const notes = String(m.desc || (m === w ? '' : w.desc) || '').trim();
-    const sec = (inner, cls = '') => `<div class="py-2.5 first:pt-0 last:pb-0 ${cls}">${inner}</div>`;
+    const sec = (inner, cls = '') => `<div class="wpn-sec${cls ? ` ${cls}` : ''}">${inner}</div>`;
     const name = String(w.name || '').trim() || 'Weapon';
+    // o.fold: the card is a row that opens (the sheet). Its closed row shows ATK, DMG and MAG, plus o.fold.action
+    const q = (label, inner) => `<span><i>${label}</i>${inner}</span>`;
+    const bar = o.fold
+      ? `<button type="button" class="wpn-toggle" aria-expanded="${Boolean(o.fold.open)}" onclick="${o.fold.onclick}">
+              <span class="wpn-name">${escapeHtml(name)}</span>
+              <span class="wpn-quick">${q('ATK', o.fold.atk)}${q('DMG', escapeHtml(String(dmg)))}${hasMag ? q('MAG', `<span id="${o.fold.magId}">${magText}</span>`) : ''}</span>
+            </button>
+            <span class="wpn-closed-only">${o.fold.action || ''}</span><span class="wpn-open-only">${o.head || ''}</span>`
+      : `<span class="wpn-name">${escapeHtml(name)}</span>${o.head || ''}`;
     return `
-          <div class="sub-section-bar wpn-head gap-2">
-            <span class="flex-1 min-w-0 truncate">${escapeHtml(name)}</span>
-            ${o.head || ''}
-          </div>
-          <div class="p-3 divide-y divide-gray-300">
-            ${tags ? sec(tags, 'flex flex-wrap gap-1') : ''}
-            ${tabs ? sec(tabs, 'flex flex-wrap gap-1 no-print') : ''}
-            ${sec(stats.join(''), `grid ${stats.length > 4 ? 'grid-cols-5' : stats.length > 3 ? 'grid-cols-4' : 'grid-cols-3'} gap-2`)}
+          <div class="wpn-bar">${bar}</div>
+          <div class="wpn-body">
+            ${tags ? sec(tags, 'wpn-row') : ''}
+            ${tabs ? sec(tabs, 'wpn-row no-print') : ''}
+            ${sec(stats.join(''), 'wpn-stats')}
             ${o.ammo || ''}
-            ${rangeDv ? sec(rangeDv, 'space-y-1') : ''}
-            ${fitted ? sec(`<span class="wpn-label mr-1">Attachments</span>${fitted}`, 'flex flex-wrap gap-1 items-center') : ''}
-            ${notes ? sec(`<p class="text-[12px] font-bold whitespace-pre-line">${escapeHtml(notes)}</p>`) : ''}
+            ${rangeDv ? sec(rangeDv) : ''}
+            ${fitted ? sec(`${title('Attachments')}<div class="wpn-row">${fitted}</div>`) : ''}
+            ${notes ? sec(`<p class="wpn-notes">${escapeHtml(notes)}</p>`) : ''}
             ${o.foot || ''}
           </div>
         `;

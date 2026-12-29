@@ -14,7 +14,7 @@
   --line: #d1d5db;         /* dividers */
   --edge: #111111;         /* strong borders */
   --grey: #e5e7eb;
-  --field: #f0f0f2;
+  --field: #e4e4e7;
   --sub: #f6f6f6;
   --panel: #ffffff;
   --strip: #ececec;
@@ -48,7 +48,7 @@
     --edge: #3a3a42;
     --black: #000000;
     --grey: #2a2a31;
-    --field: #0e0e11;
+    --field: #2a2a31;
     --sub: #202026;
     --panel: #18181c;
     --strip: #202026;

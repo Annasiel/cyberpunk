@@ -1,7 +1,7 @@
 /* Shared components for every page. Plain CSS, deliberately outside any @layer, so it wins over the
    older layered stylesheets without !important. Link it last. */
 :root {
-  --cp-field: #f0f0f2;
+  --cp-field: #e4e4e7; --cp-quiet: #f0f0f2;
   --cp-field-off: #e5e7eb;
   --cp-panel: #ffffff;
   --cp-ink: #000000;
@@ -15,7 +15,7 @@
 @media (pointer: coarse) { :root { --cp-control: 44px; } }
 @media screen {
   :root.theme-dark {
-    --cp-field: #26262d;
+    --cp-field: #2a2a31; --cp-quiet: #26262d;
     --cp-field-off: #1c1c21;
     --cp-panel: #18181c;
     --cp-ink: #e9e9ec;
@@ -196,27 +196,105 @@ body.page-sheet .item-head .cp-select-btn {
   .modal-full .modal-foot > button { flex: 1 1 0; min-height: 44px; }
 }
 
-/* ---------- form fields: one look for every text box, number box and text area ----------
-   The values typed straight into the character sheet tabs (stats, armour, gear, notes) blend into their
-   boxes on purpose, so they are left out. */
-:is(input, textarea).field-input:not(.page-sheet .tab-panel *):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]) {
+/* ---------- form fields: everything you can type into looks like a skill's LVL box ----------
+   Solid grey, no border, 32px. Numbers are bold and centred. Names typed into title bars stay part of the bar. */
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly])) {
   height: var(--cp-control);
   min-height: 0;
   padding: 0 8px;
   border: 1px solid transparent;
   border-radius: 0;
-  outline: none;
   background: var(--cp-field);
   color: var(--cp-ink);
   font-size: 13px;
   line-height: 1.3;
+  text-align: left;
 }
-textarea.field-input:not(.page-sheet .tab-panel *):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]) { height: auto; min-height: 64px; padding: 6px 8px; }
-input.field-input[type="number"]:not(.page-sheet .tab-panel *):not([type="checkbox"]) { padding-inline: 2px; }
-input.field-input.f-num:not(.page-sheet .tab-panel *):not([type="checkbox"]) { max-width: none; padding-inline: 2px; text-align: center; font-weight: 700; }
-:is(input, textarea).field-input:not(.page-sheet .tab-panel *):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus { border-color: var(--cp-red); background: var(--cp-tint); }
-:is(input, textarea).field-input:not(.page-sheet .tab-panel *):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):disabled { background: var(--cp-field-off); color: var(--cp-muted); }
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly])):is(textarea) { height: auto; min-height: var(--cp-control); padding: 6px 8px; }
+.modal textarea:not([readonly]) { min-height: 64px; }
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly])):is([type="number"], .f-num) { padding-inline: 2px; text-align: center; font-weight: 900; }
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly])):focus { border-color: var(--cp-red); background: var(--cp-tint); outline: none; }
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly])):disabled { background: var(--cp-field-off); color: var(--cp-muted); }
+#charHandle:not([readonly]) { height: 40px; font-size: 20px; }
 @media (pointer: coarse) {
-  :is(input, textarea).field-input:not(.page-sheet .tab-panel *):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]) { font-size: 16px; }   /* phones don't zoom in */
-  input.field-input.f-num:not(.page-sheet .tab-panel *):not([type="checkbox"]) { height: 32px; }   /* numbers packed in tables stay compact */
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly])) { font-size: 16px; }   /* phones don't zoom in */
+  :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly])):is(.f-num) { height: 32px; }   /* numbers packed in tables stay compact */
+  #charHandle:not([readonly]) { font-size: 20px; }
 }
+
+/* ---------- header counts: the number in a red block, its name beside it (as on the home page) ---------- */
+.count-chip {
+  display: flex;
+  align-items: stretch;
+  height: 32px;
+  background: var(--cp-field-off);
+  color: var(--cp-ink);
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  text-transform: uppercase;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+}
+.count-chip b { display: flex; align-items: center; justify-content: center; min-width: 28px; padding: 0 8px; background: var(--cp-red); color: #fff; font-size: 16px; }
+.count-chip span { display: flex; align-items: center; padding: 0 12px 0 8px; font-size: 11px; letter-spacing: 0.1em; }
+@media (max-width: 639px) {
+  .count-chip { flex: 1 1 auto; }
+  .count-chip span { flex: 1; justify-content: center; padding: 0 6px; letter-spacing: 0; }
+}
+
+/* ---------- weapon cards: the sheet's rows that open, the GM library and the weapon offer ---------- */
+.wpn-list { display: flex; flex-direction: column; gap: 8px; }
+.wpn-lib { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; align-items: start; }
+.wpn-card { min-width: 0; border: 1.5px solid #111; background: var(--cp-panel); color: var(--cp-ink); }
+.wpn-card [hidden] { display: none; }
+.wpn-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; min-height: 48px; padding: 6px 8px 6px 12px; background: #111; color: #fff; }
+.wpn-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; }
+.wpn-toggle { display: flex; flex: 1 1 0; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-width: 0; min-height: var(--cp-control); padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.wpn-toggle::before { content: "\25B6"; width: 10px; font-size: 11px; }
+.wpn-toggle[aria-expanded="true"]::before { content: "\25BC"; }
+.wpn-toggle:focus-visible { outline: 2px solid var(--cp-red); outline-offset: 2px; }
+.wpn-quick { display: flex; gap: 14px; font-size: 13px; font-weight: 900; white-space: nowrap; }
+.wpn-quick i { margin-right: 5px; color: #bbb; font-size: 11px; font-style: normal; }
+.wpn-toggle[aria-expanded="true"] .wpn-quick, .is-closed .wpn-open-only, .wpn-card:not(.is-closed) .wpn-closed-only, .wpn-card.is-closed .wpn-body { display: none; }
+.wpn-closed-only, .wpn-open-only { display: flex; gap: 6px; align-items: center; }
+.wpn-inc { padding: 2px 6px; font-size: 11px; font-weight: 900; opacity: 0.65; }
+.wpn-body { padding: 12px; }
+.wpn-sec { padding: 10px 0; border-top: 1px solid var(--cp-line); }
+.wpn-sec:first-child { padding-top: 0; border-top: 0; }
+.wpn-sec:last-child { padding-bottom: 0; }
+.wpn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.wpn-tag { padding: 2px 6px; background: var(--cp-field-off); font-size: 11px; font-weight: 900; text-transform: uppercase; }
+.wpn-tag.is-good { background: #0f6b2f; color: #fff; }
+.wpn-tag.is-bad { background: var(--cp-red); color: #fff; }
+.wpn-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
+.wpn-stat { display: flex; min-width: 0; min-height: 32px; background: var(--cp-quiet); }
+.wpn-label { display: flex; align-items: center; padding: 0 8px; background: var(--cp-field-off); font-size: 11px; font-weight: 900; text-transform: uppercase; white-space: nowrap; }
+.wpn-val { display: flex; flex: 1; align-items: center; justify-content: center; padding: 0 4px; font-size: 16px; font-weight: 900; }
+.wpn-atk { width: 100%; height: 100%; min-height: 32px; border: 0; background: none; color: var(--cp-red-text); font: inherit; cursor: pointer; }
+.wpn-atk:hover { text-decoration: underline; }
+.wpn-val:has(.wpn-atk) { padding: 0; }
+.wpn-x { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 0; background: var(--cp-red); color: #fff; font: 900 16px/1 "Courier New", Courier, monospace; cursor: pointer; }
+.wpn-x:hover { background: #000; }
+.wpn-x:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.wpn-fire { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.wpn-fire.hidden { display: none; }
+.wpn-ammo { flex: 1; min-width: 0; }
+.wpn-sub { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 11px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
+.wpn-sub > span:first-child { padding-left: 6px; border-left: 4px solid var(--cp-red); }
+.wpn-table.is-unset { color: var(--cp-red-text); }
+.wpn-dv { display: grid; grid-template-columns: repeat(8, 1fr); text-align: center; font-size: 11px; font-weight: 900; }
+.wpn-dv span { padding: 2px 0; background: var(--cp-quiet); color: var(--cp-muted); }
+.wpn-dv b { padding: 3px 0; font-size: 13px; }
+.wpn-notes { font-size: 13px; font-weight: 700; white-space: pre-line; }
+.wpn-held { color: var(--cp-muted); font-size: 11px; font-weight: 900; text-transform: uppercase; }
+/* phones: the closed row's numbers drop under the name */
+@media (max-width: 639px) {
+  .wpn-toggle .wpn-name { flex: 1 1 calc(100% - 28px); }
+  .wpn-toggle .wpn-quick { flex-basis: 100%; padding-left: 24px; }
+  .wpn-stats { grid-template-columns: repeat(2, 1fr); }
+}
+@media print {
+  .wpn-card.is-closed .wpn-body { display: block; }
+  .wpn-quick, .wpn-toggle::before { display: none; }
+}
+:root.theme-dark .wpn-card { border-color: var(--cp-line); }

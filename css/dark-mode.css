@@ -97,8 +97,8 @@ html.theme-dark textarea:focus:where(body:is(.page-sheet,.page-portal,.page-play
   html.theme-dark .st-label:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: var(--dm-red-text); }
   html.theme-dark .st-val:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: var(--dm-ink); }
   html.theme-dark .st-max:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: var(--dm-muted); }
-  html.theme-dark #statusHp:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-html.theme-dark #statusLuck:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: var(--dm-red-text); background: transparent !important; border-bottom-color: var(--dm-red-text) !important; }
+  html.theme-dark #statusHp:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
+html.theme-dark #statusLuck:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))) { color: var(--dm-red-text); background: transparent !important; border-bottom-color: var(--dm-red-text) !important; }
   html.theme-dark .step-btn:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: rgba(255, 77, 82, .16); color: var(--dm-red-text); }
   html.theme-dark .step-btn:active:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: var(--dm-red); color: #fff; }
   html.theme-dark .status-wound:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: #000; }
@@ -124,8 +124,8 @@ html.theme-dark #statusLuck:where(body:is(.page-sheet,.page-portal,.page-player,
   html.theme-dark .acpa-yes:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: var(--dm-green); }
   html.theme-dark .acpa-no:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: var(--dm-red-text); }
   /* ---- Luck / Rep / ledger / contacts ---- */
-  html.theme-dark #currentLuckInput:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-html.theme-dark #repLevel.rep-level-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *):not(:where(.field-input:not(.page-sheet .tab-panel *))) { background: var(--dm-tint) !important; color: var(--dm-red-text); border-color: var(--dm-red) !important; }
+  html.theme-dark #currentLuckInput:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
+html.theme-dark #repLevel.rep-level-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))) { background: var(--dm-tint) !important; color: var(--dm-red-text); border-color: var(--dm-red) !important; }
   html.theme-dark .ledger-row:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: var(--dm-panel); border-color: var(--dm-line); }
   html.theme-dark .ledger-row:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .lg-amt.is-gain { color: var(--dm-green); }
   html.theme-dark .ledger-row:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .lg-amt.is-spend { color: var(--dm-red-text); }
@@ -227,10 +227,8 @@ html.theme-dark #combatDrugsList:where(body:is(.page-sheet,.page-portal,.page-pl
 html.theme-dark #execTeamMembersContainer:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .dark-box:nth-child(even),
 html.theme-dark #nomadVehiclesContainer:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .dark-box:nth-child(even),
 html.theme-dark #cyberdecksContainer:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .dark-box:nth-child(even),
-html.theme-dark #acpaBody:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .acpa-card:nth-child(even),
-html.theme-dark #weaponsBody:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .dark-box:nth-child(even) { background-color: #27272e; }
+html.theme-dark #acpaBody:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .acpa-card:nth-child(even) { background-color: #27272e; }
   @media (min-width: 768px) {
-    html.theme-dark #weaponsBody:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .dark-box:nth-child(even) { background-color: #1f1f24; }
   }
   /* ---- portrait ---- */
   html.theme-dark .portrait-frame:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: var(--dm-line); }
@@ -389,10 +387,6 @@ html.theme-dark textarea:where(body.page-netarch, body.page-netarch *)::placehol
   /* custom dropdowns */
   /* status bar + tabs */
   html.theme-dark .status-bar:where(body.page-netarch, body.page-netarch *) { background: var(--dm-panel); border-color: var(--dm-line); }
-  html.theme-dark .status-tile:where(body.page-netarch, body.page-netarch *) { background: var(--dm-sub); border-color: var(--dm-line); }
-  html.theme-dark .status-tile.is-key:where(body.page-netarch, body.page-netarch *) { background: var(--dm-tint); border-color: var(--dm-red); }
-  html.theme-dark .st-label:where(body.page-netarch, body.page-netarch *) { color: var(--dm-red-text); }
-  html.theme-dark .st-val:where(body.page-netarch, body.page-netarch *) { color: var(--dm-ink); }
   html.theme-dark .status-wound:where(body.page-netarch, body.page-netarch *) { background: #000000; }
   html.theme-dark .sheet-tabs-desktop:where(body.page-netarch, body.page-netarch *) { background: var(--dm-field); border-color: var(--dm-line); box-shadow: none; }
   html.theme-dark .sheet-tab:where(body.page-netarch, body.page-netarch *) { background: var(--dm-line); color: var(--dm-ink); }
@@ -646,8 +640,6 @@ html.theme-dark #cloud-modal button.cloud-close { background: #000; color: #fff;
 /* ======================= DROPDOWNS: TYPE TO SEARCH ======================= */
 
 /* ======================= CHARACTER SHEET: WEAPON CARDS ======================= */
-html.theme-dark #weaponsBody > .wpn-card.dark-box, html.theme-dark #weaponsBody > .wpn-card.dark-box:nth-child(even) { background: var(--dm-panel); border-color: var(--dm-line); }
-html.theme-dark .wpn-label { color: var(--dm-muted); }
 
 /* ======================= CHARACTER SHEET: BORDERLESS DROPDOWNS ======================= */
 
@@ -660,26 +652,23 @@ html.theme-dark body.page-sheet .dark-box:not(.skill-group) input:not([type="che
 html.theme-dark body.page-sheet .dark-box:not(.skill-group) textarea:not(#_) { background-color: #141418; }
 html.theme-dark body.page-sheet .tab-panel .btn-outline { border-color: transparent; background-color: #34343c; color: #ececf0; }
 
-html.theme-dark body.page-sheet #weaponsBody .wpn-stat { background: #141418; }
-html.theme-dark body.page-sheet #weaponsBody .wpn-stat .wpn-label { color: #ff5a5f; }
 html.theme-dark body.page-sheet .skill-group input.field-input[type="number"] { background: #2a2a31; }
 html.theme-dark body.page-sheet .tab-panel [data-breakdown-trigger="true"]:not(:hover):not(#_),
 html.theme-dark body.page-sheet .tab-panel #initiativeDisplay:not(:hover):not(#_) { background: #331518 !important; color: #ff6a6f !important; }
-html.theme-dark body.page-sheet .tab-panel #currentLuckInput:not(#_) { background: #141418 !important; border: 0 !important; }
+html.theme-dark body.page-sheet .tab-panel #currentLuckInput:not(#_):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))) { background: #141418 !important; border: 0 !important; }
 
 /* typed fields, value tiles and dropdowns blend into the box */
-html.theme-dark body.page-sheet .tab-panel input:not([type="checkbox"]):not([type="radio"]):not(.skill-group input):not(#_#_),
-html.theme-dark body.page-sheet .tab-panel textarea:not(#_#_),
-html.theme-dark body.page-sheet #weaponsBody .wpn-stat:not(#_#_) { background-color: transparent !important; }
-html.theme-dark body.page-sheet .tab-panel input:not([type="checkbox"]):not([type="radio"]):not([readonly]):not(.skill-group input):focus:not(#_#_),
-html.theme-dark body.page-sheet .tab-panel textarea:not([readonly]):focus:not(#_#_) { background-color: #2a1417 !important; }
+html.theme-dark body.page-sheet .tab-panel input:not([type="checkbox"]):not([type="radio"]):not(.skill-group input):not(#_#_):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
+html.theme-dark body.page-sheet .tab-panel textarea:not(#_#_):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))) { background-color: transparent !important; }
+html.theme-dark body.page-sheet .tab-panel input:not([type="checkbox"]):not([type="radio"]):not([readonly]):not(.skill-group input):focus:not(#_#_):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
+html.theme-dark body.page-sheet .tab-panel textarea:not([readonly]):focus:not(#_#_):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))) { background-color: #2a1417 !important; }
 html.theme-dark body.page-sheet .dark-box .cyberware-dropdown-container > * + *,
 html.theme-dark body.page-sheet #rolesList > * ~ .role-slot-row { border-top: 1px solid rgb(var(--c-gray-300)); }
    /* the reset above clears borders at two ids */
 html.theme-dark body.page-sheet .prof-money { border-top-color: rgb(var(--c-gray-300)); }
 
 /* every typed field: no border at rest, grey on hover, red while editing */
-html.theme-dark body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.cp-select-search), textarea):not(#_#_#_):not(:where(.field-input:not(.page-sheet .tab-panel *))) { border-color: transparent !important; outline: 1px solid transparent; outline-offset: -1px; box-shadow: none !important; }
+html.theme-dark body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.cp-select-search), textarea):not(#_#_#_):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))) { border-color: transparent !important; outline: 1px solid transparent; outline-offset: -1px; box-shadow: none !important; }
 @media (hover: hover) { html.theme-dark body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.cp-select-search), textarea):not([readonly]):not([disabled]):hover { outline-color: #55555f; } }
 html.theme-dark body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.cp-select-search), textarea):not([readonly]):not([disabled]):focus { outline: 1px solid #ff6a6f; outline-offset: -1px; background-color: #2a1417; }
 

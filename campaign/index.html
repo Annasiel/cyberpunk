@@ -52,8 +52,8 @@
           </span>
         </div>
         <div id="portalTiles" class="status-stats" hidden>
-          <span class="status-tile"><span class="st-label">CAMPAIGNS</span><span class="st-val"><b id="tileCamps">0</b></span></span>
-          <span class="status-tile is-key"><span class="st-label">PCS</span><span class="st-val"><b id="tilePcs">0</b></span></span>
+          <span class="count-chip"><b id="tileCamps">0</b><span>Campaigns</span></span>
+          <span class="count-chip"><b id="tilePcs">0</b><span>PCs</span></span>
         </div>
       </div>
       <nav class="sheet-tabs-desktop" aria-label="Portal actions">
@@ -1713,18 +1713,18 @@
       const state = app.coreError ? `<p class="portal-msg bad">${escapeHtml(app.coreError)}</p>` : app.coreWeapons ? itemsStateHtml(all.length, list.length, 'No weapons yet.') : '<p class="empty-note">Loading…</p>';
       if (state) { grid.innerHTML = state; return; }
       const btn = 'bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember';
-      grid.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 items-start">${list.map(x => {
+      grid.innerHTML = `<div class="wpn-lib">${list.map(x => {
         const id = escapeHtml(x.id), n = libHolders(x.id).length;
         const mode = app.libModes[x.id];
         const w = Number.isInteger(mode) ? Object.assign({}, x.w, { mode }) : x.w;
-        return `<div class="dark-box bg-netred-subpanel wpn-card" data-lib="${id}">${W.cardHtml(w, {
+        return `<div class="wpn-card" data-lib="${id}">${W.cardHtml(w, {
           tags: x.core ? ['Core'] : [],
-          head: `<button type="button" onclick="libEdit('${id}')" class="btn-red px-2 py-[3px] text-[11px]" aria-label="Edit ${escapeHtml(libName(x))}">EDIT</button>
-            <button type="button" onclick="openGive('${id}')" class="btn-outline px-2 py-[3px] text-[11px]" aria-label="Give ${escapeHtml(libName(x))}">GIVE</button>
-            ${x.core ? '' : `<button type="button" onclick="libDelete('${id}')" class="inline-flex items-center justify-center w-4 h-4 shrink-0 rounded-sm bg-netred-crimson text-white text-[11px] font-bold leading-none hover:bg-black" aria-label="Delete ${escapeHtml(libName(x))}">×</button>`}`,
+          head: `<button type="button" onclick="libEdit('${id}')" class="btn-red" aria-label="Edit ${escapeHtml(libName(x))}">EDIT</button>
+            <button type="button" onclick="openGive('${id}')" class="btn-outline" aria-label="Give ${escapeHtml(libName(x))}">GIVE</button>
+            ${x.core ? '' : `<button type="button" onclick="libDelete('${id}')" class="wpn-x" aria-label="Delete ${escapeHtml(libName(x))}">×</button>`}`,
           capacity: true,
           tab: k => `onclick="app.libModes['${id}'] = ${k}; renderLibrary()"`,
-          foot: n ? `<div class="py-2.5 first:pt-0 last:pb-0 text-[11px] font-black uppercase text-netred-muted">On ${n} NPC${n === 1 ? '' : 's'}</div>` : ''
+          foot: n ? `<div class="wpn-sec wpn-held">On ${n} NPC${n === 1 ? '' : 's'}</div>` : ''
         })}</div>`;
       }).join('')}</div>`;
     }
