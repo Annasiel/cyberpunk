@@ -377,8 +377,7 @@ input[type="number"]:where(body:is(.page-sheet,.page-portal,.page-player,.page-h
 }
 .portrait-frame:focus-visible:where(body.page-sheet, body.page-sheet *) { outline: none; background: #b20000; }
 .portrait-remove:where(body.page-sheet, body.page-sheet *) {
-  position: absolute; left: -6px; top: -6px; width: 20px; height: 20px; padding: 0; border: 2px solid #fff; background: #111; color: #fff;
-      font-size: 13px; line-height: 1; font-weight: 900; cursor: pointer;
+  position: absolute; left: -6px; top: -6px;
 }
 .portrait-remove[hidden]:where(body.page-sheet, body.page-sheet *) { display: none; }
 .portrait-crop:where(body.page-sheet, body.page-sheet *) { position: relative; width: 100%; max-width: 300px; margin: 0 auto; aspect-ratio: 1 / 1; background: #111; overflow: hidden; }
@@ -847,14 +846,14 @@ body:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player
 .char-roles:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) span b { color: #ff8a8d; margin-left: 3px; }
 .char-meta:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { font-size: 11px; color: #666; font-weight: 700; }
 .char-remove:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) {
-  position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center;
-      background: rgba(0,0,0,.7); color: #fff; border: 1px solid #fff; font-weight: 900; font-size: 13px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity .1s;
+  position: absolute; top: 6px; right: 6px; display: flex; opacity: 0; transition: opacity .1s;
 }
-.char-card:hover:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) .char-remove,.char-card:focus-within:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) .char-remove,.char-remove:focus-visible:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { opacity: 1; }
+.char-card:hover:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) .char-remove,
+.char-card:focus-within:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) .char-remove,
+.char-remove:focus-visible:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { opacity: 1; }
 @media (hover: none) {
   .char-remove:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { opacity: 1; }
 }
-.char-remove:hover:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #b20000; }
 .char-off-note:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { font-size: 11px; font-weight: 900; color: #b20000; text-transform: uppercase; }
 .viewer:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.75); display: flex; align-items: stretch; justify-content: center; padding: 18px; }
 .viewer.hidden:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { display: none; }
@@ -1188,17 +1187,6 @@ input[type="number"]:where(body.page-netarch, body.page-netarch *)::-webkit-inne
 .entity-chip.enemy-runner-chip:where(body.page-netarch, body.page-netarch *) { border-style: dashed; max-width: 190px; }
 .entity-chip.active-demon:where(body.page-netarch, body.page-netarch *), .entity-chip.active-enemy-runner:where(body.page-netarch, body.page-netarch *) { background: var(--red); border-style: solid; color: #ffffff; }
 .entity-chip.derezzed-chip:where(body.page-netarch, body.page-netarch *) { background: #eeeeee; border-color: #999999; color: #888888; text-decoration: line-through; }
-.entity-chip-del:where(body.page-netarch, body.page-netarch *) {
-  flex-shrink: 0;
-      padding: 0 4px;
-      border: 0;
-      background: transparent;
-      color: inherit;
-      font-size: 13px;
-      line-height: 1.1;
-      letter-spacing: 0;
-}
-.entity-chip-del:hover:not(:disabled):where(body.page-netarch, body.page-netarch *) { background: var(--red); color: #ffffff; }
 /* ---- Workspace ---- */
 .workspace-grid:where(body.page-netarch, body.page-netarch *) {
   display: grid;
@@ -1265,30 +1253,10 @@ input[type="number"]:where(body.page-netarch, body.page-netarch *)::-webkit-inne
 .card-header-actions:where(body.page-netarch, body.page-netarch *) { display: flex; align-items: center; gap: 3px; }
 .card-mini-btn:where(body.page-netarch, body.page-netarch *) {
   display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 20px;
-      height: 19px;
-      padding: 2px 4px;
-      border: 1px solid #ffffff;
-      background: transparent;
-      color: #ffffff;
-      font-size: 11px;
-      line-height: 1;
-      letter-spacing: 0;
 }
 .card-mini-btn:where(body.page-netarch, body.page-netarch *) svg {
   display: block;
-      width: 13px;
-      height: 13px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2.2;
-      stroke-linecap: square;
-      stroke-linejoin: miter;
 }
-
-.card-mini-btn.active-flag:where(body.page-netarch, body.page-netarch *) { background: #ffffff; border-color: #ffffff; color: var(--red); }
 /* Unscanned / fogged floors: dark title bar, hatched body */
 .floor-card.fog-hidden:where(body.page-netarch, body.page-netarch *) {
   background-color: #eeeef0;
@@ -1297,8 +1265,6 @@ input[type="number"]:where(body.page-netarch, body.page-netarch *)::-webkit-inne
       box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.12);
 }
 .floor-card.fog-hidden:where(body.page-netarch, body.page-netarch *) .floor-card-header { background: #333333; }
-
-.floor-card.fog-hidden:where(body.page-netarch, body.page-netarch *) .card-mini-btn.active-flag { color: #333333; }
 .floor-card.fog-hidden.selected:where(body.page-netarch, body.page-netarch *) { border-color: var(--red); border-width: 3px; box-shadow: 4px 4px 0 var(--red); }
 .floor-card-body:where(body.page-netarch, body.page-netarch *) { display: flex; flex-direction: column; gap: 5px; padding: 7px 8px 8px; }
 .floor-type-row:where(body.page-netarch, body.page-netarch *) {
@@ -1424,20 +1390,7 @@ input[type="number"]:where(body.page-netarch, body.page-netarch *)::-webkit-inne
 .ice-roster-item.derezzed:where(body.page-netarch, body.page-netarch *) .ice-item-title { color: #666666; text-decoration: line-through; }
 .ice-remove-btn:where(body.page-netarch, body.page-netarch *) {
   display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      width: 20px;
-      height: 20px;
-      padding: 0;
-      border: 1px solid #b9b9c2;
-      background: transparent;
-      color: #6b6b75;
-      font-size: 11px;
-      line-height: 1;
-      letter-spacing: 0;
 }
-.ice-remove-btn:hover:not(:disabled):where(body.page-netarch, body.page-netarch *) { background: var(--red); border-color: var(--red); color: #ffffff; }
 .ice-item-stats:where(body.page-netarch, body.page-netarch *) { font-size: 11px; font-weight: 900; color: var(--ink); letter-spacing: 0.02em; }
 .ice-item-effect:where(body.page-netarch, body.page-netarch *) { font-size: 11px; line-height: 1.4; color: #333333; }
 .ice-rez-controls:where(body.page-netarch, body.page-netarch *) {
@@ -1515,16 +1468,13 @@ body:where(body.page-netarch, body.page-netarch *) { width: 100%; max-width: 100
   .key-input:where(body.page-netarch, body.page-netarch *) { font-size: 18px; }
   :where(button):where(body.page-netarch, body.page-netarch *) { min-height: 36px; padding: 8px 8px; }
   .entity-chip:where(body.page-netarch, body.page-netarch *) { padding: 6px 6px 6px 9px; font-size: 11px; touch-action: none; }
-  .entity-chip-del:where(body.page-netarch, body.page-netarch *) { padding: 2px 6px; font-size: 16px; min-height: 0; }
   .canvas-scroll:where(body.page-netarch, body.page-netarch *) { min-height: 360px; padding: 14px 8px; }
   .tree-children-row:where(body.page-netarch, body.page-netarch *) { gap: 14px; margin-top: 28px; }
   .floor-card:where(body.page-netarch, body.page-netarch *) { width: 205px; }
-  .card-mini-btn:where(body.page-netarch, body.page-netarch *) { min-height: 28px; padding: 4px 7px; }
   .runner-banner:where(body.page-netarch, body.page-netarch *), .demon-banner:where(body.page-netarch, body.page-netarch *), .enemy-runner-banner:where(body.page-netarch, body.page-netarch *), .card-ice-pill:where(body.page-netarch, body.page-netarch *), .ice-roster-item.draggable-ice:where(body.page-netarch, body.page-netarch *) { touch-action: none; padding-top: 6px; padding-bottom: 6px; }
   .field-row-2:where(body.page-netarch, body.page-netarch *) { grid-template-columns: 1fr; }
   .ice-rez-controls:where(body.page-netarch, body.page-netarch *) { flex-direction: column; align-items: stretch; }
   .ice-rez-btns:where(body.page-netarch, body.page-netarch *) { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-  .ice-remove-btn:where(body.page-netarch, body.page-netarch *) { width: 30px; height: 30px; min-height: 0; }
 }
 /* ---- Long architectures: the map and inspector fit the screen and scroll on their own ---- */
 .section-bar-meta:where(body.page-netarch, body.page-netarch *) { display: flex; align-items: center; gap: 6px; }
@@ -1868,7 +1818,7 @@ a.contact-link:hover:where(body.page-sheet, body.page-sheet *), a.contact-link:f
 .img-frame:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) span { font-size: 11px; font-weight: 900; letter-spacing: .1em; color: #ff4d52; }
 .img-frame:hover:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *),.img-frame:focus-visible:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { outline: none; background: #b20000; }
 .img-frame:hover:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) span { color: #fff; }
-.img-remove:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { position: absolute; left: -6px; top: -6px; width: 20px; height: 20px; padding: 0; border: 2px solid #fff; background: #111; color: #fff; font-size: 13px; font-weight: 900; line-height: 1; cursor: pointer; }
+.img-remove:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { position: absolute; left: -6px; top: -6px; }
 
 .pick:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { display: inline-flex; align-items: center; padding: 3px 8px; border: 1.5px solid #111; font-size: 11px; font-weight: 900; text-transform: uppercase; cursor: pointer; user-select: none; }
 .pick:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) input { position: absolute; opacity: 0; width: 0; height: 0; }
@@ -1946,8 +1896,6 @@ a.char-card:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page
 .hq-foot:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 2px; }
 .hq-foot-gap:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { flex: 1; }
 .hq-max:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { font-size: 11px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: #15803d; }
-.hq-mini:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { width: 22px; height: 22px; padding: 0; border: 1px solid #b9b9c2; background: transparent; color: #555; font-size: 11px; font-weight: 900; line-height: 1; cursor: pointer; }
-.hq-mini:hover:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #b20000; border-color: #b20000; color: #fff; }
 .hq-log:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .hq-log:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) li { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid rgb(var(--c-gray-300)); font-size: 11px; }
 .hq-log:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) li:last-child { border-bottom: 0; }
@@ -2350,13 +2298,10 @@ html body .entity-add-group button:not(.btn):not([class]):hover:not(:disabled),
 html body #sheetSettingsModal button:not(.btn):not([class]):hover:not(:disabled) { background: #000 !important; border-color: #000 !important; color: #fff !important; }
 /* black buttons: dark red */
 html body .bar-btn:hover:not(:disabled),
-html body .settings-x:hover:not(:disabled),
-html body .portrait-remove:hover:not(:disabled),
-html body .img-remove:hover:not(:disabled) { background: #6e0000 !important; border-color: #6e0000 !important; color: #fff !important; }
+html body .settings-x:hover:not(:disabled) { background: #6e0000 !important; border-color: #6e0000 !important; color: #fff !important; }
 html body .sheet-tab.home-tab:hover:not(:disabled), html body .sheet-tab.home-tab:hover:not(:disabled)::before { background: #6e0000 !important; color: #fff !important; }
 /* red buttons, and red outline buttons: black */
-html body button.bg-netred-crimson.text-white:hover:not(:disabled),
-html body .card-mini-btn:hover:not(:disabled) { background: #000 !important; border-color: #000 !important; color: #fff !important; }
+html body button.bg-netred-crimson.text-white:hover:not(:disabled) { background: #000 !important; border-color: #000 !important; color: #fff !important; }
 /* red tickers (+ / -): red */
 html body .step-btn:hover:not(:disabled),
 html body .hp-step:hover:not(:disabled),
@@ -2366,27 +2311,15 @@ html body.page-sheet .tab-panel #initiativeDisplay:hover { background: #b20000 !
 
 /* ---------- Every X outside a title bar: just the X, grey, red on hover ---------- */
 html body .btn-remove-x:not(#_#_#_#_#_#_#_#_#_),
-html body .entity-chip-del:not(#_#_#_#_#_#_#_#_#_),
-html body .ice-remove-btn:not(#_#_#_#_#_#_#_#_#_),
 html body button.char-prog-x:not(#_#_#_#_#_#_#_#_#_),
-html body .hq-mini:not(#_#_#_#_#_#_#_#_#_),
-html body .char-remove:not(#_#_#_#_#_#_#_#_#_),
 html body button[title="Destroy this program"]:not(#_#_#_#_#_#_#_#_#_),
 html body #breakdownPopover button:not(#_#_#_#_#_#_#_#_#_),
 html body .btn-remove-x:not(#_#_#_#_#_#_#_#_#_):hover:not(:disabled),
-html body .entity-chip-del:not(#_#_#_#_#_#_#_#_#_):hover:not(:disabled),
-html body .ice-remove-btn:not(#_#_#_#_#_#_#_#_#_):hover:not(:disabled),
 html body button.char-prog-x:not(#_#_#_#_#_#_#_#_#_):hover:not(:disabled),
-html body .hq-mini:not(#_#_#_#_#_#_#_#_#_):hover:not(:disabled),
-html body .char-remove:not(#_#_#_#_#_#_#_#_#_):hover:not(:disabled),
 html body button[title="Destroy this program"]:not(#_#_#_#_#_#_#_#_#_):hover:not(:disabled),
 html body #breakdownPopover button:not(#_#_#_#_#_#_#_#_#_):hover:not(:disabled),
 html body .btn-remove-x:not(#_#_#_#_#_#_#_#_#_):focus-visible,
-html body .entity-chip-del:not(#_#_#_#_#_#_#_#_#_):focus-visible,
-html body .ice-remove-btn:not(#_#_#_#_#_#_#_#_#_):focus-visible,
 html body button.char-prog-x:not(#_#_#_#_#_#_#_#_#_):focus-visible,
-html body .hq-mini:not(#_#_#_#_#_#_#_#_#_):focus-visible,
-html body .char-remove:not(#_#_#_#_#_#_#_#_#_):focus-visible,
 html body button[title="Destroy this program"]:not(#_#_#_#_#_#_#_#_#_):focus-visible,
 html body #breakdownPopover button:not(#_#_#_#_#_#_#_#_#_):focus-visible {
   background: none !important; border: 0 !important; box-shadow: none !important;
@@ -2395,43 +2328,23 @@ html body #breakdownPopover button:not(#_#_#_#_#_#_#_#_#_):focus-visible {
   color: #6b6b75 !important;
 }
 html body .btn-remove-x:hover:not(:disabled),
-html body .entity-chip-del:hover:not(:disabled),
-html body .ice-remove-btn:hover:not(:disabled),
 html body button.char-prog-x:hover:not(:disabled),
-html body .hq-mini:hover:not(:disabled),
-html body .char-remove:hover:not(:disabled),
 html body button[title="Destroy this program"]:hover:not(:disabled),
 html body #breakdownPopover button:hover:not(:disabled),
 html body .btn-remove-x:focus-visible,
-html body .entity-chip-del:focus-visible,
-html body .ice-remove-btn:focus-visible,
 html body button.char-prog-x:focus-visible,
-html body .hq-mini:focus-visible,
-html body .char-remove:focus-visible,
 html body button[title="Destroy this program"]:focus-visible,
 html body #breakdownPopover button:focus-visible { color: #b20000; }
 html.theme-dark body .btn-remove-x:not(#_#_#_#_#_#_#_#_#_),
-html.theme-dark body .entity-chip-del:not(#_#_#_#_#_#_#_#_#_),
-html.theme-dark body .ice-remove-btn:not(#_#_#_#_#_#_#_#_#_),
 html.theme-dark body button.char-prog-x:not(#_#_#_#_#_#_#_#_#_),
-html.theme-dark body .hq-mini:not(#_#_#_#_#_#_#_#_#_),
-html.theme-dark body .char-remove:not(#_#_#_#_#_#_#_#_#_),
 html.theme-dark body button[title="Destroy this program"]:not(#_#_#_#_#_#_#_#_#_),
 html.theme-dark body #breakdownPopover button:not(#_#_#_#_#_#_#_#_#_) { color: #a3a3ad !important; }
 html.theme-dark body .btn-remove-x:hover:not(:disabled),
-html.theme-dark body .entity-chip-del:hover:not(:disabled),
-html.theme-dark body .ice-remove-btn:hover:not(:disabled),
 html.theme-dark body button.char-prog-x:hover:not(:disabled),
-html.theme-dark body .hq-mini:hover:not(:disabled),
-html.theme-dark body .char-remove:hover:not(:disabled),
 html.theme-dark body button[title="Destroy this program"]:hover:not(:disabled),
 html.theme-dark body #breakdownPopover button:hover:not(:disabled),
 html.theme-dark body .btn-remove-x:focus-visible,
-html.theme-dark body .entity-chip-del:focus-visible,
-html.theme-dark body .ice-remove-btn:focus-visible,
 html.theme-dark body button.char-prog-x:focus-visible,
-html.theme-dark body .hq-mini:focus-visible,
-html.theme-dark body .char-remove:focus-visible,
 html.theme-dark body button[title="Destroy this program"]:focus-visible,
 html.theme-dark body #breakdownPopover button:focus-visible { color: #ff6a6f; }
 
@@ -2533,7 +2446,6 @@ html.theme-dark body:is(.page-portal,.page-player) :is(input:not([type="checkbox
 html.theme-dark body:is(.page-portal,.page-player) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not(.cp-select-search),textarea,select):focus { background-color: #2b1517; }
 
 /* NET Arch: floor delete matches the card X, program X matches the plain X */
-html body.page-netarch .card-mini-btn[title="Delete Floor"] { background: #b20000; color: #fff; border: 0; border-radius: 2px; width: 18px; height: 18px; min-height: 0; padding: 0; font-size: 13px; font-weight: 900; line-height: 1; }
 
 
 
@@ -2543,11 +2455,8 @@ html body.page-home .section-bar:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#
 @media (max-width: 639.98px) { html body.page-netarch .section-bar:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { padding-top: 6px !important; padding-bottom: 5px !important; } }
 
 /* ---------- One control height ---------- */
-html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=range]):not(#charHandle):not(.cp-select-search),select,.step-btn,a.bar-btn,.bar-btn,.btn-remove-x,.card-mini-btn,.lg-sign button,.imp-btn):not(.sheet-tab):not(.img-frame):not(.portrait-frame):not(.img-pick):not(.status-bar *):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))) { box-sizing: border-box !important; height: 32px !important; min-height: 32px !important; max-height: 32px !important; padding-top: 0 !important; padding-bottom: 0 !important; margin-top: 0 !important; margin-bottom: 0 !important; }
-html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(.step-btn,.btn-remove-x,.card-mini-btn):not(.status-bar *):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { width: 32px !important; min-width: 32px !important; }
+html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=range]):not(#charHandle):not(.cp-select-search),select,.step-btn,a.bar-btn,.bar-btn,.btn-remove-x,.card-mini-btn,.lg-sign button,.imp-btn):not(.sheet-tab):not(.img-frame):not(.portrait-frame):not(.img-pick):not(.status-bar *):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))) { margin-top: 0 !important; margin-bottom: 0 !important; }
 /* title bars */
-html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(.section-bar,.sub-section-bar) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=range]):not(#charHandle),select,.step-btn,a.bar-btn,.bar-btn,.btn-remove-x,.card-mini-btn,.lg-sign button,.imp-btn):not(.sheet-tab):not(.img-frame):not(.portrait-frame):not(.img-pick):not(.status-bar *):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))) { box-sizing: border-box !important; height: 28px !important; min-height: 28px !important; max-height: 28px !important; }
-html body.page-netarch .card-mini-btn[title]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { box-sizing: border-box !important; height: 28px !important; min-height: 28px !important; max-height: 28px !important; width: 28px !important; min-width: 28px !important; }
 /* floating HP / Luck island stays compact: number box matches its 20px steppers */
 html body.page-sheet .status-bar input#statusHp:not(#_#_#_#_#_#_#_):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))), html body.page-sheet .status-bar input#statusLuck:not(#_#_#_#_#_#_#_):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))) { box-sizing: border-box !important; height: 20px !important; min-height: 20px !important; }
 
