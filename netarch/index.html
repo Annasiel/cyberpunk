@@ -2106,7 +2106,7 @@
 
             const delBtn = document.createElement('button');
             delBtn.type = 'button';
-            delBtn.className = 'btn-remove-x';
+            delBtn.className = 'entity-chip-del';
             delBtn.textContent = '×';
             delBtn.title = 'Remove Netrunner';
             delBtn.onclick = (e) => removeNetrunner(r.id, e);
@@ -2136,7 +2136,7 @@
 
             const delBtn = document.createElement('button');
             delBtn.type = 'button';
-            delBtn.className = 'btn-remove-x';
+            delBtn.className = 'entity-chip-del';
             delBtn.textContent = '×';
             delBtn.title = 'Remove Demon';
             delBtn.onclick = (e) => removeDemon(d.id, e);
@@ -2158,7 +2158,7 @@
 
             const delBtn = document.createElement('button');
             delBtn.type = 'button';
-            delBtn.className = 'btn-remove-x';
+            delBtn.className = 'entity-chip-del';
             delBtn.textContent = '×';
             delBtn.title = 'Remove Enemy Netrunner';
             delBtn.onclick = (e) => removeEnemyNetrunner(eRunner.id, e);
@@ -2248,7 +2248,7 @@
         if (node.type === 'Passwall') {
           const crackBtn = document.createElement('button');
           crackBtn.type = 'button';
-          crackBtn.className = 'card-x card-ico' + (node.defeated ? ' is-on' : '');
+          crackBtn.className = 'card-mini-btn' + (node.defeated ? ' active-flag' : '');
           crackBtn.title = node.defeated ? 'Passwall Cracked (Click to Lock)' : 'Crack Passwall (Backdoor)';
           crackBtn.innerHTML = node.defeated
             ? '<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7"/></svg>'
@@ -2258,7 +2258,7 @@
         } else if (node.type === 'File') {
           const copyBtn = document.createElement('button');
           copyBtn.type = 'button';
-          copyBtn.className = 'card-x card-ico' + (node.defeated ? ' is-on' : '');
+          copyBtn.className = 'card-mini-btn' + (node.defeated ? ' active-flag' : '');
           copyBtn.title = node.defeated ? 'File Copied (Click to Mark Unread)' : 'Copy File (Eye-Dee)';
           copyBtn.innerHTML = node.defeated
             ? '<svg viewBox="0 0 24 24"><path d="M14 2H6v20h12V8z"/><polyline points="14 2 14 8 18 8"/><polyline points="9 14 11 16 15 12"/></svg>'
@@ -2269,7 +2269,7 @@
 
         const eyeBtn = document.createElement('button');
         eyeBtn.type = 'button';
-        eyeBtn.className = 'card-x card-ico card-eye';
+        eyeBtn.className = 'card-mini-btn' + (node.revealed ? ' active-flag' : '');
         eyeBtn.title = node.revealed ? 'Revealed to Players (Click to Hide)' : 'Hidden from Players (Click to Reveal)';
         eyeBtn.innerHTML = node.revealed
           ? '<svg viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>'
@@ -2280,7 +2280,7 @@
         if (node.id !== state.root.id) {
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
-          delBtn.className = 'card-x';
+          delBtn.className = 'card-mini-btn';
           delBtn.title = 'Delete Floor';
           delBtn.textContent = '×';
           delBtn.onclick = (e) => deleteNode(node.id, e);
@@ -2635,7 +2635,7 @@
 
             const rmBtn = document.createElement('button');
             rmBtn.type = 'button';
-            rmBtn.className = 'card-x';
+            rmBtn.className = 'ice-remove-btn';
             rmBtn.textContent = '×';
             rmBtn.onclick = () => removeBlackIceFromFloor(ice.instanceId);
 
@@ -2777,7 +2777,7 @@
 
             const rmBtn = document.createElement('button');
             rmBtn.type = 'button';
-            rmBtn.className = 'card-x';
+            rmBtn.className = 'ice-remove-btn';
             rmBtn.textContent = '×';
             rmBtn.onclick = (e) => removeDemon(d.id, e);
 
@@ -2860,7 +2860,7 @@
 
             const rmBtn = document.createElement('button');
             rmBtn.type = 'button';
-            rmBtn.className = 'card-x';
+            rmBtn.className = 'ice-remove-btn';
             rmBtn.textContent = '×';
             rmBtn.onclick = (e) => removeEnemyNetrunner(eRunner.id, e);
 

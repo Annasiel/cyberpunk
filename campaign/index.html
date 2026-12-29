@@ -656,7 +656,7 @@
               <div class="char-roles">${roleChips(ch.roles)}</div>
               ${on ? `<div class="char-meta">Updated ${escapeHtml(timeAgo(ch.updatedAt))}</div>` : '<div class="char-off-note">Player stopped sharing</div>'}
             </div>
-            <button type="button" class="card-x char-remove" onclick="event.stopPropagation(); removeCharacter(${i});" aria-label="Remove ${escapeHtml(ch.handle)} from this campaign" title="Remove from campaign">×</button>
+            <button type="button" class="char-remove" onclick="event.stopPropagation(); removeCharacter(${i});" aria-label="Remove ${escapeHtml(ch.handle)} from this campaign" title="Remove from campaign">×</button>
           </div>`;
       }).join('')}</div>`;
     }
@@ -1981,8 +1981,8 @@
               ${isOwned
                 ? `${canUp ? `<button type="button" class="btn btn-grey" onclick="hqUpgrade('${k}')">&#9650; UPGRADE · ${HQ_COST}</button>` : '<span class="hq-max">Fully upgraded</span>'}
                    <span class="hq-foot-gap"></span>
-                   ${level ? `<button type="button" class="card-x card-ico" onclick="hqDowngrade('${k}')" title="Undo the last upgrade (refunds ${HQ_COST} HQ IP)">&#9660;</button>` : ''}
-                   <button type="button" class="card-x" onclick="hqRemove('${k}')" title="Remove (refunds what it cost)" aria-label="Remove ${escapeHtml(def.name)}">&#10005;</button>`
+                   ${level ? `<button type="button" class="hq-mini" onclick="hqDowngrade('${k}')" title="Undo the last upgrade (refunds ${HQ_COST} HQ IP)">&#9660;</button>` : ''}
+                   <button type="button" class="hq-mini" onclick="hqRemove('${k}')" title="Remove (refunds what it cost)" aria-label="Remove ${escapeHtml(def.name)}">&#10005;</button>`
                 : `<button type="button" class="btn btn-black" onclick="hqAdd('${k}')">+ ADD · ${HQ_COST}</button>`}
             </div>
           </div>`;
@@ -2018,7 +2018,7 @@
         </section>` : ''}
         <section class="red-box">
           <div class="section-bar"><div class="section-bar-title"><span>HQ IP LOG</span></div><div class="section-bar-meta"></div></div>
-          <div class="p-3">${log.length ? `<ul class="hq-log">${log.map(e => `<li><b class="${e.amount < 0 ? 'is-neg' : ''}">${e.amount > 0 ? '+' : ''}${e.amount}</b><span class="tag${e.kind === 'Gig' ? ' tag-green' : ''}">${e.kind}</span><span class="hq-log-text">${escapeHtml(e.text)}</span><span class="hq-log-date">${escapeHtml(e.date)}</span>${e.id ? `<button type="button" class="btn-remove-x" onclick="hqRemoveAdjust('${escapeHtml(e.id)}')" aria-label="Remove adjustment">&times;</button>` : ''}</li>`).join('')}</ul>` : '<p class="empty-note">Completed gigs add their IP here.</p>'}</div>
+          <div class="p-3">${log.length ? `<ul class="hq-log">${log.map(e => `<li><b class="${e.amount < 0 ? 'is-neg' : ''}">${e.amount > 0 ? '+' : ''}${e.amount}</b><span class="tag${e.kind === 'Gig' ? ' tag-green' : ''}">${e.kind}</span><span class="hq-log-text">${escapeHtml(e.text)}</span><span class="hq-log-date">${escapeHtml(e.date)}</span>${e.id ? `<button type="button" class="hq-mini" onclick="hqRemoveAdjust('${escapeHtml(e.id)}')" aria-label="Remove adjustment">&#10005;</button>` : ''}</li>`).join('')}</ul>` : '<p class="empty-note">Completed gigs add their IP here.</p>'}</div>
         </section>`;
     }
     function hqCreate() {
@@ -2564,7 +2564,7 @@
             ${isPic(src) ? `<img src="${escapeHtml(src)}" alt="" />` : '<span>+ PICTURE</span>'}
           </button>
           <input type="file" accept="image/*" hidden onchange="itemImage(this, ${wide ? 'true' : 'false'})" />
-          ${isPic(src) ? '<button type="button" class="card-x img-remove" onclick="itemImageClear()" aria-label="Remove picture">×</button>' : ''}
+          ${isPic(src) ? '<button type="button" class="img-remove" onclick="itemImageClear()" aria-label="Remove picture">×</button>' : ''}
         </div>`;
     }
     // ---- Read-only views (NPCs, locations) ----
