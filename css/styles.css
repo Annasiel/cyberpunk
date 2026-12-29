@@ -2081,10 +2081,6 @@ a.contact-link:focus-visible:where(body.page-sheet, body.page-sheet *) { backgro
 .loc-img:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) span { font-size: 11px; font-weight: 900; letter-spacing: .12em; color: #555; }
 .loc-info:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { padding: 8px 10px 12px; display: flex; flex-direction: column; gap: 4px; }
 /* Editor pop-up */
-.item-modal:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { position: fixed; inset: 0; z-index: 55; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.7); }
-.item-modal.hidden:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { display: none; }
-.item-box:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { width: 100%; max-width: 860px; max-height: 94vh; display: flex; flex-direction: column; box-shadow: 8px 8px 0 rgba(0,0,0,.6); }
-.item-body:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; font-size: 11px; }
 .item-save:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { margin-left: 8px; font-size: 11px; letter-spacing: .1em; color: #ffd2d2; }
 .item-save.is-bad:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { color: #fff; background: #000; padding: 1px 5px; }
 .f-top:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 12px; align-items: start; }
@@ -2127,8 +2123,6 @@ a.contact-link:focus-visible:where(body.page-sheet, body.page-sheet *) { backgro
 .pick.is-on:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #b20000; border-color: #b20000; color: #fff; }
 .pick:focus-within:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { outline: 2px solid #b20000; outline-offset: 1px; }
 @media (max-width: 639.98px) {
-  .item-modal:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { padding: 0; align-items: stretch; }
-  .item-box:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { max-height: none; height: 100%; box-shadow: none; }
   .f-top:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *),
 .f-top-wide:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { grid-template-columns: minmax(0, 1fr); }
   .img-pick:not(.is-wide):where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { width: 128px; }
@@ -2147,9 +2141,6 @@ a.contact-link:focus-visible:where(body.page-sheet, body.page-sheet *) { backgro
 .item-search.field-input:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background-color: #f6f6f6; padding: 5px 7px; }
 input.item-search.field-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { border: 0; border-bottom: 2px solid #b20000; }
 /* In-page confirm / text box */
-.portal-dialog:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.7); }
-.portal-dialog.hidden:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { display: none; }
-.portal-dialog:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) .section-bar span:last-child:empty { display: none; }
 #pdInput:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background-color: #f6f6f6; padding: 5px 7px; }
 input#pdInput:not([type="checkbox"]):not([type="radio"]):not([type="file"]):where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { border: 0 !important; border-bottom: 2px solid #b20000 !important; }
 /* Shared with players */
@@ -2418,9 +2409,6 @@ html.in-frame .sheet-tab.home-tab:where(body:is(.page-sheet,.page-portal,.page-p
 
 
 /* ======================= CHARACTER SHEET: SETTINGS (same layout as the NET Architecture page) ======================= */
-#sheetSettingsModal .set-box { width: 100%; max-width: 580px; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; box-shadow: 8px 8px 0 rgba(0,0,0,.6); }
-#sheetSettingsModal .set-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 12px; }
-#sheetSettingsModal .set-body > * { flex: 0 0 auto; }
 #sheetSettingsModal [hidden] { display: none !important; }
 #sheetSettingsModal .sub-section-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; padding: 4px 8px; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; border-bottom: 2px solid #b20000; }
 #sheetSettingsModal .dark-box-body { padding: 8px; display: flex; flex-direction: column; gap: 8px; }
@@ -2435,8 +2423,6 @@ html.in-frame .sheet-tab.home-tab:where(body:is(.page-sheet,.page-portal,.page-p
 
 #sheetSettingsModal button.cloud-danger { border-color: #b20000; color: #b20000; }
 
-#sheetSettingsModal button.cloud-close { padding: 3px 8px; background: #111; border: 0; color: #fff; font-size: 11px; font-weight: 900; letter-spacing: .06em; }
- #sheetSettingsModal button.cloud-close:focus-visible { background: #000; color: #fff; }
 #sheetSettingsModal .cloud-list { display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow-y: auto; }
 #sheetSettingsModal .cloud-list-item { display: flex; align-items: center; gap: 6px; padding: 6px 8px; background: #fff; border: 1.5px solid #111; border-left: 6px solid #6b6b6b; }
 #sheetSettingsModal .cloud-list-item:nth-child(even) { background: #f6f6f6; }
@@ -2445,8 +2431,6 @@ html.in-frame .sheet-tab.home-tab:where(body:is(.page-sheet,.page-portal,.page-p
 #sheetSettingsModal .cloud-list-title { font-size: 11px; font-weight: 900; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #sheetSettingsModal .cloud-list-meta { font-size: 11px; font-weight: 700; letter-spacing: .04em; color: #777; }
 @media screen and (max-width: 639.98px) {
-  #sheetSettingsModal { padding: 8px; align-items: flex-end; }
-  #sheetSettingsModal .set-box { max-height: calc(100dvh - 16px); }
   #sheetSettingsModal .cloud-list-item { flex-wrap: wrap; }
   #sheetSettingsModal .cloud-list-main { flex-basis: 100%; }
 }
@@ -2603,8 +2587,8 @@ body.page-sheet .skill-group [id^="skillBase_"]:not(#_#_) { font-size: 13px; }
 @media (min-width: 640px) {
   body.page-sheet .tab-panel input:not([type="checkbox"]):not([type="radio"]):not(.wpn-in):not(.text-\[16px\]):not(.text-2xl):not(.sm\:text-2xl):not(#charHandle):not(.skill-group input):not(#_#_),
   body.page-sheet .tab-panel textarea:not(#_#_),
-  body.page-sheet .fixed input:not([type="checkbox"]):not([type="radio"]):not(#_#_),
-  body.page-sheet .fixed textarea:not(#_#_) { font-size: 13px; }
+  body.page-sheet .modal input:not([type="checkbox"]):not([type="radio"]):not(#_#_),
+  body.page-sheet .modal textarea:not(#_#_) { font-size: 13px; }
 }
 
 /* headers */
@@ -2614,7 +2598,7 @@ body:is(.page-sheet,.page-portal,.page-player) .sub-section-bar:not(#_) { min-he
 body.page-sheet .tab-panel thead th { font-size: 11px; }
 
 /* buttons: flat rectangles, one height, no outline */
-body.page-sheet :is(.tab-panel, .fixed) button:is(.btn-red, .btn-dark, .btn-outline, .btn-primary):not(.step-btn):not(#_#_),
+body.page-sheet :is(.tab-panel, .modal) button:is(.btn-red, .btn-dark, .btn-outline, .btn-primary):not(.step-btn):not(#_#_),
 body.page-sheet .tab-panel .section-bar-meta > button:not(#_#_) { min-height: 32px; padding-left: 12px; padding-right: 12px; border-color: transparent; border-radius: 0; font-size: 11px; font-weight: 900; letter-spacing: .08em; }
 body.page-sheet :is(.section-bar, .sub-section-bar) :is(button, .section-bar-meta > span, .sub-section-badge):not(.step-btn):not(.btn-remove-x):not(.w-4):not(.cloud-close):not([aria-label="Close"]):not(#_#_) { min-height: 28px; font-size: 11px; }
 body.page-sheet :is(.section-bar, .sub-section-bar) :is(.section-bar-meta > span, .sub-section-badge):not(button):not(.hidden) { display: inline-block; line-height: 20px; padding-top: 4px; padding-bottom: 4px; }
@@ -2627,7 +2611,6 @@ body.page-sheet [class~="text-[16px]"]:not(#_#_#_) { font-size: 16px; }
 body.page-sheet .tab-panel [data-breakdown-trigger="true"]:not(#_#_#_), body.page-sheet #initiativeDisplay:not(#_#_#_) { font-size: 16px; }
 /* long skill names wrap instead of being cut off */
 body.page-sheet .skill-group .skill-name { line-height: 1.2; }
-body.page-sheet .fixed:not(#sheetSettingsModal) .btn-outline:not(#_) { background-color: #e4e4e7; border-color: transparent; }
 @media (max-width: 639.98px) { body.page-sheet .tab-panel button:is(.btn-red, .btn-dark, .btn-outline):not(.step-btn):not(#_#_#_) { padding-left: 6px; padding-right: 6px; letter-spacing: .02em; } }
 
 /* faint line between a weapon's numbers / notes and its ammo */
@@ -2652,7 +2635,7 @@ body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="
 body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.cp-select-search), textarea):not([readonly]):not([disabled]):focus { outline: 1px solid #b20000; outline-offset: -1px; background-color: #fff4f4; }
 
 /* flat fill on text fields and dropdowns (weapon name and floating bar excluded) */
-body.page-sheet :is(.tab-panel, .fixed) select:not(#_#_#_#_#_) { background-color: #efeff2 !important; border-radius: 0; }
+body.page-sheet :is(.tab-panel, .modal) select:not(#_#_#_#_#_) { background-color: #efeff2 !important; border-radius: 0; }
 
 /* fields in black title bars stay black while typing, so the white text is readable */
 body.page-sheet .sub-section-bar input:focus { background-color: transparent; color: #fff; caret-color: #fff; outline: 1px solid #ff6a6f; outline-offset: -1px; box-shadow: none; border-color: transparent; }

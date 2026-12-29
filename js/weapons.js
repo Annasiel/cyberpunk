@@ -328,7 +328,7 @@
     };
     const BOX = window.FormModal.BOX;
     const modal = new window.FormModal({
-      id: host.id, title: host.title || 'EDIT WEAPON', saveLabel: 'SAVE WEAPON', width: 'max-w-2xl',
+      id: host.id, title: host.title || 'EDIT WEAPON', saveLabel: 'SAVE WEAPON', size: 'lg',
       fields: [
         { row: 'grid-cols-1 sm:grid-cols-3', fields: [
           { type: 'text', id: 'wName', label: 'WEAPON NAME *', placeholder: 'e.g., Militech Avenger', wrapClass: 'sm:col-span-2' },

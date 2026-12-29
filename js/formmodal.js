@@ -35,6 +35,8 @@ class FormModal {
     this.conditional = [];  // [element id, showIf]
     this.actions = [];      // bonus button handlers
     this.el = document.getElementById(def.id);
+    // the popup's width: def.size is 'sm', 'md' or 'lg' (the default is in between)
+    if (def.size) this.el.classList.add('modal-' + def.size);
     this.el.innerHTML = this.build();
     this.el.addEventListener('change', e => {
       this.fields.find(f => f.id === e.target.id)?.onChange?.(this);
@@ -54,16 +56,16 @@ class FormModal {
 
   // ----- building -----
   build() {
-    const { title, saveLabel, width = 'max-w-lg', scroll = true, fields } = this.def;
-    return `<div class="red-box ${width} w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)]${scroll ? ' max-h-[90vh] overflow-y-auto' : ''}">
+    const { title, saveLabel, fields } = this.def;
+    return `<div class="red-box modal-box">
       <div class="section-bar"><span>${title}</span></div>
-      <div class="p-4 space-y-3 text-[13px]">
+      <div class="modal-body">
         ${fields.map(f => this.render(f)).join('')}
-        <div class="flex justify-end gap-2 pt-2 border-t border-gray-300">
-          <button type="button" data-action="close" class="btn-outline">CANCEL</button>
-          <button type="button" data-action="save" class="btn-red">${saveLabel}</button>
-        </div>
         ${this.def.saved ? '<div class="saved-custom hidden"></div>' : ''}
+      </div>
+      <div class="modal-foot">
+        <button type="button" data-action="close" class="btn-outline">CANCEL</button>
+        <button type="button" data-action="save" class="btn-red">${saveLabel}</button>
       </div>
     </div>`;
   }

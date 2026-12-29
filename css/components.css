@@ -142,3 +142,56 @@ body.page-sheet .item-head .cp-select-btn {
   .cw-row .cp-select-wrap, .role-slot-row .cp-select-wrap { flex: 1 1 100%; margin-bottom: 3px; }
   .cw-row .cp-select-btn { white-space: normal; }
 }
+
+/* ---------- popups ----------
+   .modal (dimmed layer) > .modal-box > .section-bar + .modal-body + .modal-foot
+   .modal-sm / .modal-md / .modal-lg set the width. .modal-full is for editing: on phones it fills the screen. */
+.modal { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, 0.7); }
+.modal.hidden { display: none; }
+.modal-box {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 32rem;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow: hidden;
+  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.6);
+}
+.modal-sm .modal-box { max-width: 24rem; }
+.modal-md .modal-box { max-width: 28rem; }
+.modal-lg .modal-box { max-width: 42rem; }
+.modal-xl .modal-box { max-width: 860px; }
+.modal-box > .section-bar { flex: none; }
+.modal-content { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; margin: 0; }   /* a form around body and foot */
+.modal-body { display: flex; flex: 1 1 auto; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px; font-size: 13px; }
+.modal-body > * { flex: none; }
+.modal-foot { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--cp-line); }
+.modal-foot-left { margin-right: auto; }
+.modal .btn-outline { border-color: transparent; }
+
+/* a button in a popup's title bar (close, edit, delete, save) */
+.modal-act {
+  min-height: var(--cp-control);
+  padding: 0 12px;
+  border: 0;
+  background: #111111;
+  color: #ffffff;
+  font: 900 11px "Courier New", Courier, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.modal-act:hover:not(:disabled) { background: #700000; }
+.modal-act:focus-visible { outline: 2px solid #ffffff; outline-offset: -4px; }
+.modal-act:disabled { opacity: 0.6; cursor: wait; }
+.modal-act[aria-pressed="true"] { background: #15803d; }
+
+@media (max-width: 639px) {
+  .modal { padding: 8px; }
+  .modal-full { align-items: stretch; padding: 0; }
+  .modal-full .modal-box { max-width: none; height: 100%; max-height: none; border: 0; box-shadow: none; }
+  .modal-full .modal-body { padding: 12px; }
+  .modal-full .modal-foot { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .modal-full .modal-foot > button { flex: 1 1 0; min-height: 44px; }
+}

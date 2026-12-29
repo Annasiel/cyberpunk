@@ -548,7 +548,6 @@ html.theme-dark .hp-step:where(body:is(.page-portal,.page-player), body:is(.page
 html.theme-dark .stat-cell:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) span { color: #ff4d52; }
 html.theme-dark .pick:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { border-color: #3a3a42; color: #e9e9ec; }
 html.theme-dark .pick.is-on:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #b20000; border-color: #b20000; color: #fff; }
-html.theme-dark .item-box:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { box-shadow: 8px 8px 0 #000; }
 html.theme-dark .item-body:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) .field-input,
 html.theme-dark .item-search.field-input:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background-color: #202026; }
 html.theme-dark .item-body:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) .field-input:focus { background-color: #2b1517; }
@@ -676,7 +675,6 @@ html.theme-dark body.page-sheet .tab-panel input:not([type="checkbox"]):not([typ
 html.theme-dark body.page-sheet .tab-panel textarea:not([readonly]):focus:not(#_#_) { background-color: #2a1417 !important; }
 html.theme-dark body.page-sheet .dark-box .cyberware-dropdown-container > * + *,
 html.theme-dark body.page-sheet #rolesList > * ~ .role-slot-row { border-top: 1px solid rgb(var(--c-gray-300)); }
-html.theme-dark body.page-sheet .fixed:not(#sheetSettingsModal) .btn-outline:not(#_#_) { background-color: #34343c; color: #ececf0; }
    /* the reset above clears borders at two ids */
 html.theme-dark body.page-sheet .prof-money { border-top-color: rgb(var(--c-gray-300)); }
 
@@ -686,7 +684,7 @@ html.theme-dark body.page-sheet :is(input:not([type="checkbox"]):not([type="radi
 html.theme-dark body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="range"]):not([type="color"]):not(.cp-select-search), textarea):not([readonly]):not([disabled]):focus { outline: 1px solid #ff6a6f; outline-offset: -1px; background-color: #2a1417; }
 
 /* flat fill on text fields and dropdowns (weapon name and floating bar excluded) */
-html.theme-dark body.page-sheet :is(.tab-panel, .fixed) select:not(#_#_#_#_#_) { background-color: #26262d !important; border-radius: 0; }
+html.theme-dark body.page-sheet :is(.tab-panel, .modal) select:not(#_#_#_#_#_) { background-color: #26262d !important; border-radius: 0; }
 
 
 /* ---- BATTLEMAP (GM Portal + Player Portal) ---- */

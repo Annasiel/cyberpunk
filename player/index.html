@@ -92,15 +92,15 @@
   </div>
 
   <!-- NPC / Location details (read-only) -->
-  <div id="detailModal" class="item-modal hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle" onclick="if (event.target === this) closeDetail()">
-    <div class="red-box item-box">
+  <div id="detailModal" class="modal modal-full modal-xl hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle" onclick="if (event.target === this) closeDetail()">
+    <div class="red-box modal-box">
       <div class="section-bar">
         <div class="section-bar-title"><span id="detailTitle">NPC</span></div>
         <div class="section-bar-meta">
-          <button type="button" onclick="closeDetail()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember" aria-label="Close">&#10005; CLOSE</button>
+          <button type="button" onclick="closeDetail()" class="modal-act" aria-label="Close">&#10005; CLOSE</button>
         </div>
       </div>
-      <div id="detailBody" class="item-body"></div>
+      <div id="detailBody" class="modal-body item-body"></div>
     </div>
   </div>
 

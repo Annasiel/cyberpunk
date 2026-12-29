@@ -60,135 +60,133 @@
   </div>
 
   <!-- Confirmation Modal for Clear Sheet -->
-  <div id="portraitModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Crop portrait" data-no-autosave="true">
-    <div class="red-box max-w-sm w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)]">
+  <div id="portraitModal" class="modal modal-full modal-md hidden" role="dialog" aria-modal="true" aria-label="Crop portrait" data-no-autosave="true">
+    <div class="red-box modal-box">
       <div class="section-bar">
         <span>PORTRAIT</span>
         <span>DRAG TO FRAME</span>
       </div>
-      <div class="p-4 space-y-3">
+      <div class="modal-body">
         <div class="portrait-crop"><canvas id="portraitCanvas" aria-label="Drag to move, pinch or scroll to zoom"></canvas></div>
         <label class="portrait-zoom"><span>ZOOM</span><input id="portraitZoom" type="range" min="1" max="5" step="0.01" value="1" aria-label="Zoom" /></label>
-        <div class="flex flex-wrap justify-between gap-2">
-          <button type="button" onclick="pickPortraitFile()" class="btn-outline">OTHER PHOTO</button>
-          <div class="flex gap-2">
+      </div>
+        <div class="modal-foot">
+          <button type="button" onclick="pickPortraitFile()" class="btn-outline modal-foot-left">OTHER PHOTO</button>
             <button type="button" onclick="closePortraitModal()" class="btn-outline">CANCEL</button>
             <button type="button" onclick="savePortrait()" class="btn-red">SAVE</button>
-          </div>
         </div>
-      </div>
     </div>
   </div>
-  <div id="gmLinkModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="GM link" data-no-autosave="true">
-    <div class="red-box max-w-lg w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)]">
+  <div id="gmLinkModal" class="modal modal-full hidden" role="dialog" aria-modal="true" aria-label="GM link" data-no-autosave="true">
+    <div class="red-box modal-box">
       <div class="section-bar">
         <span>GM LINK</span>
-        <button type="button" onclick="closeGmLinkModal()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember" aria-label="Close">&#10005; CLOSE</button>
+        <button type="button" onclick="closeGmLinkModal()" class="modal-act" aria-label="Close">&#10005; CLOSE</button>
       </div>
-      <div id="gmLinkBody" class="p-4 space-y-3"></div>
+      <div id="gmLinkBody" class="modal-body"></div>
     </div>
   </div>
-  <div id="campaignModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Campaigns" data-no-autosave="true">
-    <div class="red-box max-w-lg w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)] max-h-[90vh] flex flex-col">
+  <div id="campaignModal" class="modal modal-full hidden" role="dialog" aria-modal="true" aria-label="Campaigns" data-no-autosave="true">
+    <div class="red-box modal-box">
       <div class="section-bar">
         <span>CAMPAIGNS</span>
-        <button type="button" onclick="closeCampaignModal()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember" aria-label="Close">&#10005; CLOSE</button>
+        <button type="button" onclick="closeCampaignModal()" class="modal-act" aria-label="Close">&#10005; CLOSE</button>
       </div>
-      <div id="campaignBody" class="p-4 space-y-3 overflow-y-auto"></div>
+      <div id="campaignBody" class="modal-body"></div>
     </div>
   </div>
   <input id="portraitFile" type="file" accept="image/*" class="hidden" data-no-autosave="true" onchange="onPortraitFile(this)" />
 
-  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4">
-    <div class="red-box max-w-md w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)]">
+  <div id="confirmModal" class="modal modal-md hidden">
+    <div class="red-box modal-box">
       <div class="section-bar">
         <span>CONFIRM ACTION</span>
         <span>CLEAR SHEET</span>
       </div>
-      <div class="p-4 space-y-4">
+      <div class="modal-body">
         <p class="text-[13px] font-bold text-netred-ink leading-relaxed">
           Clear this sheet and the copy saved on this device? Cloud saves are not affected.
         </p>
-        <div class="flex justify-end gap-2">
+      </div>
+        <div class="modal-foot">
           <button type="button" onclick="closeConfirmModal()" class="btn-outline">CANCEL</button>
           <button type="button" onclick="confirmClearSheet()" class="btn-red">CLEAR SHEET</button>
         </div>
-      </div>
     </div>
   </div>
 
   <!-- Add a completed campaign gig (from the Player Portal) -->
-  <div id="gigImportModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4" onclick="if (event.target === this) closeGigImport()">
-    <div class="red-box max-w-md w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)]">
+  <div id="gigImportModal" class="modal modal-md hidden" onclick="if (event.target === this) closeGigImport()">
+    <div class="red-box modal-box">
       <div class="section-bar">
         <span>ADD GIG</span>
         <span id="gigImportCampaign"></span>
       </div>
-      <div class="p-4 space-y-4">
+      <div class="modal-body">
         <p id="gigImportText" class="text-[13px] font-bold text-netred-ink leading-relaxed"></p>
-        <div class="flex justify-end gap-2">
+      </div>
+        <div class="modal-foot">
           <button type="button" onclick="closeGigImport()" class="btn-outline">CANCEL</button>
           <button type="button" onclick="confirmGigImport()" class="btn-red">ADD GIG</button>
         </div>
-      </div>
     </div>
   </div>
 
   <!-- Add a campaign NPC to Contacts (from the Player Portal) -->
   <!-- a weapon the GM gave this character (the GM Portal's Library) -->
-  <div id="weaponOfferModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="weaponOfferTitle">
-    <div class="red-box max-w-md w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)]">
+  <div id="weaponOfferModal" class="modal modal-md hidden" role="dialog" aria-modal="true" aria-labelledby="weaponOfferTitle">
+    <div class="red-box modal-box">
       <div class="section-bar">
         <span id="weaponOfferTitle">NEW WEAPON</span>
         <span id="weaponOfferCampaign"></span>
       </div>
-      <div class="p-4 space-y-4">
+      <div class="modal-body">
         <p id="weaponOfferText" class="text-[13px] font-bold text-netred-ink leading-relaxed"></p>
         <div id="weaponOfferCard" class="dark-box bg-netred-subpanel wpn-card"></div>
-        <div class="flex justify-end gap-2">
+      </div>
+        <div class="modal-foot">
           <button type="button" id="weaponOfferNo" onclick="answerWeaponOffer(false)" class="btn-outline">DECLINE</button>
           <button type="button" id="weaponOfferYes" onclick="answerWeaponOffer(true)" class="btn-red">ACCEPT</button>
         </div>
-      </div>
     </div>
   </div>
 
-  <div id="contactImportModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4" onclick="if (event.target === this) closeContactImport()">
-    <div class="red-box max-w-md w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)]">
+  <div id="contactImportModal" class="modal modal-md hidden" onclick="if (event.target === this) closeContactImport()">
+    <div class="red-box modal-box">
       <div class="section-bar">
         <span>ADD CONTACT</span>
         <span id="contactImportCampaign"></span>
       </div>
-      <div class="p-4 space-y-4">
+      <div class="modal-body">
         <p id="contactImportText" class="text-[13px] font-bold text-netred-ink leading-relaxed"></p>
-        <div class="flex justify-end gap-2">
+      </div>
+        <div class="modal-foot">
           <button type="button" onclick="closeContactImport()" class="btn-outline">CANCEL</button>
           <button type="button" onclick="confirmContactImport()" class="btn-red">ADD CONTACT</button>
         </div>
-      </div>
     </div>
   </div>
 
   <!-- Custom Cyberware Creator Modal -->
-  <div id="customCyberwareModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4"></div>
+  <div id="customCyberwareModal" class="modal modal-full hidden"></div>
 
   <!-- Custom Drug Creator Modal -->
-  <div id="customDrugModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4"></div>
+  <div id="customDrugModal" class="modal modal-full hidden"></div>
 
   <!-- Custom Cyber-Gear Builder Modal -->
-  <div id="customCybergearModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4"></div>
+  <div id="customCybergearModal" class="modal modal-full hidden"></div>
 
   <!-- Custom Skill Creator Modal -->
-  <div id="customSkillModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4"></div>
-  <div id="weaponModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4"></div>
+  <div id="customSkillModal" class="modal modal-full hidden"></div>
+  <div id="weaponModal" class="modal modal-full hidden"></div>
 
   <!-- Netrunner Program / Hardware Picker Modal -->
-  <div id="netrunnerItemModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4">
-    <div class="red-box max-w-lg w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)] max-h-[90vh] overflow-y-auto">
+  <div id="netrunnerItemModal" class="modal modal-full hidden">
+    <div class="red-box modal-box">
       <div class="section-bar">
         <span>ADD PROGRAM OR HARDWARE</span>
       </div>
-      <div class="p-4 space-y-3 text-[13px]">
+      <div class="modal-body">
         <div>
           <label for="nrModalCatalogSel" class="block text-[11px] font-black uppercase text-netred-ink mb-1">SELECT PROGRAM / HARDWARE *</label>
           <select id="nrModalCatalogSel" class="field-input" onchange="onNetrunnerModalCatalogChange()"></select>
@@ -252,23 +250,22 @@
             <textarea id="nrModalCustomEffect" rows="2" placeholder="Describe program or hardware effect..." class="field-input resize-y"></textarea>
           </div>
         </div>
-
-        <div class="flex justify-end gap-2 pt-2 border-t border-gray-300">
+      </div>
+        <div class="modal-foot">
           <button type="button" onclick="closeNetrunnerItemModal()" class="btn-outline">CANCEL</button>
           <button type="button" onclick="confirmAddNetrunnerStorageItem()" class="btn-red">ADD TO STORAGE</button>
         </div>
-      </div>
     </div>
   </div>
 
   <!-- Sheet settings (opened from SETTINGS in the tab row) -->
-  <div id="sheetSettingsModal" class="fixed inset-0 z-50 hidden bg-black/70 flex justify-center sm:items-center sm:p-4 no-print" data-no-autosave="true" role="dialog" aria-modal="true" aria-labelledby="sheetSettingsTitle" onclick="if (event.target === this) closeSheetSettings()">
-    <div class="red-box set-box">
+  <div id="sheetSettingsModal" class="modal modal-full hidden no-print" data-no-autosave="true" role="dialog" aria-modal="true" aria-labelledby="sheetSettingsTitle" onclick="if (event.target === this) closeSheetSettings()">
+    <div class="red-box modal-box">
       <div class="section-bar">
         <span id="sheetSettingsTitle">SETTINGS</span>
-        <button type="button" onclick="closeSheetSettings()" class="cloud-close" aria-label="Close">&#10005; CLOSE</button>
+        <button type="button" onclick="closeSheetSettings()" class="modal-act" aria-label="Close">&#10005; CLOSE</button>
       </div>
-      <div class="set-body">
+      <div class="modal-body set-body">
         <p id="setDbWarning" class="cloud-msg" hidden></p>
         <div class="dark-box">
           <div class="sub-section-bar"><span>THIS DEVICE</span></div>
@@ -11809,7 +11806,7 @@
     const CUSTOM_SKILL_STATS = ['INT', 'REF', 'DEX', 'TECH', 'COOL', 'WILL', 'LUCK', 'MOVE', 'BODY', 'EMP'];
 
     const skillModal = new FormModal({
-      id: 'customSkillModal', title: 'CUSTOM SKILL', saveLabel: 'SAVE SKILL', width: 'max-w-md', scroll: false,
+      id: 'customSkillModal', title: 'CUSTOM SKILL', saveLabel: 'SAVE SKILL', size: 'md',
       fields: [
         { type: 'text', key: 'name', id: 'customSkillName', label: 'SKILL NAME *', placeholder: 'e.g., Language (Japanese) or Stealth (Urban)' },
         { group: `${FormModal.BOX} space-y-2`, fields: [
@@ -13737,7 +13734,7 @@
         if (!sectionBox) return;
 
         // Skip modal dialog headers
-        if (sectionBox.closest('.fixed')) return;
+        if (sectionBox.closest('.modal')) return;
 
         const titleWrap = bar.querySelector('.section-bar-title');
         if (!titleWrap || bar.dataset.collapsibleInit === 'true') return;

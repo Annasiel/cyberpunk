@@ -114,65 +114,67 @@
   </div>
 
   <!-- NPC / Location editor -->
-  <div id="itemModal" class="item-modal hidden" role="dialog" aria-modal="true" aria-labelledby="itemTitle" onclick="if (event.target === this) closeItem()">
-    <div class="red-box item-box">
+  <div id="itemModal" class="modal modal-full modal-xl hidden" role="dialog" aria-modal="true" aria-labelledby="itemTitle" onclick="if (event.target === this) closeItem()">
+    <div class="red-box modal-box">
       <div class="section-bar">
         <div class="section-bar-title"><span id="itemTitle">NPC</span><span id="itemSave" class="item-save" aria-live="polite"></span></div>
         <div class="section-bar-meta">
-          <button type="button" id="itemShareBtn" onclick="toggleItemShared()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember" aria-pressed="false" style="display:none">SHOW</button>
-          <button type="button" id="itemEditBtn" onclick="setItemMode('edit')" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember">EDIT</button>
-          <button type="button" id="itemCloseBtn" onclick="closeItem()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember" aria-label="Close">&#10005; CLOSE</button>
-          <button type="button" id="itemDeleteBtn" onclick="deleteItem()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember">DELETE</button>
-          <button type="button" id="itemSaveBtn" onclick="saveAndCloseItem()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember">SAVE</button>
+          <button type="button" id="itemShareBtn" onclick="toggleItemShared()" class="modal-act" aria-pressed="false" style="display:none">SHOW</button>
+          <button type="button" id="itemEditBtn" onclick="setItemMode('edit')" class="modal-act">EDIT</button>
+          <button type="button" id="itemCloseBtn" onclick="closeItem()" class="modal-act" aria-label="Close">&#10005; CLOSE</button>
+          <button type="button" id="itemDeleteBtn" onclick="deleteItem()" class="modal-act">DELETE</button>
+          <button type="button" id="itemSaveBtn" onclick="saveAndCloseItem()" class="modal-act">SAVE</button>
         </div>
       </div>
-      <div id="itemBody" class="item-body" oninput="itemInput(event)" onchange="itemInput(event)"></div>
+      <div id="itemBody" class="modal-body item-body" oninput="itemInput(event)" onchange="itemInput(event)"></div>
     </div>
   </div>
 
   <!-- Library: Edit Weapon (weapons.js, the same popup as the character sheet's) -->
-  <div id="weaponModal" class="fixed inset-0 z-[60] hidden bg-black/70 flex items-center justify-center p-4"></div>
+  <div id="weaponModal" class="modal modal-full hidden"></div>
 
   <!-- Library: give a weapon to an NPC or a player -->
-  <div id="giveModal" class="item-modal hidden" role="dialog" aria-modal="true" aria-labelledby="giveTitle" onclick="if (event.target === this) closeGive()">
-    <div class="red-box w-full max-w-md shadow-[8px_8px_0_rgba(0,0,0,0.6)]">
+  <div id="giveModal" class="modal modal-full modal-md hidden" role="dialog" aria-modal="true" aria-labelledby="giveTitle" onclick="if (event.target === this) closeGive()">
+    <div class="red-box modal-box">
       <div class="section-bar">
         <div class="section-bar-title"><span id="giveTitle">GIVE</span></div>
         <div class="section-bar-meta">
-          <button type="button" onclick="closeGive()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember">DONE</button>
+          <button type="button" onclick="closeGive()" class="modal-act">DONE</button>
         </div>
       </div>
-      <div id="giveBody" class="p-3 space-y-2"></div>
+      <div id="giveBody" class="modal-body"></div>
     </div>
   </div>
 
   <!-- Players' contacts -> NPCs -->
-  <div id="contactPicker" class="item-modal hidden" role="dialog" aria-modal="true" aria-labelledby="contactPickerTitle" onclick="if (event.target === this) closeContactPicker()">
-    <div class="red-box item-box">
+  <div id="contactPicker" class="modal modal-full modal-xl hidden" role="dialog" aria-modal="true" aria-labelledby="contactPickerTitle" onclick="if (event.target === this) closeContactPicker()">
+    <div class="red-box modal-box">
       <div class="section-bar">
         <div class="section-bar-title"><span id="contactPickerTitle">PLAYERS' CONTACTS</span></div>
         <div class="section-bar-meta">
-          <button type="button" onclick="closeContactPicker()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember">DONE</button>
+          <button type="button" onclick="closeContactPicker()" class="modal-act">DONE</button>
         </div>
       </div>
-      <div id="contactPickerBody" class="item-body"></div>
+      <div id="contactPickerBody" class="modal-body item-body"></div>
     </div>
   </div>
 
   <!-- Confirm / text box (in the page, like the character sheet's) -->
-  <div id="portalDialog" class="portal-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="pdTitle" onclick="if (event.target === this) dialogDone(false)">
-    <div class="red-box max-w-md w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)]">
+  <div id="portalDialog" class="modal modal-md hidden" role="dialog" aria-modal="true" aria-labelledby="pdTitle" onclick="if (event.target === this) dialogDone(false)">
+    <div class="red-box modal-box">
       <div class="section-bar">
         <span id="pdKind">CONFIRM ACTION</span>
         <span id="pdTitle"></span>
       </div>
-      <form class="p-4 space-y-4" onsubmit="event.preventDefault(); dialogDone(true);">
+      <form class="modal-content" onsubmit="event.preventDefault(); dialogDone(true);">
+        <div class="modal-body">
         <p id="pdMsg" class="text-xs font-bold leading-relaxed"></p>
         <label id="pdField" class="block" hidden>
           <span id="pdLabel" class="block text-[11px] font-black uppercase mb-0.5"></span>
           <input id="pdInput" type="text" maxlength="80" class="field-input w-full" autocomplete="off" />
         </label>
-        <div class="flex justify-end gap-2">
+        </div>
+        <div class="modal-foot">
           <button type="button" id="pdCancel" onclick="dialogDone(false)" class="btn-outline">CANCEL</button>
           <button type="submit" id="pdOk" class="btn-red">OK</button>
         </div>
@@ -181,10 +183,11 @@
   </div>
 
   <!-- settings -->
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/70 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Portal settings">
-    <div class="red-box max-w-lg w-full shadow-[8px_8px_0px_rgba(0,0,0,0.6)]">
-      <div class="section-bar"><span>SETTINGS</span><button type="button" onclick="closeSettings()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember" aria-label="Close">&#10005; CLOSE</button></div>
-      <form class="p-4 space-y-3 text-xs" onsubmit="event.preventDefault(); saveSettings();">
+  <div id="settingsModal" class="modal modal-full hidden" role="dialog" aria-modal="true" aria-label="Portal settings">
+    <div class="red-box modal-box">
+      <div class="section-bar"><span>SETTINGS</span><button type="button" onclick="closeSettings()" class="modal-act" aria-label="Close">&#10005; CLOSE</button></div>
+      <div class="modal-body">
+      <form class="space-y-3 text-xs" onsubmit="event.preventDefault(); saveSettings();">
         <div>
           <label for="sheetUrlInput" class="block text-[11px] font-black uppercase mb-0.5">Character sheet address</label>
           <input id="sheetUrlInput" type="text" inputmode="url" autocomplete="off" spellcheck="false" class="field-input w-full" placeholder="https://..." />
@@ -196,7 +199,7 @@
         </div>
       </form>
       <!-- the open campaign's own settings: saved as soon as they change -->
-      <div id="settingsCampaign" class="hidden px-4 pb-4 text-xs">
+      <div id="settingsCampaign" class="hidden text-xs">
         <div class="pt-3 border-0 border-t border-solid border-gray-300 space-y-2">
           <div id="settingsCampaignName" class="text-[11px] font-black uppercase text-netred-muted"></div>
           <div class="flex items-center justify-between gap-2">
@@ -213,6 +216,7 @@
             <ol id="tarotDrawn" class="m-0 p-0 list-none flex flex-wrap gap-1.5" aria-labelledby="tarotDrawnLabel"></ol>
           </div>
         </div>
+      </div>
       </div>
     </div>
   </div>
@@ -2505,7 +2509,7 @@
       if (share) {
         const can = !!(it && SHARE_KINDS[it.kind]), on = can && it.data.shared === true;
         show('itemShareBtn', can);
-        share.className = shareBtnClass(on);
+        share.className = 'modal-act';
         share.textContent = on ? 'SHARED' : 'SHOW';
         share.setAttribute('aria-pressed', String(on));
         share.title = on ? "Players can see this. Click to hide it." : "Players can't see this. Click to show it.";
