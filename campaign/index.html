@@ -33,6 +33,7 @@
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/dark-mode.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/tailwind-utilities.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/components.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/buttons.css" />
   <script>if (window.self !== window.top) document.documentElement.classList.add('in-frame');</script>
 </head>
 <body class="page-portal blueprint-canvas min-h-screen text-netred-ink">
@@ -76,8 +77,8 @@
           <div><label class="cp-auth-label" for="authPassword">Password</label><input class="cp-auth-input" id="authPassword" type="password" autocomplete="current-password" /></div>
           <p id="authMsg" class="cp-auth-msg"></p>
           <div class="cp-auth-actions">
-            <button type="button" class="cp-auth-btn cp-auth-line" onclick="signUp()">Create account</button>
-            <button type="submit" class="cp-auth-btn cp-auth-red">Sign in</button>
+            <button type="button" class="btn btn-grey" onclick="signUp()">Create account</button>
+            <button type="submit" class="btn btn-red">Sign in</button>
           </div>
         </form>
       </section>
@@ -89,7 +90,7 @@
         <div class="section-bar"><div class="section-bar-title"><span>CAMPAIGNS</span></div><div class="section-bar-meta"><span id="campCount" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">0</span></div></div>
         <form class="p-2.5 flex gap-1.5 border-b border-gray-300" onsubmit="event.preventDefault(); createCampaign();">
           <input id="newCampName" type="text" maxlength="80" placeholder="New campaign name" class="field-input flex-1 min-w-0 text-xs" aria-label="New campaign name" />
-          <button type="submit" class="btn-red py-1 px-2 text-[11px]">+ NEW</button>
+          <button type="submit" class="btn btn-black">+ NEW</button>
         </form>
         <div id="campList"></div>
       </section>
@@ -103,11 +104,11 @@
   <div id="viewer" class="viewer hidden" role="dialog" aria-modal="true" aria-label="Character GM view">
     <div class="viewer-box">
       <div class="viewer-bar">
-        <button type="button" id="viewerPrev" onclick="stepViewer(-1)" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase whitespace-nowrap no-underline cursor-pointer hover:bg-netred-ember disabled:opacity-40 disabled:cursor-default disabled:hover:bg-netred-border" aria-label="Previous character">&lsaquo;</button>
+        <button type="button" id="viewerPrev" onclick="stepViewer(-1)" class="btn btn-black" aria-label="Previous character">&lsaquo;</button>
         <h2 id="viewerTitle">Character</h2>
-        <button type="button" id="viewerNext" onclick="stepViewer(1)" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase whitespace-nowrap no-underline cursor-pointer hover:bg-netred-ember disabled:opacity-40 disabled:cursor-default disabled:hover:bg-netred-border" aria-label="Next character">&rsaquo;</button>
-        <a id="viewerOpen" href="#" target="_blank" rel="noopener" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase whitespace-nowrap no-underline cursor-pointer hover:bg-netred-ember disabled:opacity-40 disabled:cursor-default disabled:hover:bg-netred-border hide-sm">NEW TAB</a>
-        <button type="button" onclick="closeViewer()" aria-label="Close" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase whitespace-nowrap no-underline cursor-pointer hover:bg-netred-ember disabled:opacity-40 disabled:cursor-default disabled:hover:bg-netred-border">CLOSE ×</button>
+        <button type="button" id="viewerNext" onclick="stepViewer(1)" class="btn btn-black" aria-label="Next character">&rsaquo;</button>
+        <a id="viewerOpen" href="#" target="_blank" rel="noopener" class="btn btn-black">NEW TAB</a>
+        <button type="button" onclick="closeViewer()" aria-label="Close" class="btn btn-black">CLOSE</button>
       </div>
       <iframe id="viewerFrame" title="Character GM view" referrerpolicy="no-referrer"></iframe>
     </div>
@@ -119,11 +120,11 @@
       <div class="section-bar">
         <div class="section-bar-title"><span id="itemTitle">NPC</span><span id="itemSave" class="item-save" aria-live="polite"></span></div>
         <div class="section-bar-meta">
-          <button type="button" id="itemShareBtn" onclick="toggleItemShared()" class="modal-act" aria-pressed="false" style="display:none">SHOW</button>
-          <button type="button" id="itemEditBtn" onclick="setItemMode('edit')" class="modal-act">EDIT</button>
-          <button type="button" id="itemCloseBtn" onclick="closeItem()" class="modal-act" aria-label="Close">&#10005; CLOSE</button>
-          <button type="button" id="itemDeleteBtn" onclick="deleteItem()" class="modal-act">DELETE</button>
-          <button type="button" id="itemSaveBtn" onclick="saveAndCloseItem()" class="modal-act">SAVE</button>
+          <button type="button" id="itemShareBtn" onclick="toggleItemShared()" class="btn btn-black modal-act" aria-pressed="false" style="display:none">SHOW</button>
+          <button type="button" id="itemEditBtn" onclick="setItemMode('edit')" class="btn btn-black modal-act">EDIT</button>
+          <button type="button" id="itemCloseBtn" onclick="closeItem()" class="btn btn-black modal-act" aria-label="Close">CLOSE</button>
+          <button type="button" id="itemDeleteBtn" onclick="deleteItem()" class="btn btn-black modal-act">DELETE</button>
+          <button type="button" id="itemSaveBtn" onclick="saveAndCloseItem()" class="btn btn-black modal-act">SAVE</button>
         </div>
       </div>
       <div id="itemBody" class="modal-body item-body" oninput="itemInput(event)" onchange="itemInput(event)"></div>
@@ -139,7 +140,7 @@
       <div class="section-bar">
         <div class="section-bar-title"><span id="giveTitle">GIVE</span></div>
         <div class="section-bar-meta">
-          <button type="button" onclick="closeGive()" class="modal-act">DONE</button>
+          <button type="button" onclick="closeGive()" class="btn btn-black modal-act">DONE</button>
         </div>
       </div>
       <div id="giveBody" class="modal-body"></div>
@@ -152,7 +153,7 @@
       <div class="section-bar">
         <div class="section-bar-title"><span id="contactPickerTitle">PLAYERS' CONTACTS</span></div>
         <div class="section-bar-meta">
-          <button type="button" onclick="closeContactPicker()" class="modal-act">DONE</button>
+          <button type="button" onclick="closeContactPicker()" class="btn btn-black modal-act">DONE</button>
         </div>
       </div>
       <div id="contactPickerBody" class="modal-body item-body"></div>
@@ -175,8 +176,8 @@
         </label>
         </div>
         <div class="modal-foot">
-          <button type="button" id="pdCancel" onclick="dialogDone(false)" class="btn-outline">CANCEL</button>
-          <button type="submit" id="pdOk" class="btn-red">OK</button>
+          <button type="button" id="pdCancel" onclick="dialogDone(false)" class="btn btn-grey">CANCEL</button>
+          <button type="submit" id="pdOk" class="btn btn-red">OK</button>
         </div>
       </form>
     </div>
@@ -185,7 +186,7 @@
   <!-- settings -->
   <div id="settingsModal" class="modal modal-full hidden" role="dialog" aria-modal="true" aria-label="Portal settings">
     <div class="red-box modal-box">
-      <div class="section-bar"><span>SETTINGS</span><button type="button" onclick="closeSettings()" class="modal-act" aria-label="Close">&#10005; CLOSE</button></div>
+      <div class="section-bar"><span>SETTINGS</span><button type="button" onclick="closeSettings()" class="btn btn-black modal-act" aria-label="Close">CLOSE</button></div>
       <div class="modal-body">
       <form class="space-y-3 text-xs" onsubmit="event.preventDefault(); saveSettings();">
         <div>
@@ -194,8 +195,8 @@
           <p class="empty-note mt-1">Used by join links and GM views.</p>
         </div>
         <div class="flex justify-between gap-2">
-          <button type="button" class="btn-outline" onclick="document.getElementById('sheetUrlInput').value = DEFAULT_SHEET_URL">RESET</button>
-          <button type="submit" class="btn-red">SAVE</button>
+          <button type="button" class="btn btn-grey" onclick="document.getElementById('sheetUrlInput').value = DEFAULT_SHEET_URL">RESET</button>
+          <button type="submit" class="btn btn-red">SAVE</button>
         </div>
       </form>
       <!-- the open campaign's own settings: saved as soon as they change -->
@@ -204,11 +205,11 @@
           <div id="settingsCampaignName" class="text-[11px] font-black uppercase text-netred-muted"></div>
           <div class="flex items-center justify-between gap-2">
             <span id="playersRollLabel" class="text-[11px] font-black uppercase">Players roll their own dice</span>
-            <button type="button" id="playersRollToggle" class="wpn-tab btn-outline px-3 disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="false" aria-labelledby="playersRollLabel" onclick="togglePlayersRoll()">OFF</button>
+            <button type="button" id="playersRollToggle" class="wpn-tab btn btn-grey" aria-pressed="false" aria-labelledby="playersRollLabel" onclick="togglePlayersRoll()">OFF</button>
           </div>
           <div class="flex items-center justify-between gap-2">
             <span id="tarotLabel" class="text-[11px] font-black uppercase">Night City Tarot</span>
-            <button type="button" id="tarotToggle" class="wpn-tab btn-outline px-3 disabled:opacity-[.45] disabled:cursor-not-allowed" aria-pressed="false" aria-labelledby="tarotLabel" aria-describedby="tarotDeck" onclick="toggleTarot()">OFF</button>
+            <button type="button" id="tarotToggle" class="wpn-tab btn btn-grey" aria-pressed="false" aria-labelledby="tarotLabel" aria-describedby="tarotDeck" onclick="toggleTarot()">OFF</button>
           </div>
           <div id="tarotDeck" class="text-[11px] font-black uppercase tracking-[.08em] text-netred-muted"></div>
           <div id="tarotDrawnBox" class="hidden space-y-1.5">
@@ -588,8 +589,8 @@
               <div class="p-2.5 flex items-center gap-3">
                 <span class="code-big" aria-label="Join code">${escapeHtml(c.join_code)}</span>
                 <div class="flex flex-col gap-1">
-                  <button type="button" class="btn-outline py-0.5 px-2 text-[11px]" onclick="copyText('${escapeHtml(c.join_code)}', 'Code')">COPY</button>
-                  <button type="button" class="btn-outline py-0.5 px-2 text-[11px]" onclick="newJoinCode()" title="The old code and link stop working">NEW CODE</button>
+                  <button type="button" class="btn btn-grey" onclick="copyText('${escapeHtml(c.join_code)}', 'Code')">COPY</button>
+                  <button type="button" class="btn btn-grey" onclick="newJoinCode()" title="The old code and link stop working">NEW CODE</button>
                 </div>
               </div>
             </div>
@@ -598,7 +599,7 @@
               <div class="p-2.5 space-y-1.5">
                 <div class="copy-row">
                   <input type="text" readonly value="${escapeHtml(link)}" class="field-input" aria-label="Join link" onclick="this.select()" />
-                  <button type="button" class="btn-red" onclick="copyText(${escapeHtml(JSON.stringify(link))}, 'Join link')">COPY</button>
+                  <button type="button" class="btn btn-red" onclick="copyText(${escapeHtml(JSON.stringify(link))}, 'Join link')">COPY</button>
                 </div>
               </div>
             </div>
@@ -619,8 +620,8 @@
           <div class="section-bar">
             <div class="section-bar-title"><span>${escapeHtml(c.name)}</span></div>
             <div class="section-bar-meta">
-              <button type="button" onclick="renameCampaign()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember">RENAME</button>
-              <button type="button" onclick="deleteCampaign()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember">DELETE</button>
+              <button type="button" onclick="renameCampaign()" class="btn btn-black">RENAME</button>
+              <button type="button" onclick="deleteCampaign()" class="btn btn-black">DELETE</button>
             </div>
           </div>
         </section>`}
@@ -790,8 +791,8 @@
           <div class="section-bar">
             <div class="section-bar-title"><span>${k.title}</span></div>
             <div class="section-bar-meta">
-              ${kind === 'npc' ? `<button type="button" onclick="openContactPicker()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember">+ FROM PLAYERS</button>` : ''}
-              <button type="button" onclick="addItem('${kind}')" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember">+ ${k.add}</button>
+              ${kind === 'npc' ? `<button type="button" onclick="openContactPicker()" class="btn btn-black">+ FROM PLAYERS</button>` : ''}
+              <button type="button" onclick="addItem('${kind}')" class="btn btn-black">+ ${k.add}</button>
             </div>
           </div>
           <div class="p-3 space-y-3">
@@ -876,7 +877,7 @@
       if (app.itemsFor !== app.selectedId) { box.innerHTML = '<section class="red-box"><div class="p-3"><p class="empty-note">Loading…</p></div></section>'; return; }
       if (app.itemsError) { box.innerHTML = `<section class="red-box"><div class="p-3"><p class="portal-msg bad">${escapeHtml(app.itemsError)}</p></div></section>`; return; }
       const m = currentMap();
-      const btn = 'class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember"';
+      const btn = 'class="btn btn-black"';
       if (!m) {
         app.bm = null;
         box.innerHTML = `<section class="red-box">
@@ -930,7 +931,7 @@
     function renderMapBar() {
       const m = currentMap(); const el = document.getElementById('mapBarMeta');
       if (!m || !el) return;
-      const btn = 'class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember"';
+      const btn = 'class="btn btn-black"';
       el.innerHTML = `${shareBtnHtml(m.data.live === true, `setMapLive(${m.data.live !== true})`)}
         <button type="button" onclick="newMap()" ${btn}>+ NEW</button>
         <button type="button" onclick="renameMap()" ${btn}>RENAME</button>
@@ -990,12 +991,12 @@
       const panel = (title, body) => `<div class="bm-panel"><div class="bm-panel-bar">${title}</div><div class="bm-panel-body">${body}</div></div>`;
       const field = (label, inner) => `<label class="f-field"><span class="f-label">${label}</span>${inner}</label>`;
       const opts = (list, v) => list.map(([k, l]) => `<option value="${k}" ${k === (v || '') ? 'selected' : ''}>${l}</option>`).join('');
-      const remove = `<button type="button" class="btn-outline f-open" onclick="mapDeleteSelected()">REMOVE</button>`;
+      const remove = `<button type="button" class="btn btn-grey f-open" onclick="mapDeleteSelected()">REMOVE</button>`;
       if (sel && sel.type === 'token') {
         const t = d.tokens.find(x => x.id === sel.id); if (!t) { el.innerHTML = ''; return; }
         const info = mapTokenInfo(t);
-        const link = t.kind === 'pc' ? `<div class="bm-link"><span class="chip chip-line">Player</span> ${escapeHtml(info.name)}</div>`
-          : t.kind === 'npc' ? `<div class="bm-link"><span class="chip chip-line">NPC</span> ${findItem(t.npcId) ? `<button type="button" class="chip chip-btn" onclick="openItem('${escapeHtml(t.npcId)}')">${escapeHtml(info.name)}</button>` : escapeHtml(info.name)}</div>` : '';
+        const link = t.kind === 'pc' ? `<div class="bm-link"><span class="tag">Player</span> ${escapeHtml(info.name)}</div>`
+          : t.kind === 'npc' ? `<div class="bm-link"><span class="tag">NPC</span> ${findItem(t.npcId) ? `<button type="button" class="btn btn-grey chip-btn" onclick="openItem('${escapeHtml(t.npcId)}')">${escapeHtml(info.name)}</button>` : escapeHtml(info.name)}</div>` : '';
         const hp = Number(info.hpMax) > 0 ? `<div class="bm-hpline"><div class="hp-bar ${(Number(info.hp) || 0) <= 0 ? 'is-down' : (Number(info.hp) || 0) < Number(info.hpMax) / 2 ? 'is-low' : ''}"><i style="width:${Math.max(0, Math.min(100, (Number(info.hp) || 0) / Number(info.hpMax) * 100))}%"></i><span>${Number(info.hp) || 0}/${Number(info.hpMax)} HP</span></div></div>` : '';
         // an NPC with more than one weapon: the GM picks which one the card shows (kept on the token)
         const npcPick = t.kind === 'npc' && info.weapons && info.weapons.length > 1
@@ -1008,7 +1009,7 @@
         // an NPC's Luck: spent from the ROLLS list after a roll; REFILL for a new session
         const nd = t.kind === 'npc' && findItem(t.npcId) ? findItem(t.npcId).data : null, luckMax = nd ? Number(nd.stats?.LUCK) || 0 : 0;
         const luckLeft = nd && typeof nd.luckLeft === 'number' ? nd.luckLeft : luckMax;
-        const luck = luckMax > 0 ? `<div class="flex items-center justify-between gap-2 text-[12px] font-black uppercase"><span>LUCK ${luckLeft}/${luckMax}</span>${luckLeft < luckMax ? `<button type="button" class="btn-outline px-2 py-[3px] text-[11px]" onclick="refillNpcLuck('${escapeHtml(t.npcId)}')">REFILL</button>` : ''}</div>` : '';
+        const luck = luckMax > 0 ? `<div class="flex items-center justify-between gap-2 text-[12px] font-black uppercase"><span>LUCK ${luckLeft}/${luckMax}</span>${luckLeft < luckMax ? `<button type="button" class="btn btn-grey" onclick="refillNpcLuck('${escapeHtml(t.npcId)}')">REFILL</button>` : ''}</div>` : '';
         // Critical Injuries: an NPC's the GM looks after; a character's are their player's (shown, not changed, here)
         const injuries = t.kind === 'npc' ? (nd && Array.isArray(nd.injuries) ? nd.injuries : []) : t.kind === 'pc' ? (((app.partyHp || {})[t.sheetId] || {}).injuries || []) : [];
         const conditions = t.kind !== 'other' ? conditionsHtml(t.id, d, { gm: true, injuries, fix: t.kind === 'npc' }) : '';
@@ -1027,7 +1028,7 @@
         el.innerHTML = panel('COVER', `
           ${field('Material', `<select class="field-input" onchange="mapEditCover('type', this.value)">${opts(Battlemap.COVER_TYPES.map(t => [t[0], `${t[1]} · ${t[2]} HP`]), c.type)}</select>`)}
           <div class="bm-hpline"><div class="hp-bar ${c.destroyed ? 'is-down' : c.hp < c.max / 2 ? 'is-low' : ''}"><i style="width:${Math.round(c.hp / c.max * 100)}%"></i><span>${c.destroyed ? 'DESTROYED' : `${c.hp}/${c.max} HP`}</span></div></div>
-          <div class="bm-actions">${c.hp < c.max ? `<button type="button" class="btn-outline f-open" onclick="mapEditCover('repair')">REPAIR</button>` : ''}${remove}</div>`);
+          <div class="bm-actions">${c.hp < c.max ? `<button type="button" class="btn btn-grey f-open" onclick="mapEditCover('repair')">REPAIR</button>` : ''}${remove}</div>`);
       } else if (sel && sel.type === 'shape') {
         const s = d.shapes.find(x => x.id === sel.id); if (!s) { el.innerHTML = ''; return; }
         el.innerHTML = panel('AREA', `${field('Name', `<input type="text" class="field-input" value="${escapeHtml(s.text || '')}" oninput="mapEditSel('text', this.value)" />`)}
@@ -1048,7 +1049,7 @@
         const list = d.tokens.map(t => {
           const info = mapTokenInfo(t);
           return `<li><button type="button" class="bm-tok-row" onclick="mapSelectToken('${escapeHtml(t.id)}')">
-              <span class="bm-tok-dot k-${escapeHtml(t.kind)}"></span>${escapeHtml(String(t.label || '').trim() || info.name || 'Token')}${t.hidden ? ' <span class="chip chip-line">Hidden</span>' : ''}</button></li>`;
+              <span class="bm-tok-dot k-${escapeHtml(t.kind)}"></span>${escapeHtml(String(t.label || '').trim() || info.name || 'Token')}${t.hidden ? ' <span class="tag">Hidden</span>' : ''}</button></li>`;
         }).join('');
         // the pick survives a redraw (the map refreshes every few seconds; without this it went back to the first choice)
         const pickNow = app.mapAddPick || '', opt = (v, label) => `<option value="${escapeHtml(v)}"${v === pickNow ? ' selected' : ''}>${escapeHtml(label)}</option>`;
@@ -1059,7 +1060,7 @@
               <optgroup label="Template NPCs">${tplItems().map(t => opt(`tpl:${t.id}`, `${tplName(t)}${t.builtin ? '' : ' (campaign)'}`)).join('')}</optgroup>
               <optgroup label="Other">${opt('other:', 'Marker')}</optgroup>
             </select>
-            <button type="button" class="btn-red f-open" onclick="mapAddToken()">+ ADD</button>
+            <button type="button" class="btn btn-black f-open" onclick="mapAddToken()">+ ADD</button>
           </div>`) + panel(`TOKENS <b>${d.tokens.length}</b>`, d.tokens.length ? `<ul class="bm-tok-list">${list}</ul>` : '<p class="empty-note">None yet.</p>');
       }
       // a missed explosive waits on the GM, whatever is selected: first in the panel
@@ -1479,7 +1480,7 @@
                 <div class="hp-bar ${h.state}"><i style="width:${h.pct}%"></i><span>${h.hp}/${h.max}</span></div>
                 <button type="button" class="hp-step" onclick="npcHp('${id}', 1)" aria-label="HP up">+</button>
               </div>` : ''}
-              ${tplOf(n) ? `<div class="npc-chips"><span class="chip chip-line">${escapeHtml(tplName(tplOf(n)))}</span></div>` : ''}
+              ${tplOf(n) ? `<div class="npc-chips"><span class="tag">${escapeHtml(tplName(tplOf(n)))}</span></div>` : ''}
             </div>
           </div>`;
       }).join('')}</div>`;
@@ -1490,7 +1491,7 @@
       const all = tplItems();
       const groups = [['all', 'All']].concat(T.TIERS);
       const count = k => k === 'all' ? all.length : all.filter(t => t.data.tier === k).length;
-      tabs.innerHTML = groups.map(([k, label]) => `<button type="button" role="tab" aria-selected="${k === app.tplTier}" onclick="app.tplTier = '${k}'; renderTplGrid()" class="wpn-tab ${k === app.tplTier ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px]">${label} ${count(k)}</button>`).join('');
+      tabs.innerHTML = groups.map(([k, label]) => `<button type="button" role="tab" aria-selected="${k === app.tplTier}" onclick="app.tplTier = '${k}'; renderTplGrid()" class="wpn-tab ${k === app.tplTier ? 'btn btn-red' : 'btn btn-grey'}">${label} ${count(k)}</button>`).join('');
       const q = app.search.templates.trim().toLowerCase();
       const list = all.filter(t => (app.tplTier === 'all' || t.data.tier === app.tplTier) && (!q || searchMatch(tplName(t), q)));
       const state = itemsStateHtml(all.length, list.length, 'No templates yet.');
@@ -1504,7 +1505,7 @@
             <div class="npc-info">
               <div class="npc-name">${escapeHtml(tplName(t))}</div>
               ${sub ? `<div class="npc-sub">${sub}</div>` : ''}
-              <div class="npc-chips"><span class="chip chip-line">${tierName(d.tier)}</span>${t.builtin ? '' : '<span class="chip chip-line">Campaign</span>'}</div>
+              <div class="npc-chips"><span class="tag">${tierName(d.tier)}</span>${t.builtin ? '' : '<span class="tag">Campaign</span>'}</div>
             </div>
           </div>`;
       }).join('')}</div>`;
@@ -1568,9 +1569,9 @@
           const canView = idx >= 0 && app.characters[idx].shareToken;
           const note = String(l.contact.notes || '').trim();
           return `<div class="link-row">
-            <span class="chip chip-line">${escapeHtml(l.handle)}</span>
+            <span class="tag">${escapeHtml(l.handle)}</span>
             <span class="link-text">${escapeHtml(String(l.contact.name || '').trim() || 'Unnamed')} · ${escapeHtml(contactKindText(l.contact))}${note ? `<small>${escapeHtml(note)}</small>` : ''}</span>
-            ${canView ? `<button type="button" class="btn-outline f-open" onclick="openViewer(${idx})">VIEW SHEET</button>` : ''}
+            ${canView ? `<button type="button" class="btn btn-grey f-open" onclick="openViewer(${idx})">VIEW SHEET</button>` : ''}
           </div>`;
         }).join('')}</div></div>`;
     }
@@ -1599,9 +1600,9 @@
               const npc = contactLinkedNpc(p, ct);
               const note = String(ct.notes || '').trim();
               return `<li class="pick-row">
-                <span class="pick-main"><b>${escapeHtml(String(ct.name || '').trim() || 'Unnamed')}</b><span class="chip chip-line">${escapeHtml(contactKindText(ct))}</span>${note ? `<small>${escapeHtml(note)}</small>` : ''}</span>
-                ${npc ? `<button type="button" class="btn-outline f-open" onclick="closeContactPicker(); openItem('${escapeHtml(npc.id)}')">&#10003; NPC</button>`
-                      : `<button type="button" class="btn-red f-open" onclick="addNpcFromContact('${escapeHtml(p.sheetId)}', '${escapeHtml(ct.id)}')">+ ADD</button>`}
+                <span class="pick-main"><b>${escapeHtml(String(ct.name || '').trim() || 'Unnamed')}</b><span class="tag">${escapeHtml(contactKindText(ct))}</span>${note ? `<small>${escapeHtml(note)}</small>` : ''}</span>
+                ${npc ? `<button type="button" class="btn btn-grey f-open" onclick="closeContactPicker(); openItem('${escapeHtml(npc.id)}')">&#10003; NPC</button>`
+                      : `<button type="button" class="btn btn-black f-open" onclick="addNpcFromContact('${escapeHtml(p.sheetId)}', '${escapeHtml(ct.id)}')">+ ADD</button>`}
               </li>`;
             }).join('')}</ul>` : '<p class="empty-note">No contacts.</p>'}
           </section>`;
@@ -1651,7 +1652,7 @@
             <div class="loc-info">
               <div class="npc-name">${escapeHtml(String(d.name || '').trim() || 'Unnamed location')}</div>
               ${String(d.area || '').trim() ? `<div class="npc-sub">${escapeHtml(d.area)}</div>` : ''}
-              <div class="npc-chips">${here ? `<span class="chip">${here} NPC${here === 1 ? '' : 'S'}</span>` : ''}${d.archId ? '<span class="chip chip-net">NET</span>' : ''}${d.shared === true ? '<span class="chip chip-shared">Shared</span>' : ''}</div>
+              <div class="npc-chips">${here ? `<span class="tag">${here} NPC${here === 1 ? '' : 'S'}</span>` : ''}${d.archId ? '<span class="tag">NET</span>' : ''}${d.shared === true ? '<span class="tag tag-green">Shared</span>' : ''}</div>
             </div>
           </div>`;
       }).join('')}</div>`;
@@ -1686,7 +1687,7 @@
           <div class="section-bar">
             <div class="section-bar-title"><span>LIBRARY</span></div>
             <div class="section-bar-meta">
-              <button type="button" onclick="libEdit(null)" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember">+ WEAPON</button>
+              <button type="button" onclick="libEdit(null)" class="btn btn-black">+ WEAPON</button>
             </div>
           </div>
           <div class="p-3 space-y-3">
@@ -1707,20 +1708,20 @@
       if (all.some(x => W.groupOf(x.w) === 'other')) groups.push(['other', 'Other']);
       if (!groups.some(g => g[0] === app.libGroup)) app.libGroup = 'all';
       const count = k => k === 'all' ? all.length : all.filter(x => W.groupOf(x.w) === k).length;
-      tabs.innerHTML = groups.map(([k, label]) => `<button type="button" role="tab" aria-selected="${k === app.libGroup}" onclick="app.libGroup = '${k}'; renderLibrary()" class="wpn-tab ${k === app.libGroup ? 'btn-red' : 'btn-outline'} px-2.5 py-[3px] text-[11px]">${escapeHtml(label)} ${count(k)}</button>`).join('');
+      tabs.innerHTML = groups.map(([k, label]) => `<button type="button" role="tab" aria-selected="${k === app.libGroup}" onclick="app.libGroup = '${k}'; renderLibrary()" class="wpn-tab ${k === app.libGroup ? 'btn btn-red' : 'btn btn-grey'}">${escapeHtml(label)} ${count(k)}</button>`).join('');
       const q = app.search.library.trim().toLowerCase();
       const list = all.filter(x => (app.libGroup === 'all' || W.groupOf(x.w) === app.libGroup) && (!q || searchMatch([x.w.name, (window.CPCombat.weaponType(x.w.type) || {}).label, W.SKILL_NAMES[x.w.skillId]].join(' '), q)));
       const state = app.coreError ? `<p class="portal-msg bad">${escapeHtml(app.coreError)}</p>` : app.coreWeapons ? itemsStateHtml(all.length, list.length, 'No weapons yet.') : '<p class="empty-note">Loading…</p>';
       if (state) { grid.innerHTML = state; return; }
-      const btn = 'bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember';
+      const btn = 'btn btn-black';
       grid.innerHTML = `<div class="wpn-lib">${list.map(x => {
         const id = escapeHtml(x.id), n = libHolders(x.id).length;
         const mode = app.libModes[x.id];
         const w = Number.isInteger(mode) ? Object.assign({}, x.w, { mode }) : x.w;
         return `<div class="wpn-card" data-lib="${id}">${W.cardHtml(w, {
           tags: x.core ? ['Core'] : [],
-          head: `<button type="button" onclick="libEdit('${id}')" class="btn-red" aria-label="Edit ${escapeHtml(libName(x))}">EDIT</button>
-            <button type="button" onclick="openGive('${id}')" class="btn-outline" aria-label="Give ${escapeHtml(libName(x))}">GIVE</button>
+          head: `<button type="button" onclick="libEdit('${id}')" class="btn btn-red" aria-label="Edit ${escapeHtml(libName(x))}">EDIT</button>
+            <button type="button" onclick="openGive('${id}')" class="btn btn-grey" aria-label="Give ${escapeHtml(libName(x))}">GIVE</button>
             ${x.core ? '' : `<button type="button" onclick="libDelete('${id}')" class="card-x" aria-label="Delete ${escapeHtml(libName(x))}">×</button>`}`,
           capacity: true,
           tab: k => `onclick="app.libModes['${id}'] = ${k}; renderLibrary()"`,
@@ -1822,18 +1823,18 @@
       body.innerHTML = `
         ${head('To an NPC (follows the library)')}
         ${npcs.length ? `<div class="flex gap-1.5"><div class="flex-1 min-w-0"><select id="giveNpc" class="field-input" aria-label="NPC">${npcs.map(n => `<option value="${escapeHtml(n.id)}">${escapeHtml(String(n.data.name || '').trim() || 'Unnamed NPC')}</option>`).join('')}</select></div>
-          <button type="button" class="btn-red" onclick="giveToNpc(document.getElementById('giveNpc').value)">GIVE</button></div>` : '<p class="empty-note">No NPCs yet.</p>'}
+          <button type="button" class="btn btn-red" onclick="giveToNpc(document.getElementById('giveNpc').value)">GIVE</button></div>` : '<p class="empty-note">No NPCs yet.</p>'}
         <div class="pt-2">${head('To a player (a copy on their sheet)')}</div>
         ${app.offersError ? `<p class="portal-msg bad">${escapeHtml(app.offersError)}</p>` : app.offers === undefined ? '<p class="empty-note">Loading…</p>'
           : free.length ? `<div class="flex gap-1.5"><div class="flex-1 min-w-0"><select id="givePc" class="field-input" aria-label="Character">${free.map(ch => `<option value="${escapeHtml(ch.sheetId)}">${escapeHtml(ch.handle)}</option>`).join('')}</select></div>
-          <button type="button" class="btn-red" onclick="giveToPlayer(document.getElementById('givePc').value)">GIVE</button></div>`
+          <button type="button" class="btn btn-red" onclick="giveToPlayer(document.getElementById('givePc').value)">GIVE</button></div>`
           : `<p class="empty-note">${app.characters.length ? 'Offered to every character.' : 'No characters in the campaign yet.'}</p>`}
         ${on.length ? `<div class="pt-2">${head('Carried by')}${on.map(n => row(escapeHtml(String(n.data.name || '').trim() || 'Unnamed NPC'),
           n.data.weapons.some((w, i) => w && w.lib === x.id && i >= tplWeaponCount(n))
             ? `<button type="button" class="btn-remove-x" onclick="takeFromNpc('${escapeHtml(n.id)}')" aria-label="Take it off ${escapeHtml(String(n.data.name || '').trim() || 'the NPC')}">×</button>`
-            : `<span class="chip chip-line">Template</span>`)).join('')}</div>` : ''}
+            : `<span class="tag">Template</span>`)).join('')}</div>` : ''}
         ${offers.length ? `<div class="pt-2">${head('Players')}${offers.map(o => row(`${escapeHtml(charName(o.sheetId))} <em class="not-italic font-bold text-netred-muted">· ${o.status === 'accepted' ? 'accepted' : 'waiting'}</em>`,
-          o.status === 'waiting' ? `<button type="button" class="btn-outline px-2 py-[3px] text-[11px]" onclick="takeBackOffer('${escapeHtml(o.id)}')" aria-label="Take back the offer to ${escapeHtml(charName(o.sheetId))}">TAKE BACK</button>` : '')).join('')}</div>` : ''}`;
+          o.status === 'waiting' ? `<button type="button" class="btn btn-grey" onclick="takeBackOffer('${escapeHtml(o.id)}')" aria-label="Take back the offer to ${escapeHtml(charName(o.sheetId))}">TAKE BACK</button>` : '')).join('')}</div>` : ''}`;
       enhanceAllSelects(body);
     }
     function npcLink(npc, lib) {
@@ -1886,7 +1887,7 @@
       return `${rows}
         <div class="flex gap-1.5 pt-1.5">
           <div class="flex-1 min-w-0"><select id="npcLibPick" class="field-input" aria-label="Weapon from the library">${all.length ? all.map(x => `<option value="${escapeHtml(x.id)}">${escapeHtml(libName(x))}${x.core ? ' (core)' : ''}</option>`).join('') : `<option value="">${app.coreWeapons ? 'The library is empty' : 'Loading…'}</option>`}</select></div>
-          <button type="button" class="btn-red" onclick="npcAddLib(document.getElementById('npcLibPick').value)" ${all.length ? '' : 'disabled'}>+ ADD</button>
+          <button type="button" class="btn btn-black" onclick="npcAddLib(document.getElementById('npcLibPick').value)" ${all.length ? '' : 'disabled'}>+ ADD</button>
         </div>`;
     }
     function npcAddLib(lib) {
@@ -1917,13 +1918,13 @@
         const loc = d.locationId ? locName(d.locationId) : '';
         const done = status === 'completed' || status === 'failed';
         return `<div class="gig-card gs-${escapeHtml(status)}" role="button" tabindex="0" onclick="openItem('${id}')" onkeydown="if (event.target === this && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); openItem('${id}'); }">
-            <div class="gig-head"><div class="npc-name">${escapeHtml(String(d.name || '').trim() || 'Untitled gig')}</div><span class="chip chip-gig">${labelOf(GIG_STATUS, status, 'Available')}</span></div>
+            <div class="gig-head"><div class="npc-name">${escapeHtml(String(d.name || '').trim() || 'Untitled gig')}</div><span class="tag chip-gig${status === 'failed' ? ' tag-red' : status === 'active' || status === 'completed' ? ' tag-green' : ''}">${labelOf(GIG_STATUS, status, 'Available')}</span></div>
             ${String(d.client || '').trim() ? `<div class="npc-sub">For ${escapeHtml(d.client)}</div>` : ''}
             <div class="gig-pay">${pay ? `<b>${escapeHtml(pay)}</b><span>each</span>` : '<span>No payout set</span>'}</div>
             ${String(d.payout?.other || '').trim() ? `<div class="gig-extra">+ ${escapeHtml(d.payout.other)}</div>` : ''}
             <div class="gig-foot">
-              <div class="npc-chips">${loc ? `<span class="chip chip-line">${escapeHtml(loc)}</span>` : ''}${status === 'completed' && String(d.date || '').trim() ? `<span class="chip chip-line">${escapeHtml(d.date)}</span>` : ''}${d.shared === true ? '<span class="chip chip-shared">Shared</span>' : ''}</div>
-              ${done ? '' : `<button type="button" class="btn-outline px-2.5 py-[3px] text-[11px] mr-3" onclick="event.stopPropagation(); gigComplete('${id}')">&#10003; COMPLETE</button>`}
+              <div class="npc-chips">${loc ? `<span class="tag">${escapeHtml(loc)}</span>` : ''}${status === 'completed' && String(d.date || '').trim() ? `<span class="tag">${escapeHtml(d.date)}</span>` : ''}${d.shared === true ? '<span class="tag tag-green">Shared</span>' : ''}</div>
+              ${done ? '' : `<button type="button" class="btn btn-grey mr-3" onclick="event.stopPropagation(); gigComplete('${id}')">&#10003; COMPLETE</button>`}
             </div>
           </div>`;
       }).join('')}</div>`;
@@ -1960,7 +1961,7 @@
       if (!hq) {
         box.innerHTML = `<section class="red-box">
             <div class="section-bar"><div class="section-bar-title"><span>HEADQUARTERS</span></div>
-              <div class="section-bar-meta"><button type="button" onclick="hqCreate()" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember">+ CREATE HQ</button></div></div>
+              <div class="section-bar-meta"><button type="button" onclick="hqCreate()" class="btn btn-black">+ CREATE HQ</button></div></div>
             <div class="p-3"><p class="empty-note">No headquarters yet. ${ip.earned + ip.adjust} HQ IP banked.</p></div>
           </section>`;
         return;
@@ -1968,21 +1969,21 @@
       const d = hq.data;
       const owned = Array.isArray(d.improvements) ? d.improvements : [];
       const ownedKeys = new Set(owned.map(x => x.key));
-      const archLink = d.archId ? `<a class="btn-outline f-open" href="${escapeHtml(withParam(DEFAULT_NET_URL, 'open', d.archId))}" target="_blank" rel="noopener">OPEN NET</a>` : '';
+      const archLink = d.archId ? `<a class="btn btn-grey f-open" href="${escapeHtml(withParam(DEFAULT_NET_URL, 'open', d.archId))}" target="_blank" rel="noopener">OPEN NET</a>` : '';
       const card = (def, level, isOwned) => {
         const max = hqMaxUpgrades(def);
         const canUp = isOwned && level < max;
         const k = escapeHtml(def.key);
         return `<div class="hq-card ${isOwned ? 'is-owned' : 'is-avail'} ${isOwned && level ? 'is-up' : ''}">
-            <div class="gig-head"><div class="npc-name">${escapeHtml(def.name)}</div>${isOwned ? `<span class="chip chip-hq">${escapeHtml(hqLevelLabel(def, level))}</span>` : `<span class="chip chip-line">${HQ_COST} HQ IP</span>`}</div>
+            <div class="gig-head"><div class="npc-name">${escapeHtml(def.name)}</div>${isOwned ? `<span class="tag tag-green">${escapeHtml(hqLevelLabel(def, level))}</span>` : `<span class="tag">${HQ_COST} HQ IP</span>`}</div>
             ${isOwned ? hqEffectHtml(def, level) : `<p class="hq-fx"><b>Base</b>${escapeHtml(def.base)}</p><p class="hq-fx is-next"><b>${def.tiers ? 'Upgrades' : 'Upgrade'}</b>${escapeHtml(def.tiers ? `${def.tiers.length} tiers, starting with: ${def.tiers[0]}` : def.upgrade)}</p>`}
             <div class="hq-foot">
               ${isOwned
-                ? `${canUp ? `<button type="button" class="btn-outline px-2.5 py-[3px] text-[11px]" onclick="hqUpgrade('${k}')">&#9650; UPGRADE · ${HQ_COST}</button>` : '<span class="hq-max">Fully upgraded</span>'}
+                ? `${canUp ? `<button type="button" class="btn btn-grey" onclick="hqUpgrade('${k}')">&#9650; UPGRADE · ${HQ_COST}</button>` : '<span class="hq-max">Fully upgraded</span>'}
                    <span class="hq-foot-gap"></span>
                    ${level ? `<button type="button" class="hq-mini" onclick="hqDowngrade('${k}')" title="Undo the last upgrade (refunds ${HQ_COST} HQ IP)">&#9660;</button>` : ''}
                    <button type="button" class="hq-mini" onclick="hqRemove('${k}')" title="Remove (refunds what it cost)" aria-label="Remove ${escapeHtml(def.name)}">&#10005;</button>`
-                : `<button type="button" class="btn-outline px-2.5 py-[3px] text-[11px]" onclick="hqAdd('${k}')">+ ADD · ${HQ_COST}</button>`}
+                : `<button type="button" class="btn btn-black" onclick="hqAdd('${k}')">+ ADD · ${HQ_COST}</button>`}
             </div>
           </div>`;
       };
@@ -1992,7 +1993,7 @@
       box.innerHTML = `
         <section class="red-box">
           <div class="section-bar"><div class="section-bar-title"><span>${escapeHtml(String(d.name || '').trim() || 'HEADQUARTERS')}</span></div>
-            <div class="section-bar-meta"><button type="button" onclick="openItem('${escapeHtml(hq.id)}')" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember">EDIT</button></div></div>
+            <div class="section-bar-meta"><button type="button" onclick="openItem('${escapeHtml(hq.id)}')" class="btn btn-black">EDIT</button></div></div>
           <div class="p-3 hq-top">
             <div class="hq-about">
               ${String(d.area || '').trim() ? `<div class="npc-sub">${escapeHtml(d.area)}</div>` : ''}
@@ -2003,7 +2004,7 @@
               <div class="status-tile is-key hq-tile-big"><span class="st-label">HQ IP</span><span class="st-val"><b>${ip.balance}</b></span></div>
               <div class="status-tile"><span class="st-label">EARNED</span><span class="st-val"><b>${ip.earned + ip.adjust}</b></span></div>
               <div class="status-tile"><span class="st-label">SPENT</span><span class="st-val"><b>${ip.spent}</b></span></div>
-              <button type="button" class="btn-outline py-0.5 px-2 text-[11px]" onclick="hqAdjust()">ADJUST</button>
+              <button type="button" class="btn btn-grey" onclick="hqAdjust()">ADJUST</button>
             </div>
           </div>
         </section>
@@ -2017,7 +2018,7 @@
         </section>` : ''}
         <section class="red-box">
           <div class="section-bar"><div class="section-bar-title"><span>HQ IP LOG</span></div><div class="section-bar-meta"></div></div>
-          <div class="p-3">${log.length ? `<ul class="hq-log">${log.map(e => `<li><b class="${e.amount < 0 ? 'is-neg' : ''}">${e.amount > 0 ? '+' : ''}${e.amount}</b><span class="chip ${e.kind === 'Gig' ? 'chip-shared' : 'chip-line'}">${e.kind}</span><span class="hq-log-text">${escapeHtml(e.text)}</span><span class="hq-log-date">${escapeHtml(e.date)}</span>${e.id ? `<button type="button" class="hq-mini" onclick="hqRemoveAdjust('${escapeHtml(e.id)}')" aria-label="Remove adjustment">&#10005;</button>` : ''}</li>`).join('')}</ul>` : '<p class="empty-note">Completed gigs add their IP here.</p>'}</div>
+          <div class="p-3">${log.length ? `<ul class="hq-log">${log.map(e => `<li><b class="${e.amount < 0 ? 'is-neg' : ''}">${e.amount > 0 ? '+' : ''}${e.amount}</b><span class="tag${e.kind === 'Gig' ? ' tag-green' : ''}">${e.kind}</span><span class="hq-log-text">${escapeHtml(e.text)}</span><span class="hq-log-date">${escapeHtml(e.date)}</span>${e.id ? `<button type="button" class="hq-mini" onclick="hqRemoveAdjust('${escapeHtml(e.id)}')" aria-label="Remove adjustment">&#10005;</button>` : ''}</li>`).join('')}</ul>` : '<p class="empty-note">Completed gigs add their IP here.</p>'}</div>
         </section>`;
     }
     function hqCreate() {
@@ -2077,7 +2078,7 @@
           <div class="f-field f-wide"><span class="f-label">NET architecture</span>
             <div class="f-inline">
               <select class="field-input" data-f="archId" data-redraw="1">${archOpts.map(([v, t]) => `<option value="${escapeHtml(v)}" ${String(d.archId || '') === String(v) ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select>
-              ${d.archId ? `<a class="btn-outline f-open" href="${escapeHtml(withParam(DEFAULT_NET_URL, 'open', d.archId))}" target="_blank" rel="noopener">OPEN</a>` : ''}
+              ${d.archId ? `<a class="btn btn-grey f-open" href="${escapeHtml(withParam(DEFAULT_NET_URL, 'open', d.archId))}" target="_blank" rel="noopener">OPEN</a>` : ''}
             </div>
           </div>
         </div>
@@ -2189,7 +2190,7 @@
       const weapons = (d.weapons || []).filter(w => w && w.lib);
       const cyber = d.cyberware || [];
       const sp = [numOr(d.spHead, null) != null ? `Head <b>${numOr(d.spHead, 0)}</b>` : '', numOr(d.spBody, null) != null ? `Body <b>${numOr(d.spBody, 0)}</b>` : ''].filter(Boolean);
-      const chips = list => `<div class="npc-chips">${list.map(x => `<span class="chip chip-line">${x}</span>`).join('')}</div>`;
+      const chips = list => `<div class="npc-chips">${list.map(x => `<span class="tag">${x}</span>`).join('')}</div>`;
       return `
         <div class="f-top">
           <div class="img-pick"><div class="img-frame is-static">${isPic(d.portrait) ? `<img src="${escapeHtml(d.portrait)}" alt="" />` : `<span>${initials(tplName(t))}</span>`}</div></div>
@@ -2202,7 +2203,7 @@
         </div>
         ${stats.length ? boxHtml('Stats', `<div class="stat-grid read-stats">${stats.map(s => `<div class="stat-cell"><span>${s}</span><b>${escapeHtml(st[s])}</b></div>`).join('')}</div>`) : ''}
         ${readBox('Skills', skills.length ? chips(skills.map(s => `${escapeHtml(s.name)}${s.value != null ? ` <b>${escapeHtml(s.value)}</b>` : ''}`)) : '')}
-        ${readBox('Weapons', weapons.length ? `<ul class="read-rows">${weapons.map(w => { const x = libFind(w.lib); return `<li><b>${escapeHtml(x ? libName(x) : app.coreWeapons ? 'Weapon not in the Library' : 'Loading…')}</b>${[x && x.w.dmg, w.ammo].filter(Boolean).map(c => `<span class="chip chip-line">${escapeHtml(c)}</span>`).join('')}</li>`; }).join('')}</ul>` : '')}
+        ${readBox('Weapons', weapons.length ? `<ul class="read-rows">${weapons.map(w => { const x = libFind(w.lib); return `<li><b>${escapeHtml(x ? libName(x) : app.coreWeapons ? 'Weapon not in the Library' : 'Loading…')}</b>${[x && x.w.dmg, w.ammo].filter(Boolean).map(c => `<span class="tag">${escapeHtml(c)}</span>`).join('')}</li>`; }).join('')}</ul>` : '')}
         ${readBox('Cyberware', cyber.length ? chips(cyber.map(c => escapeHtml(c.name))) : '')}
         ${readBox('Notes', readText('Gear', d.gear) + readText('Notes', d.notes))}`;
     }
@@ -2224,7 +2225,7 @@
             ${fieldHtml('SP body', 'spBody', d.spBody, { num: true, min: 0 })}
           </div>`)}
         ${boxHtml('Skills', `${skills.map((s, i) => skillRowHtml(skills, s, i, 'skills')).join('')}
-          <button type="button" class="btn-outline py-0.5 px-2 text-[11px]" onclick="itemAddRow('skills')">+ SKILL</button>`)}
+          <button type="button" class="btn btn-black" onclick="itemAddRow('skills')">+ SKILL</button>`)}
         ${boxHtml('Weapons', npcWeaponsHtml(Array.isArray(d.weapons) ? d.weapons : [], 0, true))}
         ${boxHtml('Cyberware', npcCyberwareHtml(d))}
         ${boxHtml('Notes', `${fieldHtml('Gear', 'gear', d.gear, { type: 'textarea', rows: 3 })}
@@ -2488,7 +2489,7 @@
     // "SHOW" (black) / "SHARED" (green) toggle used in every title bar that shares something with players
     const SHARE_KINDS = { npc: true, location: true, gig: true };
     function shareBtnClass(on) {
-      return `${on ? 'bg-netred-shared hover:bg-netred-sharedDark' : 'bg-netred-border hover:bg-netred-ember'} text-white px-2 py-0.5 text-[11px] font-black uppercase`;
+      return `btn ${on ? 'btn-green' : 'btn-black'}`;
     }
     function shareBtnHtml(on, onclick) {
       return `<button type="button" onclick="${onclick}" class="${shareBtnClass(on)}" aria-pressed="${on}" title="${on ? 'Players can see this. Click to hide it.' : 'Players can\'t see this. Click to show it.'}">${on ? 'SHARED' : 'SHOW'}</button>`;
@@ -2509,7 +2510,7 @@
       if (share) {
         const can = !!(it && SHARE_KINDS[it.kind]), on = can && it.data.shared === true;
         show('itemShareBtn', can);
-        share.className = 'modal-act';
+        share.className = 'btn btn-black modal-act';
         share.textContent = on ? 'SHARED' : 'SHOW';
         share.setAttribute('aria-pressed', String(on));
         share.title = on ? "Players can see this. Click to hide it." : "Players can't see this. Click to show it.";
@@ -2592,17 +2593,17 @@
           <div class="read-head att-${escapeHtml(att)}">
             <div class="read-name">${escapeHtml(String(d.name || '').trim() || 'Unnamed NPC')}</div>
             ${sub ? `<div class="npc-sub">${sub}</div>` : ''}
-            <div class="npc-chips">${tplOf(n) ? `<button type="button" class="chip chip-btn" onclick="openItem('${escapeHtml(d.tpl)}')">${escapeHtml(tplName(tplOf(n)))}</button>` : ''}<span class="chip chip-att">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="chip chip-st">${labelOf(NPC_STATUS, status, '')}</span>` : ''}${occ ? `<span class="chip chip-line">${escapeHtml(occ)}</span>` : ''}</div>
+            <div class="npc-chips">${tplOf(n) ? `<button type="button" class="btn btn-grey chip-btn" onclick="openItem('${escapeHtml(d.tpl)}')">${escapeHtml(tplName(tplOf(n)))}</button>` : ''}<span class="tag chip-att${att === 'hostile' || att === 'unfriendly' ? ' tag-red' : att === 'friendly' || att === 'ally' ? ' tag-green' : ''}">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="tag tag-red">${labelOf(NPC_STATUS, status, '')}</span>` : ''}${occ ? `<span class="tag">${escapeHtml(occ)}</span>` : ''}</div>
             ${h.max > 0 ? `<div class="read-hp"><div class="hp-bar ${h.state}"><i style="width:${h.pct}%"></i><span>${h.hp}/${h.max} HP</span></div>${sp.length ? `<div class="read-sp">SP ${sp.join(' · ')}</div>` : ''}</div>` : (sp.length ? `<div class="read-sp">SP ${sp.join(' · ')}</div>` : '')}
-            ${d.sheetId ? `<div><a class="btn-outline f-open" href="${escapeHtml(withParam(getSheetUrl(), 'open', d.sheetId))}" target="_blank" rel="noopener">OPEN ${escapeHtml(String(sheetName).toUpperCase())}</a></div>` : ''}
+            ${d.sheetId ? `<div><a class="btn btn-grey f-open" href="${escapeHtml(withParam(getSheetUrl(), 'open', d.sheetId))}" target="_blank" rel="noopener">OPEN ${escapeHtml(String(sheetName).toUpperCase())}</a></div>` : ''}
           </div>
         </div>
         ${stats.length ? `${boxHtml('Stats', `<div class="stat-grid read-stats">${stats.map(s => `<div class="stat-cell"><span>${s}</span><b>${escapeHtml(st[s])}</b></div>`).join('')}</div>`)}` : ''}
-        ${skills.length ? `${boxHtml('Skills', `<div class="npc-chips">${skills.map(s => `<span class="chip chip-line">${escapeHtml(s.name)}${s.value != null && s.value !== '' ? ` <b>${escapeHtml(s.value)}</b>` : ''}</span>`).join('')}</div>`)}` : ''}
-        ${weapons.length ? `${boxHtml('Weapons', `<ul class="read-rows">${weapons.map(w => `<li><b>${escapeHtml(w.name)}</b>${[`ATK ${w.modes.length ? w.modes[0].atk : w.atk}`, w.dmg, w.rof ? `ROF ${w.rof}` : '', w.mag ? `MAG ${w.mag.split('/')[1]}` : '', w.loaded ? w.loaded : '', w.modes.length ? `AUTOFIRE ×${w.modes[1].mult}` : ''].filter(Boolean).map(c => `<span class="chip chip-line">${escapeHtml(c)}</span>`).join('')}${w.notes ? `<small>${escapeHtml(w.notes)}</small>` : ''}</li>`).join('')}</ul>`)}` : ''}
-        ${injuries.length ? `${boxHtml('Critical injuries', `<div class="npc-chips">${injuries.map(x => `<span class="chip chip-line">${escapeHtml(injuryName(x))}</span>`).join('')}</div>`)}` : ''}
+        ${skills.length ? `${boxHtml('Skills', `<div class="npc-chips">${skills.map(s => `<span class="tag">${escapeHtml(s.name)}${s.value != null && s.value !== '' ? ` <b>${escapeHtml(s.value)}</b>` : ''}</span>`).join('')}</div>`)}` : ''}
+        ${weapons.length ? `${boxHtml('Weapons', `<ul class="read-rows">${weapons.map(w => `<li><b>${escapeHtml(w.name)}</b>${[`ATK ${w.modes.length ? w.modes[0].atk : w.atk}`, w.dmg, w.rof ? `ROF ${w.rof}` : '', w.mag ? `MAG ${w.mag.split('/')[1]}` : '', w.loaded ? w.loaded : '', w.modes.length ? `AUTOFIRE ×${w.modes[1].mult}` : ''].filter(Boolean).map(c => `<span class="tag">${escapeHtml(c)}</span>`).join('')}${w.notes ? `<small>${escapeHtml(w.notes)}</small>` : ''}</li>`).join('')}</ul>`)}` : ''}
+        ${injuries.length ? `${boxHtml('Critical injuries', `<div class="npc-chips">${injuries.map(x => `<span class="tag">${escapeHtml(injuryName(x))}</span>`).join('')}</div>`)}` : ''}
         ${readBox('Notes', readText('Cyberware &amp; gear', d.gear) + readText('Notes for players', d.publicNotes) + readText('GM notes', d.notes))}
-        ${foundAt.length ? `${boxHtml('Found at', `<div class="npc-chips">${foundAt.map(l => `<button type="button" class="chip chip-btn" onclick="openItem('${escapeHtml(l.id)}')">${escapeHtml(String(l.data.name || '').trim() || 'Unnamed location')}</button>`).join('')}</div>`)}` : ''}
+        ${foundAt.length ? `${boxHtml('Found at', `<div class="npc-chips">${foundAt.map(l => `<button type="button" class="btn btn-grey chip-btn" onclick="openItem('${escapeHtml(l.id)}')">${escapeHtml(String(l.data.name || '').trim() || 'Unnamed location')}</button>`).join('')}</div>`)}` : ''}
         ${npcLinksFieldHtml(n)}`;
     }
     function locViewHtml(l) {
@@ -2616,10 +2617,10 @@
           <div class="read-head">
             <div class="read-name">${escapeHtml(String(d.name || '').trim() || 'Unnamed location')}</div>
             ${String(d.area || '').trim() ? `<div class="npc-sub">${escapeHtml(d.area)}</div>` : ''}
-            ${d.archId ? `<div><a class="btn-outline f-open" href="${escapeHtml(withParam(DEFAULT_NET_URL, 'open', d.archId))}" target="_blank" rel="noopener">OPEN ${escapeHtml(String(archName).toUpperCase())}</a></div>` : ''}
+            ${d.archId ? `<div><a class="btn btn-grey f-open" href="${escapeHtml(withParam(DEFAULT_NET_URL, 'open', d.archId))}" target="_blank" rel="noopener">OPEN ${escapeHtml(String(archName).toUpperCase())}</a></div>` : ''}
           </div>
         </div>
-        ${here.length ? `${boxHtml('NPCs here', `<div class="npc-chips">${here.map(n => `<button type="button" class="chip chip-btn" onclick="openItem('${escapeHtml(n.id)}')">${escapeHtml(String(n.data.name || '').trim() || 'Unnamed NPC')}</button>`).join('')}</div>`)}` : ''}
+        ${here.length ? `${boxHtml('NPCs here', `<div class="npc-chips">${here.map(n => `<button type="button" class="btn btn-grey chip-btn" onclick="openItem('${escapeHtml(n.id)}')">${escapeHtml(String(n.data.name || '').trim() || 'Unnamed NPC')}</button>`).join('')}</div>`)}` : ''}
         ${readBox('Notes', readText('Description', d.description) + readText('GM notes', d.notes))}`;
     }
     function renderItemBody() {
@@ -2697,7 +2698,7 @@
             <div class="f-field f-wide"><span class="f-label">Template</span>
               <div class="f-inline">
                 <select class="field-input" aria-label="Template" onchange="npcSetTemplate(this.value)">${tplOpts.map(([v, t]) => `<option value="${escapeHtml(v)}" ${(tpl ? tpl.id : '') === v ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select>
-                ${tpl ? `<button type="button" class="btn-outline f-open" onclick="npcSetTemplate('')">DETACH</button>` : ''}
+                ${tpl ? `<button type="button" class="btn btn-grey f-open" onclick="npcSetTemplate('')">DETACH</button>` : ''}
               </div>
             </div>
             ${selectHtml('Role', 'occupation', npcOccupation(d), [['', '—']].concat(NPC_OCCS.map(o => [o, o])))}
@@ -2708,7 +2709,7 @@
             <div class="f-field f-wide"><span class="f-label">Character sheet</span>
               <div class="f-inline">
                 <select class="field-input" data-f="sheetId" data-redraw="1">${sheetOpts.map(([v, t]) => `<option value="${escapeHtml(v)}" ${String(d.sheetId || '') === String(v) ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select>
-                ${d.sheetId ? `<a class="btn-outline f-open" href="${escapeHtml(withParam(getSheetUrl(), 'open', d.sheetId))}" target="_blank" rel="noopener">OPEN</a>` : ''}
+                ${d.sheetId ? `<a class="btn btn-grey f-open" href="${escapeHtml(withParam(getSheetUrl(), 'open', d.sheetId))}" target="_blank" rel="noopener">OPEN</a>` : ''}
               </div>
             </div>
             ${npcLinksFieldHtml(findItem(app.editingId))}
@@ -2722,7 +2723,7 @@
                 <input class="field-input text-center" type="number" inputmode="numeric" min="0" data-f="hp" data-num="1" value="${escapeHtml(d.hp ?? '')}" placeholder="${h.max || ''}" aria-label="Current HP" />
                 <span class="f-of">/</span>
                 <input class="field-input text-center" type="number" inputmode="numeric" min="0" data-f="hpMax" data-num="1" value="${escapeHtml(d.hpMax ?? '')}" aria-label="Max HP" />
-                <button type="button" class="btn-outline f-open" onclick="npcAutoHp()" title="10 + 5 × (BODY + WILL) ÷ 2, rounded up">AUTO</button>
+                <button type="button" class="btn btn-grey f-open" onclick="npcAutoHp()" title="10 + 5 × (BODY + WILL) ÷ 2, rounded up">AUTO</button>
                 ${back('hpMax', 'max HP')}
               </div>
             </div>
@@ -2732,7 +2733,7 @@
           ${h.max > 0 ? `<div class="f-readout">Seriously wounded below <b>${Math.ceil(h.max / 2)}</b> · Death save: under BODY <b>${numOr(st.BODY, 0)}</b>${npcDeathSavePenalty(d) ? `, penalty <b>+${npcDeathSavePenalty(d)}</b>` : ''}</div>` : ''}`)}
         ${boxHtml('Skills', `
           ${tpl ? followSkillsHtml(d, tpl) : skills.map((x, i) => skillRowHtml(skills, x, i, 'skills')).join('')}
-          <button type="button" class="btn-outline py-0.5 px-2 text-[11px]" onclick="itemAddRow('skills')">+ SKILL</button>`)}
+          <button type="button" class="btn btn-black" onclick="itemAddRow('skills')">+ SKILL</button>`)}
         ${boxHtml('Weapons', npcWeaponsHtml(weapons, tpl ? tplWeaponCount(findItem(app.editingId)) : 0))}
         ${boxHtml('Critical injuries', `
           ${(Array.isArray(d.injuries) ? d.injuries : []).map((x, i) => `<div class="f-row flex items-center gap-2">
@@ -2749,7 +2750,7 @@
             : fieldHtml('Cyberware &amp; gear', 'gear', d.gear, { type: 'textarea', rows: 2 })}
           ${fieldHtml('Notes for players', 'publicNotes', d.publicNotes, { type: 'textarea', rows: 3 })}
           ${fieldHtml('GM notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}`)}
-        ${foundAt.length ? boxHtml('Found at', `<div class="npc-chips">${foundAt.map(l => `<button type="button" class="chip chip-btn" onclick="openItem('${escapeHtml(l.id)}')">${escapeHtml(String(l.data.name || '').trim() || 'Unnamed location')}</button>`).join('')}</div>`) : ''}`;
+        ${foundAt.length ? boxHtml('Found at', `<div class="npc-chips">${foundAt.map(l => `<button type="button" class="btn btn-grey chip-btn" onclick="openItem('${escapeHtml(l.id)}')">${escapeHtml(String(l.data.name || '').trim() || 'Unnamed location')}</button>`).join('')}</div>`) : ''}`;
     }
     // ---- NPC cyberware and street drugs (catalog.js, as on the character sheet): names, and what changes their rolls ----
     const CW_CATEGORY_NAMES = { neural: 'Neuralware', cyberaudio: 'Cyberaudio', eye: 'Cybereyes', arm: 'Cyberarms', hand: 'Cyberhands', leg: 'Cyberlegs',
@@ -2863,7 +2864,7 @@
             <div class="f-field f-wide"><span class="f-label">NET architecture</span>
               <div class="f-inline">
                 <select class="field-input" data-f="archId" data-redraw="1">${archOpts.map(([v, t]) => `<option value="${escapeHtml(v)}" ${String(d.archId || '') === String(v) ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select>
-                ${d.archId ? `<a class="btn-outline f-open" href="${escapeHtml(withParam(DEFAULT_NET_URL, 'open', d.archId))}" target="_blank" rel="noopener">OPEN</a>` : ''}
+                ${d.archId ? `<a class="btn btn-grey f-open" href="${escapeHtml(withParam(DEFAULT_NET_URL, 'open', d.archId))}" target="_blank" rel="noopener">OPEN</a>` : ''}
               </div>
             </div>
           </div>
@@ -2889,7 +2890,7 @@
           <div class="f-field"><span class="f-label">Date</span>
             <div class="f-inline">
               <input class="field-input" type="text" data-f="date" value="${escapeHtml(d.date ?? '')}" placeholder="${escapeHtml(gigToday())}" />
-              ${status === 'completed' || status === 'failed' ? '' : `<button type="button" class="btn-red f-open" onclick="gigComplete(app.editingId)">&#10003; COMPLETE</button>`}
+              ${status === 'completed' || status === 'failed' ? '' : `<button type="button" class="btn btn-red f-open" onclick="gigComplete(app.editingId)">&#10003; COMPLETE</button>`}
             </div>
           </div>
         </div>
@@ -3096,7 +3097,7 @@
       const on = c.players_roll !== false;
       document.getElementById('settingsCampaignName').textContent = c.name;
       btn.textContent = on ? 'ON' : 'OFF'; btn.setAttribute('aria-pressed', String(on));
-      btn.classList.toggle('btn-red', on); btn.classList.toggle('btn-outline', !on);
+      btn.classList.toggle('btn-red', on); btn.classList.toggle('btn-grey', !on);
     }
     // players press ROLL for their own attacks and damage (on), or every roll happens at once (off)
     async function togglePlayersRoll() {
@@ -3114,7 +3115,7 @@
       if (st) c.tarotState = st;
       const s = c.tarotState || { on: true, left: 22, of: 22 };
       btn.textContent = s.on ? 'ON' : 'OFF'; btn.setAttribute('aria-pressed', String(!!s.on));
-      btn.classList.toggle('btn-red', !!s.on); btn.classList.toggle('btn-outline', !s.on);
+      btn.classList.toggle('btn-red', !!s.on); btn.classList.toggle('btn-grey', !s.on);
       document.getElementById('tarotDeck').textContent = `Deck · ${s.left} of ${s.of} left`;
       // the cards that have come up, in the order they were drawn
       const drawn = Array.isArray(s.drawn) ? s.drawn : [];
