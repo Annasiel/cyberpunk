@@ -72,36 +72,34 @@ function withScrollKept(el, render) {
   el.querySelectorAll('[data-scroll]').forEach(x => { if (x.dataset.scroll in at) x.scrollTop = at[x.dataset.scroll]; });
 }
 function shotsListHtml(list) {
-  return `<ul class="m-0 p-0 list-none h-[560px] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden flex flex-col gap-2" data-scroll="shots">${(list || []).map(shotItemHtml).join('')}</ul>`;
+  return `<ul class="ticket-list" data-scroll="shots">${(list || []).map(shotItemHtml).join('')}</ul>`;
 }
 // ---- A ticket in the ROLLS list ----
 // One card per roll: a title strip (who, and the weapon and anything that changed the roll), the roll against what it
 // had to beat with a flag for how it went, then one line for what it did. The full arithmetic is on the roll card.
-const TICKET_CUT = '[clip-path:polygon(0_0,calc(100%-10px)_0,100%_10px,100%_100%,10px_100%,0_calc(100%-10px))]';
-const TICKET_CUT_IN = '[clip-path:polygon(0_0,calc(100%-9.4px)_0,100%_9.4px,100%_100%,9.4px_100%,0_calc(100%-9.4px))]';
-const FLAG_TONE = { red: 'bg-netred-crimson text-white', grey: 'bg-gray-200 text-netred-ink', green: 'bg-netred-shared text-white' };
-const LINE_TONE = { red: 'text-netred-crimson', grey: 'text-netred-muted', green: 'text-netred-green' };
+const FLAG_TAG = { red: 'tag tag-red', grey: 'tag', green: 'tag tag-green' };
 // t: { names, detail, score, flag: [text, tone], line: [text, tone] }, pending: a red ticket, body: more under the line,
 // li: the list item's own attributes, click: the ticket opens the roll card
 function ticketHtml(t, { pending = false, body = '', li = '', click = false, dice = '', revealEnd = 0, id = '' } = {}) {
   // the flag and the line wait for the dice; the score says … for the roll until then
   const reveal = revealAt(revealEnd), scorePre = revealEnd > Date.now() ? String(t.score).replace(/^-?\d+/, '…') : null;
   t.plainNames = String(t.names).replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
-  const detail = t.detail ? `<span class="min-w-0 truncate text-[10px] font-black uppercase tracking-[.08em] text-[#d4d4d8]" title="${escapeHtml(t.detail)}">${escapeHtml(t.detail)}</span>` : '';
+  const detail = t.detail ? `<span class="ticket-detail" title="${escapeHtml(t.detail)}">${escapeHtml(t.detail)}</span>` : '';
   const scoreAt = scorePre != null && scorePre !== t.score ? revealAt(revealEnd, scorePre, t.score) : '';
-  return `<li${id ? ` data-ticket="${escapeHtml(id)}"` : ''} class="group list-none p-[1.5px] ${pending ? 'bg-netred-crimson' : 'bg-[#111] dark:bg-[#52525b]'} ${TICKET_CUT}${click ? ' cursor-pointer' : ''}"${li}>
-    <div class="bg-white ${TICKET_CUT_IN}${click ? ' group-hover:bg-netred-tint' : ''}">
-      <div class="flex items-center justify-between gap-2 px-2 py-[5px] ${pending ? 'bg-netred-crimson' : 'bg-netred-border'} text-white">
+  const tone = (t.line && t.line[1]) || 'grey';
+  return `<li${id ? ` data-ticket="${escapeHtml(id)}"` : ''} class="ticket${pending ? ' is-mine' : ''}${click ? ' is-clickable' : ''}"${li}>
+    <div class="ticket-body">
+      <div class="ticket-head">
         ${t.fullNames && t.fullNames !== t.plainNames
-          ? `<span class="shrink-0 max-w-[62%] truncate text-[11px] font-black uppercase tracking-[.08em]" title="${escapeHtml(t.fullNames)}"><span class="sr-only">${escapeHtml(t.fullNames)}</span><span aria-hidden="true">${t.names}</span></span>`
-          : `<span class="shrink-0 max-w-[62%] truncate text-[11px] font-black uppercase tracking-[.08em]">${t.names}</span>`}${detail}
+          ? `<span class="ticket-names" title="${escapeHtml(t.fullNames)}"><span class="sr-only">${escapeHtml(t.fullNames)}</span><span aria-hidden="true">${t.names}</span></span>`
+          : `<span class="ticket-names">${t.names}</span>`}${detail}
       </div>
-      <div class="flex items-center justify-between gap-2 px-2 py-[7px]">
-        <span class="min-w-0 text-[13px] font-black text-netred-ink"${scoreAt}>${scoreAt ? scorePre : t.score}</span>
-        ${t.flag ? `<span class="shrink-0 px-2 py-[3px] text-[11px] font-black uppercase tracking-[.08em] ${FLAG_TONE[t.flag[1]]}"${reveal}>${escapeHtml(t.flag[0])}</span>` : ''}
+      <div class="ticket-result">
+        <span class="ticket-score"${scoreAt}>${scoreAt ? scorePre : t.score}</span>
+        ${t.flag ? `<span class="${FLAG_TAG[t.flag[1]]}"${reveal}>${escapeHtml(t.flag[0])}</span>` : ''}
       </div>${dice}
-      ${(t.line && t.line[0]) || t.sp ? `<div class="flex items-start justify-between gap-2 px-2 ${dice ? 'pt-1.5 ' : ''}pb-[7px] text-[11px] font-black uppercase tracking-[.06em]"${reveal}>
-        <span class="min-w-0 ${LINE_TONE[(t.line && t.line[1]) || 'grey']}">${escapeHtml((t.line && t.line[0]) || '')}</span>${t.sp ? `<span class="shrink-0 text-netred-muted">${escapeHtml(t.sp)}</span>` : ''}</div>` : ''}${body}
+      ${(t.line && t.line[0]) || t.sp ? `<div class="ticket-line"${reveal}>
+        <span class="is-${tone}">${escapeHtml((t.line && t.line[0]) || '')}</span>${t.sp ? `<span class="ticket-sp">${escapeHtml(t.sp)}</span>` : ''}</div>` : ''}${body}
     </div>
   </li>`;
 }
@@ -156,7 +154,7 @@ function shotTicket(a) {
     score: '', flag: null, line: null
   };
   const vs = word => `${a.atkTotal ?? '—'} vs ${word}`;
-  const dim = '<span class="text-netred-muted">—</span>';
+  const dim = '<span class="ticket-dim">—</span>';
   if (a.status === 'reversed') {
     t.score = vs(`${defenceWord(a) === 'EVADE' ? 'Evade' : defenceWord(a) === 'DODGE' ? 'Dodge' : 'DV'} ${a.defTotal ?? '—'}`);
     t.flag = ['Reversed', 'grey']; t.line = [a.hit ? 'Was a hit' : 'Was a miss', 'grey'];
@@ -225,7 +223,6 @@ function motionReduced() {
 }
 const diceSeen = {};    // shot id -> parts that had dice when this page last saw it ('atk', 'def', 'dmg')
 const diceAnim = {};    // 'id:part' -> when its dice started rolling
-const luckPass = {};    // shot id -> when Luck tipped it over
 const DIE_ROLL = 520, DIE_STEP = 560, DIE_SPREAD = 240, DIE_SPREAD_MAX = 1200;
 // damage dice land one after another, 240ms apart, but a big pool still lands within about 1.2s of the first
 const dieSpread = n => n > 1 ? Math.min(DIE_SPREAD, Math.round(DIE_SPREAD_MAX / (n - 1))) : DIE_SPREAD;
@@ -360,22 +357,19 @@ function shotFx(id) {
 // one die's markup, as it is right now, so a redraw mid-roll changes nothing: not up yet (invisible), in the air (the plain
 // colour and any face, tumbling: a 10 doesn't show red early), or down (its own look). The ticker moves it along.
 function dieLook(f) {
-  return f.sides === 6
-    ? (f.face === 6 ? 'bg-netred-crimson text-white border-netred-crimson' : 'bg-white text-netred-ink border-netred-ink dark:border-[#e9e9ec]')
-    : f.first && f.face === 10 ? 'bg-netred-crimson text-white border-netred-crimson'
-    : f.first && f.face === 1 ? 'bg-gray-200 text-netred-muted border-transparent' : 'bg-netred-border text-white border-transparent';
+  if (f.sides === 6) return f.face === 6 ? 'is-max' : '';
+  return f.first && f.face === 10 ? 'is-max' : f.first && f.face === 1 ? 'is-fumble' : '';
 }
-const DIE_AIR = { 6: 'bg-white text-netred-ink border-netred-ink dark:border-[#e9e9ec]', 10: 'bg-netred-border text-white border-transparent' };
 function dieHtml(f, part, i, start, small) {
-  const size = small ? 'w-6 h-6 text-[12px]' : 'w-[30px] h-[30px] text-[15px]', base = `inline-flex shrink-0 items-center justify-center ${size} box-border border-[1.5px] border-solid font-black`;
-  const sign = f.sign ? `<span class="${small ? 'text-[11px]' : 'text-[13px]'} font-black">${f.sign}</span>` : '';
+  const base = `die${f.sides === 6 ? ' is-d6' : ''}${small ? ' is-small' : ''}`, look = dieLook(f);
+  const sign = f.sign ? `<span class="die-sign">${f.sign}</span>` : '';
   const now = Date.now(), from = part === 'dmg' ? start : start + i * DIE_STEP, until = part === 'dmg' ? start + DIE_ROLL + i * (f.spread || DIE_SPREAD) : from + DIE_ROLL;
   const glow = f.glow && now < f.glow ? ` data-glow-until="${f.glow}"` : '';
   if (glow) startDiceTicker();
-  if (!start || now >= until) return `${sign}<span class="${base} ${dieLook(f)}${glow ? ' motion-safe:animate-tarot-six' : ''}"${glow}>${f.face}</span>`;
+  if (!start || now >= until) return `${sign}<span class="${base}${look ? ` ${look}` : ''}${glow ? ' is-glowing' : ''}"${glow}>${f.face}</span>`;
   const up = now >= from, face = 1 + Math.floor(Math.random() * f.sides);
   startDiceTicker();   // drawn in the air: the ticker lands it (it stops when there's nothing on screen to move)
-  return `${sign}<span class="${base} ${DIE_AIR[f.sides]}${up ? ' motion-safe:animate-die-tumble' : ' invisible'}" data-roll-from="${from}" data-roll-until="${until}" data-face="${f.face}" data-sides="${f.sides}" data-look="${dieLook(f)}" data-air="${DIE_AIR[f.sides]}"${glow}>${face}</span>`;
+  return `${sign}<span class="${base}${up ? '' : ' is-waiting'}" data-roll-from="${from}" data-roll-until="${until}" data-face="${f.face}" data-sides="${f.sides}" data-look="${look}"${glow}>${face}</span>`;
 }
 // something that waits for the dice: hidden until they're down (pre: what it says until then, final: what it says after)
 function revealAt(end, pre, finalHtml) {
@@ -398,14 +392,13 @@ function diceRowHtml(a, part) {
   const label = part === 'res' ? `${a.resist.skill} ${a.resist.base}` : part === 'dmg' ? (a.targetKind === 'cover' ? 'Damage to cover' : 'Damage')
     : part === 'def' ? `${a.grapple ? 'Theirs' : a.melee ? 'Evade' : 'Dodge'} ${(a.defTotal ?? 0) - (Number(d.total) || 0) - (a.defLuck || 0)}`
     : `${a.grapple ? 'Brawling' : a.targetKind === 'move' ? 'Martial arts' : 'Attack'} ${a.atk}`;
-  const pass = luckPass[a.id] && Date.now() - luckPass[a.id] < 900 && luck ? ' motion-safe:animate-luck-pass' : '';
-  return `<div class="flex flex-wrap items-center gap-1.5 px-2 py-1.5 border-0 border-t border-solid ${part === 'dmg' ? 'border-gray-300' : 'border-netred-border'}${pass}">
-      <span class="text-[10px] font-black uppercase tracking-[.08em] text-netred-muted">${escapeHtml(label)}</span>
+  return `<div class="dice-row">
+      <span class="dice-label">${escapeHtml(label)}</span>
       ${faces.map((f, i) => dieHtml(f, part, i, start)).join('')}
-      ${luck ? `<span class="text-[10px] font-black uppercase tracking-[.06em] bg-netred-crimson text-white px-1.5 py-[3px]${pass ? ' motion-safe:animate-die-rise' : ''}">+${luck} Luck</span>` : ''}
-      ${part === 'dmg' && a.crit ? `<span class="shrink-0 text-[11px] font-black bg-netred-crimson text-white px-1.5 py-[3px]"${revealAttrs(a.id)}>+5</span>` : ''}
-      ${chip ? `<span class="shrink-0 text-[11px] font-black bg-netred-crimson text-white px-1.5 py-[3px]"${revealAttrs(a.id)}>${chip}</span>` : ''}
-      <span class="ml-auto shrink-0 whitespace-nowrap text-[13px] font-black text-netred-ink"${revealAttrs(a.id, '= …', `= ${total ?? '—'}`)}>${revealText(diceEnd(a.id), '= …', `= ${total ?? '—'}`)}</span>
+      ${luck ? `<span class="tag tag-red">+${luck} Luck</span>` : ''}
+      ${part === 'dmg' && a.crit ? `<span class="tag tag-red"${revealAttrs(a.id)}>+5</span>` : ''}
+      ${chip ? `<span class="tag tag-red"${revealAttrs(a.id)}>${chip}</span>` : ''}
+      <span class="dice-total"${revealAttrs(a.id, '= …', `= ${total ?? '—'}`)}>${revealText(diceEnd(a.id), '= …', `= ${total ?? '—'}`)}</span>
     </div>${part === 'dmg' && a.tarot ? tarotStripHtml(a) : ''}`;
 }
 // ---- Night City Tarot ----
@@ -413,8 +406,8 @@ function diceRowHtml(a, part) {
 // The Star can hit the same one again when there's no one else)
 function tarotSendHtml(a) {
   const id = escapeHtml(a.id), on = !!(app.aim && app.aim.tarot === a.id), off = app.rollBusy || app.cached ? ' disabled' : '';
-  const b = (cls, how, label, pressed) => `<button type="button" class="${cls} w-full" data-act="tarot-${how}" onclick="event.stopPropagation(); tarotSend('${id}', '${how}')" onkeydown="event.stopPropagation()"${pressed != null ? ` aria-pressed="${pressed}"` : ''}${off}>${label}</button>`;
-  return `<div class="px-2 pt-2 pb-2 grid grid-cols-2 gap-1.5"${revealAttrs(a.id)}>${a.tarotSend === 'wheel'
+  const b = (cls, how, label, pressed) => `<button type="button" class="${cls}" data-act="tarot-${how}" onclick="event.stopPropagation(); tarotSend('${id}', '${how}')" onkeydown="event.stopPropagation()"${pressed != null ? ` aria-pressed="${pressed}"` : ''}${off}>${label}</button>`;
+  return `<div class="ticket-actions"${revealAttrs(a.id)}>${a.tarotSend === 'wheel'
     ? b('btn btn-red', 'random', 'RANDOM TARGET') + b('btn btn-grey', 'pick', on ? 'CANCEL' : 'PICK TARGET', on)
     : b('btn btn-red', 'pick', on ? 'CANCEL' : 'SECOND TARGET', on) + b('btn btn-grey', 'same', 'SAME ONE AGAIN')}</div>`;
 }
@@ -448,9 +441,9 @@ function tarotChip(a) {
 // the strip under the damage: numeral, TAROT · name, what it does
 function tarotStripHtml(a) {
   const c = a.tarot;
-  return `<div class="flex items-start gap-2 px-2 py-1.5 bg-[#111] text-white"${revealAttrs(a.id)}>
-      <span class="inline-flex shrink-0 items-center justify-center min-w-[22px] h-[30px] px-0.5 box-border border-[1.5px] border-solid border-netred-crimson text-[10px] font-black text-[#ff4d52]">${escapeHtml(c.num)}</span>
-      <span class="flex min-w-0 flex-col"><span class="text-[11px] font-black uppercase tracking-[.08em]">Tarot · ${escapeHtml(c.name)}</span><span class="text-[10px] text-[#d4d4d8]">${escapeHtml(c.text)}</span></span>
+  return `<div class="tarot-strip"${revealAttrs(a.id)}>
+      <span class="tarot-num">${escapeHtml(c.num)}</span>
+      <span class="tarot-words"><b>Tarot · ${escapeHtml(c.name)}</b><span>${escapeHtml(c.text)}</span></span>
     </div>`;
 }
 // each card's symbol (110 × 110, drawn in red lines): our own, not the printed deck's art
@@ -534,24 +527,25 @@ function startDiceTicker() {
       const from = Number(el.dataset.rollFrom), until = Number(el.dataset.rollUntil);
       if (now < from) { busy = true; return; }
       if (now < until) {
-        el.classList.remove('invisible'); el.classList.add('motion-safe:animate-die-tumble');
+        el.classList.remove('is-waiting');
         el.textContent = String(1 + Math.floor(Math.random() * (Number(el.dataset.sides) || 10)));
         busy = true; return;
       }
       // down: its face and its own look, with a little bounce
       el.textContent = el.dataset.face;
-      el.classList.remove('invisible', 'motion-safe:animate-die-tumble', ...String(el.dataset.air).split(' '));
-      el.classList.add(...String(el.dataset.look).split(' '), el.dataset.glowUntil ? 'motion-safe:animate-tarot-six' : 'motion-safe:animate-die-land');
-      ['rollFrom', 'rollUntil', 'face', 'sides', 'look', 'air'].forEach(k => delete el.dataset[k]);
+      el.classList.remove('is-waiting');
+      if (el.dataset.look) el.classList.add(el.dataset.look);
+      if (el.dataset.glowUntil) el.classList.add('is-glowing');
+      ['rollFrom', 'rollUntil', 'face', 'sides', 'look'].forEach(k => delete el.dataset[k]);
     });
     document.querySelectorAll('[data-glow-until]:not([data-roll-until])').forEach(el => {   // a card's 6s stop glowing as it settles
       if (now < Number(el.dataset.glowUntil)) { busy = true; return; }
-      el.classList.remove('motion-safe:animate-tarot-six'); delete el.dataset.glowUntil;
+      el.classList.remove('is-glowing'); delete el.dataset.glowUntil;
     });
     document.querySelectorAll('[data-reveal-at]').forEach(el => {
       if (now < Number(el.dataset.revealAt)) { busy = true; return; }
       if (el.dataset.final != null) el.innerHTML = el.dataset.final;   // our own markup, escaped when it was drawn
-      el.classList.add('motion-safe:animate-die-stamp');
+      el.classList.add('is-stamped');
       ['revealAt', 'final', 'hide'].forEach(k => delete el.dataset[k]);
     });
     if (!busy) { clearInterval(diceTicker); diceTicker = null; }
@@ -627,12 +621,11 @@ function luckShort(a) {
 }
 function luckOfferHtml(a, s) {
   const k = `${a.id}:${s.side}`, n = Math.min(s.have, Math.max(s.n, luckPick[k] || s.n)), off = app.luckBusy || app.cached ? ' disabled' : '';
-  const tick = 'w-8 border-0 bg-netred-ember text-white text-[15px] font-black cursor-pointer hover:bg-netred-crimson disabled:opacity-[.45] disabled:cursor-not-allowed disabled:hover:bg-netred-ember';
-  return `<div class="flex items-center gap-1.5 px-2 py-1.5 bg-netred-tint border-0 border-t border-solid border-gray-300"${revealAttrs(a.id)}>
-      <span class="flex-1 text-[11px] font-black uppercase tracking-[.06em] text-netred-crimson">Short by ${s.n}</span>
-      <button type="button" class="${tick}" data-act="luck-down" aria-label="Less Luck" onclick="pickTicketLuck('${escapeHtml(a.id)}', '${s.side}', -1)"${n <= s.n || off ? ' disabled' : ''}>−</button>
-      <span class="w-7 text-center text-[15px] font-black text-netred-ink" aria-live="polite">${n}</span>
-      <button type="button" class="${tick}" data-act="luck-up" aria-label="More Luck" onclick="pickTicketLuck('${escapeHtml(a.id)}', '${s.side}', 1)"${n >= s.have || off ? ' disabled' : ''}>+</button>
+  return `<div class="ticket-luck"${revealAttrs(a.id)}>
+      <span class="ticket-short">Short by ${s.n}</span>
+      <button type="button" class="step" data-act="luck-down" aria-label="Less Luck" onclick="pickTicketLuck('${escapeHtml(a.id)}', '${s.side}', -1)"${n <= s.n || off ? ' disabled' : ''}>−</button>
+      <output aria-live="polite">${n}</output>
+      <button type="button" class="step" data-act="luck-up" aria-label="More Luck" onclick="pickTicketLuck('${escapeHtml(a.id)}', '${s.side}', 1)"${n >= s.have || off ? ' disabled' : ''}>+</button>
       <button type="button" class="btn btn-red" data-act="luck-spend" onclick="spendTicketLuck('${escapeHtml(a.id)}', '${s.side}')"${off}>SPEND LUCK</button>
     </div>`;
 }
@@ -649,10 +642,8 @@ async function spendTicketLuck(id, side) {
   catch (e) { error = { message: String(e?.message || e) }; }
   app.luckBusy = false;
   if (error) { syncShotTicket(id); showToast(errText(error), true); return; }
-  const b = data && data.attack ? data.attack : a, wasHit = !!a.hit;
+  const b = data && data.attack ? data.attack : a;
   Object.assign(a, b);
-  // it went the viewer's way: the dice row flashes and the new total stamps in
-  if ((side === 'atk' && !wasHit && a.hit) || (side === 'def' && wasHit && !a.hit)) luckPass[id] = Date.now();
   delete luckPick[`${id}:${side}`];
   noteDice(a, true);
   syncShotTicket(id);
@@ -663,21 +654,21 @@ async function spendTicketLuck(id, side) {
 function rollButtonsHtml(a) {
   const off = app.rollShotBusy || app.cached ? ' disabled' : '';
   if (a.tarotSend && rollHost && rollHost.gm) return tarotSendHtml(a);
-  if (a.myRoll) return `<div class="px-2 pb-2"${revealAttrs(a.id)}><button type="button" class="btn btn-red w-full" data-act="roll" onclick="rollShot('${escapeHtml(a.id)}')"${off}>${a.status === 'damage' ? `ROLL DAMAGE${a.dmg ? ` · ${escapeHtml(String(a.dmg).toUpperCase())}` : ''}` : 'ROLL ATTACK'}</button></div>`;
+  if (a.myRoll) return `<div class="ticket-actions"${revealAttrs(a.id)}><button type="button" class="btn btn-red" data-act="roll" onclick="rollShot('${escapeHtml(a.id)}')"${off}>${a.status === 'damage' ? `ROLL DAMAGE${a.dmg ? ` · ${escapeHtml(String(a.dmg).toUpperCase())}` : ''}` : 'ROLL ATTACK'}</button></div>`;
   // a defence waiting on a player: the GM can answer it for them (Evasion against melee, DODGE or TAKE DV against a shot)
   if (a.defendForThem) {
-    const b = 'w-full', id = escapeHtml(a.id);
-    if (a.melee || !a.canDodge) return `<div class="px-2 pb-2"${revealAttrs(a.id)}><button type="button" class="btn btn-grey ${b}" data-act="evade" onclick="evadeForThem('${id}', '${a.melee ? 'dodge' : 'dv'}')"${off}>ROLL FOR THEM</button></div>`;
-    return `<div class="grid grid-cols-2 gap-1.5 px-2 pb-2"${revealAttrs(a.id)}>
-      <button type="button" class="btn btn-red ${b}" data-act="dodge" onclick="evadeForThem('${id}', 'dodge')"${off}>DODGE</button>
-      <button type="button" class="btn btn-grey ${b}" data-act="dv" onclick="evadeForThem('${id}', 'dv')"${off}>${a.area === 'blast' ? 'TAKE IT' : `TAKE DV${a.dv != null ? ` ${a.dv}` : ''}`}</button>
+    const id = escapeHtml(a.id);
+    if (a.melee || !a.canDodge) return `<div class="ticket-actions"${revealAttrs(a.id)}><button type="button" class="btn btn-grey" data-act="evade" onclick="evadeForThem('${id}', '${a.melee ? 'dodge' : 'dv'}')"${off}>ROLL FOR THEM</button></div>`;
+    return `<div class="ticket-actions"${revealAttrs(a.id)}>
+      <button type="button" class="btn btn-red" data-act="dodge" onclick="evadeForThem('${id}', 'dodge')"${off}>DODGE</button>
+      <button type="button" class="btn btn-grey" data-act="dv" onclick="evadeForThem('${id}', 'dv')"${off}>${a.area === 'blast' ? 'TAKE IT' : `TAKE DV${a.dv != null ? ` ${a.dv}` : ''}`}</button>
     </div>`;
   }
-  if (a.forThem) return `<div class="px-2 pb-2"${revealAttrs(a.id)}><button type="button" class="btn btn-grey w-full" data-act="roll" onclick="rollShot('${escapeHtml(a.id)}')"${off}>ROLL FOR THEM</button></div>`;
+  if (a.forThem) return `<div class="ticket-actions"${revealAttrs(a.id)}><button type="button" class="btn btn-grey" data-act="roll" onclick="rollShot('${escapeHtml(a.id)}')"${off}>ROLL FOR THEM</button></div>`;
   // a resist to roll: the target's own button (like DODGE), or the GM's for them
   if (a.status === 'resist' && (a.myResist || a.resistForThem)) {
     const mine = a.myResist, skill = String((a.resist && a.resist.skill) || 'Resist').toUpperCase();
-    return `<div class="px-2 pb-2"${revealAttrs(a.id)}><button type="button" class="${mine ? 'btn btn-red' : 'btn btn-grey'} w-full" data-act="resist" onclick="resistShot('${escapeHtml(a.id)}')"${off}>${mine ? `ROLL ${escapeHtml(skill)}` : 'ROLL FOR THEM'}</button></div>`;
+    return `<div class="ticket-actions"${revealAttrs(a.id)}><button type="button" class="${mine ? 'btn btn-red' : 'btn btn-grey'}" data-act="resist" onclick="resistShot('${escapeHtml(a.id)}')"${off}>${mine ? `ROLL ${escapeHtml(skill)}` : 'ROLL FOR THEM'}</button></div>`;
   }
   return '';
 }
@@ -768,23 +759,22 @@ function defendOptions(a) {
 }
 function defendHtml(a) {
   const o = defendOptions(a), off = app.defendBusy || app.cached ? ' disabled' : '';
-  const btn = 'w-full';
   // a shield switch: a standard toggle, red when on
-  const toggle = (id, on, label, fn) => `<button type="button" id="${id}" class="btn ${on ? 'btn btn-red' : 'btn-grey'} ${btn}" aria-pressed="${on}" onclick="${fn}()"${off}>${escapeHtml(label)}</button>`;
+  const toggle = (id, on, label, fn) => `<button type="button" id="${id}" class="btn ${on ? 'btn-red' : 'btn-grey'}" aria-pressed="${on}" onclick="${fn}()"${off}>${escapeHtml(label)}</button>`;
   if (o.twoWays) {
-    return `<div class="flex flex-col gap-1.5 px-2 pb-2">
+    return `<div class="ticket-actions is-stacked">
       ${o.shieldHp > 0 ? toggle('defendShield', defendShield, `${defendShield ? 'Blocking with shield' : 'Use shield'} · ${o.shieldHp} HP`, 'toggleDefendShield') : ''}
       ${o.human ? toggle('defendHuman', defendHuman, `${defendHuman ? 'Shielding with' : 'Use'} ${o.human}${defendHuman ? '' : ' as shield'}`, 'toggleDefendHuman') : ''}
-      <div class="grid grid-cols-2 gap-1.5">
-        <button type="button" id="defendDodge" class="btn btn-red ${btn}" onclick="answerShot('dodge')"${off || (defendHuman ? ' disabled' : '')}>DODGE</button>
-        <button type="button" id="defendDv" class="btn btn-grey ${btn}" onclick="answerShot('dv')"${off}>${a.area === 'blast' ? 'TAKE IT' : `TAKE DV${a.dv != null ? ` ${a.dv}` : ''}`}</button>
+      <div class="ticket-actions">
+        <button type="button" id="defendDodge" class="btn btn-red" onclick="answerShot('dodge')"${off || (defendHuman ? ' disabled' : '')}>DODGE</button>
+        <button type="button" id="defendDv" class="btn btn-grey" onclick="answerShot('dv')"${off}>${a.area === 'blast' ? 'TAKE IT' : `TAKE DV${a.dv != null ? ` ${a.dv}` : ''}`}</button>
       </div>
     </div>`;
   }
-  const pick = [o.shieldHp > 0 ? `<button type="button" id="defendShield" class="btn btn-red ${btn}" onclick="answerShot('', { shield: true })" aria-label="Block with your shield (${o.shieldHp} HP)"${off}>BLOCK</button>` : '',
-    o.human ? `<button type="button" id="defendHuman" class="btn btn-red ${btn}" onclick="answerShot('', { human: true })"${off}>USE ${escapeHtml(o.human.toUpperCase())}</button>` : '',
-    `<button type="button" id="defendNone" class="${a.melee && !o.shieldHp && !o.human ? 'btn btn-red' : 'btn btn-grey'}  ${btn}" onclick="answerShot('', {})"${off}>${a.melee && !o.shieldHp && !o.human ? 'ROLL EVASION' : 'NO SHIELD'}</button>`].filter(Boolean);
-  return `<div class="grid ${pick.length > 2 ? 'grid-cols-3' : 'grid-cols-2'} gap-1.5 px-2 pb-2">${pick.join('')}</div>`;
+  const pick = [o.shieldHp > 0 ? `<button type="button" id="defendShield" class="btn btn-red" onclick="answerShot('', { shield: true })" aria-label="Block with your shield (${o.shieldHp} HP)"${off}>BLOCK</button>` : '',
+    o.human ? `<button type="button" id="defendHuman" class="btn btn-red" onclick="answerShot('', { human: true })"${off}>USE ${escapeHtml(o.human.toUpperCase())}</button>` : '',
+    `<button type="button" id="defendNone" class="${a.melee && !o.shieldHp && !o.human ? 'btn btn-red' : 'btn btn-grey'} " onclick="answerShot('', {})"${off}>${a.melee && !o.shieldHp && !o.human ? 'ROLL EVASION' : 'NO SHIELD'}</button>`].filter(Boolean);
+  return `<div class="ticket-actions">${pick.join('')}</div>`;
 }
 // redraw just the ticket being answered (a switch flipped, or busy)
 function syncDefendShield() {
@@ -2077,10 +2067,10 @@ function rollItemHtml(r) {
   if (r.kind === 'burn') return ticketHtml({ names: tName(r.name), fullNames: r.name, detail: `${FIRE_WORDS[r.detail] || 'Mildly'} on fire`, score: 'Burns at the start of their turn', flag: [`−${r.roll} HP`, 'red'], line: [r.target != null ? `${r.target} HP left` : '', 'grey'] }, del);
   if (r.kind === 'fire_out') return ticketHtml({ names: tName(r.name), fullNames: r.name, detail: 'On fire', score: 'Fire out', flag: ['Put out', 'grey'] }, del);
   const start = diceAnim[`roll:${r.id}`] || 0, end = looseEnd(start, 1), score = `${r.roll + (r.penalty || 0)} vs BODY ${r.target}`;
-  const dice = `<div class="flex items-center gap-1.5 px-2 py-1.5 border-0 border-t border-solid border-netred-border">
-      <span class="text-[10px] font-black uppercase tracking-[.08em] text-netred-muted">D10${r.penalty ? ` + ${r.penalty} penalty` : ''}</span>
+  const dice = `<div class="dice-row">
+      <span class="dice-label">D10${r.penalty ? ` + ${r.penalty} penalty` : ''}</span>
       ${dieHtml({ face: r.roll, sign: '', sides: 10, first: false }, 'atk', 0, start)}
-      <span class="ml-auto text-[13px] font-black text-netred-ink"${revealAt(end, '= …', `= ${r.roll + (r.penalty || 0)}`)}>${revealText(end, '= …', `= ${r.roll + (r.penalty || 0)}`)}</span>
+      <span class="dice-total"${revealAt(end, '= …', `= ${r.roll + (r.penalty || 0)}`)}>${revealText(end, '= …', `= ${r.roll + (r.penalty || 0)}`)}</span>
     </div>`;
   return ticketHtml({ names: tName(r.name), fullNames: r.name, detail: 'Death save', score,
     flag: r.success ? ['Survives', 'green'] : ['Dies', 'red'], line: [r.roll === 10 ? 'A 10 always fails' : '', 'grey'] },
@@ -2111,7 +2101,7 @@ function rollsListHtml(shots, rolls) {
   // the one this viewer answers comes first, even from another live map
   if (defending) { const i = items.findIndex(x => x.shot && x.shot.id === defending.id); items.unshift(i >= 0 ? items.splice(i, 1)[0] : { shot: defending }); }
   if (!items.length) return '<p class="empty-note">None yet.</p>';
-  return `<ul class="m-0 p-0 list-none h-[560px] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden flex flex-col gap-2" data-scroll="rolls">${items.map(x => x.shot ? shotItemHtml(x.shot) : rollItemHtml(x.roll)).join('')}</ul>`;
+  return `<ul class="ticket-list" data-scroll="rolls">${items.map(x => x.shot ? shotItemHtml(x.shot) : rollItemHtml(x.roll)).join('')}</ul>`;
 }
 
 async function mapBurning(tokenId, action) {

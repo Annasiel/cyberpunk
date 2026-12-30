@@ -1,0 +1,73 @@
+/* The ROLLS ticker (js/battlemap.js), shared by the Player and GM Portals. Flags use .tag, buttons use .btn. */
+
+.ticket-list { box-sizing: border-box; display: flex; flex-direction: column; gap: var(--s2); height: 560px; margin: 0; padding: 0; overflow-y: auto; list-style: none; scrollbar-width: none; }
+.ticket-list::-webkit-scrollbar { display: none; }
+
+/* one roll: a cut-cornered card, its outline drawn by the padding */
+.ticket { --cut: 10px; box-sizing: border-box; list-style: none; padding: 1.5px; background: var(--edge); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); }
+.ticket-body { --cut: 9.4px; background: var(--panel); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); }
+.ticket.is-mine { background: var(--red); }
+.ticket.is-clickable { cursor: pointer; }
+.ticket.is-clickable:hover .ticket-body { background: var(--highlight); }
+
+/* who, and what changed the roll */
+.ticket-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); padding: 5px var(--s2); background: var(--bar); color: #fff; font-size: var(--t-label); font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
+.ticket.is-mine .ticket-head { background: var(--red); }
+.ticket-names, .ticket-detail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ticket-names { flex-shrink: 0; max-width: 62%; }
+.ticket .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ticket-detail { min-width: 0; color: #d4d4d8; }
+
+/* the roll, and how it went */
+.ticket-result { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); padding: 7px var(--s2); }
+.ticket-score { min-width: 0; color: var(--text); font-size: var(--t-body); font-weight: 900; }
+.ticket-dim { color: var(--muted); }
+.ticket-result .tag { flex-shrink: 0; }
+
+/* what it did */
+.ticket-line { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s2); padding: 0 var(--s2) 7px; color: var(--muted); font-size: var(--t-label); font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; }
+.dice-row + .ticket-line, .tarot-strip + .ticket-line { padding-top: 6px; }
+.ticket-line > span { min-width: 0; }
+.ticket-line .is-red { color: var(--red-text); }
+.ticket-line .is-green { color: var(--green-text); }
+.ticket-line .ticket-sp { flex-shrink: 0; color: var(--muted); }
+
+/* ROLL, DODGE / TAKE DV and the shield choices: they share the width */
+.ticket-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; padding: 0 var(--s2) var(--s2); }
+.ticket-actions.is-stacked { grid-auto-flow: row; }
+.ticket-actions.is-stacked > .ticket-actions { padding: 0; }
+
+/* Luck, when the roll fell short */
+.ticket-luck { display: flex; align-items: center; gap: 6px; padding: 6px var(--s2); border-top: 1px solid var(--divider); background: var(--highlight); }
+.ticket-short { flex: 1; color: var(--red-text); font-size: var(--t-label); font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; }
+.ticket-luck output { width: 28px; color: var(--text); font-size: var(--t-head); font-weight: 900; text-align: center; }
+.step { align-self: stretch; width: 32px; padding: 0; border: 0; background: var(--red-hover); color: #fff; font: 900 var(--t-head) / 1 "Courier New", Courier, monospace; cursor: pointer; }
+.step:hover:not(:disabled) { background: var(--red); }
+.step:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* the dice */
+.dice-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px var(--s2); border-top: 1px solid var(--divider); }
+.dice-label { color: var(--muted); font-size: var(--t-label); font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
+.dice-total { margin-left: auto; flex-shrink: 0; color: var(--text); font-size: var(--t-body); font-weight: 900; white-space: nowrap; }
+.die-sign { color: var(--text); font-size: var(--t-body); font-weight: 900; }
+.die { box-sizing: border-box; display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 30px; height: 30px; border: 1.5px solid transparent; background: var(--bar); color: #fff; font-size: var(--t-head); font-weight: 900; }
+.die.is-small { width: 24px; height: 24px; font-size: var(--t-body); }
+.die.is-d6 { border-color: var(--text); background: var(--panel); color: var(--text); }
+.die.is-max { border-color: var(--red); background: var(--red); color: #fff; }
+.die.is-fumble { background: var(--fill); color: var(--muted); }
+
+/* Night City Tarot, under the damage */
+.tarot-strip { display: flex; align-items: flex-start; gap: var(--s2); padding: 6px var(--s2); background: var(--black); color: #fff; }
+.tarot-num { box-sizing: border-box; display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; min-width: 22px; height: 30px; padding: 0 2px; border: 1.5px solid var(--red); color: #ff4d52; font-size: var(--t-label); font-weight: 900; }
+.tarot-words { display: flex; flex-direction: column; min-width: 0; font-size: var(--t-label); }
+.tarot-words b { font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
+.tarot-words span { color: #d4d4d8; }
+
+/* waiting for the dice */
+.die.is-waiting, [data-hide] { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .is-stamped { animation: stamp-in 120ms linear forwards; }
+  .die.is-glowing { animation: die-glow 500ms ease-out forwards; }
+}
+@keyframes stamp-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes die-glow { to { transform: translateY(-1px) scale(1.03); box-shadow: 0 6px 14px -4px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(178, 0, 0, 0.5); } }
