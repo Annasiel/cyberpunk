@@ -17,6 +17,24 @@ body {
 
 h1, h2, h3, p { margin: 0; font-size: inherit; }
 
+/* the centred column every page sits in */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: var(--s4);
+}
+@media (max-width: 639px) { .page { padding: var(--s2); } }
+
+/* small explanation or status text */
+.note { color: var(--muted); font-size: var(--t-label); font-weight: 700; }
+.note b { color: var(--text); }
+.msg { color: var(--red-text); font-size: var(--t-label); font-weight: 700; }
+.msg.ok { color: var(--green-text); }
+.msg:empty { display: none; }
+
 /* the hidden attribute always wins over a class that sets display */
 :root [hidden] { display: none; }
 

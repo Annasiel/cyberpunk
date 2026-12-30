@@ -1,0 +1,47 @@
+/* The small square × and icon buttons. */
+
+/* ---------- the square × on a card or picture ---------- */
+.card-x {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--red);
+  color: #fff;
+  font: 700 var(--t-label) / 1 "Courier New", Courier, monospace;
+  cursor: pointer;
+}
+.card-x:hover { background: #000; }
+.card-x:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.card-x.hidden { display: none; }
+/* icon buttons are the same square: black when off, red when on */
+.card-ico { background: #111; }
+.card-ico:hover { background: var(--red-hover); }
+.card-ico.is-on { background: var(--red); }
+.card-ico.is-on:hover { background: #000; }
+.card-x svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; }
+/* same look, easier to tap */
+@media (pointer: coarse) { .card-x::after { content: ""; position: absolute; inset: -10px; } }
+
+/* ---------- the plain × that removes a row from a list ---------- */
+.btn-remove-x {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--control);
+  height: var(--control);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 900 var(--t-head) / 1 "Courier New", Courier, monospace;
+  cursor: pointer;
+}
+.btn-remove-x:hover { color: var(--red-text); }

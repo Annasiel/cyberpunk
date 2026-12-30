@@ -17,7 +17,36 @@
   text-transform: uppercase;
 }
 
+.panel-title { display: flex; align-items: center; gap: 6px; }
 .panel-actions { display: flex; align-items: center; gap: var(--s2); }
+.panel-body { padding: var(--s3); }
+
+/* a panel whose body opens and closes */
+.panel-bar.collapsible { cursor: pointer; user-select: none; }
+.panel-bar.collapsible:hover { background: var(--red-hover); }
+.collapse-icon { font-size: var(--t-label); transition: transform 0.15s; }
+.is-collapsed .collapse-icon { transform: rotate(-90deg); }
+.is-collapsed > .panel-body { display: none; }
+
+/* ---------- box inside a panel: black title bar ---------- */
+.subpanel { min-width: 0; background: var(--panel); border: 2px solid var(--edge); }
+.subpanel-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 40px;
+  padding: var(--s1) var(--s2);
+  background: var(--bar);
+  color: #fff;
+  font-size: var(--t-body);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.subpanel-meta { color: #c8c8c8; font-size: var(--t-label); font-weight: 900; }
+.subpanel-body { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s2); }
 
 .sub-title {
   margin: var(--s3) var(--s3) var(--s1);

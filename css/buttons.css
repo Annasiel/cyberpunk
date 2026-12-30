@@ -39,6 +39,5 @@
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn[hidden], .btn.hidden { display: none; }
 
-/* these two go away when NetArch and the other pages move off the old stylesheet */
-@media (min-width: 961px) { .btn.inspector-close { display: none; } }
+/* goes away when every page is off the old stylesheet */
 @media print { .btn.no-print { display: none; } }

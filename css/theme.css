@@ -15,6 +15,10 @@
   --fill-text: #111;
   --fill-hover: #111;
   --panel: #fff;
+  --panel-alt: #f6f6f6;          /* alternate rows and quiet boxes */
+  --soft: #333;            /* long body text */
+  --bar: #111;             /* black sub-panel bars */
+  --green-text: #0f6b2f;
   --strip: #ececec;
   --highlight: #fff4f4;
   --canvas: #dfe3e8;
@@ -50,6 +54,10 @@
     --fill-text: #e9e9ec;
     --fill-hover: #000;
     --panel: #18181c;
+    --panel-alt: #202026;
+    --soft: #c9c9cf;
+    --bar: #050506;
+    --green-text: #4ade80;
     --strip: #202026;
     --highlight: #2b1517;
     --canvas: #111114;

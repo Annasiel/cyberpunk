@@ -20,4 +20,20 @@
   font: 700 var(--t-body) "Courier New", Courier, monospace;
 }
 
-.input:focus { outline: 2px solid var(--red); outline-offset: -2px; }
+.input:focus { outline: 2px solid var(--red); outline-offset: -2px; background: var(--highlight); }
+.input:disabled { opacity: 0.45; cursor: not-allowed; }
+.input::placeholder { color: var(--muted); font-weight: 400; }
+
+textarea.input { height: auto; min-height: var(--control); padding: 6px var(--s2); line-height: 1.35; resize: vertical; }
+
+/* numbers are bold and centred, with no spinner arrows */
+.input.num { padding: 0 2px; appearance: textfield; font-weight: 900; text-align: center; }
+.input.num::-webkit-inner-spin-button, .input.num::-webkit-outer-spin-button { appearance: none; margin: 0; }
+
+/* phones don't zoom in on a 16px field */
+@media (pointer: coarse) { .input { font-size: 16px; } }
+
+/* ---------- sign-in card ---------- */
+.signin { width: 100%; max-width: 420px; }
+.signin form { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: var(--s3); }
+.signin-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s2); }

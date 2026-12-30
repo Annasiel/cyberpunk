@@ -1,27 +1,14 @@
 /* Home page layout only. Everything reusable lives in the other stylesheets. */
 
-.home {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: var(--s4);
-}
+.page { max-width: 1280px; }
 
 /* ---------- sign in ---------- */
 .signin { width: 100%; max-width: 420px; }
-.signin form { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: var(--s3); }
-.signin-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s2); }
-.signin-msg { color: var(--red-text); font-size: var(--t-label); font-weight: 700; }
-.signin-msg.ok { color: var(--text); }
-.signin-msg:empty { display: none; }
-
 /* ---------- the three lists ---------- */
 .lists { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 14px; }
 .list { max-height: 520px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
 .list li + li { border-top: 1px solid var(--divider); }
-.note { padding: 10px; color: var(--muted); font-size: var(--t-label); font-weight: 700; }
+.lists .note { padding: 10px; }
 .note.bad { color: var(--red-text); }
 
 /* ---------- one row in a list ---------- */
@@ -60,4 +47,3 @@
 /* ---------- smaller screens ---------- */
 @media (max-width: 1020px) { .lists { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 680px) { .lists { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 639px) { .home { padding: var(--s2); } }

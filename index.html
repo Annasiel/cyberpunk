@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/home.css" />
 </head>
 <body>
-  <div class="home">
+  <div class="page">
     <header class="topbar">
       <div class="status-bar">
         <div class="status-id">
@@ -51,7 +51,7 @@
       <form onsubmit="event.preventDefault(); signIn();">
         <div class="field"><label class="label" for="authEmail">Email</label><input class="input" id="authEmail" type="email" autocomplete="email" /></div>
         <div class="field"><label class="label" for="authPassword">Password</label><input class="input" id="authPassword" type="password" autocomplete="current-password" /></div>
-        <p id="authMsg" class="signin-msg"></p>
+        <p id="authMsg" class="msg"></p>
         <div class="signin-actions">
           <button type="button" class="btn btn-grey" onclick="signUp()">Create account</button>
           <button type="submit" class="btn btn-red">Sign in</button>
@@ -160,7 +160,7 @@
     function authMsg(text, ok) {
       const el = document.getElementById('authMsg');
       el.textContent = text || '';
-      el.className = `signin-msg ${ok ? 'ok' : ''}`;
+      el.className = `msg ${ok ? 'ok' : ''}`;
     }
     async function signIn() {
       const email = document.getElementById('authEmail').value.trim();

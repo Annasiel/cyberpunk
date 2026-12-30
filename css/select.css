@@ -1,0 +1,95 @@
+/* Dropdowns (js/select.js): the button you see, and the list that opens. */
+
+.cp-select-wrap { position: relative; width: 100%; min-width: 0; }
+.cp-select-wrap > select { display: none; }
+
+.cp-select-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: var(--control);
+  padding: var(--s1) 24px var(--s1) var(--s2);
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: var(--fill);
+  color: var(--text);
+  font: 700 var(--t-body) / 1.3 "Courier New", Courier, monospace;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cp-select-btn::after {
+  content: "\25BC";
+  position: absolute;
+  top: 50%;
+  right: var(--s2);
+  transform: translateY(-50%);
+  color: var(--red-text);
+  font-size: var(--t-label);
+  pointer-events: none;
+}
+.cp-select-wrap.open > .cp-select-btn, .cp-select-btn:focus-visible { border-color: var(--red); outline: none; background: var(--highlight); }
+.cp-select-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.cp-select-menu {
+  position: fixed;
+  z-index: 9999;
+  display: none;
+  max-height: 260px;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 2px solid var(--red);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55);
+}
+.cp-select-menu.open { display: block; }
+.cp-select-menu [hidden] { display: none; }
+
+.cp-select-search {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: block;
+  width: 100%;
+  height: var(--control);
+  padding: 0 var(--s2);
+  border: 0;
+  border-bottom: 2px solid var(--red);
+  border-radius: 0;
+  outline: none;
+  background: var(--panel);
+  color: var(--text);
+  font: 700 var(--t-body) "Courier New", Courier, monospace;
+}
+.cp-select-group-label {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: var(--s1) var(--s2);
+  background: #111;
+  border-bottom: 2px solid var(--red);
+  color: #fff;
+  font-size: var(--t-label);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.cp-select-search ~ .cp-select-group-label { top: var(--control); }
+.cp-select-item {
+  padding: 6px var(--s2);
+  border-bottom: 1px solid var(--divider);
+  color: var(--text);
+  font-weight: 700;
+  overflow-wrap: break-word;
+  cursor: pointer;
+}
+.cp-select-item.selected { border-left: 3px solid var(--red); background: var(--highlight); color: var(--red-text); }
+.cp-select-item:hover:not(.disabled), .cp-select-item.is-active { background: var(--red); color: #fff; }
+.cp-select-item.disabled { color: var(--muted); text-decoration: line-through; cursor: not-allowed; }
+.cp-select-none { padding: 6px var(--s2); color: var(--muted); font-size: var(--t-label); font-weight: 700; }
+
+@media (pointer: coarse) {
+  .cp-select-item { padding-block: 12px; }
+  .cp-select-search { font-size: 16px; }
+}
