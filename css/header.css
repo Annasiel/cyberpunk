@@ -1,0 +1,125 @@
+/* Page header: title block, counts and navigation. */
+
+.topbar { position: relative; z-index: 5; filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, 0.45)); }
+
+/* ---------- title and counts ---------- */
+.status-bar {
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  background: var(--panel);
+  border: 2px solid var(--edge);
+  border-bottom: 0;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.status-id {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  padding: 9px 34px 9px var(--s3);
+  background: var(--red);
+  color: #fff;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 100%, 0 100%);
+}
+
+.status-title { font-size: var(--t-title); line-height: 1.1; letter-spacing: 0.04em; }
+.status-sub { color: #ffd2d2; font-size: var(--t-label); letter-spacing: 0.06em; }
+
+.status-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-left: auto;
+  padding: var(--s2) 10px;
+}
+
+/* a count: the number in a red block, its name beside it (not clickable) */
+.count-chip {
+  display: flex;
+  align-items: stretch;
+  height: 32px;
+  background: var(--fill);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--corner)), calc(100% - var(--corner)) 100%, 0 100%);
+}
+
+.count-chip b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  padding: 0 var(--s2);
+  background: var(--red);
+  color: #fff;
+  font-size: var(--t-head);
+}
+
+.count-chip span {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--s3) 0 var(--s2);
+  font-size: var(--t-label);
+  letter-spacing: 0.1em;
+}
+
+/* ---------- navigation ---------- */
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 6px;
+  background: var(--strip);
+  border: 2px solid var(--edge);
+}
+
+/* an outlined shape with two cut corners */
+.nav-btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--control);
+  height: var(--control);
+  padding: 0 10px;
+  border: 0;
+  background: var(--edge);
+  color: var(--text);
+  font: 900 var(--t-label) "Courier New", Courier, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+
+.nav-btn::before {
+  content: "";
+  position: absolute;
+  inset: 1.5px;
+  z-index: -1;
+  background: var(--panel);
+  clip-path: polygon(0 0, calc(100% - 9.4px) 0, 100% 9.4px, 100% 100%, 9.4px 100%, 0 calc(100% - 9.4px));
+}
+
+.nav-btn:hover { color: var(--red-text); }
+.nav-btn:hover::before { background: var(--highlight); }
+.nav-btn:focus-visible { outline: none; background: var(--red); }
+.nav-icon { font-size: var(--t-head); line-height: 1; }
+
+/* ---------- phones ---------- */
+@media (max-width: 639px) {
+  .topbar { filter: none; }
+  .status-bar { flex-wrap: wrap; box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45); }
+  .status-id { flex: 1 1 100%; padding: 10px 26px var(--s2) 13px; }
+  .status-title { font-size: var(--t-head); }
+  .status-stats { flex: 1 1 100%; padding: 6px; }
+  .count-chip { flex: 1 1 auto; }
+  .count-chip span { flex: 1; justify-content: center; padding: 0 6px; letter-spacing: 0; }
+  .nav-btn.nav-grow { flex: 1 1 auto; }
+}

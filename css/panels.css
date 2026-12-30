@@ -1,0 +1,30 @@
+/* Panels: red border, red title bar, and subsection titles inside them. */
+
+.panel { min-width: 0; background: var(--panel); border: 2px solid var(--red); }
+
+.panel-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  min-height: calc(var(--control) + var(--s3));
+  padding: 6px var(--s2) 6px var(--s3);
+  background: var(--red);
+  color: #fff;
+  font-size: var(--t-head);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.panel-actions { display: flex; align-items: center; gap: var(--s2); }
+
+.sub-title {
+  margin: var(--s3) var(--s3) var(--s1);
+  padding-left: var(--s2);
+  border-left: 4px solid var(--red);
+  font-size: var(--t-label);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}

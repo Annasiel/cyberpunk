@@ -1,0 +1,58 @@
+/* Colours and sizes, shared by every page. Dark mode only changes values here.
+   Text sizes: 11 (labels, buttons, tags), 13 (body), 16 (headings), 20 (page titles). */
+
+:root {
+  --red: #b20000;          /* fills */
+  --red-hover: #6e0000;    /* black buttons on hover */
+  --red-text: #b20000;     /* red text on a panel */
+  --green: #0f6b2f;
+  --black: #111;
+  --text: #000;
+  --muted: #444;
+  --divider: #d1d5db;         /* dividers */
+  --edge: #111;            /* strong borders */
+  --fill: #e4e4e7;         /* grey buttons, tags, chips and fields */
+  --fill-text: #111;
+  --fill-hover: #111;
+  --panel: #fff;
+  --strip: #ececec;
+  --highlight: #fff4f4;
+  --canvas: #dfe3e8;
+  --grid: rgba(178, 0, 0, 0.06);
+
+  --t-label: 11px;
+  --t-body: 13px;
+  --t-head: 16px;
+  --t-title: 20px;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --control: 32px;         /* height of buttons and fields */
+  --corner: 7px;           /* the cut corner on buttons */
+}
+
+@media (pointer: coarse) {
+  :root { --control: 44px; }
+}
+
+/* printing stays light */
+@media screen {
+  :root.theme-dark {
+    color-scheme: dark;
+    --red-text: #ff4d52;
+    --text: #e9e9ec;
+    --muted: #a3a3ad;
+    --divider: #2c2c33;
+    --edge: #3a3a42;
+    --fill: #2a2a31;
+    --fill-text: #e9e9ec;
+    --fill-hover: #000;
+    --panel: #18181c;
+    --strip: #202026;
+    --highlight: #2b1517;
+    --canvas: #111114;
+    --grid: rgba(255, 60, 60, 0.07);
+  }
+}

@@ -1,0 +1,23 @@
+/* Tags (labels you can't click), shared by every page.
+   .tag is a fact, .tag-green is good or active, .tag-red is danger or damage. */
+
+.tags { display: flex; flex-wrap: wrap; gap: var(--s1); }
+
+.tag {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 20px;
+  padding: 2px 7px;
+  background: var(--fill);
+  color: var(--fill-text);
+  font: 900 var(--t-label) / 1.2 "Courier New", Courier, monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tag b { font-weight: 900; }
+.tag-red { background: var(--red); color: #fff; }
+.tag-green { background: var(--green); color: #fff; }
+.tag[hidden], .tag.hidden { display: none; }

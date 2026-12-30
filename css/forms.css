@@ -1,0 +1,23 @@
+/* Form fields: small bold label above the input. */
+
+.field { display: grid; gap: var(--s1); }
+
+.label {
+  font-size: var(--t-label);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.input {
+  width: 100%;
+  height: var(--control);
+  padding: 0 var(--s2);
+  border: 0;
+  border-radius: 0;
+  background: var(--fill);
+  color: var(--text);
+  font: 700 var(--t-body) "Courier New", Courier, monospace;
+}
+
+.input:focus { outline: 2px solid var(--red); outline-offset: -2px; }
