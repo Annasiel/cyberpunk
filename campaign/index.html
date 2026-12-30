@@ -1479,9 +1479,9 @@
               <div class="npc-name">${escapeHtml(String(d.name || '').trim() || 'Unnamed NPC')}</div>
               ${sub ? `<div class="npc-sub">${sub}</div>` : ''}
               ${h.max > 0 ? `<div class="npc-hp" onclick="event.stopPropagation()">
-                <button type="button" class="hp-step" onclick="npcHp('${id}', -1)" aria-label="HP down">−</button>
+                <button type="button" class="step-btn" onclick="npcHp('${id}', -1)" aria-label="HP down">−</button>
                 <div class="hp-bar ${h.state}"><i style="width:${h.pct}%"></i><span>${h.hp}/${h.max}</span></div>
-                <button type="button" class="hp-step" onclick="npcHp('${id}', 1)" aria-label="HP up">+</button>
+                <button type="button" class="step-btn is-plus" onclick="npcHp('${id}', 1)" aria-label="HP up">+</button>
               </div>` : ''}
               ${tplOf(n) ? `<div class="npc-chips"><span class="tag">${escapeHtml(tplName(tplOf(n)))}</span></div>` : ''}
             </div>

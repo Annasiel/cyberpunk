@@ -40,10 +40,6 @@
 /* Luck, when the roll fell short */
 .ticket-luck { display: flex; align-items: center; gap: 6px; padding: 6px var(--s2); border-top: 1px solid var(--divider); background: var(--highlight); }
 .ticket-short { flex: 1; color: var(--red-text); font-size: var(--t-label); font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; }
-.ticket-luck output { width: 28px; color: var(--text); font-size: var(--t-head); font-weight: 900; text-align: center; }
-.step { align-self: stretch; width: 32px; padding: 0; border: 0; background: var(--red-hover); color: #fff; font: 900 var(--t-head) / 1 "Courier New", Courier, monospace; cursor: pointer; }
-.step:hover:not(:disabled) { background: var(--red); }
-.step:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* the dice */
 .dice-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px var(--s2); border-top: 1px solid var(--divider); }

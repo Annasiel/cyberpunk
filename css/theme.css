@@ -21,6 +21,7 @@
   --green-text: #0f6b2f;
   --strip: #ececec;
   --highlight: #fff4f4;
+  --step-bg: #f6e1e1;     /* the −/+ buttons */
   --canvas: #dfe3e8;
   --grid: rgba(178, 0, 0, 0.06);
 
@@ -60,6 +61,7 @@
     --green-text: #4ade80;
     --strip: #202026;
     --highlight: #2b1517;
+    --step-bg: rgba(255, 77, 82, 0.16);
     --canvas: #111114;
     --grid: rgba(255, 60, 60, 0.07);
   }

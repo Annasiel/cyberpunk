@@ -609,7 +609,6 @@ function syncShotTicket(id) {
   startDiceTicker();
 }
 // ---- Luck, offered on the ticket when the roll fell short (and the viewer has enough to make it) ----
-const luckPick = {};   // 'id:side' -> points picked
 function luckShort(a) {
   if (rollHost && rollHost.gm) return null;   // the GM's NPCs keep Luck on the roll card
   if (volleyRow(a) || a.grapple || a.targetKind === 'cover' || a.atkTotal == null || a.defTotal == null) return null;
@@ -620,31 +619,22 @@ function luckShort(a) {
   return null;
 }
 function luckOfferHtml(a, s) {
-  const k = `${a.id}:${s.side}`, n = Math.min(s.have, Math.max(s.n, luckPick[k] || s.n)), off = app.luckBusy || app.cached ? ' disabled' : '';
+  const off = app.luckBusy || app.cached ? ' disabled' : '';
   return `<div class="ticket-luck"${revealAttrs(a.id)}>
       <span class="ticket-short">Short by ${s.n}</span>
-      <button type="button" class="step" data-act="luck-down" aria-label="Less Luck" onclick="pickTicketLuck('${escapeHtml(a.id)}', '${s.side}', -1)"${n <= s.n || off ? ' disabled' : ''}>−</button>
-      <output aria-live="polite">${n}</output>
-      <button type="button" class="step" data-act="luck-up" aria-label="More Luck" onclick="pickTicketLuck('${escapeHtml(a.id)}', '${s.side}', 1)"${n >= s.have || off ? ' disabled' : ''}>+</button>
       <button type="button" class="btn btn-red" data-act="luck-spend" onclick="spendTicketLuck('${escapeHtml(a.id)}', '${s.side}')"${off}>SPEND LUCK</button>
     </div>`;
 }
-function pickTicketLuck(id, side, by) {
-  const a = shotById[id], s = a && luckShort(a); if (!s) return;
-  const k = `${id}:${side}`; luckPick[k] = Math.min(s.have, Math.max(s.n, (luckPick[k] || s.n) + by)); syncShotTicket(id);
-}
 async function spendTicketLuck(id, side) {
   const a = shotById[id], s = a && luckShort(a); if (!s || app.luckBusy) return;
-  const n = Math.min(s.have, Math.max(s.n, luckPick[`${id}:${side}`] || s.n));
   app.luckBusy = true; syncShotTicket(id);
   let data = null, error = null;
-  try { ({ data, error } = await app.client.rpc('campaign_attack_luck', { p_attack_id: id, p_side: side, p_points: n })); }
+  try { ({ data, error } = await app.client.rpc('campaign_attack_luck', { p_attack_id: id, p_side: side, p_points: s.n })); }
   catch (e) { error = { message: String(e?.message || e) }; }
   app.luckBusy = false;
   if (error) { syncShotTicket(id); showToast(errText(error), true); return; }
   const b = data && data.attack ? data.attack : a;
   Object.assign(a, b);
-  delete luckPick[`${id}:${side}`];
   noteDice(a, true);
   syncShotTicket(id);
   if (rollHost && rollHost.attackChanged) await rollHost.attackChanged(a);
@@ -2123,9 +2113,9 @@ const VIEW_MIN = -30, VIEW_MAX = 30;
 const zClampView = v => Math.max(VIEW_MIN, Math.min(VIEW_MAX, ELEV_STEP * Math.round((Number(v) || 0) / ELEV_STEP)));
 const viewControlHtml = (z, onStep) => `<span class="flex items-center gap-1.5" role="group" aria-label="View height">
     <span class="text-[11px] font-black tracking-[.08em]">VIEW</span>
-    <button type="button" class="step-btn disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="${onStep}(-1)" aria-label="View from lower" ${z <= VIEW_MIN ? 'disabled' : ''}>&minus;</button>
+    <button type="button" class="step-btn" onclick="${onStep}(-1)" aria-label="View from lower" ${z <= VIEW_MIN ? 'disabled' : ''}>&minus;</button>
     <span class="field-input w-[64px] text-center font-black" data-view-value aria-live="polite">${z} M</span>
-    <button type="button" class="step-btn is-plus disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="${onStep}(1)" aria-label="View from higher" ${z >= VIEW_MAX ? 'disabled' : ''}>+</button>
+    <button type="button" class="step-btn is-plus" onclick="${onStep}(1)" aria-label="View from higher" ${z >= VIEW_MAX ? 'disabled' : ''}>+</button>
   </span>`;
 // elevation: the height the HEIGHT tool paints, and a token's height above the ground: 0 to 30 m, 2 m (a square) at a time
 const ELEV_MIN = -30, ELEV_MAX = 30, ELEV_STEP = 2;   // heights in metres: pits and basements below 0
@@ -2150,9 +2140,9 @@ function setMapView(client, mapId, z) {
 }
 const elevClamp = v => Math.max(ELEV_MIN, Math.min(ELEV_MAX, ELEV_STEP * Math.round((Number(v) || 0) / ELEV_STEP)));
 const elevStepperHtml = (value, onStep, label) => `<span class="flex items-center gap-1.5" role="group" aria-label="${label}">
-    <button type="button" class="step-btn disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="${onStep}(-${ELEV_STEP})" aria-label="${label}: lower" ${value <= ELEV_MIN ? 'disabled' : ''}>&minus;</button>
+    <button type="button" class="step-btn" onclick="${onStep}(-${ELEV_STEP})" aria-label="${label}: lower" ${value <= ELEV_MIN ? 'disabled' : ''}>&minus;</button>
     <span class="field-input flex-1 min-w-[56px] text-center font-black" aria-live="polite">${value} M</span>
-    <button type="button" class="step-btn is-plus disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="${onStep}(${ELEV_STEP})" aria-label="${label}: raise" ${value >= ELEV_MAX ? 'disabled' : ''}>+</button>
+    <button type="button" class="step-btn is-plus" onclick="${onStep}(${ELEV_STEP})" aria-label="${label}: raise" ${value >= ELEV_MAX ? 'disabled' : ''}>+</button>
   </span>`;
 // ---- Conditions on a token: Prone, Unconscious, and the injuries a failed resist gives for a minute ----
 // The GM turns Prone and Unconscious on and off and clears anything; a player can get their own character up (clear Prone).

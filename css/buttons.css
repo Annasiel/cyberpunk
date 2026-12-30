@@ -39,5 +39,14 @@
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn[hidden], .btn.hidden { display: none; }
 
+/* The −/+ buttons (.is-plus for the +). The sign is drawn here so it sits dead centre. */
+.step-btn { position: relative; display: inline-block; box-sizing: border-box; flex: 0 0 auto; width: 20px; height: 20px; padding: 0; border: 0; background: var(--step-bg); color: var(--red-text); font-size: 0; line-height: 0; cursor: pointer; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%); }
+.step-btn::before, .step-btn::after { content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 2px; margin: -1px 0 0 -4.5px; background: currentColor; }
+.step-btn::after { display: none; }
+.step-btn.is-plus::after { display: block; transform: rotate(90deg); }
+.step-btn:hover:not(:disabled) { background: var(--red); color: #fff; }
+.step-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+.step-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
 /* goes away when every page is off the old stylesheet */
 @media print { .btn.no-print { display: none; } }

@@ -4535,10 +4535,10 @@
       const id = escapeHtml(runner.id);
       return `<span class="char-stat char-hp ${hurt ? 'is-hurt' : ''} ${pending ? 'is-pending' : ''}" title="Saved to the character sheet">
           <b>HP</b>
-          <button type="button" class="hp-step" data-runner-id="${id}" data-d="-1" onclick="runnerHpStep(this)" aria-label="Lower HP by 1">&minus;</button>
+          <button type="button" class="step-btn" data-runner-id="${id}" data-d="-1" onclick="runnerHpStep(this)" aria-label="Lower HP by 1">&minus;</button>
           <input class="input num" type="number" class="input num hp-input" inputmode="numeric" min="0"${max ? ` max="${escapeHtml(max)}"` : ''} value="${hp === null ? '' : escapeHtml(hp)}" data-runner-id="${id}"
                  onchange="runnerHpInput(this)" onkeydown="if (event.key === 'Enter') this.blur()" onfocus="this.select()" aria-label="Current HP" />${maxHtml}
-          <button type="button" class="hp-step" data-runner-id="${id}" data-d="1" onclick="runnerHpStep(this)" aria-label="Raise HP by 1">+</button>
+          <button type="button" class="step-btn is-plus" data-runner-id="${id}" data-d="1" onclick="runnerHpStep(this)" aria-label="Raise HP by 1">+</button>
         </span>`;
     }
 
