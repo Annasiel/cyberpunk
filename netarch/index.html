@@ -82,16 +82,20 @@
         <div class="panel-body control-grid">
           <div class="subpanel">
             <div class="subpanel-bar"><span>SCAN // GENERATE</span></div>
-            <div class="subpanel-body">
-              <div class="field-line">
+            <div class="subpanel-body scan-fields">
+              <div class="field">
                 <label class="label" for="pf-check-input">PATHFINDER CHECK</label>
-                <input id="pf-check-input" type="number" class="input num" value="12" min="1" max="40" />
-                <button id="btn-pathfinder-scan" type="button" class="btn btn-red" onclick="runPathfinder()">Scan</button>
+                <div class="field-action">
+                  <input id="pf-check-input" type="number" class="input num" value="12" min="1" max="40" />
+                  <button id="btn-pathfinder-scan" type="button" class="btn btn-red" onclick="runPathfinder()">Scan</button>
+                </div>
               </div>
-              <div class="field-line">
+              <div class="field">
                 <label class="label" for="gen-interface-input">INTERFACE RANK</label>
-                <input id="gen-interface-input" type="number" class="input num" value="4" min="1" max="10" title="Netrunner Interface Rank (1-10) sets the difficulty table" />
-                <button type="button" class="btn btn-grey" onclick="generateRandomArchitecture()">Generate</button>
+                <div class="field-action">
+                  <input id="gen-interface-input" type="number" class="input num" value="4" min="1" max="10" title="Netrunner Interface Rank (1-10) sets the difficulty table" />
+                  <button type="button" class="btn btn-grey" onclick="generateRandomArchitecture()">Generate</button>
+                </div>
               </div>
             </div>
           </div>

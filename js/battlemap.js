@@ -223,6 +223,7 @@ function motionReduced() {
 }
 const diceSeen = {};    // shot id -> parts that had dice when this page last saw it ('atk', 'def', 'dmg')
 const diceAnim = {};    // 'id:part' -> when its dice started rolling
+const luckPass = {};    // shot id -> when Luck turned it the viewer's way
 const DIE_ROLL = 520, DIE_STEP = 560, DIE_SPREAD = 240, DIE_SPREAD_MAX = 1200;
 // damage dice land one after another, 240ms apart, but a big pool still lands within about 1.2s of the first
 const dieSpread = n => n > 1 ? Math.min(DIE_SPREAD, Math.round(DIE_SPREAD_MAX / (n - 1))) : DIE_SPREAD;
@@ -392,7 +393,8 @@ function diceRowHtml(a, part) {
   const label = part === 'res' ? `${a.resist.skill} ${a.resist.base}` : part === 'dmg' ? (a.targetKind === 'cover' ? 'Damage to cover' : 'Damage')
     : part === 'def' ? `${a.grapple ? 'Theirs' : a.melee ? 'Evade' : 'Dodge'} ${(a.defTotal ?? 0) - (Number(d.total) || 0) - (a.defLuck || 0)}`
     : `${a.grapple ? 'Brawling' : a.targetKind === 'move' ? 'Martial arts' : 'Attack'} ${a.atk}`;
-  return `<div class="dice-row">
+  const flash = luck && Date.now() - luckPass[a.id] < 900 ? ' is-lucky' : '';
+  return `<div class="dice-row${flash}">
       <span class="dice-label">${escapeHtml(label)}</span>
       ${faces.map((f, i) => dieHtml(f, part, i, start)).join('')}
       ${luck ? `<span class="tag tag-red">+${luck} Luck</span>` : ''}
@@ -633,8 +635,10 @@ async function spendTicketLuck(id, side) {
   catch (e) { error = { message: String(e?.message || e) }; }
   app.luckBusy = false;
   if (error) { syncShotTicket(id); showToast(errText(error), true); return; }
-  const b = data && data.attack ? data.attack : a;
-  Object.assign(a, b);
+  const wasHit = !!a.hit;
+  Object.assign(a, data && data.attack);
+  // it went the viewer's way: the dice row flashes
+  if (!motionReduced() && !!a.hit === (side === 'atk') && wasHit !== !!a.hit) luckPass[id] = Date.now();
   noteDice(a, true);
   syncShotTicket(id);
   if (rollHost && rollHost.attackChanged) await rollHost.attackChanged(a);

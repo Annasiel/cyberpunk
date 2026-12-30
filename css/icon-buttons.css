@@ -7,14 +7,14 @@
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
+  width: var(--control);
+  height: var(--control);
   padding: 0;
   border: 0;
   border-radius: 2px;
   background: var(--red);
   color: #fff;
-  font: 700 var(--t-label) / 1 "Courier New", Courier, monospace;
+  font: 700 var(--t-head) / 1 "Courier New", Courier, monospace;
   cursor: pointer;
 }
 .card-x:hover { background: #000; }
@@ -25,9 +25,7 @@
 .card-ico:hover { background: var(--red-hover); }
 .card-ico.is-on { background: var(--red); }
 .card-ico.is-on:hover { background: #000; }
-.card-x svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; }
-/* same look, easier to tap */
-@media (pointer: coarse) { .card-x::after { content: ""; position: absolute; inset: -10px; } }
+.card-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
 
 /* ---------- the plain × that removes a row from a list ---------- */
 .btn-remove-x {
