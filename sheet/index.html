@@ -38,6 +38,7 @@
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/dark-mode.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/tailwind-utilities.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/components.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/buttons.css" />
   <script>if (window.self !== window.top) document.documentElement.classList.add('in-frame');</script>
 </head>
 <body class="page-sheet min-h-screen">
@@ -71,9 +72,9 @@
         <label class="portrait-zoom"><span>ZOOM</span><input id="portraitZoom" type="range" min="1" max="5" step="0.01" value="1" aria-label="Zoom" /></label>
       </div>
         <div class="modal-foot">
-          <button type="button" onclick="pickPortraitFile()" class="btn-outline modal-foot-left">OTHER PHOTO</button>
-            <button type="button" onclick="closePortraitModal()" class="btn-outline">CANCEL</button>
-            <button type="button" onclick="savePortrait()" class="btn-red">SAVE</button>
+          <button type="button" onclick="pickPortraitFile()" class="btn btn-grey modal-foot-left">OTHER PHOTO</button>
+            <button type="button" onclick="closePortraitModal()" class="btn btn-grey">CANCEL</button>
+            <button type="button" onclick="savePortrait()" class="btn btn-red">SAVE</button>
         </div>
     </div>
   </div>
@@ -81,7 +82,7 @@
     <div class="red-box modal-box">
       <div class="section-bar">
         <span>GM LINK</span>
-        <button type="button" onclick="closeGmLinkModal()" class="modal-act" aria-label="Close">&#10005; CLOSE</button>
+        <button type="button" onclick="closeGmLinkModal()" class="btn btn-black modal-act" aria-label="Close">CLOSE</button>
       </div>
       <div id="gmLinkBody" class="modal-body"></div>
     </div>
@@ -90,7 +91,7 @@
     <div class="red-box modal-box">
       <div class="section-bar">
         <span>CAMPAIGNS</span>
-        <button type="button" onclick="closeCampaignModal()" class="modal-act" aria-label="Close">&#10005; CLOSE</button>
+        <button type="button" onclick="closeCampaignModal()" class="btn btn-black modal-act" aria-label="Close">CLOSE</button>
       </div>
       <div id="campaignBody" class="modal-body"></div>
     </div>
@@ -109,8 +110,8 @@
         </p>
       </div>
         <div class="modal-foot">
-          <button type="button" onclick="closeConfirmModal()" class="btn-outline">CANCEL</button>
-          <button type="button" onclick="confirmClearSheet()" class="btn-red">CLEAR SHEET</button>
+          <button type="button" onclick="closeConfirmModal()" class="btn btn-grey">CANCEL</button>
+          <button type="button" onclick="confirmClearSheet()" class="btn btn-red">CLEAR SHEET</button>
         </div>
     </div>
   </div>
@@ -126,8 +127,8 @@
         <p id="gigImportText" class="text-[13px] font-bold text-netred-ink leading-relaxed"></p>
       </div>
         <div class="modal-foot">
-          <button type="button" onclick="closeGigImport()" class="btn-outline">CANCEL</button>
-          <button type="button" onclick="confirmGigImport()" class="btn-red">ADD GIG</button>
+          <button type="button" onclick="closeGigImport()" class="btn btn-grey">CANCEL</button>
+          <button type="button" onclick="confirmGigImport()" class="btn btn-red">ADD GIG</button>
         </div>
     </div>
   </div>
@@ -145,8 +146,8 @@
         <div id="weaponOfferCard" class="wpn-card"></div>
       </div>
         <div class="modal-foot">
-          <button type="button" id="weaponOfferNo" onclick="answerWeaponOffer(false)" class="btn-outline">DECLINE</button>
-          <button type="button" id="weaponOfferYes" onclick="answerWeaponOffer(true)" class="btn-red">ACCEPT</button>
+          <button type="button" id="weaponOfferNo" onclick="answerWeaponOffer(false)" class="btn btn-grey">DECLINE</button>
+          <button type="button" id="weaponOfferYes" onclick="answerWeaponOffer(true)" class="btn btn-red">ACCEPT</button>
         </div>
     </div>
   </div>
@@ -161,8 +162,8 @@
         <p id="contactImportText" class="text-[13px] font-bold text-netred-ink leading-relaxed"></p>
       </div>
         <div class="modal-foot">
-          <button type="button" onclick="closeContactImport()" class="btn-outline">CANCEL</button>
-          <button type="button" onclick="confirmContactImport()" class="btn-red">ADD CONTACT</button>
+          <button type="button" onclick="closeContactImport()" class="btn btn-grey">CANCEL</button>
+          <button type="button" onclick="confirmContactImport()" class="btn btn-red">ADD CONTACT</button>
         </div>
     </div>
   </div>
@@ -194,7 +195,7 @@
 
         <div id="nrModalPreviewBox" class="border border-netred-border bg-netred-subpanel p-2.5 space-y-1">
           <div class="flex items-center justify-between gap-2">
-            <span id="nrModalPreviewClass" class="bg-netred-border text-white px-1.5 py-0.5 text-[11px] font-black uppercase">ATTACKER &bull; 1 SLOT</span>
+            <span id="nrModalPreviewClass" class="tag">ATTACKER &bull; 1 SLOT</span>
             <span id="nrModalPreviewStats" class="text-[11px] font-black uppercase text-netred-crimson">ATK 1 / DEF 0 / REZ 0</span>
           </div>
           <p id="nrModalPreviewEffect" class="text-[11px] font-bold text-netred-ink leading-snug"></p>
@@ -252,8 +253,8 @@
         </div>
       </div>
         <div class="modal-foot">
-          <button type="button" onclick="closeNetrunnerItemModal()" class="btn-outline">CANCEL</button>
-          <button type="button" onclick="confirmAddNetrunnerStorageItem()" class="btn-red">ADD TO STORAGE</button>
+          <button type="button" onclick="closeNetrunnerItemModal()" class="btn btn-grey">CANCEL</button>
+          <button type="button" onclick="confirmAddNetrunnerStorageItem()" class="btn btn-red">ADD TO STORAGE</button>
         </div>
     </div>
   </div>
@@ -263,7 +264,7 @@
     <div class="red-box modal-box">
       <div class="section-bar">
         <span id="sheetSettingsTitle">SETTINGS</span>
-        <button type="button" onclick="closeSheetSettings()" class="modal-act" aria-label="Close">&#10005; CLOSE</button>
+        <button type="button" onclick="closeSheetSettings()" class="btn btn-black modal-act" aria-label="Close">CLOSE</button>
       </div>
       <div class="modal-body set-body">
         <p id="setDbWarning" class="cloud-msg" hidden></p>
@@ -271,14 +272,14 @@
           <div class="sub-section-bar"><span>THIS DEVICE</span></div>
           <div class="dark-box-body">
             <div class="cloud-row">
-              <button type="button" class="cloud-danger" onclick="closeSheetSettings(); openConfirmModal()" title="Start a blank sheet and clear the copy saved on this device">Clear Sheet</button>
+              <button type="button" class="btn btn-red cloud-danger" onclick="closeSheetSettings(); openConfirmModal()" title="Start a blank sheet and clear the copy saved on this device">Clear Sheet</button>
             </div>
           </div>
         </div>
         <div id="setSignInBox" class="dark-box" hidden>
           <div class="sub-section-bar"><span>CLOUD</span><span class="sub-section-bar-meta">SIGNED OUT</span></div>
           <div class="dark-box-body">
-            <div class="cloud-row"><button type="button" class="btn-primary" onclick="closeSheetSettings(); openSupabaseConfigModal()">Sign In</button></div>
+            <div class="cloud-row"><button type="button" class="btn btn-red" onclick="closeSheetSettings(); openSupabaseConfigModal()">Sign In</button></div>
           </div>
         </div>
         <div id="setSheetBox" class="dark-box">
@@ -286,7 +287,7 @@
           <div class="dark-box-body">
             <p class="cloud-note">On screen: <b id="setSheetName">EDGERUNNER</b>.</p>
             <div class="cloud-row">
-              <button type="button" id="sbSaveBtn" class="btn-primary" onclick="saveToSupabase(false)">Save To Cloud</button>
+              <button type="button" id="sbSaveBtn" class="btn btn-red" onclick="saveToSupabase(false)">Save To Cloud</button>
               <button type="button" id="sbSaveNewBtn" onclick="saveToSupabase(true)" title="Save what's on screen as a separate cloud sheet">Save As Copy</button>
             </div>
           </div>
@@ -296,8 +297,8 @@
           <div class="dark-box-body">
             <p id="setShareNote" class="cloud-note">Save to the cloud first, then you can share a GM link.</p>
             <div class="cloud-row">
-              <button type="button" id="setGmLinkBtn" onclick="closeSheetSettings(); openGmLinkModal()" title="Read-only, auto-updating link for your GM">GM Link</button>
-              <button type="button" onclick="closeSheetSettings(); openCampaignModal()" title="Add this character to your GM's campaign">Campaigns</button>
+              <button type="button" id="setGmLinkBtn" class="btn btn-grey" onclick="closeSheetSettings(); openGmLinkModal()" title="Read-only, auto-updating link for your GM">GM Link</button>
+              <button type="button" class="btn btn-grey" onclick="closeSheetSettings(); openCampaignModal()" title="Add this character to your GM's campaign">Campaigns</button>
             </div>
           </div>
         </div>
@@ -314,14 +315,14 @@
   <!-- Sign in (same card on every page) -->
   <div id="sbSignInModal" class="cp-auth-overlay" hidden onclick="if (event.target === this) closeSupabaseConfigModal()">
     <section id="sbSignInCard" class="cp-auth" role="dialog" aria-modal="true" aria-labelledby="sbSignInTitle">
-        <div class="cp-auth-bar"><h2 id="sbSignInTitle">Sign in</h2><button type="button" class="cp-auth-x" onclick="closeSupabaseConfigModal()" aria-label="Close">&#10005; Close</button></div>
+        <div class="cp-auth-bar"><h2 id="sbSignInTitle">Sign in</h2><button type="button" class="btn btn-black cp-auth-x" onclick="closeSupabaseConfigModal()" aria-label="Close">Close</button></div>
         <form class="cp-auth-form" onsubmit="event.preventDefault(); signInSupabase();">
           <div><label class="cp-auth-label" for="sbAuthEmail">Email</label><input class="cp-auth-input" id="sbAuthEmail" type="email" autocomplete="email" /></div>
           <div><label class="cp-auth-label" for="sbAuthPassword">Password</label><input class="cp-auth-input" id="sbAuthPassword" type="password" autocomplete="current-password" /></div>
           <p id="sbAuthMsg" class="cp-auth-msg"></p>
           <div class="cp-auth-actions">
-            <button type="button" id="sbSignUpBtn" class="cp-auth-btn cp-auth-line" onclick="signUpSupabase()">Create account</button>
-            <button type="submit" id="sbSignInBtn" class="cp-auth-btn cp-auth-red">Sign in</button>
+            <button type="button" id="sbSignUpBtn" class="btn btn-grey" onclick="signUpSupabase()">Create account</button>
+            <button type="submit" id="sbSignInBtn" class="btn btn-red">Sign in</button>
           </div>
         </form>
       </section>
@@ -342,7 +343,7 @@
         </div>
         <div class="status-stats">
           <div class="status-tile is-key has-step"><span class="st-label">HP</span><span class="st-val"><button type="button" class="step-btn" onclick="stepCurrentHp(-1)" aria-label="HP down">−</button><input id="statusHp" type="number" min="0" inputmode="numeric" aria-label="Current HP" oninput="updateCurrentHp(this.value)" /><span class="st-max">/<b id="statusMaxHp">0</b></span><button type="button" class="step-btn is-plus" onclick="stepCurrentHp(1)" aria-label="HP up">+</button></span></div>
-          <span id="statusWound" class="status-wound">UNINJURED</span>
+          <span id="statusWound" class="tag tag-green status-wound">UNINJURED</span>
           <span class="status-break" aria-hidden="true"></span>
           <div class="status-tile is-key has-step"><span class="st-label">LUCK</span><span class="st-val"><button type="button" class="step-btn" onclick="stepCurrentLuck(-1)" aria-label="Luck down">−</button><input id="statusLuck" type="number" min="0" inputmode="numeric" aria-label="Current Luck" oninput="updateCurrentLuck(this.value)" /><span class="st-max">/<b id="statusMaxLuck">0</b></span><button type="button" class="step-btn is-plus" onclick="stepCurrentLuck(1)" aria-label="Luck up">+</button></span></div>
           <span id="statusAcpaTile" class="status-tile is-key is-off" title="ACPA HP / SP"><span class="st-label">ACPA</span><span class="st-val"><b id="statusAcpaHp">0</b><span class="st-max">/<b id="statusAcpaMax">0</b></span></span></span>
@@ -376,7 +377,7 @@
           <span>PROFILE</span>
         </div>
         <div class="section-bar-meta">
-          <button type="button" onclick="addRoleSlot()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ ROLE</button>
+          <button type="button" onclick="addRoleSlot()" class="btn btn-black no-print">+ ROLE</button>
         </div>
       </div>
       <div class="p-3 space-y-2 text-[13px]">
@@ -387,7 +388,7 @@
               <img alt="Character portrait" hidden />
               <span class="portrait-empty" aria-hidden="true"><b>+</b>PHOTO</span>
             </button>
-            <button type="button" id="portraitRemove" class="portrait-remove no-print" onclick="removePortrait()" aria-label="Remove portrait" title="Remove portrait" hidden>×</button>
+            <button type="button" id="portraitRemove" class="card-x portrait-remove no-print" onclick="removePortrait()" aria-label="Remove portrait" title="Remove portrait" hidden>×</button>
           </div>
           <div class="prof-handle">
           <label for="charHandle" class="block text-[11px] font-black uppercase tracking-wider text-netred-ink mb-0.5">HANDLE</label>
@@ -484,7 +485,7 @@
             <span>WOUND PENALTY: <strong id="summaryWoundPen" class="text-netred-crimson">0</strong></span>
             <span>ARMOR PENALTY: <strong id="summaryArmorPen" class="text-netred-crimson">0</strong></span>
           </div>
-          <span id="woundBanner" class="text-[11px] font-black uppercase px-2 py-0.5 border-[1.5px] border-netred-border bg-netred-border text-white">
+          <span id="woundBanner" class="tag tag-green">
             UNINJURED
           </span>
         </div>
@@ -498,7 +499,7 @@
           <span>SKILLS</span>
         </div>
         <div class="section-bar-meta">
-          <button type="button" onclick="skillModal.open()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
+          <button type="button" onclick="skillModal.open()" class="btn btn-black no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
           <span class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">
             TOTAL SKILL PTS: <span id="totalSkillPtsDisplay" class="text-netred-blush">0</span>
           </span>
@@ -594,9 +595,9 @@
           <div id="cwArmorBox" class="hidden pt-2 border-t border-gray-300 space-y-1.5 text-[11px]"></div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-300 text-[11px]">
             <div class="flex gap-1.5 no-print">
-              <button type="button" onclick="ablateArmor('head')" class="btn-outline py-0.5 text-[11px]">ABLATE HEAD (&minus;1)</button>
-              <button type="button" onclick="ablateArmor('body')" class="btn-outline py-0.5 text-[11px]">ABLATE BODY (&minus;1)</button>
-              <button type="button" onclick="repairAllArmor()" class="btn-dark py-0.5 text-[11px]">REPAIR ALL</button>
+              <button type="button" onclick="ablateArmor('head')" class="btn btn-grey">ABLATE HEAD (&minus;1)</button>
+              <button type="button" onclick="ablateArmor('body')" class="btn btn-grey">ABLATE BODY (&minus;1)</button>
+              <button type="button" onclick="repairAllArmor()" class="btn btn-grey">REPAIR ALL</button>
             </div>
           </div>
         </div>
@@ -608,7 +609,7 @@
             <span>WEAPONS</span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="addWeapon()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ ADD WEAPON</button>
+            <button type="button" onclick="addWeapon()" class="btn btn-black no-print">+ ADD WEAPON</button>
           </div>
         </div>
         <div class="p-3 flex-1 flex flex-col justify-between space-y-2">
@@ -636,7 +637,7 @@
               <span>CRITICAL INJURIES</span>
             </div>
             <div class="section-bar-meta">
-              <button type="button" onclick="addInjury()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ ADD INJURY</button>
+              <button type="button" onclick="addInjury()" class="btn btn-black no-print">+ ADD INJURY</button>
             </div>
           </div>
           <div class="p-3 space-y-2 flex-1">
@@ -656,7 +657,7 @@
             <label class="flex items-center gap-1 text-[11px] font-black uppercase cursor-pointer no-print" title="Full Body Conversion: doubles foundationware option slots and the Internal, External and Fashionware limits (not Sensor Array / MonoVision slots)">
               <input id="cwFbcToggle" type="checkbox" class="accent-netred-crimson" onchange="setFbcMode(this.checked)" /><span>FBC</span>
             </label>
-            <button type="button" onclick="cyberwareModal.open()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
+            <button type="button" onclick="cyberwareModal.open()" class="btn btn-black no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
           </div>
         </div>
         <div class="p-3 bg-white space-y-3">
@@ -689,8 +690,8 @@
                     <div class="sub-section-bar flex-wrap px-2">
                       <span class="whitespace-nowrap">CHIPWARE &amp; CHIPS</span>
                       <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" onclick="addSkillChip('chipware')" class="bg-netred-crimson text-white px-1.5 py-0.5 text-[11px] font-black uppercase whitespace-nowrap hover:bg-black no-print">+ CHIPWARE</button>
-                        <button type="button" onclick="addSkillChip('skill')" class="bg-netred-crimson text-white px-1.5 py-0.5 text-[11px] font-black uppercase whitespace-nowrap hover:bg-black no-print">+ SKILL CHIP</button>
+                        <button type="button" onclick="addSkillChip('chipware')" class="btn btn-red no-print">+ CHIPWARE</button>
+                        <button type="button" onclick="addSkillChip('skill')" class="btn btn-red no-print">+ SKILL CHIP</button>
                         <span id="skillChipSocketCounter" class="sub-section-badge">0/0 SOCKETS</span>
                       </div>
                     </div>
@@ -827,7 +828,7 @@
             <span>GEAR</span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="addGear()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ ADD GEAR</button>
+            <button type="button" onclick="addGear()" class="btn btn-black no-print">+ ADD GEAR</button>
           </div>
         </div>
         <div class="p-3 flex-1 flex flex-col justify-between space-y-3">
@@ -854,7 +855,7 @@
             <span>AMMO STORAGE</span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="addAmmo()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ ADD AMMO</button>
+            <button type="button" onclick="addAmmo()" class="btn btn-black no-print">+ ADD AMMO</button>
           </div>
         </div>
         <div class="p-3">
@@ -869,8 +870,8 @@
             <span>TECH GEAR</span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="gearModal.open()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
-            <button type="button" onclick="addCybergearEntry()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ ADD</button>
+            <button type="button" onclick="gearModal.open()" class="btn btn-black no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
+            <button type="button" onclick="addCybergearEntry()" class="btn btn-black no-print">+ ADD</button>
             <span id="cybergearCountBadge" class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">0 EQUIPPED</span>
           </div>
         </div>
@@ -886,8 +887,8 @@
             <span>STREET DRUGS<span class="bar-long"> &amp; ADDICTIONS</span></span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="drugModal.open()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
-            <button type="button" onclick="addDrugEntry()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ <span class="bar-long">Add </span>DRUG</button>
+            <button type="button" onclick="drugModal.open()" class="btn btn-black no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
+            <button type="button" onclick="addDrugEntry()" class="btn btn-black no-print">+ <span class="bar-long">Add </span>DRUG</button>
           </div>
         </div>
         <div class="p-3 space-y-2">
@@ -917,7 +918,7 @@
             <span>ACPA</span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="addAcpa()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ ADD ACPA</button>
+            <button type="button" onclick="addAcpa()" class="btn btn-black no-print">+ ADD ACPA</button>
             <span id="acpaBadge" class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">NONE</span>
           </div>
         </div>
@@ -934,7 +935,7 @@
             <span>NETRUNNER<span class="bar-long"> // CYBERDECK, PROGRAMS &amp; HARDWARE</span></span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="addCyberdeck()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ <span class="bar-long">Add </span>CYBERDECK</button>
+            <button type="button" onclick="addCyberdeck()" class="btn btn-black no-print">+ <span class="bar-long">Add </span>CYBERDECK</button>
             <span class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">
               INTERFACE: <span id="netrunnerInterfaceDisplay" class="text-netred-blush">0</span> &bull; NET ACTIONS: <span id="netrunnerActionsDisplay" class="text-netred-blush">0</span>
             </span>
@@ -948,7 +949,7 @@
                 <div class="sub-section-bar">
                   <span>PROGRAM<span class="bar-long"> &amp; HARDWARE STORAGE</span></span>
                   <div class="flex items-center gap-x-1.5 gap-y-1">
-                    <button type="button" onclick="addNetrunnerStorageItem()" class="bg-netred-crimson text-white px-1.5 py-0.5 text-[11px] font-black uppercase hover:bg-black no-print">+ ADD ITEM</button>
+                    <button type="button" onclick="addNetrunnerStorageItem()" class="btn btn-red no-print">+ ADD ITEM</button>
                     <span id="netrunnerStorageCount" class="sub-section-badge">0 ITEMS</span>
                   </div>
                 </div>
@@ -969,7 +970,7 @@
             <span>EXEC<span class="bar-long"> // TEAMWORK &amp; CORPORATE TEAM MEMBERS</span></span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="addExecTeamMember()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ ADD TEAM MEMBER</button>
+            <button type="button" onclick="addExecTeamMember()" class="btn btn-black no-print">+ ADD TEAM MEMBER</button>
             <span class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">
               TEAMWORK: <span id="execTeamworkDisplay" class="text-netred-blush">0</span><span id="execMaxMembersDisplay" class="hidden">0</span>
             </span>
@@ -991,7 +992,7 @@
             <span>NOMAD<span class="bar-long"> // MOTO &amp; FAMILY MOTORPOOL</span></span>
           </div>
           <div class="section-bar-meta">
-            <button type="button" onclick="addNomadVehicle()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ ADD VEHICLE</button>
+            <button type="button" onclick="addNomadVehicle()" class="btn btn-black no-print">+ ADD VEHICLE</button>
             <span class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">
               MOTO: <span id="nomadMotoDisplay" class="text-netred-blush">0</span><span id="nomadMaxAllocDisplay" class="hidden">0</span>
             </span>
@@ -1026,7 +1027,7 @@
               <span>CONTACTS</span>
             </div>
             <div class="section-bar-meta">
-              <button type="button" onclick="addContact()" class="bg-netred-border text-white py-0.5 text-[11px] font-black uppercase hover:bg-netred-ember no-print">+ ADD CONTACT</button>
+              <button type="button" onclick="addContact()" class="btn btn-black no-print">+ ADD CONTACT</button>
               <span id="contactsCount" class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">0</span>
             </div>
           </div>
@@ -1056,7 +1057,7 @@
                   <input id="repEventDate" type="text" placeholder="Session / date" class="field-input w-full py-0.5 text-[13px]" /></div>
                 <div class="flex-1 min-w-[10rem]"><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">WHAT HAPPENED</label>
                   <input id="repEventNote" type="text" placeholder="What happened" class="field-input w-full py-0.5 text-[13px]" onkeydown="if(event.key==='Enter'){event.preventDefault();addRepEvent();}" /></div>
-                <button type="button" onclick="addRepEvent()" class="btn-red py-1 text-[11px]">+ LOG</button>
+                <button type="button" onclick="addRepEvent()" class="btn btn-black">+ LOG</button>
               </div>
             </div>
             <div id="repEventsList" class="space-y-1.5"></div>
@@ -1112,7 +1113,7 @@
 
           <div class="lg-summary">
             <b id="ledgerBalance">0 EB</b>
-            <span class="lg-chips"><span id="ledgerIn" class="lg-chip is-zero">0 earned</span><span id="ledgerOut" class="lg-chip is-zero">0 spent</span></span>
+            <span class="lg-chips"><span id="ledgerIn" class="tag">0 earned</span><span id="ledgerOut" class="tag">0 spent</span></span>
           </div>
 
           <div class="lg-panel">
@@ -1126,7 +1127,7 @@
               <div id="improveList" class="imp-list" hidden></div>
             </div>
             <input id="improveDate" type="text" autocomplete="off" placeholder="Date" aria-label="Date" class="field-input lg-in-date" />
-            <button id="improveBtn" type="button" class="btn-red lg-in-log" onclick="applyImprovement()" disabled>IMPROVE</button>
+            <button id="improveBtn" type="button" class="btn btn-red lg-in-log" onclick="applyImprovement()" disabled>IMPROVE</button>
             <div id="improveInfo" class="imp-info"></div>
           </div>
           <div class="lg-gigform no-print" id="gigForm" hidden>
@@ -1134,13 +1135,13 @@
             <span class="gig-in-amt"><input id="gigEb" type="number" min="0" autocomplete="off" placeholder="0" aria-label="Eddies paid" class="field-input" onkeydown="if(event.key==='Enter'){event.preventDefault();addGig();}" /><small>eb</small></span>
             <span class="gig-in-amt"><input id="gigIp" type="number" min="0" autocomplete="off" placeholder="0" aria-label="IP awarded" class="field-input" onkeydown="if(event.key==='Enter'){event.preventDefault();addGig();}" /><small>IP</small></span>
             <input id="gigDate" type="text" autocomplete="off" placeholder="Date" aria-label="Date" class="field-input lg-in-date" />
-            <button type="button" onclick="addGig()" class="btn-red lg-in-log">+ LOG</button>
+            <button type="button" onclick="addGig()" class="btn btn-black lg-in-log">+ LOG</button>
           </div>
           <div class="lg-form no-print">
             <input id="ledgerAmount" type="number" autocomplete="off" placeholder="Amount" aria-label="Amount" class="field-input lg-in-amt" onkeydown="if(event.key==='Enter'){event.preventDefault();addLedgerEntry();}" />
             <input id="ledgerNote" type="text" autocomplete="off" placeholder="What for…" aria-label="What for" class="field-input lg-in-note" onkeydown="if(event.key==='Enter'){event.preventDefault();addLedgerEntry();}" />
             <input id="ledgerDate" type="text" autocomplete="off" placeholder="Date" aria-label="Date" title="Entries with the same date are bundled" class="field-input lg-in-date" />
-            <button type="button" onclick="addLedgerEntry()" class="btn-red lg-in-log">+ LOG</button>
+            <button type="button" onclick="addLedgerEntry()" class="btn btn-black lg-in-log">+ LOG</button>
           </div>
 
           <div id="ledgerList"></div>
@@ -1753,7 +1754,7 @@
       if (!isToggle) { delete row.dataset.active; return; }
       const on = row.dataset.active !== 'false';
       btn.textContent = on ? 'ACTIVE' : 'OFF';
-      btn.className = `cw-active-btn py-0.5 px-1.5 text-[11px] font-black uppercase shrink-0 no-print ${on ? 'btn-red' : 'btn-outline'}`;
+      btn.className = `cw-active-btn shrink-0 no-print ${on ? 'btn btn-red' : 'btn btn-grey'}`;
       const tip = [];
       if (adv.activation.duration) tip.push(`Duration: ${adv.activation.duration}`);
       if (adv.activation.cooldown) tip.push(`Cooldown: ${adv.activation.cooldown}`);
@@ -2069,7 +2070,7 @@
             const list = left.filter(f => (f.source || 'core') === src).sort((a, b) => a.name.localeCompare(b.name));
             return list.length ? `<optgroup label="${escapeHtml(book)}">${list.map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join('')}</optgroup>` : '';
           }).join('')}</select>
-          <button type="button" class="btn-red" onclick="addMartialArt(document.getElementById('maForm').value)">+ ADD</button>
+          <button type="button" class="btn btn-black" onclick="addMartialArt(document.getElementById('maForm').value)">+ ADD</button>
         </div>`}`;
       enhanceAllSelects(body);
     }
@@ -2428,7 +2429,7 @@
     }
 
     // positive is gained (green), negative spent (red), 0 is neither (grey, no sign)
-    function ledgerTone(n) { return n > 0 ? 'is-gain' : n < 0 ? 'is-spend' : 'is-zero'; }
+    function ledgerTone(n) { return n > 0 ? 'tag-green' : n < 0 ? 'tag-red' : ''; }
     function ledgerSigned(n, fmt) { return `${n > 0 ? '+' : n < 0 ? '−' : ''}${fmt(Math.abs(n))}`; }
 
     function addLedgerEntry(type) {
@@ -2656,7 +2657,7 @@
                   <span class="lg-edit-amt is-gain">+<input type="number" min="0" value="${Number(g.eb) || 0}" onchange="updateGig('${g.id}', 'eb', this.value)" class="field-input" aria-label="Eddies" /><small class="lg-unit">eb</small></span>
                   <span class="lg-edit-amt is-gain">+<input type="number" min="0" value="${Number(g.ip) || 0}" onchange="updateGig('${g.id}', 'ip', this.value)" class="field-input gig-edit-ip" aria-label="IP" /><small class="lg-unit">IP</small></span>
                   <input type="text" value="${escapeHtml(g.date || '')}" onchange="updateGig('${g.id}', 'date', this.value)" class="lg-edit-date field-input" aria-label="Date" title="Date (moves it to that bundle)" />
-                  <button type="button" onclick="toggleGigEdit('${g.id}')" class="btn-outline py-0.5 text-[11px]">DONE</button>
+                  <button type="button" onclick="toggleGigEdit('${g.id}')" class="btn btn-grey">DONE</button>
                 </div>` : ''}`;
             }).join('')}</div>
           </div>`;
@@ -2844,7 +2845,7 @@
       const gigs = getGigs();
       set('ledgerTabBal_gig', fmt(gigs.length));
       // chips: green / red, or grey with no sign while the total is 0
-      const chip = (id, n, text) => { const el = document.getElementById(id); if (!el) return; el.className = `lg-chip ${ledgerTone(n)}`; el.textContent = `${ledgerSigned(n, fmt)} ${text}`; };
+      const chip = (id, n, text) => { const el = document.getElementById(id); if (!el) return; el.className = `tag ${ledgerTone(n)}`; el.textContent = `${ledgerSigned(n, fmt)} ${text}`; };
       if (ledgerView === 'gig') {
         set('ledgerBalance', `${fmt(gigs.length)} ${gigs.length === 1 ? 'GIG' : 'GIGS'}`);
         chip('ledgerIn', gigs.reduce((a, g) => a + (Number(g.eb) || 0), 0), 'eb');
@@ -2920,7 +2921,7 @@
             <span class="lg-edit-amt ${tone}"><input type="number" value="${Number(e.amount) || 0}" onchange="updateLedgerEntry('${e.id}', 'amount', this.value)" class="field-input" aria-label="Amount" /></span>
             <input type="text" value="${escapeHtml(e.date || '')}" onchange="updateLedgerEntry('${e.id}', 'dateDone', this.value)" class="lg-edit-date field-input" aria-label="Date" title="Date (moves it to that bundle)" />
             <span class="lg-edit-bal">bal ${fmtN(balAfter[e.id] ?? 0)}</span>
-            <button type="button" onclick="toggleLedgerEdit('${e.id}')" class="btn-outline py-0.5 text-[11px]">DONE</button>
+            <button type="button" onclick="toggleLedgerEdit('${e.id}')" class="btn btn-grey">DONE</button>
           </div>` : ''}`;
       };
       // Bundle by date text, in the order the bundles were created (or the order the player dragged them into)
@@ -3435,8 +3436,8 @@
         const cur = a.tuning[t.key] === 'B' ? 'B' : 'A';
         return `<div class="acpa-tune">
             <span class="acpa-tune-name">${t.name}</span>
-            <button type="button" class="acpa-opt ${cur === 'A' ? 'sel' : ''}" aria-pressed="${cur === 'A'}" onclick="setAcpaTuning(${i}, '${t.key}', 'A')">A · ${fxText(t.A)}</button>
-            <button type="button" class="acpa-opt ${cur === 'B' ? 'sel' : ''}" aria-pressed="${cur === 'B'}" onclick="setAcpaTuning(${i}, '${t.key}', 'B')">B · ${fxText(t.B)}</button>
+            <button type="button" class="btn btn-grey acpa-opt ${cur === 'A' ? 'sel' : ''}" aria-pressed="${cur === 'A'}" onclick="setAcpaTuning(${i}, '${t.key}', 'A')">A · ${fxText(t.A)}</button>
+            <button type="button" class="btn btn-grey acpa-opt ${cur === 'B' ? 'sel' : ''}" aria-pressed="${cur === 'B'}" onclick="setAcpaTuning(${i}, '${t.key}', 'B')">B · ${fxText(t.B)}</button>
           </div>`;
       }).join('');
       const itemList = (kind, title) => {
@@ -3452,7 +3453,7 @@
         return `<div class="space-y-1.5">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-black uppercase text-netred-ink">${title} <span class="text-netred-muted">${list.length}/${ACPA_MAX_ITEMS}</span></span>
-              <button type="button" onclick="addAcpaItem(${i}, '${kind}')" class="btn-outline py-0.5 px-2 text-[11px] no-print" ${list.length >= ACPA_MAX_ITEMS ? 'disabled' : ''}>+ ADD</button>
+              <button type="button" onclick="addAcpaItem(${i}, '${kind}')" class="btn btn-black no-print" ${list.length >= ACPA_MAX_ITEMS ? 'disabled' : ''}>+ ADD</button>
             </div>
             <div class="acpa-items space-y-0.5">${rows}</div>
           </div>`;
@@ -3520,9 +3521,9 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5 no-print">
                   <input id="acpaDmg_${i}" type="number" min="0" placeholder="DMG" class="field-input w-16 text-center text-[13px] font-bold" onkeydown="if(event.key==='Enter'){event.preventDefault();acpaHit(${i});}" />
-                  <button type="button" onclick="acpaHit(${i})" class="btn-red py-1 px-2 text-[11px]" title="Damage over SP comes off HP; SP ablates by 1">HIT</button>
-                  <button type="button" onclick="acpaCritFeedback()" class="btn-outline py-1 px-2 text-[11px]" title="A Critical Injury on the ACPA deals 5 damage to the pilot (0 for FBCs)">CRIT → PILOT</button>
-                  <button type="button" onclick="acpaRepair(${i})" class="btn-outline py-1 px-2 text-[11px] sm:ml-auto" title="Restore HP, SP and onboard systems">REPAIRED</button>
+                  <button type="button" onclick="acpaHit(${i})" class="btn btn-red" title="Damage over SP comes off HP; SP ablates by 1">HIT</button>
+                  <button type="button" onclick="acpaCritFeedback()" class="btn btn-grey" title="A Critical Injury on the ACPA deals 5 damage to the pilot (0 for FBCs)">CRIT → PILOT</button>
+                  <button type="button" onclick="acpaRepair(${i})" class="btn btn-grey sm:ml-auto" title="Restore HP, SP and onboard systems">REPAIRED</button>
                 </div>
                 <div id="acpaRepairNote_${i}" class="text-[11px] text-netred-muted"></div>
                 <label class="inline-flex items-center gap-1.5 text-[11px] font-black uppercase cursor-pointer pt-1">
@@ -3553,7 +3554,7 @@
           <label class="inline-flex items-center gap-1 text-[11px] font-black uppercase">HRS PILOTED TODAY
             <input id="acpaHours" type="number" min="0" step="0.5" value="${Number(state.acpaHours) || 0}" oninput="updateAcpaHours(this.value)" class="field-input w-14 text-center text-[13px] font-bold" />
           </label>
-          <button type="button" onclick="acpaRest()" class="btn-outline py-0.5 px-2 text-[11px] no-print" title="A day of rest clears operation-time penalties">RESTED</button>
+          <button type="button" onclick="acpaRest()" class="btn btn-grey no-print" title="A day of rest clears operation-time penalties">RESTED</button>
           <div id="acpaPilotChecks" class="acpa-check w-full space-y-0.5"></div>
         </div>
         <div class="space-y-3">${list.map((a, i) => renderAcpaCard(a, i)).join('')}</div>
@@ -3925,7 +3926,7 @@
             </div>
             <div class="status-stats">
               ${tile('HP', `<b>${curHp}</b><span class="st-max">/<b>${maxHp}</b></span>`, 'is-key')}
-              <span class="status-wound ${curHp <= 0 ? 'is-bad' : ''}">${esc(wound)}</span>
+              <span class="tag ${wound === 'UNINJURED' ? 'tag-green' : 'tag-red'} status-wound ${curHp <= 0 ? 'is-bad' : ''}">${esc(wound)}</span>
               <span class="status-break" aria-hidden="true"></span>
               ${tile('LUCK', `<b>${Number(state.currentLuck) || 0}</b><span class="st-max">/<b>${Number(state.stats?.LUCK) || 0}</b></span>`, 'is-key')}
               ${tile('HUM', `<b>${esc(gmText('currentHumDisplay') || '0')}</b><span class="st-max">/<b>${esc(gmText('maxHumDisplay') || '0')}</b></span>`)}
@@ -4443,7 +4444,7 @@
           ? `<ul class="divide-y divide-gray-300 border border-gray-300">${list.map(c => `
               <li class="flex items-center justify-between gap-2 px-2 py-1.5 bg-white">
                 <span class="font-black text-[13px] truncate">${escapeHtml(c.name)}</span>
-                <button type="button" class="btn-outline py-0.5 px-1.5 text-[11px] text-netred-crimson border-netred-crimson" onclick="leaveCampaign(${escapeHtml(JSON.stringify(c.id))}, ${escapeHtml(JSON.stringify(c.name))})">LEAVE</button>
+                <button type="button" class="btn btn-grey" onclick="leaveCampaign(${escapeHtml(JSON.stringify(c.id))}, ${escapeHtml(JSON.stringify(c.name))})">LEAVE</button>
               </li>`).join('')}</ul>`
           : '<p class="gm-link-note text-netred-muted">This character isn\'t in a campaign yet.</p>';
       } catch (err) {
@@ -4473,7 +4474,7 @@
       if (!sbClient || !currentSupabaseUser) {
         body.innerHTML = `
           <p class="gm-link-note">${campaignUi.code ? `You've been invited to a campaign (code <b>${escapeHtml(campaignUi.code)}</b>). ` : ''}Sign in to add one of your characters to a campaign.</p>
-          <div class="flex justify-end"><button type="button" class="btn-red" onclick="closeCampaignModal(); openSupabaseConfigModal();">SIGN IN</button></div>`;
+          <div class="flex justify-end"><button type="button" class="btn btn-red" onclick="closeCampaignModal(); openSupabaseConfigModal();">SIGN IN</button></div>`;
         return;
       }
       const p = campaignUi.preview;
@@ -4486,7 +4487,7 @@
                 <span class="min-w-0 truncate"><b class="text-[13px]">${escapeHtml((s.handle || '').trim() || 'Unnamed')}</b>${isOpen ? ' <span class="text-[11px] font-black uppercase text-netred-muted">open</span>' : ''}</span>
                 ${isIn
                   ? '<span class="text-[11px] font-black uppercase text-netred-crimson">IN CAMPAIGN</span>'
-                  : `<button type="button" class="btn-red py-0.5 px-2 text-[11px]" ${campaignUi.busy ? 'disabled' : ''} onclick="joinCampaignWithSheet(${escapeHtml(JSON.stringify(s.id))})">ADD</button>`}
+                  : `<button type="button" class="btn btn-red" ${campaignUi.busy ? 'disabled' : ''} onclick="joinCampaignWithSheet(${escapeHtml(JSON.stringify(s.id))})">ADD</button>`}
               </li>`;
           }).join('')}</ul>`
         : '<p class="gm-link-note">Cloud-save a character first, then add it here.</p>') : '';
@@ -4495,7 +4496,7 @@
           <div class="sub-section-bar -mx-4 px-4"><span>JOIN A CAMPAIGN</span></div>
           <form class="gm-link-row" onsubmit="event.preventDefault(); checkCampaignCode(this.code.value);">
             <input name="code" type="text" value="${escapeHtml(campaignUi.code)}" placeholder="K7Q2-M9XP" maxlength="12" autocomplete="off" spellcheck="false" class="field-input uppercase tracking-widest font-black" aria-label="Campaign code" />
-            <button type="submit" class="btn-red" ${campaignUi.busy ? 'disabled' : ''}>${campaignUi.busy && !p ? 'CHECKING…' : 'CHECK'}</button>
+            <button type="submit" class="btn btn-red" ${campaignUi.busy ? 'disabled' : ''}>${campaignUi.busy && !p ? 'CHECKING…' : 'CHECK'}</button>
           </form>
           ${campaignUi.msg ? `<p class="gm-link-note font-bold ${campaignUi.msgOk ? 'text-netred-green' : 'text-netred-crimson'}">${escapeHtml(campaignUi.msg)}</p>` : ''}
           ${p ? `<p class="gm-link-note">Campaign: <b>${escapeHtml(p.name)}</b>. Pick the character to add:</p>${sheetRows}` : ''}
@@ -4548,20 +4549,20 @@
     function gmLinkRenderState(token) {
       if (!token) {
         gmLinkRenderBody(`
-          <div class="flex justify-end"><button type="button" class="btn-red" onclick="gmLinkSetToken('new')">CREATE LINK</button></div>`);
+          <div class="flex justify-end"><button type="button" class="btn btn-red" onclick="gmLinkSetToken('new')">CREATE LINK</button></div>`);
         return;
       }
       const url = gmLinkFor(token);
       gmLinkRenderBody(`
         <div class="gm-link-row">
           <input id="gmLinkUrl" type="text" readonly value="${escapeHtml(url)}" class="field-input" aria-label="GM link" onclick="this.select()" />
-          <button type="button" class="btn-red" onclick="copyGmLink()">COPY</button>
+          <button type="button" class="btn btn-red" onclick="copyGmLink()">COPY</button>
         </div>
         <div class="flex flex-wrap justify-between gap-2">
-          <a class="btn-outline" href="${escapeHtml(url)}" target="_blank" rel="noopener">PREVIEW</a>
+          <a class="btn btn-grey" href="${escapeHtml(url)}" target="_blank" rel="noopener">PREVIEW</a>
           <div class="flex gap-2">
-            <button type="button" class="btn-outline" onclick="gmLinkSetToken('new')" title="Old link stops working">NEW LINK</button>
-            <button type="button" class="btn-outline text-netred-crimson border-netred-crimson" onclick="gmLinkSetToken(null)">STOP SHARING</button>
+            <button type="button" class="btn btn-grey" onclick="gmLinkSetToken('new')" title="Old link stops working">NEW LINK</button>
+            <button type="button" class="btn btn-grey" onclick="gmLinkSetToken(null)">STOP SHARING</button>
           </div>
         </div>`);
     }
@@ -4943,6 +4944,8 @@
       if (wEl) {
         wEl.textContent = wound;
         wEl.classList.toggle('is-bad', /SERIOUSLY|MORTALLY/.test(wound));
+        wEl.classList.toggle('tag-green', wound === 'UNINJURED');
+        wEl.classList.toggle('tag-red', wound !== 'UNINJURED');
       }
       updateRoleTab();
     }
@@ -4961,13 +4964,13 @@
         const unit = def.duration ? (DRUG_UNIT_LABELS[def.duration.unit] || def.duration.unit) : '';
         const left = def.duration
           ? `<span class="text-[11px] font-black uppercase text-netred-crimson">${Number(entry.remaining) || 0} ${escapeHtml(unit)} LEFT</span>
-             <button type="button" onclick="tickDrugDuration(${idx}, 1)" class="btn-outline py-0.5 px-2 text-[11px] no-print">-1 ${escapeHtml(unit.toUpperCase())}</button>`
+             <button type="button" onclick="tickDrugDuration(${idx}, 1)" class="btn btn-grey no-print">-1 ${escapeHtml(unit.toUpperCase())}</button>`
           : '';
         return `<div class="dark-box bg-netred-subpanel p-2 space-y-1 text-[11px]">
           <div class="flex flex-wrap items-center gap-2">
             <span class="font-black uppercase text-netred-ink flex-1 min-w-[8rem]">${escapeHtml(def.name)}</span>
             ${left}
-            <button type="button" onclick="updateDrugEntry(${idx}, 'on', false)" class="btn-dark py-0.5 px-2 text-[11px] no-print">OFF</button>
+            <button type="button" onclick="updateDrugEntry(${idx}, 'on', false)" class="btn btn-grey no-print">OFF</button>
           </div>
           <div class="text-netred-ink leading-snug">${escapeHtml(trimDrugSummary(def, def.primarySummary, 'primary'))}</div>
         </div>`;
@@ -5736,13 +5739,8 @@
 
       const banner = document.getElementById('woundBanner');
       banner.textContent = d.woundState;
-      if (d.woundState === 'MORTALLY WOUNDED' || d.woundState === 'SERIOUSLY WOUNDED') {
-        banner.classList.remove('bg-netred-border', 'border-netred-border');
-        banner.classList.add('bg-netred-crimson', 'border-netred-crimson');
-      } else {
-        banner.classList.remove('bg-netred-crimson', 'border-netred-crimson');
-        banner.classList.add('bg-netred-border', 'border-netred-border');
-      }
+      banner.classList.toggle('tag-green', d.woundState === 'UNINJURED');
+      banner.classList.toggle('tag-red', d.woundState !== 'UNINJURED');
 
       let totalAttrPts = 0;
       STAT_KEYS.forEach(stat => {
@@ -7273,7 +7271,7 @@
               <div class="cloud-list-meta">${escapeHtml(meta)}</div>
             </div>
             ${isCurrent ? '' : `<button type="button" onclick="loadSheetFromSupabase('${id}')">Load</button>`}
-            <button type="button" class="${confirmDelete ? 'btn-primary' : 'cloud-danger'}" onclick="requestDeleteCloudSheet('${id}')">${confirmDelete ? 'Confirm Delete' : 'Delete'}</button>
+            <button type="button" class="${confirmDelete ? 'btn btn-red' : 'btn btn-red'}" onclick="requestDeleteCloudSheet('${id}')">${confirmDelete ? 'Confirm Delete' : 'Delete'}</button>
           </div>`;
       }).join('');
     }
@@ -7793,7 +7791,7 @@
               <input type="number" min="0" max="${c.max}" value="${curr}" onchange="setCwArmorSp('${loc}', this.value)" class="field-input w-12 text-center font-bold text-netred-crimson py-0.5" />
               / ${c.max}
             </span>
-            ${c.regen ? `<button type="button" onclick="regenCwArmor('${loc}')" class="btn-outline py-0.5 px-2 text-[11px] no-print">REGEN +${c.regen} (DAY)</button>` : ''}
+            ${c.regen ? `<button type="button" onclick="regenCwArmor('${loc}')" class="btn btn-grey no-print">REGEN +${c.regen} (DAY)</button>` : ''}
             <span class="text-netred-muted ml-auto">EFFECTIVE SP: <strong class="text-netred-crimson">${eff}</strong> (${layer})</span>
           </div>`);
       });
@@ -8006,19 +8004,19 @@
           ? `<span class="wpn-inc" title="Added automatically while ${escapeHtml(w.cwSource)} is installed">INC</span>`
           : `<button type="button" onclick="removeWeapon(${idx})" class="card-x no-print" aria-label="Remove weapon">\u00d7</button>`;
         const sec = (inner, cls = '') => `<div class="wpn-sec ${cls}">${inner}</div>`;
-        const fireBtn = !melee && (usesAmmo(w) || isBow(w)) ? `<button type="button" onclick="fireWeapon(${idx})" class="btn-red no-print">FIRE</button>` : '';
+        const fireBtn = !melee && (usesAmmo(w) || isBow(w)) ? `<button type="button" onclick="fireWeapon(${idx})" class="btn btn-red no-print">FIRE</button>` : '';
         // the shared card (weapons.js), with this sheet's ATK breakdown, mode tabs, ammo and FIRE / RELOAD
         card.innerHTML = window.CPWeapons.cardHtml(w, {
           skillName: id => allSkills.find(sk => sk.id === id)?.name || '',
           linked: smartgunLinked(),
           fold: { open: openWeapons.has(key), onclick: 'toggleWeapon(this)', atk: `<span id="weaponAtkQ_${idx}">+0</span>`, magId: `weaponMagQ_${idx}`, action: fireBtn },
-          head: `<button type="button" onclick="editWeapon(${idx})" class="btn-red no-print" aria-label="Edit ${escapeHtml(String(w.name || '').trim() || 'weapon')}">EDIT</button>
+          head: `<button type="button" onclick="editWeapon(${idx})" class="btn btn-red no-print" aria-label="Edit ${escapeHtml(String(w.name || '').trim() || 'weapon')}">EDIT</button>
             ${removeBtn}`,
           atk: `<button type="button" id="weaponAtk_${idx}" data-breakdown-trigger="true" onclick="showWeaponBreakdown(this)" class="wpn-atk" title="Attack breakdown">+0</button>`,
           magId: `weaponMag_${idx}`,
           tab: n => `id="weaponMode_${idx}_${n}" onclick="setWeaponMode(${idx}, ${n})"`,
           ammo: melee ? '' : sec(`<div id="weaponAmmo_${idx}" class="wpn-ammo" ${(usesAmmo(w) && !w.battery) || isBow(w) ? '' : 'hidden'}><select id="weaponAmmoSel_${idx}" onchange="chooseWeaponAmmo(${idx}, this.value)" class="field-input" aria-label="Ammo from storage">${weaponAmmoOptions(w)}</select></div>
-              ${usesAmmo(w) || isBow(w) ? `<button type="button" onclick="fireWeapon(${idx})" class="btn-red">FIRE</button>` : ''}${usesAmmo(w) ? `<button type="button" onclick="reloadWeapon(${idx})" class="btn-outline">RELOAD</button>` : ''}`, `wpn-fire no-print${usesAmmo(w) || isBow(w) ? '' : ' hidden'}`)
+              ${usesAmmo(w) || isBow(w) ? `<button type="button" onclick="fireWeapon(${idx})" class="btn btn-red">FIRE</button>` : ''}${usesAmmo(w) ? `<button type="button" onclick="reloadWeapon(${idx})" class="btn btn-grey">RELOAD</button>` : ''}`, `wpn-fire no-print${usesAmmo(w) || isBow(w) ? '' : ' hidden'}`)
         });
         container.appendChild(card);
       });
@@ -8037,7 +8035,7 @@
         card.dataset.key = key;
         card.dataset.unarmedCard = u.name;
         const tile = (label, val) => `<div class="wpn-stat"><span class="wpn-label">${label}</span><span class="wpn-val">${escapeHtml(String(val))}</span></div>`;
-        const tag = (text) => `<span class="wpn-tag">${escapeHtml(text)}</span>`;
+        const tag = (text) => `<span class="tag">${escapeHtml(text)}</span>`;
         const q = (label, val) => `<span><i>${label}</i>${escapeHtml(String(val))}</span>`;
         card.innerHTML = `
           <div class="sub-section-bar item-head wpn-bar"><button type="button" class="wpn-toggle" aria-expanded="${openWeapons.has(key)}" onclick="toggleWeapon(this)"><span class="wpn-name">${escapeHtml(u.name)}</span><span class="wpn-quick">${q('ATK', u.atk)}${q('DMG', u.dmg || '\u2014')}</span></button></div>
@@ -8122,7 +8120,7 @@
                 <span class="flex items-baseline gap-1 px-1.5 py-1" title="Invention base: this skill's base + Invention Expertise"><span class="text-[11px] tracking-wider text-netred-muted">INV</span><strong id="skillSpecInv_${sk.id}" class="text-[11px] text-netred-crimson">0</strong></span>
               </div>
               ${sk.roleSkill
-                ? `<span class="bg-netred-border text-white px-1 text-[11px] font-black uppercase" title="Set by the Medicine specialties">${escapeHtml(sk.roleSkill)}</span><span id="skillRoleLvl_${sk.id}" class="w-11 text-center font-black text-[13px] py-0.5" title="Set by the Medicine specialties">${getRoleSkillLevel(sk.id)}</span>`
+                ? `<span class="tag" title="Set by the Medicine specialties">${escapeHtml(sk.roleSkill)}</span><span id="skillRoleLvl_${sk.id}" class="w-11 text-center font-black text-[13px] py-0.5" title="Set by the Medicine specialties">${getRoleSkillLevel(sk.id)}</span>`
                 : `<input type="number" min="0" max="10" value="${Number(state.skills[sk.id]) || 0}" oninput="updateSkillLevel('${sk.id}', this.value)" class="field-input w-[46px] text-center font-black py-0.5 px-1 text-[13px]" />`}
               <button type="button" id="skillBase_${sk.id}" data-breakdown-trigger="true" class="border border-netred-crimson bg-netred-tint w-[46px] text-center font-black text-netred-crimson cursor-pointer hover:bg-netred-crimson hover:text-white">0</button>
               ${isUserCustom ? `<button type="button" onclick="removeCustomSkill('${escapeHtml(sk.id)}')" class="btn-remove-x no-print" title="Remove custom skill">×</button>` : ''}
@@ -8145,7 +8143,7 @@
               <div class="min-w-0 flex-1 flex items-center gap-1.5">
                 <span class="text-netred-crimson font-black">&rdsh;</span>
                 <span class="font-bold text-netred-ink">${escapeHtml(sub.name)}</span>
-                ${sub.sourceTag ? `<span class="bg-netred-border text-white px-1 text-[11px] font-black uppercase">${escapeHtml(sub.sourceTag)}</span>` : ''}
+                ${sub.sourceTag ? `<span class="tag">${escapeHtml(sub.sourceTag)}</span>` : ''}
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 <span class="text-[11px] font-bold text-netred-muted uppercase">PARENT LVL</span>
@@ -8669,7 +8667,7 @@
       metaGroup.appendChild(col2Inp);
       const activeBtn = document.createElement('button');
       activeBtn.type = 'button';
-      activeBtn.className = 'cw-active-btn btn-outline py-0.5 text-[11px] font-black uppercase shrink-0 no-print';
+      activeBtn.className = 'cw-active-btn btn btn-grey shrink-0 no-print';
       activeBtn.style.display = 'none';
       activeBtn.onclick = () => {
         row.dataset.active = row.dataset.active === 'false' ? 'true' : 'false';
@@ -9487,7 +9485,7 @@
 
         const tag = document.createElement('span');
         tag.className = isChipware
-          ? 'bg-netred-border text-white px-1.5 py-0.5 text-[11px] font-black uppercase shrink-0'
+          ? 'tag shrink-0'
           : 'bg-netred-crimson text-white px-1.5 py-0.5 text-[11px] font-black uppercase shrink-0';
         tag.textContent = isChipware ? 'CHIP' : 'SKILL';
 
@@ -9671,9 +9669,9 @@
         <div class="pt-2.5 border-t border-gray-300 grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 items-center no-print">
           <select id="sfPiece" class="field-input py-1 text-[13px] font-bold" aria-label="Piece">${fashionOpt('', 'Piece', '')}${FASHION_PIECES.map(p => fashionOpt(p, p, '')).join('')}</select>
           <select id="sfStyle" class="field-input py-1 text-[13px] font-bold" aria-label="Style">${fashionOpt('', 'Style', '')}${FASHION_STYLES.map(([st]) => fashionOpt(st, st, '')).join('')}</select>
-          <button type="button" class="btn-red" onclick="addStartingFashion('clothing')" ${canCloth ? '' : 'disabled'}>+ CLOTHING</button>
+          <button type="button" class="btn btn-black" onclick="addStartingFashion('clothing')" ${canCloth ? '' : 'disabled'}>+ CLOTHING</button>
           <div class="sm:col-span-2 min-w-0"><select id="sfWare" class="field-input py-1 text-[13px] font-bold" aria-label="Fashionware">${fashionOpt('', 'Fashionware', '')}${FASHIONWARE_COST.map(([n, c]) => fashionOpt(n, `${n} (${priceText(c)})`, '')).join('')}</select></div>
-          <button type="button" class="btn-red" onclick="addStartingFashion('fashionware')" ${canWare ? '' : 'disabled'}>+ FASHIONWARE</button>
+          <button type="button" class="btn btn-black" onclick="addStartingFashion('fashionware')" ${canWare ? '' : 'disabled'}>+ FASHIONWARE</button>
         </div>
         <div class="flex justify-between text-[11px] font-black uppercase"><span class="text-netred-muted">Left</span><span class="${left ? '' : 'text-netred-crimson'}">${left.toLocaleString('en-US')}eb</span></div>`;
       enhanceAllSelects(body);
@@ -9727,7 +9725,7 @@
         // equipped tech gear: shown with the outfit, equipped and unequipped in Tech Gear
         if (gear) return `<li class="grid grid-cols-[minmax(0,1fr)_4.5rem_auto_4.75rem_1rem] sm:grid-cols-[minmax(0,14rem)_4.5rem_8rem_minmax(0,1fr)_4.75rem_1rem] items-center gap-x-2 gap-y-1 py-1.5 min-h-[45px]">
             <span class="min-w-0 truncate text-[12px] font-black uppercase" title="${name}">${name}</span>
-            <span><span class="bg-netred-border text-white px-1.5 py-0.5 text-[10px] font-black">TECH GEAR</span></span>
+            <span><span class="tag">TECH GEAR</span></span>
             <span class="text-right text-[11px] font-black uppercase">${escapeHtml(it.cost || '')}</span>
             <span class="text-[11px] font-black uppercase text-netred-muted col-span-full sm:col-span-1 order-last sm:order-none">Equipped</span>
             <span></span><span></span>
@@ -9737,7 +9735,7 @@
             <span>${start ? '<span class="bg-netred-crimson text-white px-1.5 py-0.5 text-[10px] font-black">STARTING</span>' : ''}</span>
             <span class="text-right text-[11px] font-black uppercase sm:order-none">${priceText(fashionPrice(it))}</span>
             <input type="text" class="field-input py-0.5 text-[12px] col-span-full sm:col-span-1 order-last sm:order-none" placeholder="Notes" aria-label="Notes for ${name}" value="${escapeHtml(it.notes || '')}" oninput="updateFashionItem('${id}', 'notes', this.value)" />
-            <button type="button" class="${it.worn ? 'btn-red' : 'btn-outline'} px-2 py-[3px] text-[11px] no-print" onclick="toggleOutfit('${id}')" aria-pressed="${it.worn === true}" aria-label="${it.worn ? 'Take off' : 'Wear'} ${name}">${it.worn ? 'REMOVE' : 'WEAR'}</button>
+            <button type="button" class="${it.worn ? 'btn btn-red' : 'btn btn-grey'} no-print" onclick="toggleOutfit('${id}')" aria-pressed="${it.worn === true}" aria-label="${it.worn ? 'Take off' : 'Wear'} ${name}">${it.worn ? 'REMOVE' : 'WEAR'}</button>
             ${start ? '<span></span>' : `<button type="button" class="${CARD_X_CLASS}" onclick="removeFashionItem('${id}')" aria-label="Remove ${name}">\u00d7</button>`}
           </li>`;
       }).join('');
@@ -9746,7 +9744,7 @@
         <div class="pt-2.5 border-t border-gray-300 grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 items-center no-print">
           <select id="fsPiece" class="field-input py-1 text-[13px] font-bold" aria-label="Piece">${fashionOpt('', 'Piece', '')}${FASHION_PIECES.map(p => fashionOpt(p, p, '')).join('')}</select>
           <select id="fsStyle" class="field-input py-1 text-[13px] font-bold" aria-label="Style">${fashionOpt('', 'Style', '')}${FASHION_STYLES.map(([st]) => fashionOpt(st, st, '')).join('')}</select>
-          <button type="button" class="btn-red" onclick="addFashionItem()">+ ADD</button>
+          <button type="button" class="btn btn-black" onclick="addFashionItem()">+ ADD</button>
         </div>`;
       enhanceAllSelects(list);
     }
@@ -9992,7 +9990,7 @@
           info.appendChild(remWrap);
           const tickBtn = document.createElement('button');
           tickBtn.type = 'button';
-          tickBtn.className = 'btn-outline py-0.5 px-2 text-[11px] no-print';
+          tickBtn.className = 'btn btn-grey no-print';
           tickBtn.textContent = `-1 ${unitLbl.replace(/s$/, '')}`;
           tickBtn.onclick = () => tickDrugDuration(idx, 1);
           info.appendChild(tickBtn);
@@ -10001,7 +9999,7 @@
         if (def?.ongoingDamage && entry.on && !isDrugExempt(def)) {
           const dmgBtn = document.createElement('button');
           dmgBtn.type = 'button';
-          dmgBtn.className = 'btn-red py-0.5 px-2 text-[11px] no-print';
+          dmgBtn.className = 'btn btn-red no-print';
           dmgBtn.textContent = `${def.ongoingDamage.amount} DMG / ${String(def.ongoingDamage.per || 'Turn').toUpperCase()}`;
           dmgBtn.onclick = () => applyDrugOngoingDamage(idx);
           info.appendChild(dmgBtn);
@@ -10020,7 +10018,7 @@
             wrap.className = 'flex items-center gap-1';
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'btn-dark py-0.5 px-2 text-[11px] no-print';
+            btn.className = 'btn btn-grey no-print';
             btn.textContent = `ROLL ${label} ${cfg.dice}`;
             btn.onclick = () => rollDrugHl(idx, kind);
             wrap.appendChild(btn);
@@ -10048,7 +10046,7 @@
           if (def.hl.dose && def.hl.dose.refundable) {
             const rf = document.createElement('button');
             rf.type = 'button';
-            rf.className = 'btn-outline py-0.5 px-2 text-[11px] no-print';
+            rf.className = 'btn btn-grey no-print';
             rf.textContent = 'REFUND DOSE HL';
             rf.onclick = () => rollDrugHl(idx, 'refund');
             hlRow.appendChild(rf);
@@ -11111,13 +11109,13 @@
 
           let installControlHtml = '';
           if (decks.length === 1) {
-            installControlHtml = `<button type="button" onclick="installNetrunnerItemToDeck(0, ${primaryIdx})" class="btn-red py-0.5 px-2 text-[11px] shrink-0 no-print">INSTALL</button>`;
+            installControlHtml = `<button type="button" onclick="installNetrunnerItemToDeck(0, ${primaryIdx})" class="btn btn-red shrink-0 no-print">INSTALL</button>`;
           } else if (decks.length > 1) {
             const deckOpts = decks.map((_d, dIdx) => `<option value="${dIdx}" data-storage-idx="${primaryIdx}">Deck #${dIdx + 1}</option>`).join('');
             installControlHtml = `
               <div class="flex items-center gap-1 shrink-0 no-print">
                 <select id="nrStorageDeckSel_${gIdx}" class="field-input py-0.5 px-1 text-[11px] font-bold w-20">${deckOpts}</select>
-                <button type="button" onclick="installNetrunnerItemFromStorageBtn(${gIdx})" class="btn-red py-0.5 px-2 text-[11px]">INSTALL</button>
+                <button type="button" onclick="installNetrunnerItemFromStorageBtn(${gIdx})" class="btn btn-red">INSTALL</button>
               </div>
             `;
           }
@@ -11127,9 +11125,9 @@
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="font-black text-netred-ink">${escapeHtml(item.name)}</span>
                 ${count > 1 ? `<span class="bg-netred-crimson text-white px-1.5 py-0.2 text-[11px] font-black uppercase">&times;${count}</span>` : ''}
-                <span class="bg-netred-border text-white px-1.5 py-0.2 text-[11px] font-black uppercase">${escapeHtml(item.category)}</span>
+                <span class="tag">${escapeHtml(item.category)}</span>
                 <span class="text-[11px] font-black text-netred-crimson">${Number(item.slots) || 1} SLOT${(Number(item.slots) || 1) === 1 ? '' : 'S'}</span>
-                ${item.destroyed && !isHardware ? `<button type="button" onclick="setNetrunnerProgramState(${escapeHtml(JSON.stringify(String(item.id)))}, 'restore')" class="btn-dark px-2 py-0.5 text-[11px] uppercase no-print" title="Destroyed. Click to restore">DESTROYED &middot; RESTORE</button>` : ''}
+                ${item.destroyed && !isHardware ? `<button type="button" onclick="setNetrunnerProgramState(${escapeHtml(JSON.stringify(String(item.id)))}, 'restore')" class="btn btn-grey no-print" title="Destroyed. Click to restore">DESTROYED &middot; RESTORE</button>` : ''}
               </div>
               ${statLine ? `<div class="text-[11px] font-bold text-netred-muted">${escapeHtml(statLine)}</div>` : ''}
               <div class="text-[11px] text-netred-ink leading-snug">${escapeHtml(item.effect || '')}</div>
@@ -11214,11 +11212,11 @@
             ${isActiveDeck
               ? `<span class="bg-white text-netred-crimson px-1.5 py-0.5 text-[11px] font-black uppercase" title="The deck your runner uses in the NET">ACTIVE</span>`
               : (showActiveControls
-                ? `<button type="button" onclick="setActiveCyberdeck(${dIdx})" class="btn-outline py-0.5 px-1.5 text-[11px] no-print" title="Use this deck in the NET">SET ACTIVE</button>`
+                ? `<button type="button" onclick="setActiveCyberdeck(${dIdx})" class="btn btn-grey no-print" title="Use this deck in the NET">SET ACTIVE</button>`
                 : '')}
             <span class="sub-section-badge">${usedSlots}/${maxSlots} ${model.hardwareOnly ? 'HW SLOT' : 'SLOTS'}</span>
             ${isAutoDeck
-              ? `<span class="bg-netred-border text-white px-1.5 py-0.5 text-[11px] font-black uppercase">AUTO</span>`
+              ? `<span class="tag">AUTO</span>`
               : `<button type="button" onclick="removeCyberdeck(${dIdx})" class="card-x no-print">×</button>`}
           </div>
         `;
@@ -11310,10 +11308,10 @@
             const isRezzed = !isHardware && !isDestroyed && Boolean(it.rezzed);
             const itemIdJs = escapeHtml(JSON.stringify(String(it.id)));
             // The state tag is the switch: click REZZED / DEREZZED to flip it, DESTROYED to restore; DESTROY destroys.
-            const stateBtnCls = isDestroyed ? 'btn-dark' : (isRezzed ? 'btn-red' : 'btn-outline');
+            const stateBtnCls = isDestroyed ? 'btn btn-grey' : (isRezzed ? 'btn btn-red' : 'btn btn-grey');
             const stateBadge = isHardware ? ''
               : `<span class="inline-flex items-stretch gap-1.5">
-                  <button type="button" onclick="setNetrunnerProgramState(${itemIdJs}, '${isDestroyed ? 'restore' : (isRezzed ? 'derez' : 'rez')}')" class="${stateBtnCls} prog-state px-2 py-0.5 text-[11px] uppercase" title="${isDestroyed ? 'Destroyed. Click to restore' : (isRezzed ? 'Rezzed (running). Click to derez' : 'Derezzed (off). Click to rez')}">${isDestroyed ? 'DESTROYED' : (isRezzed ? 'REZZED' : 'DEREZZED')}</button>${isDestroyed ? '' : `<button type="button" onclick="setNetrunnerProgramState(${itemIdJs}, 'destroy')" class="btn-dark prog-destroy px-2 py-0.5 text-[11px] no-print" title="Destroy the program" aria-label="Destroy ${escapeHtml(it.name || 'program')}">DESTROY</button>`}
+                  <button type="button" onclick="setNetrunnerProgramState(${itemIdJs}, '${isDestroyed ? 'restore' : (isRezzed ? 'derez' : 'rez')}')" class="${stateBtnCls} prog-state" title="${isDestroyed ? 'Destroyed. Click to restore' : (isRezzed ? 'Rezzed (running). Click to derez' : 'Derezzed (off). Click to rez')}">${isDestroyed ? 'DESTROYED' : (isRezzed ? 'REZZED' : 'DEREZZED')}</button>${isDestroyed ? '' : `<button type="button" onclick="setNetrunnerProgramState(${itemIdJs}, 'destroy')" class="btn btn-grey prog-destroy no-print" title="Destroy the program" aria-label="Destroy ${escapeHtml(it.name || 'program')}">DESTROY</button>`}
                 </span>`;
 
             const row = document.createElement('div');
@@ -11335,7 +11333,7 @@
               <div class="min-w-0 flex-1 space-y-0.5">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="font-black text-netred-ink"${isDestroyed ? ' style="text-decoration:line-through;opacity:.6"' : ''}>${escapeHtml(it.name)}</span>
-                  <span class="bg-netred-border text-white px-1.5 py-0.2 text-[11px] font-black uppercase">${escapeHtml(it.category)}</span>
+                  <span class="tag">${escapeHtml(it.category)}</span>
                   <span class="text-[11px] font-black text-netred-crimson">${Number(it.slots) || 1} SLOT${(Number(it.slots) || 1) === 1 ? '' : 'S'}</span>
                   ${stateBadge}
                 </div>
@@ -13116,7 +13114,7 @@
                 <span class="text-[11px] font-black uppercase text-netred-crimson">ATTRIBUTES (D6 TABLE ROW)</span>
                 <div class="flex items-center gap-1 no-print">
                   <select onchange="applyExecTeamMemberStatRoll(${idx}, this.value)" class="field-input py-0.5 px-1 text-[11px] font-bold w-24">${rollOptions}</select>
-                  <button type="button" onclick="rollExecTeamMemberStats(${idx})" class="btn-dark py-0.5 px-1.5 text-[11px]">ROLL 1D6</button>
+                  <button type="button" onclick="rollExecTeamMemberStats(${idx})" class="btn btn-grey">ROLL 1D6</button>
                 </div>
               </div>
               <div class="grid grid-cols-5 sm:grid-cols-9 gap-1 text-center">
@@ -13579,7 +13577,7 @@
                 <span class="text-[11px] font-black uppercase text-netred-crimson">INSTALLED UPGRADES (${upgrades.length})</span>
                 <div class="flex items-center gap-1 flex-1 sm:flex-initial justify-end no-print">
                   <select id="nomadUpgSel_${idx}" class="field-input py-0.5 px-1 text-[11px] font-bold flex-1 sm:w-44">${upgradeOptions}</select>
-                  <button type="button" onclick="addNomadVehicleUpgrade(${idx})" class="btn-dark py-0.5 px-2 text-[11px] shrink-0">+ ADD</button>
+                  <button type="button" onclick="addNomadVehicleUpgrade(${idx})" class="btn btn-black shrink-0">+ ADD</button>
                 </div>
               </div>
               <div class="space-y-1">

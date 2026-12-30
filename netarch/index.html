@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/dark-mode.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/tailwind-utilities.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/components.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/buttons.css" />
   <script>
     // Firefox for Android: its address bar sliding in/out makes bottom-pinned bars jump (Mozilla bug 1797964).
     if (/Android/i.test(navigator.userAgent) && /Firefox\//.test(navigator.userAgent)) {
@@ -43,7 +44,7 @@
             <span id="arch-cost-breakdown" class="status-roles" title="Cyberpunk RED Core Rulebook pricing: floor tier cost per floor + DV features + Demons + Black ICE (2x cost for 2 ICE on one floor, 3x cost for 3 ICE on one floor)">NET ARCHITECTURE</span>
           </div>
           <div class="status-stats">
-            <div id="status-readout" class="status-wound">READY</div>
+            <div id="status-readout" class="tag tag-green status-wound">READY</div>
             <span class="count-chip"><b id="floor-count-tile">1</b><span>Floors</span></span>
             <span class="count-chip"><b id="ice-count-tile">0</b><span>Black ICE</span></span>
             <span class="count-chip is-key"><b id="arch-total-cost">1,000eb</b><span>Est. cost</span></span>
@@ -72,7 +73,7 @@
       <section id="gm-toolbar" class="red-box">
         <div class="section-bar collapsible-bar" role="button" tabindex="0" onclick="toggleSection('gm-toolbar')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSection('gm-toolbar');}">
           <span class="section-bar-title"><span class="section-collapse-icon">&#9660;</span>NET CONTROL</span>
-          <span class="section-badge">GM ONLY</span>
+          <span class="tag section-badge">GM ONLY</span>
         </div>
         <div class="section-body control-grid">
           <div class="dark-box">
@@ -81,12 +82,12 @@
               <div class="field-line">
                 <label class="field-label" for="pf-check-input">PATHFINDER CHECK</label>
                 <input id="pf-check-input" type="number" class="key-input" value="12" min="1" max="40" />
-                <button id="btn-pathfinder-scan" type="button" class="btn-primary" onclick="runPathfinder()">Scan</button>
+                <button id="btn-pathfinder-scan" type="button" class="btn btn-red" onclick="runPathfinder()">Scan</button>
               </div>
               <div class="field-line">
                 <label class="field-label" for="gen-interface-input">INTERFACE RANK</label>
                 <input id="gen-interface-input" type="number" class="key-input" value="4" min="1" max="10" title="Netrunner Interface Rank (1-10) sets the difficulty table" />
-                <button type="button" class="btn-dark" onclick="generateRandomArchitecture()">Generate</button>
+                <button type="button" class="btn btn-grey" onclick="generateRandomArchitecture()">Generate</button>
               </div>
             </div>
           </div>
@@ -96,7 +97,7 @@
             <div class="dark-box-body">
               <div class="entity-add-group">
                 <input id="new-runner-name" type="text" class="entity-name-input" placeholder="Handle..." />
-                <button type="button" class="btn-dark" onclick="addNetrunner()">+ Runner</button>
+                <button type="button" class="btn btn-black" onclick="addNetrunner()">+ Runner</button>
               </div>
               <div id="runner-chip-list" class="entity-chip-list"></div>
             </div>
@@ -112,13 +113,13 @@
                   <option value="Balron">Balron</option>
                   <option value="Custom Demon">Custom</option>
                 </select>
-                <button type="button" class="btn-primary" onclick="addDemon()">+ Demon</button>
-                <button type="button" title="Import Custom Black ICE or Demon JSON" onclick="triggerLoadCustomPresetJson()">Load Custom</button>
+                <button type="button" class="btn btn-black" onclick="addDemon()">+ Demon</button>
+                <button type="button" class="btn btn-grey" title="Import Custom Black ICE or Demon JSON" onclick="triggerLoadCustomPresetJson()">Load Custom</button>
                 <input id="load-custom-preset-file" type="file" accept=".json,application/json" style="display: none;" onchange="handleLoadCustomPresetJson(event)" />
               </div>
               <div class="entity-add-group">
                 <input id="new-enemy-runner-name" type="text" class="entity-name-input" placeholder="Enemy Netrunner..." />
-                <button type="button" class="btn-primary" onclick="addEnemyNetrunner()">+ Enemy</button>
+                <button type="button" class="btn btn-black" onclick="addEnemyNetrunner()">+ Enemy</button>
               </div>
               <div id="demon-chip-list" class="entity-chip-list"></div>
             </div>
@@ -130,7 +131,7 @@
       <section id="viewer-runner-panel" class="red-box viewer-runner-panel" hidden>
         <div class="section-bar">
           <span id="viewer-runner-title" class="section-bar-title">YOUR RUNNER</span>
-          <span id="viewer-runner-where" class="section-badge">OUT</span>
+          <span id="viewer-runner-where" class="tag section-badge">OUT</span>
         </div>
         <div id="viewer-runner-body" class="section-body"></div>
       </section>
@@ -140,7 +141,7 @@
         <section class="red-box map-box">
           <div class="section-bar">
             <span class="section-bar-title">ARCHITECTURE MAP</span>
-            <span id="floor-counter" class="section-badge">1 FLOOR</span>
+            <span id="floor-counter" class="tag section-badge">1 FLOOR</span>
           </div>
           <div id="canvas-scroll" class="canvas-scroll">
             <div id="tree-stage" class="tree-stage">
@@ -155,8 +156,8 @@
           <div class="section-bar">
             <span class="section-bar-title">FLOOR INSPECTOR</span>
             <span class="section-bar-meta">
-              <span id="inspector-floor-tag" class="section-badge">F01</span>
-              <button type="button" class="inspector-close" onclick="closeInspectorDrawer()" aria-label="Close floor inspector">&#10005; Close</button>
+              <span id="inspector-floor-tag" class="tag section-badge">F01</span>
+              <button type="button" class="btn btn-black inspector-close" onclick="closeInspectorDrawer()" aria-label="Close floor inspector">Close</button>
             </span>
           </div>
           <div class="section-body">
@@ -208,10 +209,10 @@
                 </div>
                 <div id="ice-add-row" class="ice-add-row">
                   <select id="ice-db-select"></select>
-                  <button id="btn-add-ice" type="button" class="btn-primary" onclick="addBlackIceToFloor()">+ Add</button>
+                  <button id="btn-add-ice" type="button" class="btn btn-black" onclick="addBlackIceToFloor()">+ Add</button>
                 </div>
                 <div class="ice-tools-row">
-                  <button type="button" class="ice-mini-btn" onclick="triggerLoadCustomPresetJson()">Load Custom ICE/Demon</button>
+                  <button type="button" class="btn btn-grey" onclick="triggerLoadCustomPresetJson()">Load Custom ICE/Demon</button>
                 </div>
                 <div id="ice-roster-list" class="ice-roster-list"></div>
               </div>
@@ -246,14 +247,14 @@
   <!-- Sign in (same card on every page) -->
   <div id="cloud-signin" class="cp-auth-overlay" hidden onclick="if (event.target === this) closeCloudModal()">
     <section id="cloud-signin-card" class="cp-auth" role="dialog" aria-modal="true" aria-labelledby="cloud-signin-title">
-        <div class="cp-auth-bar"><h2 id="cloud-signin-title">Sign in</h2><button type="button" class="cp-auth-x" onclick="closeCloudModal()" aria-label="Close">&#10005; Close</button></div>
+        <div class="cp-auth-bar"><h2 id="cloud-signin-title">Sign in</h2><button type="button" class="btn btn-black cp-auth-x" onclick="closeCloudModal()" aria-label="Close">Close</button></div>
         <form class="cp-auth-form" onsubmit="event.preventDefault(); cloudSignIn(false);">
           <div><label class="cp-auth-label" for="cloud-email">Email</label><input class="cp-auth-input" id="cloud-email" type="email" autocomplete="email" /></div>
           <div><label class="cp-auth-label" for="cloud-password">Password</label><input class="cp-auth-input" id="cloud-password" type="password" autocomplete="current-password" /></div>
           <p id="cloud-signin-msg" class="cp-auth-msg"></p>
           <div class="cp-auth-actions">
-            <button type="button" class="cp-auth-btn cp-auth-line cloud-auth-btn" onclick="cloudSignIn(true)">Create account</button>
-            <button type="submit" class="cp-auth-btn cp-auth-red cloud-auth-btn">Sign in</button>
+            <button type="button" class="btn btn-grey cloud-auth-btn" onclick="cloudSignIn(true)">Create account</button>
+            <button type="submit" class="btn btn-red cloud-auth-btn">Sign in</button>
           </div>
         </form>
       </section>
@@ -265,7 +266,7 @@
     <div class="red-box cloud-modal-box" role="dialog" aria-modal="true" aria-labelledby="cloud-modal-title">
       <div class="section-bar">
         <span id="cloud-modal-title" class="section-bar-title">CLOUD</span>
-        <button type="button" class="cloud-close" onclick="closeCloudModal()" aria-label="Close">&#10005; Close</button>
+        <button type="button" class="btn btn-black cloud-close" onclick="closeCloudModal()" aria-label="Close">Close</button>
       </div>
       <div id="cloud-modal-body" class="section-body cloud-modal-body"></div>
     </div>
@@ -2105,7 +2106,7 @@
 
             const delBtn = document.createElement('button');
             delBtn.type = 'button';
-            delBtn.className = 'entity-chip-del';
+            delBtn.className = 'btn-remove-x';
             delBtn.textContent = '×';
             delBtn.title = 'Remove Netrunner';
             delBtn.onclick = (e) => removeNetrunner(r.id, e);
@@ -2135,7 +2136,7 @@
 
             const delBtn = document.createElement('button');
             delBtn.type = 'button';
-            delBtn.className = 'entity-chip-del';
+            delBtn.className = 'btn-remove-x';
             delBtn.textContent = '×';
             delBtn.title = 'Remove Demon';
             delBtn.onclick = (e) => removeDemon(d.id, e);
@@ -2157,7 +2158,7 @@
 
             const delBtn = document.createElement('button');
             delBtn.type = 'button';
-            delBtn.className = 'entity-chip-del';
+            delBtn.className = 'btn-remove-x';
             delBtn.textContent = '×';
             delBtn.title = 'Remove Enemy Netrunner';
             delBtn.onclick = (e) => removeEnemyNetrunner(eRunner.id, e);
@@ -2247,7 +2248,7 @@
         if (node.type === 'Passwall') {
           const crackBtn = document.createElement('button');
           crackBtn.type = 'button';
-          crackBtn.className = 'card-mini-btn' + (node.defeated ? ' active-flag' : '');
+          crackBtn.className = 'card-x card-ico' + (node.defeated ? ' is-on' : '');
           crackBtn.title = node.defeated ? 'Passwall Cracked (Click to Lock)' : 'Crack Passwall (Backdoor)';
           crackBtn.innerHTML = node.defeated
             ? '<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7"/></svg>'
@@ -2257,7 +2258,7 @@
         } else if (node.type === 'File') {
           const copyBtn = document.createElement('button');
           copyBtn.type = 'button';
-          copyBtn.className = 'card-mini-btn' + (node.defeated ? ' active-flag' : '');
+          copyBtn.className = 'card-x card-ico' + (node.defeated ? ' is-on' : '');
           copyBtn.title = node.defeated ? 'File Copied (Click to Mark Unread)' : 'Copy File (Eye-Dee)';
           copyBtn.innerHTML = node.defeated
             ? '<svg viewBox="0 0 24 24"><path d="M14 2H6v20h12V8z"/><polyline points="14 2 14 8 18 8"/><polyline points="9 14 11 16 15 12"/></svg>'
@@ -2268,7 +2269,7 @@
 
         const eyeBtn = document.createElement('button');
         eyeBtn.type = 'button';
-        eyeBtn.className = 'card-mini-btn' + (node.revealed ? ' active-flag' : '');
+        eyeBtn.className = 'card-x card-ico card-eye';
         eyeBtn.title = node.revealed ? 'Revealed to Players (Click to Hide)' : 'Hidden from Players (Click to Reveal)';
         eyeBtn.innerHTML = node.revealed
           ? '<svg viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>'
@@ -2279,7 +2280,7 @@
         if (node.id !== state.root.id) {
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
-          delBtn.className = 'card-mini-btn';
+          delBtn.className = 'card-x';
           delBtn.title = 'Delete Floor';
           delBtn.textContent = '×';
           delBtn.onclick = (e) => deleteNode(node.id, e);
@@ -2396,19 +2397,19 @@
         tags.className = 'floor-tags';
         if (node.type === 'Control Node' && node.ownerName) {
           const ownerTag = document.createElement('span');
-          ownerTag.className = 'tag-pill ' + (node.ownerType === 'runner' ? 'tag-runner-owner' : 'tag-revealed');
+          ownerTag.className = 'tag' + (node.ownerType === 'runner' ? '' : ' tag-green');
           ownerTag.textContent = `CTRL: ${node.ownerName.toUpperCase()}`;
           tags.appendChild(ownerTag);
         }
         if (node.type === 'Passwall' && node.defeated) {
           const crackedTag = document.createElement('span');
-          crackedTag.className = 'tag-pill tag-defeated';
+          crackedTag.className = 'tag';
           crackedTag.textContent = 'CRACKED';
           tags.appendChild(crackedTag);
         }
         if (node.type === 'File' && node.defeated) {
           const copiedTag = document.createElement('span');
-          copiedTag.className = 'tag-pill tag-runner-owner';
+          copiedTag.className = 'tag';
           copiedTag.textContent = 'COPIED';
           tags.appendChild(copiedTag);
         }
@@ -2425,6 +2426,7 @@
 
         const addFloorBtn = document.createElement('button');
         addFloorBtn.type = 'button';
+        addFloorBtn.className = 'btn btn-black';
         addFloorBtn.textContent = '+ Floor';
         addFloorBtn.onclick = (e) => addFloor(node.id, false, e);
         quickRow.appendChild(addFloorBtn);
@@ -2432,6 +2434,7 @@
         if (hasChildFloors) {
           const addBranchBtn = document.createElement('button');
           addBranchBtn.type = 'button';
+          addBranchBtn.className = 'btn btn-black';
           addBranchBtn.textContent = '+ Branch';
           addBranchBtn.onclick = (e) => addFloor(node.id, true, e);
           quickRow.appendChild(addBranchBtn);
@@ -2632,7 +2635,7 @@
 
             const rmBtn = document.createElement('button');
             rmBtn.type = 'button';
-            rmBtn.className = 'ice-remove-btn';
+            rmBtn.className = 'card-x';
             rmBtn.textContent = '×';
             rmBtn.onclick = () => removeBlackIceFromFloor(ice.instanceId);
 
@@ -2690,7 +2693,7 @@
               savePresetBar.innerHTML = `
                 <span class="text-[11px] font-bold text-netred-muted">CUSTOM TEMPLATE</span>
                 <div class="custom-preset-btns">
-                  <button type="button" class="ice-mini-btn" onclick="saveCustomBlackIcePreset('${ice.instanceId}')">Save Custom ICE</button>
+                  <button type="button" class="btn btn-grey" onclick="saveCustomBlackIcePreset('${ice.instanceId}')">Save Custom ICE</button>
                 </div>
               `;
               item.appendChild(savePresetBar);
@@ -2713,10 +2716,10 @@
             rezRow.innerHTML = `
               <span class="ice-rez-readout">REZ: ${ice.rez} / ${ice.maxRez}</span>
               <div class="ice-rez-btns">
-                <button type="button" class="ice-mini-btn" onclick="adjustBlackIceRez('${ice.instanceId}', -5)">-5</button>
-                <button type="button" class="ice-mini-btn" onclick="adjustBlackIceRez('${ice.instanceId}', -1)">-1</button>
-                <button type="button" class="ice-mini-btn" onclick="adjustBlackIceRez('${ice.instanceId}', 1)">+1</button>
-                <button type="button" class="ice-mini-btn" onclick="toggleBlackIceDerez('${ice.instanceId}')">${ice.derezzed ? 'REZ' : 'DEREZ'}</button>
+                <button type="button" class="btn btn-grey" onclick="adjustBlackIceRez('${ice.instanceId}', -5)">-5</button>
+                <button type="button" class="btn btn-grey" onclick="adjustBlackIceRez('${ice.instanceId}', -1)">-1</button>
+                <button type="button" class="btn btn-black" onclick="adjustBlackIceRez('${ice.instanceId}', 1)">+1</button>
+                <button type="button" class="btn btn-grey" onclick="toggleBlackIceDerez('${ice.instanceId}')">${ice.derezzed ? 'REZ' : 'DEREZ'}</button>
               </div>
             `;
             item.appendChild(rezRow);
@@ -2774,7 +2777,7 @@
 
             const rmBtn = document.createElement('button');
             rmBtn.type = 'button';
-            rmBtn.className = 'ice-remove-btn';
+            rmBtn.className = 'card-x';
             rmBtn.textContent = '×';
             rmBtn.onclick = (e) => removeDemon(d.id, e);
 
@@ -2814,7 +2817,7 @@
               saveDemonBar.innerHTML = `
                 <span class="text-[11px] font-bold text-netred-muted">CUSTOM TEMPLATE</span>
                 <div class="custom-preset-btns">
-                  <button type="button" class="ice-mini-btn" onclick="saveCustomDemonPreset('${d.id}')">Save Custom Demon</button>
+                  <button type="button" class="btn btn-grey" onclick="saveCustomDemonPreset('${d.id}')">Save Custom Demon</button>
                 </div>
               `;
               item.appendChild(saveDemonBar);
@@ -2835,10 +2838,10 @@
             rezRow.innerHTML = `
               <span class="ice-rez-readout">REZ: ${d.rez} / ${d.maxRez}</span>
               <div class="ice-rez-btns">
-                <button type="button" class="ice-mini-btn" onclick="adjustDemonRez('${d.id}', -5)">-5</button>
-                <button type="button" class="ice-mini-btn" onclick="adjustDemonRez('${d.id}', -1)">-1</button>
-                <button type="button" class="ice-mini-btn" onclick="adjustDemonRez('${d.id}', 1)">+1</button>
-                <button type="button" class="ice-mini-btn" onclick="toggleDemonDerez('${d.id}')">${d.derezzed ? 'REZ' : 'DEREZ'}</button>
+                <button type="button" class="btn btn-grey" onclick="adjustDemonRez('${d.id}', -5)">-5</button>
+                <button type="button" class="btn btn-grey" onclick="adjustDemonRez('${d.id}', -1)">-1</button>
+                <button type="button" class="btn btn-black" onclick="adjustDemonRez('${d.id}', 1)">+1</button>
+                <button type="button" class="btn btn-grey" onclick="toggleDemonDerez('${d.id}')">${d.derezzed ? 'REZ' : 'DEREZ'}</button>
               </div>
             `;
             item.appendChild(rezRow);
@@ -2857,7 +2860,7 @@
 
             const rmBtn = document.createElement('button');
             rmBtn.type = 'button';
-            rmBtn.className = 'ice-remove-btn';
+            rmBtn.className = 'card-x';
             rmBtn.textContent = '×';
             rmBtn.onclick = (e) => removeEnemyNetrunner(eRunner.id, e);
 
@@ -2888,10 +2891,10 @@
             hpRow.innerHTML = `
               <span class="ice-rez-readout">HP: ${eRunner.hp} / ${eRunner.maxHp}</span>
               <div class="ice-rez-btns">
-                <button type="button" class="ice-mini-btn" onclick="adjustEnemyRunnerHp('${eRunner.id}', -5)">-5</button>
-                <button type="button" class="ice-mini-btn" onclick="adjustEnemyRunnerHp('${eRunner.id}', -1)">-1</button>
-                <button type="button" class="ice-mini-btn" onclick="adjustEnemyRunnerHp('${eRunner.id}', 1)">+1</button>
-                <button type="button" class="ice-mini-btn" onclick="toggleEnemyRunnerFlatline('${eRunner.id}')">${eRunner.flatlined ? 'REVIVE' : 'FLATLINE'}</button>
+                <button type="button" class="btn btn-grey" onclick="adjustEnemyRunnerHp('${eRunner.id}', -5)">-5</button>
+                <button type="button" class="btn btn-grey" onclick="adjustEnemyRunnerHp('${eRunner.id}', -1)">-1</button>
+                <button type="button" class="btn btn-black" onclick="adjustEnemyRunnerHp('${eRunner.id}', 1)">+1</button>
+                <button type="button" class="btn btn-grey" onclick="toggleEnemyRunnerFlatline('${eRunner.id}')">${eRunner.flatlined ? 'REVIVE' : 'FLATLINE'}</button>
               </div>
             `;
             item.appendChild(hpRow);
@@ -3597,7 +3600,7 @@
           return `
             <div class="char-spare">
               <span class="char-spare-name" title="${escapeHtml((deck.programs || []).map((pr) => pr.name).join(', '))}">${escapeHtml(deckDisplayName(deck))} <em>${count} ${count === 1 ? 'PROGRAM' : 'PROGRAMS'}</em></span>
-              ${swap === 'player' ? `<button type="button" class="char-swap-btn" onclick="${swapCall(index)}" title="Saves to your character sheet">Use This Deck</button>` : ''}
+              ${swap === 'player' ? `<button type="button" class="btn btn-grey char-swap-btn" onclick="${swapCall(index)}" title="Saves to your character sheet">Use This Deck</button>` : ''}
             </div>`;
         }).join('')}</div>`;
       }
@@ -4759,7 +4762,7 @@
         <div class="dark-box">
           <div class="sub-section-bar"><span>CLOUD</span><span class="sub-section-bar-meta">SIGNED OUT</span></div>
           <div class="dark-box-body">
-            <div class="cloud-row"><button type="button" class="btn-primary" onclick="openCloudModal('account', '')">Sign In</button></div>
+            <div class="cloud-row"><button type="button" class="btn btn-red" onclick="openCloudModal('account', '')">Sign In</button></div>
           </div>
         </div>`;
     }
@@ -4778,12 +4781,12 @@
         ? `<p class="cloud-note">On screen: <b>${title}</b>.</p>
            ${cloud.status === 'error' ? `<p class="cloud-msg">${escapeHtml(cloud.lastError)}</p>` : ''}
            <div class="cloud-row">
-             <button type="button" class="btn-primary" onclick="cloudSaveNow({ force: true })">Save Now</button>
+             <button type="button" class="btn btn-red" onclick="cloudSaveNow({ force: true })">Save Now</button>
              <button type="button" onclick="cloudCreateFromScreen()" title="Save what's on screen as a separate cloud architecture">Save As Copy</button>
            </div>`
         : `<p class="cloud-note">On screen: <b>${title}</b>.</p>
            <div class="cloud-row">
-             <button type="button" class="btn-primary" onclick="cloudCreateFromScreen()">Save To Cloud</button>
+             <button type="button" class="btn btn-red" onclick="cloudCreateFromScreen()">Save To Cloud</button>
            </div>`;
 
       let share;
@@ -4793,16 +4796,16 @@
         share = `
           <div class="cloud-row">
             <input id="cloud-share-url" class="cloud-share-url" type="text" readonly value="${escapeHtml(netShareLink(cloud.shareToken))}" onclick="this.select()" />
-            <button type="button" class="btn-primary" onclick="copyShareLink()">Copy</button>
+            <button type="button" class="btn btn-red" onclick="copyShareLink()">Copy</button>
           </div>
           <div class="cloud-row">
             <button type="button" onclick="cloudSetShareToken('new')" title="The old link stops working">New Link</button>
-            <button type="button" class="cloud-danger" onclick="cloudSetShareToken(null)">Stop Sharing</button>
+            <button type="button" class="btn btn-red cloud-danger" onclick="cloudSetShareToken(null)">Stop Sharing</button>
           </div>`;
       } else {
         share = `
           <p class="cloud-note">Not shared.</p>
-          <div class="cloud-row"><button type="button" class="btn-primary" onclick="cloudSetShareToken('new')">Create Share Link</button></div>`;
+          <div class="cloud-row"><button type="button" class="btn btn-red" onclick="cloudSetShareToken('new')">Create Share Link</button></div>`;
       }
       if (cloud.archId && location.protocol === 'file:') {
         share += '<p class="cloud-msg">This page is open from a file on your computer, so others can\u2019t open its links. Host it online (for example as a published page) and share from there.</p>';
@@ -4827,8 +4830,8 @@
                 <div class="cloud-list-title">${escapeHtml(item.title || 'LOCATION')}</div>
                 <div class="cloud-list-meta">${isCurrent ? 'ON SCREEN \u00b7 ' : ''}UPDATED ${escapeHtml(formatCloudTime(item.updated_at).toUpperCase())}${item.share_token ? ' \u00b7 SHARED' : ''}</div>
               </div>
-              ${isCurrent ? '' : `<button type="button" class="${confirmLoad ? 'btn-primary' : ''}" onclick="cloudLoadArch('${id}')" ${cloud.busy ? 'disabled' : ''}>${confirmLoad ? 'Replace Screen?' : 'Load'}</button>`}
-              <button type="button" class="${confirmDelete ? 'btn-primary' : 'cloud-danger'}" onclick="cloudDeleteArch('${id}')">${confirmDelete ? 'Confirm Delete' : 'Delete'}</button>
+              ${isCurrent ? '' : `<button type="button" class="${confirmLoad ? 'btn btn-red' : ''}" onclick="cloudLoadArch('${id}')" ${cloud.busy ? 'disabled' : ''}>${confirmLoad ? 'Replace Screen?' : 'Load'}</button>`}
+              <button type="button" class="${confirmDelete ? 'btn btn-red' : 'btn btn-red'}" onclick="cloudDeleteArch('${id}')">${confirmDelete ? 'Confirm Delete' : 'Delete'}</button>
             </div>`;
         }).join('')}</div>`;
       }
@@ -4909,7 +4912,7 @@
                   <div class="cloud-list-title">${escapeHtml(c.handle)}</div>
                   <div class="cloud-list-meta">NETRUNNER \u00b7 INTERFACE ${escapeHtml(c.interface)}</div>
                 </div>
-                <button type="button" class="btn-primary cloud-auth-btn" onclick="viewerJoinWithCharacter('${escapeHtml(c.id)}')">${mine ? 'Play As' : 'Jack In'}</button>
+                <button type="button" class="btn btn-red cloud-auth-btn" onclick="viewerJoinWithCharacter('${escapeHtml(c.id)}')">${mine ? 'Play As' : 'Jack In'}</button>
               </div>`).join('')}</div>`;
           }
         }

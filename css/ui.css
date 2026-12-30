@@ -76,29 +76,6 @@ body {
 h1, h2, h3, p { margin: 0; font-size: inherit; }
 
 /* ---------- buttons ---------- */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: var(--control);
-  padding: 0 var(--s3);
-  border: 0;
-  font: 900 var(--t-label) / 1 "Courier New", Courier, monospace;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
-}
-.btn-red { background: var(--red); color: #fff; }
-.btn-red:hover { background: var(--black); }
-.btn-black { background: var(--black); color: #fff; }
-.btn-black:hover { background: var(--red-dark); }
-.btn-grey { background: var(--grey); color: var(--ink); }
-.btn-grey:hover { background: var(--black); color: #fff; }
-.btn:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
-.btn:disabled { opacity: 0.6; cursor: wait; }
 
 /* ---------- panels ---------- */
 .panel { min-width: 0; background: var(--panel); border: 2px solid var(--red); }
@@ -144,9 +121,6 @@ h1, h2, h3, p { margin: 0; font-size: inherit; }
 
 /* ---------- tags: grey = a fact, red = danger or damage, green = good or active ---------- */
 .tags { display: flex; flex-wrap: wrap; gap: var(--s1); }
-.tag { padding: 1px 6px; background: var(--grey); font-size: var(--t-label); font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; }
-.tag-red { background: var(--red); color: #fff; }
-.tag-green { background: var(--green); color: #fff; }
 
 /* ---------- top bar ---------- */
 .topbar { position: relative; z-index: 5; filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, 0.45)); }

@@ -168,24 +168,8 @@ body.page-sheet .item-head .cp-select-btn {
 .modal-body > * { flex: none; }
 .modal-foot { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--cp-line); }
 .modal-foot-left { margin-right: auto; }
-.modal .btn-outline { border-color: transparent; }
 
 /* a button in a popup's title bar (close, edit, delete, save) */
-.modal-act {
-  min-height: var(--cp-control);
-  padding: 0 12px;
-  border: 0;
-  background: #111111;
-  color: #ffffff;
-  font: 900 11px "Courier New", Courier, monospace;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.modal-act:hover:not(:disabled) { background: #700000; }
-.modal-act:focus-visible { outline: 2px solid #ffffff; outline-offset: -4px; }
-.modal-act:disabled { opacity: 0.6; cursor: wait; }
-.modal-act[aria-pressed="true"] { background: #15803d; }
 
 @media (max-width: 639px) {
   .modal { padding: 8px; }
@@ -265,15 +249,11 @@ button.cp-select-btn:hover:not(:focus-visible, :disabled, [aria-expanded="true"]
 .wpn-sec:first-child { padding-top: 0; border-top: 0; }
 .wpn-sec:last-child { padding-bottom: 0; }
 .wpn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.wpn-tag { padding: 2px 6px; background: var(--cp-field-off); font-size: 11px; font-weight: 900; text-transform: uppercase; }
-.wpn-tag.is-good { background: #0f6b2f; color: #fff; }
-.wpn-tag.is-bad { background: var(--cp-red); color: #fff; }
 .wpn-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
 .wpn-stat { display: flex; min-width: 0; min-height: 32px; background: var(--cp-quiet); }
 .wpn-label { display: flex; align-items: center; padding: 0 8px; background: var(--cp-field-off); font-size: 11px; font-weight: 900; text-transform: uppercase; white-space: nowrap; }
 .wpn-val { display: flex; flex: 1; align-items: center; justify-content: center; padding: 0 4px; font-size: 16px; font-weight: 900; }
 .wpn-atk { width: 100%; height: 100%; min-height: 32px; border: 0; background: none; color: var(--cp-red-text); font: inherit; cursor: pointer; }
-.wpn-atk:hover { text-decoration: underline; }
 .wpn-val:has(.wpn-atk) { padding: 0; }
 .wpn-fire { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .wpn-fire.hidden { display: none; }
@@ -313,3 +293,18 @@ button.cp-select-btn:hover:not(:focus-visible, :disabled, [aria-expanded="true"]
 .card-x:hover { background: #000; }
 .card-x:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
 @media (pointer: coarse) { .card-x::after { content: ""; position: absolute; inset: -10px; } }   /* easier to tap, same look */
+.card-x[hidden], .card-x.hidden { display: none; }
+.card-x.portrait-remove, .card-x.img-remove, .card-x.char-remove { position: absolute; }
+/* square icon buttons: the same square as the ×. Black when off, red when on */
+.card-ico { background: #111; }
+.card-ico:hover { background: #6e0000; }
+.card-ico.is-on { background: var(--cp-red); }
+.card-ico.is-on:hover { background: #000; }
+.card-ico svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; }
+/* NetArch floor headers: black on a red (revealed) header, red on a dark (concealed) one */
+.floor-card-header .card-x { background: #111; }
+.floor-card-header .card-x:hover { background: #6e0000; }
+.floor-card.fog-hidden .floor-card-header :is(.card-x:not(.card-ico), .card-eye, .card-x.is-on) { background: var(--cp-red); }
+.floor-card.fog-hidden .floor-card-header :is(.card-x:not(.card-ico), .card-eye, .card-x.is-on):hover { background: #000; }
+
+.entity-chip .btn-remove-x { color: inherit; }

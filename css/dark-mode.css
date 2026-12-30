@@ -77,10 +77,6 @@ html.theme-dark textarea:focus:where(body:is(.page-sheet,.page-portal,.page-play
   html.theme-dark .field-input:disabled:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: #26262c; color: #8a8a94; }
   html.theme-dark :where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *)::placeholder { color: #6e6e78; opacity: 1; }
   /* ---- buttons ---- */
-  html.theme-dark .btn-outline:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: #34343c; color: var(--dm-ink); border-color: #55555f; }
-  
-
-  html.theme-dark .btn-dark:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: #2a2a31; border-color: #2a2a31; }
   
 
   html.theme-dark .btn-remove-x:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { border-color: #4a4a55; color: var(--dm-muted); }
@@ -101,7 +97,6 @@ html.theme-dark textarea:focus:where(body:is(.page-sheet,.page-portal,.page-play
 html.theme-dark #statusLuck:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))) { color: var(--dm-red-text); background: transparent !important; border-bottom-color: var(--dm-red-text) !important; }
   html.theme-dark .step-btn:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: rgba(255, 77, 82, .16); color: var(--dm-red-text); }
   html.theme-dark .step-btn:active:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: var(--dm-red); color: #fff; }
-  html.theme-dark .status-wound:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: #000; }
   html.theme-dark .sheet-tabs-desktop:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: var(--dm-field); border-color: var(--dm-line); box-shadow: none; }
   html.theme-dark .sheet-tab:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: var(--dm-line); color: var(--dm-ink); }
   html.theme-dark .sheet-tab:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *)::before { background: var(--dm-panel); }
@@ -169,9 +164,6 @@ html.theme-dark .lg-tab.sel:where(body:is(.page-sheet,.page-portal,.page-player,
   }
   html.theme-dark .lg-summary:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { border-left-color: var(--dm-red-text); }
   html.theme-dark .lg-summary:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > b { color: var(--dm-ink); }
-  html.theme-dark #ledgerSection:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .lg-chip.is-gain { background: rgba(74, 222, 128, .12); color: var(--dm-green); }
-  html.theme-dark #ledgerSection:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .lg-chip.is-spend { background: rgba(255, 77, 82, .14); color: var(--dm-red-text); }
-  html.theme-dark #ledgerSection:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .lg-chip.is-zero { background: rgba(255, 255, 255, .06); color: var(--dm-muted); }
   html.theme-dark .lg-panel:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: var(--dm-panel); border-color: var(--dm-line); box-shadow: 3px 3px 0 #000; }
   html.theme-dark .lg-form:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: var(--dm-sub); border-bottom-color: var(--dm-line); }
   html.theme-dark .lg-form:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .field-input { background: var(--dm-field); }
@@ -239,7 +231,6 @@ html.theme-dark #acpaBody:where(body:is(.page-sheet,.page-portal,.page-player,.p
     html.theme-dark .portrait-frame:hover:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: var(--dm-red); }
     html.theme-dark .portrait-frame:not(.has-photo):hover:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *)::before { background: var(--dm-tint); }
   }
-  html.theme-dark .portrait-remove:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: #000; border-color: var(--dm-line); }
   html.theme-dark .portrait-zoom:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: var(--dm-ink); }
   /* ---- GM view ---- */
   html.theme-dark.gm-mode body:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
@@ -329,15 +320,11 @@ html.theme-dark .row:nth-child(even):where(body.page-home, body.page-home *) { b
 html.theme-dark .row:hover:where(body.page-home, body.page-home *),
 html.theme-dark .row:focus-visible:where(body.page-home, body.page-home *) { background: #2b1517; border-left-color: #ff4d52; }
 html.theme-dark .row-meta:where(body.page-home, body.page-home *),
-html.theme-dark .note:where(body.page-home, body.page-home *),
-html.theme-dark .tag.line:where(body.page-home, body.page-home *) { color: #a3a3ad; }
-html.theme-dark .tag.line:where(body.page-home, body.page-home *) { border-color: #3a3a42; }
+html.theme-dark .note:where(body.page-home, body.page-home *) { color: #a3a3ad; }
 html.theme-dark .row-go:where(body.page-home, body.page-home *),
 html.theme-dark .note.bad:where(body.page-home, body.page-home *) { color: #ff4d52; }
 html.theme-dark .count:where(body.page-home, body.page-home *),
-html.theme-dark .bar-btn:where(body.page-home, body.page-home *),
-html.theme-dark .tag:where(body.page-home, body.page-home *) { background: #000; }
-html.theme-dark .tag.red:where(body.page-home, body.page-home *) { background: #b20000; }
+html.theme-dark .bar-btn:where(body.page-home, body.page-home *) { background: #000; }
 
 /* ======================= NET ARCHITECTURE BUILDER ======================= */
 @media screen {
@@ -378,16 +365,11 @@ html.theme-dark .tag.red:where(body.page-home, body.page-home *) { background: #
 html.theme-dark textarea:where(body.page-netarch, body.page-netarch *)::placeholder { color: #6e6e78; }
   html.theme-dark :where(button):where(body.page-netarch, body.page-netarch *) { background: #34343c; color: var(--dm-ink); border-color: #55555f; }
   html.theme-dark :where(button:hover:not(:disabled)):where(body.page-netarch, body.page-netarch *) { background: var(--dm-ink); color: #111111; border-color: var(--dm-ink); }
-  html.theme-dark button.btn-primary:where(body.page-netarch, body.page-netarch *) { background: var(--dm-red); border-color: var(--dm-red); color: #ffffff; }
-  
-
-  html.theme-dark button.btn-dark:where(body.page-netarch, body.page-netarch *) { background: #2a2a31; border-color: #2a2a31; color: #ffffff; }
   
 
   /* custom dropdowns */
   /* status bar + tabs */
   html.theme-dark .status-bar:where(body.page-netarch, body.page-netarch *) { background: var(--dm-panel); border-color: var(--dm-line); }
-  html.theme-dark .status-wound:where(body.page-netarch, body.page-netarch *) { background: #000000; }
   html.theme-dark .sheet-tabs-desktop:where(body.page-netarch, body.page-netarch *) { background: var(--dm-field); border-color: var(--dm-line); box-shadow: none; }
   html.theme-dark .sheet-tab:where(body.page-netarch, body.page-netarch *) { background: var(--dm-line); color: var(--dm-ink); }
   html.theme-dark .sheet-tab:where(body.page-netarch, body.page-netarch *)::before { background: var(--dm-panel); }
@@ -403,7 +385,6 @@ html.theme-dark .sheet-tab[aria-selected="true"]:hover:where(body.page-netarch, 
   html.theme-dark .red-box:where(body.page-netarch, body.page-netarch *) { background: var(--dm-panel); border-color: var(--dm-red); }
   html.theme-dark .dark-box:where(body.page-netarch, body.page-netarch *) { background: var(--dm-panel); border-color: var(--dm-line); }
   html.theme-dark .sub-section-bar:where(body.page-netarch, body.page-netarch *) { background: #050506; }
-  html.theme-dark .section-badge:where(body.page-netarch, body.page-netarch *) { background: #000000; }
   html.theme-dark .key-input:where(body.page-netarch, body.page-netarch *) { background: var(--dm-tint); border-color: var(--dm-red); color: var(--dm-red-text); }
   html.theme-dark .empty-inspector:where(body.page-netarch, body.page-netarch *) { background: var(--dm-sub); border-color: var(--dm-line); color: var(--dm-muted); }
   html.theme-dark .custom-mini-field:where(body.page-netarch, body.page-netarch *) label { color: var(--dm-muted); }
@@ -434,11 +415,6 @@ html.theme-dark .entity-chip.active-enemy-runner:where(body.page-netarch, body.p
           border-color: #55555f;
   }
   html.theme-dark .floor-card.fog-hidden:where(body.page-netarch, body.page-netarch *) .floor-card-header { background: #2a2a31; }
-  
-html.theme-dark .floor-card.fog-hidden:where(body.page-netarch, body.page-netarch *) .card-mini-btn.active-flag { color: #2a2a31; }
-  html.theme-dark .card-mini-btn:where(body.page-netarch, body.page-netarch *) { background: transparent; color: #ffffff; border-color: #ffffff; }
-  
-html.theme-dark .card-mini-btn.active-flag:where(body.page-netarch, body.page-netarch *) { background: #ffffff; border-color: #ffffff; color: var(--dm-red); }
   html.theme-dark .floor-type-row:where(body.page-netarch, body.page-netarch *) { color: var(--dm-muted); }
   html.theme-dark .floor-notes:where(body.page-netarch, body.page-netarch *) { color: #c9c9cf; }
   html.theme-dark .card-ice-pill:where(body.page-netarch, body.page-netarch *) { background: var(--dm-sub); border-color: var(--dm-line); color: var(--dm-ink); border-left-color: var(--dm-red); }
@@ -446,10 +422,6 @@ html.theme-dark .card-mini-btn.active-flag:where(body.page-netarch, body.page-ne
   html.theme-dark .runner-banner:where(body.page-netarch, body.page-netarch *) { background: #000000; }
   html.theme-dark .demon-banner.derezzed:where(body.page-netarch, body.page-netarch *),
 html.theme-dark .enemy-runner-banner.flatlined:where(body.page-netarch, body.page-netarch *) { background: var(--dm-sub); color: #6e6e78; border-left-color: #55555f; }
-  html.theme-dark .tag-pill:where(body.page-netarch, body.page-netarch *) { background: var(--dm-sub); color: var(--dm-ink); }
-  html.theme-dark .tag-revealed:where(body.page-netarch, body.page-netarch *) { background: var(--dm-red); color: #ffffff; }
-  html.theme-dark .tag-runner-owner:where(body.page-netarch, body.page-netarch *) { background: #000000; color: #ffffff; }
-  html.theme-dark .tag-defeated:where(body.page-netarch, body.page-netarch *) { background: #3a3a42; color: #ffffff; }
   html.theme-dark .card-quick-actions:where(body.page-netarch, body.page-netarch *) { border-top-color: var(--dm-line); }
   /* Black ICE manager */
   html.theme-dark .ice-manager-box:where(body.page-netarch, body.page-netarch *) { background: var(--dm-panel); border-color: var(--dm-line); }
@@ -461,10 +433,6 @@ html.theme-dark .enemy-runner-banner.flatlined:where(body.page-netarch, body.pag
   html.theme-dark .ice-roster-item.derezzed:where(body.page-netarch, body.page-netarch *) .ice-item-title { color: #6e6e78; }
   html.theme-dark .ice-item-stats:where(body.page-netarch, body.page-netarch *) { color: var(--dm-ink); }
   html.theme-dark .ice-item-effect:where(body.page-netarch, body.page-netarch *) { color: #c9c9cf; }
-  html.theme-dark .ice-remove-btn:where(body.page-netarch, body.page-netarch *) { border-color: #4a4a55; color: var(--dm-muted); }
-  html.theme-dark .ice-mini-btn:where(body.page-netarch, body.page-netarch *) { background: var(--dm-tint); color: var(--dm-red-text); }
-  html.theme-dark .ice-mini-btn:hover:not(:disabled):where(body.page-netarch, body.page-netarch *) { background: var(--dm-red); color: #ffffff; }
-  html.theme-dark .ice-rez-btns:where(body.page-netarch, body.page-netarch *) .ice-mini-btn:last-child { background: #2a2a31; color: #ffffff; }
   /* cloud window, runner panel, character decks */
   html.theme-dark .cloud-note:where(body.page-netarch, body.page-netarch *) { color: var(--dm-muted); }
   html.theme-dark .cloud-note:where(body.page-netarch, body.page-netarch *) b { color: var(--dm-ink); }
@@ -527,14 +495,6 @@ html.theme-dark .img-frame:where(body:is(.page-portal,.page-player), body:is(.pa
 html.theme-dark .npc-sub:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *),
 html.theme-dark .f-readout:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { color: #a3a3ad; }
 html.theme-dark .f-readout:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) b { color: #ff4d52; }
-html.theme-dark .chip:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #000; }
-html.theme-dark .att-hostile:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) .chip-att,
-html.theme-dark .chip-net:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #b20000; }
-html.theme-dark .att-unfriendly:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) .chip-att { background: #3a1517; color: #ff8a8d; }
-html.theme-dark .att-friendly:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) .chip-att { background: #14301f; color: #4ade80; }
-html.theme-dark .att-ally:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) .chip-att { background: #15803d; }
-html.theme-dark .chip-st:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: transparent; color: #ff4d52; outline-color: #ff4d52; }
-html.theme-dark .chip-line:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: transparent; color: #a3a3ad; outline-color: #3a3a42; }
 html.theme-dark .hp-bar:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #0e0e11; border-color: #3a3a42; }
 html.theme-dark .hp-step:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #2b1517; color: #ff4d52; }
 
@@ -545,7 +505,6 @@ html.theme-dark .item-body:where(body:is(.page-portal,.page-player), body:is(.pa
 html.theme-dark .item-search.field-input:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background-color: #202026; }
 html.theme-dark .item-body:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) .field-input:focus { background-color: #2b1517; }
 html.theme-dark #pdInput:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background-color: #202026; }
-html.theme-dark .chip-shared:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: transparent; color: #4ade80; outline-color: #4ade80; }
 html.theme-dark .char-card.is-static:hover:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { border-color: #3a3a42; box-shadow: 3px 3px 0 #000; }
 html.theme-dark .img-frame.is-static:hover:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #000; }
 html.theme-dark .gig-card:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #18181c; border-color: #3a3a42; color: #e9e9ec; box-shadow: 3px 3px 0 #000; }
@@ -555,9 +514,6 @@ html.theme-dark .gig-card.gs-completed:where(body:is(.page-portal,.page-player),
 html.theme-dark .gig-card.gs-failed:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { border-left-color: #b20000; }
 html.theme-dark .gig-card:hover:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *),
 html.theme-dark .gig-card:focus-visible:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #2b1517; border-color: #ff4d52; }
-html.theme-dark .gs-active:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) .chip-gig { background: #14301f; color: #4ade80; }
-html.theme-dark .gs-completed:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) .chip-gig { background: #15803d; }
-html.theme-dark .gs-failed:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) .chip-gig { background: #b20000; }
 html.theme-dark .gig-pay:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { color: #a3a3ad; }
 html.theme-dark .gig-pay:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) b { color: #ff4d52; }
 html.theme-dark .gig-extra:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { color: #e9e9ec; }
@@ -565,14 +521,11 @@ html.theme-dark .hq-card:where(body:is(.page-portal,.page-player), body:is(.page
 html.theme-dark .hq-card.is-owned:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { border-left-color: #24583a; }
 html.theme-dark .hq-card.is-up:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { border-left-color: #15803d; }
 html.theme-dark .hq-card.is-avail:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { border-left-color: #3a3a42; }
-html.theme-dark .chip-hq:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #15803d; }
 html.theme-dark .hq-fx:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) b,
 html.theme-dark .hq-tiers:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) li::marker,
 html.theme-dark .hq-max:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { color: #4ade80; }
 html.theme-dark .hq-fx.is-next:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { color: #8a8a94; }
 html.theme-dark .hq-fx.is-next:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) b { color: #6e6e78; }
-html.theme-dark .hq-mini:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { border-color: #3a3a42; color: #a3a3ad; }
-html.theme-dark .hq-mini:hover:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #b20000; border-color: #b20000; color: #fff; }
 html.theme-dark .hq-log:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) li { border-bottom-color: rgb(var(--c-gray-300)); }
 html.theme-dark .hq-log:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) li > b { color: #4ade80; }
 html.theme-dark .hq-log:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) li > b.is-neg { color: #ff4d52; }
@@ -600,7 +553,6 @@ html.theme-dark .cp-auth:where(body:is(.page-sheet,.page-portal,.page-player,.pa
 html.theme-dark .cp-auth:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) input.cp-auth-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus { background: #2b1517; }
 html.theme-dark .cp-auth-msg:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { color: #ff4d52; }
 html.theme-dark .cp-auth-msg.ok:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { color: #4ade80; }
-html.theme-dark .cp-auth:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) .cp-auth-line { color: #e9e9ec; border-color: #e9e9ec; }
 
 html.theme-dark .sheet-tab.home-tab:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { background: #000000; color: #e9e9ec; }
 html.theme-dark .sheet-tab.home-tab:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *)::before { background: #000000; }
@@ -618,23 +570,13 @@ html.theme-dark .settings-x:where(body:is(.page-sheet,.page-portal,.page-player,
 html.theme-dark #sheetSettingsModal .cloud-note { color: #a3a3ad; }
 html.theme-dark #sheetSettingsModal .cloud-note b { color: #ececf0; }
 html.theme-dark #sheetSettingsModal .cloud-msg { color: #ff4d52; }
-html.theme-dark #sheetSettingsModal button { background: #34343c; color: #ececf0; border-color: #55555f; }
-
-html.theme-dark #sheetSettingsModal button.btn-primary { background: #b20000; border-color: #b20000; color: #fff; }
-
-html.theme-dark #sheetSettingsModal button.cloud-danger { border-color: #b20000; color: #ff4d52; }
-
-html.theme-dark #sheetSettingsModal button.cloud-close { background: #000; color: #fff; }
+html.theme-dark #sheetSettingsModal button:not(.btn) { background: #34343c; color: #ececf0; border-color: #55555f; }
 html.theme-dark #sheetSettingsModal .cloud-list-item { background: #18181c; border-color: #3a3a42; border-left-color: #6b6b75; }
 html.theme-dark #sheetSettingsModal .cloud-list-item:nth-child(even) { background: #1f1f24; }
 html.theme-dark #sheetSettingsModal .cloud-list-item.is-current { background: #2b1517; border-left-color: #b20000; }
 html.theme-dark #sheetSettingsModal .cloud-list-meta { color: #8a8a94; }
 
 /* ======================= NET ARCHITECTURE: SETTINGS BUTTONS ======================= */
-
-html.theme-dark #cloud-modal button.cloud-danger { border-color: #b20000; color: #ff4d52; }
-
-html.theme-dark #cloud-modal button.cloud-close { background: #000; color: #fff; }
 
 /* ======================= DROPDOWNS: TYPE TO SEARCH ======================= */
 
@@ -649,7 +591,6 @@ html.theme-dark body.page-sheet .dark-box:not(.skill-group):not(#_) { background
 html.theme-dark body.page-sheet .dark-box .cw-row:not(#_) { background: transparent; border: 0; }
 html.theme-dark body.page-sheet .dark-box:not(.skill-group) input:not([type="checkbox"]):not([type="radio"]):not(#_),
 html.theme-dark body.page-sheet .dark-box:not(.skill-group) textarea:not(#_) { background-color: #141418; }
-html.theme-dark body.page-sheet .tab-panel .btn-outline { border-color: transparent; background-color: #34343c; color: #ececf0; }
 
 html.theme-dark body.page-sheet .skill-group input.field-input[type="number"] { background: #2a2a31; }
 html.theme-dark body.page-sheet .tab-panel [data-breakdown-trigger="true"]:not(:hover):not(#_),
