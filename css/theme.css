@@ -39,6 +39,20 @@
   --s4: 16px;
   --control: 32px;         /* height of buttons and fields */
   --corner: 7px;           /* the cut corner on buttons */
+
+  /* the battlemap */
+  --map-host: #efeff2;
+  --map-bg: #fff;
+  --map-grid: #e4e4e7;
+  --map-wall: #1c1c1f;
+  --map-cover: #efeff2;
+  --map-cover-edge: #9a9aa3;
+  --map-ink: #111;
+  --map-halo: #fff;
+  --map-red: #b20000;
+  --map-hp-edge: #fff;
+  --map-black-edge: #fff;
+  --map-preview: rgba(17, 17, 17, 0.05);
 }
 
 @media (pointer: coarse) {
@@ -70,5 +84,17 @@
     --att-friendly: #24583a;
     --canvas: #111114;
     --grid: rgba(255, 60, 60, 0.07);
+    --map-host: #0e0e11;
+    --map-bg: #1b1b20;
+    --map-grid: #2c2c33;
+    --map-wall: #6b6b75;
+    --map-cover: #24242a;
+    --map-cover-edge: #55555e;
+    --map-ink: #e9e9ec;
+    --map-halo: #1b1b20;
+    --map-red: #ff4d52;
+    --map-hp-edge: #e9e9ec;
+    --map-black-edge: #9a9aa3;
+    --map-preview: rgba(233, 233, 236, 0.05);
   }
 }

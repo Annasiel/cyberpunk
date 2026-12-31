@@ -1,0 +1,104 @@
+/* The battlemap itself (js/battlemap.js): the grid and what's drawn on it, on both portals.
+   Colours that change in dark mode are the --map-* values in theme.css. */
+
+.bm-host { min-width: 0; background: var(--map-host); }
+.bm-scroll { max-height: min(72vh, 760px); padding: 10px; overflow: auto; }
+.bm-svg { display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+.bm-svg[data-tool="wall"], .bm-svg[data-tool="cover"], .bm-svg[data-tool="rect"],
+.bm-svg[data-tool="label"], .bm-svg[data-tool="ruler"], .bm-svg[data-tool="target"] { cursor: crosshair; }
+
+/* the GM's map picker */
+.bm-maps { display: flex; padding: var(--s2) 10px 0; }
+.bm-map-select.field-input { width: auto; min-width: 14rem; max-width: 100%; }
+.bm-maps .cp-select-wrap { flex: 0 0 auto; width: auto; min-width: 14rem; max-width: 100%; }
+
+/* ---------- ground ---------- */
+.bm-bg { fill: var(--map-bg); }
+.bm-gridline { stroke: var(--map-grid); stroke-width: 1; }
+.bm-height { fill: #6b6b75; pointer-events: none; }
+.bm-height-edge { fill: none; stroke: #6b6b75; stroke-width: 1.5; pointer-events: none; }
+.bm-wall { fill: var(--map-wall); }
+
+/* ---------- cover: selected (GM), targetable (aiming), destroyed (GM only) ---------- */
+.bm-cover-bg { fill: var(--map-cover); }
+.bm-cover-line { stroke: var(--map-cover-edge); stroke-width: 2.5; }
+.bm-cover { stroke: var(--map-cover-edge); stroke-width: 1; }
+.bm-cover-gone { fill: none; stroke: var(--map-cover-edge); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.bm-cover.is-sel, .bm-cover-gone.is-sel { stroke: var(--map-red); stroke-width: 2; stroke-dasharray: 4 3; }
+.bm-cover.can-target { cursor: crosshair; }
+.bm-cover.can-target:hover { stroke: var(--map-red); stroke-width: 2.5; }
+
+/* ---------- areas and labels ---------- */
+.bm-shape { cursor: default; }
+.bm-shape.is-sel rect { stroke-dasharray: 6 3; }
+.bm-svg[data-tool="select"] .bm-shape, .bm-svg[data-tool="select"] .bm-label { cursor: move; }
+.bm-shape-text { font: 900 var(--t-label) "Courier New", Courier, monospace; letter-spacing: 0.04em; text-transform: uppercase; pointer-events: none; }
+.bm-label { font: 900 12px "Courier New", Courier, monospace; fill: var(--map-ink); paint-order: stroke; stroke: var(--map-halo); stroke-width: 3px; }
+.bm-label.is-sel { fill: var(--map-red); }
+
+/* ---------- tokens ---------- */
+.bm-token.can-move { cursor: grab; }
+.bm-token.can-move:active { cursor: grabbing; }
+.bm-token.can-target { cursor: crosshair; }
+.bm-token.is-hidden { opacity: 0.45; }
+.bm-token .bm-tok-body { stroke: var(--map-halo); stroke-width: 2; }
+.bm-token .bm-tok-body.is-black { stroke: var(--map-black-edge); }
+.bm-token.is-hidden .bm-tok-body { stroke: var(--map-ink); stroke-dasharray: 3 2; }
+.bm-token.is-down .bm-tok-body { fill-opacity: 0.45; }
+.bm-token.is-mine .bm-tok-body { stroke: var(--map-ink); stroke-width: 2.5; }
+.bm-token.can-target:hover .bm-tok-body { stroke: var(--map-red); stroke-width: 3; }
+.bm-tok-text { fill: #fff; font-family: "Courier New", Courier, monospace; font-weight: 900; pointer-events: none; }
+.bm-ring { fill: none; stroke: var(--map-red); stroke-width: 2; stroke-dasharray: 4 2; }
+
+/* health bar over a token or damaged cover: a dark track with a light edge, so it shows on anything */
+.bm-hp-bg { fill: #111; stroke: var(--map-hp-edge); stroke-width: 1; }
+.bm-hp { fill: var(--map-red); }
+
+/* ---------- badges on tokens: height off the ground, conditions, on fire ---------- */
+.bm-badge { pointer-events: none; }
+.bm-badge-box { fill: #111; stroke: #fff; stroke-width: 1.5; }
+.bm-badge-box.is-grey { fill: #6b6b75; }
+.bm-badge-box.is-red { fill: var(--red); }
+.bm-badge-text { fill: #fff; font-family: "Courier New", Courier, monospace; font-weight: 900; }
+.bm-burn { fill: var(--red); stroke: #fff; stroke-width: 1; }
+
+/* ---------- smoke ---------- */
+.bm-smoke { pointer-events: none; }
+.bm-smoke-cloud { fill: #6b6b75; fill-opacity: 0.42; stroke: #3f3f46; stroke-width: 2; stroke-dasharray: 6 4; }
+.bm-smoke-tag { fill: #3f3f46; }
+
+/* ---------- ruler and drawing preview ---------- */
+.bm-preview { fill: var(--map-preview); stroke: var(--map-ink); stroke-width: 2; stroke-dasharray: 6 3; }
+.bm-ruler line { stroke: var(--red); stroke-width: 2.5; stroke-dasharray: 6 3; }
+.bm-ruler circle, .bm-ruler-box { fill: var(--red); }
+.bm-ruler text { fill: #fff; font: 900 var(--t-label) "Courier New", Courier, monospace; }
+
+/* ---------- aiming: the line, the spot it stops, and what an area attack covers ---------- */
+.bm-fx, .bm-aim { pointer-events: none; }
+.bm-aim-line { stroke: var(--red); stroke-width: 2.5; stroke-dasharray: 7 5; stroke-linecap: round; }
+.bm-aim-dot { fill: var(--red); }
+.bm-aim-x { stroke: var(--red); stroke-width: 3; stroke-linecap: round; }
+.bm-aim-ring { fill: none; stroke: var(--red); stroke-width: 2; }
+.bm-aim-mark { fill: none; stroke: var(--red); stroke-width: 2.5; }
+.bm-aim-cell { fill: var(--red); fill-opacity: 0.18; }
+.bm-aim-cell.is-blocked { fill: none; fill-opacity: 1; stroke: var(--red); stroke-width: 1; stroke-dasharray: 3 3; }
+.bm-aim-area { fill: var(--red); fill-opacity: 0.08; stroke: var(--red); stroke-width: 2; stroke-dasharray: 7 5; stroke-linejoin: round; }
+
+/* ---------- shot effects. Each element sets --t (how long) and --d (when). Still under Reduce motion. ---------- */
+.bm-fx-lock, .bm-fx-ring { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .bm-fx-draw { animation: fx-draw var(--t, 180ms) linear var(--d, 0ms) forwards; }
+  .bm-fx-inout { animation: fx-inout var(--t, 800ms) linear var(--d, 0ms) forwards; }
+  .bm-fx-lock { animation: fx-lock var(--t, 700ms) cubic-bezier(0.2, 0.8, 0.3, 1) var(--d, 0ms) forwards; }
+  .bm-fx-pulse { animation: fx-pulse var(--t, 160ms) var(--e, linear) var(--d, 0ms) forwards; }
+  .bm-fx-tag { animation: fx-tag var(--t, 1000ms) linear var(--d, 0ms) forwards; }
+  .bm-fx-ring { animation: fx-ring var(--t, 600ms) cubic-bezier(0.2, 0.8, 0.3, 1) var(--d, 0ms) forwards; }
+  .bm-fx-jit { animation: fx-jit var(--t, 220ms) steps(1) var(--d, 0ms) forwards; }
+}
+@keyframes fx-draw { from { stroke-dashoffset: var(--len); opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes fx-inout { 0% { opacity: 0; } 15%, 75% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes fx-lock { 0% { opacity: 0; transform: scale(2.2); } 40% { opacity: 1; transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: scale(1); } }
+@keyframes fx-pulse { from { offset-distance: 0%; opacity: 1; } to { offset-distance: 100%; opacity: 1; } }
+@keyframes fx-tag { 0% { opacity: 0; transform: translateY(6px); } 20% { opacity: 1; transform: translateY(0); } 80% { opacity: 1; transform: translateY(-4px); } 100% { opacity: 0; transform: translateY(-8px); } }
+@keyframes fx-ring { 0% { opacity: 1; transform: scale(0.15); } 70% { opacity: 0.9; } 100% { opacity: 0; transform: scale(1); } }
+@keyframes fx-jit { 0%, 100% { opacity: 1; transform: translate(0, 0); } 20% { transform: translate(-4px, 1px); } 40% { transform: translate(3px, -1px); } 60% { transform: translate(-2px, 0); } 80% { opacity: 1; transform: translate(2px, 1px); } }

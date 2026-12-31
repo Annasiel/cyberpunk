@@ -995,9 +995,9 @@ const Battlemap = (() => {
   // packets along it, corner brackets snapping onto the target, a jitter on a hit, and a black readout tag. Times are
   // counted from the attack, so a redraw mid-way carries on where it was. Nothing plays under Reduce motion. ----
   const FX_LEN = 2000;
-  const FXC = { draw: 'motion-safe:animate-fx-draw', inout: 'motion-safe:animate-fx-inout', pulse: 'motion-safe:animate-fx-pulse', tag: 'motion-safe:animate-fx-tag',
-    lock: 'motion-safe:animate-fx-lock [transform-box:fill-box] [transform-origin:center]', ring: 'motion-safe:animate-fx-ring [transform-box:fill-box] [transform-origin:center]',
-    jit: 'motion-safe:animate-fx-jit' };
+  const FXC = { draw: 'bm-fx-draw', inout: 'bm-fx-inout', pulse: 'bm-fx-pulse', tag: 'bm-fx-tag',
+    lock: 'bm-fx-lock', ring: 'bm-fx-ring',
+    jit: 'bm-fx-jit' };
   function fxSvg(f, P, cell, now) {
     const z = cell / 40, el = now - f.start, out = [];
     const v = (d, t, extra) => `style="--d:${Math.round(d - el)}ms;--t:${t}ms${extra ? `;${extra}` : ''}"`;
@@ -1139,7 +1139,7 @@ const Battlemap = (() => {
       Object.keys(hs).forEach(k => {
         const h = zClamp(hs[k]); if (!h) return;
         const [x, y] = k.split(',').map(Number); if (!(x >= 0 && y >= 0 && x < data.cols && y < data.rows)) return;
-        level(h).out.push(`<rect data-height="${k}" x="${x * cell}" y="${y * cell}" width="${cell}" height="${cell}" class="fill-[#6b6b75] pointer-events-none" fill-opacity="${vz === h ? 1 : Math.min(.42, .035 * Math.abs(h)).toFixed(3)}"><title>Ground ${h > 0 ? `${h} m up` : `${-h} m down`}</title></rect>`);
+        level(h).out.push(`<rect data-height="${k}" x="${x * cell}" y="${y * cell}" width="${cell}" height="${cell}" class="bm-height" fill-opacity="${vz === h ? 1 : Math.min(.42, .035 * Math.abs(h)).toFixed(3)}"><title>Ground ${h > 0 ? `${h} m up` : `${-h} m down`}</title></rect>`);
         const at = (dx, dy) => zClamp(hs[`${x + dx},${y + dy}`]), e = edges.get(h) || [];
         if (at(0, -1) !== h) e.push([x, y, x + 1, y]);
         if (at(0, 1) !== h) e.push([x, y + 1, x + 1, y + 1]);
@@ -1147,7 +1147,7 @@ const Battlemap = (() => {
         if (at(1, 0) !== h) e.push([x + 1, y, x + 1, y + 1]);
         edges.set(h, e);
       });
-      edges.forEach((e, h) => level(h).out.push(`<path class="fill-none stroke-[#6b6b75] [stroke-width:1.5] pointer-events-none" d="${e.map(([a, b, c2, d2]) => `M${a * cell} ${b * cell}L${c2 * cell} ${d2 * cell}`).join('')}"/>`));
+      edges.forEach((e, h) => level(h).out.push(`<path class="bm-height-edge" d="${e.map(([a, b, c2, d2]) => `M${a * cell} ${b * cell}L${c2 * cell} ${d2 * cell}`).join('')}"/>`));
       Object.keys(data.cells).forEach(k => {
         const [x, y] = k.split(',').map(Number);
         if (!(x >= 0 && y >= 0 && x < data.cols && y < data.rows)) return;
@@ -1165,7 +1165,7 @@ const Battlemap = (() => {
       data.shapes.forEach(s => {
         const out = level(zClamp(s.z)).out;
         // black areas follow the theme (dark ink on light, light ink on dark)
-        const col = s.color && s.color !== 'black' && COLORS[s.color] ? COLORS[s.color] : 'var(--bm-ink)';
+        const col = s.color && s.color !== 'black' && COLORS[s.color] ? COLORS[s.color] : 'var(--map-ink)';
         const on = sel && sel.type === 'shape' && sel.id === s.id;
         out.push(`<g data-shape="${esc(s.id)}" class="bm-shape${on ? ' is-sel' : ''}">
           <rect x="${s.x * cell + 2}" y="${s.y * cell + 2}" width="${Math.max(1, s.w) * cell - 4}" height="${Math.max(1, s.h) * cell - 4}" style="fill:${col};fill-opacity:.07;stroke:${col};stroke-width:2"/>
@@ -1201,38 +1201,38 @@ const Battlemap = (() => {
         // on fire: a small flame at the token's top right
         if (data.burning && data.burning[t.id] && data.burning[t.id].on === true) {
           const fx = p.x * cell + cell * .82, fy = p.y * cell + cell * .2, k = Math.max(5, cell * .2);
-          bars.push(`<path data-burning="${esc(t.id)}" class="fill-netred-crimson stroke-white [stroke-width:1]" d="M ${fx} ${fy - k} C ${fx + k * .9} ${fy - k * .2} ${fx + k * .7} ${fy + k * .8} ${fx} ${fy + k * .8} C ${fx - k * .7} ${fy + k * .8} ${fx - k * .9} ${fy} ${fx - k * .2} ${fy - k * .4} C ${fx - k * .1} ${fy - k * .1} ${fx + k * .1} ${fy - k * .5} ${fx} ${fy - k} Z"><title>On fire</title></path>`);
+          bars.push(`<path data-burning="${esc(t.id)}" class="bm-burn" d="M ${fx} ${fy - k} C ${fx + k * .9} ${fy - k * .2} ${fx + k * .7} ${fy + k * .8} ${fx} ${fy + k * .8} C ${fx - k * .7} ${fy + k * .8} ${fx - k * .9} ${fy} ${fx - k * .2} ${fy - k * .4} C ${fx - k * .1} ${fy - k * .1} ${fx + k * .1} ${fy - k * .5} ${fx} ${fy - k} Z"><title>On fire</title></path>`);
         }
         // off the ground (climbing, a drone): a small black tag at the top left with the height above it
         const up = elevOf(t, data);
         if (up > 0) {
           const w = Math.max(22, cell * .7), h = Math.max(11, cell * .36), x = (p.x + 1) * cell - w * .55, y = p.y * cell - h * .2;   // on the top right corner, clear of the initials
-          bars.push(`<g data-elev="${esc(t.id)}" class="pointer-events-none"><title>${up} m above the ground</title><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" class="fill-[#111111] stroke-white [stroke-width:1.5]"/>`
-            + `<text x="${(x + w / 2).toFixed(1)}" y="${(y + h / 2 + .5).toFixed(1)}" dominant-baseline="central" text-anchor="middle" font-size="${(h * .68).toFixed(1)}" class="fill-white font-mono font-black">+${up}M</text></g>`);
+          bars.push(`<g data-elev="${esc(t.id)}" class="bm-badge"><title>${up} m above the ground</title><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" class="bm-badge-box"/>`
+            + `<text x="${(x + w / 2).toFixed(1)}" y="${(y + h / 2 + .5).toFixed(1)}" dominant-baseline="central" text-anchor="middle" font-size="${(h * .68).toFixed(1)}" class="bm-badge-text">+${up}M</text></g>`);
         }
         // conditions: a row of small squares along the token's foot (black Prone, grey Unconscious, red: injuries that last a minute)
         const cd = tokenConditions(data, t.id), marks = [];
-        if (cd.prone) marks.push(['P', 'fill-[#111111]', 'Prone']);
-        if (cd.unconscious) marks.push(['U', 'fill-[#6b6b75]', 'Unconscious']);
-        if (cd.suppressed) marks.push(['S', 'fill-[#111111]', 'Suppressed: their next move goes to getting into cover']);
-        if (grappleHeld(data, t.id)) marks.push(['G', 'fill-[#111111]', 'Grappling']);
-        if (grappleHolder(data, t.id)) marks.push(['H', 'fill-[#6b6b75]', 'Held in a Grapple']);
+        if (cd.prone) marks.push(['P', '', 'Prone']);
+        if (cd.unconscious) marks.push(['U', 'is-grey', 'Unconscious']);
+        if (cd.suppressed) marks.push(['S', '', 'Suppressed: their next move goes to getting into cover']);
+        if (grappleHeld(data, t.id)) marks.push(['G', '', 'Grappling']);
+        if (grappleHolder(data, t.id)) marks.push(['H', 'is-grey', 'Held in a Grapple']);
         const timed = cd.timed.filter(x => x.injuryId !== 'tarot_justice');
-        if (timed.length) marks.push([String(timed.length), 'fill-netred-crimson', `${timed.map(x => x.name || x.injuryId).join(', ')} (1 minute)`]);
+        if (timed.length) marks.push([String(timed.length), 'is-red', `${timed.map(x => x.name || x.injuryId).join(', ')} (1 minute)`]);
         // Night City Tarot on the map: The Empress's crits waiting on them, Justice, a weapon stuck in someone, one destroyed
         const emp = empressOn(data, t.id);
-        if (emp) marks.push(['III', 'fill-netred-crimson', `The Empress: ${emp} more hit${emp === 1 ? ' is a Critical Injury' : 's are Critical Injuries'}`]);
-        if (cd.timed.some(x => x.injuryId === 'tarot_justice')) marks.push(['J', 'fill-netred-crimson', 'Justice: −5 to Evasion against melee, no dodging ranged attacks (1 minute)']);
+        if (emp) marks.push(['III', 'is-red', `The Empress: ${emp} more hit${emp === 1 ? ' is a Critical Injury' : 's are Critical Injuries'}`]);
+        if (cd.timed.some(x => x.injuryId === 'tarot_justice')) marks.push(['J', 'is-red', 'Justice: −5 to Evasion against melee, no dodging ranged attacks (1 minute)']);
         const stuck = data.dropped && data.dropped[t.id] && data.dropped[t.id].on === true && data.dropped[t.id].stuck ? data.dropped[t.id] : null;
-        if (stuck) marks.push(['D', 'fill-[#111111]', `${stuck.name || 'Weapon'} stuck in ${stuck.stuck}`]);
+        if (stuck) marks.push(['D', '', `${stuck.name || 'Weapon'} stuck in ${stuck.stuck}`]);
         const broke = brokenOf(data, t.id);
-        if (broke.length) marks.push(['X', 'fill-[#6b6b75]', broke.map(b => `${b.name || 'Weapon'} destroyed`).join(', ')]);
+        if (broke.length) marks.push(['X', 'is-grey', broke.map(b => `${b.name || 'Weapon'} destroyed`).join(', ')]);
         if (marks.length) {
           const s = Math.max(10, cell * .42), gap = 2, y = p.y * cell + cell - s * .6;
           let x = p.x * cell + cell / 2 - (marks.length * s + (marks.length - 1) * gap) / 2;
-          bars.push(`<g data-conditions="${esc(t.id)}" class="pointer-events-none">${marks.map(([txt, cls, title]) => {
-            const g = `<g><title>${esc(title)}</title><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${s.toFixed(1)}" height="${s.toFixed(1)}" class="${cls} stroke-white [stroke-width:1.5]"/>`
-              + `<text x="${(x + s / 2).toFixed(1)}" y="${(y + s / 2 + .5).toFixed(1)}" dominant-baseline="central" text-anchor="middle" font-size="${(s * .58).toFixed(1)}" class="fill-white font-mono font-black">${esc(txt)}</text></g>`;
+          bars.push(`<g data-conditions="${esc(t.id)}" class="bm-badge">${marks.map(([txt, cls, title]) => {
+            const g = `<g><title>${esc(title)}</title><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${s.toFixed(1)}" height="${s.toFixed(1)}" class="bm-badge-box ${cls}"/>`
+              + `<text x="${(x + s / 2).toFixed(1)}" y="${(y + s / 2 + .5).toFixed(1)}" dominant-baseline="central" text-anchor="middle" font-size="${(s * .58).toFixed(1)}" class="bm-badge-text">${esc(txt)}</text></g>`;
             x += s + gap; return g;
           }).join('')}</g>`);
         }
@@ -1247,10 +1247,10 @@ const Battlemap = (() => {
         const x0 = Math.max(0, c.x - SMOKE_REACH), y0 = Math.max(0, c.y - SMOKE_REACH), x1 = Math.min(data.cols, c.x + SMOKE_REACH + 1), y1 = Math.min(data.rows, c.y + SMOKE_REACH + 1);
         if (x1 <= x0 || y1 <= y0) return;
         const op = levelOpacity(c.z, vz), tw = Math.max(40, cell * 1.5), th = Math.max(12, cell * .36);
-        out.push(`<g data-smoke="${esc(c.id)}" class="pointer-events-none"${op < 1 ? ` opacity="${op}"` : ''}><title>Smoke: −4 to attacks into, out of or through it (1 minute)</title>`
-          + `<rect x="${x0 * cell}" y="${y0 * cell}" width="${(x1 - x0) * cell}" height="${(y1 - y0) * cell}" class="fill-[#6b6b75] [fill-opacity:.42] stroke-[#3f3f46] [stroke-width:2] [stroke-dasharray:6_4]"/>`
-          + `<rect x="${x0 * cell + 3}" y="${y0 * cell + 3}" width="${tw.toFixed(1)}" height="${th.toFixed(1)}" class="fill-[#3f3f46]"/>`
-          + `<text x="${(x0 * cell + 3 + tw / 2).toFixed(1)}" y="${(y0 * cell + 3 + th / 2 + .5).toFixed(1)}" dominant-baseline="central" text-anchor="middle" font-size="${(th * .66).toFixed(1)}" class="fill-white font-mono font-black">SMOKE</text></g>`);
+        out.push(`<g data-smoke="${esc(c.id)}" class="bm-smoke"${op < 1 ? ` opacity="${op}"` : ''}><title>Smoke: −4 to attacks into, out of or through it (1 minute)</title>`
+          + `<rect x="${x0 * cell}" y="${y0 * cell}" width="${(x1 - x0) * cell}" height="${(y1 - y0) * cell}" class="bm-smoke-cloud"/>`
+          + `<rect x="${x0 * cell + 3}" y="${y0 * cell + 3}" width="${tw.toFixed(1)}" height="${th.toFixed(1)}" class="bm-smoke-tag"/>`
+          + `<text x="${(x0 * cell + 3 + tw / 2).toFixed(1)}" y="${(y0 * cell + 3 + th / 2 + .5).toFixed(1)}" dominant-baseline="central" text-anchor="middle" font-size="${(th * .66).toFixed(1)}" class="bm-badge-text">SMOKE</text></g>`);
       });
       if (drag && drag.kind === 'rect') {
         const a = drag.a, b = drag.b, x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
@@ -1264,8 +1264,8 @@ const Battlemap = (() => {
         out.push(`<g class="bm-ruler"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle cx="${x1}" cy="${y1}" r="3"/><circle cx="${x2}" cy="${y2}" r="3"/>
           <rect x="${tx - 4}" y="${ty - 12}" width="${String(`${d} sq · ${d * 2} m`).length * 7 + 8}" height="17" class="bm-ruler-box"/><text x="${tx}" y="${ty}">${d} sq · ${d * 2} m</text></g>`);
       }
-      out.push(`<g class="bm-fx pointer-events-none" aria-hidden="true">${fxNow()}</g>`);
-      out.push(`<g class="bm-aim pointer-events-none">${aimSvg()}</g>`);
+      out.push(`<g class="bm-fx" aria-hidden="true">${fxNow()}</g>`);
+      out.push(`<g class="bm-aim">${aimSvg()}</g>`);
       svg.innerHTML = out.join('');
       svg.dataset.tool = tool;
     }
@@ -1276,16 +1276,16 @@ const Battlemap = (() => {
       const c = p => [p.x * cell + cell / 2, p.y * cell + cell / 2];
       const [x1, y1] = c(aim.from), [x2, y2] = c(aim.to), blk = losBlock(data, aim.from, aim.to);
       const t = blk ? blk.t : 1, ex = x1 + (x2 - x1) * t, ey = y1 + (y2 - y1) * t, r = Math.max(4, cell * .18);
-      return `<line x1="${x1}" y1="${y1}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" class="stroke-netred-crimson [stroke-width:2.5] [stroke-dasharray:7_5] [stroke-linecap:round]"/>
-        <circle cx="${x1}" cy="${y1}" r="3" class="fill-netred-crimson"/>
-        ${blk ? `<path d="M ${ex - r} ${ey - r} L ${ex + r} ${ey + r} M ${ex + r} ${ey - r} L ${ex - r} ${ey + r}" class="stroke-netred-crimson [stroke-width:3] [stroke-linecap:round]"/>`
-              : `<circle cx="${x2}" cy="${y2}" r="${Math.max(3, cell * .12)}" class="fill-none stroke-netred-crimson [stroke-width:2]"/>`}`;
+      return `<line x1="${x1}" y1="${y1}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" class="bm-aim-line"/>
+        <circle cx="${x1}" cy="${y1}" r="3" class="bm-aim-dot"/>
+        ${blk ? `<path d="M ${ex - r} ${ey - r} L ${ex + r} ${ey + r} M ${ex + r} ${ey - r} L ${ex - r} ${ey + r}" class="bm-aim-x"/>`
+              : `<circle cx="${x2}" cy="${y2}" r="${Math.max(3, cell * .12)}" class="bm-aim-ring"/>`}`;
     }
 
     // shells: a cone from the shooter over the 3 x 3 squares it covers; explosives: the aim line, then the 5 x 5 blast field
     function areaSvg() {
       const A = areaOf(data, aim.area, aim.from, aim.to, aim.shooterId);
-      const sq = q => `<rect x="${q.x * cell + 1}" y="${q.y * cell + 1}" width="${cell - 2}" height="${cell - 2}" class="${q.clear ? 'fill-netred-crimson [fill-opacity:.18]' : 'fill-none stroke-netred-crimson [stroke-width:1] [stroke-dasharray:3_3]'}"/>`;
+      const sq = q => `<rect x="${q.x * cell + 1}" y="${q.y * cell + 1}" width="${cell - 2}" height="${cell - 2}" class="${q.clear ? 'bm-aim-cell' : 'bm-aim-cell is-blocked'}"/>`;
       let out = A.cells.map(sq).join('');
       if (aim.area === 'shell') {
         const [dx, dy] = A.dir, f = aim.from, cx = f.x * cell + cell / 2, cy = f.y * cell + cell / 2;
@@ -1296,18 +1296,18 @@ const Battlemap = (() => {
         if (dx && dy) { const near = corners.reduce((b, p, i) => (Math.hypot(p[0] - cx, p[1] - cy) < Math.hypot(corners[b][0] - cx, corners[b][1] - cy) ? i : b), 0); corners = corners.filter((_, i) => i !== near); }
         const face = Math.atan2(dy, dx), rel = p => { let r = Math.atan2(p[1] - cy, p[0] - cx) - face; while (r <= -Math.PI) r += 2 * Math.PI; while (r > Math.PI) r -= 2 * Math.PI; return r; };
         const pts = [[cx, cy], ...corners.sort((p, q) => rel(p) - rel(q))];
-        out += `<polygon points="${pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')}" class="fill-netred-crimson [fill-opacity:.08] stroke-netred-crimson [stroke-width:2] [stroke-dasharray:7_5] [stroke-linejoin:round]"/>
-          <circle cx="${cx}" cy="${cy}" r="3" class="fill-netred-crimson"/>`;
+        out += `<polygon points="${pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')}" class="bm-aim-area"/>
+          <circle cx="${cx}" cy="${cy}" r="3" class="bm-aim-dot"/>`;
       } else {
         const [x1, y1] = [aim.from.x * cell + cell / 2, aim.from.y * cell + cell / 2], [x2, y2] = [aim.to.x * cell + cell / 2, aim.to.y * cell + cell / 2];
         const blk = losBlock(data, aim.from, aim.to), t = blk ? blk.t : 1, ex = x1 + (x2 - x1) * t, ey = y1 + (y2 - y1) * t, r = Math.max(4, cell * .18);
-        out = blk ? '' : out + `<rect x="${(aim.to.x - 2) * cell}" y="${(aim.to.y - 2) * cell}" width="${cell * 5}" height="${cell * 5}" class="fill-none stroke-netred-crimson [stroke-width:2]"/>
-          <rect x="${aim.to.x * cell + 2}" y="${aim.to.y * cell + 2}" width="${cell - 4}" height="${cell - 4}" class="fill-none stroke-netred-crimson [stroke-width:2.5]"/>`;
-        out += `<line x1="${x1}" y1="${y1}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" class="stroke-netred-crimson [stroke-width:2.5] [stroke-dasharray:7_5] [stroke-linecap:round]"/><circle cx="${x1}" cy="${y1}" r="3" class="fill-netred-crimson"/>
-          ${blk ? `<path d="M ${ex - r} ${ey - r} L ${ex + r} ${ey + r} M ${ex + r} ${ey - r} L ${ex - r} ${ey + r}" class="stroke-netred-crimson [stroke-width:3] [stroke-linecap:round]"/>` : ''}`;
+        out = blk ? '' : out + `<rect x="${(aim.to.x - 2) * cell}" y="${(aim.to.y - 2) * cell}" width="${cell * 5}" height="${cell * 5}" class="bm-aim-ring"/>
+          <rect x="${aim.to.x * cell + 2}" y="${aim.to.y * cell + 2}" width="${cell - 4}" height="${cell - 4}" class="bm-aim-mark"/>`;
+        out += `<line x1="${x1}" y1="${y1}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" class="bm-aim-line"/><circle cx="${x1}" cy="${y1}" r="3" class="bm-aim-dot"/>
+          ${blk ? `<path d="M ${ex - r} ${ey - r} L ${ex + r} ${ey + r} M ${ex + r} ${ey - r} L ${ex - r} ${ey + r}" class="bm-aim-x"/>` : ''}`;
       }
       // whoever's caught gets a ring
-      A.tokens.forEach(t => { const p = posOf(t, data.playerPos); out += `<circle cx="${p.x * cell + cell / 2}" cy="${p.y * cell + cell / 2}" r="${cell * .54}" class="fill-none stroke-netred-crimson [stroke-width:2.5]"/>`; });
+      A.tokens.forEach(t => { const p = posOf(t, data.playerPos); out += `<circle cx="${p.x * cell + cell / 2}" cy="${p.y * cell + cell / 2}" r="${cell * .54}" class="bm-aim-mark"/>`; });
       return out;
     }
     function select(next) {

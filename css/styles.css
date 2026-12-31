@@ -2644,60 +2644,6 @@ html body.page-sheet input.f-num:not(#_#_#_#_#_#_#_#_#_#_#_#_):not(:where(.field
    ========================================================================= */
 /* ---------- Battlemap (GM + Player) ---------- */
 .map-box:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .section-bar-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.bm-host:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { min-width: 0; background: #efeff2; }
-.bm-scroll:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { overflow: auto; max-height: min(72vh, 760px); padding: 10px; }
-.bm-svg:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
-.bm-svg[data-tool="wall"]:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
-.bm-svg[data-tool="cover"]:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
-.bm-svg[data-tool="rect"]:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
-.bm-svg[data-tool="label"]:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
-.bm-svg[data-tool="ruler"]:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
-.bm-svg[data-tool="target"]:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { cursor: crosshair; }
-.bm-bg:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #fff; }
-.bm-gridline:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { stroke: #e4e4e7; stroke-width: 1; }
-.bm-wall:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #1c1c1f; }
-.bm-cover-bg:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #efeff2; }
-.bm-cover-line:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { stroke: #9a9aa3; stroke-width: 2.5; }
-.bm-cover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { stroke: #9a9aa3; stroke-width: 1; }
-.bm-shape:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { cursor: default; }
-.bm-svg[data-tool="select"]:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-shape,
-.bm-svg[data-tool="select"]:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-label { cursor: move; }
-.bm-shape.is-sel:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) rect { stroke-dasharray: 6 3; }
-.bm-shape-text:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { font: 900 11px "Courier New", Courier, monospace; text-transform: uppercase; letter-spacing: .04em; pointer-events: none; }
-.bm-label:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { font: 900 12px "Courier New", Courier, monospace; fill: #111; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
-.bm-label.is-sel:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #b20000; }
-.bm-token:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-tok-body { stroke: #fff; stroke-width: 2; }
-.bm-token.can-move:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { cursor: grab; }
-.bm-token.can-move:active:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { cursor: grabbing; }
-/* aiming: tokens that can be shot get a red outline under the pointer */
-.bm-token.can-target:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { cursor: crosshair; }
-.bm-token.can-target:hover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-tok-body { stroke: #b20000; stroke-width: 3; }
-.bm-tok-text:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #fff; font-family: "Courier New", Courier, monospace; font-weight: 900; pointer-events: none; }
-.bm-token.is-hidden:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { opacity: .45; }
-.bm-token.is-hidden:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-tok-body { stroke: #111; stroke-dasharray: 3 2; }
-.bm-token.is-down:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-tok-body { fill-opacity: .45; }
-.bm-token.is-mine:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-tok-body { stroke: #111; stroke-width: 2.5; }
-.bm-ring:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: none; stroke: #b20000; stroke-width: 2; stroke-dasharray: 4 2; }
-.bm-preview:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: rgba(17, 17, 17, .05); stroke: #111; stroke-width: 2; stroke-dasharray: 6 3; }
-.bm-ruler:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) line { stroke: #b20000; stroke-width: 2.5; stroke-dasharray: 6 3; }
-.bm-ruler:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) circle { fill: #b20000; }
-.bm-ruler-box:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #b20000; }
-.bm-ruler:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) text { fill: #fff; font: 900 11px "Courier New", Courier, monospace; }
-@media (max-width: 860px) {
-  .bm-layout.has-left:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
-}
-.bm-svg:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { --bm-ink: #111; }
-/* HP bar just above a token or a damaged cover square: red on a dark track with a white edge, so it shows on anything */
-.bm-hp-bg:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #111; stroke: #fff; stroke-width: 1; }
-.bm-hp:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #b20000; }
-/* cover: selected (GM), targetable (aiming), destroyed (GM only: an outline to repair or remove) */
-.bm-cover.is-sel:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *), .bm-cover-gone.is-sel:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { stroke: #b20000; stroke-width: 2; stroke-dasharray: 4 3; }
-.bm-cover.can-target:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { cursor: crosshair; }
-.bm-cover.can-target:hover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { stroke: #b20000; stroke-width: 2.5; }
-.bm-cover-gone:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: none; stroke: #9a9aa3; stroke-width: 1.5; stroke-dasharray: 3 3; }
-/* map picker: sits where the map tabs were */
-.bm-maps:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; padding: 8px 10px 0; }
-.bm-map-select.field-input:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { width: auto; min-width: 14rem; max-width: 100%; }
 /* map tool buttons: same 32px control height as every other button and field */
 /* Showing the cached copy (a moment after reload): visible but look-only until the real data arrives */
 body.page-portal.is-stale #campDetail, body.page-portal.is-stale #campList, body.page-portal.is-stale #newCampName, body.page-portal.is-stale #newCampName + button,
