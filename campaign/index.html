@@ -32,6 +32,7 @@
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/styles.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/dark-mode.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/tailwind-utilities.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/panels.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/components.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/theme.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/buttons.css" />
@@ -40,6 +41,7 @@
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/initiative.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/forms.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/maptools.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/mappanels.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/tarot.css" />
   <script>if (window.self !== window.top) document.documentElement.classList.add('in-frame');</script>
 </head>
@@ -995,10 +997,10 @@
       clearTimeout(app.sideRetry);
       if (el.dataset.key === key && el.querySelector('.cp-select-wrap.open')) { app.sideRetry = setTimeout(renderMapSide, 150); return; }
       el.dataset.key = key;
-      const panel = (title, body) => `<div class="bm-panel"><div class="bm-panel-bar">${title}</div><div class="bm-panel-body">${body}</div></div>`;
-      const field = (label, inner) => `<label class="f-field"><span class="f-label">${label}</span>${inner}</label>`;
+      const panel = (title, body) => `<div class="subpanel"><div class="subpanel-bar">${title}</div><div class="subpanel-body">${body}</div></div>`;
+      const field = (label, inner) => `<label class="field"><span class="label">${label}</span>${inner}</label>`;
       const opts = (list, v) => list.map(([k, l]) => `<option value="${k}" ${k === (v || '') ? 'selected' : ''}>${l}</option>`).join('');
-      const remove = `<button type="button" class="btn btn-grey f-open" onclick="mapDeleteSelected()">REMOVE</button>`;
+      const remove = `<button type="button" class="btn btn-grey" onclick="mapDeleteSelected()">REMOVE</button>`;
       if (sel && sel.type === 'token') {
         const t = d.tokens.find(x => x.id === sel.id); if (!t) { el.innerHTML = ''; return; }
         const info = mapTokenInfo(t);
@@ -1007,7 +1009,7 @@
         const hp = Number(info.hpMax) > 0 ? `<div class="bm-hpline"><div class="hp-bar ${(Number(info.hp) || 0) <= 0 ? 'is-down' : (Number(info.hp) || 0) < Number(info.hpMax) / 2 ? 'is-low' : ''}"><i style="width:${Math.max(0, Math.min(100, (Number(info.hp) || 0) / Number(info.hpMax) * 100))}%"></i><span>${Number(info.hp) || 0}/${Number(info.hpMax)} HP</span></div></div>` : '';
         // an NPC with more than one weapon: the GM picks which one the card shows (kept on the token)
         const npcPick = t.kind === 'npc' && info.weapons && info.weapons.length > 1
-          ? field('Showing', `<select class="field-input" aria-label="Weapon showing on the map" onchange="mapPickNpcWeapon(this.value)">${info.weapons.map((w, i) => `<option value="${i}" ${i === info.weaponPick ? 'selected' : ''}>${escapeHtml(w.name)}</option>`).join('')}</select>`) : '';
+          ? field('Showing', `<select aria-label="Weapon showing on the map" onchange="mapPickNpcWeapon(this.value)">${info.weapons.map((w, i) => `<option value="${i}" ${i === info.weaponPick ? 'selected' : ''}>${escapeHtml(w.name)}</option>`).join('')}</select>`) : '';
         const weaponBox = t.kind === 'pc' ? panel('WEAPON', mapWeaponHtml(info.weapon))
           : t.kind === 'npc' && findItem(t.npcId) ? panel('WEAPON', npcPick + mapWeaponHtml(info.weapon, info.weapon ? {
               tokenId: t.id, index: info.weaponPick, choices: npcAmmoChoices(info.weapon),
@@ -1016,16 +1018,16 @@
         // an NPC's Luck: spent from the ROLLS list after a roll; REFILL for a new session
         const nd = t.kind === 'npc' && findItem(t.npcId) ? findItem(t.npcId).data : null, luckMax = nd ? Number(nd.stats?.LUCK) || 0 : 0;
         const luckLeft = nd && typeof nd.luckLeft === 'number' ? nd.luckLeft : luckMax;
-        const luck = luckMax > 0 ? `<div class="flex items-center justify-between gap-2 text-[12px] font-black uppercase"><span>LUCK ${luckLeft}/${luckMax}</span>${luckLeft < luckMax ? `<button type="button" class="btn btn-grey" onclick="refillNpcLuck('${escapeHtml(t.npcId)}')">REFILL</button>` : ''}</div>` : '';
+        const luck = luckMax > 0 ? `<div class="line"><span class="line-name">LUCK ${luckLeft}/${luckMax}</span>${luckLeft < luckMax ? `<button type="button" class="btn btn-grey" onclick="refillNpcLuck('${escapeHtml(t.npcId)}')">REFILL</button>` : ''}</div>` : '';
         // Critical Injuries: an NPC's the GM looks after; a character's are their player's (shown, not changed, here)
         const injuries = t.kind === 'npc' ? (nd && Array.isArray(nd.injuries) ? nd.injuries : []) : t.kind === 'pc' ? (((app.partyHp || {})[t.sheetId] || {}).injuries || []) : [];
         const conditions = t.kind !== 'other' ? conditionsHtml(t.id, d, { gm: true, injuries, fix: t.kind === 'npc' }) : '';
-        const elev = `<label class="f-field"><span class="f-label">Above ground</span>${elevStepperHtml(Battlemap.elevOf(t, d), 'stepTokenElev', 'Height above the ground')}</label>`;
+        const elev = `<div class="field"><span class="label">Above ground</span>${elevStepperHtml(Battlemap.elevOf(t, d), 'stepTokenElev', 'Height above the ground')}</div>`;
         el.innerHTML = (dying ? panel('MORTALLY WOUNDED', dying) : '') + (conditions ? panel('CONDITIONS', conditions) : '') + weaponBox + panel('TOKEN', `${link}${hp}${luck}${elev}
-          ${field(t.kind === 'other' ? 'Name' : 'Label (optional)', `<input type="text" class="field-input" value="${escapeHtml(t.label || '')}" placeholder="${escapeHtml(t.kind === 'other' ? 'Token' : info.name || '')}" oninput="mapEditSel('label', this.value)" />`)}
-          <div class="bm-two">
-            ${field('Shape', `<select class="field-input" onchange="mapEditSel('shape', this.value)">${opts(Battlemap.SHAPES, t.shape || Battlemap.defaultShape(t.kind))}</select>`)}
-            ${field('Colour', `<select class="field-input" onchange="mapEditSel('color', this.value)">${opts(TOKEN_COLORS, t.color)}</select>`)}
+          ${field(t.kind === 'other' ? 'Name' : 'Label (optional)', `<input type="text" class="input" value="${escapeHtml(t.label || '')}" placeholder="${escapeHtml(t.kind === 'other' ? 'Token' : info.name || '')}" oninput="mapEditSel('label', this.value)" />`)}
+          <div class="field-pair">
+            ${field('Shape', `<select onchange="mapEditSel('shape', this.value)">${opts(Battlemap.SHAPES, t.shape || Battlemap.defaultShape(t.kind))}</select>`)}
+            ${field('Colour', `<select onchange="mapEditSel('color', this.value)">${opts(TOKEN_COLORS, t.color)}</select>`)}
           </div>
           <label class="bm-check"><input type="checkbox" ${t.hidden ? 'checked' : ''} onchange="mapEditSel('hidden', this.checked)" /> Hidden from players</label>
           <div class="bm-actions">${remove}</div>`);
@@ -1033,21 +1035,21 @@
         // a cover square: its material sets its HP (core rulebook table); shots take damage off it
         const c = Battlemap.coverState(d, sel.id);
         el.innerHTML = panel('COVER', `
-          ${field('Material', `<select class="field-input" onchange="mapEditCover('type', this.value)">${opts(Battlemap.COVER_TYPES.map(t => [t[0], `${t[1]} · ${t[2]} HP`]), c.type)}</select>`)}
+          ${field('Material', `<select onchange="mapEditCover('type', this.value)">${opts(Battlemap.COVER_TYPES.map(t => [t[0], `${t[1]} · ${t[2]} HP`]), c.type)}</select>`)}
           <div class="bm-hpline"><div class="hp-bar ${c.destroyed ? 'is-down' : c.hp < c.max / 2 ? 'is-low' : ''}"><i style="width:${Math.round(c.hp / c.max * 100)}%"></i><span>${c.destroyed ? 'DESTROYED' : `${c.hp}/${c.max} HP`}</span></div></div>
-          <div class="bm-actions">${c.hp < c.max ? `<button type="button" class="btn btn-grey f-open" onclick="mapEditCover('repair')">REPAIR</button>` : ''}${remove}</div>`);
+          <div class="bm-actions">${c.hp < c.max ? `<button type="button" class="btn btn-grey" onclick="mapEditCover('repair')">REPAIR</button>` : ''}${remove}</div>`);
       } else if (sel && sel.type === 'shape') {
         const s = d.shapes.find(x => x.id === sel.id); if (!s) { el.innerHTML = ''; return; }
-        el.innerHTML = panel('AREA', `${field('Name', `<input type="text" class="field-input" value="${escapeHtml(s.text || '')}" oninput="mapEditSel('text', this.value)" />`)}
-          <div class="bm-two">
-            ${field('Width', `<input type="number" min="1" max="${d.cols}" class="field-input" value="${s.w}" onchange="mapEditSel('w', this.value)" />`)}
-            ${field('Height', `<input type="number" min="1" max="${d.rows}" class="field-input" value="${s.h}" onchange="mapEditSel('h', this.value)" />`)}
+        el.innerHTML = panel('AREA', `${field('Name', `<input type="text" class="input" value="${escapeHtml(s.text || '')}" oninput="mapEditSel('text', this.value)" />`)}
+          <div class="field-pair">
+            ${field('Width', `<input type="number" min="1" max="${d.cols}" class="input num" value="${s.w}" onchange="mapEditSel('w', this.value)" />`)}
+            ${field('Height', `<input type="number" min="1" max="${d.rows}" class="input num" value="${s.h}" onchange="mapEditSel('h', this.value)" />`)}
           </div>
-          ${field('Colour', `<select class="field-input" onchange="mapEditSel('color', this.value)">${opts(TOKEN_COLORS.slice(1), s.color || 'black')}</select>`)}
+          ${field('Colour', `<select onchange="mapEditSel('color', this.value)">${opts(TOKEN_COLORS.slice(1), s.color || 'black')}</select>`)}
           <div class="bm-actions">${remove}</div>`);
       } else if (sel && sel.type === 'label') {
         const l = d.labels.find(x => x.id === sel.id); if (!l) { el.innerHTML = ''; return; }
-        el.innerHTML = panel('LABEL', `${field('Text', `<input type="text" class="field-input" value="${escapeHtml(l.text || '')}" oninput="mapEditSel('text', this.value)" />`)}
+        el.innerHTML = panel('LABEL', `${field('Text', `<input type="text" class="input" value="${escapeHtml(l.text || '')}" oninput="mapEditSel('text', this.value)" />`)}
           <div class="bm-actions">${remove}</div>`);
       } else {
         const onMap = new Set(d.tokens.filter(t => t.kind === 'pc').map(t => t.sheetId));
@@ -1061,27 +1063,27 @@
         // the pick survives a redraw (the map refreshes every few seconds; without this it went back to the first choice)
         const pickNow = app.mapAddPick || '', opt = (v, label) => `<option value="${escapeHtml(v)}"${v === pickNow ? ' selected' : ''}>${escapeHtml(label)}</option>`;
         el.innerHTML = panel('ADD TOKEN', `<div class="bm-add">
-            <select id="mapAddPick" class="field-input" aria-label="Token to add" onchange="app.mapAddPick = this.value">
+            <select id="mapAddPick" aria-label="Token to add" onchange="app.mapAddPick = this.value">
               ${pcs.length ? `<optgroup label="Players">${pcs.map(c => opt(`pc:${c.sheetId}`, c.handle)).join('')}</optgroup>` : ''}
               ${npcs.length ? `<optgroup label="NPCs">${npcs.map(n => opt(`npc:${n.id}`, String(n.data.name || '').trim() || 'Unnamed NPC')).join('')}</optgroup>` : ''}
               <optgroup label="Template NPCs">${tplItems().map(t => opt(`tpl:${t.id}`, `${tplName(t)}${t.builtin ? '' : ' (campaign)'}`)).join('')}</optgroup>
               <optgroup label="Other">${opt('other:', 'Marker')}</optgroup>
             </select>
-            <button type="button" class="btn btn-black f-open" onclick="mapAddToken()">+ ADD</button>
-          </div>`) + panel(`TOKENS <b>${d.tokens.length}</b>`, d.tokens.length ? `<ul class="bm-tok-list">${list}</ul>` : '<p class="empty-note">None yet.</p>');
+            <button type="button" class="btn btn-black" onclick="mapAddToken()">+ ADD</button>
+          </div>`) + panel(`TOKENS <span class="subpanel-meta">${d.tokens.length}</span>`, d.tokens.length ? `<ul class="bm-tok-list">${list}</ul>` : '<p class="empty-note">None yet.</p>');
       }
       // a missed explosive waits on the GM, whatever is selected: first in the panel
       const toPlace = ((app.mapAttacks || {})[m.id] || []).filter(a => a.placing);
       // smoke on the map: the GM clears each cloud when its minute is up
       const clouds = Battlemap.smokeClouds(m.data);
-      if (clouds.length) el.insertAdjacentHTML('afterbegin', panel(`SMOKE <b>${clouds.length}</b>`, smokeListHtml(clouds)));
+      if (clouds.length) el.insertAdjacentHTML('afterbegin', panel(`SMOKE <span class="subpanel-meta">${clouds.length}</span>`, smokeListHtml(clouds)));
       if (toPlace.length) el.insertAdjacentHTML('afterbegin', toPlace.map(a => panel('MISSED EXPLOSIVE', placeBlastHtml(a))).join(''));
     }
     function smokeListHtml(clouds) {
       const off = app.rollBusy ? 'disabled' : '';
-      return `<div class="grid">${clouds.map(c => `<div class="flex items-center justify-between gap-1.5 py-1 border-0 border-b border-solid border-gray-300 last:border-b-0">
-          <span class="text-[12px] font-black uppercase text-netred-ink">Cloud at ${c.x + 1}, ${c.y + 1}${c.z ? ` · ${c.z} M` : ''} <em class="not-italic font-bold text-netred-muted">· 1 min</em></span>
-          <button type="button" class="btn-remove-x disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapSmokeClear('${escapeHtml(c.id)}')" aria-label="Clear the smoke at ${c.x + 1}, ${c.y + 1}" ${off}>×</button>
+      return `<div class="lines">${clouds.map(c => `<div class="line">
+          <span class="line-name">Cloud at ${c.x + 1}, ${c.y + 1}${c.z ? ` · ${c.z} M` : ''} <em class="line-sub">· 1 min</em></span>
+          <button type="button" class="btn-remove-x" onclick="mapSmokeClear('${escapeHtml(c.id)}')" aria-label="Clear the smoke at ${c.x + 1}, ${c.y + 1}" ${off}>×</button>
         </div>`).join('')}</div>`;
     }
     async function mapSmokeClear(key) {
@@ -1099,7 +1101,7 @@
     // the left column: the initiative order, then the shots on this map
     function renderMapLeft() {
       const el = document.getElementById('bmLeft'), m = currentMap(); if (!el || !m) return;
-      const panel = (title, body) => `<div class="bm-panel"><div class="bm-panel-bar">${title}</div><div class="bm-panel-body">${body}</div></div>`;
+      const panel = (title, body) => `<div class="subpanel"><div class="subpanel-bar">${title}</div><div class="subpanel-body">${body}</div></div>`;
       const order = initiativeHtml(), shots = (app.mapAttacks || {})[m.id] || [];
       const rolls = (app.mapRolls || {})[m.id] || [];
       withScrollKept(el, () => { el.innerHTML = (order ? panel('INITIATIVE', order) : '') + panel('ROLLS', rollsListHtml(shots, rolls)); });

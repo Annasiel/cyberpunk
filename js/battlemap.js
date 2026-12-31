@@ -1574,31 +1574,31 @@ function mapWeaponHtml(w, act, none) {
   // the Aimed Shot picked: HEAD, LEG or ITEM (a strike move: the head only)
   const aimAt = !act ? null : mv && mv.head ? 'head' : canAim && (!mv || app.aimAt === 'head') ? app.aimAt || null : null;
   const atk = aimAt ? (n => `${n >= 0 ? '+' : ''}${n}`)((parseInt(w.atk, 10) || 0) - (aimAt === 'head' && mv && mv.headAtk ? mv.headAtk : 8)) : w.atk;
-  const aimTab = (k, label, title) => `<button type="button" class="wpn-tab ${aimAt === k ? 'btn btn-red' : 'btn btn-grey'}" aria-pressed="${aimAt === k}" onclick="mapAim('${k}')" title="${title}"
+  const aimTab = (k, label, title) => `<button type="button" class="${aimAt === k ? 'btn btn-red' : 'btn btn-grey'}" aria-pressed="${aimAt === k}" onclick="mapAim('${k}')" title="${title}"
       ${canAim && !(mv && mv.head) && (!mv || k === 'head') && !off && !waiting && !aiming ? '' : 'disabled'}>${label}</button>`;
   const fireLabel = mv && !mv.strike ? 'ROLL MOVE' : w.melee ? 'ATTACK' : 'FIRE';
   // a bow or crossbow: no magazine (no MAG count, no RELOAD), each shot takes an arrow of the picked type
   const noMag = !w.melee && w.table === 'Bow' && !w.mag;
   return `<div class="bm-weapon">
+      <div>
       <div class="bm-weapon-name">${escapeHtml(w.name || 'Weapon')}${w.mode && !(act && modes.length) ? ` <em>${escapeHtml(w.mode)}</em>` : ''}</div>
       ${w.skill ? `<div class="bm-weapon-skill">${escapeHtml(w.skill)}</div>` : ''}
-      ${act && modes.length ? `<div class="wpn-tabs mb-2" role="group" aria-label="Firing mode">${modes.map((md, k) =>
-        `<button type="button" class="wpn-tab ${k === (w.modeIdx || 0) ? 'btn btn-red' : 'btn btn-grey'}" aria-pressed="${k === (w.modeIdx || 0)}" onclick="mapWeaponMode('${tid}', ${act.index}, ${k})" ${off || (aiming || waiting ? 'disabled' : '')}>${escapeHtml(md.label || `Mode ${k + 1}`)}</button>`).join('')}</div>` : ''}
+      </div>
+      ${act && modes.length ? `<div class="wpn-tabs" role="group" aria-label="Firing mode">${modes.map((md, k) =>
+        `<button type="button" class="${k === (w.modeIdx || 0) ? 'btn btn-red' : 'btn btn-grey'}" aria-pressed="${k === (w.modeIdx || 0)}" onclick="mapWeaponMode('${tid}', ${act.index}, ${k})" ${off || (aiming || waiting ? 'disabled' : '')}>${escapeHtml(md.label || `Mode ${k + 1}`)}</button>`).join('')}</div>` : ''}
       <div class="bm-weapon-stats">${stat('ATK', atk)}${stat(w.auto && w.mult ? `DMG ×${w.mult}` : 'DMG', w.dmg)}${stat('ROF', w.rof)}${w.melee ? stat('REACH', `${w.reach || 2} M`) : noMag ? '' : stat('MAG', w.mag)}</div>
-      ${act && mapDroppedHere(act) ? `<div class="flex items-center justify-between gap-1.5 mt-2"><span class="text-[11px] font-black uppercase text-netred-crimson">${mapDroppedHere(act).stuck ? `STUCK IN ${escapeHtml(String(mapDroppedHere(act).stuck).toUpperCase())}` : 'ON THE FLOOR'}</span>
+      ${act && mapDroppedHere(act) ? `<div class="line"><span class="line-name is-red">${mapDroppedHere(act).stuck ? `STUCK IN ${escapeHtml(String(mapDroppedHere(act).stuck).toUpperCase())}` : 'ON THE FLOOR'}</span>
         <button type="button" class="btn btn-grey" onclick="mapCondition('${tid}', 'clear', 'dropped')" ${off}>${mapDroppedHere(act).stuck ? 'PULL OUT' : 'PICK UP'}</button></div>` : ''}
-      ${act && mapBrokenHere(act) ? `<div class="mt-2 text-[11px] font-black uppercase text-netred-crimson">DESTROYED</div>` : ''}
+      ${act && mapBrokenHere(act) ? `<div class="line-name is-red">DESTROYED</div>` : ''}
       ${act && w.ammo === true && act.choices ? mapAmmoSelectHtml(act, aiming || waiting) : ''}
       ${act && w.melee === 'martial' && Array.isArray(w.moves) && w.moves.length ? mapMoveSelectHtml(w, act, aiming || waiting) : ''}
       ${act && w.melee === 'grab' ? mapGrabActionsHtml(act, off, aiming, waiting) : ''}
-      ${act && (w.ammo === true || w.melee || noMag) && w.melee !== 'grab' ? `<div class="flex items-center gap-1.5 mt-2" role="group" aria-label="Aimed Shot">
-        <span class="text-[11px] font-black tracking-[.08em] text-netred-ink">AIM</span>
+      ${act && (w.ammo === true || w.melee || noMag) && w.melee !== 'grab' ? `<div class="aim-row" role="group" aria-label="Aimed Shot">
+        <span class="label">Aim</span>
         <div class="wpn-tabs">${aimTab('head', 'HEAD', 'Aimed Shot at the head: −8, damage through the armour doubled')}${aimTab('leg', 'LEG', 'Aimed Shot at a leg: −8, damage through the armour breaks it')}${aimTab('item', 'ITEM', 'Aimed Shot at what they hold: −8, damage through the armour makes them drop it')}</div>
       </div>
-      <div class="grid ${w.melee || noMag ? 'grid-cols-1' : 'grid-cols-[minmax(0,1fr)_auto]'} gap-1.5 mt-2">
-        <div class="flex items-stretch gap-0.5 min-w-0" role="group" aria-label="${w.melee ? 'Attack' : 'Fire'}">
-          <button type="button" class="btn btn-red flex-1 min-w-0" onclick="mapWeaponFire('${tid}', ${act.index})" aria-pressed="${aiming}" ${off || (waiting || mapBrokenHere(act) ? 'disabled' : '')}>${aiming ? 'CANCEL' : waiting ? 'WAITING' : fireLabel}</button>
-        </div>
+      <div class="btn-row" role="group" aria-label="${w.melee ? 'Attack' : 'Fire'}">
+        <button type="button" class="btn btn-red btn-wide" onclick="mapWeaponFire('${tid}', ${act.index})" aria-pressed="${aiming}" ${off || (waiting || mapBrokenHere(act) ? 'disabled' : '')}>${aiming ? 'CANCEL' : waiting ? 'WAITING' : fireLabel}</button>
         ${w.melee || noMag ? '' : `<button type="button" class="btn btn-grey" onclick="mapWeaponAmmo('${tid}', ${act.index}, 'reload')" ${off || (aiming ? 'disabled' : '')}>RELOAD</button>`}
       </div>` : ''}
     </div>`;
@@ -1618,7 +1618,7 @@ function mapAmmoSelectHtml(act, busy) {
   const c = act.choices, opts = Array.isArray(c.opts) ? c.opts : [];
   const off = app.cached || app.ammoBusy || busy;
   const listed = opts.some(o => o.k === c.loaded);
-  return `<label class="f-field mt-2"><span class="f-label">Ammo</span><select class="field-input" aria-label="Ammo to load" onchange="mapWeaponLoad('${escapeHtml(act.tokenId)}', ${act.index}, this.value)" ${off || !opts.length ? 'disabled' : ''}>
+  return `<label class="field"><span class="label">Ammo</span><select aria-label="Ammo to load" onchange="mapWeaponLoad('${escapeHtml(act.tokenId)}', ${act.index}, this.value)" ${off || !opts.length ? 'disabled' : ''}>
       ${listed ? '' : `<option value="" selected disabled>${opts.length ? 'Select ammo...' : 'No ammo in storage'}</option>`}
       ${opts.map(o => `<option value="${escapeHtml(o.k)}" ${o.k === c.loaded ? 'selected' : ''}>${escapeHtml(o.label || o.k)}</option>`).join('')}
     </select></label>`;
@@ -1659,32 +1659,32 @@ function mapGrabActionsHtml(act, off, aiming, waiting) {
   const d = app.bm ? app.bm.data() : null, tid = escapeHtml(act.tokenId), i = act.index;
   const name = id => { const t = d && d.tokens.find(x => x.id === id); return t ? (mapWeaponHost.tokenName ? mapWeaponHost.tokenName(t) : (t.label || 'them')) : 'them'; };
   const dis = off || waiting ? 'disabled' : '';
-  const btn = (cls, act2, label, extra) => `<button type="button" class="${cls} w-full" onclick="mapWeaponAmmo('${tid}', ${i}, 'fire', '${act2}')" ${extra || ''} ${dis}>${label}</button>`;
+  const btn = (cls, act2, label, extra) => `<button type="button" class="${cls} btn-wide" onclick="mapWeaponAmmo('${tid}', ${i}, 'fire', '${act2}')" ${extra || ''} ${dis}>${label}</button>`;
   const heldBy = d && Battlemap.grappleHolder(d, act.tokenId), holding = d && Battlemap.grappleHeld(d, act.tokenId);
-  if (heldBy) return `<div class="mt-2 text-[11px] font-black uppercase text-netred-crimson">HELD BY ${escapeHtml(name(heldBy))}</div>
-    <div class="grid grid-cols-1 gap-1.5 mt-1.5">${btn('btn btn-red', 'escape', 'ESCAPE')}</div>`;
+  if (heldBy) return `<div class="line-name is-red">HELD BY ${escapeHtml(name(heldBy))}</div>
+    <div>${btn('btn btn-red', 'escape', 'ESCAPE')}</div>`;
   if (holding) {
     const g = d.grapples[act.tokenId] || {};
-    return `<div class="mt-2 text-[11px] font-black uppercase text-netred-crimson">HOLDING ${escapeHtml(name(holding))}${g.chokes ? ` <span class="text-netred-muted">· ${g.chokes} OF 3 CHOKES</span>` : ''}</div>
-      <div class="grid grid-cols-2 gap-1.5 mt-1.5">${btn('btn btn-red', 'choke', 'CHOKE')}${btn('btn btn-red', 'throw', 'THROW')}
-        <button type="button" class="${g.shield ? 'btn btn-red' : 'wpn-tab btn btn-grey'} w-full" aria-pressed="${!!g.shield}" onclick="mapWeaponAmmo('${tid}', ${i}, 'fire', 'shield')" ${dis}>${g.shield ? 'DROP SHIELD' : 'HUMAN SHIELD'}</button>
+    return `<div class="line-name is-red">HOLDING ${escapeHtml(name(holding))}${g.chokes ? ` <span class="line-sub">· ${g.chokes} OF 3 CHOKES</span>` : ''}</div>
+      <div class="btn-grid">${btn('btn btn-red', 'choke', 'CHOKE')}${btn('btn btn-red', 'throw', 'THROW')}
+        <button type="button" class="btn ${g.shield ? 'btn-red' : 'btn-grey'} btn-wide" aria-pressed="${!!g.shield}" onclick="mapWeaponAmmo('${tid}', ${i}, 'fire', 'shield')" ${dis}>${g.shield ? 'DROP SHIELD' : 'HUMAN SHIELD'}</button>
         ${btn('btn btn-grey', 'release', 'RELEASE')}</div>`;
   }
   const mode = grabModes[act.tokenId] || 'grab', hand = d && d.inHand && d.inHand[act.tokenId] && d.inHand[act.tokenId].on === true ? d.inHand[act.tokenId] : null;
-  const tab = (m, label) => `<button type="button" class="wpn-tab ${mode === m ? 'btn btn-red' : 'btn btn-grey'}" aria-pressed="${mode === m}" onclick="mapGrabMode('${tid}', '${m}')" ${aiming || dis ? 'disabled' : ''}>${label}</button>`;
-  return `<div class="wpn-tabs mt-2" role="group" aria-label="Grab to">${tab('grab', 'HOLD')}${tab('take', 'TAKE ITEM')}</div>
-    ${hand ? `<div class="flex items-center justify-between gap-1.5 mt-2"><span class="text-[11px] font-black uppercase text-netred-ink">IN HAND <span class="text-netred-muted">· ${escapeHtml(hand.name || 'Weapon')}${hand.two ? ' · BOTH HANDS' : ''}</span></span>
+  const tab = (m, label) => `<button type="button" class="${mode === m ? 'btn btn-red' : 'btn btn-grey'}" aria-pressed="${mode === m}" onclick="mapGrabMode('${tid}', '${m}')" ${aiming || dis ? 'disabled' : ''}>${label}</button>`;
+  return `<div class="wpn-tabs" role="group" aria-label="Grab to">${tab('grab', 'HOLD')}${tab('take', 'TAKE ITEM')}</div>
+    ${hand ? `<div class="line"><span class="line-name">IN HAND <span class="line-sub">· ${escapeHtml(hand.name || 'Weapon')}${hand.two ? ' · BOTH HANDS' : ''}</span></span>
       <button type="button" class="btn btn-grey" onclick="mapWeaponAmmo('${tid}', ${i}, 'fire', 'stow')" ${aiming || dis ? 'disabled' : ''}>STOW</button></div>` : ''}
-    <div class="grid grid-cols-1 gap-1.5 mt-2"><button type="button" class="btn btn-red w-full" onclick="mapWeaponFire('${tid}', ${i})" aria-pressed="${aiming}" ${off || (waiting ? 'disabled' : '')}>${aiming ? 'CANCEL' : waiting ? 'WAITING' : mode === 'take' ? 'TAKE' : 'GRAB'}</button></div>`;
+    <div><button type="button" class="btn btn-red btn-wide" onclick="mapWeaponFire('${tid}', ${i})" aria-pressed="${aiming}" ${off || (waiting ? 'disabled' : '')}>${aiming ? 'CANCEL' : waiting ? 'WAITING' : mode === 'take' ? 'TAKE' : 'GRAB'}</button></div>`;
 }
 function mapMoveSelectHtml(w, act, busy) {
   const mv = mapPickedMove(act.tokenId, act.index, w), off = app.cached || app.ammoBusy || busy;
-  return `<label class="f-field mt-2"><span class="f-label">Special move</span><select class="field-input" aria-label="Special move" onchange="mapPickMove('${escapeHtml(act.tokenId)}', ${act.index}, this.value)" ${off ? 'disabled' : ''}>
+  return `<label class="field"><span class="label">Special move</span><select aria-label="Special move" onchange="mapPickMove('${escapeHtml(act.tokenId)}', ${act.index}, this.value)" ${off ? 'disabled' : ''}>
       <option value="" ${mv ? '' : 'selected'}>None: a Martial Arts Attack</option>
       ${w.moves.map(m => `<option value="${escapeHtml(m.name)}" ${mv && mv.name === m.name ? 'selected' : ''} ${m.unmet ? 'disabled' : ''}>${escapeHtml(m.name)}${m.unmet ? ` · needs ${escapeHtml(m.unmet)}` : m.strike ? ' · strike' : m.dv != null ? ` · DV ${m.dv}` : ''}</option>`).join('')}
     </select></label>${mv ? `
-    <div class="mt-1.5 text-[11px] leading-snug text-netred-muted"><b class="text-netred-ink">NEEDS</b> ${escapeHtml(mv.req)}</div>
-    <div class="mt-1 text-[11px] leading-snug text-netred-muted"><b class="text-netred-ink">DOES</b> ${escapeHtml(mv.effect)}</div>
+    <div class="move-note"><b>NEEDS</b> ${escapeHtml(mv.req)}</div>
+    <div class="move-note"><b>DOES</b> ${escapeHtml(mv.effect)}</div>
     ${mv.name === 'Five Forms' ? mapFiveFormsHtml(act, off) : ''}` : ''}`;
 }
 // Five Forms: the form a hit gives now, and the one the next melee hit on them (on a later Turn) gives
@@ -1698,9 +1698,9 @@ function mapPickFiveForm(tokenId, index, slot, v) {
 }
 function mapFiveFormsHtml(act, off) {
   const f = mapFiveForms(act.tokenId, act.index), tid = escapeHtml(act.tokenId);
-  const sel = (slot, label) => `<label class="f-field"><span class="f-label">${label}</span><select class="field-input" aria-label="Five Forms: ${label}" onchange="mapPickFiveForm('${tid}', ${act.index}, ${slot}, this.value)" ${off ? 'disabled' : ''}>
+  const sel = (slot, label) => `<label class="field"><span class="label">${label}</span><select aria-label="Five Forms: ${label}" onchange="mapPickFiveForm('${tid}', ${act.index}, ${slot}, this.value)" ${off ? 'disabled' : ''}>
       ${FIVE_FORMS.map(([k, n]) => `<option value="${k}" ${f[slot] === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
-  return `<div class="grid grid-cols-2 gap-1.5 mt-2">${sel(0, 'On this hit')}${sel(1, 'On the next')}</div>`;
+  return `<div class="field-pair">${sel(0, 'On this hit')}${sel(1, 'On the next')}</div>`;
 }
 const mapHasDamage = w => /\d+\s*d\s*\d+/i.test(String(w && w.dmg || ''));
 // an Autofire weapon's Suppressive mode (the server's is_suppressive): Autofire skill, no damage
@@ -2170,13 +2170,13 @@ const NO_QUICK_FIX = ['brain_injury', 'crushed_windpipe', 'dismembered_arm', 'di
 function injuriesHtml(tokenId, list, fix, off) {
   if (!list.length) return '';
   const tid = escapeHtml(tokenId);
-  return `<div class="pt-2 text-[11px] font-black uppercase tracking-[.08em] text-netred-muted">Critical injuries</div>` + list.map(({ x, i }) => {
+  return `<div class="label">Critical injuries</div>` + list.map(({ x, i }) => {
     const c = critInfo(x.injuryId), name = (c && c.name) || x.name || String(x.injuryId).replace(/_/g, ' ');
     const sub = [c && c.location, x.quickFixed ? 'quick-fixed' : ''].filter(Boolean).join(' · ');
     const canQf = fix && !x.quickFixed && !NO_QUICK_FIX.includes(x.injuryId);
-    return `<div class="flex items-center justify-between gap-1.5 py-1 border-0 border-b border-solid border-gray-300 last:border-b-0">
-      <span class="min-w-0 text-[12px] font-black uppercase text-netred-crimson"${c && c.effect ? ` title="${escapeHtml(c.effect)}"` : ''}>${escapeHtml(name)}${sub ? ` <em class="not-italic font-bold text-netred-muted">· ${escapeHtml(sub)}</em>` : ''}</span>
-      ${fix ? `<span class="flex shrink-0 gap-1">${canQf ? `<button type="button" class="btn btn-grey" onclick="mapInjury('${tid}', ${i}, 'quickfix')" aria-label="Quick fix ${escapeHtml(name)}" ${off}>QUICK FIX</button>` : ''}<button type="button" class="btn btn-grey" onclick="mapInjury('${tid}', ${i}, 'heal')" aria-label="Heal ${escapeHtml(name)}" ${off}>HEAL</button></span>` : ''}
+    return `<div class="line">
+      <span class="line-name is-red"${c && c.effect ? ` title="${escapeHtml(c.effect)}"` : ''}>${escapeHtml(name)}${sub ? ` <em class="line-sub">· ${escapeHtml(sub)}</em>` : ''}</span>
+      ${fix ? `<span class="line-actions">${canQf ? `<button type="button" class="btn btn-grey" onclick="mapInjury('${tid}', ${i}, 'quickfix')" aria-label="Quick fix ${escapeHtml(name)}" ${off}>QUICK FIX</button>` : ''}<button type="button" class="btn btn-grey" onclick="mapInjury('${tid}', ${i}, 'heal')" aria-label="Heal ${escapeHtml(name)}" ${off}>HEAL</button></span>` : ''}
     </div>`;
   }).join('');
 }
@@ -2210,14 +2210,14 @@ function conditionsHtml(tokenId, d, opts) {
   const grip = !!(holding || heldBy || taken || dropped || emp || broke.length || fire || injuries.length);
   if (!gm && !hasConditions(c) && !grip) return '';
   const off = app.rollBusy || app.cached ? 'disabled' : '', tid = escapeHtml(tokenId);
-  const row = (label, key, opts2) => `<div class="flex items-center justify-between gap-1.5 py-1 border-0 border-b border-solid border-gray-300 last:border-b-0">
-      <span class="text-[12px] font-black uppercase ${opts2.red ? 'text-netred-crimson' : 'text-netred-ink'}">${escapeHtml(label)}${opts2.sub ? ` <em class="not-italic font-bold text-netred-muted">· ${escapeHtml(opts2.sub)}</em>` : ''}</span>
-      ${opts2.clear ? `<button type="button" class="btn-remove-x disabled:opacity-[.45] disabled:cursor-not-allowed" onclick="mapCondition('${tid}', 'clear', '${escapeHtml(key)}')" aria-label="Clear ${escapeHtml(label)}" ${off}>×</button>` : ''}
+  const row = (label, key, opts2) => `<div class="line">
+      <span class="line-name${opts2.red ? ' is-red' : ''}">${escapeHtml(label)}${opts2.sub ? ` <em class="line-sub">· ${escapeHtml(opts2.sub)}</em>` : ''}</span>
+      ${opts2.clear ? `<button type="button" class="btn-remove-x" onclick="mapCondition('${tid}', 'clear', '${escapeHtml(key)}')" aria-label="Clear ${escapeHtml(label)}" ${off}>×</button>` : ''}
     </div>`;
   // on fire: PUT OUT (the GM for anyone, a player for their own character)
-  const fireRow = fire ? `<div class="flex items-center justify-between gap-1.5 py-1 border-0 border-b border-solid border-gray-300 last:border-b-0">
-      <span class="text-[12px] font-black uppercase text-netred-crimson">${FIRE_WORDS[fire]} on Fire <em class="not-italic font-bold text-netred-muted">· ${burnHp(fire)} HP at turn start</em></span>
-      ${gm || mine ? `<button type="button" class="btn btn-grey shrink-0" onclick="mapBurning('${tid}', 'out')" ${off}>PUT OUT</button>` : ''}
+  const fireRow = fire ? `<div class="line">
+      <span class="line-name is-red">${FIRE_WORDS[fire]} on Fire <em class="line-sub">· ${burnHp(fire)} HP at turn start</em></span>
+      ${gm || mine ? `<button type="button" class="btn btn-grey" onclick="mapBurning('${tid}', 'out')" ${off}>PUT OUT</button>` : ''}
     </div>` : '';
   const list = [
     fireRow,
@@ -2233,14 +2233,14 @@ function conditionsHtml(tokenId, d, opts) {
     emp ? row('The Empress', 'empress', { red: true, sub: `${emp} more crit${emp === 1 ? '' : 's'}`, clear: gm }) : '',
     ...c.timed.map(x => row(x.name || x.injuryId, x.injuryId, { red: true, sub: '1 min', clear: gm }))
   ].join('') + injuriesHtml(tokenId, injuries, !!(opts && opts.fix), off);
-  if (!gm) return `<div class="grid">${list}</div>`;
-  const fireTab = lvl => `<button type="button" class="wpn-tab ${fire === lvl ? 'btn btn-red' : 'btn btn-grey'}" aria-pressed="${fire === lvl}" onclick="mapBurning('${tid}', '${lvl}')" ${off}>${lvl.toUpperCase()}</button>`;
-  const toggle = (key, label, on) => `<button type="button" class="wpn-tab ${on ? 'btn btn-red' : 'btn btn-grey'}" aria-pressed="${on}" onclick="mapCondition('${tid}', 'toggle', '${key}')" ${off}>${label}</button>`;
-  return `${list ? `<div class="grid">${list}</div>` : '<p class="empty-note">None.</p>'}
-    <div class="grid grid-cols-2 gap-1.5 mt-2.5">${toggle('prone', 'PRONE', c.prone)}${toggle('unconscious', 'UNCONSCIOUS', c.unconscious)}</div>
-    <div class="mt-2.5 text-[11px] font-black uppercase tracking-[.08em] text-netred-ink" id="fireLbl_${tid}">On fire</div>
-    <div class="grid grid-cols-3 gap-1.5 mt-1" role="group" aria-labelledby="fireLbl_${tid}">${fireTab('mild')}${fireTab('strong')}${fireTab('deadly')}</div>
-    <button type="button" class="btn btn-red w-full mt-1.5" onclick="mapCondition('${tid}', 'clear_all')" ${(hasConditions(c) || fire) && !off ? '' : 'disabled'}>CLEAR ALL</button>`;
+  if (!gm) return `<div class="lines">${list}</div>`;
+  const fireTab = lvl => `<button type="button" class="${fire === lvl ? 'btn btn-red' : 'btn btn-grey'}" aria-pressed="${fire === lvl}" onclick="mapBurning('${tid}', '${lvl}')" ${off}>${lvl.toUpperCase()}</button>`;
+  const toggle = (key, label, on) => `<button type="button" class="${on ? 'btn btn-red' : 'btn btn-grey'}" aria-pressed="${on}" onclick="mapCondition('${tid}', 'toggle', '${key}')" ${off}>${label}</button>`;
+  return `${list ? `<div class="lines">${list}</div>` : '<p class="empty-note">None.</p>'}
+    <div class="btn-grid">${toggle('prone', 'PRONE', c.prone)}${toggle('unconscious', 'UNCONSCIOUS', c.unconscious)}</div>
+    <div class="label" id="fireLbl_${tid}">On fire</div>
+    <div class="btn-grid is-three" role="group" aria-labelledby="fireLbl_${tid}">${fireTab('mild')}${fireTab('strong')}${fireTab('deadly')}</div>
+    <button type="button" class="btn btn-red btn-wide" onclick="mapCondition('${tid}', 'clear_all')" ${(hasConditions(c) || fire) && !off ? '' : 'disabled'}>CLEAR ALL</button>`;
 }
 // the grapple state a server answer carries (grapples, inHand, taken) goes into the map at once
 function mapTakeGrip(data) {
@@ -2264,7 +2264,7 @@ async function mapCondition(tokenId, action, key) {
 // a Mortally Wounded character or NPC: the Death Save button
 function deathSaveHtml(tokenId, hp, hpMax) {
   if (!(Number(hpMax) > 0) || Number(hp) > 0) return '';
-  return `<button type="button" class="btn btn-red w-full" onclick="mapDeathSave('${escapeHtml(tokenId)}')" ${app.rollBusy || app.cached ? 'disabled' : ''}>DEATH SAVE</button>`;
+  return `<button type="button" class="btn btn-red btn-wide" onclick="mapDeathSave('${escapeHtml(tokenId)}')" ${app.rollBusy || app.cached ? 'disabled' : ''}>DEATH SAVE</button>`;
 }
 async function mapDeathSave(tokenId) {
   if (!rollHost || app.rollBusy || app.cached) return;

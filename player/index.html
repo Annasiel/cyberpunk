@@ -32,6 +32,7 @@
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/styles.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/dark-mode.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/tailwind-utilities.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/panels.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/components.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/theme.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/buttons.css" />
@@ -40,6 +41,7 @@
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/initiative.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/forms.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/maptools.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/mappanels.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/tarot.css" />
   <script>if (window.self !== window.top) document.documentElement.classList.add('in-frame');</script>
 </head>
@@ -504,7 +506,7 @@
     // the left column, as on the GM Portal: the initiative order, then the rolls on this map
     function renderPlayerMapLeft(map) {
       const el = document.getElementById('pmLeft'); if (!el) return;
-      const panel = (title, body) => `<div class="bm-panel"><div class="bm-panel-bar">${title}</div><div class="bm-panel-body">${body}</div></div>`;
+      const panel = (title, body) => `<div class="subpanel"><div class="subpanel-bar">${title}</div><div class="subpanel-body">${body}</div></div>`;
       const order = initiativeHtml();
       const html = (order ? panel('INITIATIVE', order) : '') + panel('ROLLS', rollsListHtml(map.attacks || [], map.rolls || []));
       if (el.dataset.html !== html) withScrollKept(el, () => { el.innerHTML = html; el.dataset.html = html; });
@@ -514,13 +516,13 @@
       const el = document.getElementById('pmSide'); if (!el) return;
       // choosing in a dropdown: don't redraw under it
       if (el.contains(document.activeElement) && document.activeElement.closest('.cp-select-wrap.open, select')) return;
-      const panel = (title, body) => `<div class="bm-panel"><div class="bm-panel-bar">${title}</div><div class="bm-panel-body">${body}</div></div>`;
+      const panel = (title, body) => `<div class="subpanel"><div class="subpanel-bar">${title}</div><div class="subpanel-body">${body}</div></div>`;
       const nameOf = t => String(t.label || '').trim() || t.name || 'Character';
       const mine = pcTokens(map).filter(t => t.mine), others = pcTokens(map).filter(t => !t.mine);
       const html = mine.map(t => {
         const dying = deathSaveHtml(t.id, t.hp, t.hpMax);
         const cond = conditionsHtml(t.id, map, { mine: true, injuries: t.injuries, fix: true });
-        const elev = `<label class="f-field"><span class="f-label">Above ground</span>${elevStepperHtml(Battlemap.elevOf(t, Battlemap.normalize(map)), `stepMyElev.bind(null, '${escapeHtml(t.id)}')`, 'Height above the ground')}</label>`;
+        const elev = `<div class="field"><span class="label">Above ground</span>${elevStepperHtml(Battlemap.elevOf(t, Battlemap.normalize(map)), `stepMyElev.bind(null, '${escapeHtml(t.id)}')`, 'Height above the ground')}</div>`;
         return (dying ? panel(mine.length > 1 ? `MORTALLY WOUNDED · ${escapeHtml(nameOf(t))}` : 'MORTALLY WOUNDED', dying) : '')
           + (cond ? panel(mine.length > 1 ? `CONDITIONS · ${escapeHtml(nameOf(t))}` : 'CONDITIONS', cond) : '')
           + panel(mine.length > 1 ? `HEIGHT · ${escapeHtml(nameOf(t))}` : 'HEIGHT', elev);
@@ -528,7 +530,7 @@
         const list = Array.isArray(t.weapons) ? t.weapons : [];
         const pick = Number.isInteger(t.weaponPick) ? t.weaponPick : 0;
         const select = list.length > 1
-          ? `<label class="f-field"><span class="f-label">Showing</span><select class="field-input" aria-label="Weapon showing on the map" onchange="pickMapWeapon('${escapeHtml(t.id)}', this.value)" ${app.cached ? 'disabled' : ''}>${list.map((w, i) => `<option value="${i}" ${i === pick ? 'selected' : ''}>${escapeHtml(w.name || 'Weapon')}${w.mode && !(Array.isArray(w.modes) && w.modes.length > 1) ? ` (${escapeHtml(w.mode)})` : ''}</option>`).join('')}</select></label>`
+          ? `<label class="field"><span class="label">Showing</span><select aria-label="Weapon showing on the map" onchange="pickMapWeapon('${escapeHtml(t.id)}', this.value)" ${app.cached ? 'disabled' : ''}>${list.map((w, i) => `<option value="${i}" ${i === pick ? 'selected' : ''}>${escapeHtml(w.name || 'Weapon')}${w.mode && !(Array.isArray(w.modes) && w.modes.length > 1) ? ` (${escapeHtml(w.mode)})` : ''}</option>`).join('')}</select></label>`
           : '';
         return panel(mine.length > 1 ? `WEAPON · ${escapeHtml(nameOf(t))}` : 'YOUR WEAPON', select + mapWeaponHtml(t.weapon || list[pick], list[pick] ? { tokenId: t.id, index: pick, choices: playerAmmoChoices(t, pick), waiting: (map.attacks || []).some(a => a.byMe && ['pending', 'roll', 'damage'].includes(a.status) && a.attackerToken === t.id) } : null));
       }).join('') + (others.length ? panel('PARTY', `<ul class="bm-party-weapons">${others.map(t => `<li><b>${escapeHtml(nameOf(t))}</b><span>${t.weapon ? `${escapeHtml(t.weapon.name || 'Weapon')}${t.weapon.atk ? ` · ${escapeHtml(t.weapon.atk)}` : ''}` : '\u2014'}</span></li>`).join('')}</ul>`) : '');

@@ -1,0 +1,67 @@
+/* The side columns around the map and what's in them. The boxes themselves are .subpanel (panels.css). */
+
+.bm-layout { display: grid; grid-template-columns: minmax(0, 1fr) 260px; }
+.bm-layout.no-side { grid-template-columns: minmax(0, 1fr); }
+.bm-layout.has-left { grid-template-columns: 360px minmax(0, 1fr) 260px; }
+.bm-layout.has-left.no-side { grid-template-columns: 360px minmax(0, 1fr); }
+.bm-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 10px; border-left: 1.5px solid var(--edge); }
+.bm-side-left { border-left: 0; border-right: 1.5px solid var(--edge); }
+@media (max-width: 860px) {
+  .bm-layout, .bm-layout.has-left, .bm-layout.has-left.no-side { grid-template-columns: minmax(0, 1fr); }
+  .bm-side { border-left: 0; border-top: 1.5px solid var(--edge); }
+  .bm-side-left { border-top: 0; border-right: 0; border-bottom: 1.5px solid var(--edge); }
+}
+
+/* rows: a name, and what you can do about it */
+.lines { display: grid; }
+.line { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.lines .line { padding: var(--s1) 0; border-bottom: 1px solid var(--divider); }
+.lines .line:last-child { border-bottom: 0; }
+.line-name { min-width: 0; font-size: var(--t-body); font-weight: 900; text-transform: uppercase; }
+.line-name.is-red { color: var(--red-text); }
+.line-sub { color: var(--muted); font-style: normal; font-weight: 700; }
+.line-actions { display: flex; flex-shrink: 0; gap: var(--s1); }
+.line > .btn { flex-shrink: 0; white-space: nowrap; }
+
+.field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.btn-row { display: flex; gap: 6px; }
+.btn-row > .btn-wide { flex: 1; width: auto; min-width: 0; }
+.btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.btn-grid.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* weapon */
+.bm-weapon { display: flex; flex-direction: column; gap: var(--s2); }
+.bm-weapon-name { font-size: var(--t-body); font-weight: 900; line-height: 1.25; text-transform: uppercase; word-break: break-word; }
+.bm-weapon-name em { color: var(--red-text); font-size: var(--t-label); font-style: normal; }
+.bm-weapon-skill, .bm-weapon-none { color: var(--muted); font-size: var(--t-label); font-weight: 700; }
+.bm-weapon-skill { text-transform: uppercase; }
+.bm-weapon-none { margin: 0; }
+.bm-weapon-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s1); }
+.bm-weapon-stat { min-width: 0; padding: 3px 2px; border: 1.5px solid var(--edge); text-align: center; }
+.bm-weapon-stat span { display: block; color: var(--red-text); font-size: var(--t-label); font-weight: 900; letter-spacing: 0.06em; }
+.bm-weapon-stat b { display: block; overflow: hidden; font-size: var(--t-body); font-weight: 900; white-space: nowrap; text-overflow: ellipsis; }
+.aim-row { display: flex; align-items: center; gap: 6px; }
+.move-note { color: var(--muted); font-size: var(--t-label); line-height: 1.35; }
+.move-note b { color: var(--text); }
+
+.bm-party-weapons { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.bm-party-weapons li { display: flex; flex-direction: column; gap: 1px; padding: 5px 0; border-top: 1px solid var(--divider); font-size: var(--t-label); }
+.bm-party-weapons li:first-child { padding-top: 0; border-top: 0; }
+.bm-party-weapons b { font-weight: 900; text-transform: uppercase; }
+.bm-party-weapons span { color: var(--muted); font-weight: 700; }
+
+/* GM: the selected thing, and adding tokens */
+.bm-link { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--t-body); font-weight: 700; }
+.bm-hpline .hp-bar { width: 100%; }
+.bm-check { display: flex; align-items: center; gap: 6px; font-size: var(--t-body); font-weight: 700; }
+.bm-actions { display: flex; justify-content: flex-end; gap: 6px; }
+.bm-add { display: flex; gap: 6px; }
+.bm-add .cp-select-wrap { flex: 1 1 auto; width: auto; min-width: 0; }
+.bm-tok-list { display: flex; flex-direction: column; max-height: 260px; margin: 0; padding: 0; overflow: auto; list-style: none; }
+.bm-tok-row { display: flex; align-items: center; gap: 6px; width: 100%; min-height: var(--control); padding: var(--s1); border: 0; border-top: 1px solid var(--divider); background: none; color: var(--text); font: 700 var(--t-body) "Courier New", Courier, monospace; text-align: left; cursor: pointer; }
+.bm-tok-list li:first-child .bm-tok-row { border-top: 0; }
+.bm-tok-row:hover { color: var(--red-text); }
+.bm-tok-dot { flex: 0 0 auto; width: 10px; height: 10px; background: var(--text); }
+.bm-tok-dot.k-pc { background: var(--green); border-radius: 50%; }
+.bm-tok-dot.k-npc { background: #6b6b75; }
+.bm-tok-dot.k-other { transform: rotate(45deg) scale(0.8); }

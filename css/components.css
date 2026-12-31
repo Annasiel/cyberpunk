@@ -127,7 +127,6 @@
 
 /* where a dropdown sits */
 .bm-maps .cp-select-wrap { flex: 0 0 auto; width: auto; min-width: 14rem; max-width: 100%; }
-.bm-add .cp-select-wrap { flex: 1 1 auto; width: auto; }
 body.page-sheet .item-head .cp-select-wrap { flex: 1; }
 body.page-sheet .item-head .cp-select-btn {
   min-height: 24px;

@@ -29,6 +29,7 @@
 .btn-black { background: var(--black); color: #fff; }
 .btn-grey { background: var(--fill); color: var(--fill-text); }
 .btn-green { background: var(--green); color: #fff; }
+.btn-wide { width: 100%; }
 
 .btn-red:hover:not(:disabled) { background: var(--black); color: #fff; }
 .btn-black:hover:not(:disabled) { background: var(--red-hover); color: #fff; }

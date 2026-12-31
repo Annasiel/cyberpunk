@@ -2646,8 +2646,6 @@ html body.page-sheet input.f-num:not(#_#_#_#_#_#_#_#_#_#_#_#_):not(:where(.field
    ========================================================================= */
 /* ---------- Battlemap (GM + Player) ---------- */
 .map-box:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .section-bar-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.bm-layout:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 0; }
-.bm-layout.no-side:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { grid-template-columns: minmax(0, 1fr); }
 .bm-host:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { min-width: 0; background: #efeff2; }
 .bm-scroll:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { overflow: auto; max-height: min(72vh, 760px); padding: 10px; }
 .bm-svg:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -2687,37 +2685,8 @@ html body.page-sheet input.f-num:not(#_#_#_#_#_#_#_#_#_#_#_#_):not(:where(.field
 .bm-ruler:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) circle { fill: #b20000; }
 .bm-ruler-box:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #b20000; }
 .bm-ruler:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) text { fill: #fff; font: 900 11px "Courier New", Courier, monospace; }
-.bm-side:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left: 1.5px solid #111; padding: 10px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.bm-layout.has-left:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { grid-template-columns: 360px minmax(0, 1fr) 260px; }
-.bm-layout.has-left.no-side:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { grid-template-columns: 360px minmax(0, 1fr); }
-.bm-side-left:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left: 0; border-right: 1.5px solid #111; }
-.bm-panel:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border: 1.5px solid #111; background: #fff; }
-.bm-panel-bar:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; justify-content: space-between; align-items: center; padding: 3px 8px; background: #111; color: #fff; font-size: 11px; font-weight: 900; letter-spacing: .06em; }
-.bm-panel-bar:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) b { background: #b20000; padding: 0 5px; }
-.bm-panel-body:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { padding: 8px; display: flex; flex-direction: column; gap: 8px; }
-.bm-panel-body:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .f-field { display: flex; flex-direction: column; gap: 2px; }
-.bm-panel-body:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .field-input { width: 100%; padding: 3px 6px; font-size: 12px; }
-.bm-two:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.bm-check:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
-.bm-actions:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; justify-content: flex-end; gap: 6px; }
-.bm-link:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
-.bm-hpline:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .hp-bar { width: 100%; }
-.bm-add:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; gap: 6px; }
-.bm-add:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .field-input { flex: 1; min-width: 0; }
-.bm-tok-list:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; max-height: 260px; overflow: auto; }
-.bm-tok-row:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { width: 100%; display: flex; align-items: center; gap: 6px; padding: 4px 4px; border: 0; border-top: 1px solid rgb(var(--c-gray-300)); background: none; text-align: left; font-size: 12px; font-weight: 700; color: #111; }
-.bm-tok-list:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) li:first-child .bm-tok-row { border-top: 0; }
-.bm-tok-row:hover:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { color: #b20000; }
-.bm-tok-dot:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { width: 10px; height: 10px; flex: 0 0 auto; background: #111; }
-.bm-tok-dot.k-pc:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #15803d; border-radius: 50%; }
-.bm-tok-dot.k-npc:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #6b6b75; }
-.bm-tok-dot.k-other:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { background: #111; transform: rotate(45deg) scale(.8); }
 @media (max-width: 860px) {
-  .bm-layout:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { grid-template-columns: minmax(0, 1fr); }
   .bm-layout.has-left:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *),
-  .bm-layout.has-left.no-side:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { grid-template-columns: minmax(0, 1fr); }
-  .bm-side:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-left: 0; border-top: 1.5px solid #111; }
-  .bm-side-left:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-right: 0; border-top: 0; border-bottom: 1.5px solid #111; }
 }
 .bm-svg:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { --bm-ink: #111; }
 /* HP bar just above a token or a damaged cover square: red on a dark track with a white edge, so it shows on anything */
@@ -2802,18 +2771,4 @@ body:is(.page-portal, .page-player) .portal-tabs-top .tab-short { display: none;
 }
 
 /* battlemap side box: the weapon a character is showing */
-.bm-weapon:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; flex-direction: column; gap: 4px; }
-.bm-weapon-name:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { font-size: 13px; font-weight: 900; text-transform: uppercase; line-height: 1.25; word-break: break-word; }
-.bm-weapon-name:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) em { font-style: normal; font-size: 11px; color: #b20000; }
-.bm-weapon-skill:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { font-size: 11px; font-weight: 700; color: #444; text-transform: uppercase; }
-.bm-weapon-stats:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 2px; }
-.bm-weapon-stat:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border: 1.5px solid #111; padding: 3px 2px; text-align: center; min-width: 0; }
-.bm-weapon-stat:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) span { display: block; font-size: 11px; font-weight: 900; color: #b20000; letter-spacing: .06em; }
-.bm-weapon-stat:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) b { display: block; font-size: 13px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bm-weapon-none:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { margin: 0; font-size: 11px; font-weight: 700; color: #444; }
-.bm-party-weapons:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.bm-party-weapons:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) li { display: flex; flex-direction: column; gap: 1px; padding: 5px 0; border-top: 1px solid rgb(var(--c-gray-300)); font-size: 11px; }
-.bm-party-weapons:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) li:first-child { border-top: 0; padding-top: 0; }
-.bm-party-weapons:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) li b { font-weight: 900; text-transform: uppercase; }
-.bm-party-weapons:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) li span { font-weight: 700; color: #444; }
 }
