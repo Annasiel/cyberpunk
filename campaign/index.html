@@ -38,6 +38,9 @@
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/tags.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/ticker.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/initiative.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/forms.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/maptools.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/tarot.css" />
   <script>if (window.self !== window.top) document.documentElement.classList.add('in-frame');</script>
 </head>
 <body class="page-portal blueprint-canvas min-h-screen text-netred-ink">
@@ -945,10 +948,10 @@
       const el = document.getElementById('mapTools'); const m = currentMap();
       if (!el || !app.bm || !m) return;
       const t = app.bm.tool();
-      el.innerHTML = `<div class="bm-tools" role="toolbar" aria-label="Map tools">${MAP_TOOLS.map(([k, label]) => mapToolButtonHtml(k, label, t === k, `setMapTool('${k}')`)).join('')}${t === 'height' ? `<span class="w-[150px]">${elevStepperHtml(app.paintHeight ?? ELEV_STEP, 'stepPaintHeight', 'Height to paint')}</span>` : ''}</div>
+      el.innerHTML = `<div class="bm-tools" role="toolbar" aria-label="Map tools">${MAP_TOOLS.map(([k, label]) => mapToolButtonHtml(k, label, t === k, `setMapTool('${k}')`)).join('')}${t === 'height' ? elevStepperHtml(app.paintHeight ?? ELEV_STEP, 'stepPaintHeight', 'Height to paint') : ''}</div>
         <div class="bm-tools">
           ${viewControlHtml(mapViewOf(m.id), 'stepMapView')}
-          <label class="bm-size">SIZE <input type="number" class="field-input" min="5" max="80" value="${escapeHtml(m.data.cols)}" aria-label="Columns" onchange="setMapSize('cols', this.value)" /> &times; <input type="number" class="field-input" min="5" max="80" value="${escapeHtml(m.data.rows)}" aria-label="Rows" onchange="setMapSize('rows', this.value)" /></label>
+          <span class="bm-size" role="group" aria-label="Map size"><span class="label">Size</span><input type="number" class="input num" min="5" max="80" value="${escapeHtml(m.data.cols)}" aria-label="Columns" onchange="setMapSize('cols', this.value)" /><span aria-hidden="true">&times;</span><input type="number" class="input num" min="5" max="80" value="${escapeHtml(m.data.rows)}" aria-label="Rows" onchange="setMapSize('rows', this.value)" /></span>
         </div>`;
     }
     function stepPaintHeight(d) { app.paintHeight = elevClamp((app.paintHeight ?? ELEV_STEP) + d); renderMapTools(); }

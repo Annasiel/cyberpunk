@@ -7,7 +7,7 @@
 // Drawn by this script, so both portals get the same markup (it runs at the end of <body>).
 document.body.insertAdjacentHTML('afterbegin', `
 <!-- follows the pointer while aiming: left click fires, right click cancels -->
-<div id="aimTip" class="fixed z-[70] pointer-events-none hidden flex-col gap-1 px-1.5 py-1 bg-netred-border text-white text-[11px] font-black uppercase tracking-wider leading-none shadow-[3px_3px_0_rgba(0,0,0,0.35)]" aria-hidden="true"><span class="flex items-center gap-1.5"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="12.5" rx="4.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 0.75 A4.25 4.25 0 0 0 0.75 5 V6 H5 Z" fill="#ff4d52"/><line x1="5" y1="0.75" x2="5" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="0.75" y1="6" x2="9.25" y2="6" stroke="currentColor" stroke-width="1.2"/></svg><span id="aimTipAct">FIRE</span></span><span class="flex items-center gap-1.5"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="12.5" rx="4.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 0.75 A4.25 4.25 0 0 1 9.25 5 V6 H5 Z" fill="#ff4d52"/><line x1="5" y1="0.75" x2="5" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="0.75" y1="6" x2="9.25" y2="6" stroke="currentColor" stroke-width="1.2"/></svg>CANCEL</span><span id="aimRange" class="pt-1 border-0 border-t border-solid border-white/30"></span></div>
+<div id="aimTip" class="aim-tip" aria-hidden="true" hidden><span class="aim-tip-row"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="12.5" rx="4.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 0.75 A4.25 4.25 0 0 0 0.75 5 V6 H5 Z" fill="#ff4d52"/><line x1="5" y1="0.75" x2="5" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="0.75" y1="6" x2="9.25" y2="6" stroke="currentColor" stroke-width="1.2"/></svg><span id="aimTipAct">FIRE</span></span><span class="aim-tip-row"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="12.5" rx="4.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 0.75 A4.25 4.25 0 0 1 9.25 5 V6 H5 Z" fill="#ff4d52"/><line x1="5" y1="0.75" x2="5" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="0.75" y1="6" x2="9.25" y2="6" stroke="currentColor" stroke-width="1.2"/></svg>CANCEL</span><span id="aimRange" class="aim-tip-range"></span></div>
 <div id="rollCard" class="modal modal-sm hidden" role="dialog" aria-modal="true" aria-label="Roll" onclick="if (event.target === this) closeRollCard()">
   <div id="rollCardBox" class="modal-box red-box" tabindex="-1">
     <div class="section-bar"><div class="section-bar-title"><span>ROLL</span></div></div>
@@ -477,19 +477,18 @@ const TAROT_GLYPH = {
 // the card itself, face down then face up. It turns edge-on, swaps sides, and turns back: no 3D backface needed, so it
 // flips the same in every browser.
 function tarotCardHtml(c) {
-  const cut = '[clip-path:polygon(0_0,calc(100%-16px)_0,100%_16px,100%_100%,16px_100%,0_calc(100%-16px))]';
-  return `<div class="w-[190px] h-[300px] [perspective:900px]" data-tarot-card>
-      <div class="relative w-full h-full" data-tarot-flip>
-        <div class="absolute inset-0 bg-[#111] border-2 border-solid border-netred-crimson box-border flex items-center justify-center ${cut}" data-tarot-back>
+  return `<div class="tarot-card" data-tarot-card>
+      <div class="tarot-flip" data-tarot-flip>
+        <div class="tarot-side tarot-back" data-tarot-back>
           <svg width="150" height="250" viewBox="0 0 150 250" aria-hidden="true"><rect x="8" y="8" width="134" height="234" fill="none" stroke="#b20000" stroke-width="1.5"/><rect x="18" y="18" width="114" height="214" fill="none" stroke="#6e0000" stroke-width="1"/><path d="M75 40 L115 125 L75 210 L35 125 Z" fill="none" stroke="#b20000" stroke-width="2"/><path d="M75 70 L100 125 L75 180 L50 125 Z" fill="none" stroke="#ff4d52" stroke-width="1"/><circle cx="75" cy="125" r="10" fill="#b20000"/><path d="M18 60 H45 M105 60 H132 M18 190 H45 M105 190 H132" stroke="#6e0000" stroke-width="1"/></svg>
         </div>
-        <div class="hidden absolute inset-0 bg-[#fff] text-[#111] border-2 border-solid border-[#111] box-border overflow-hidden ${cut}" data-tarot-front>
-          <div class="absolute inset-0 flex flex-col" data-tarot-face>
-            <div class="flex items-center justify-between bg-[#111] text-white px-2.5 py-2"><span class="text-[18px] font-black text-[#ff4d52]">${escapeHtml(c.num)}</span><span class="text-[10px] font-black tracking-[.12em] text-[#d4d4d8]">TAROT</span></div>
-            <div class="flex flex-1 min-h-0 items-center justify-center bg-[#fff4f4]"><svg width="96" height="96" viewBox="0 0 110 110" aria-hidden="true"><g fill="none" stroke="#b20000" stroke-width="3">${TAROT_GLYPH[c.id] || ''}</g></svg></div>
-            <div class="px-2.5 pt-2 pb-3 border-0 border-t-2 border-solid border-[#111]"><div class="text-[15px] font-black tracking-[.06em]">${escapeHtml(c.name)}</div><div class="text-[10px] leading-snug text-[#444] mt-0.5">${escapeHtml(c.text)}</div></div>
+        <div class="tarot-side tarot-front" data-tarot-front hidden>
+          <div class="tarot-face">
+            <div class="tarot-head"><span class="tarot-head-num">${escapeHtml(c.num)}</span><span class="tarot-head-label">TAROT</span></div>
+            <div class="tarot-art"><svg width="96" height="96" viewBox="0 0 110 110" aria-hidden="true"><g fill="none" stroke="#b20000" stroke-width="3">${TAROT_GLYPH[c.id] || ''}</g></svg></div>
+            <div class="tarot-body"><div class="tarot-name">${escapeHtml(c.name)}</div><div class="tarot-text">${escapeHtml(c.text)}</div></div>
           </div>
-          <div class="absolute inset-x-0 h-[18%] -top-[20%] bg-[linear-gradient(180deg,rgba(178,0,0,0),rgba(178,0,0,.35),rgba(178,0,0,0))]" data-tarot-scan></div>
+          <div class="tarot-scan" data-tarot-scan></div>
         </div>
       </div>
     </div>`;
@@ -503,20 +502,19 @@ function playTarot(id) {
   const box = list && list.getBoundingClientRect();
   if (!box || !box.width || !box.height) return;   // the ROLLS list isn't on screen: the ticket just shows it
   const veil = document.createElement('div');
-  veil.className = 'fixed z-[60] pointer-events-none flex items-center justify-center bg-[rgba(17,17,17,.55)] motion-safe:animate-tarot-fade';
+  veil.className = 'tarot-veil';
   veil.setAttribute('aria-hidden', 'true');
   Object.assign(veil.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px` });
   veil.innerHTML = tarotCardHtml(a.tarot);
   const at = (ms, fn) => setTimeout(fn, ms), q = sel => veil.querySelector(sel);
-  at(900, () => { document.body.appendChild(veil); q('[data-tarot-card]').classList.add('motion-safe:animate-tarot-rise'); });   // up, face down
-  at(1600, () => q('[data-tarot-flip]').classList.add('motion-safe:animate-tarot-flip-out'));   // edge-on…
-  at(1950, () => {                                                                                // …face up, with a glitch
-    q('[data-tarot-back]').classList.add('hidden'); q('[data-tarot-front]').classList.remove('hidden');
-    const f = q('[data-tarot-flip]'); f.classList.remove('motion-safe:animate-tarot-flip-out'); f.classList.add('motion-safe:animate-tarot-flip-in');
-    q('[data-tarot-face]').classList.add('motion-safe:animate-tarot-glitch');
+  at(900, () => { document.body.appendChild(veil); q('[data-tarot-card]').classList.add('is-rising'); });   // up, face down
+  at(1600, () => q('[data-tarot-flip]').classList.add('is-turning-out'));   // edge-on…
+  at(1950, () => {                                                          // …face up
+    q('[data-tarot-back]').hidden = true; q('[data-tarot-front]').hidden = false;
+    q('[data-tarot-flip]').classList.replace('is-turning-out', 'is-turning-in');
   });
-  at(2700, () => { q('[data-tarot-scan]').classList.add('motion-safe:animate-tarot-scan'); });   // held to be read
-  at(4300, () => { const c = q('[data-tarot-card]'); c.classList.remove('motion-safe:animate-tarot-rise'); c.classList.add('motion-safe:animate-tarot-settle'); });
+  at(2700, () => q('[data-tarot-scan]').classList.add('is-scanning'));   // held to be read
+  at(4300, () => q('[data-tarot-card]').classList.replace('is-rising', 'is-settling'));
   at(TAROT_HOLD, () => veil.remove());
 }
 // spin the dice in the air, land them, and show what waited for them
@@ -1628,7 +1626,7 @@ function mapAmmoSelectHtml(act, busy) {
 
 // a map tool button (MOVE, RULER, WALL...): the same tabs as the weapon card's firing modes
 function mapToolButtonHtml(key, label, on, onclick) {
-  return `<button type="button" class="wpn-tab ${on ? 'btn btn-red' : 'btn btn-grey'}" data-tool="${key}" aria-pressed="${on}" onclick="${onclick}">${label}</button>`;
+  return `<button type="button" class="btn ${on ? 'btn-red' : 'btn-grey'}" data-tool="${key}" aria-pressed="${on}" onclick="${onclick}">${label}</button>`;
 }
 
 // ---- Firing a map weapon (the same in both portals) ----
@@ -1739,7 +1737,7 @@ function showAimTip(e) {
     const to = there ? Battlemap.eyeOf(d, there) : p;
     app.bm.setAim(shooter && p.x >= 0 && p.y >= 0 && p.x < d.cols && p.y < d.rows ? { from, to, area: app.aim.area, shooterId: shooter.id } : null);
   }
-  tip.classList.toggle('hidden', !on); tip.classList.toggle('flex', on);
+  tip.hidden = !on;
   if (on) {
     tip.style.left = `${e.clientX + 16}px`; tip.style.top = `${e.clientY + 18}px`;
     document.getElementById('aimRange').textContent = aimRangeText(e);
@@ -2114,10 +2112,10 @@ async function mapBurning(tokenId, action) {
 // the VIEW control in the map toolbar: the height you view the map from, -30 to 30 m, with - and + either side
 const VIEW_MIN = -30, VIEW_MAX = 30;
 const zClampView = v => Math.max(VIEW_MIN, Math.min(VIEW_MAX, ELEV_STEP * Math.round((Number(v) || 0) / ELEV_STEP)));
-const viewControlHtml = (z, onStep) => `<span class="flex items-center gap-1.5" role="group" aria-label="View height">
-    <span class="text-[11px] font-black tracking-[.08em]">VIEW</span>
+const viewControlHtml = (z, onStep) => `<span class="stepper" role="group" aria-label="View height">
+    <span class="label">View</span>
     <button type="button" class="step-btn" onclick="${onStep}(-1)" aria-label="View from lower" ${z <= VIEW_MIN ? 'disabled' : ''}>&minus;</button>
-    <span class="field-input w-[64px] text-center font-black" data-view-value aria-live="polite">${z} M</span>
+    <span class="step-value" data-view-value aria-live="polite">${z} M</span>
     <button type="button" class="step-btn is-plus" onclick="${onStep}(1)" aria-label="View from higher" ${z >= VIEW_MAX ? 'disabled' : ''}>+</button>
   </span>`;
 // elevation: the height the HEIGHT tool paints, and a token's height above the ground: 0 to 30 m, 2 m (a square) at a time
@@ -2142,9 +2140,9 @@ function setMapView(client, mapId, z) {
   }, 400);
 }
 const elevClamp = v => Math.max(ELEV_MIN, Math.min(ELEV_MAX, ELEV_STEP * Math.round((Number(v) || 0) / ELEV_STEP)));
-const elevStepperHtml = (value, onStep, label) => `<span class="flex items-center gap-1.5" role="group" aria-label="${label}">
+const elevStepperHtml = (value, onStep, label) => `<span class="stepper" role="group" aria-label="${label}">
     <button type="button" class="step-btn" onclick="${onStep}(-${ELEV_STEP})" aria-label="${label}: lower" ${value <= ELEV_MIN ? 'disabled' : ''}>&minus;</button>
-    <span class="field-input flex-1 min-w-[56px] text-center font-black" aria-live="polite">${value} M</span>
+    <span class="step-value" aria-live="polite">${value} M</span>
     <button type="button" class="step-btn is-plus" onclick="${onStep}(${ELEV_STEP})" aria-label="${label}: raise" ${value >= ELEV_MAX ? 'disabled' : ''}>+</button>
   </span>`;
 // ---- Conditions on a token: Prone, Unconscious, and the injuries a failed resist gives for a minute ----

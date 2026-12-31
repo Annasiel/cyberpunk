@@ -2646,10 +2646,6 @@ html body.page-sheet input.f-num:not(#_#_#_#_#_#_#_#_#_#_#_#_):not(:where(.field
    ========================================================================= */
 /* ---------- Battlemap (GM + Player) ---------- */
 .map-box:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .section-bar-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.bm-toolbar:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; padding: 8px 10px; border-bottom: 1.5px solid #111; }
-.bm-tools:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.bm-size:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; font-size: 11px; font-weight: 900; letter-spacing: .05em; }
-.bm-size:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) input { width: 3.4rem; padding: 2px 4px; border: 1.5px solid #111; font: 700 12px "Courier New", Courier, monospace; background: #fff; color: #111; }
 .bm-layout:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 0; }
 .bm-layout.no-side:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { grid-template-columns: minmax(0, 1fr); }
 .bm-host:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { min-width: 0; background: #efeff2; }
@@ -2724,8 +2720,6 @@ html body.page-sheet input.f-num:not(#_#_#_#_#_#_#_#_#_#_#_#_):not(:where(.field
   .bm-side-left:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { border-right: 0; border-top: 0; border-bottom: 1.5px solid #111; }
 }
 .bm-svg:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { --bm-ink: #111; }
-.bm-size:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) input.field-input { width: 3.6rem; padding: 2px 4px; }
-.bm-toolbar:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) .bm-size input.field-input { border: 1.5px solid #111; background: #fff; }
 /* HP bar just above a token or a damaged cover square: red on a dark track with a white edge, so it shows on anything */
 .bm-hp-bg:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #111; stroke: #fff; stroke-width: 1; }
 .bm-hp:where(body.page-portal, body.page-player, body.page-portal *, body.page-player *) { fill: #b20000; }

@@ -1,0 +1,16 @@
+/* The toolbar above the map, and the tag that follows the pointer while aiming. */
+
+.bm-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px var(--s3); padding: var(--s2) 10px; border-bottom: 1.5px solid var(--edge); }
+.bm-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1); }
+.bm-tools .stepper { min-width: 150px; }
+.bm-size { display: inline-flex; align-items: center; gap: var(--s1); margin-left: 6px; }
+.bm-size .input { width: 3.6rem; }
+
+/* − value + */
+.stepper { display: flex; align-items: center; gap: 6px; }
+.step-value { flex: 1; min-width: 64px; height: 20px; line-height: 20px; background: var(--fill); font-size: var(--t-label); font-weight: 900; text-align: center; }
+
+.aim-tip { position: fixed; z-index: 70; display: flex; flex-direction: column; gap: var(--s1); padding: var(--s1) 6px; background: var(--bar); color: #fff; font-size: var(--t-label); font-weight: 900; line-height: 1; letter-spacing: 0.05em; text-transform: uppercase; box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35); pointer-events: none; }
+.aim-tip[hidden] { display: none; }
+.aim-tip-row { display: flex; align-items: center; gap: 6px; }
+.aim-tip-range { padding-top: var(--s1); border-top: 1px solid rgba(255, 255, 255, 0.3); }
