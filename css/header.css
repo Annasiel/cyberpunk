@@ -15,6 +15,7 @@
 }
 
 .status-id {
+  align-items: stretch;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -132,6 +133,13 @@ input.status-title:read-only { cursor: default; }
 .status-id .status-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .status-note { align-self: center; max-width: 30rem; }
 
+/* a count on a tab */
+.nav-count { margin-left: var(--s2); padding: 1px 5px; background: #111; color: #fff; }
+.nav-count:empty { display: none; }
+.nav-btn[aria-selected="true"] .nav-count { background: #fff; color: var(--red); }
+.nav-icon.is-on { color: var(--red-text); }
+.tab-short { display: none; }
+
 /* tabs and actions that share the row */
 .nav-fill { flex: 1 1 0; }
 .nav-views { display: contents; }
@@ -186,4 +194,7 @@ html.in-frame .nav-home { display: none; }
   .nav-views .nav-btn { height: 46px; background: transparent; color: var(--muted); clip-path: none; }
   .nav-views .nav-btn::before { display: none; }
   .nav-views .nav-btn[aria-selected="true"] { background: var(--red); color: #fff; }
+  .nav-views .tab-long, .nav-views .nav-count { display: none; }
+  .nav-views .tab-short { display: block; overflow: hidden; white-space: nowrap; }
+  body:has(.nav-views:not([hidden])) { padding-bottom: calc(46px + env(safe-area-inset-bottom)); }
 }

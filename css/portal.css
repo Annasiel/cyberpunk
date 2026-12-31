@@ -1,0 +1,16 @@
+/* Layout of the portals: the campaign list beside the open tab. */
+
+.page:has(.bm-layout) { max-width: 1760px; }
+.portal-grid { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 14px; align-items: start; }
+.portal-grid.is-wide { grid-template-columns: minmax(0, 1fr); }
+.portal-grid.hidden { display: none; }
+.portal-detail { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+@media (max-width: 860px) { .portal-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* a campaign to open */
+.camp-item { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); width: 100%; min-height: var(--control); padding: 10px var(--s3); border: 0; border-left: 4px solid transparent; border-bottom: 1px solid var(--divider); background: var(--panel); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.camp-item:last-child { border-bottom: 0; }
+.camp-item:hover { background: var(--highlight); }
+.camp-item.is-sel { border-left-color: var(--red); background: var(--highlight); }
+.camp-item b { min-width: 0; overflow: hidden; font-size: var(--t-body); font-weight: 900; white-space: nowrap; text-overflow: ellipsis; }
+.camp-item span { flex-shrink: 0; color: var(--muted); font-size: var(--t-label); font-weight: 900; }

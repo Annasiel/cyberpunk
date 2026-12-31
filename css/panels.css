@@ -19,6 +19,7 @@
 
 .panel-title { display: flex; align-items: center; gap: 6px; }
 .panel-actions { display: flex; align-items: center; gap: var(--s2); }
+.panel-count { padding: 2px var(--s2); background: var(--black); font-size: var(--t-label); }
 .panel-body { padding: var(--s3); }
 
 /* a panel whose body opens and closes */

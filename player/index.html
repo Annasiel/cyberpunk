@@ -32,6 +32,8 @@
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/styles.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/dark-mode.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/tailwind-utilities.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/base.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/header.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/panels.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/components.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/theme.css" />
@@ -43,61 +45,60 @@
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/maptools.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/mappanels.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/tarot.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/portal.css" />
   <script>if (window.self !== window.top) document.documentElement.classList.add('in-frame');</script>
 </head>
-<body class="page-player blueprint-canvas min-h-screen text-netred-ink">
+<body class="page-player min-h-screen text-netred-ink">
   <!-- Status box (bottom right), same as the character sheet -->
   <div id="statusToast" class="fixed bottom-4 right-4 z-[80] hidden bg-white border-2 border-netred-crimson px-4 py-2.5 shadow-[4px_4px_0px_rgba(0,0,0,0.5)] text-xs font-bold uppercase tracking-wider text-netred-ink" role="status" aria-live="polite">
     <span id="statusToastMsg"></span>
   </div>
-  <div class="portal-wrap space-y-3.5">
+  <div class="page">
 
     <!-- top bar: same build as the character sheet, NET builder and GM portal -->
-    <header class="sheet-topbar">
+    <header class="topbar">
       <div class="status-bar">
         <div class="status-id">
-          <span class="status-id-text">
-            <span class="status-handle">Player Portal</span>
-            <span id="whoami" class="status-roles">Campaigns</span>
-          </span>
+          <h1 class="status-title">Player Portal</h1>
+          <span id="whoami" class="status-sub">Campaigns</span>
         </div>
         <div id="portalTiles" class="status-stats" hidden>
           <span class="count-chip"><b id="tileCamps">0</b><span>Campaigns</span></span>
         </div>
       </div>
-      <nav class="sheet-tabs-desktop" aria-label="Portal">
-        <a class="sheet-tab home-tab" href="https://annasiel.github.io/cyberpunk/" title="All your tools, characters and campaigns">&lsaquo; Home</a>
-        <div id="portalTabs" class="portal-tabs-top" role="tablist" aria-label="Campaign sections" hidden></div>
-        <div class="tab-actions">
-          <button type="button" id="themeToggle" onclick="toggleTheme()" class="sheet-tab tab-action theme-toggle" aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="tt-icon" aria-hidden="true">☾</span></button>
-          <button type="button" id="motionToggle" onclick="toggleMotion()" class="sheet-tab tab-action theme-toggle" aria-pressed="false" aria-label="Reduce motion" title="Reduce motion: off"><span class="tt-icon" aria-hidden="true">⚄</span></button>
-          <button type="button" id="signOutBtn" onclick="signOut()" class="sheet-tab tab-action hidden">Sign out</button>
+      <nav class="nav" aria-label="Portal">
+        <a class="nav-btn nav-home" href="https://annasiel.github.io/cyberpunk/" title="All your tools, characters and campaigns">&lsaquo; Home</a>
+        <div id="portalTabs" class="nav-views" role="tablist" aria-label="Campaign sections" hidden></div>
+        <div class="nav-actions">
+          <button type="button" id="themeToggle" onclick="toggleTheme()" class="nav-btn theme-toggle" aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="nav-icon" aria-hidden="true">☾</span></button>
+          <button type="button" id="motionToggle" onclick="toggleMotion()" class="nav-btn theme-toggle" aria-pressed="false" aria-label="Reduce motion" title="Reduce motion: off"><span class="nav-icon" aria-hidden="true">⚄</span></button>
+          <button type="button" id="signOutBtn" onclick="signOut()" class="nav-btn" hidden>Sign out</button>
         </div>
       </nav>
     </header>
 
     <!-- signed out -->
-    <section id="authBox" class="cp-auth hidden" aria-labelledby="authTitle">
-        <div class="cp-auth-bar"><h2 id="authTitle">Sign in</h2></div>
-        <form class="cp-auth-form" onsubmit="event.preventDefault(); signIn();">
-          <div><label class="cp-auth-label" for="authEmail">Email</label><input class="cp-auth-input" id="authEmail" type="email" autocomplete="email" /></div>
-          <div><label class="cp-auth-label" for="authPassword">Password</label><input class="cp-auth-input" id="authPassword" type="password" autocomplete="current-password" /></div>
-          <p id="authMsg" class="cp-auth-msg"></p>
-          <div class="cp-auth-actions">
-            <button type="button" class="btn btn-grey" onclick="signUp()">Create account</button>
-            <button type="submit" class="btn btn-red">Sign in</button>
-          </div>
-        </form>
-      </section>
+    <section id="authBox" class="panel signin" aria-labelledby="authTitle" hidden>
+      <div class="panel-bar"><h2 id="authTitle">Sign in</h2></div>
+      <form onsubmit="event.preventDefault(); signIn();">
+        <div class="field"><label class="label" for="authEmail">Email</label><input class="input" id="authEmail" type="email" autocomplete="email" /></div>
+        <div class="field"><label class="label" for="authPassword">Password</label><input class="input" id="authPassword" type="password" autocomplete="current-password" /></div>
+        <p id="authMsg" class="msg"></p>
+        <div class="signin-actions">
+          <button type="button" class="btn btn-grey" onclick="signUp()">Create account</button>
+          <button type="submit" class="btn btn-red">Sign in</button>
+        </div>
+      </form>
+    </section>
 
     <!-- signed in -->
     <div id="appBox" class="portal-grid hidden">
       <!-- campaigns (on the Party tab: the other tabs get the whole width, as on the GM Portal) -->
-      <section id="campBox" class="red-box">
-        <div class="section-bar"><div class="section-bar-title"><span>CAMPAIGNS</span></div><div class="section-bar-meta"><span id="campCount" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">0</span></div></div>
+      <section id="campBox" class="panel">
+        <div class="panel-bar"><h2>Campaigns</h2><span id="campCount" class="panel-count">0</span></div>
         <div id="campList"></div>
       </section>
-      <div id="campDetail" class="space-y-3.5"></div>
+      <div id="campDetail" class="portal-detail"></div>
     </div>
   </div>
 
@@ -202,9 +203,9 @@
 
     function renderAuthState() {
       const signedIn = Boolean(app.user);
-      document.getElementById('authBox').classList.toggle('hidden', signedIn);
+      document.getElementById('authBox').hidden = signedIn;
       document.getElementById('appBox').classList.toggle('hidden', !signedIn);
-      document.getElementById('signOutBtn').classList.toggle('hidden', !signedIn);
+      document.getElementById('signOutBtn').hidden = !signedIn;
       document.getElementById('whoami').textContent = 'Campaigns';
       document.getElementById('portalTiles').hidden = !signedIn;
       document.getElementById('tileCamps').textContent = String(app.campaigns.length);
@@ -428,27 +429,22 @@
       const tabs = TABS.concat(v && v.hq ? [['hq', 'HQ', 'HQ']] : [], v && v.map ? [['map', 'Map', 'Map']] : []);
       if (v && app.tab === 'hq' && !v.hq) app.tab = 'party';
       if (v && app.tab === 'map' && !v.map) app.tab = 'party';
-      el.innerHTML = on ? tabs.map(([key, label, short]) => `<button type="button" class="sheet-tab" role="tab" aria-label="${label}" aria-selected="${app.tab === key}" onclick="setTab('${key}')"><span class="tab-long">${label}</span><span class="tab-short">${short}</span><b class="tab-count">${count[key] != null ? count[key] : ''}</b></button>`).join('') : '';
+      el.innerHTML = on ? tabs.map(([key, label, short]) => `<button type="button" class="nav-btn" role="tab" aria-label="${label}" aria-selected="${app.tab === key}" onclick="setTab('${key}')"><span class="tab-long">${label}</span><span class="tab-short">${short}</span><b class="nav-count">${count[key] != null ? count[key] : ''}</b></button>`).join('') : '';
     }
     function renderDetail() {
       const box = document.getElementById('campDetail');
       const c = selectedCampaign();
       const wide = Boolean(c) && app.tab !== 'party';
-      document.getElementById('campBox').classList.toggle('hidden', wide);
-      document.getElementById('appBox').classList.toggle('grid-cols-1', wide);
+      document.getElementById('campBox').hidden = wide;
+      document.getElementById('appBox').classList.toggle('is-wide', wide);
       renderTopTabs();
       if (!c) { box.innerHTML = ''; return; }
       const title = app.tab === 'npcs' ? 'NPCS' : app.tab === 'locations' ? 'LOCATIONS' : app.tab === 'gigs' ? 'GIGS' : app.tab === 'hq' ? 'HEADQUARTERS' : app.tab === 'map' ? `MAP${app.view && app.view.map && String(app.view.map.name || '').trim() ? ` · ${escapeHtml(String(app.view.map.name).toUpperCase())}` : ''}` : 'PARTY';
       box.innerHTML = `
-        ${wide ? '' : `<section class="red-box">
-          <div class="section-bar">
-            <div class="section-bar-title"><span>${escapeHtml(c.name)}</span></div>
-            <div class="section-bar-meta"></div>
-          </div>
-        </section>`}
-        <section class="red-box">
-          <div class="section-bar"><div class="section-bar-title"><span>${title}</span></div><div class="section-bar-meta"></div></div>
-          <div id="tabBody" class="${app.tab === 'map' ? '' : 'p-3'}"></div>
+        ${wide ? '' : `<section class="panel"><div class="panel-bar"><h2>${escapeHtml(c.name)}</h2></div></section>`}
+        <section class="panel">
+          <div class="panel-bar"><h2>${title}</h2></div>
+          <div id="tabBody" class="${app.tab === 'map' ? '' : 'panel-body'}"></div>
         </section>`;
       renderBody();
     }
@@ -930,7 +926,7 @@
     function init() {
       syncThemeToggle(); syncMotionToggle();
       if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-        document.getElementById('authBox').classList.remove('hidden');
+        document.getElementById('authBox').hidden = false;
         setAuthMsg('Couldn\'t load the database library. Check your connection and reload.');
         return;
       }

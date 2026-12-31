@@ -27,7 +27,7 @@ function syncThemeToggle() {
   const dark = document.documentElement.classList.contains('theme-dark');
   const btn = document.getElementById('themeToggle');
   if (!btn) return;
-  btn.querySelector('.tt-icon').textContent = dark ? '☀' : '☾';
+  btn.firstElementChild.textContent = dark ? '☀' : '☾';
   btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
   btn.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
   btn.setAttribute('aria-label', btn.title);
@@ -81,7 +81,8 @@ function syncMotionToggle() {
   btn.setAttribute('aria-pressed', on ? 'true' : 'false');
   btn.title = on ? 'Reduce motion: on' : 'Reduce motion: off';
   btn.setAttribute('aria-label', 'Reduce motion');
-  btn.querySelector('.tt-icon').classList.toggle('text-netred-crimson', on);
+  // red when on (the first class is for the GM Portal until it's converted)
+  ['text-netred-crimson', 'is-on'].forEach(c => btn.firstElementChild.classList.toggle(c, on));
 }
 function toggleMotion() {
   try {
@@ -99,7 +100,7 @@ document.addEventListener('DOMContentLoaded', syncMotionToggle);
 function setAuthMsg(text, ok) {
   const el = document.getElementById('authMsg');
   el.textContent = text || '';
-  el.className = `cp-auth-msg ${text && ok ? 'ok' : ''}`;
+  el.classList.toggle('ok', Boolean(text && ok));
 }
 async function signIn() {
   const email = document.getElementById('authEmail').value.trim();
