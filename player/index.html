@@ -46,6 +46,7 @@
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/mappanels.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/tarot.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/portal.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/cards.css" />
   <script>if (window.self !== window.top) document.documentElement.classList.add('in-frame');</script>
 </head>
 <body class="page-player min-h-screen text-netred-ink">
@@ -452,7 +453,7 @@
       const body = document.getElementById('tabBody');
       if (!body) return;
       if (app.viewFor !== app.selectedId) { body.innerHTML = '<p class="empty-note">Loading…</p>'; return; }
-      if (app.viewError) { body.innerHTML = `<p class="portal-msg bad">${escapeHtml(app.viewError)}</p>`; return; }
+      if (app.viewError) { body.innerHTML = `<p class="msg">${escapeHtml(app.viewError)}</p>`; return; }
       const v = app.view || {};
       if (app.tab === 'npcs') body.innerHTML = npcGridHtml(v.npcs || []);
       else if (app.tab === 'locations') body.innerHTML = locGridHtml(v.locations || []);
@@ -720,7 +721,7 @@
       return `${boxHtml('Contacts', `<div class="gig-adds">${mine.map(ch => {
         const who = escapeHtml(String(ch.handle || '').trim() || 'your sheet');
         return npcLinkedTo(n, ch)
-          ? `<a class="bg-netred-shared text-white px-2.5 py-[3px] text-[11px] font-black uppercase no-underline hover:bg-netred-sharedDark" href="${escapeHtml(withParam(SHEET_URL, 'open', ch.sheetId) + '#notes')}" target="_blank" rel="noopener">&#9741; In ${who}'s contacts &rsaquo;</a>`
+          ? `<a class="tag tag-green" href="${escapeHtml(withParam(SHEET_URL, 'open', ch.sheetId) + '#notes')}" target="_blank" rel="noopener">&#9741; In ${who}'s contacts &rsaquo;</a>`
           : `<a class="btn btn-black" href="${escapeHtml(contactAddLink(n, ch))}" target="_blank" rel="noopener">+ Add to ${who}'s contacts</a>`;
       }).join('')}</div>`)}`;
     }
@@ -734,8 +735,8 @@
     }
     function npcGridHtml(npcs) {
       if (!npcs.length) return '<p class="empty-note">Nothing shared yet.</p>';
-      return `<div class="item-tools"><input type="search" class="field-input item-search" id="npcSearch" placeholder="Search" aria-label="Search NPCs" value="${escapeHtml(app.npcSearch || '')}" oninput="app.npcSearch = this.value; renderNpcList()" /></div>
-        <div id="npcList" class="item-list">${npcListHtml(npcs)}</div>`;
+      return `<input type="search" class="input item-search" id="npcSearch" placeholder="Search" aria-label="Search NPCs" value="${escapeHtml(app.npcSearch || '')}" oninput="app.npcSearch = this.value; renderNpcList()" />
+        <div id="npcList">${npcListHtml(npcs)}</div>`;
     }
     // search covers name, role, title and faction
     function npcListHtml(npcs) {
@@ -785,7 +786,7 @@
         const done = Array.isArray(ch.campaignGigs) && ch.campaignGigs.includes(g.id);
         const who = escapeHtml(String(ch.handle || '').trim() || 'your sheet');
         return done
-          ? `<span class="bg-netred-shared text-white px-2.5 py-[3px] text-[11px] font-black uppercase">&#10003; In ${who}'s archives</span>`
+          ? `<span class="tag tag-green">&#10003; In ${who}'s archives</span>`
           : `<a class="btn btn-black" href="${escapeHtml(gigAddLink(g, ch))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">+ Add to ${who}</a>`;
       }).join('')}</div>`;
     }
@@ -824,15 +825,15 @@
             ${String(hq.description || '').trim() ? `<div class="read-text">${escapeHtml(hq.description)}</div>` : ''}
           </div>
           <div class="hq-ip">
-            <div class="status-tile is-key hq-tile-big"><span class="st-label">HQ IP</span><span class="st-val"><b>${earned - spent}</b></span></div>
-            <div class="status-tile"><span class="st-label">EARNED</span><span class="st-val"><b>${earned}</b></span></div>
-            <div class="status-tile"><span class="st-label">SPENT</span><span class="st-val"><b>${spent}</b></span></div>
+            <div class="count-chip"><b>${earned - spent}</b><span>HQ IP</span></div>
+            <div class="count-chip"><b>${earned}</b><span>Earned</span></div>
+            <div class="count-chip"><b>${spent}</b><span>Spent</span></div>
           </div>
         </div>
-        <div class="sub-section-bar -mx-3 px-3 mt-3"><span>IMPROVEMENTS</span><span class="sub-section-bar-meta">${owned.length}</span></div>
-        <div class="pt-3">${owned.length ? `<div class="hq-grid">${owned.map(x => card(hqDef(x.key), Math.max(0, Number(x.level) || 0), true)).join('')}</div>` : '<p class="empty-note">None yet.</p>'}</div>
-        ${avail.length ? `<div class="sub-section-bar -mx-3 px-3 mt-3"><span>AVAILABLE</span><span class="sub-section-bar-meta">${HQ_COST} HQ IP EACH</span></div>
-        <div class="pt-3"><div class="hq-grid">${avail.map(def => card(def, 0, false)).join('')}</div></div>` : ''}`;
+        <h3 class="sub-title is-flush">Improvements</h3>
+        ${owned.length ? `<div class="hq-grid">${owned.map(x => card(hqDef(x.key), Math.max(0, Number(x.level) || 0), true)).join('')}</div>` : '<p class="empty-note">None yet.</p>'}
+        ${avail.length ? `<h3 class="sub-title is-flush">Available</h3>
+        <div class="hq-grid">${avail.map(def => card(def, 0, false)).join('')}</div>` : ''}`;
     }
 
     // ---- read-only details ----

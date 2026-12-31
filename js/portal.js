@@ -12,8 +12,8 @@ const isPic = v => typeof v === 'string' && v.startsWith('data:image/');
 
 function roleChips(roles) {
   const list = (Array.isArray(roles) ? roles : []).filter(r => r && r.role);
-  if (!list.length) return '<span>No role</span>';
-  return list.map(r => `<span>${escapeHtml(r.role)}${Number(r.rank) ? `<b>${Number(r.rank)}</b>` : ''}</span>`).join('');
+  if (!list.length) return '<span class="tag">No role</span>';
+  return list.map(r => `<span class="tag">${escapeHtml(r.role)}${Number(r.rank) ? ` <b>${Number(r.rank)}</b>` : ''}</span>`).join('');
 }
 
 // ---------------------------------------------------------------------

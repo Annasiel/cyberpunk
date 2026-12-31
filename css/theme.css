@@ -21,7 +21,10 @@
   --green-text: #0f6b2f;
   --strip: #ececec;
   --highlight: #fff4f4;
-  --step-bg: #f6e1e1;     /* the −/+ buttons */
+  --step-bg: #f6e1e1;      /* the −/+ buttons */
+  --shadow: rgba(0, 0, 0, 0.25);
+  --att-unfriendly: #e8a3a3;   /* NPC attitude and gig status edges */
+  --att-friendly: #8fcca3;
   --canvas: #dfe3e8;
   --grid: rgba(178, 0, 0, 0.06);
 
@@ -62,6 +65,9 @@
     --strip: #202026;
     --highlight: #2b1517;
     --step-bg: rgba(255, 77, 82, 0.16);
+    --shadow: #000;
+    --att-unfriendly: #6e2a2a;
+    --att-friendly: #24583a;
     --canvas: #111114;
     --grid: rgba(255, 60, 60, 0.07);
   }

@@ -1,0 +1,90 @@
+/* The things in a campaign: party members, NPCs, places, gigs and HQ improvements. */
+
+.char-grid, .npc-grid, .loc-grid, .gig-grid, .hq-grid { display: grid; gap: 10px; }
+.char-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.npc-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.loc-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.gig-grid, .hq-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+@media (max-width: 639.98px) { .char-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); } }
+
+/* one card shape: thin edge, shadow, cut bottom-right corner */
+.char-card, .npc-card, .loc-card, .gig-card, .hq-card {
+  --cut: 12px;
+  position: relative;
+  background: var(--panel);
+  color: var(--text);
+  border: 1.5px solid var(--edge);
+  box-shadow: 3px 3px 0 var(--shadow);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+}
+/* the edge along the cut */
+.char-card::after, .npc-card::after, .loc-card::after, .gig-card::after, .hq-card::after {
+  content: '';
+  position: absolute;
+  right: -1.5px;
+  bottom: -1.5px;
+  width: var(--cut);
+  height: var(--cut);
+  background: linear-gradient(to bottom right, transparent calc(50% - 1.5px), var(--edge) calc(50% - 1.5px) 50%, transparent 50%);
+  pointer-events: none;
+}
+
+/* cards that open something */
+a.char-card, .npc-card, .loc-card, .gig-card { cursor: pointer; text-decoration: none; }
+a.char-card:hover, a.char-card:focus-visible, .npc-card:hover, .npc-card:focus-visible,
+.loc-card:hover, .loc-card:focus-visible, .gig-card:hover, .gig-card:focus-visible { outline: none; border-color: var(--red); background: var(--highlight); }
+
+.char-card { display: flex; flex-direction: column; }
+.char-card, .loc-card { --cut: 14px; }
+.char-portrait, .loc-img, .npc-pic { display: flex; align-items: center; justify-content: center; overflow: hidden; background: #111; }
+.char-portrait { aspect-ratio: 1; }
+.loc-img { aspect-ratio: 16 / 9; }
+.char-portrait img, .loc-img img, .npc-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.char-portrait .initials, .npc-pic .initials { color: var(--red); font-weight: 900; letter-spacing: 0.05em; }
+.char-portrait .initials { font-size: 44px; }
+.npc-pic .initials { font-size: var(--t-title); }
+.loc-img span { color: #8a8a93; font-size: var(--t-label); font-weight: 900; letter-spacing: 0.12em; }
+.char-info, .loc-info { display: flex; flex-direction: column; gap: var(--s1); padding: var(--s2) 10px var(--s3); }
+.char-roles, .npc-chips, .gig-adds { display: flex; flex-wrap: wrap; gap: var(--s1); }
+
+.npc-card { display: flex; gap: 10px; padding: var(--s2); border-left-width: 6px; }
+.npc-card.att-hostile { border-left-color: var(--red); }
+.npc-card.att-unfriendly { border-left-color: var(--att-unfriendly); }
+.npc-card.att-friendly { border-left-color: var(--att-friendly); }
+.npc-card.att-ally { border-left-color: var(--green); }
+.npc-card.st-dead { opacity: 0.55; }
+.npc-card.st-dead .npc-name { text-decoration: line-through; }
+.npc-pic { flex: 0 0 auto; width: 64px; height: 64px; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
+.npc-info { display: flex; flex: 1; flex-direction: column; gap: var(--s1); min-width: 0; }
+
+/* names and lines of detail, on cards and in their pop-ups */
+.char-name, .read-name, .npc-name { font-weight: 900; text-transform: uppercase; line-height: 1.15; overflow-wrap: anywhere; }
+.char-name, .read-name { font-size: var(--t-head); }
+.npc-name { font-size: var(--t-body); }
+.npc-sub { overflow: hidden; color: var(--muted); font-size: var(--t-label); font-weight: 700; white-space: nowrap; text-overflow: ellipsis; }
+.read-head { display: flex; flex-direction: column; gap: var(--s1); min-width: 0; }
+.read-text { font-size: var(--t-label); line-height: 1.5; white-space: pre-wrap; }
+
+.gig-card, .hq-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: var(--s2) 10px var(--s3); border-left-width: 6px; }
+.gig-card.gs-active, .hq-card.is-owned { border-left-color: var(--att-friendly); }
+.gig-card.gs-completed, .hq-card.is-owned.is-up { border-left-color: var(--green); }
+.gig-card.gs-failed { border-left-color: var(--red); opacity: 0.7; }
+.hq-card.is-avail { border-left-color: var(--fill); }
+.gig-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s2); }
+.chip-gig { flex: 0 0 auto; }
+.gig-pay { display: flex; align-items: baseline; gap: 6px; color: var(--muted); font-size: var(--t-label); font-weight: 700; text-transform: uppercase; white-space: nowrap; }
+.gig-pay b { color: var(--red-text); font-size: var(--t-head); font-weight: 900; }
+.gig-extra { font-size: var(--t-label); font-weight: 700; }
+
+.item-search { max-width: 280px; margin-bottom: var(--s3); }
+
+.hq-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: start; }
+.hq-about { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.hq-ip { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+@media (max-width: 639.98px) {
+  .hq-top { grid-template-columns: minmax(0, 1fr); }
+  .hq-ip { justify-content: flex-start; }
+}
+.hq-fx { margin: 0; font-size: var(--t-body); line-height: 1.45; }
+.hq-fx b { margin-right: 6px; color: var(--green-text); font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
+.hq-fx.is-next, .hq-fx.is-next b { color: var(--muted); }

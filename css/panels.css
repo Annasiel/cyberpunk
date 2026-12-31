@@ -58,3 +58,4 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
+.panel-body .sub-title.is-flush { margin-inline: 0; }
