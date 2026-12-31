@@ -47,6 +47,8 @@
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/tarot.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/portal.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/cards.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/popups.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/detail.css" />
   <script>if (window.self !== window.top) document.documentElement.classList.add('in-frame');</script>
 </head>
 <body class="page-player min-h-screen text-netred-ink">
@@ -104,15 +106,15 @@
   </div>
 
   <!-- NPC / Location details (read-only) -->
-  <div id="detailModal" class="modal modal-full modal-xl hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle" onclick="if (event.target === this) closeDetail()">
-    <div class="red-box modal-box">
-      <div class="section-bar">
-        <div class="section-bar-title"><span id="detailTitle">NPC</span></div>
-        <div class="section-bar-meta">
-          <button type="button" onclick="closeDetail()" class="btn btn-black modal-act" aria-label="Close">CLOSE</button>
+  <div id="detailModal" class="modal is-full hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle" onclick="if (event.target === this) closeDetail()">
+    <div class="panel modal-box is-wide">
+      <div class="panel-bar">
+        <div class="panel-title" id="detailTitle">NPC</div>
+        <div class="panel-actions">
+          <button type="button" onclick="closeDetail()" class="btn btn-black" aria-label="Close">CLOSE</button>
         </div>
       </div>
-      <div id="detailBody" class="modal-body item-body"></div>
+      <div id="detailBody" class="panel-body modal-body"></div>
     </div>
   </div>
 

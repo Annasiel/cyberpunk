@@ -197,7 +197,7 @@ function hqLevelLabel(def, level) {
   return 'Upgraded';
 }
 
-// a titled sub-box (black bar, the sheet's sub-section): the item modals group their fields with it
+// a box with a black title bar, inside a pop-up
 function boxHtml(title, inner, meta) {
-  return `<div class="dark-box"><div class="sub-section-bar"><span>${title}</span>${meta ? `<span class="sub-section-bar-meta">${meta}</span>` : ''}</div><div class="p-2.5 space-y-2">${inner}</div></div>`;
+  return `<div class="subpanel"><div class="subpanel-bar"><span>${title}</span>${meta ? `<span class="subpanel-meta">${meta}</span>` : ''}</div><div class="subpanel-body">${inner}</div></div>`;
 }

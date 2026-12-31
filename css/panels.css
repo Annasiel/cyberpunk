@@ -48,6 +48,8 @@
 }
 .subpanel-meta { color: #c8c8c8; font-size: var(--t-label); font-weight: 900; }
 .subpanel-body { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s2); }
+/* a button on its own keeps its width (.btn-wide still fills the row) */
+.modal .subpanel-body > .btn { align-self: flex-start; }
 
 .panel-body .sub-title {
   margin: var(--s3) var(--s3) var(--s1);
