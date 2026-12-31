@@ -163,6 +163,7 @@ body.page-sheet .item-head .cp-select-btn {
 .modal-lg .modal-box { max-width: 42rem; }
 .modal-xl .modal-box { max-width: 860px; }
 .modal-box > .section-bar { flex: none; }
+.modal-box:focus { outline: none; }   /* focused when it opens, for the keyboard */
 .modal-content { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; margin: 0; }   /* a form around body and foot */
 .modal-body { display: flex; flex: 1 1 auto; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px; font-size: 13px; }
 .modal-body > * { flex: none; }
@@ -269,6 +270,9 @@ button.cp-select-btn:hover:not(:focus-visible, :disabled, [aria-expanded="true"]
 @media (max-width: 639px) {
   .wpn-toggle .wpn-name { flex: 1 1 calc(100% - 28px); }
   .wpn-toggle .wpn-quick { flex-basis: 100%; padding-left: 24px; }
+  .wpn-closed-only { flex: 1 0 100%; }
+  .wpn-closed-only > .btn { flex: 1; }
+  .wpn-closed-only:empty { display: none; }
   .wpn-stats { grid-template-columns: repeat(2, 1fr); }
 }
 @media print {

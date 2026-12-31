@@ -8,10 +8,11 @@
 document.body.insertAdjacentHTML('afterbegin', `
 <!-- follows the pointer while aiming: left click fires, right click cancels -->
 <div id="aimTip" class="fixed z-[70] pointer-events-none hidden flex-col gap-1 px-1.5 py-1 bg-netred-border text-white text-[11px] font-black uppercase tracking-wider leading-none shadow-[3px_3px_0_rgba(0,0,0,0.35)]" aria-hidden="true"><span class="flex items-center gap-1.5"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="12.5" rx="4.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 0.75 A4.25 4.25 0 0 0 0.75 5 V6 H5 Z" fill="#ff4d52"/><line x1="5" y1="0.75" x2="5" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="0.75" y1="6" x2="9.25" y2="6" stroke="currentColor" stroke-width="1.2"/></svg><span id="aimTipAct">FIRE</span></span><span class="flex items-center gap-1.5"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="12.5" rx="4.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 0.75 A4.25 4.25 0 0 1 9.25 5 V6 H5 Z" fill="#ff4d52"/><line x1="5" y1="0.75" x2="5" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="0.75" y1="6" x2="9.25" y2="6" stroke="currentColor" stroke-width="1.2"/></svg>CANCEL</span><span id="aimRange" class="pt-1 border-0 border-t border-solid border-white/30"></span></div>
-<div id="rollCard" class="fixed inset-0 z-[75] hidden items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="rollCardTitle" onclick="if (event.target === this) closeRollCard()">
-  <div id="rollCardBox" class="red-box w-full max-w-sm outline-none" tabindex="-1">
+<div id="rollCard" class="modal modal-sm hidden" role="dialog" aria-modal="true" aria-label="Roll" onclick="if (event.target === this) closeRollCard()">
+  <div id="rollCardBox" class="modal-box red-box" tabindex="-1">
     <div class="section-bar"><div class="section-bar-title"><span>ROLL</span></div></div>
-    <div id="rollCardBody" class="p-3 space-y-3"></div>
+    <div id="rollCardBody" class="modal-body"></div>
+    <div id="rollCardFoot" class="modal-foot"></div>
   </div>
 </div>
 `);
@@ -50,19 +51,19 @@ function shotDamageHtml(a) {
   const d = a.dmgDice, add = Number(d.add) || 0;
   const sum = `${(d.dice || []).join(' + ')}${add ? (add > 0 ? ` + ${add}` : ` − ${-add}`) : ''}`;
   const roll = a.dmgMult ? `(${sum}) × ${a.dmgMult} = ${a.dmgTotal}` : `${sum} = ${a.dmgTotal}`;
-  const shield = a.useShield ? `SHIELD ${a.shieldBefore} → ${a.shieldAfter}${a.shieldAfter === 0 ? ' · <b class="text-netred-crimson">BROKEN</b>' : ''}` : '';
+  const shield = a.useShield ? `SHIELD ${a.shieldBefore} → ${a.shieldAfter}${a.shieldAfter === 0 ? ' · <b class="is-red">BROKEN</b>' : ''}` : '';
   // an explosive that broke the shield carried on to its holder: the shield line, then what reached them
   const through = a.useShield && a.spBefore != null;
   const after = a.targetKind === 'cover'
-    ? `COVER ${a.hpBefore} → ${a.hpAfter}${a.hpAfter === 0 ? ' · <b class="text-netred-crimson">DESTROYED</b>' : ''}`
+    ? `COVER ${a.hpBefore} → ${a.hpAfter}${a.hpAfter === 0 ? ' · <b class="is-red">DESTROYED</b>' : ''}`
     : a.useShield && !through
     ? shield
     : a.hpBefore != null
     ? `${a.loc === 'head' ? 'HEAD ' : ''}SP ${a.spBefore}${halvesSp(a) ? ` (½ = ${Math.ceil(a.spBefore / 2)})` : ''} → ${a.spAfter} · HP ${a.hpBefore} → ${a.hpAfter}${a.loc === 'head' ? ' (×2)' : ''}`
     : `${a.through} to HP`;
   // a Critical Injury: from the dice, or the one a Martial Arts strike move adds
-  return `<div class="text-[11px] text-netred-muted">DMG ${roll}${a.crit ? ` · <b class="text-netred-crimson">CRIT${a.critName ? ` ${escapeHtml(a.critName.toUpperCase())}` : ''} +5</b>` : (a.move || a.aim === 'leg') && a.critName ? ` · <b class="text-netred-crimson">${escapeHtml(a.critName.toUpperCase())} +5</b>` : ''}</div>
-    ${through ? `<div class="text-[11px] text-netred-ink">${shield}</div>` : ''}<div class="text-[11px] text-netred-ink">${after}</div>`;
+  return `<div class="roll-note">DMG ${roll}${a.crit ? ` · <b class="is-red">CRIT${a.critName ? ` ${escapeHtml(a.critName.toUpperCase())}` : ''} +5</b>` : (a.move || a.aim === 'leg') && a.critName ? ` · <b class="is-red">${escapeHtml(a.critName.toUpperCase())} +5</b>` : ''}</div>
+    ${through ? `<div class="roll-fact">${shield}</div>` : ''}<div class="roll-fact">${after}</div>`;
 }
 // a scrolling list keeps its place when its panel is redrawn (by data-scroll key; a new key starts at the top)
 function withScrollKept(el, render) {
@@ -684,42 +685,42 @@ function shotItemHtml(a) {
 }
 // a shot, a line at a time: who at whom, the weapon, the result, the attack roll, the defence roll, the damage, what it did
 function shotLinesHtml(a) {
-  const head = `<div class="text-[12px] text-netred-ink"><b>${escapeHtml(a.attacker)}</b> → <b>${escapeHtml(a.target)}</b></div>
-    <div class="text-[11px] text-netred-muted">${escapeHtml(a.weapon)}${a.dmg ? ` · ${escapeHtml(a.dmg)}` : ''}${a.auto ? ` · AUTOFIRE ×${a.autoMult || 3}` : ''}${a.melee ? ` · ${MELEE_LABELS[a.melee] || 'MELEE'}` : ''}${a.area ? ` · ${a.area === 'shell' ? 'SHELLS' : a.area === 'suppress' ? 'SUPPRESSIVE FIRE' : 'BLAST'}` : ''}${a.ammo && a.ammo !== 'Basic' ? ` · ${escapeHtml(a.ammo.toUpperCase())}` : ''}${a.grapple ? ` · <b class="text-netred-crimson">${({ grab: 'GRAB', take: 'TAKE ITEM', escape: 'ESCAPE', choke: 'CHOKE', throw: 'THROW', release: 'RELEASE', shield: 'HUMAN SHIELD' })[a.grapple.kind] || 'GRAPPLE'}</b>` : ''}${a.move && a.targetKind !== 'move' ? ` · <b class="text-netred-crimson">${escapeHtml(String(a.move.name).toUpperCase())}</b>` : ''}${a.loc === 'head' ? ' · <b class="text-netred-crimson">HEAD</b>' : a.aim === 'leg' ? ' · <b class="text-netred-crimson">LEG</b>' : a.aim === 'item' ? ' · <b class="text-netred-crimson">HELD ITEM</b>' : ''}</div>`;
+  const head = `<div class="roll-who"><b>${escapeHtml(a.attacker)}</b> → <b>${escapeHtml(a.target)}</b></div>
+    <div class="roll-note">${escapeHtml(a.weapon)}${a.dmg ? ` · ${escapeHtml(a.dmg)}` : ''}${a.auto ? ` · AUTOFIRE ×${a.autoMult || 3}` : ''}${a.melee ? ` · ${MELEE_LABELS[a.melee] || 'MELEE'}` : ''}${a.area ? ` · ${a.area === 'shell' ? 'SHELLS' : a.area === 'suppress' ? 'SUPPRESSIVE FIRE' : 'BLAST'}` : ''}${a.ammo && a.ammo !== 'Basic' ? ` · ${escapeHtml(a.ammo.toUpperCase())}` : ''}${a.grapple ? ` · <b class="is-red">${({ grab: 'GRAB', take: 'TAKE ITEM', escape: 'ESCAPE', choke: 'CHOKE', throw: 'THROW', release: 'RELEASE', shield: 'HUMAN SHIELD' })[a.grapple.kind] || 'GRAPPLE'}</b>` : ''}${a.move && a.targetKind !== 'move' ? ` · <b class="is-red">${escapeHtml(String(a.move.name).toUpperCase())}</b>` : ''}${a.loc === 'head' ? ' · <b class="is-red">HEAD</b>' : a.aim === 'leg' ? ' · <b class="is-red">LEG</b>' : a.aim === 'item' ? ' · <b class="is-red">HELD ITEM</b>' : ''}</div>`;
   const res = a.status === 'reversed'
-    ? `<div class="text-[12px] font-black uppercase text-netred-muted">REVERSED</div>
-       <div class="text-[11px] text-netred-muted">WAS ${a.hit ? 'A HIT' : 'A MISS'}: ${a.atkTotal ?? '—'} vs ${defenceWord(a)} ${a.defTotal ?? '—'}</div>`
+    ? `<div class="roll-result">REVERSED</div>
+       <div class="roll-note">WAS ${a.hit ? 'A HIT' : 'A MISS'}: ${a.atkTotal ?? '—'} vs ${defenceWord(a)} ${a.defTotal ?? '—'}</div>`
     : a.targetKind === 'cover' && a.status === 'resolved'
-    ? `<div class="text-[12px] font-black uppercase text-netred-crimson">HIT <span class="font-bold">COVER · NO ROLL</span></div>${shotDamageHtml(a)}`
+    ? `<div class="roll-result is-red">HIT <span>COVER · NO ROLL</span></div>${shotDamageHtml(a)}`
     : a.status === 'cancelled'
-    ? `<div class="text-[11px] font-black uppercase tracking-wider text-netred-muted">Fell through</div><div class="text-[11px] text-netred-muted">${escapeHtml(a.note || '')}</div>`
+    ? `<div class="roll-result">Fell through</div><div class="roll-note">${escapeHtml(a.note || '')}</div>`
     : a.status === 'pending' && a.targetKind === 'place'
-    ? `<div class="text-[12px] font-black uppercase text-netred-muted">MISS <span class="font-bold">${a.atkTotal} vs DV ${a.dv} · THE GM PLACES IT</span></div>`
+    ? `<div class="roll-result">MISS <span>${a.atkTotal} vs DV ${a.dv} · THE GM PLACES IT</span></div>`
     : a.status !== 'resolved'
-    ? `<div class="text-[11px] font-black uppercase tracking-wider text-netred-muted">${a.mine ? 'Your call' : 'Waiting'}</div>`
+    ? `<div class="roll-result">${a.mine ? 'Your call' : 'Waiting'}</div>`
     : a.grapple
     ? (['grab', 'take', 'escape'].includes(a.grapple.kind)
-      ? `<div class="text-[12px] font-black uppercase ${a.hit ? 'text-netred-crimson' : 'text-netred-muted'}">${a.hit ? 'WON' : 'LOST'} <span class="font-bold">${a.atkTotal} vs ${a.defTotal}</span></div>
-       <div class="text-[11px] text-netred-muted">BRAWLING ${a.atk} + ${shotDice(a.atkDice)} · THEIRS ${a.defTotal - (Number(a.defDice && a.defDice.total) || 0)} + ${shotDice(a.defDice)}</div>`
+      ? `<div class="roll-result${a.hit ? ' is-red' : ''}">${a.hit ? 'WON' : 'LOST'} <span>${a.atkTotal} vs ${a.defTotal}</span></div>
+       <div class="roll-note">BRAWLING ${a.atk} + ${shotDice(a.atkDice)} · THEIRS ${a.defTotal - (Number(a.defDice && a.defDice.total) || 0)} + ${shotDice(a.defDice)}</div>`
       : ['choke', 'throw'].includes(a.grapple.kind)
-      ? `<div class="text-[12px] font-black uppercase text-netred-crimson">${a.dmgTotal} TO HP <span class="font-bold">· BODY, NO ARMOR</span></div>${a.hpBefore != null ? `
-       <div class="text-[11px] text-netred-ink">HP ${a.hpBefore} → ${a.hpAfter}</div>` : ''}`
-      : '') + (a.note ? `<div class="text-[11px] font-bold text-netred-ink">${escapeHtml(a.note)}</div>` : '')
+      ? `<div class="roll-result is-red">${a.dmgTotal} TO HP <span>· BODY, NO ARMOR</span></div>${a.hpBefore != null ? `
+       <div class="roll-fact">HP ${a.hpBefore} → ${a.hpAfter}</div>` : ''}`
+      : '') + (a.note ? `<div class="roll-fact is-strong">${escapeHtml(a.note)}</div>` : '')
     : a.targetKind === 'move'
-    ? `<div class="text-[12px] font-black uppercase ${a.hit ? 'text-netred-crimson' : 'text-netred-muted'}">${a.dv == null ? `${a.atkTotal} <span class="font-bold">VS THEIR ROLL</span>` : `${a.hit ? 'SUCCESS' : 'FAILED'} <span class="font-bold">${a.atkTotal} vs DV ${a.dv}</span>`}</div>
-       <div class="text-[11px] text-netred-muted">${escapeHtml(a.weapon)} ${a.atk} + ${shotDice(a.atkDice)}</div>${a.move && a.move.effect ? `
-       <div class="text-[11px] text-netred-muted">${escapeHtml(a.move.effect)}</div>` : ''}`
+    ? `<div class="roll-result${a.hit ? ' is-red' : ''}">${a.dv == null ? `${a.atkTotal} <span>VS THEIR ROLL</span>` : `${a.hit ? 'SUCCESS' : 'FAILED'} <span>${a.atkTotal} vs DV ${a.dv}</span>`}</div>
+       <div class="roll-note">${escapeHtml(a.weapon)} ${a.atk} + ${shotDice(a.atkDice)}</div>${a.move && a.move.effect ? `
+       <div class="roll-note">${escapeHtml(a.move.effect)}</div>` : ''}`
     : a.area === 'suppress'
-    ? `<div class="text-[12px] font-black uppercase ${a.hit ? 'text-netred-crimson' : 'text-netred-muted'}">${(a.suppress || []).length ? `${(a.suppress || []).filter(r => r.suppressed).length} OF ${(a.suppress || []).length} SUPPRESSED` : 'NO ONE IN RANGE'}</div>
-       <div class="text-[11px] text-netred-muted">ATK ${a.atk} + ${shotDice(a.atkDice)} = ${a.atkTotal}</div>${(a.suppress || []).map(r => `
-       <div class="text-[11px] ${r.suppressed ? 'text-netred-crimson font-black' : 'text-netred-muted'}">${escapeHtml(r.name)}: ${r.base} + ${shotDice(r.dice)} = ${r.total}${r.smoke ? ' · SMOKE' : ''} · ${r.suppressed ? 'SUPPRESSED' : 'HOLDS'}</div>`).join('')}`
+    ? `<div class="roll-result${a.hit ? ' is-red' : ''}">${(a.suppress || []).length ? `${(a.suppress || []).filter(r => r.suppressed).length} OF ${(a.suppress || []).length} SUPPRESSED` : 'NO ONE IN RANGE'}</div>
+       <div class="roll-note">ATK ${a.atk} + ${shotDice(a.atkDice)} = ${a.atkTotal}</div>${(a.suppress || []).map(r => `
+       <div class="roll-note${r.suppressed ? ' is-red is-strong' : ''}">${escapeHtml(r.name)}: ${r.base} + ${shotDice(r.dice)} = ${r.total}${r.smoke ? ' · SMOKE' : ''} · ${r.suppressed ? 'SUPPRESSED' : 'HOLDS'}</div>`).join('')}`
     : volleyRow(a)
-    ? `<div class="text-[12px] font-black uppercase ${a.hit ? 'text-netred-crimson' : 'text-netred-muted'}">${a.hit ? 'ON TARGET' : 'MISS'} <span class="font-bold">${a.atkTotal} vs DV ${a.dv ?? 13} · ${a.targetKind === 'place' ? 'PLACED BY THE GM' : 'NO ONE CAUGHT'}</span></div>
-       <div class="text-[11px] text-netred-muted">ATK ${a.atk} + ${shotDice(a.atkDice)}${a.smoke ? ' · SMOKE −4' : ''}</div>${a.dmgTotal != null && (a.hit || a.area === 'blast') ? `
-       <div class="text-[11px] text-netred-muted">DMG ${(a.dmgDice && a.dmgDice.dice || []).join(' + ')} = ${a.dmgTotal}</div>` : ''}${a.targetKind === 'place' && a.note ? `<div class="text-[11px] text-netred-muted">${escapeHtml(a.note)}</div>` : ''}${coverHitsText(a) ? `<div class="text-[11px] font-bold text-netred-ink">${escapeHtml(coverHitsText(a).toUpperCase())}</div>` : ''}`
-    : `${a.note && /^Human Shield/.test(a.note) ? `<div class="text-[11px] font-black uppercase text-netred-crimson">${escapeHtml(a.note)}</div>` : ''}<div class="text-[12px] font-black uppercase ${a.hit ? 'text-netred-crimson' : 'text-netred-muted'}">${a.hit ? 'HIT' : 'MISS'} <span class="font-bold">${a.area === 'blast' && a.defTotal == null ? 'IN THE BLAST' : `${a.atkTotal} vs ${defenceWord(a)} ${a.defTotal}`}${a.rangeM != null ? ` · ${a.rangeM} M` : ''}</span></div>
-       <div class="text-[11px] text-netred-muted">ATK ${a.atk} + ${shotDice(a.atkDice)}${a.atkLuck ? ` + LUCK ${a.atkLuck}` : ''}${a.smoke ? ' · SMOKE −4' : ''}</div>${a.choice === 'dodge' && a.defDice ? `
-       <div class="text-[11px] text-netred-muted">${defenceWord(a)} ${a.defTotal - (Number(a.defDice.total) || 0) - (a.defLuck || 0)} + ${shotDice(a.defDice)}${a.defLuck ? ` + LUCK ${a.defLuck}` : ''}</div>` : ''}${a.resist ? '' : shotDamageHtml(a)}${ammoOutcomeText(a) ? `<div class="text-[11px] font-bold ${a.ignited || (a.resist && !a.resist.ok) ? 'text-netred-crimson' : 'text-netred-ink'}">${escapeHtml(ammoOutcomeText(a))}</div>` : ''}`;
+    ? `<div class="roll-result${a.hit ? ' is-red' : ''}">${a.hit ? 'ON TARGET' : 'MISS'} <span>${a.atkTotal} vs DV ${a.dv ?? 13} · ${a.targetKind === 'place' ? 'PLACED BY THE GM' : 'NO ONE CAUGHT'}</span></div>
+       <div class="roll-note">ATK ${a.atk} + ${shotDice(a.atkDice)}${a.smoke ? ' · SMOKE −4' : ''}</div>${a.dmgTotal != null && (a.hit || a.area === 'blast') ? `
+       <div class="roll-note">DMG ${(a.dmgDice && a.dmgDice.dice || []).join(' + ')} = ${a.dmgTotal}</div>` : ''}${a.targetKind === 'place' && a.note ? `<div class="roll-note">${escapeHtml(a.note)}</div>` : ''}${coverHitsText(a) ? `<div class="roll-fact is-strong">${escapeHtml(coverHitsText(a).toUpperCase())}</div>` : ''}`
+    : `${a.note && /^Human Shield/.test(a.note) ? `<div class="roll-result is-red">${escapeHtml(a.note)}</div>` : ''}<div class="roll-result${a.hit ? ' is-red' : ''}">${a.hit ? 'HIT' : 'MISS'} <span>${a.area === 'blast' && a.defTotal == null ? 'IN THE BLAST' : `${a.atkTotal} vs ${defenceWord(a)} ${a.defTotal}`}${a.rangeM != null ? ` · ${a.rangeM} M` : ''}</span></div>
+       <div class="roll-note">ATK ${a.atk} + ${shotDice(a.atkDice)}${a.atkLuck ? ` + LUCK ${a.atkLuck}` : ''}${a.smoke ? ' · SMOKE −4' : ''}</div>${a.choice === 'dodge' && a.defDice ? `
+       <div class="roll-note">${defenceWord(a)} ${a.defTotal - (Number(a.defDice.total) || 0) - (a.defLuck || 0)} + ${shotDice(a.defDice)}${a.defLuck ? ` + LUCK ${a.defLuck}` : ''}</div>` : ''}${a.resist ? '' : shotDamageHtml(a)}${ammoOutcomeText(a) ? `<div class="roll-fact is-strong${a.ignited || (a.resist && !a.resist.ok) ? ' is-red' : ''}">${escapeHtml(ammoOutcomeText(a))}</div>` : ''}`;
   return head + res;
 }
 let defending = null;      // the oldest shot this viewer answers: its ticket carries the choice
@@ -1901,23 +1902,22 @@ function initiativeHtml() {
     const faces = rolled && (gm || e.mine) && e.dice ? diceFaces('atk', e.dice) : [];
     const start = faces.length ? diceAnim[`init:${e.token}`] || 0 : 0, end = looseEnd(start, faces.length);
     const how = rolled && (gm || e.mine) ? ` · INIT ${e.base}` : '';
-    const dice = faces.length ? `<span class="flex items-center gap-1"><span class="text-[11px] font-black text-netred-muted">+</span>${faces.map((f, i) => dieHtml(f, 'atk', i, start, true)).join('')}</span>` : '';
+    const dice = faces.length ? `<span class="init-dice"><span class="die-sign">+</span>${faces.map((f, i) => dieHtml(f, 'atk', i, start, true)).join('')}</span>` : '';
     const roll = !rolled && (gm || e.mine)
       ? `<button type="button" class="${gm ? 'btn btn-grey' : 'btn btn-red'}" onclick="initAct('roll', '${escapeHtml(e.token)}')" ${busy ? 'disabled' : ''}>ROLL</button>` : '';
     // one line a row: the name, then whose it is (and how it was rolled), the roll on the right
-    return `<li class="flex items-center gap-2 py-1 px-1.5 min-h-[26px]${cur ? ' bg-netred-tint shadow-[inset_3px_0_0_#b20000]' : ''}${e.token === wrapAt ? ' !border-t-2 !border-netred-crimson' : ''}"${cur ? ' aria-current="true"' : ''}>
-        <span class="w-3 text-netred-crimson text-[11px] font-black" aria-hidden="true">${cur ? '&#9654;' : ''}</span>
-        <span class="flex-1 min-w-0 flex items-baseline gap-1.5"><span class="shrink-0 max-w-[60%] truncate text-[12px] font-black uppercase">${escapeHtml(e.name)}</span>
-        <span class="min-w-0 truncate text-[10px] text-netred-muted">${kind}${e.hidden ? ' · hidden' : ''}${how}</span></span>
+    return `<li class="init-row${cur ? ' is-current' : ''}${e.token === wrapAt ? ' is-wrap' : ''}"${cur ? ' aria-current="true"' : ''}>
+        <span class="init-mark" aria-hidden="true">${cur ? '&#9654;' : ''}</span>
+        <span class="init-who"><span class="init-name">${escapeHtml(e.name)}</span>
+        <span class="init-info">${kind}${e.hidden ? ' · hidden' : ''}${how}</span></span>
         ${roll}
-        ${dice}<span class="w-7 text-right text-[14px] font-black ${rolled ? 'text-netred-crimson' : 'text-netred-muted'}"${rolled ? revealAt(end, '…', String(e.total)) : ''}>${rolled ? revealText(end, '…', String(e.total)) : '\u2014'}</span>
+        ${dice}<span class="init-total${rolled ? '' : ' is-unrolled'}"${rolled ? revealAt(end, '…', String(e.total)) : ''}>${rolled ? revealText(end, '…', String(e.total)) : '\u2014'}</span>
       </li>`;
   }).join('');
   const anyRolled = list.some(e => e.total != null), npcsLeft = list.some(e => e.kind === 'npc' && e.total == null);
-  const btn = (cls, action, label, on) => `<button type="button" class="${cls} flex-1" onclick="initAct('${action}')" ${busy || !on ? 'disabled' : ''}>${label}</button>`;
-  return `<ul class="m-0 p-0 list-none divide-y divide-gray-300 h-[236px] overflow-y-auto pr-1" data-scroll="init:${escapeHtml(init.current || '')}">${rows}</ul>${gm ? `
-    <div class="flex gap-1.5 pt-2 border-0 border-t border-solid border-gray-300">${btn('btn btn-grey', 'back', 'BACK', anyRolled)}${btn('btn btn-red', 'next', 'NEXT', anyRolled)}</div>
-    <div class="flex gap-1.5">${btn('btn btn-grey', 'roll_npcs', 'ROLL NPCS', npcsLeft)}${btn('btn btn-grey', 'clear', 'CLEAR', anyRolled)}</div>` : ''}`;
+  const btn = (cls, action, label, on) => `<button type="button" class="${cls}" onclick="initAct('${action}')" ${busy || !on ? 'disabled' : ''}>${label}</button>`;
+  return `<ul class="init-list" data-scroll="init:${escapeHtml(init.current || '')}">${rows}</ul>${gm ? `
+    <div class="init-actions">${btn('btn btn-grey', 'back', 'BACK', anyRolled)}${btn('btn btn-red', 'next', 'NEXT', anyRolled)}${btn('btn btn-grey', 'roll_npcs', 'ROLL NPCS', npcsLeft)}${btn('btn btn-grey', 'clear', 'CLEAR', anyRolled)}</div>` : ''}`;
 }
 async function initAct(action, token) {
   if (!initHost || app.initBusy || app.cached) return;
@@ -1945,25 +1945,24 @@ function openRollCard(id) {
   const a = shotById[id]; if (!a || a.status === 'pending' || app.cached) return;
   const act = rollCardActions(a) || {};
   rollCardId = id;
-  const luckRow = (side, label) => `<div class="grid grid-cols-[minmax(0,1fr)_64px_auto] items-center gap-2">
-      <span class="f-label m-0">${label}</span>
-      <input type="number" id="rcLuck_${side}" class="field-input text-center font-black" min="1" max="10" value="1" aria-label="${label}: points">
+  const luckRow = (side, label) => `<div class="roll-luck">
+      <span class="f-label">${label}</span>
+      <input type="number" id="rcLuck_${side}" class="field-input" min="1" max="10" value="1" aria-label="${label}: points">
       <button type="button" class="btn btn-red" onclick="spendShotLuck('${side}')">SPEND</button>
     </div>`;
   document.getElementById('rollCardBody').innerHTML = `
-    <div id="rollCardTitle" class="flex flex-col gap-0.5">${shotLinesHtml(a)}</div>
+    <div class="roll-lines">${shotLinesHtml(a)}</div>
     ${act.atk ? luckRow('atk', 'LUCK ON THE ATTACK') : ''}
-    ${act.def ? luckRow('def', `LUCK ON THE ${defenceWord(a) === 'EVADE' ? 'EVADE' : 'DODGE'}`) : ''}
-    ${act.del ? `<div class="pt-3 border-0 border-t border-solid border-gray-300">
-      <button type="button" class="btn btn-grey w-full" onclick="deleteShot()">DELETE</button>
-    </div>` : ''}
-    <div><button type="button" class="btn btn-grey w-full" onclick="closeRollCard()">CLOSE</button></div>`;
-  const card = document.getElementById('rollCard'); card.classList.remove('hidden'); card.classList.add('flex');
+    ${act.def ? luckRow('def', `LUCK ON THE ${defenceWord(a) === 'EVADE' ? 'EVADE' : 'DODGE'}`) : ''}`;
+  document.getElementById('rollCardFoot').innerHTML = `
+    ${act.del ? '<button type="button" class="btn btn-red modal-foot-left" onclick="deleteShot()">DELETE</button>' : ''}
+    <button type="button" class="btn btn-grey" onclick="closeRollCard()">CLOSE</button>`;
+  const card = document.getElementById('rollCard'); card.classList.remove('hidden');
   setTimeout(() => document.getElementById('rollCardBox')?.focus(), 0);
 }
 function closeRollCard() {
   rollCardId = null;
-  const card = document.getElementById('rollCard'); if (card) { card.classList.add('hidden'); card.classList.remove('flex'); }
+  const card = document.getElementById('rollCard'); if (card) { card.classList.add('hidden'); }
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && rollCardId) closeRollCard(); });
 // one call for the card's buttons; after it, the lists and anything the roll changed are fetched again
@@ -1978,9 +1977,9 @@ function placeClamp(id, p) {
 }
 function placeBlastHtml(a) {
   const on = !!(app.aim && app.aim.place === a.id);
-  return `<div class="text-[12px] text-netred-ink"><b>${escapeHtml(a.attacker)}</b> · ${escapeHtml(a.weapon)}</div>
-    <div class="text-[11px] text-netred-muted">MISSED: ${a.atkTotal} vs DV ${a.dv}${a.ammo && a.ammo !== 'Basic' ? ` · ${escapeHtml(a.ammo.toUpperCase())}` : ''}</div>
-    <button type="button" class="btn btn-red w-full mt-2" aria-pressed="${on}" onclick="startBlastPlace('${escapeHtml(a.id)}')" ${app.rollBusy || app.cached ? 'disabled' : ''}>${on ? 'CANCEL' : 'PLACE IT'}</button>`;
+  return `<div class="roll-who"><b>${escapeHtml(a.attacker)}</b> · ${escapeHtml(a.weapon)}</div>
+    <div class="roll-note">MISSED: ${a.atkTotal} vs DV ${a.dv}${a.ammo && a.ammo !== 'Basic' ? ` · ${escapeHtml(a.ammo.toUpperCase())}` : ''}</div>
+    <button type="button" class="btn btn-red" aria-pressed="${on}" onclick="startBlastPlace('${escapeHtml(a.id)}')" ${app.rollBusy || app.cached ? 'disabled' : ''}>${on ? 'CANCEL' : 'PLACE IT'}</button>`;
 }
 function startBlastPlace(id) {
   if (!app.bm || app.cached || app.rollBusy) return;
@@ -2001,11 +2000,11 @@ async function placeBlast(id, p) {
 async function rollCardCall(fn, args) {
   if (app.rollBusy) return null;
   app.rollBusy = true;
-  document.querySelectorAll('#rollCardBody button').forEach(b => { b.disabled = true; });
+  document.querySelectorAll('#rollCard button').forEach(b => { b.disabled = true; });
   let data = null, error = null;
   try { ({ data, error } = await app.client.rpc(fn, args)); } catch (e) { error = { message: String(e?.message || e) }; }
   app.rollBusy = false;
-  document.querySelectorAll('#rollCardBody button').forEach(b => { b.disabled = false; });
+  document.querySelectorAll('#rollCard button').forEach(b => { b.disabled = false; });
   if (error) { showToast(errText(error), true); return null; }
   return data || {};
 }

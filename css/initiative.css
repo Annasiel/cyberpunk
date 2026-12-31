@@ -1,0 +1,21 @@
+/* The initiative order (js/battlemap.js), shared by the Player and GM Portals. Dice come from ticker.css. */
+
+.init-list { box-sizing: border-box; height: 236px; margin: 0; padding: 0; overflow-y: auto; list-style: none; scrollbar-width: none; }
+.init-list::-webkit-scrollbar { display: none; }
+
+/* one line a row: the name, then whose it is, the roll on the right */
+.init-row { display: flex; align-items: center; gap: var(--s2); min-height: 28px; padding: var(--s1) 6px; border-top: 1px solid var(--divider); }
+.init-row:first-child { border-top: 0; }
+.init-row.is-current { background: var(--highlight); box-shadow: inset 3px 0 0 var(--red); }
+.init-row.is-wrap { border-top: 2px solid var(--red); }   /* where the order starts again */
+.init-mark { width: 12px; color: var(--red-text); font-size: var(--t-label); font-weight: 900; }
+.init-who { display: flex; flex: 1; align-items: baseline; gap: 6px; min-width: 0; }
+.init-name, .init-info { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.init-name { flex-shrink: 0; max-width: 60%; color: var(--text); font-size: var(--t-body); font-weight: 900; text-transform: uppercase; }
+.init-info { min-width: 0; color: var(--muted); font-size: var(--t-label); }
+.init-dice { display: flex; align-items: center; gap: var(--s1); }
+.init-total { width: 28px; color: var(--red-text); font-size: var(--t-head); font-weight: 900; text-align: right; }
+.init-total.is-unrolled { color: var(--muted); }
+
+/* the GM's buttons, two to a row */
+.init-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); padding-top: var(--s2); border-top: 1px solid var(--divider); }

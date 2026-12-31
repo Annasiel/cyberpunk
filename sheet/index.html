@@ -8007,11 +8007,12 @@
           : `<button type="button" onclick="removeWeapon(${idx})" class="card-x no-print" aria-label="Remove weapon">\u00d7</button>`;
         const sec = (inner, cls = '') => `<div class="wpn-sec ${cls}">${inner}</div>`;
         const fireBtn = !melee && (usesAmmo(w) || isBow(w)) ? `<button type="button" onclick="fireWeapon(${idx})" class="btn btn-red no-print">FIRE</button>` : '';
+        const reloadBtn = !melee && usesAmmo(w) ? `<button type="button" onclick="reloadWeapon(${idx})" class="btn btn-grey no-print">RELOAD</button>` : '';
         // the shared card (weapons.js), with this sheet's ATK breakdown, mode tabs, ammo and FIRE / RELOAD
         card.innerHTML = window.CPWeapons.cardHtml(w, {
           skillName: id => allSkills.find(sk => sk.id === id)?.name || '',
           linked: smartgunLinked(),
-          fold: { open: openWeapons.has(key), onclick: 'toggleWeapon(this)', atk: `<span id="weaponAtkQ_${idx}">+0</span>`, magId: `weaponMagQ_${idx}`, action: fireBtn },
+          fold: { open: openWeapons.has(key), onclick: 'toggleWeapon(this)', atk: `<span id="weaponAtkQ_${idx}">+0</span>`, magId: `weaponMagQ_${idx}`, action: reloadBtn + fireBtn },
           head: `<button type="button" onclick="editWeapon(${idx})" class="btn btn-red no-print" aria-label="Edit ${escapeHtml(String(w.name || '').trim() || 'weapon')}">EDIT</button>
             ${removeBtn}`,
           atk: `<button type="button" id="weaponAtk_${idx}" data-breakdown-trigger="true" onclick="showWeaponBreakdown(this)" class="wpn-atk" title="Attack breakdown">+0</button>`,

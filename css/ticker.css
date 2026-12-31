@@ -59,6 +59,17 @@
 .tarot-words b { font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
 .tarot-words span { color: #d4d4d8; }
 
+/* the roll pop-up: the full arithmetic of a ticket */
+.roll-lines { display: flex; flex-direction: column; gap: 2px; font-size: var(--t-label); }
+.roll-who { color: var(--text); font-size: var(--t-body); }
+.roll-result { color: var(--muted); font-size: var(--t-body); font-weight: 900; text-transform: uppercase; }
+.roll-note { color: var(--muted); }
+.roll-fact { color: var(--text); }
+.roll-lines .is-red { color: var(--red-text); }
+.roll-lines .is-strong { font-weight: 900; }
+.roll-luck { display: grid; grid-template-columns: minmax(0, 1fr) 64px auto; align-items: center; gap: var(--s2); }
+.roll-luck .f-label { margin: 0; }
+
 /* waiting for the dice */
 .die.is-waiting, [data-hide] { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
