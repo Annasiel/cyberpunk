@@ -71,3 +71,48 @@ function addPickerCard(list, { what, options, onPick, onRemove, bar = [], body =
   enhanceSelect(select);
   return card;
 }
+
+// ---------- A small box that asks something: yes / no, or one line of text ----------
+//   title, tag: for the red bar   message: text   body: HTML under it   ok, cancel: button text ('' for no cancel)
+//   field: { label, value, readOnly, maxLength }   mustAnswer: only the buttons close it
+// Resolves to true or false; with a field, to its text or null. undefined: it was closed without an answer.
+let answerDialog = null;   // resolves the open one
+const dialogIsOpen = () => Boolean(answerDialog);
+
+function closeDialog(answer) {
+  document.getElementById('dialog')?.remove();
+  const resolve = answerDialog;
+  answerDialog = null;
+  resolve?.(answer);
+}
+
+function openDialog({ title, tag = '', message = '', body = '', field = null, ok = 'OK', cancel = 'CANCEL', mustAnswer = false }) {
+  closeDialog();
+  const dialog = document.createElement('div');
+  dialog.id = 'dialog';
+  dialog.className = 'modal';
+  dialog.dataset.noAutosave = 'true';
+  dialog.innerHTML = `<form class="panel modal-box is-narrow" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+      <div class="panel-bar"><h2 id="dialogTitle" class="panel-title">${escapeHtml(title)}</h2><span>${escapeHtml(tag)}</span></div>
+      <div class="panel-body modal-body">
+        ${message ? `<p>${escapeHtml(message)}</p>` : ''}${body}
+        ${field ? `<label class="field"><span class="label">${escapeHtml(field.label)}</span><input id="dialogInput" type="text" value="${escapeHtml(field.value)}" maxlength="${field.maxLength || 80}"${field.readOnly ? ' readonly' : ''} autocomplete="off" class="input" /></label>` : ''}
+      </div>
+      <div class="modal-foot">
+        ${cancel ? `<button type="button" id="dialogCancel" class="btn btn-grey">${escapeHtml(cancel)}</button>` : ''}
+        <button type="submit" id="dialogOk" class="btn btn-red">${escapeHtml(ok)}</button>
+      </div>
+    </form>`;
+  document.body.append(dialog);
+  const input = dialog.querySelector('#dialogInput');
+  const no = () => closeDialog(field ? null : false);
+  dialog.querySelector('form').onsubmit = e => { e.preventDefault(); closeDialog(field ? input.value : true); };
+  if (cancel) dialog.querySelector('#dialogCancel').onclick = no;
+  if (!mustAnswer) {
+    dialog.onclick = e => { if (e.target === dialog) no(); };
+    dialog.onkeydown = e => { if (e.key === 'Escape') { e.stopPropagation(); no(); } };   // and not the pop-up under it
+  }
+  if (input) input.select();
+  else dialog.querySelector('#dialogOk').focus();
+  return new Promise(resolve => { answerDialog = resolve; });
+}

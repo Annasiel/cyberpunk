@@ -18,7 +18,7 @@
    Load after styles.css. Screen only: printing always uses the light sheet.
    ========================================================================= */
 @media screen {
-  html.theme-dark:where(:has(> body:is(.page-sheet, .page-portal, .page-player, .page-home))) {
+  html.theme-dark:where(:has(> body:is(.page-sheet, .page-portal, .page-player))) {
     /* theme colours used by Tailwind utilities */
     --c-ink: 233 233 236;
     --c-muted: 163 163 173;
@@ -49,27 +49,25 @@
       --dm-green: #4ade80;
   }
   /* ---- page + panels ---- */
-  html.theme-dark body:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: var(--dm-bg); color: var(--dm-ink); }
+  html.theme-dark body:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) { background-color: var(--dm-bg); color: var(--dm-ink); }
   
-  html.theme-dark .red-box:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: var(--dm-panel); border-color: var(--dm-red); }
-  html.theme-dark .dark-box:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: var(--dm-panel); border-color: var(--dm-line); }
-  html.theme-dark .sub-section-bar:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: #050506; }
+  html.theme-dark .red-box:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) { background-color: var(--dm-panel); border-color: var(--dm-red); }
 
   /* ---- fields ---- */
-  html.theme-dark .field-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-html.theme-dark textarea:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-html.theme-dark select:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-html.theme-dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.cp-select-search):where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
+  html.theme-dark .field-input:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *),
+html.theme-dark textarea:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *),
+html.theme-dark select:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *),
+html.theme-dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.cp-select-search):where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) {
     background-color: var(--dm-field);
       color: var(--dm-ink);
   }
-  html.theme-dark .field-input:focus:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-html.theme-dark textarea:focus:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: #1c1012; }
-  html.theme-dark .field-input:disabled:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: #26262c; color: #8a8a94; }
-  html.theme-dark :where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *)::placeholder { color: #6e6e78; opacity: 1; }
+  html.theme-dark .field-input:focus:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *),
+html.theme-dark textarea:focus:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) { background-color: #1c1012; }
+  html.theme-dark .field-input:disabled:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) { background-color: #26262c; color: #8a8a94; }
+  html.theme-dark :where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *)::placeholder { color: #6e6e78; opacity: 1; }
   /* ---- buttons ---- */
 
-  html.theme-dark .btn-remove-x:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { border-color: #4a4a55; color: var(--dm-muted); }
+  html.theme-dark .btn-remove-x:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) { border-color: #4a4a55; color: var(--dm-muted); }
   /* ---- custom dropdowns ---- */
   /* ---- status bar + tabs ---- */
 
@@ -86,55 +84,52 @@ html.theme-dark textarea:focus:where(body:is(.page-sheet,.page-portal,.page-play
 
     /* ---- portrait ---- */
 
-    html.theme-dark .portrait-zoom:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: var(--dm-ink); }
   /* ---- GM view ---- */
-  html.theme-dark.gm-mode body:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
+  html.theme-dark.gm-mode body:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) {
     background-color: var(--dm-bg);
       background-image: linear-gradient(to right, rgba(255, 60, 60, 0.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 60, 60, 0.07) 1px, transparent 1px);
   }
-  html.theme-dark .gm-msg:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: var(--dm-panel); border-color: var(--dm-line); color: var(--dm-ink); }
-  html.theme-dark .gm-msg:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { box-shadow: 4px 4px 0 #000; }
-  html.theme-dark .gm-wrap:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: var(--dm-ink); }
-  html.theme-dark .gm-live:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: var(--dm-ink); }
-  html.theme-dark .gm-stat:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) span,
-html.theme-dark .gm-res:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) span { color: var(--dm-ink); }
-  html.theme-dark .gm-table:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) th,
-html.theme-dark .gm-skills:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) li.gm-cat { color: var(--dm-muted); }
-  html.theme-dark .gm-stat:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) em,
-html.theme-dark .gm-table:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) td em,
-html.theme-dark .gm-skills:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) li em,
-html.theme-dark .gm-res:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) b small,
-html.theme-dark .gm-list:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) li span i,
-html.theme-dark .gm-foot:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: #8a8a94; }
-  html.theme-dark .gm-stat:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) b,
-html.theme-dark .gm-res:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) b,
-html.theme-dark .gm-skills:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) li b,
-html.theme-dark .gm-skills:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) li span i { color: var(--dm-red-text); }
-  html.theme-dark .gm-stat:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-html.theme-dark .gm-res:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) div { background: var(--dm-panel); border-color: var(--dm-line); }
-  html.theme-dark .gm-stat.is-mod:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: var(--dm-tint); border-color: var(--dm-red-text); }
-  html.theme-dark .gm-skills:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) li:nth-child(even),
-html.theme-dark .gm-list:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) li:nth-child(even),
-html.theme-dark .gm-table:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) tbody tr:nth-child(even) td { background: #1f1f24; }
-  html.theme-dark .gm-table:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) th { border-bottom-color: var(--dm-line); }
-  html.theme-dark .gm-table:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) td { border-bottom-color: rgb(var(--c-gray-300)); }
-  html.theme-dark .gm-skills:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) li.gm-cat { border-bottom-color: rgb(var(--c-gray-300)); }
-  html.theme-dark .gm-skills:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) li.gm-sub span { color: var(--dm-muted); }
-  html.theme-dark .gm-list:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) li.is-bad { border-left-color: var(--dm-red-text); }
-  html.theme-dark .gm-chips:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) span { background: var(--dm-sub); border-color: var(--dm-line); }
-  html.theme-dark .gm-link-note:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) code,
-html.theme-dark .gm-link-row:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .field-input { background: var(--dm-field); }
-  html.theme-dark .gm-ledger-head:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { border-bottom-color: var(--dm-line); }
-  html.theme-dark .gm-ledger-head:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) span { color: var(--dm-muted); }
-  html.theme-dark .gm-ledger-head:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) b small,
-html.theme-dark .gm-month-n:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: #8a8a94; }
-  html.theme-dark .gm-card:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .is-gain { color: var(--dm-green); }
-  html.theme-dark .gm-card:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .is-spend { color: var(--dm-red-text); }
-  html.theme-dark .gm-card:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .is-zero { color: var(--dm-muted); }
-  html.theme-dark .gm-month:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { border-bottom-color: rgb(var(--c-gray-300)); }
-  html.theme-dark .gm-month:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) summary::before { color: var(--dm-red-text); }
-  html.theme-dark .gm-month:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) ul { border-left-color: var(--dm-line); }
-  html.theme-dark .gm-month:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) li:nth-child(even) { background: #1f1f24; }
+  html.theme-dark .gm-msg:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) { background: var(--dm-panel); border-color: var(--dm-line); color: var(--dm-ink); }
+  html.theme-dark .gm-msg:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) { box-shadow: 4px 4px 0 #000; }
+  html.theme-dark .gm-wrap:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) { color: var(--dm-ink); }
+  html.theme-dark .gm-live:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) { color: var(--dm-ink); }
+  html.theme-dark .gm-stat:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) span,
+html.theme-dark .gm-res:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) span { color: var(--dm-ink); }
+  html.theme-dark .gm-table:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) th,
+html.theme-dark .gm-skills:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) li.gm-cat { color: var(--dm-muted); }
+  html.theme-dark .gm-stat:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) em,
+html.theme-dark .gm-table:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) td em,
+html.theme-dark .gm-skills:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) li em,
+html.theme-dark .gm-res:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) b small,
+html.theme-dark .gm-list:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) li span i{ color: #8a8a94; }
+  html.theme-dark .gm-stat:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) b,
+html.theme-dark .gm-res:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) b,
+html.theme-dark .gm-skills:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) li b,
+html.theme-dark .gm-skills:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) li span i { color: var(--dm-red-text); }
+  html.theme-dark .gm-stat:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *),
+html.theme-dark .gm-res:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) div { background: var(--dm-panel); border-color: var(--dm-line); }
+  html.theme-dark .gm-stat.is-mod:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) { background: var(--dm-tint); border-color: var(--dm-red-text); }
+  html.theme-dark .gm-skills:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) li:nth-child(even),
+html.theme-dark .gm-list:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) li:nth-child(even),
+html.theme-dark .gm-table:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) tbody tr:nth-child(even) td { background: #1f1f24; }
+  html.theme-dark .gm-table:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) th { border-bottom-color: var(--dm-line); }
+  html.theme-dark .gm-table:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) td { border-bottom-color: rgb(var(--c-gray-300)); }
+  html.theme-dark .gm-skills:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) li.gm-cat { border-bottom-color: rgb(var(--c-gray-300)); }
+  html.theme-dark .gm-skills:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) li.gm-sub span { color: var(--dm-muted); }
+  html.theme-dark .gm-list:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) li.is-bad { border-left-color: var(--dm-red-text); }
+  html.theme-dark .gm-chips:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) span { background: var(--dm-sub); border-color: var(--dm-line); }
+  
+  html.theme-dark .gm-ledger-head:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) { border-bottom-color: var(--dm-line); }
+  html.theme-dark .gm-ledger-head:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) span { color: var(--dm-muted); }
+  html.theme-dark .gm-ledger-head:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) b small,
+html.theme-dark .gm-month-n:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) { color: #8a8a94; }
+  html.theme-dark .gm-card:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) .is-gain { color: var(--dm-green); }
+  html.theme-dark .gm-card:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) .is-spend { color: var(--dm-red-text); }
+  html.theme-dark .gm-card:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) .is-zero { color: var(--dm-muted); }
+  html.theme-dark .gm-month:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) { border-bottom-color: rgb(var(--c-gray-300)); }
+  html.theme-dark .gm-month:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) summary::before { color: var(--dm-red-text); }
+  html.theme-dark .gm-month:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) ul { border-left-color: var(--dm-line); }
+  html.theme-dark .gm-month:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) li:nth-child(even) { background: #1f1f24; }
 }
 
 /* ======================= CHARACTER SHEET ======================= */
@@ -157,25 +152,13 @@ html.theme-dark .viewer:where(body:is(.page-portal,.page-player), body:is(.page-
 
 /* ======================= PORTALS: NPCS + LOCATIONS ======================= */
 /* dark mode */
-html.theme-dark .detail-msg:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { border-top-color: rgb(var(--c-gray-300)); }
-
-html.theme-dark #pdInput:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background-color: #202026; }
 
 /* ======================= TOP BAR + TABS (portals + home page) ======================= */
 
 /* ======================= SHARED: SIGN-IN CARD + HOME TAB (every page) ======================= */
 
-html.theme-dark .cp-auth-msg:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { color: #ff4d52; }
-html.theme-dark .cp-auth-msg.ok:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { color: #4ade80; }
-
-html.theme-dark .settings-group:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { border-top-color: rgb(var(--c-gray-300)); }
-html.theme-dark .settings-label:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { color: #ff4d52; }
-html.theme-dark .settings-x:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { background: #000000; }
-
 /* ======================= CHARACTER SHEET: SETTINGS ======================= */
-html.theme-dark #sheetSettingsModal .cloud-note { color: #a3a3ad; }
-html.theme-dark #sheetSettingsModal .cloud-note b { color: #ececf0; }
-html.theme-dark #sheetSettingsModal .cloud-msg { color: #ff4d52; }
+
 html.theme-dark #sheetSettingsModal button:not(.btn) { background: #34343c; color: #ececf0; border-color: #55555f; }
 html.theme-dark #sheetSettingsModal .cloud-list-item { background: #18181c; border-color: #3a3a42; border-left-color: #6b6b75; }
 html.theme-dark #sheetSettingsModal .cloud-list-item:nth-child(even) { background: #1f1f24; }
@@ -193,10 +176,6 @@ html.theme-dark #sheetSettingsModal .cloud-list-meta { color: #8a8a94; }
 /* ======================= NET ARCH: BORDERLESS DROPDOWNS ======================= */
 
 /* ======================= CHARACTER SHEET: STANDARD STYLE ======================= */
-html.theme-dark body.page-sheet .dark-box:not(.skill-group):not(#_) { background: var(--dm-panel); border-color: var(--dm-line); }
-
-html.theme-dark body.page-sheet .dark-box:not(.skill-group) input:not([type="checkbox"]):not([type="radio"]):not(#_),
-html.theme-dark body.page-sheet .dark-box:not(.skill-group) textarea:not(#_) { background-color: #141418; }
 
 html.theme-dark body.page-sheet .tab-panel [data-breakdown-trigger="true"]:not(:hover):not(#_){ background: #331518 !important; color: #ff6a6f !important; }
 

@@ -23,6 +23,22 @@ html.gm-mode #sheetPage { display: none; }
   .profile-id .field { flex: 1; }
 }
 
+/* cropping a portrait: a square with thirds marked on it */
+.portrait-crop { position: relative; width: 100%; max-width: 300px; margin: 0 auto; aspect-ratio: 1; overflow: hidden; background: #111; }
+.portrait-crop canvas { display: block; touch-action: none; cursor: grab; }
+.portrait-crop canvas:active { cursor: grabbing; }
+.portrait-crop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  background: linear-gradient(to right, transparent 33.3%, rgba(255, 255, 255, 0.25) 33.3% calc(33.3% + 1px), transparent 0 66.6%, rgba(255, 255, 255, 0.25) 66.6% calc(66.6% + 1px), transparent 0),
+    linear-gradient(transparent 33.3%, rgba(255, 255, 255, 0.25) 33.3% calc(33.3% + 1px), transparent 0 66.6%, rgba(255, 255, 255, 0.25) 66.6% calc(66.6% + 1px), transparent 0);
+  pointer-events: none;
+}
+.slider { flex: 1; accent-color: var(--red); }
+.join-code { text-transform: uppercase; }
+
 /* ---------- attributes ---------- */
 .attributes { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: var(--s2); }
 .attribute { display: grid; gap: var(--s1); padding: var(--s2); border: 1.5px solid var(--edge); }
@@ -58,7 +74,7 @@ html.gm-mode #sheetPage { display: none; }
 /* phones: number boxes stay small, except skill levels and the Archives */
 @media (pointer: coarse) {
   .input.num { height: 32px; }
-  :is(.skill-num, .ledger-edit > .input).num { height: var(--control); }
+  :is(.skill-num, .ledger-edit > .input, .ledger-new .input).num { height: var(--control); }
 }
 .skill-num { flex: 0 0 46px; width: 46px; text-align: center; }
 .calc.skill-num { font-size: var(--t-body); }
@@ -169,7 +185,12 @@ html.gm-mode #sheetPage { display: none; }
 .ledger-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); }
 .ledger-tabs .btn { flex-direction: column; padding-block: 10px; }
 .ledger-tabs b { font-size: 24px; letter-spacing: 0; }
-.improve > #improveDate { flex: 0 0 120px; }
+.month-pick { display: block; }
+:is(.improve > #improveMonth, .ledger-edit > .ledger-month) { flex: 0 0 150px; }
+/* a new entry or gig, before it joins a month */
+.ledger-new { display: grid; grid-template-columns: minmax(0, 1fr) 110px 180px auto; gap: var(--s2); align-items: end; }
+.ledger-new.is-gig { grid-template-columns: minmax(0, 1fr) 110px 110px 180px auto; }
+.ledger-new .btn { min-height: var(--control); }
 .month .subpanel-meta { text-transform: none; }
 .month-grip { align-self: stretch; display: flex; align-items: center; color: #c8c8c8; cursor: grab; touch-action: none; user-select: none; }
 .month-grip:hover, .month-grip:focus-visible { color: #ff6a6f; outline: none; }
@@ -182,16 +203,19 @@ html.gm-mode #sheetPage { display: none; }
 .month .line > .tags:last-child { margin-right: calc(var(--control) + 6px); }   /* a gig's entry has no × */
 .ledger-edit > .input { flex: 1; width: auto; min-width: 0; }
 .ledger-edit > .input.num { flex: 0 0 96px; }
-.ledger-edit > #ledgerEditDate { flex: 0 0 120px; }
 @media (max-width: 639px) {
   .ledger-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .month .bar-toggle { flex: 1 0 auto; flex-wrap: nowrap; }
   .improve { flex-wrap: wrap; }
   .improve > .cp-select-wrap { flex: 1 0 100%; }
-  .improve > #improveDate { flex: 1; }
+  .improve > #improveMonth { flex: 1; }
+  .ledger-new { grid-template-columns: 1fr 1fr; }
+  .ledger-new.is-gig { grid-template-columns: 1fr 1fr; }
+  .ledger-new > :is(.field:first-child, .btn) { grid-column: 1 / -1; }
+  .ledger-new.is-gig > div { grid-column: 1 / -1; }
   .ledger-edit { flex-wrap: wrap; }
   .ledger-edit > .input { flex: 1 1 100%; }
-  .ledger-edit > :is(.input.num, #ledgerEditDate) { flex: 1 1 28%; }
+  .ledger-edit > :is(.input.num, .ledger-month) { flex: 1 1 28%; }
 }
 
 /* ---------- parts of a card: a title with what goes beside it ---------- */

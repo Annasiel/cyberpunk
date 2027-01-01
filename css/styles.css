@@ -31,14 +31,14 @@
   --c-line: 17 17 17;
 }
 /* ======================= SHARED BASE (character sheet + portals + home page) ======================= */
-:root:where(:has(> body:is(.page-sheet, .page-portal, .page-player, .page-home))) {
+:root:where(:has(> body:is(.page-sheet, .page-portal, .page-player))) {
   --bg-color: #f0f0f0;
 --sheet-bg: #ffffff;
 --border-color: #b20000;
 --text-color: #000000;
 --header-accent: #b20000;
 }
-body:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
+body:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) {
   background-color: #333333;
 font-family: "Courier New", Courier, monospace;
 color: #000000;
@@ -47,15 +47,12 @@ padding: 0;
 -webkit-font-smoothing: antialiased;
 }
 
-.red-box:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
+.red-box:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) {
   background-color: #ffffff;
 border: 2.5px solid #b20000;
 }
-.dark-box:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
-  background-color: #ffffff;
-border: 2px solid #111111;
-}
-.section-bar:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
+
+.section-bar:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) {
   background-color: #b20000;
 color: #ffffff;
 font-weight: 700;
@@ -68,52 +65,27 @@ align-items: center;
 justify-content: space-between;
 gap: 8px;
 }
-.section-bar.collapsible-bar:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
+.section-bar.collapsible-bar:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) {
   cursor: pointer;
 user-select: none;
 transition: background-color 0.12s ease;
 }
-.section-bar.collapsible-bar:hover:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: #990000; }
-.section-bar-title:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
+.section-bar.collapsible-bar:hover:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) { background-color: #990000; }
+.section-bar-title:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) {
   display: flex;
 align-items: center;
 gap: 6px;
 }
-.section-bar-meta:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
-  display: flex;
-align-items: center;
-gap: 6px;
-}
-.section-collapse-icon:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
+
+.section-collapse-icon:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) {
   display: inline-block;
 font-size: 11px;
 line-height: 1;
 transition: transform 0.15s ease;
 }
-.red-box.is-collapsed:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .section-collapse-icon { transform: rotate(-90deg); }
-.sub-section-bar:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
-  background-color: #111111;
-color: #ffffff;
-font-weight: 700;
-letter-spacing: 0.04em;
-text-transform: uppercase;
-padding: 4px 8px;
-font-size: 11px;
-border-bottom: 2px solid #b20000;
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 6px;
-flex-wrap: wrap;
-}
-.sub-section-bar-meta:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
-  font-size: 11px;
-font-weight: 700;
-color: #ffcccc;
-letter-spacing: 0.03em;
-}
+.red-box.is-collapsed:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) .section-collapse-icon { transform: rotate(-90deg); }
 
-.field-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
+.field-input:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) {
   background-color: #ffffff;
 border: none;
 color: #000000;
@@ -124,27 +96,27 @@ width: 100%;
 outline: none;
 transition: border-color 0.12s ease, background-color 0.12s ease;
 }
-.field-input:focus:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: #fff4f4; }
-.field-input:disabled:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
+.field-input:focus:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) { background-color: #fff4f4; }
+.field-input:disabled:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) {
   background-color: #ededed;
 color: #555555;
 cursor: not-allowed;
 }
 
-input.field-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
-textarea.field-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
-textarea:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
-#maxHpDisplay:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-#seriouslyWoundedDisplay:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-#deathSaveDisplay:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-#currentHumDisplay:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-#maxHumDisplay:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-#totalHlDisplay:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *){
+input.field-input:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
+textarea.field-input:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
+textarea:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
+#maxHpDisplay:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *),
+#seriouslyWoundedDisplay:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *),
+#deathSaveDisplay:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *),
+#currentHumDisplay:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *),
+#maxHumDisplay:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *),
+#totalHlDisplay:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *){
   border: none !important;
 box-shadow: none !important;
 }
-.btn-remove-x:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
+.btn-remove-x:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) {
   display: inline-flex;
 align-items: center;
 justify-content: center;
@@ -161,12 +133,12 @@ line-height: 1;
 cursor: pointer;
 transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
-.btn-remove-x:hover:not(:disabled):where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
+.btn-remove-x:hover:not(:disabled):where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) {
   background-color: #b20000;
 border-color: #b20000;
 color: #ffffff;
 }
-.btn-remove-x:disabled:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
+.btn-remove-x:disabled:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) {
   width: auto;
 padding: 2px 5px;
 font-size: 11px;
@@ -182,43 +154,35 @@ cursor: default;
 /* Mobile Responsive Polish */
 @media (max-width: 639.98px) {
   
-  .section-bar:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
+  .section-bar:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) {
     padding: 6px 8px;
   font-size: 11px;
   flex-wrap: wrap;
   row-gap: 4px;
   }
-  .section-bar-meta:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
-    flex-wrap: wrap;
-  justify-content: flex-end;
-  }
-  .sub-section-bar:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
-    padding: 5px 7px;
-  font-size: 11px;
-  }
+
   /* Prevent cyberware rows from squishing dropdowns & frame each slot cleanly */
 
   /* Stack Role rows cleanly on mobile so dropdowns & badges never overlap */
   
   /* Improve touch targets on mobile */
-  .field-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *){
+  .field-input:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *){
     font-size: 13px;
   padding: 4px 6px;
   }
 }
 /* Remove number input spinner arrows */
-input[type="number"]:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *)::-webkit-inner-spin-button,
-input[type="number"]:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *)::-webkit-outer-spin-button {
+input[type="number"]:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *)::-webkit-inner-spin-button,
+input[type="number"]:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *)::-webkit-outer-spin-button {
   -webkit-appearance: none;
 margin: 0;
 }
-input[type="number"]:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { -moz-appearance: textfield; }
+input[type="number"]:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) { -moz-appearance: textfield; }
 @media print {
-  body:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: #ffffff; }
+  body:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) { background: #ffffff; }
   
-  .no-print:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { display: none; }
-  .red-box:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-.dark-box:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { box-shadow: none; }
+  .no-print:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) { display: none; }
+  .red-box:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *){ box-shadow: none; }
 }
 
 /* ======================= CHARACTER SHEET ======================= */
@@ -278,8 +242,6 @@ textarea:where(body.page-sheet, body.page-sheet *):not(:where(.field-input:not(.
         linear-gradient(to right, transparent calc(33.33% - .5px), rgba(255,255,255,.25) calc(33.33% - .5px), rgba(255,255,255,.25) calc(33.33% + .5px), transparent calc(33.33% + .5px), transparent calc(66.66% - .5px), rgba(255,255,255,.25) calc(66.66% - .5px), rgba(255,255,255,.25) calc(66.66% + .5px), transparent calc(66.66% + .5px)),
         linear-gradient(to bottom, transparent calc(33.33% - .5px), rgba(255,255,255,.25) calc(33.33% - .5px), rgba(255,255,255,.25) calc(33.33% + .5px), transparent calc(33.33% + .5px), transparent calc(66.66% - .5px), rgba(255,255,255,.25) calc(66.66% - .5px), rgba(255,255,255,.25) calc(66.66% + .5px), transparent calc(66.66% + .5px));
 }
-.portrait-zoom:where(body.page-sheet, body.page-sheet *) { display: flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 900; letter-spacing: .08em; }
-.portrait-zoom:where(body.page-sheet, body.page-sheet *) input { flex: 1; accent-color: #b20000; }
 
 @keyframes woundPulse { 50% { background: #ff2a2a; } }
 
@@ -297,13 +259,6 @@ textarea:where(body.page-sheet, body.page-sheet *):not(:where(.field-input:not(.
 .gig-pay:where(body.page-sheet, body.page-sheet *) { display: inline-flex; gap: 10px; white-space: nowrap; }
 
 .gm-card:where(body.page-sheet, body.page-sheet *) .lg-unit { margin-left: 3px; font-size: max(11px, .78em); font-weight: 700; opacity: .7; text-transform: none; letter-spacing: 0; }
-
-@media (max-width: 639.98px) {
-  /* form: amount date / note LOG */
-
-  #gigDate:where(body.page-sheet, body.page-sheet *) { grid-area: date; width: auto; min-width: 0; }
-
-}
 
 /* no double-tap-zoom delay or grey flash on taps */
 button:where(body.page-sheet, body.page-sheet *),
@@ -416,10 +371,6 @@ html.gm-mode body:where(body.page-sheet, body.page-sheet *) {
 .gm-month:where(body.page-sheet, body.page-sheet *) li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gm-month:where(body.page-sheet, body.page-sheet *) li b { font-variant-numeric: tabular-nums; }
 
-.gm-link-note:where(body.page-sheet, body.page-sheet *) { font-size: 12px; line-height: 1.5; }
-.gm-link-note:where(body.page-sheet, body.page-sheet *) code { background: #f3f3f4; padding: 1px 4px; }
-.gm-link-row:where(body.page-sheet, body.page-sheet *) { display: flex; gap: 6px; }
-.gm-link-row:where(body.page-sheet, body.page-sheet *) .field-input { flex: 1; min-width: 0; height: 34px; font-size: 12px; background: #efeff2; }
 @media (max-width: 760px) {
   .gm-grid:where(body.page-sheet, body.page-sheet *) { grid-template-columns: minmax(0, 1fr); }
   .gm-stats:where(body.page-sheet, body.page-sheet *) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -443,7 +394,7 @@ body:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player
 @media (max-width: 639.98px) {
   .viewer:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { padding: 0; }
   .viewer-box:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { border: 0; box-shadow: none; }
-  .viewer-bar:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) .hide-sm { display: none; }
+  
 }
 
 /* ======================= HOME PAGE ======================= */
@@ -518,9 +469,6 @@ body:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player
 /* ======================= PORTALS: NPCS + LOCATIONS ======================= */
 /* Campaign tabs: in the top bar, after Home */
 
-.detail-msg:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { margin: 0; padding: 6px 10px; border-top: 1px solid rgb(var(--c-gray-300)); }
-.detail-msg:empty:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { display: none; }
-
 /* NPC cards */
 
 /* Location cards */
@@ -530,8 +478,7 @@ body:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player
 /* editor fields: tinted with a red underline, like the sign-in card */
 
 /* In-page confirm / text box */
-#pdInput:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background-color: #f6f6f6; padding: 5px 7px; }
-input#pdInput:not([type="checkbox"]):not([type="radio"]):not([type="file"]):where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))) { border: 0 !important; border-bottom: 2px solid #b20000 !important; }
+
 /* Shared with players */
 /* Player Portal (read-only) */
 
@@ -559,11 +506,6 @@ input#pdInput:not([type="checkbox"]):not([type="radio"]):not([type="file"]):wher
 /* ======================= SHARED: SIGN-IN CARD + HOME TAB (every page) ======================= */
 /* Sign-in card: the same on every page */
 
-.cp-auth-msg:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { margin: 0; font-family: inherit; font-size: 11px; font-weight: 700; line-height: 1.4; color: #b20000; }
-.cp-auth-msg.ok:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { color: #0f6b2f; }
-.cp-auth-msg:empty:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *),
-.cp-auth-msg[hidden]:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { display: none; }
-
 /* the sign-in card as a pop-up (sheet, NET builder) */
 
 /* Home tab: first tab on the sheet, NET builder and GM portal (dark chip, same cut corners as the other tabs) */
@@ -575,21 +517,12 @@ input#pdInput:not([type="checkbox"]):not([type="radio"]):not([type="file"]):wher
 /* divider between the page's own tabs and the action group */
 
 /* Sheet settings pop-up (replaces the old Sheet Controls box) */
-.settings-x:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { background: #111111; color: #ffffff; border: 0; padding: 3px 8px; font-family: inherit; font-size: 11px; font-weight: 900; letter-spacing: .06em; cursor: pointer; }
-
-.settings-x:focus-visible:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { background: #000000; outline: 1.5px solid #ffffff; outline-offset: -1.5px; }
-.settings-status:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
-.settings-group:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid rgb(var(--c-gray-300)); }
-.settings-label:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { font-size: 11px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; color: #b20000; }
 
 /* ======================= CHARACTER SHEET: SETTINGS (same layout as the NET Architecture page) ======================= */
 #sheetSettingsModal [hidden] { display: none !important; }
-#sheetSettingsModal .sub-section-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; padding: 4px 8px; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; border-bottom: 2px solid #b20000; }
-#sheetSettingsModal .dark-box-body { padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+
 #sheetSettingsModal .cloud-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-#sheetSettingsModal .cloud-note { margin: 0; font-size: 11px; line-height: 1.45; color: #444; }
-#sheetSettingsModal .cloud-note b { color: #000; text-transform: uppercase; }
-#sheetSettingsModal .cloud-msg { margin: 0; font-size: 11px; font-weight: 900; line-height: 1.4; color: #b20000; }
+
 #sheetSettingsModal button:not(.btn) { font-family: inherit; font-weight: 700; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; padding: 5px 10px; border: 1.5px solid #111; background: #fff; color: #111; cursor: pointer; white-space: nowrap; }
 
 #sheetSettingsModal button:disabled { opacity: .45; cursor: not-allowed; }
@@ -622,14 +555,10 @@ input#pdInput:not([type="checkbox"]):not([type="radio"]):not([type="file"]):wher
 
 /* ======================= CHARACTER SHEET: STANDARD STYLE ======================= */
 /* White cards, white dropdowns, light grey fields and tiles. Skills stay white / grey striped. */
-body.page-sheet .dark-box:not(.skill-group):not(#_) { background: #fff; border: 1px solid #111; }
-body.page-sheet .dark-box:not(#_) > .sub-section-bar { border-bottom: 0; }
 
 /* rows inside cards: no white boxes, no outlines */
 
 /* typed fields are light grey so they show on white cards; dropdowns are white */
-body.page-sheet .dark-box:not(.skill-group) input:not([type="checkbox"]):not([type="radio"]):not(#_),
-body.page-sheet .dark-box:not(.skill-group) textarea:not(#_) { background-color: #efeff2; }
 
 /* secondary buttons: flat fill, no outline */
 
@@ -659,12 +588,9 @@ body.page-sheet .tab-panel textarea:not([readonly]):focus { background-color: #f
 /* ======================= CHARACTER SHEET: SHEET-WIDE TYPE, HEADERS, BUTTONS ======================= */
 /* three text sizes: 16 titles and values, 13 regular text, 11 labels and badges */
 .section-collapse-icon:where(body.page-sheet, body.page-sheet *):not(#_),
-.sub-section-bar-meta:where(body.page-sheet, body.page-sheet *):not(#_),
 .field-input:where(body.page-sheet, body.page-sheet *):not(#_),
 .gm-card-body:where(body.page-sheet, body.page-sheet *):not(#_),
 .gm-month:where(body.page-sheet, body.page-sheet *) li:not(#_),
-.gm-link-note:where(body.page-sheet, body.page-sheet *):not(#_),
-.gm-link-row:where(body.page-sheet, body.page-sheet *) .field-input:not(#_),
 body.page-sheet #sheetSettingsModal .cloud-list-title:not(#_){ font-size: 13px; }
 @media (max-width: 639.98px) {
 .section-bar:where(body.page-sheet, body.page-sheet *):not(#_),
@@ -672,12 +598,9 @@ body.page-sheet #sheetSettingsModal .cloud-list-title:not(#_){ font-size: 13px; 
 .cw-row:where(body.page-sheet, body.page-sheet *) .cw-col2:not(#_),
 .cw-row:where(body.page-sheet, body.page-sheet *) .cw-notes:not(#_),
 }
-@media (max-width: 639.98px) {
-.sub-section-bar:where(body.page-sheet, body.page-sheet *):not(#_) { font-size: 11px; }
-}
 
 @media (max-width: 639.98px) {
-.lg-tab:where(body.page-sheet, body.page-sheet *) span,
+
 .st-label:where(body.page-sheet, body.page-sheet *) { font-size: 11px; }
 }
 
@@ -694,14 +617,14 @@ body.page-sheet #sheetSettingsModal .cloud-list-title:not(#_){ font-size: 13px; 
 /* headers */
 body:is(.page-sheet,.page-portal,.page-player) .red-box > .section-bar:not(#_) { min-height: 40px; padding-top: 4px; padding-bottom: 4px; letter-spacing: .06em; }
 body:is(.page-sheet,.page-portal,.page-player) .red-box > .section-bar:not(#_), body:is(.page-sheet,.page-portal,.page-player) .red-box > .section-bar .section-bar-title:not(#_), body:is(.page-sheet,.page-portal,.page-player) .red-box > .section-bar .section-bar-title span:not(.section-collapse-icon):not(#_), body:is(.page-sheet,.page-portal,.page-player) .red-box > .section-bar > span:not(#_) { font-size: 16px; }
-body:is(.page-sheet,.page-portal,.page-player) .sub-section-bar:not(#_) { min-height: 40px; letter-spacing: .04em; font-size: 13px; }
+
 body.page-sheet .tab-panel thead th { font-size: 11px; }
 
 /* buttons: flat rectangles, one height, no outline */
-body.page-sheet .tab-panel .section-bar-meta > button:not(.btn):not(#_#_) { min-height: 32px; padding-left: 12px; padding-right: 12px; border-color: transparent; border-radius: 0; font-size: 11px; font-weight: 900; letter-spacing: .08em; }
-body.page-sheet :is(.section-bar, .sub-section-bar) :is(button, .section-bar-meta > span):not(.step-btn):not(.btn-remove-x):not(.card-x):not(.cloud-close,.btn):not([aria-label="Close"]):not(#_#_) { min-height: 28px; font-size: 11px; }
-body.page-sheet :is(.section-bar, .sub-section-bar) :is(.section-bar-meta > span):not(button):not(.hidden) { display: inline-block; line-height: 20px; padding-top: 4px; padding-bottom: 4px; }
-body.page-sheet :is(.section-bar, .sub-section-bar) .hidden { display: none; }
+
+body.page-sheet :is(.section-bar) :is(button):not(.step-btn):not(.btn-remove-x):not(.card-x):not(.cloud-close,.btn):not([aria-label="Close"]):not(#_#_) { min-height: 28px; font-size: 11px; }
+
+body.page-sheet :is(.section-bar) .hidden { display: none; }
 
 body.page-sheet #portraitModal span:not(#_#_) { font-size: 11px; }
 
@@ -723,7 +646,6 @@ body.page-sheet :is(input:not([type="checkbox"]):not([type="radio"]):not([type="
 body.page-sheet :is(.tab-panel, .modal) select:not(#_#_#_#_#_) { background-color: var(--cp-field) !important; border-radius: 0; }
 
 /* fields in black title bars stay black while typing, so the white text is readable */
-body.page-sheet .sub-section-bar input:focus { background-color: transparent; color: #fff; caret-color: #fff; outline: 1px solid #ff6a6f; outline-offset: -1px; box-shadow: none; border-color: transparent; }
 
 /* ATK box matches the height of the typed boxes beside it */
 
@@ -756,11 +678,9 @@ html body .cloud-list-item button:not([class]):hover:not(:disabled),
 html body .entity-add-group button:not(.btn):not([class]):hover:not(:disabled),
 html body #sheetSettingsModal button:not([class]):hover:not(:disabled) { background: #000 !important; border-color: #000 !important; color: #fff !important; }
 /* black buttons: dark red */
-html body .bar-btn:hover:not(:disabled),
-html body .settings-x:hover:not(:disabled) { background: #6e0000 !important; border-color: #6e0000 !important; color: #fff !important; }
 
 /* red buttons, and red outline buttons: black */
-html body button.bg-netred-crimson.text-white:hover:not(:disabled) { background: #000 !important; border-color: #000 !important; color: #fff !important; }
+
 html body.page-sheet .tab-panel [data-breakdown-trigger="true"]:hover{ background: #b20000 !important; color: #fff !important; }
 }
 
@@ -800,8 +720,7 @@ html.theme-dark body button[title="Destroy this program"]:focus-visible{ color: 
 /* Reputation: a compact stepper, same as the role specialties */
 
 /* Regular buttons: cut bottom-right corner */
-body :is(.bar-btn,.wpn-tab,
-  button.bg-netred-border.text-white,button.bg-netred-shared.text-white,button.bg-netred-crimson.text-white:not(.rounded-sm),.cloud-row button,.entity-add-group button:not(.btn)):not(.sheet-tab):not(.btn-remove-x):not(.cp-select-btn) {
+body :is(.wpn-tab,.cloud-row button,.entity-add-group button:not(.btn)):not(.sheet-tab):not(.btn-remove-x):not(.cp-select-btn) {
   border-radius: 0 !important;
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%) !important;
 }
@@ -822,16 +741,15 @@ html body :is(.cloud-list-item button:not(.cloud-danger,.btn)):not(#_#_#_) { bor
 /* page margins and section gaps follow the sheet */
 
 /* bar heights */
-html body:is(.page-portal,.page-player,.page-home,.page-netarch) .section-bar:not(#_#_#_#_#_#_#_) { min-height: 40px !important; box-sizing: border-box; }
-html body:is(.page-portal,.page-player,.page-home,.page-netarch) .sub-section-bar { min-height: 40px !important; box-sizing: border-box; }
+html body:is(.page-portal,.page-player,.page-netarch) .section-bar:not(#_#_#_#_#_#_#_) { min-height: 40px !important; box-sizing: border-box; }
 
 /* button and field heights */
 
-html body:is(.page-portal,.page-player,.page-home,.page-netarch) :is(.section-bar,.sub-section-bar) :is(button,a.bar-btn):not(.btn):not(#_#_#_#_#_#_#_) { min-height: 28px !important; }
+html body:is(.page-portal,.page-player,.page-netarch) :is(.section-bar) :is(button):not(.btn):not(#_#_#_#_#_#_#_) { min-height: 28px !important; }
 
 /* "nothing here yet" */
-html body :is(.empty-line,.empty-note,.empty-inspector,.entity-chip-empty) { border: 0 !important; background: none !important; box-shadow: none !important; font-size: 11px !important; font-style: italic; text-align: center; color: #6b7280; padding: 10px 8px !important; }
-html.theme-dark body :is(.empty-line,.empty-note,.empty-inspector,.entity-chip-empty) { color: #9a9aa3; }
+html body :is(.empty-line,.empty-inspector,.entity-chip-empty) { border: 0 !important; background: none !important; box-shadow: none !important; font-size: 11px !important; font-style: italic; text-align: center; color: #6b7280; padding: 10px 8px !important; }
+html.theme-dark body :is(.empty-line,.empty-inspector,.entity-chip-empty) { color: #9a9aa3; }
 
 /* LUCK matches the other current stats */
 
@@ -841,9 +759,9 @@ body.page-sheet #statsGrid button[id^="statEff_"]:not(#_#_#_#_#_#_#_#_#_#_) { he
 
 @media (max-width: 639.98px) {
   body.page-sheet .section-bar:not(#_#_#_#_#_#_#_#_#_#_) { padding-left: 8px !important; padding-right: 8px !important; gap: 4px; }
-  body.page-sheet .section-bar .section-bar-meta:not(#_#_#_#_#_#_#_#_#_#_) { gap: 4px; }
+  
   body.page-sheet .section-bar button:not(#_#_#_#_#_#_#_#_#_#_) { padding-left: 8px !important; padding-right: 8px !important; }
-  body.page-sheet #cybergearCountBadge { display: none; }
+  
 }
 
 /* ---------- Portal dropdowns: same as the sheet's (flat fill, pink while hovered or open, red edge on keyboard focus) ---------- */
@@ -861,33 +779,24 @@ html.theme-dark body:is(.page-portal,.page-player) :is(input:not([type="checkbox
 /* Keep every red bar at 40px */
 
 /* ---------- One control height ---------- */
-html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=range]):not(#charHandle):not(.cp-select-search),select,a.bar-btn,.bar-btn,.btn-remove-x,.card-mini-btn):not(.sheet-tab):not(.img-frame):not(.portrait-frame):not(.img-pick):not(.status-bar *):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))) { box-sizing: border-box !important; height: 32px !important; min-height: 32px !important; max-height: 32px !important; padding-top: 0 !important; padding-bottom: 0 !important; margin-top: 0 !important; margin-bottom: 0 !important; }
-html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(.btn-remove-x,.card-mini-btn):not(.status-bar *):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { width: 32px !important; min-width: 32px !important; }
+html body:is(.page-sheet,.page-portal,.page-player,.page-netarch) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=range]):not(#charHandle):not(.cp-select-search),select,.btn-remove-x):not(.sheet-tab):not(.img-frame):not(.portrait-frame):not(.img-pick):not(.status-bar *):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))) { box-sizing: border-box !important; height: 32px !important; min-height: 32px !important; max-height: 32px !important; padding-top: 0 !important; padding-bottom: 0 !important; margin-top: 0 !important; margin-bottom: 0 !important; }
+html body:is(.page-sheet,.page-portal,.page-player,.page-netarch) :is(.btn-remove-x):not(.status-bar *):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { width: 32px !important; min-width: 32px !important; }
 /* title bars */
-html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(.section-bar,.sub-section-bar) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=range]):not(#charHandle),select,a.bar-btn,.bar-btn,.btn-remove-x,.card-mini-btn):not(.sheet-tab):not(.img-frame):not(.portrait-frame):not(.img-pick):not(.status-bar *):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))) { box-sizing: border-box !important; height: 28px !important; min-height: 28px !important; max-height: 28px !important; }
+html body:is(.page-sheet,.page-portal,.page-player,.page-netarch) :is(.section-bar) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=range]):not(#charHandle),select,.btn-remove-x):not(.sheet-tab):not(.img-frame):not(.portrait-frame):not(.img-pick):not(.status-bar *):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))) { box-sizing: border-box !important; height: 28px !important; min-height: 28px !important; max-height: 28px !important; }
 /* floating HP / Luck island stays compact: number box matches its 20px steppers */
 
 /* ---------- One inner padding and gap: 12px, 8px on phones ---------- */
 :root { --pad: 12px; }
 @media (max-width: 639.98px) { :root { --pad: 8px; } }
-html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(.red-box,.dark-box) > :is(.gap-2,.gap-2\.5,.gap-3,.gap-4) { gap: var(--pad) !important; }
-html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(.red-box,.dark-box) > :is(.space-y-1\.5,.space-y-2,.space-y-3,.space-y-4) > :not([hidden]) ~ :not([hidden]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { margin-top: var(--pad) !important; }
 
 /* card title bars stay on one row; long titles wrap inside their own space */
-@media (max-width: 639.98px) {
-  html body.page-sheet .dark-box > .sub-section-bar:has(button.rounded-sm) { flex-wrap: nowrap; gap: 6px; }
-  html body.page-sheet .dark-box > .sub-section-bar:has(button.rounded-sm) > :first-child { min-width: 0; flex: 1 1 auto; }
-  html body.page-sheet .dark-box > .sub-section-bar:has(button.rounded-sm) > :not(:first-child) { flex: 0 0 auto; }
-}
 html body.page-sheet button[data-dir] { box-sizing: border-box; height: 32px; min-height: 32px; }
 
 /* black bars with several buttons grow to fit them instead of spilling over */
-html body.page-sheet .dark-box > .sub-section-bar:not(:has(button.card-x)):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { height: auto !important; min-height: 40px !important; max-height: none !important; flex-wrap: wrap; row-gap: 4px; padding-top: 4px !important; padding-bottom: 4px !important; }
-html body.page-sheet .dark-box > .sub-section-bar:not(:has(button.rounded-sm)) > div { flex-wrap: wrap; row-gap: 4px; min-width: 0; max-width: 100%; }
 
 /* ---------- Home bars, counts and rows ---------- */
 
-html body:is(.page-home,.page-portal,.page-player) .section-bar .count { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; height: 28px; min-width: 28px; padding-top: 0; padding-bottom: 0; }
+html body:is(.page-portal,.page-player) .section-bar .count { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; height: 28px; min-width: 28px; padding-top: 0; padding-bottom: 0; }
 
 /* Advanced sections of the custom modals are switched off for now.
    Delete this rule to bring them back. */
@@ -899,8 +808,6 @@ html body:is(.page-home,.page-portal,.page-player) .section-bar .count { box-siz
 /* site buttons on red title bars: a darker red on hover, so they don't blend into the bar (utility buttons use hover:bg-netred-ember) */
 
 /* the small title bar X keeps a bigger tap area than it shows */
-body button.rounded-sm.w-4 { position: relative; }
-body button.rounded-sm.w-4::after { content: ""; position: absolute; inset: -6px; }
 
 /* number boxes: equal padding on both sides so the value sits dead centre */
 html body.page-sheet input.f-num:not(#_#_#_#_#_#_#_#_#_#_#_#_):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))) { padding-left: 0 !important; padding-right: 0 !important; }

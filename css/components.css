@@ -142,13 +142,10 @@
   overflow: hidden;
   box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.6);
 }
-.modal-sm .modal-box { max-width: 24rem; }
-.modal-md .modal-box { max-width: 28rem; }
-.modal-lg .modal-box { max-width: 42rem; }
-.modal-xl .modal-box { max-width: 860px; }
+
 .modal-box > .section-bar { flex: none; }
 .modal-box:focus { outline: none; }   /* focused when it opens, for the keyboard */
-.modal-content { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; margin: 0; }   /* a form around body and foot */
+   /* a form around body and foot */
 .modal-body { display: flex; flex: 1 1 auto; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px; font-size: 13px; }
 .modal-body > * { flex: none; }
 .modal-foot { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--cp-line); }
@@ -210,13 +207,9 @@ button.cp-select-btn:hover:not(:focus-visible, :disabled, [aria-expanded="true"]
 
 /* ---------- headers, three levels: red bar = panel, black bar = box inside a panel, red tick = sub-section ---------- */
 .section-bar, .section-bar .section-bar-title { font-size: 16px; }
-.sub-section-bar { min-height: 40px; border-bottom: 0; font-size: 13px; }
- .sub-section-bar > span:not(.sub-section-bar-meta, .section-bar-meta) { font-size: 13px; }
+
 /* a count or status on a black bar is plain text, so only buttons look like buttons */
-.sub-section-bar :is(.sub-section-bar-meta):not(button, .bg-netred-crimson, .hidden) {
-  display: inline-flex; align-items: center; min-height: 0; padding: 0 4px; border: 0; background: none;
-  color: #c8c8c8; font-size: 11px; font-weight: 900; }
+
 .sub-title { padding-left: 6px; border-left: 4px solid var(--cp-red); color: var(--cp-ink); font-size: 11px; font-weight: 900; letter-spacing: 0.08em; line-height: 14px; text-transform: uppercase; }
-.field-label { margin-bottom: 2px; color: var(--cp-ink); font-size: 11px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
 
 .entity-chip .btn-remove-x { color: inherit; }
