@@ -7,7 +7,6 @@
 .bm-size .input { width: 3.6rem; }
 
 /* − value + */
-.stepper { display: flex; align-items: center; gap: 6px; }
 .step-value { flex: 1; min-width: 64px; height: 20px; line-height: 20px; background: var(--fill); font-size: var(--t-label); font-weight: 900; text-align: center; }
 
 .aim-tip { position: fixed; z-index: 70; display: flex; flex-direction: column; gap: var(--s1); padding: var(--s1) 6px; background: var(--bar); color: #fff; font-size: var(--t-label); font-weight: 900; line-height: 1; letter-spacing: 0.05em; text-transform: uppercase; box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35); pointer-events: none; }

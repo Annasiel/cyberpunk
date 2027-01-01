@@ -49,5 +49,10 @@
 .step-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
 .step-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
+/* a number worked out for you: click it to see how */
+.calc { display: inline-flex; align-items: center; justify-content: center; min-height: var(--control); padding: 0 2px; border: 0; border-radius: 0; background: var(--highlight); color: var(--red-text); font: 900 var(--t-head) "Courier New", Courier, monospace; cursor: pointer; }
+.calc:hover { background: var(--red); color: #fff; }
+.calc:focus-visible { outline: 2px solid var(--red); outline-offset: -2px; }
+
 /* goes away when every page is off the old stylesheet */
 @media print { .btn.no-print { display: none; } }

@@ -39,32 +39,37 @@
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/tailwind-utilities.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/components.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/theme.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/base.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/header.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/panels.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/weapons.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/forms.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/mappanels.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/popups.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/detail.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/buttons.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/tags.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/icon-buttons.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/sheet.css" />
   <script>if (window.self !== window.top) document.documentElement.classList.add('in-frame');</script>
 </head>
-<body class="page-sheet min-h-screen">
+<body class="page-sheet">
 
   <!-- Hidden file input for loading saved JSON character files -->
   <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" onchange="handleJsonLoad(event)" />
 
   <!-- Custom Status Notification Banner -->
-  <div id="statusToast" class="fixed bottom-4 right-4 z-50 hidden bg-white border-2 border-netred-crimson px-4 py-2.5 shadow-[4px_4px_0px_rgba(0,0,0,0.5)] text-[13px] font-bold uppercase tracking-wider text-netred-ink">
+  <div id="statusToast" class="toast hidden" role="status" aria-live="polite">
     <span id="statusToastMsg"></span>
   </div>
 
   <!-- Click-to-Open Total Breakdown Popover -->
-  <div id="breakdownPopover" class="breakdown-popover hidden" role="dialog" aria-live="polite">
-    <div class="flex items-center justify-between gap-2 border-b border-netred-border pb-1 mb-1.5">
-      <span id="breakdownPopoverTitle" class="font-black uppercase text-[11px] text-netred-crimson"></span>
-      <button type="button" onclick="closeBreakdownPopover()" class="text-[11px] font-black leading-none px-1 hover:bg-netred-crimson hover:text-white">&times;</button>
+  <div id="breakdownPopover" class="popover hidden" role="dialog" aria-live="polite">
+    <div class="popover-head">
+      <span id="breakdownPopoverTitle" class="label"></span>
+      <button type="button" onclick="closeBreakdownPopover()" class="btn-remove-x" aria-label="Close">&times;</button>
     </div>
-    <ul id="breakdownPopoverList" class="space-y-0.5 text-[11px] font-bold"></ul>
+    <ul id="breakdownPopoverList" class="lines"></ul>
   </div>
 
   <!-- Confirmation Modal for Clear Sheet -->
@@ -320,207 +325,136 @@
   </div>
 
   <!-- Sign in (same card on every page) -->
-  <div id="sbSignInModal" class="cp-auth-overlay" hidden onclick="if (event.target === this) closeSupabaseConfigModal()">
-    <section id="sbSignInCard" class="cp-auth" role="dialog" aria-modal="true" aria-labelledby="sbSignInTitle">
-        <div class="cp-auth-bar"><h2 id="sbSignInTitle">Sign in</h2><button type="button" class="btn btn-black cp-auth-x" onclick="closeSupabaseConfigModal()" aria-label="Close">Close</button></div>
-        <form class="cp-auth-form" onsubmit="event.preventDefault(); signInSupabase();">
-          <div><label class="cp-auth-label" for="sbAuthEmail">Email</label><input class="cp-auth-input" id="sbAuthEmail" type="email" autocomplete="email" /></div>
-          <div><label class="cp-auth-label" for="sbAuthPassword">Password</label><input class="cp-auth-input" id="sbAuthPassword" type="password" autocomplete="current-password" /></div>
-          <p id="sbAuthMsg" class="cp-auth-msg"></p>
-          <div class="cp-auth-actions">
-            <button type="button" id="sbSignUpBtn" class="btn btn-grey" onclick="signUpSupabase()">Create account</button>
-            <button type="submit" id="sbSignInBtn" class="btn btn-red">Sign in</button>
-          </div>
-        </form>
-      </section>
+  <div id="sbSignInModal" class="modal" hidden onclick="if (event.target === this) closeSupabaseConfigModal()">
+    <section id="sbSignInCard" class="panel modal-box signin" role="dialog" aria-modal="true" aria-labelledby="sbSignInTitle">
+      <div class="panel-bar"><h2 id="sbSignInTitle">Sign in</h2><button type="button" class="btn btn-black" onclick="closeSupabaseConfigModal()" aria-label="Close">Close</button></div>
+      <form onsubmit="event.preventDefault(); signInSupabase();">
+        <div class="field"><label class="label" for="sbAuthEmail">Email</label><input class="input" id="sbAuthEmail" type="email" autocomplete="email" /></div>
+        <div class="field"><label class="label" for="sbAuthPassword">Password</label><input class="input" id="sbAuthPassword" type="password" autocomplete="current-password" /></div>
+        <p id="sbAuthMsg" class="msg"></p>
+        <div class="signin-actions">
+          <button type="button" id="sbSignUpBtn" class="btn btn-grey" onclick="signUpSupabase()">Create account</button>
+          <button type="submit" id="sbSignInBtn" class="btn btn-red">Sign in</button>
+        </div>
+      </form>
+    </section>
   </div>
 
-  <!-- Outer Blueprint Container -->
   <div id="gmView" class="gm-view" aria-live="polite"></div>
-  <div class="blueprint-canvas max-w-[1360px] mx-auto p-3.5 sm:p-4 space-y-3.5">
+  <div id="sheetPage" class="page">
     <!-- STATUS BAR + TABS (stay on screen) -->
-    <div id="sheetTopBar" class="sheet-topbar no-print">
+    <header id="sheetTopBar" class="topbar is-sticky no-print">
       <div class="status-bar">
-        <div class="status-id">
-          <span id="statusPortraitWrap" class="status-portrait" hidden><img id="statusPortrait" alt="" hidden /></span>
-          <span class="status-id-text">
-            <span id="statusHandle" class="status-handle">EDGERUNNER</span>
-            <span id="statusRoles" class="status-roles"></span>
-          </span>
+        <div class="status-id has-pic">
+          <span id="statusPortraitWrap" class="status-pic" hidden><img id="statusPortrait" alt="" hidden /></span>
+          <h1 id="statusHandle" class="status-title">EDGERUNNER</h1>
+          <span id="statusRoles" class="status-sub"></span>
         </div>
         <div class="status-stats">
-          <div class="status-tile is-key has-step"><span class="st-label">HP</span><span class="st-val"><button type="button" class="step-btn" onclick="stepCurrentHp(-1)" aria-label="HP down">−</button><input id="statusHp" type="number" min="0" inputmode="numeric" aria-label="Current HP" oninput="updateCurrentHp(this.value)" /><span class="st-max">/<b id="statusMaxHp">0</b></span><button type="button" class="step-btn is-plus" onclick="stepCurrentHp(1)" aria-label="HP up">+</button></span></div>
-          <span id="statusWound" class="tag tag-green status-wound">UNINJURED</span>
-          <span class="status-break" aria-hidden="true"></span>
-          <div class="status-tile is-key has-step"><span class="st-label">LUCK</span><span class="st-val"><button type="button" class="step-btn" onclick="stepCurrentLuck(-1)" aria-label="Luck down">−</button><input id="statusLuck" type="number" min="0" inputmode="numeric" aria-label="Current Luck" oninput="updateCurrentLuck(this.value)" /><span class="st-max">/<b id="statusMaxLuck">0</b></span><button type="button" class="step-btn is-plus" onclick="stepCurrentLuck(1)" aria-label="Luck up">+</button></span></div>
-          <span id="statusAcpaTile" class="status-tile is-key is-off" title="ACPA HP / SP"><span class="st-label">ACPA</span><span class="st-val"><b id="statusAcpaHp">0</b><span class="st-max">/<b id="statusAcpaMax">0</b></span></span></span>
-          <span class="status-tile"><span class="st-label">HUM</span><span class="st-val"><b id="statusHum">0</b></span></span>
-          <span class="status-tile"><span class="st-label">INIT</span><span class="st-val"><b id="statusInit">0</b></span></span>
+          <div class="status-tile is-key has-step"><span>HP</span><div><button type="button" class="step-btn" onclick="stepCurrentHp(-1)" aria-label="HP down">−</button><input id="statusHp" type="number" min="0" inputmode="numeric" aria-label="Current HP" oninput="updateCurrentHp(this.value)" /><small>/<b id="statusMaxHp">0</b></small><button type="button" class="step-btn is-plus" onclick="stepCurrentHp(1)" aria-label="HP up">+</button></div></div>
+          <span id="statusWound" class="tag tag-green">UNINJURED</span>
+          <div class="status-tile is-key has-step"><span>LUCK</span><div><button type="button" class="step-btn" onclick="stepCurrentLuck(-1)" aria-label="Luck down">−</button><input id="statusLuck" type="number" min="0" inputmode="numeric" aria-label="Current Luck" oninput="updateCurrentLuck(this.value)" /><small>/<b id="statusMaxLuck">0</b></small><button type="button" class="step-btn is-plus" onclick="stepCurrentLuck(1)" aria-label="Luck up">+</button></div></div>
+          <div id="statusAcpaTile" class="status-tile is-key" title="ACPA HP / SP" hidden><span>ACPA</span><div><b id="statusAcpaHp">0</b><small>/<b id="statusAcpaMax">0</b></small></div></div>
+          <div class="status-tile"><span>HUM</span><div><b id="statusHum">0</b></div></div>
+          <div class="status-tile"><span>INIT</span><div><b id="statusInit">0</b></div></div>
         </div>
       </div>
-      <nav class="sheet-tabs-desktop" role="tablist" aria-label="Sheet sections">
-          <a class="sheet-tab home-tab" href="https://annasiel.github.io/cyberpunk/" title="All your tools, characters and campaigns"><span class="tab-label">&lsaquo; HOME</span></a>
-          <button type="button" class="sheet-tab" data-tab="character" role="tab" aria-selected="false" onclick="showSheetTab('character')"><span class="tab-label">CHARACTER</span></button>
-          <button type="button" class="sheet-tab" data-tab="combat" role="tab" aria-selected="false" onclick="showSheetTab('combat')"><span class="tab-label">COMBAT</span></button>
-          <button type="button" class="sheet-tab" data-tab="cyberware" role="tab" aria-selected="false" onclick="showSheetTab('cyberware')"><span class="tab-label">CYBERWARE</span></button>
-          <button type="button" class="sheet-tab" data-tab="gear" role="tab" aria-selected="false" onclick="showSheetTab('gear')"><span class="tab-label">GEAR</span></button>
-          <button type="button" class="sheet-tab" data-tab="role" role="tab" aria-selected="false" onclick="showSheetTab('role')" hidden><span class="tab-label">ROLE</span></button>
-          <button type="button" class="sheet-tab" data-tab="notes" role="tab" aria-selected="false" onclick="showSheetTab('notes')"><span class="tab-label">NOTES</span></button>
-          <button type="button" class="sheet-tab" data-tab="archives" role="tab" aria-selected="false" onclick="showSheetTab('archives')"><span class="tab-label">ARCHIVES</span></button>
-          <div class="tab-actions">
-            <button type="button" id="themeToggle" class="sheet-tab tab-action theme-toggle" onclick="toggleTheme()" aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="tt-icon" aria-hidden="true">☾</span></button>
-            <button type="button" class="sheet-tab tab-action" onclick="openSheetSettings()" title="Cloud saves, GM link, campaigns and clearing the sheet">SETTINGS</button>
-            <button type="button" id="sbAccountBtn" class="sheet-tab tab-action" onclick="sheetAccountTab()">SIGN IN</button>
-          </div>
+      <nav class="nav" aria-label="Character sheet">
+        <a class="nav-btn nav-home" href="https://annasiel.github.io/cyberpunk/" title="All your tools, characters and campaigns">&lsaquo; Home</a>
+        <div class="nav-views" role="tablist" aria-label="Sheet sections">
+          <button type="button" class="nav-btn" data-tab="character" role="tab" aria-selected="false" aria-label="Character" onclick="showSheetTab('character')"><span class="tab-long">Character</span><span class="tab-short">Char</span></button>
+          <button type="button" class="nav-btn" data-tab="combat" role="tab" aria-selected="false" aria-label="Combat" onclick="showSheetTab('combat')"><span class="tab-long">Combat</span><span class="tab-short">Combat</span></button>
+          <button type="button" class="nav-btn" data-tab="cyberware" role="tab" aria-selected="false" aria-label="Cyberware" onclick="showSheetTab('cyberware')"><span class="tab-long">Cyberware</span><span class="tab-short">Cyber</span></button>
+          <button type="button" class="nav-btn" data-tab="gear" role="tab" aria-selected="false" aria-label="Gear" onclick="showSheetTab('gear')"><span class="tab-long">Gear</span><span class="tab-short">Gear</span></button>
+          <button type="button" class="nav-btn" data-tab="role" role="tab" aria-selected="false" aria-label="Role" onclick="showSheetTab('role')" hidden><span class="tab-long">Role</span><span class="tab-short">Role</span></button>
+          <button type="button" class="nav-btn" data-tab="notes" role="tab" aria-selected="false" aria-label="Notes" onclick="showSheetTab('notes')"><span class="tab-long">Notes</span><span class="tab-short">Notes</span></button>
+          <button type="button" class="nav-btn" data-tab="archives" role="tab" aria-selected="false" aria-label="Archives" onclick="showSheetTab('archives')"><span class="tab-long">Archives</span><span class="tab-short">Archive</span></button>
+        </div>
+        <div class="nav-actions">
+          <button type="button" id="themeToggle" class="nav-btn theme-toggle" onclick="toggleTheme()" aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="nav-icon" aria-hidden="true">☾</span></button>
+          <button type="button" class="nav-btn" onclick="openSheetSettings()" title="Cloud saves, GM link, campaigns and clearing the sheet">Settings</button>
+          <button type="button" id="sbAccountBtn" class="nav-btn" onclick="sheetAccountTab()">SIGN IN</button>
+        </div>
       </nav>
-    </div>
+    </header>
 
     <!-- TAB: CHARACTER -->
-    <div class="tab-panel space-y-3.5" data-tab-panel="character" role="tabpanel">
+    <div class="tab-panel" data-tab-panel="character" role="tabpanel">
     <!-- PROFILE -->
-    <section class="red-box">
-      <div class="section-bar">
-        <div class="section-bar-title">
-          <span>PROFILE</span>
-        </div>
-        <div class="section-bar-meta">
-          <button type="button" onclick="addRoleSlot()" class="btn btn-black no-print">+ ROLE</button>
-        </div>
+    <section class="panel">
+      <div class="panel-bar">
+        <h2 class="panel-title">PROFILE</h2>
+        <button type="button" onclick="addRoleSlot()" class="btn btn-black no-print">+ ROLE</button>
       </div>
-      <div class="p-3 space-y-2 text-[13px]">
-        <div class="prof-grid">
-        <div class="prof-id">
-          <div class="portrait-wrap">
-            <button type="button" id="portraitFrame" class="portrait-frame" onclick="pickPortraitFile()" aria-label="Add portrait" title="Add or change portrait">
-              <img alt="Character portrait" hidden />
-              <span class="portrait-empty" aria-hidden="true"><b>+</b>PHOTO</span>
-            </button>
-            <button type="button" id="portraitRemove" class="card-x portrait-remove no-print" onclick="removePortrait()" aria-label="Remove portrait" title="Remove portrait" hidden>×</button>
+      <div class="panel-body profile">
+        <div class="profile-id">
+          <div class="img-pick">
+            <button type="button" id="portraitFrame" class="img-frame" onclick="pickPortraitFile()" aria-label="Add portrait" title="Add or change portrait"><img alt="Character portrait" hidden /><span aria-hidden="true">+ PICTURE</span></button>
+            <button type="button" id="portraitRemove" class="card-x img-remove no-print" onclick="removePortrait()" aria-label="Remove portrait" title="Remove portrait" hidden>×</button>
           </div>
-          <div class="prof-handle">
-          <label for="charHandle" class="block text-[11px] font-black uppercase tracking-wider text-netred-ink mb-0.5">HANDLE</label>
-          <input
-            id="charHandle"
-            type="text"
-            placeholder="Enter Handle..."
-            oninput="updateIdentityField('handle', this.value)"
-            class="w-full text-xl sm:text-2xl font-black uppercase tracking-tight text-netred-ink bg-transparent border-b-[2px] border-netred-border focus:border-netred-crimson py-0.5"
-          />
+          <label class="field">
+            <span class="label">Handle</span>
+            <input id="charHandle" type="text" placeholder="Handle" oninput="updateIdentityField('handle', this.value)" class="input" />
+          </label>
+        </div>
+        <div class="profile-roles">
+          <div id="rolesList" class="stack"></div>
+          <div class="profile-money">
+            <label class="field-inline"><span class="label">IP</span><input id="charIp" type="number" min="0" value="0" oninput="updateIdentityField('ip', this.value)" class="input num is-long" /></label>
+            <label class="field-inline"><span class="label">Eurodollars (eb)</span><input id="charEb" type="number" min="0" value="0" oninput="updateIdentityField('eb', this.value)" class="input num is-long" /></label>
           </div>
-        </div>
-        <div class="prof-roles">
-        <div id="rolesList" class="space-y-1.5"></div>
-              <div class="prof-money flex flex-wrap items-center justify-end gap-2 pt-2">
-                <div class="flex flex-wrap items-center gap-3">
-                  <label class="flex items-center gap-1 text-[11px] font-black uppercase">
-                    <span>IP:</span>
-                    <input id="charIp" type="number" min="0" value="0" oninput="updateIdentityField('ip', this.value)" class="red-input w-16 text-center py-0.5 px-1 font-bold" />
-                  </label>
-                  <label class="flex items-center gap-1 text-[11px] font-black uppercase">
-                    <span>EURODOLLARS (eb):</span>
-                    <input id="charEb" type="number" min="0" value="0" oninput="updateIdentityField('eb', this.value)" class="red-input w-24 text-right py-0.5 px-1 font-bold" />
-                  </label>
-                </div>
-              </div>
-        </div>
         </div>
       </div>
     </section>
 
     <!-- ATTRIBUTES -->
-    <section class="red-box">
-      <div class="section-bar">
-        <div class="section-bar-title">
-          <span>ATTRIBUTES</span>
-        </div>
-        <div class="section-bar-meta">
-          <span class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">
-            TOTAL ATTRIBUTE PTS: <span id="totalAttributePtsDisplay" class="text-netred-blush">0</span>
-          </span>
-        </div>
+    <section class="panel">
+      <div class="panel-bar">
+        <h2 class="panel-title">ATTRIBUTES</h2>
+        <span class="panel-count">TOTAL ATTRIBUTE PTS: <span id="totalAttributePtsDisplay">0</span></span>
       </div>
-      <div class="p-3 space-y-3">
-        <div id="statsGrid" class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-2"></div>
-
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-1">
-          <div class="md:col-span-5 dark-box p-2.5 grid grid-cols-2 sm:grid-cols-4 gap-2 items-end text-center">
-            <div class="flex flex-col justify-between h-full">
-              <div class="text-[11px] font-bold uppercase text-netred-muted leading-tight">CURRENT HP</div>
-              <input id="currentHp" type="number" min="0" value="0" oninput="updateCurrentHp(this.value)" class="red-input w-full h-[36px] text-center font-black text-[16px] mt-1.5 text-netred-crimson dark:text-netred-ink" />
-            </div>
-            <div class="flex flex-col justify-between h-full">
-              <div class="text-[11px] font-bold uppercase text-netred-muted leading-tight">MAX HP</div>
-              <div id="maxHpDisplay" class="bg-white h-[36px] flex items-center justify-center text-[16px] font-black mt-1.5">0</div>
-            </div>
-            <div class="flex flex-col justify-between h-full">
-              <div class="text-[11px] font-bold uppercase text-netred-muted leading-tight">SERIOUSLY WOUNDED</div>
-              <div id="seriouslyWoundedDisplay" class="bg-white h-[36px] flex items-center justify-center text-[16px] font-black mt-1.5">0</div>
-            </div>
-            <div class="flex flex-col justify-between h-full">
-              <div class="text-[11px] font-bold uppercase text-netred-muted leading-tight">DEATH SAVE</div>
-              <div id="deathSaveDisplay" class="bg-white h-[36px] flex items-center justify-center text-[16px] font-black mt-1.5">0</div>
-            </div>
+      <div class="panel-body stack">
+        <div id="statsGrid" class="attributes"></div>
+        <div class="vital-boxes">
+          <div class="subpanel vitals">
+              <div class="vital"><span>Current HP</span><input id="currentHp" type="number" min="0" value="0" oninput="updateCurrentHp(this.value)" class="input num" aria-label="Current HP" /></div>
+              <div class="vital"><span>Max HP</span><b id="maxHpDisplay">0</b></div>
+              <div class="vital"><span>Seriously wounded</span><b id="seriouslyWoundedDisplay">0</b></div>
+              <div class="vital"><span>Death save</span><b id="deathSaveDisplay">0</b></div>
           </div>
-
-          <div class="md:col-span-5 dark-box p-2.5 grid grid-cols-2 sm:grid-cols-4 gap-2 items-end text-center">
-            <div class="flex flex-col justify-between h-full">
-              <div class="text-[11px] font-bold uppercase text-netred-muted leading-tight">CURRENT HUM</div>
-              <div id="currentHumDisplay" class="bg-white h-[36px] flex items-center justify-center text-[16px] font-black mt-1.5 text-netred-crimson">0</div>
-            </div>
-            <div class="flex flex-col justify-between h-full">
-              <div class="text-[11px] font-bold uppercase text-netred-muted leading-tight">MAX HUM</div>
-              <div id="maxHumDisplay" class="bg-white h-[36px] flex items-center justify-center text-[16px] font-black mt-1.5">0</div>
-            </div>
-            <div class="flex flex-col justify-between h-full">
-              <div class="text-[11px] font-bold uppercase text-netred-muted leading-tight">TOTAL HL</div>
-              <div id="totalHlDisplay" class="bg-white h-[36px] flex items-center justify-center text-[16px] font-black mt-1.5">0</div>
-            </div>
-            <div class="flex flex-col justify-between h-full">
-              <div class="text-[11px] font-bold uppercase text-netred-muted leading-tight">TRAUMA / THERAPY</div>
-              <input id="manualHlOffset" type="number" value="0" oninput="updateManualHl(this.value)" class="field-input w-full h-[36px] text-center font-black text-[16px] mt-1.5" title="Additional Humanity Loss or Therapy Adjustment" />
-            </div>
+          <div class="subpanel vitals">
+              <div class="vital"><span>Current HUM</span><b id="currentHumDisplay">0</b></div>
+              <div class="vital"><span>Max HUM</span><b id="maxHumDisplay">0</b></div>
+              <div class="vital"><span>Total HL</span><b id="totalHlDisplay">0</b></div>
+              <div class="vital"><span>Trauma / therapy</span><input id="manualHlOffset" type="number" value="0" oninput="updateManualHl(this.value)" class="input num" aria-label="Trauma or therapy" title="Additional Humanity Loss or Therapy Adjustment" /></div>
           </div>
-
-          <div class="md:col-span-2 dark-box p-2.5 flex flex-col justify-between items-center text-center">
-            <div class="text-[11px] font-bold uppercase text-netred-muted leading-tight">INITIATIVE</div>
-            <button type="button" id="initiativeDisplay" class="bg-white w-full h-[36px] flex items-center justify-center text-[16px] font-black mt-1.5 text-netred-crimson cursor-pointer hover:bg-netred-tint" title="Click to view Initiative breakdown">0</button>
+          <div class="subpanel vitals">
+              <div class="vital"><span>Initiative</span><button type="button" id="initiativeDisplay" class="calc" title="Click to view Initiative breakdown">0</button></div>
           </div>
         </div>
-
-        <div class="border-[1.5px] border-netred-border bg-netred-subpanel px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-          <div class="flex flex-wrap items-center gap-4 font-black uppercase">
-            <span>WOUND PENALTY: <strong id="summaryWoundPen" class="text-netred-crimson">0</strong></span>
-            <span>ARMOR PENALTY: <strong id="summaryArmorPen" class="text-netred-crimson">0</strong></span>
-          </div>
-          <span id="woundBanner" class="tag tag-green">
-            UNINJURED
-          </span>
+        <div class="subpanel penalties">
+          <span>Wound penalty: <b id="summaryWoundPen">0</b></span>
+          <span>Armor penalty: <b id="summaryArmorPen">0</b></span>
+          <span id="woundBanner" class="tag tag-green">UNINJURED</span>
         </div>
       </div>
     </section>
 
     <!-- SKILLS SECTION -->
-    <section class="red-box">
-      <div class="section-bar">
-        <div class="section-bar-title">
-          <span>SKILLS</span>
-        </div>
-        <div class="section-bar-meta">
-          <button type="button" onclick="skillModal.open()" class="btn btn-black no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
-          <span class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">
-            TOTAL SKILL PTS: <span id="totalSkillPtsDisplay" class="text-netred-blush">0</span>
-          </span>
+    <section class="panel">
+      <div class="panel-bar">
+        <h2 class="panel-title">SKILLS</h2>
+        <div class="panel-actions">
+          <button type="button" onclick="skillModal.open()" class="btn btn-black no-print">+ CUSTOM</button>
+          <span class="panel-count">TOTAL SKILL PTS: <span id="totalSkillPtsDisplay">0</span></span>
         </div>
       </div>
-
-      <div class="p-3 bg-white">
-        <div id="skillsContainer" class="skills-masonry"></div>
-      </div>
+      <div id="skillsContainer" class="panel-body skills"></div>
     </section>
     </div>
 
     <!-- TAB: COMBAT -->
-    <div class="tab-panel space-y-3.5" data-tab-panel="combat" role="tabpanel">
+    <div class="tab-panel" data-tab-panel="combat" role="tabpanel">
       <!-- ACTIVE DRUGS (only while something is on) -->
       <section class="red-box hidden" id="combatDrugsSection">
         <div class="section-bar">
@@ -654,7 +588,7 @@
     </div>
 
     <!-- TAB: CYBERWARE -->
-    <div class="tab-panel space-y-3.5" data-tab-panel="cyberware" role="tabpanel">
+    <div class="tab-panel" data-tab-panel="cyberware" role="tabpanel">
       <section class="red-box" id="cyberwareSection">
         <div class="section-bar">
           <div class="section-bar-title">
@@ -827,7 +761,7 @@
     </div>
 
     <!-- TAB: GEAR -->
-    <div class="tab-panel space-y-3.5" data-tab-panel="gear" role="tabpanel">
+    <div class="tab-panel" data-tab-panel="gear" role="tabpanel">
       <!-- GEAR PANEL -->
       <section class="red-box flex flex-col">
         <div class="section-bar">
@@ -934,7 +868,7 @@
     </div>
 
     <!-- TAB: ROLE (Netrunner / Exec / Nomad) -->
-    <div class="tab-panel space-y-3.5" data-tab-panel="role" role="tabpanel">
+    <div class="tab-panel" data-tab-panel="role" role="tabpanel">
       <!-- DYNAMIC NETRUNNER SECTION -->
       <section class="red-box hidden" id="netrunnerSection">
         <div class="section-bar">
@@ -1016,7 +950,7 @@
     </div>
 
     <!-- TAB: NOTES -->
-    <div class="tab-panel space-y-3.5" data-tab-panel="notes" role="tabpanel">
+    <div class="tab-panel" data-tab-panel="notes" role="tabpanel">
       <section class="red-box" id="lifepathSection">
         <div class="section-bar">
           <div class="section-bar-title">
@@ -1100,7 +1034,7 @@
     </div>
 
     <!-- TAB: ARCHIVES (eddie, IP and downtime ledgers) -->
-    <div class="tab-panel space-y-3.5" data-tab-panel="archives" role="tabpanel">
+    <div class="tab-panel" data-tab-panel="archives" role="tabpanel">
       <section class="red-box" id="ledgerSection">
         <div class="section-bar">
           <div class="section-bar-title">
@@ -1161,15 +1095,6 @@
   </div>
 
   <!-- PHONE TAB BAR -->
-  <nav id="sheetTabsMobile" class="sheet-tabs-mobile no-print" role="tablist" aria-label="Sheet sections">
-    <button type="button" class="sheet-tab" data-tab="character" role="tab" aria-selected="false" aria-label="Character" onclick="showSheetTab('character')"><span class="tab-label">CHAR</span></button>
-    <button type="button" class="sheet-tab" data-tab="combat" role="tab" aria-selected="false" aria-label="Combat" onclick="showSheetTab('combat')"><span class="tab-label">COMBAT</span></button>
-    <button type="button" class="sheet-tab" data-tab="cyberware" role="tab" aria-selected="false" aria-label="Cyberware" onclick="showSheetTab('cyberware')"><span class="tab-label">CYBER</span></button>
-    <button type="button" class="sheet-tab" data-tab="gear" role="tab" aria-selected="false" aria-label="Gear" onclick="showSheetTab('gear')"><span class="tab-label">GEAR</span></button>
-    <button type="button" class="sheet-tab" data-tab="role" role="tab" aria-selected="false" onclick="showSheetTab('role')" hidden><span class="tab-label">ROLE</span></button>
-    <button type="button" class="sheet-tab" data-tab="notes" role="tab" aria-selected="false" aria-label="Notes" onclick="showSheetTab('notes')"><span class="tab-label">NOTES</span></button>
-    <button type="button" class="sheet-tab" data-tab="archives" role="tab" aria-selected="false" aria-label="Archives" onclick="showSheetTab('archives')"><span class="tab-label">ARCHIVE</span></button>
-  </nav>
 
   <script>
     // firing modes, melee kinds and Half SP: shared with the GM Portal's Library (weapons.js)
@@ -2107,17 +2032,14 @@
       listEl.innerHTML = '';
       (lines || []).forEach(line => {
         const li = document.createElement('li');
-        li.className = 'flex items-center justify-between gap-3 border-b border-gray-300 last:border-b-0 py-0.5';
+        li.className = 'line';
         const colonIdx = line.indexOf(':');
         if (colonIdx !== -1) {
-          const labelSpan = document.createElement('span');
-          labelSpan.className = 'text-netred-ink';
-          labelSpan.textContent = line.slice(0, colonIdx).trim();
-          const valSpan = document.createElement('span');
-          valSpan.className = 'text-netred-crimson font-black whitespace-nowrap';
-          valSpan.textContent = line.slice(colonIdx + 1).trim();
-          li.appendChild(labelSpan);
-          li.appendChild(valSpan);
+          const label = document.createElement('span');
+          label.textContent = line.slice(0, colonIdx).trim();
+          const value = document.createElement('b');
+          value.textContent = line.slice(colonIdx + 1).trim();
+          li.append(label, value);
         } else {
           li.textContent = line;
         }
@@ -3918,39 +3840,36 @@
       // header: the sheet's own top bar (name, roles and the vitals as its status tiles), read-only
       const wound = gmText('statusWound') || 'UNINJURED';
       const armorLoc = loc => { const a = state.armor?.[loc] || {}; return Number(a.maxSp) ? `${Number(a.currSp) || 0}/${Number(a.maxSp)}` : '—'; };
-      const tile = (label, value, cls = '', attrs = '') => `<span class="status-tile ${cls}"${attrs}><span class="st-label">${label}</span><span class="st-val">${value}</span></span>`;
+      const tile = (label, value, cls = '', attrs = '') => `<div class="status-tile ${cls}"${attrs}><span>${label}</span><div>${value}</div></div>`;
       const curHp = Number(state.currentHp) || 0, maxHp = Number(d.maxHp) || 0;
       const dark = document.documentElement.classList.contains('theme-dark');
       const head = `
-        <div class="sheet-topbar">
+        <header class="topbar is-sticky">
           <div class="status-bar">
-            <div class="status-id">
-              ${portrait ? `<span class="status-portrait"><img src="${portrait}" alt="" /></span>` : ''}
-              <span class="status-id-text">
-                <span class="status-handle">${esc((id.handle || '').trim() || 'Unnamed edgerunner')}</span>
-                <span class="status-roles">${roles.length ? roles.map(r => `${esc(r.role.toUpperCase())} ${Number(r.rank) || 0}`).join(' · ') : 'NO ROLE'}</span>
-              </span>
+            <div class="status-id has-pic">
+              ${portrait ? `<span class="status-pic"><img src="${portrait}" alt="" /></span>` : ''}
+              <h1 class="status-title">${esc((id.handle || '').trim() || 'Unnamed edgerunner')}</h1>
+              <span class="status-sub">${roles.length ? roles.map(r => `${esc(r.role.toUpperCase())} ${Number(r.rank) || 0}`).join(' · ') : 'NO ROLE'}</span>
             </div>
             <div class="status-stats">
-              ${tile('HP', `<b>${curHp}</b><span class="st-max">/<b>${maxHp}</b></span>`, 'is-key')}
-              <span class="tag ${wound === 'UNINJURED' ? 'tag-green' : 'tag-red'} status-wound ${curHp <= 0 ? 'is-bad' : ''}">${esc(wound)}</span>
-              <span class="status-break" aria-hidden="true"></span>
-              ${tile('LUCK', `<b>${Number(state.currentLuck) || 0}</b><span class="st-max">/<b>${Number(state.stats?.LUCK) || 0}</b></span>`, 'is-key')}
-              ${tile('HUM', `<b>${esc(gmText('currentHumDisplay') || '0')}</b><span class="st-max">/<b>${esc(gmText('maxHumDisplay') || '0')}</b></span>`)}
+              ${tile('HP', `<b>${curHp}</b><small>/<b>${maxHp}</b></small>`, 'is-key')}
+              <span class="tag ${wound === 'UNINJURED' ? 'tag-green' : 'tag-red'}">${esc(wound)}</span>
+              ${tile('LUCK', `<b>${Number(state.currentLuck) || 0}</b><small>/<b>${Number(state.stats?.LUCK) || 0}</b></small>`, 'is-key')}
+              ${tile('HUM', `<b>${esc(gmText('currentHumDisplay') || '0')}</b><small>/<b>${esc(gmText('maxHumDisplay') || '0')}</b></small>`)}
               ${tile('INIT', `<b>${esc(gmText('statusInit') || '0')}</b>`, '', gmBreakdownAttrs('initiativeDisplay'))}
               ${tile('DEATH SAVE', `<b>${esc(d.deathSave != null ? deathSaveText(d) : (gmText('deathSaveDisplay') ?? ''))}</b>`)}
-              ${tile('ARMOR', `<b>${armorLoc('head')}</b><span class="st-max">&nbsp;H&nbsp;</span><b>${armorLoc('body')}</b><span class="st-max">&nbsp;B</span>${Number(state.armor?.shield?.maxSp) ? `<span class="st-max">&nbsp;</span><b>${armorLoc('shield')}</b><span class="st-max">&nbsp;SH</span>` : ''}`)}
+              ${tile('ARMOR', `<b>${armorLoc('head')}</b><small>&nbsp;H&nbsp;</small><b>${armorLoc('body')}</b><small>&nbsp;B</small>${Number(state.armor?.shield?.maxSp) ? `<small>&nbsp;</small><b>${armorLoc('shield')}</b><small>&nbsp;SH</small>` : ''}`)}
             </div>
           </div>
-          <nav class="sheet-tabs-desktop" role="tablist" aria-label="GM view">
-            <a class="sheet-tab home-tab" href="https://annasiel.github.io/cyberpunk/" title="All your tools, characters and campaigns"><span class="tab-label">&lsaquo; HOME</span></a>
-            <span class="sheet-tab flex-none px-6" role="tab" aria-selected="true"><span class="tab-label">GM VIEW · READ-ONLY</span></span>
-            <div class="tab-actions">
+          <nav class="nav" aria-label="GM view">
+            <a class="nav-btn nav-home" href="https://annasiel.github.io/cyberpunk/" title="All your tools, characters and campaigns">&lsaquo; Home</a>
+            <span class="nav-btn nav-grow" aria-selected="true">GM view · read-only</span>
+            <div class="nav-actions">
               <span id="gmLive" class="gm-live"><i></i><span class="gm-live-text"></span></span>
-              <button type="button" class="sheet-tab tab-action theme-toggle" onclick="toggleTheme(); renderGmView()" aria-pressed="${dark}" aria-label="${dark ? 'Switch to light mode' : 'Switch to dark mode'}" title="${dark ? 'Switch to light mode' : 'Switch to dark mode'}"><span class="tt-icon" aria-hidden="true">${dark ? '☀' : '☾'}</span></button>
+              <button type="button" class="nav-btn theme-toggle" onclick="toggleTheme(); renderGmView()" aria-pressed="${dark}" aria-label="${dark ? 'Switch to light mode' : 'Switch to dark mode'}" title="${dark ? 'Switch to light mode' : 'Switch to dark mode'}"><span class="nav-icon" aria-hidden="true">${dark ? '☀' : '☾'}</span></button>
             </div>
           </nav>
-        </div>`;
+        </header>`;
       const vitals = '';
 
       const cards = [];
@@ -4821,7 +4740,7 @@
       const dark = document.documentElement.classList.contains('theme-dark');
       const btn = document.getElementById('themeToggle');
       if (!btn) return;
-      const icon = btn.querySelector('.tt-icon');
+      const icon = btn.querySelector('.nav-icon');
       if (icon) icon.textContent = dark ? '☀' : '☾';
       btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
       btn.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
@@ -4875,14 +4794,11 @@
       const present = getRoleTabRoles();
       const label = present.length === 1 ? present[0].toUpperCase() : 'ROLES';
       const shortLabel = { NETRUNNER: 'NET' }[label] || label;   // the phone tab bar uses short labels
-      document.querySelectorAll('.sheet-tab[data-tab="role"]').forEach(btn => {
-        btn.hidden = present.length === 0;
-        const isMobile = Boolean(btn.closest('#sheetTabsMobile'));
-        const lbl = btn.querySelector('.tab-label');
-        const text = isMobile ? shortLabel : label;
-        if (lbl) lbl.textContent = text; else btn.textContent = text;
-        if (isMobile) btn.setAttribute('aria-label', label.charAt(0) + label.slice(1).toLowerCase());
-      });
+      const tab = document.querySelector('.nav-btn[data-tab="role"]');
+      tab.hidden = present.length === 0;
+      tab.querySelector('.tab-long').textContent = label;
+      tab.querySelector('.tab-short').textContent = shortLabel;
+      tab.setAttribute('aria-label', label.charAt(0) + label.slice(1).toLowerCase());
       if (!present.length && activeSheetTab === 'role') showSheetTab('character');
     }
 
@@ -4892,7 +4808,7 @@
       const changed = tab !== activeSheetTab;
       activeSheetTab = tab;
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.dataset.tabPanel === tab));
-      document.querySelectorAll('.sheet-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+      document.querySelectorAll('.nav-btn[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
       try { localStorage.setItem(SHEET_TAB_KEY, tab); } catch (e) { /* storage unavailable */ }
       if (opts.updateHash !== false && location.hash !== `#${tab}`) {
         try { history.replaceState(null, '', `#${tab}`); } catch (e) { /* sandboxed: hash stays */ }
@@ -4938,7 +4854,7 @@
       const acpaB = getAcpaBuild(getPilotedAcpa());
       const showAcpa = Boolean(acpaB);
       if (acpaTile) {
-        acpaTile.classList.toggle('is-off', !showAcpa);
+        acpaTile.hidden = !showAcpa;
         if (showAcpa) {
           setTxt('statusAcpaHp', String(acpaB.curHp));
           setTxt('statusAcpaMax', String(acpaB.hp));
@@ -4950,7 +4866,6 @@
       const wEl = document.getElementById('statusWound');
       if (wEl) {
         wEl.textContent = wound;
-        wEl.classList.toggle('is-bad', /SERIOUSLY|MORTALLY/.test(wound));
         wEl.classList.toggle('tag-green', wound === 'UNINJURED');
         wEl.classList.toggle('tag-red', wound !== 'UNINJURED');
       }
@@ -5881,7 +5796,7 @@
         const specWrap = document.getElementById(`skillMakerSpecs_${sk.id}`);
         if (specWrap) {
           const showSpecs = makerRank > 0 && TECH_MAKER_APPLICABLE_SKILLS.has(sk.id);
-          specWrap.classList.toggle('hidden', !showSpecs);
+          specWrap.hidden = !showSpecs;
           if (showSpecs) {
             const baseWithoutField = statVal + effLvl + cwBonus + drugBonus + motoBonus + d.woundPenalty;
             const upgEl = document.getElementById(`skillSpecUpg_${sk.id}`);
@@ -7408,11 +7323,14 @@
 
       list.innerHTML = '';
       roles.forEach((slot, idx) => {
+        const box = document.createElement('div');
+        box.className = 'subpanel';
         const row = document.createElement('div');
-        row.className = 'role-slot-row flex flex-wrap sm:flex-nowrap items-center gap-1.5';
+        row.className = 'subpanel-bar is-picker';
 
         const sel = document.createElement('select');
-        sel.className = 'field-input w-full sm:flex-1 sm:min-w-[130px] py-1 text-[13px] font-bold';
+        sel.className = 'input';
+        sel.setAttribute('aria-label', 'Role');
         const emptyOpt = document.createElement('option');
         emptyOpt.value = '';
         emptyOpt.textContent = '— Select Role —';
@@ -7428,14 +7346,14 @@
         sel.onchange = () => updateRoleSlot(idx, 'role', sel.value);
 
         const rankWrap = document.createElement('label');
-        rankWrap.className = 'flex items-center gap-1 text-[11px] font-black uppercase shrink-0 ml-auto sm:ml-0';
-        rankWrap.innerHTML = `<span>RANK:</span>`;
+        rankWrap.className = 'field-inline';
+        rankWrap.innerHTML = '<span class="label">Rank</span>';
         const rankInp = document.createElement('input');
         rankInp.type = 'number';
         rankInp.min = '0';
         rankInp.max = '10';
         rankInp.value = String(Number(slot.rank) || 0);
-        rankInp.className = 'red-input w-12 text-center py-0.5 px-1 font-bold';
+        rankInp.className = 'input num';
         // Commit when the field is left or Enter is pressed, so it can be cleared and retyped (e.g. "10").
         rankInp.onchange = () => {
           if (rankInp.value.trim() === '') { rankInp.value = String(Number(slot.rank) || 0); return; }
@@ -7444,7 +7362,13 @@
         rankInp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); rankInp.blur(); } };
         rankWrap.appendChild(rankInp);
 
+        const roleRank = Number(slot.rank) || 0;
+        // a role with points to spend shows them under its first, highest slot
+        const spec = Object.values(SPEC_GROUPS).find(g => g.role === slot.role);
+        const showSpec = spec && roleRank > 0 && idx === roles.findIndex(r => r.role === slot.role && (Number(r.rank) || 0) === getHighestRoleRank(slot.role));
+
         row.appendChild(sel);
+        if (showSpec) row.insertAdjacentHTML('beforeend', specialtyPointsHtml(spec, roleRank));
         row.appendChild(rankWrap);
 
         if (roles.length > 1) {
@@ -7456,111 +7380,10 @@
           row.appendChild(rmBtn);
         }
 
-        list.appendChild(row);
+        box.appendChild(row);
+        if (showSpec) box.insertAdjacentHTML('beforeend', specialtiesHtml(spec, roleRank));
+        list.appendChild(box);
         enhanceSelect(sel);
-
-        const roleRank = Number(slot.rank) || 0;
-        if (slot.role === 'Solo' && roleRank > 0 && slot.role === roles.find(r => r.role === 'Solo' && (Number(r.rank) || 0) === getHighestRoleRank('Solo'))?.role && idx === roles.findIndex(r => r.role === 'Solo' && (Number(r.rank) || 0) === getHighestRoleRank('Solo'))) {
-          const soloRank = getHighestRoleRank('Solo');
-          const ca = state.identity.soloCombatAwareness || {};
-          const used = (ca.threatDetection || 0) + (ca.precisionAttack || 0) + (ca.initiativeReaction || 0) +
-                       (ca.spotWeakness || 0) + (ca.damageDeflection || 0) + (ca.fumbleRecovery || 0);
-          const soloBox = document.createElement('div');
-          soloBox.className = 'mt-1 space-y-1.5 text-[11px]';
-          soloBox.innerHTML = `
-            <div class="flex items-center justify-end font-black uppercase text-netred-crimson">
-                            <span>${used} / ${soloRank} PTS</span>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 font-bold">
-              <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
-                <span>Threat Det (+1/pt)</span>
-                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('solo', 'threatDetection', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${soloRank}" value="${ca.threatDetection || 0}" onchange="if (this.value.trim() !== '') updateSoloCa('threatDetection', this.value); else renderRoles();" onkeydown="if (event.key === 'Enter') { event.preventDefault(); this.blur(); }" class="red-input spec-input text-center py-0 px-0.5" aria-label="threatDetection" /><button type="button" class="step-btn is-plus no-print" onclick="stepSpecialty('solo', 'threatDetection', 1)" aria-label="Increase">+</button></span>
-              </div>
-              <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
-                <span>Init React (+1/pt)</span>
-                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('solo', 'initiativeReaction', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${soloRank}" value="${ca.initiativeReaction || 0}" onchange="if (this.value.trim() !== '') updateSoloCa('initiativeReaction', this.value); else renderRoles();" onkeydown="if (event.key === 'Enter') { event.preventDefault(); this.blur(); }" class="red-input spec-input text-center py-0 px-0.5" aria-label="initiativeReaction" /><button type="button" class="step-btn is-plus no-print" onclick="stepSpecialty('solo', 'initiativeReaction', 1)" aria-label="Increase">+</button></span>
-              </div>
-              <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
-                <span>Spot Weak (+1/pt)</span>
-                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('solo', 'spotWeakness', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${soloRank}" value="${ca.spotWeakness || 0}" onchange="if (this.value.trim() !== '') updateSoloCa('spotWeakness', this.value); else renderRoles();" onkeydown="if (event.key === 'Enter') { event.preventDefault(); this.blur(); }" class="red-input spec-input text-center py-0 px-0.5" aria-label="spotWeakness" /><button type="button" class="step-btn is-plus no-print" onclick="stepSpecialty('solo', 'spotWeakness', 1)" aria-label="Increase">+</button></span>
-              </div>
-              <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
-                <span>Precision (3pt=+1)</span>
-                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('solo', 'precisionAttack', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${soloRank}" step="3" value="${ca.precisionAttack || 0}" onchange="if (this.value.trim() !== '') updateSoloCa('precisionAttack', this.value); else renderRoles();" onkeydown="if (event.key === 'Enter') { event.preventDefault(); this.blur(); }" class="red-input spec-input text-center py-0 px-0.5" aria-label="precisionAttack" /><button type="button" class="step-btn is-plus no-print" onclick="stepSpecialty('solo', 'precisionAttack', 1)" aria-label="Increase">+</button></span>
-              </div>
-              <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
-                <span>Dmg Defl (2pt=-1)</span>
-                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('solo', 'damageDeflection', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${soloRank}" step="2" value="${ca.damageDeflection || 0}" onchange="if (this.value.trim() !== '') updateSoloCa('damageDeflection', this.value); else renderRoles();" onkeydown="if (event.key === 'Enter') { event.preventDefault(); this.blur(); }" class="red-input spec-input text-center py-0 px-0.5" aria-label="damageDeflection" /><button type="button" class="step-btn is-plus no-print" onclick="stepSpecialty('solo', 'damageDeflection', 1)" aria-label="Increase">+</button></span>
-              </div>
-              <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
-                <span>Fumble Rec (4pt)</span>
-                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('solo', 'fumbleRecovery', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="4" step="4" value="${ca.fumbleRecovery || 0}" onchange="if (this.value.trim() !== '') updateSoloCa('fumbleRecovery', this.value); else renderRoles();" onkeydown="if (event.key === 'Enter') { event.preventDefault(); this.blur(); }" class="red-input spec-input text-center py-0 px-0.5" aria-label="fumbleRecovery" /><button type="button" class="step-btn is-plus no-print" onclick="stepSpecialty('solo', 'fumbleRecovery', 1)" aria-label="Increase">+</button></span>
-              </div>
-            </div>
-          `;
-          list.appendChild(soloBox);
-        }
-
-        if (slot.role === 'Tech' && roleRank > 0 && idx === roles.findIndex(r => r.role === 'Tech' && (Number(r.rank) || 0) === getHighestRoleRank('Tech'))) {
-          const techRank = getHighestRoleRank('Tech');
-          const ts = state.identity.techSpecialties || {};
-          const used = (ts.field || 0) + (ts.upgrade || 0) + (ts.fabrication || 0) + (ts.invention || 0);
-          const techBox = document.createElement('div');
-          techBox.className = 'mt-1 space-y-1.5 text-[11px]';
-          techBox.innerHTML = `
-            <div class="flex items-center justify-end font-black uppercase text-netred-crimson">
-                            <span>${used} / ${techRank * 2} PTS</span>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 font-bold">
-              <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
-                <span>Field</span>
-                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('tech', 'field', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${techRank}" value="${ts.field || 0}" onchange="if (this.value.trim() !== '') updateTechSpec('field', this.value); else renderRoles();" onkeydown="if (event.key === 'Enter') { event.preventDefault(); this.blur(); }" class="red-input spec-input text-center py-0 px-0.5" aria-label="field" /><button type="button" class="step-btn is-plus no-print" onclick="stepSpecialty('tech', 'field', 1)" aria-label="Increase">+</button></span>
-              </div>
-              <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
-                <span>Upgrade</span>
-                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('tech', 'upgrade', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${techRank}" value="${ts.upgrade || 0}" onchange="if (this.value.trim() !== '') updateTechSpec('upgrade', this.value); else renderRoles();" onkeydown="if (event.key === 'Enter') { event.preventDefault(); this.blur(); }" class="red-input spec-input text-center py-0 px-0.5" aria-label="upgrade" /><button type="button" class="step-btn is-plus no-print" onclick="stepSpecialty('tech', 'upgrade', 1)" aria-label="Increase">+</button></span>
-              </div>
-              <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
-                <span>Fabricate</span>
-                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('tech', 'fabrication', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${techRank}" value="${ts.fabrication || 0}" onchange="if (this.value.trim() !== '') updateTechSpec('fabrication', this.value); else renderRoles();" onkeydown="if (event.key === 'Enter') { event.preventDefault(); this.blur(); }" class="red-input spec-input text-center py-0 px-0.5" aria-label="fabrication" /><button type="button" class="step-btn is-plus no-print" onclick="stepSpecialty('tech', 'fabrication', 1)" aria-label="Increase">+</button></span>
-              </div>
-              <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
-                <span>Invention</span>
-                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('tech', 'invention', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${techRank}" value="${ts.invention || 0}" onchange="if (this.value.trim() !== '') updateTechSpec('invention', this.value); else renderRoles();" onkeydown="if (event.key === 'Enter') { event.preventDefault(); this.blur(); }" class="red-input spec-input text-center py-0 px-0.5" aria-label="invention" /><button type="button" class="step-btn is-plus no-print" onclick="stepSpecialty('tech', 'invention', 1)" aria-label="Increase">+</button></span>
-              </div>
-            </div>
-          `;
-          list.appendChild(techBox);
-        }
-
-        if (slot.role === 'Medtech' && roleRank > 0 && idx === roles.findIndex(r => r.role === 'Medtech' && (Number(r.rank) || 0) === getHighestRoleRank('Medtech'))) {
-          const medRank = getHighestRoleRank('Medtech');
-          const ms = state.identity.medtechSpecialties || {};
-          const used = (ms.surgery || 0) + (ms.pharmaceuticals || 0) + (ms.cryosystem || 0);
-          const medBox = document.createElement('div');
-          medBox.className = 'mt-1 space-y-1.5 text-[11px]';
-          medBox.innerHTML = `
-            <div class="flex items-center justify-between font-black uppercase text-netred-crimson">
-              <span>${used} / ${medRank} PTS</span>
-              <span>SURGERY <strong id="medtechSurgeryBaseDisplay">0</strong> &bull; MEDICAL TECH <strong id="medtechMedicalTechBaseDisplay">0</strong></span>
-            </div>
-            <div class="grid grid-cols-3 gap-1.5 font-bold">
-              <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
-                <span>Surgery (+2/pt)</span>
-                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('med', 'surgery', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${Math.min(medRank, 5)}" value="${ms.surgery || 0}" onchange="if (this.value.trim() !== '') updateMedtechSpec('surgery', this.value); else renderRoles();" onkeydown="if (event.key === 'Enter') { event.preventDefault(); this.blur(); }" class="red-input spec-input text-center py-0 px-0.5" aria-label="surgery" /><button type="button" class="step-btn is-plus no-print" onclick="stepSpecialty('med', 'surgery', 1)" aria-label="Increase">+</button></span>
-              </div>
-              <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
-                <span>Pharma (+1/pt)</span>
-                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('med', 'pharmaceuticals', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${Math.min(medRank, 5)}" value="${ms.pharmaceuticals || 0}" onchange="if (this.value.trim() !== '') updateMedtechSpec('pharmaceuticals', this.value); else renderRoles();" onkeydown="if (event.key === 'Enter') { event.preventDefault(); this.blur(); }" class="red-input spec-input text-center py-0 px-0.5" aria-label="pharmaceuticals" /><button type="button" class="step-btn is-plus no-print" onclick="stepSpecialty('med', 'pharmaceuticals', 1)" aria-label="Increase">+</button></span>
-              </div>
-              <div class="spec-cell flex flex-wrap items-center justify-between gap-1 border border-gray-300 px-1.5 py-1">
-                <span>Cryosys (+1/pt)</span>
-                <span class="spec-step"><button type="button" class="step-btn no-print" onclick="stepSpecialty('med', 'cryosystem', -1)" aria-label="Decrease">−</button><input type="number" min="0" max="${Math.min(medRank, 5)}" value="${ms.cryosystem || 0}" onchange="if (this.value.trim() !== '') updateMedtechSpec('cryosystem', this.value); else renderRoles();" onkeydown="if (event.key === 'Enter') { event.preventDefault(); this.blur(); }" class="red-input spec-input text-center py-0 px-0.5" aria-label="cryosystem" /><button type="button" class="step-btn is-plus no-print" onclick="stepSpecialty('med', 'cryosystem', 1)" aria-label="Increase">+</button></span>
-              </div>
-            </div>
-          `;
-          list.appendChild(medBox);
-        }
       });
 
       const activeRoles = roles.filter(r => r.role);
@@ -7591,15 +7414,41 @@
       recalculateAll();
     }
 
+    // a role's specialties: the points used, for its title bar
+    function specialtyPointsHtml(g, rank) {
+      const points = state.identity[g.obj] || {};
+      const used = g.keys.reduce((sum, k) => sum + (Number(points[k]) || 0), 0);
+      return `<span class="subpanel-meta">${g.bases || ''}${used} / ${g.pool(rank)} PTS</span>`;
+    }
+    // and a stepper for each one
+    function specialtiesHtml(g, rank) {
+      const group = Object.keys(SPEC_GROUPS).find(k => SPEC_GROUPS[k] === g);
+      const points = state.identity[g.obj] || {};
+      const cells = g.keys.map(k => {
+        const step = dir => `<button type="button" class="step-btn ${dir > 0 ? 'is-plus ' : ''}no-print" onclick="stepSpecialty('${group}', '${k}', ${dir})" aria-label="${dir > 0 ? 'Increase' : 'Decrease'} ${g.labels[k]}">${dir > 0 ? '+' : '−'}</button>`;
+        return `<div class="line"><span class="line-name">${g.labels[k]}</span>
+            <span class="stepper">${step(-1)}<input type="number" min="0" max="${g.max?.[k] ? g.max[k](rank) : rank}" step="${g.step?.[k] || 1}" value="${Number(points[k]) || 0}" onchange="setSpecialty('${group}', '${k}', this.value)" onkeydown="if (event.key === 'Enter') { event.preventDefault(); this.blur(); }" class="input num" aria-label="${g.labels[k]}" />${step(1)}</span></div>`;
+      }).join('');
+      return `<div class="subpanel-body"><div class="field-grid ${g.keys.length === 4 ? 'cols-4' : 'cols-3'}">${cells}</div></div>`;
+    }
+    // typed into a specialty: an empty box goes back to what it was
+    function setSpecialty(group, key, val) {
+      if (val.trim() === '') renderRoles(); else SPEC_GROUPS[group].update()(key, val);
+    }
+
     const SPEC_GROUPS = {
       solo: { role: 'Solo', obj: 'soloCombatAwareness', update: () => updateSoloCa, pool: r => r,
-        keys: ['threatDetection', 'precisionAttack', 'initiativeReaction', 'spotWeakness', 'damageDeflection', 'fumbleRecovery'],
+        keys: ['threatDetection', 'initiativeReaction', 'spotWeakness', 'precisionAttack', 'damageDeflection', 'fumbleRecovery'],
+        labels: { threatDetection: 'Threat Det (+1/pt)', initiativeReaction: 'Init React (+1/pt)', spotWeakness: 'Spot Weak (+1/pt)', precisionAttack: 'Precision (3pt=+1)', damageDeflection: 'Dmg Defl (2pt=-1)', fumbleRecovery: 'Fumble Rec (4pt)' },
         step: { precisionAttack: 3, damageDeflection: 2, fumbleRecovery: 4 },
         max: { precisionAttack: r => Math.floor(r / 3) * 3, damageDeflection: r => Math.floor(r / 2) * 2, fumbleRecovery: r => (r >= 4 ? 4 : 0) } },
       tech: { role: 'Tech', obj: 'techSpecialties', update: () => updateTechSpec, pool: r => r * 2,
-        keys: ['field', 'upgrade', 'fabrication', 'invention'] },
+        keys: ['field', 'upgrade', 'fabrication', 'invention'],
+        labels: { field: 'Field', upgrade: 'Upgrade', fabrication: 'Fabricate', invention: 'Invention' } },
       med: { role: 'Medtech', obj: 'medtechSpecialties', update: () => updateMedtechSpec, pool: r => r,
+        bases: 'SURGERY <b id="medtechSurgeryBaseDisplay">0</b> · MEDICAL TECH <b id="medtechMedicalTechBaseDisplay">0</b> · ',
         keys: ['surgery', 'pharmaceuticals', 'cryosystem'],
+        labels: { surgery: 'Surgery (+2/pt)', pharmaceuticals: 'Pharma (+1/pt)', cryosystem: 'Cryosys (+1/pt)' },
         max: { surgery: r => Math.min(r, 5), pharmaceuticals: r => Math.min(r, 5), cryosystem: r => Math.min(r, 5) } }
     };
     // −/+ on a specialty: steps by the ability's cost and never pushes points out of another specialty.
@@ -7636,20 +7485,13 @@
       grid.innerHTML = '';
       STAT_KEYS.forEach(stat => {
         const card = document.createElement('div');
-        card.className = 'dark-box p-2 flex flex-col items-center text-center';
+        card.className = 'attribute';
         card.innerHTML = `
-          <div class="text-[11px] font-black uppercase tracking-wider text-netred-ink">${stat}</div>
-          <div class="w-full mt-1">
-            <div class="field-label">CURR</div>
-            ${stat === 'LUCK' ? `<div class="flex gap-1">
-              <input id="currentLuckInput" type="number" min="0" max="10" value="${Number(state.currentLuck) || 0}" oninput="updateCurrentLuck(this.value)" class="w-full min-w-0 border-[1.5px] border-netred-crimson bg-netred-tint py-1.5 text-center font-black text-[16px] text-netred-crimson px-0.5 leading-none" title="Current Luck (spend during play)" />
-            </div>` : `<button type="button" id="statEff_${stat}" data-breakdown-trigger="true" class="w-full border-[1.5px] border-netred-crimson bg-netred-tint py-2 text-[16px] font-black text-netred-crimson leading-none flex items-center justify-center cursor-pointer hover:bg-netred-crimson hover:text-white transition-colors" title="Click to view ${stat} breakdown">0</button>`}
-          </div>
-          <div class="w-full mt-1.5 flex items-center justify-start gap-1">
-            <span class="text-[11px] font-black uppercase text-netred-muted">STAT</span>
-            <input type="number" min="0" max="10" value="${Number(state.stats[stat]) || 0}" oninput="updateBaseStat('${stat}', this.value)" class="field-input w-10 text-center font-bold py-0.5 px-0.5 text-[13px]" />
-          </div>
-        `;
+          <h3>${stat}</h3>
+          <label class="field-inline"><span class="label">Curr</span>${stat === 'LUCK'
+            ? `<input id="currentLuckInput" type="number" min="0" max="10" value="${Number(state.currentLuck) || 0}" oninput="updateCurrentLuck(this.value)" class="input num" title="Current Luck (spend during play)" />`
+            : `<button type="button" id="statEff_${stat}" data-breakdown-trigger="true" class="calc" title="Click to view ${stat} breakdown">0</button>`}</label>
+          <label class="field-inline"><span class="label">Stat</span><input type="number" min="0" max="10" value="${Number(state.stats[stat]) || 0}" oninput="updateBaseStat('${stat}', this.value)" class="input num" /></label>`;
         const effBtn = card.querySelector(`#statEff_${stat}`);
         if (effBtn) {
           effBtn.addEventListener('click', (e) => {
@@ -8102,38 +7944,25 @@
         if (catSkills.length === 0) return;
 
         const group = document.createElement('div');
-        group.className = 'skill-group dark-box bg-netred-subpanel';
+        group.className = 'subpanel skill-group';
         group.innerHTML = `
-          <div class="sub-section-bar">
-            <span>${cat}</span>
-            <span class="sub-section-bar-meta">LVL / BASE</span>
-          </div>
-          <div class="divide-y divide-gray-300 bg-white"></div>
-        `;
+          <div class="subpanel-bar"><span>${cat}</span><span class="subpanel-meta">LVL / BASE</span></div>
+          <div></div>`;
         const listEl = group.lastElementChild;
 
         catSkills.forEach(sk => {
           const isUserCustom = customSkillIds.has(sk.id);
           const row = document.createElement('div');
-          row.className = 'px-2 py-1 flex items-center justify-between gap-2 text-[13px] hover:bg-netred-tint';
+          row.className = 'skill-line';
+          const maker = (id, short, name) => `<span class="tag" title="${name} base: this skill's base + ${name} Expertise">${short} <b id="${id}_${sk.id}">0</b></span>`;
           row.innerHTML = `
-            <div class="min-w-0 flex-1 flex items-center gap-1.5">
-              <span class="skill-name font-bold text-netred-ink">${escapeHtml(sk.name)}${sk.x2 ? ' <span class="text-netred-crimson font-black">(x2)</span>' : ''}</span>
-              <span class="text-[11px] font-black uppercase text-netred-muted">(${sk.stat})</span>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <div id="skillMakerSpecs_${sk.id}" class="hidden inline-flex items-stretch border border-gray-400 divide-x divide-gray-300 bg-white font-black uppercase leading-none" aria-label="Maker expertise bases">
-                <span class="flex items-baseline gap-1 px-1.5 py-1" title="Upgrade base: this skill's base + Upgrade Expertise"><span class="text-[11px] tracking-wider text-netred-muted">UPG</span><strong id="skillSpecUpg_${sk.id}" class="text-[11px] text-netred-crimson">0</strong></span>
-                <span class="flex items-baseline gap-1 px-1.5 py-1" title="Fabrication base: this skill's base + Fabrication Expertise"><span class="text-[11px] tracking-wider text-netred-muted">FAB</span><strong id="skillSpecFab_${sk.id}" class="text-[11px] text-netred-crimson">0</strong></span>
-                <span class="flex items-baseline gap-1 px-1.5 py-1" title="Invention base: this skill's base + Invention Expertise"><span class="text-[11px] tracking-wider text-netred-muted">INV</span><strong id="skillSpecInv_${sk.id}" class="text-[11px] text-netred-crimson">0</strong></span>
-              </div>
-              ${sk.roleSkill
-                ? `<span class="tag" title="Set by the Medicine specialties">${escapeHtml(sk.roleSkill)}</span><span id="skillRoleLvl_${sk.id}" class="w-11 text-center font-black text-[13px] py-0.5" title="Set by the Medicine specialties">${getRoleSkillLevel(sk.id)}</span>`
-                : `<input type="number" min="0" max="10" value="${Number(state.skills[sk.id]) || 0}" oninput="updateSkillLevel('${sk.id}', this.value)" class="field-input w-[46px] text-center font-black py-0.5 px-1 text-[13px]" />`}
-              <button type="button" id="skillBase_${sk.id}" data-breakdown-trigger="true" class="border border-netred-crimson bg-netred-tint w-[46px] text-center font-black text-netred-crimson cursor-pointer hover:bg-netred-crimson hover:text-white">0</button>
-              ${isUserCustom ? `<button type="button" onclick="removeCustomSkill('${escapeHtml(sk.id)}')" class="btn-remove-x no-print" title="Remove custom skill">×</button>` : ''}
-            </div>
-          `;
+            <span class="line-name">${escapeHtml(sk.name)}${sk.x2 ? ' <span class="is-red">(×2)</span>' : ''} <span class="line-sub">(${sk.stat})</span></span>
+            <span id="skillMakerSpecs_${sk.id}" class="tags" aria-label="Maker expertise bases" hidden>${maker('skillSpecUpg', 'UPG', 'Upgrade')}${maker('skillSpecFab', 'FAB', 'Fabrication')}${maker('skillSpecInv', 'INV', 'Invention')}</span>
+            ${sk.roleSkill
+              ? `<span class="tag" title="Set by the Medicine specialties">${escapeHtml(sk.roleSkill)}</span><b id="skillRoleLvl_${sk.id}" class="skill-num" title="Set by the Medicine specialties">${getRoleSkillLevel(sk.id)}</b>`
+              : `<input type="number" min="0" max="10" value="${Number(state.skills[sk.id]) || 0}" oninput="updateSkillLevel('${sk.id}', this.value)" class="input num skill-num" aria-label="${escapeHtml(sk.name)} level" />`}
+            <button type="button" id="skillBase_${sk.id}" data-breakdown-trigger="true" class="calc skill-num">0</button>
+            ${isUserCustom ? `<button type="button" onclick="removeCustomSkill('${escapeHtml(sk.id)}')" class="btn-remove-x no-print" title="Remove custom skill">×</button>` : ''}`;
           const baseBtn = row.querySelector(`#skillBase_${sk.id}`);
           baseBtn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -8146,19 +7975,12 @@
           subskills.forEach(sub => {
             const isUserCustomSub = customSkillIds.has(sub.id);
             const subRow = document.createElement('div');
-            subRow.className = 'pl-5 pr-2 py-1 flex items-center justify-between gap-2 text-[11px] bg-netred-subpanel border-t border-gray-300';
+            subRow.className = 'skill-line is-sub';
             subRow.innerHTML = `
-              <div class="min-w-0 flex-1 flex items-center gap-1.5">
-                <span class="text-netred-crimson font-black">&rdsh;</span>
-                <span class="font-bold text-netred-ink">${escapeHtml(sub.name)}</span>
-                ${sub.sourceTag ? `<span class="tag">${escapeHtml(sub.sourceTag)}</span>` : ''}
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <span class="text-[11px] font-bold text-netred-muted uppercase">PARENT LVL</span>
-                <button type="button" id="skillBase_${sub.id}" data-breakdown-trigger="true" class="border border-netred-crimson bg-white w-[46px] py-0.5 text-center font-black text-netred-crimson text-[13px] cursor-pointer hover:bg-netred-crimson hover:text-white">0</button>
-                ${isUserCustomSub ? `<button type="button" onclick="removeCustomSkill('${escapeHtml(sub.id)}')" class="btn-remove-x no-print" title="Remove custom circumstantial bonus">×</button>` : ''}
-              </div>
-            `;
+              <span class="line-name"><span class="is-red">&rdsh;</span> ${escapeHtml(sub.name)} ${sub.sourceTag ? `<span class="tag">${escapeHtml(sub.sourceTag)}</span>` : ''}</span>
+              <span class="line-sub">PARENT LVL</span>
+              <button type="button" id="skillBase_${sub.id}" data-breakdown-trigger="true" class="calc skill-num">0</button>
+              ${isUserCustomSub ? `<button type="button" onclick="removeCustomSkill('${escapeHtml(sub.id)}')" class="btn-remove-x no-print" title="Remove custom circumstantial bonus">×</button>` : ''}`;
             const subBtn = subRow.querySelector(`#skillBase_${sub.id}`);
             subBtn.addEventListener('click', (e) => {
               e.stopPropagation();
@@ -13752,20 +13574,21 @@
     // INITIALIZATION
     // =========================================================================
     function initCollapsibleSections() {
-      document.querySelectorAll('.red-box > .section-bar').forEach(bar => {
+      document.querySelectorAll('.red-box > .section-bar, .tab-panel .panel > .panel-bar').forEach(bar => {
+        const isPanel = bar.classList.contains('panel-bar');
         const sectionBox = bar.parentElement;
         if (!sectionBox) return;
 
         // Skip modal dialog headers
         if (sectionBox.closest('.modal')) return;
 
-        const titleWrap = bar.querySelector('.section-bar-title');
+        const titleWrap = bar.querySelector(isPanel ? '.panel-title' : '.section-bar-title');
         if (!titleWrap || bar.dataset.collapsibleInit === 'true') return;
         bar.dataset.collapsibleInit = 'true';
 
-        bar.classList.add('collapsible-bar');
+        bar.classList.add(isPanel ? 'collapsible' : 'collapsible-bar');
         const icon = document.createElement('span');
-        icon.className = 'section-collapse-icon';
+        icon.className = isPanel ? 'collapse-icon' : 'section-collapse-icon';
         icon.textContent = '▼';
         titleWrap.insertBefore(icon, titleWrap.firstChild);
 
@@ -13778,6 +13601,7 @@
           if (e.clientX - rect.left > rect.width / 2) return;
 
           const isCollapsed = sectionBox.classList.toggle('is-collapsed');
+          if (isPanel) return;
           Array.from(sectionBox.children).forEach(child => {
             if (child !== bar) {
               child.classList.toggle('hidden', isCollapsed);
@@ -13829,7 +13653,7 @@
         checkActiveCloudSheetForUpdates();
       });
 
-      const canvasEl = document.querySelector('.blueprint-canvas');
+      const canvasEl = document.getElementById('sheetPage');
       if (canvasEl) {
         canvasEl.addEventListener('input', (e) => {
           if (e.target && e.target.matches('input, textarea, select')) {
@@ -13844,7 +13668,7 @@
         canvasEl.addEventListener('click', (e) => {
           const btn = e.target?.closest('button');
           if (!btn) return;
-          if (btn.closest('header') || btn.closest('[data-no-autosave]') || btn.closest('.sheet-topbar') || btn.closest('.sheet-tabs-mobile') || btn.closest('.section-bar') || btn.dataset.breakdownTrigger === 'true') return;
+          if (btn.closest('header') || btn.closest('[data-no-autosave]') || btn.closest('.section-bar, .panel-bar') || btn.dataset.breakdownTrigger === 'true') return;
           scheduleCloudAutosave();
         });
       }
@@ -13919,7 +13743,7 @@
         el.dataset.ghost = '1';
         const id = el.id + '|' + (el.getAttribute('oninput') || '');
         const isNum = el.tagName === 'INPUT' && (el.type === 'number' || /^(Max )?Humanity/.test(el.title) || /hlDice|wDmg|DrugCost|CgCost|hlDose|hlSec|'dmg'/.test(id));
-        el.classList.add(isNum ? 'f-num' : 'f-txt');
+        if (!el.matches('.skill-num')) el.classList.add(isNum ? 'f-num' : 'f-txt');   // skill levels use the full touch size
         el.setAttribute('placeholder', isNum ? numHint(el) : hintFor(el));
       });
     }

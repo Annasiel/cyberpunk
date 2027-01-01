@@ -13,6 +13,8 @@
 /* the GM picks a picture */
 button.img-frame { cursor: pointer; }
 button.img-frame span { color: #fff; font: 900 var(--t-label) "Courier New", Courier, monospace; }
+button.img-frame img + span { display: none; }
+button.img-frame img[hidden] + span { display: inline; }
 button.img-frame:hover, button.img-frame:focus-visible { outline: none; background: var(--red); }
 .img-remove { position: absolute; top: -6px; left: -6px; }
 

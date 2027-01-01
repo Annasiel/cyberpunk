@@ -57,8 +57,16 @@ textarea.input { height: auto; min-height: var(--control); padding: 6px var(--s2
 .field-row > .input, .field-row > .cp-select-wrap { flex: 1; width: auto; min-width: 0; }
 .field-row > .btn { flex-shrink: 0; }
 
+/* a short field with its name in front */
+.field-inline { display: flex; align-items: center; gap: 6px; }
+.field-inline .input { width: 52px; }
+
+/* −, a number, + */
+.stepper { display: flex; flex-shrink: 0; align-items: center; gap: 6px; }
+.stepper .input { width: 36px; }
+
 /* fields one under another */
-.stack { display: grid; gap: var(--s3); }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
 
 /* a tick box and its name */
 .check { display: flex; align-items: center; gap: 6px; font-size: var(--t-label); font-weight: 900; text-transform: uppercase; cursor: pointer; }

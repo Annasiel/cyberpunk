@@ -68,6 +68,22 @@
   letter-spacing: 0.1em;
 }
 
+/* ---------- the character sheet: a portrait, and the numbers you play with ---------- */
+.topbar.is-sticky { position: sticky; top: 0; z-index: 40; }
+.status-id.has-pic { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; column-gap: 9px; }
+.status-id.has-pic > :is(.status-title, .status-sub) { grid-column: 2; }
+.status-pic { grid-row: span 2; width: 36px; height: 36px; align-self: center; padding: 2px; background: #111; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)); }
+.status-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.status-tile { display: grid; justify-items: center; align-content: center; gap: 2px; min-width: 52px; min-height: 40px; padding: 2px 7px 3px; background: var(--panel-alt); border: 1.5px solid var(--edge); line-height: 1; }
+.status-tile.is-key { background: var(--highlight); border-color: var(--red); }
+.status-tile > span { color: var(--red-text); font-size: var(--t-label); letter-spacing: 0.1em; }
+.status-tile > div { display: flex; align-items: center; gap: 5px; font-size: var(--t-head); }
+.status-tile small { color: var(--muted); font-size: var(--t-label); }
+.status-tile input { width: 2.3rem; padding: 0; border: 0; border-bottom: 1.5px dashed var(--red-text); border-radius: 0; background: transparent; color: var(--red-text); font: 900 var(--t-head) / 1.1 "Courier New", Courier, monospace; text-align: center; appearance: textfield; }
+.status-tile input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.status-tile input:focus { outline: none; background: var(--panel); }
+
 /* ---------- navigation ---------- */
 .nav {
   display: flex;
@@ -169,6 +185,16 @@ html.in-frame .nav-home { display: none; }
   .status-id { flex: 1 1 100%; padding: 10px 26px var(--s2) 13px; }
   .status-title { font-size: var(--t-head); }
   .status-stats { flex: 1 1 100%; padding: 6px; }
+  .status-tile { flex: 1 1 auto; min-width: 0; padding-inline: 5px; }
+  .status-tile > div { gap: 3px; }
+  .status-tile input { width: 1.9rem; }
+  /* the sheet: name and wound state, then the numbers */
+  .status-id.has-pic { flex: 1 1 0; }
+  .status-bar:has(.has-pic) > .status-stats { display: contents; }
+  .status-bar:has(.has-pic) { align-items: center; gap: 6px 0; padding-bottom: 6px; }
+  .status-bar:has(.has-pic) .tag { order: 1; margin-inline: 6px; }
+  .status-bar:has(.has-pic)::after { content: ""; order: 2; flex-basis: 100%; }
+  .status-bar:has(.has-pic) .status-tile { order: 3; margin-inline: 6px; }
   .count-chip { flex: 1 1 auto; }
   .count-chip span { flex: 1; justify-content: center; padding: 0 6px; letter-spacing: 0; }
   .nav-btn.nav-grow, .nav-btn.nav-fill { flex: 1 1 auto; }
@@ -191,7 +217,7 @@ html.in-frame .nav-home { display: none; }
     background: var(--panel);
     border-top: 2px solid var(--edge);
   }
-  .nav-views .nav-btn { height: 46px; background: transparent; color: var(--muted); clip-path: none; }
+  .nav-views .nav-btn { height: 46px; min-width: 0; padding: 0 2px; letter-spacing: 0.02em; background: transparent; color: var(--muted); clip-path: none; }
   .nav-views .nav-btn::before { display: none; }
   .nav-views .nav-btn[aria-selected="true"] { background: var(--red); color: #fff; }
   .nav-views .tab-long, .nav-views .nav-count { display: none; }
