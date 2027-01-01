@@ -287,23 +287,8 @@ textarea:where(body.page-sheet, body.page-sheet *):not(:where(.field-input:not(.
 
 /* ---- Contacts + reputation ---- */
 /* the left edge shows the relationship: red = enemy, pink = friend / lover / family, black = everyone else */
-.contact-card:where(body.page-sheet, body.page-sheet *) { border: 1.5px solid #111; border-left-width: 6px; background: #fff; }
-.contact-card.t-enemy:where(body.page-sheet, body.page-sheet *) { border-left-color: #b20000; }
-.contact-card.t-friend:where(body.page-sheet, body.page-sheet *),
-.contact-card.t-lover:where(body.page-sheet, body.page-sheet *),
-.contact-card.t-family:where(body.page-sheet, body.page-sheet *) { border-left-color: #f08a8a; }
 
-.rep-level:where(body.page-sheet, body.page-sheet *) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.rep-level-label:where(body.page-sheet, body.page-sheet *) { font-size: 11px; font-weight: 900; letter-spacing: .08em; color: #b20000; }
-#repLevel.rep-level-input:where(body.page-sheet, body.page-sheet *):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))) { width: 3.2rem; text-align: center; font-weight: 900; font-size: 22px; color: #b20000; background: #fff4f4 !important; border: 1.5px solid #b20000 !important; padding: 2px 0; }
-.rep-pips:where(body.page-sheet, body.page-sheet *) { display: flex; gap: 3px; flex: 1 1 10rem; max-width: 22rem; }
-.rep-pips:where(body.page-sheet, body.page-sheet *) span {
-  flex: 1; height: 10px; border: 1.5px solid #111; background: #fff;
-      clip-path: polygon(3px 0, 100% 0, calc(100% - 3px) 100%, 0 100%);
-}
-.rep-pips:where(body.page-sheet, body.page-sheet *) span.on { background: #b20000; border-color: #b20000; }
 /* ---- Ledger rows (Reputation log) ---- */
-.ledger-row:where(body.page-sheet, body.page-sheet *) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 8px; border: 1.5px solid #111; background: #fff; }
 
 /* ---- Archives: one section, switchable ledgers ---- */
 #ledgerSection:where(body.page-sheet, body.page-sheet *) .is-gain { color: #0f6b2f; }
@@ -466,14 +451,6 @@ textarea:where(body.page-sheet, body.page-sheet *):not(:where(.field-input:not(.
   .lg-gigform:where(body.page-sheet, body.page-sheet *) .lg-in-log { grid-area: log; width: 100%; }
   .lgg-bal:where(body.page-sheet, body.page-sheet *) { min-width: 0; }
 }
-@media (max-width: 639.98px) {
-  /* line 1: date, type, amount, delete - line 2: note, running balance */
-  .ledger-row:where(body.page-sheet, body.page-sheet *) .lg-date { order: 0; flex: 0 1 6.5rem; }
-  
-  .ledger-row:where(body.page-sheet, body.page-sheet *) .lg-del { order: 3; }
-  .ledger-row:where(body.page-sheet, body.page-sheet *) .lg-note { order: 4; flex: 1 1 65%; min-width: 0; }
-  
-}
 
 /* no double-tap-zoom delay or grey flash on taps */
 button:where(body.page-sheet, body.page-sheet *),
@@ -481,8 +458,6 @@ button:where(body.page-sheet, body.page-sheet *),
 label:where(body.page-sheet, body.page-sheet *),
 select:where(body.page-sheet, body.page-sheet *),
 a:where(body.page-sheet, body.page-sheet *) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-
-.spec-step:where(body.page-sheet, body.page-sheet *) { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
 
 @media print {
 
@@ -500,8 +475,6 @@ textarea.auto-grow:where(body.page-sheet, body.page-sheet *) { resize: none; ove
 /* touch screens: no sticky hover colours or fades left on a tapped tab */
 /* Zebra striping: every other item in a stacked list gets a faint tint */
 
-#contactsList:where(body.page-sheet, body.page-sheet *) > .contact-card:nth-child(even),
-#repEventsList:where(body.page-sheet, body.page-sheet *) > .ledger-row:nth-child(even),
 .lg-group-body:where(body.page-sheet, body.page-sheet *) > .lg-line:nth-child(even){ background-color: #f6f6f6; }
 
 /* ---- GM link view ---- */
@@ -675,17 +648,9 @@ body:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player
 
 /* ======================= CHARACTER SHEET: CAMPAIGN LINKS ======================= */
 /* Contacts linked to a campaign NPC */
-.contact-links:where(body.page-sheet, body.page-sheet *) { display: flex; flex-wrap: wrap; gap: 4px; padding: 5px 8px 0; }
-.contact-link:where(body.page-sheet, body.page-sheet *) {
-  display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; border: 1px solid #b20000; color: #b20000; background: #fff;
-  font-family: "Courier New", Courier, monospace; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .03em; text-decoration: none;
-}
-a.contact-link:hover:where(body.page-sheet, body.page-sheet *),
-a.contact-link:focus-visible:where(body.page-sheet, body.page-sheet *) { background: #b20000; color: #fff; outline: none; }
-.contact-link.is-off:where(body.page-sheet, body.page-sheet *) { border-color: #999; color: #666; }
+
 /* Contact: relationship + occupation */
-.contact-pick:where(body.page-sheet, body.page-sheet *) { width: 7.5rem; flex: 0 0 auto; display: flex; flex-direction: column; gap: 1px; }
-.contact-pick:where(body.page-sheet, body.page-sheet *) > span { font-family: "Courier New", Courier, monospace; font-size: 11px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: var(--cp-ink); line-height: 1; }
+
 /* Archives: rename a date bundle */
 .lgg-rename:where(body.page-sheet, body.page-sheet *) {
   flex: 0 0 auto; display: flex; align-items: center; padding: 0 6px; background: none; border: 0; border-bottom: 1px solid rgb(var(--c-gray-300));
@@ -720,11 +685,6 @@ a.contact-link:focus-visible:where(body.page-sheet, body.page-sheet *) { backgro
 /* Editor pop-up */
 
 /* editor fields: tinted with a red underline, like the sign-in card */
-.item-body:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) .field-input { background-color: #f6f6f6; padding: 5px 7px; }
-.item-body:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) input.field-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-.item-body:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) textarea.field-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-.item-body:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) select.field-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]) { border: 0; border-bottom: 2px solid #b20000; }
-.item-body:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) .field-input:focus { background-color: #fff4f4; }
 
 /* In-page confirm / text box */
 #pdInput:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background-color: #f6f6f6; padding: 5px 7px; }
@@ -857,8 +817,6 @@ body.page-sheet .tab-panel textarea:not([readonly]):focus { background-color: #f
 /* three text sizes: 16 titles and values, 13 regular text, 11 labels and badges */
 .section-collapse-icon:where(body.page-sheet, body.page-sheet *):not(#_),
 .sub-section-bar-meta:where(body.page-sheet, body.page-sheet *):not(#_),
-.rep-level-label:where(body.page-sheet, body.page-sheet *):not(#_),
-.ledger-row:where(body.page-sheet, body.page-sheet *) .lg-bal:not(#_),
 .lg-tab:where(body.page-sheet, body.page-sheet *) span:not(#_),
 .gig-in-amt:where(body.page-sheet, body.page-sheet *) small:not(#_),
 .lg-tag:where(body.page-sheet, body.page-sheet *):not(#_),
@@ -891,7 +849,7 @@ body.page-sheet #sheetSettingsModal .cloud-list-title:not(#_){ font-size: 13px; 
 @media (max-width: 639.98px) {
 .sub-section-bar:where(body.page-sheet, body.page-sheet *):not(#_) { font-size: 11px; }
 }
-#repLevel.rep-level-input:where(body.page-sheet, body.page-sheet *):not(#_),
+
 .lg-tab:where(body.page-sheet, body.page-sheet *) b:not(#_),
 @media (max-width: 639.98px) {
 .lg-tab:where(body.page-sheet, body.page-sheet *) span,
@@ -1035,8 +993,6 @@ html.theme-dark body button[title="Destroy this program"]:focus-visible{ color: 
 /* the "INC" (included) marker is a label, not an X */
 
 /* Reputation: a compact stepper, same as the role specialties */
-body.page-sheet .rep-level .spec-step { margin-left: 0; }
-body.page-sheet #repLevel:not(#_#_#_#_#_#_) { width: 44px !important; margin: 0 !important; }
 
 /* Regular buttons: cut bottom-right corner */
 body :is(.bar-btn,.wpn-tab,
@@ -1055,22 +1011,6 @@ html.theme-dark body :is(.cloud-list-item button:not([class])):is(:not(:hover),:
 html body :is(.cloud-list-item button:not(.cloud-danger,.btn)):not(#_#_#_) { border: 0 !important; border-radius: 0 !important; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%) !important; }
 
 /* ---------- Drug, tech gear and contact cards: same format as weapon cards ---------- */
-body.page-sheet .item-card.dark-box { background: #fff; border: 1px solid #111; padding: 0; margin-left: 0; min-width: 0; }
-html.theme-dark body.page-sheet .item-card.dark-box { background: var(--dm-panel); border-color: var(--dm-line); }
-body.page-sheet .item-card > * + * { margin-top: 0; }
-body.page-sheet .item-head.sub-section-bar { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin: 0; }
-body.page-sheet .item-head input.item-name,
-body.page-sheet .item-head input.item-name:hover,
-body.page-sheet .item-head input.item-name:focus { flex: 1; min-width: 0; margin: 0; padding: 0; border: 0; background: transparent; color: #fff; font: inherit; font-size: 13px; font-weight: 900; text-transform: uppercase; box-shadow: none; }
-body.page-sheet .item-head input.item-name:focus { outline: 1px solid #ff6a6f; outline-offset: 2px; }
-body.page-sheet .item-head input.item-name::placeholder { color: #9a9a9a; }
-body.page-sheet .item-body { display: flex; flex-direction: column; padding: 0 8px; }
-body.page-sheet .item-body > * { margin: 0; padding: 8px 0; min-width: 0; }
-body.page-sheet .item-body > * + * { border-top: 1px solid rgb(var(--c-gray-300)); }
-html.theme-dark body.page-sheet .item-body > * + * { border-top-color: var(--dm-line); }
-body.page-sheet .item-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-body.page-sheet .item-pair .contact-pick { width: auto; }
-body.page-sheet .item-body > .contact-links { padding: 8px 0; }
 
 /* ========== Consistency pass: corners, sizes, spacing ========== */
 
@@ -1125,8 +1065,8 @@ html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is
 /* ---------- One inner padding and gap: 12px, 8px on phones ---------- */
 :root { --pad: 12px; }
 @media (max-width: 639.98px) { :root { --pad: 8px; } }
-html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(.red-box,.dark-box,.item-card) > :is(.gap-2,.gap-2\.5,.gap-3,.gap-4) { gap: var(--pad) !important; }
-html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(.red-box,.dark-box,.item-card) > :is(.space-y-1\.5,.space-y-2,.space-y-3,.space-y-4) > :not([hidden]) ~ :not([hidden]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { margin-top: var(--pad) !important; }
+html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(.red-box,.dark-box) > :is(.gap-2,.gap-2\.5,.gap-3,.gap-4) { gap: var(--pad) !important; }
+html body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) :is(.red-box,.dark-box) > :is(.space-y-1\.5,.space-y-2,.space-y-3,.space-y-4) > :not([hidden]) ~ :not([hidden]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { margin-top: var(--pad) !important; }
 
 /* card title bars stay on one row; long titles wrap inside their own space */
 @media (max-width: 639.98px) {

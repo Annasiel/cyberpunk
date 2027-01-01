@@ -462,7 +462,7 @@
         <div id="combatDrugsList" class="panel-body cards"></div>
       </section>
 
-      <div class="combat-top">
+      <div class="panel-pair is-uneven">
         <!-- ARMOR -->
         <section class="panel">
           <div class="panel-bar"><h2 class="panel-title">ARMOR</h2></div>
@@ -715,84 +715,64 @@
 
     <!-- TAB: NOTES -->
     <div class="tab-panel" data-tab-panel="notes" role="tabpanel">
-      <section class="red-box" id="lifepathSection">
-        <div class="section-bar">
-          <div class="section-bar-title">
-            <span>LIFEPATH</span>
-          </div>
-          <div class="section-bar-meta"></div>
+      <section class="panel" id="lifepathSection">
+        <div class="panel-bar">
+          <h2 class="panel-title">LIFEPATH</h2>
         </div>
-        <div id="lifepathBody" class="p-3 space-y-3 text-[13px]"></div>
+        <div id="lifepathBody" class="panel-body cards"></div>
       </section>
 
-      <div class="grid grid-cols-1 xl:grid-cols-2 gap-3.5 items-start">
-        <section class="red-box" id="contactsSection">
-          <div class="section-bar">
-            <div class="section-bar-title">
-              <span>CONTACTS</span>
-            </div>
-            <div class="section-bar-meta">
-              <button type="button" onclick="addContact()" class="btn btn-black no-print">+ ADD CONTACT</button>
-              <span id="contactsCount" class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">0</span>
-            </div>
+      <section class="panel" id="contactsSection">
+        <div class="panel-bar">
+          <h2 class="panel-title">CONTACTS</h2>
+          <button type="button" onclick="addContact()" class="btn btn-black no-print">+ CONTACT</button>
+        </div>
+        <div id="contactsList" class="panel-body cards"></div>
+      </section>
+
+      <div class="panel-pair">
+        <section class="panel" id="reputationSection">
+          <div class="panel-bar">
+            <h2 class="panel-title">REPUTATION</h2>
+            <button type="button" onclick="addRepEvent()" class="btn btn-black no-print">+ EVENT</button>
           </div>
-          <div id="contactsList" class="p-3 space-y-2"></div>
+          <div class="panel-body stack">
+            <div class="controls">
+              <span class="label">Reputation</span>
+              <span class="stepper">
+                <button type="button" onclick="changeReputation(-1)" class="step-btn no-print" aria-label="Lower reputation">−</button><input id="repLevel" type="number" min="0" max="10" oninput="setReputation(this.value)" class="input num" aria-label="Reputation level" /><button type="button" onclick="changeReputation(1)" class="step-btn is-plus no-print" aria-label="Raise reputation">+</button>
+              </span>
+              <div id="repPips" class="pips" aria-hidden="true"></div>
+            </div>
+            <div id="repEventsList"></div>
+          </div>
         </section>
 
-        <section class="red-box" id="reputationSection">
-          <div class="section-bar">
-            <div class="section-bar-title">
-              <span>REPUTATION</span>
+        <!-- STARTING FASHION (character creation: up to 800eb of clothes and Fashionware) -->
+        <section class="panel" id="startFashionSection">
+          <div class="panel-bar">
+            <h2 class="panel-title">STARTING FASHION</h2>
+            <div class="panel-actions">
+              <button type="button" onclick="addStartingFashion('fashionware')" class="btn btn-black no-print">+ FASHIONWARE</button>
+              <button type="button" onclick="addStartingFashion('clothing')" class="btn btn-black no-print">+ CLOTHING</button>
             </div>
           </div>
-          <div class="p-3 space-y-3">
-            <div class="rep-level">
-              <span class="rep-level-label">REP</span>
-              <span class="spec-step">
-                <button type="button" onclick="changeReputation(-1)" class="step-btn no-print" aria-label="Lower reputation">−</button>
-                <input id="repLevel" type="number" min="0" max="10" oninput="setReputation(this.value)" class="rep-level-input" aria-label="Reputation level" />
-                <button type="button" onclick="changeReputation(1)" class="step-btn is-plus no-print" aria-label="Raise reputation">+</button>
-              </span>
-              <div id="repPips" class="rep-pips" aria-hidden="true"></div>
+          <div class="panel-body stack">
+            <div class="subpanel facts">
+              <span>Spent <b id="startFashionSpent">0</b></span>
+              <span>Left <b id="startFashionLeft">800eb</b></span>
             </div>
-            <div class="dark-box p-2.5 space-y-2 no-print">
-              <div class="sub-title">LOG A REP EVENT</div>
-              <div class="flex flex-wrap items-end gap-2">
-                <div class="w-[8rem]"><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">DATE</label>
-                  <input id="repEventDate" type="text" placeholder="Session / date" class="field-input w-full py-0.5 text-[13px]" /></div>
-                <div class="flex-1 min-w-[10rem]"><label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">WHAT HAPPENED</label>
-                  <input id="repEventNote" type="text" placeholder="What happened" class="field-input w-full py-0.5 text-[13px]" onkeydown="if(event.key==='Enter'){event.preventDefault();addRepEvent();}" /></div>
-                <button type="button" onclick="addRepEvent()" class="btn btn-black">+ LOG</button>
-              </div>
-            </div>
-            <div id="repEventsList" class="space-y-1.5"></div>
+            <div id="startFashionList"></div>
           </div>
         </section>
       </div>
 
-      <!-- STARTING FASHION (character creation: up to 800eb of clothes and Fashionware) -->
-      <section class="red-box" id="startFashionSection">
-        <div class="section-bar">
-          <div class="section-bar-title">
-            <span>STARTING FASHION</span>
-          </div>
-          <div class="section-bar-meta">
-            <span id="startFashionBadge" class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">0/800 EB</span>
-          </div>
+      <section class="panel" id="notesSection">
+        <div class="panel-bar">
+          <h2 class="panel-title">NOTES</h2>
         </div>
-        <div id="startFashionBody" class="p-3 space-y-2.5 text-[13px]"></div>
-      </section>
-
-      <section class="red-box flex flex-col">
-        <div class="section-bar">
-          <div class="section-bar-title">
-            <span>NOTES</span>
-          </div>
-          <div class="section-bar-meta"></div>
-        </div>
-        <div class="p-3 text-[13px]">
-          <label for="notesGeneral" class="sr-only">Notes</label>
-          <textarea id="notesGeneral" rows="6" placeholder="Gigs, safe houses, anything else..." oninput="updateNotes('general', this.value)" class="field-input resize-y"></textarea>
+        <div class="panel-body">
+          <textarea id="notesGeneral" rows="6" aria-label="Notes" oninput="updateNotes('general', this.value)" class="input"></textarea>
         </div>
       </section>
     </div>
@@ -2670,7 +2650,7 @@
       state.contacts.push({ id: `ct_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name: '', relationship: 'Contact', occupation: '', type: 'Contact', notes: '' });
       renderContacts();
       scheduleLocalSave();
-      const inputs = document.querySelectorAll('#contactsList .contact-name');
+      const inputs = document.querySelectorAll('#contactsList .subpanel-bar .input');
       inputs[inputs.length - 1]?.focus();
     }
 
@@ -2688,34 +2668,28 @@
       scheduleLocalSave();
     }
 
-    const CARD_X_CLASS = 'card-x no-print';
+    const CONTACT_TONE = { Enemy: 'tag-red', Friend: 'tag-green', Lover: 'tag-green', Family: 'tag-green' };
     function renderContacts() {
       const box = document.getElementById('contactsList');
-      if (!box) return;
       const list = Array.isArray(state.contacts) ? state.contacts : [];
-      const count = document.getElementById('contactsCount');
-      if (count) count.textContent = String(list.length);
       if (!list.length) { box.innerHTML = '<div class="empty-line">No contacts.</div>'; return; }
       box.innerHTML = list.map(c => {
         normalizeContact(c);
-        const rel = c.relationship, occ = c.occupation;
-        return `<div class="dark-box item-card contact-card t-${String(rel || 'contact').toLowerCase()}">
-          <div class="sub-section-bar item-head">
-            <input type="text" value="${escapeHtml(c.name || '')}" placeholder="Name / handle" aria-label="Contact name" oninput="updateContact('${c.id}', 'name', this.value)" class="contact-name item-name" />
-            <button type="button" onclick="removeContact('${c.id}')" class="${CARD_X_CLASS}" title="Remove contact" aria-label="Remove contact">\u00d7</button>
+        const { relationship, occupation } = c;
+        const pick = (field, name, options) => `<label class="field"><span class="label">${name}</span><select onchange="updateContact('${c.id}', '${field}', this.value)" class="input">${options}</select></label>`;
+        return `<div class="subpanel">
+          <div class="subpanel-bar">
+            <input type="text" value="${escapeHtml(c.name || '')}" placeholder="Name" aria-label="Contact name" oninput="updateContact('${c.id}', 'name', this.value)" class="input" />
+            ${CONTACT_TONE[relationship] ? `<span class="tag ${CONTACT_TONE[relationship]}">${relationship}</span>` : ''}
+            <button type="button" onclick="removeContact('${c.id}')" class="card-x no-print" title="Remove contact" aria-label="Remove contact">×</button>
           </div>
-          <div class="item-body">
-            <div class="item-pair">
-              <div class="contact-pick"><span>Relationship</span><select onchange="updateContact('${c.id}', 'relationship', this.value)" class="field-input w-full py-0.5 text-[13px]" aria-label="Relationship">
-                ${CONTACT_RELATIONSHIPS.map(t => `<option value="${t}" ${t === rel ? 'selected' : ''}>${t}</option>`).join('')}
-              </select></div>
-              <div class="contact-pick"><span>Role</span><select onchange="updateContact('${c.id}', 'occupation', this.value)" class="field-input w-full py-0.5 text-[13px]" aria-label="Role">
-                <option value="" ${occ ? '' : 'selected'}>—</option>
-                ${CONTACT_OCCUPATIONS.map(t => `<option value="${t}" ${t === occ ? 'selected' : ''}>${t}</option>`).join('')}
-              </select></div>
+          <div class="subpanel-body">
+            <div class="field-grid is-tight">
+              ${pick('relationship', 'Relationship', CONTACT_RELATIONSHIPS.map(r => optionHtml(r, r, r === relationship)).join(''))}
+              ${pick('occupation', 'Role', optionHtml('', '—', !occupation) + CONTACT_OCCUPATIONS.map(o => optionHtml(o, o, o === occupation)).join(''))}
             </div>
             ${contactLinkHtml(c)}
-            <div><textarea rows="1" placeholder="Where to find them, what they owe, notes..." oninput="updateContact('${c.id}', 'notes', this.value)" class="auto-grow field-input w-full text-[11px]">${escapeHtml(c.notes || '')}</textarea></div>
+            <textarea rows="1" placeholder="Notes" aria-label="Notes" oninput="updateContact('${c.id}', 'notes', this.value)" class="input auto-grow">${escapeHtml(c.notes || '')}</textarea>
           </div>
         </div>`;
       }).join('');
@@ -2734,11 +2708,11 @@
       const links = (contactLinks.byContact[c.id] || []).slice();
       if (c.campaignNpcId && !links.some(l => l.npcId === c.campaignNpcId)) links.push({ npcId: c.campaignNpcId, campaignId: c.campaignId, campaign: c.campaign, offline: true });
       if (!links.length) return '';
-      return `<div class="contact-links no-print">${links.map(l => {
+      return `<div class="tags no-print">${links.map(l => {
         const label = `Campaign NPC${l.campaign ? ` · ${escapeHtml(l.campaign)}` : ''}`;
-        if (l.offline || !l.campaignId) return `<span class="contact-link is-off" title="Linked to a campaign NPC">&#9741; ${label}</span>`;
+        if (l.offline || !l.campaignId) return `<span class="tag" title="Linked to a campaign NPC">${label}</span>`;
         const href = `${PLAYER_PORTAL_URL}?c=${encodeURIComponent(l.campaignId)}&npc=${encodeURIComponent(l.npcId)}`;
-        return `<a class="contact-link" href="${escapeHtml(href)}" target="_blank" rel="noopener" title="Open in the Player Portal">&#9741; ${label} &rsaquo;</a>`;
+        return `<a class="btn btn-grey" href="${escapeHtml(href)}" target="_blank" rel="noopener" title="Open in the Player Portal">${label} ›</a>`;
       }).join('')}</div>`;
     }
     function ensureContactLinks(force) {
@@ -2903,14 +2877,10 @@
     }
 
     function addRepEvent() {
-      const noteEl = document.getElementById('repEventNote');
-      const dateEl = document.getElementById('repEventDate');
-      const note = String(noteEl?.value || '').trim();
-      if (!note) { showToast('Describe the event.'); return; }
-      getRepState().events.push({ id: `rp_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, date: String(dateEl?.value || '').trim() || ledgerToday(), note });
-      noteEl.value = '';
+      getRepState().events.push({ id: `rp_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, date: ledgerToday(), note: '' });
       renderReputation();
       scheduleLocalSave();
+      document.querySelector('#repEventsList [data-col="what"] .input').focus();   // the newest is first
     }
 
     function updateRepEvent(id, field, value) {
@@ -2934,16 +2904,12 @@
       if (input && !opts.keepInput && document.activeElement !== input) input.value = String(lvl);
       const pips = document.getElementById('repPips');
       if (pips) pips.innerHTML = Array.from({ length: 10 }, (_, i) => `<span class="${i < lvl ? 'on' : ''}"></span>`).join('');
-      const dateEl = document.getElementById('repEventDate');
-      if (dateEl && !dateEl.value) dateEl.value = ledgerToday();
       const box = document.getElementById('repEventsList');
-      if (!box) return;
-      if (!r.events.length) { box.innerHTML = '<div class="empty-line">No events logged.</div>'; return; }
-      box.innerHTML = r.events.slice().reverse().map(e => `<div class="ledger-row">
-          <input type="text" value="${escapeHtml(e.date || '')}" oninput="updateRepEvent('${e.id}', 'date', this.value)" class="lg-date field-input w-[6.5rem] py-0.5 text-[11px] text-netred-muted" title="Date" />
-          <input type="text" value="${escapeHtml(e.note || '')}" oninput="updateRepEvent('${e.id}', 'note', this.value)" class="lg-note field-input flex-1 min-w-[8rem] py-0.5 text-[11px]" title="What happened" />
-          <button type="button" onclick="removeRepEvent('${e.id}')" class="lg-del btn-remove-x shrink-0 no-print" title="Remove">×</button>
-        </div>`).join('');
+      if (!r.events.length) { box.innerHTML = '<div class="empty-line">No events.</div>'; return; }
+      const field = (e, name, label) => `<input type="text" value="${escapeHtml(e[name] || '')}" placeholder="${label}" aria-label="${label}" oninput="updateRepEvent('${e.id}', '${name}', this.value)" class="input" />`;
+      box.innerHTML = listTableHtml('events', [['date', 'Date'], ['what', 'What happened'], ['x', '']], r.events.slice().reverse().map(e => [
+        ['date', field(e, 'date', 'Date')], ['what', field(e, 'note', 'What happened')], ['x', removeRowHtml(`removeRepEvent('${e.id}')`, 'event')]
+      ]));
     }
 
     // ---------- ACPA (Interface RED Vol. 5, Solo of Fortune 2045) ----------
@@ -7308,9 +7274,9 @@
     // Native Language and Home also rename the Language (Background) and Local Expert (Home) skills.
     const LIFEPATH_GROUPS = [
       { title: 'ORIGIN & HOME', fields: [
-        { key: 'culturalOrigin', label: 'Cultural Origin', ph: 'e.g. North American' },
-        { key: 'language', label: 'Native Language', ph: 'e.g. Spanish', hint: 'Renames Language (Background)', max: 30 },
-        { key: 'home', label: 'Home Turf', ph: 'e.g. Watson', hint: 'Renames Local Expert (Home)', max: 40 }
+        { key: 'culturalOrigin', label: 'Cultural Origin', wide: true },
+        { key: 'language', label: 'Native Language', hint: 'Renames Language (Background)', max: 30 },
+        { key: 'home', label: 'Home Turf', hint: 'Renames Local Expert (Home)', max: 40 }
       ] },
       { title: 'PERSONAL STYLE', fields: [
         { key: 'personality', label: 'Personality' },
@@ -7330,8 +7296,8 @@
         { key: 'familyCrisis', label: 'Family Crisis' },
         { key: 'lifeGoals', label: 'Life Goals' }
       ] },
-      { title: 'ROLE LIFEPATH', long: true, wide: true, fields: [
-        { key: 'roleLifepath', label: 'Role-based Lifepath', ph: 'Your Role\'s lifepath results...' }
+      { title: 'ROLE LIFEPATH', wide: true, fields: [
+        { key: 'roleLifepath', label: 'Role-based Lifepath', wide: true, long: true }
       ] }
     ];
     const LIFEPATH_SKILL_DEFAULTS = { language_background: 'Language (Background)', local_expert_home: 'Local Expert (Home)' };
@@ -7356,29 +7322,17 @@
       const body = document.getElementById('lifepathBody');
       if (!body) return;
       applyLifepathSkillNames();
-      const lbl = 'block text-[11px] font-black uppercase text-netred-ink mb-0.5';
-      body.innerHTML = LIFEPATH_GROUPS.map(g => {
-        const cols = g.wide ? 'grid-cols-1' : (g.long ? 'grid-cols-1 lg:grid-cols-3' : (g.fields.length === 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-4'));
-        const fields = g.fields.map(f => {
-          const val = escapeHtml(lifepathValue(f.key));
-          const id = `lifepath_${f.key}`;
-          const hint = f.hint ? ` <span class="normal-case font-bold text-netred-crimson">&middot; ${escapeHtml(f.hint)}</span>` : '';
-          const input = g.long
-            ? `<textarea id="${id}" rows="2" placeholder="${escapeHtml(f.ph || '')}" oninput="updateLifepath('${f.key}', this.value)" class="auto-grow field-input w-full text-[13px]">${val}</textarea>`
-            : `<textarea id="${id}" rows="1" placeholder="${escapeHtml(f.ph || '')}"${f.max ? ` maxlength="${f.max}"` : ''} onkeydown="if(event.key==='Enter')event.preventDefault()" oninput="if(/[\\r\\n]/.test(this.value))this.value=this.value.replace(/[\\r\\n]+/g,' ');updateLifepath('${f.key}', this.value)" class="auto-grow field-input w-full py-1 text-[13px]">${val}</textarea>`;
-          return `<div class="min-w-0"><label for="${id}" class="${lbl}">${escapeHtml(f.label)}${hint}</label>${input}</div>`;
-        }).join('');
-        return `<div class="dark-box">
-            <div class="sub-section-bar"><span>${g.title}</span></div>
-            <div class="p-2.5 grid ${cols} gap-2.5">${fields}</div>
-          </div>`;
-      }).join('');
+      body.innerHTML = LIFEPATH_GROUPS.map(g => `<div${g.wide ? ' class="field-wide"' : ''}>${boxHtml(g.title, `<div class="field-grid">${g.fields.map(f => `
+        <label class="field${f.wide ? ' field-wide' : ''}"><span class="label">${f.label}</span>
+          <textarea id="lifepath_${f.key}" rows="${f.long ? 4 : 1}"${f.hint ? ` title="${f.hint}"` : ''}${f.max ? ` maxlength="${f.max}"` : ''}${f.long ? '' : ` onkeydown="if (event.key === 'Enter') event.preventDefault()"`} oninput="updateLifepath('${f.key}', this)" class="input auto-grow">${escapeHtml(lifepathValue(f.key))}</textarea>
+        </label>`).join('')}</div>`)}</div>`).join('');
     }
 
     let lifepathSkillTimer = null;
-    function updateLifepath(key, val) {
+    function updateLifepath(key, box) {
       if (!state.lifepath || typeof state.lifepath !== 'object' || Array.isArray(state.lifepath)) state.lifepath = {};
-      state.lifepath[key] = String(val);
+      if (key !== 'roleLifepath' && /[\r\n]/.test(box.value)) box.value = box.value.replace(/[\r\n]+/g, ' ');   // one line, even when pasted
+      state.lifepath[key] = box.value;
       if (key === 'language' || key === 'home') {
         applyLifepathSkillNames();
         clearTimeout(lifepathSkillTimer);
@@ -8816,48 +8770,42 @@
     const startingFashion = () => (Array.isArray(state.startingFashion) ? state.startingFashion : []);
     const laterFashion = () => (Array.isArray(state.fashion) ? state.fashion : []);
     const startingSpent = () => startingFashion().reduce((n, it) => n + fashionPrice(it), 0);
-    const fashionOpt = (v, label, cur) => `<option value="${escapeHtml(v)}" ${v === cur ? 'selected' : ''}>${escapeHtml(label)}</option>`;
+    // a dropdown for one part of a fashion item; cost: what each choice would make it cost, to rule out what the budget can't cover
+    const fashionPick = (it, field, what, choices, cost = () => 0, budget = Infinity) => `<select onchange="updateFashionItem('${escapeHtml(it.id)}', '${field}', this.value)" aria-label="${what}" class="input">${optionHtml('', `— ${what} —`, !it[field])}${choices.map(c => {
+      const price = cost(c), option = optionHtml(c, field === 'item' ? `${c} (${price}eb)` : c, c === it[field]);
+      return price > budget ? option.replace('<option', '<option disabled') : option;
+    }).join('')}</select>`;
+    const stylePick = (it, budget) => fashionPick(it, 'style', 'Style', FASHION_STYLES.map(([style]) => style), style => fashionPrice({ ...it, style }), budget);
+    const piecePick = (it, budget) => fashionPick(it, 'piece', 'Piece', FASHION_PIECES, piece => fashionPrice({ ...it, piece }), budget);
 
     // ----- Starting Fashion (Notes) -----
     function addStartingFashion(kind) {
-      const it = kind === 'fashionware'
-        ? { kind, item: document.getElementById('sfWare')?.value || '' }
-        : { kind: 'clothing', piece: document.getElementById('sfPiece')?.value || '', style: document.getElementById('sfStyle')?.value || '' };
-      const price = fashionPrice(it);
-      if (!price) { showToast(kind === 'fashionware' ? 'Pick the Fashionware.' : 'Pick a piece and a style.'); return; }
-      const left = FASHION_BUDGET - startingSpent();
-      if (price > left) { showToast(`Only ${left.toLocaleString('en-US')} eb of the starting 800 eb left.`); return; }
       if (!Array.isArray(state.startingFashion)) state.startingFashion = [];
-      state.startingFashion.push({ id: fashionId('sf'), ...it, notes: '' });
-      renderStartingFashion(); renderFashion(); scheduleLocalSave();
+      state.startingFashion.push({ id: fashionId('sf'), kind, ...(kind === 'fashionware' ? { item: '' } : { piece: '', style: '' }), notes: '' });   // nothing picked yet
+      renderStartingFashion(); scheduleLocalSave();
     }
     function removeStartingFashion(id) {
       state.startingFashion = startingFashion().filter(it => it.id !== id);
       renderStartingFashion(); renderFashion(); scheduleLocalSave();
     }
     function renderStartingFashion() {
-      const body = document.getElementById('startFashionBody'); if (!body) return;
       const spent = startingSpent(), left = FASHION_BUDGET - spent;
-      const badge = document.getElementById('startFashionBadge');
-      if (badge) badge.textContent = `${spent.toLocaleString('en-US')}/${FASHION_BUDGET} EB`;
-      const rows = startingFashion().map(it => `<li class="flex items-center gap-2 py-1.5">
-          <span class="flex-1 min-w-0 truncate text-[12px] font-black uppercase">${escapeHtml(fashionName(it))}</span>
-          <span class="text-[11px] font-black uppercase text-netred-muted">${it.kind === 'fashionware' ? 'Fashionware' : 'Clothing'}</span>
-          <span class="w-32 text-right text-[11px] font-black uppercase">${priceText(fashionPrice(it))}</span>
-          <button type="button" class="${CARD_X_CLASS}" onclick="removeStartingFashion('${escapeHtml(it.id)}')" aria-label="Remove ${escapeHtml(fashionName(it))}">\u00d7</button>
-        </li>`).join('');
-      const canCloth = FASHION_STYLES.some(([, c]) => c.some(n => n <= left)), canWare = FASHIONWARE_COST.some(([, n]) => n <= left);
-      body.innerHTML = `
-        ${rows ? `<ul class="m-0 p-0 list-none divide-y divide-gray-300">${rows}</ul>` : '<div class="empty-line">Nothing bought yet.</div>'}
-        <div class="pt-2.5 border-t border-gray-300 grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 items-center no-print">
-          <select id="sfPiece" class="field-input py-1 text-[13px] font-bold" aria-label="Piece">${fashionOpt('', 'Piece', '')}${FASHION_PIECES.map(p => fashionOpt(p, p, '')).join('')}</select>
-          <select id="sfStyle" class="field-input py-1 text-[13px] font-bold" aria-label="Style">${fashionOpt('', 'Style', '')}${FASHION_STYLES.map(([st]) => fashionOpt(st, st, '')).join('')}</select>
-          <button type="button" class="btn btn-black" onclick="addStartingFashion('clothing')" ${canCloth ? '' : 'disabled'}>+ CLOTHING</button>
-          <div class="sm:col-span-2 min-w-0"><select id="sfWare" class="field-input py-1 text-[13px] font-bold" aria-label="Fashionware">${fashionOpt('', 'Fashionware', '')}${FASHIONWARE_COST.map(([n, c]) => fashionOpt(n, `${n} (${priceText(c)})`, '')).join('')}</select></div>
-          <button type="button" class="btn btn-black" onclick="addStartingFashion('fashionware')" ${canWare ? '' : 'disabled'}>+ FASHIONWARE</button>
-        </div>
-        <div class="flex justify-between text-[11px] font-black uppercase"><span class="text-netred-muted">Left</span><span class="${left ? '' : 'text-netred-crimson'}">${left.toLocaleString('en-US')}eb</span></div>`;
-      enhanceAllSelects(body);
+      const eb = n => `${n.toLocaleString('en-US')}eb`;
+      document.getElementById('startFashionSpent').textContent = eb(spent);
+      document.getElementById('startFashionLeft').textContent = eb(left);
+      const list = document.getElementById('startFashionList');
+      if (!startingFashion().length) { list.innerHTML = '<div class="empty-line">Nothing bought yet.</div>'; return; }
+      list.innerHTML = listTableHtml('clothes starting', [['piece', 'Piece'], ['style', 'Style'], ['price', 'Price'], ['x', '']], startingFashion().map(it => {
+        const price = fashionPrice(it), budget = left + price;
+        return [
+          ...(it.kind === 'fashionware'
+            ? [['name', fashionPick(it, 'item', 'Fashionware', FASHIONWARE_COST.map(([name]) => name), item => fashionPrice({ ...it, item }), budget), 2]]
+            : [['piece', piecePick(it, budget)], ['style', stylePick(it, budget)]]),
+          ['price', price ? priceText(price) : ''],
+          ['x', removeRowHtml(`removeStartingFashion('${escapeHtml(it.id)}')`, escapeHtml(fashionName(it) || 'item'))]
+        ];
+      }));
+      enhanceAllSelects(list);
     }
 
     // ----- Clothing (Gear): the starting clothes, then anything bought later -----
@@ -8869,7 +8817,7 @@
     function updateFashionItem(id, field, val) {
       const it = laterFashion().find(x => x.id === id) || startingFashion().find(x => x.id === id); if (!it) return;
       it[field] = val;
-      if (field !== 'notes') renderFashion();
+      if (field !== 'notes') { renderStartingFashion(); renderFashion(); }
       scheduleLocalSave();
     }
     // what you're wearing now (WEAR / REMOVE): it goes to the top of the list
@@ -8899,10 +8847,9 @@
       const list = document.getElementById('fashionList'); if (!list) return;
       // worn first, then head to toes; something just added goes last
       const place = it => (OUTFIT_ORDER.indexOf(it.piece) + 1) || 99;
-      const items = startingFashion().filter(it => it.kind !== 'fashionware').map(it => ({ it, start: true })).concat(laterFashion().map(it => ({ it, start: false })), wornTechGear().map(it => ({ it, gear: true })))
+      const items = startingFashion().filter(it => it.kind !== 'fashionware' && fashionPrice(it)).map(it => ({ it, start: true })).concat(laterFashion().map(it => ({ it, start: false })), wornTechGear().map(it => ({ it, gear: true })))
         .sort((a, b) => (b.it.worn === true) - (a.it.worn === true) || place(a.it) - place(b.it));
       if (!items.length) { list.innerHTML = '<div class="empty-line">No clothes.</div>'; return; }
-      const pick = (id, field, what, values, current) => `<select onchange="updateFashionItem('${id}', '${field}', this.value)" aria-label="${what}" class="input"><option value="">— ${what} —</option>${values.map(v => optionHtml(v, v, v === current)).join('')}</select>`;
       list.innerHTML = listTableHtml('clothes', [['piece', 'Piece'], ['style', 'Style'], ['price', 'Price'], ['notes', 'Notes'], ['wear', ''], ['x', '']], items.map(({ it, start, gear }) => {
         const id = escapeHtml(it.id), name = escapeHtml(gear ? it.name : fashionName(it));
         // starting clothes are picked on the Notes tab; equipped tech gear is shown with the outfit, and changed in Tech Gear
@@ -8910,7 +8857,7 @@
         if (gear) return [...fixed('Tech gear'), ['price', escapeHtml(it.cost || '')], ['notes', '<span class="note">Equipped</span>'], ['wear', ''], ['x', '']];
         const blank = !start && !it.piece && !it.style;
         return [
-          ...(start ? fixed('Starting') : [['piece', pick(id, 'piece', 'Piece', FASHION_PIECES, it.piece)], ['style', pick(id, 'style', 'Style', FASHION_STYLES.map(([style]) => style), it.style)]]),
+          ...(start ? fixed('Starting') : [['piece', piecePick(it)], ['style', stylePick(it)]]),
           ['price', blank ? '' : priceText(fashionPrice(it))],
           ['notes', blank ? '' : `<input type="text" value="${escapeHtml(it.notes || '')}" placeholder="Notes" aria-label="Notes for ${name}" oninput="updateFashionItem('${id}', 'notes', this.value)" class="input" />`],
           ['wear', blank ? '' : `<button type="button" onclick="toggleOutfit('${id}')" aria-pressed="${it.worn === true}" aria-label="${it.worn ? 'Take off' : 'Wear'} ${name}" class="btn ${it.worn ? 'btn-red' : 'btn-grey'} btn-wide no-print">${it.worn ? 'REMOVE' : 'WEAR'}</button>`],

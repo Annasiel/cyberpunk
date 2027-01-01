@@ -19,6 +19,8 @@
 
 .panel-title { display: flex; align-items: center; gap: 6px; }
 .panel-actions { display: flex; align-items: center; gap: var(--s2); }
+.panel-bar .btn { white-space: nowrap; }
+@media (max-width: 639px) { .panel-bar { flex-wrap: wrap; } }   /* buttons that don't fit go under the title */
 .panel-count { padding: 2px var(--s2); background: var(--black); font-size: var(--t-label); }
 .panel-body { padding: var(--s3); }
 
@@ -48,9 +50,11 @@
 }
 /* fields on the bar keep its colour; the one being used gets an outline */
 .subpanel-bar :is(.input, .cp-select-wrap) {
-  --fill: transparent; --fill-text: #fff; --highlight: transparent;
+  --fill: transparent; --fill-text: #fff; --highlight: transparent; --muted: #c8c8c8;
   --cp-field: transparent; --cp-ink: #fff; --cp-tint: transparent; --cp-red: #ff6a6f;
 }
+/* the bar's title is a text field */
+.subpanel-bar > .input { flex: 1; width: auto; min-width: 0; padding-left: 0; color: #fff; font-weight: 900; letter-spacing: inherit; text-transform: uppercase; }
 /* the bar's title is a dropdown */
 .subpanel-bar.is-picker { justify-content: flex-start; }
 .is-picker .cp-select-wrap { flex: 0 1 auto; width: auto; margin-right: auto; }
