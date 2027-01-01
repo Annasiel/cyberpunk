@@ -292,22 +292,9 @@ html.theme-dark .gm-x:where(body.page-sheet, body.page-sheet *) { color: #ff4d52
 
 /* ======================= GM + PLAYER PORTALS ======================= */
 /* dark mode: the sheet's dark-mode.css covers the shared classes; these are the portal's own */
-html.theme-dark .camp-item:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #18181c; border-bottom-color: rgb(var(--c-gray-300)); color: #e9e9ec; }
-html.theme-dark .camp-item:hover:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *),
-html.theme-dark .camp-item.is-sel:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #2b1517; }
-html.theme-dark .camp-item.is-sel:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { border-left-color: #ff4d52; }
-html.theme-dark .camp-item:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) span,
-html.theme-dark .char-meta:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *),
+
 html.theme-dark .empty-note:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { color: #a3a3ad; }
-html.theme-dark .code-big:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { color: #ff4d52; }
-html.theme-dark .char-card:where(body:is(.page-portal), body:is(.page-portal) *) { background: #18181c; border-color: #3a3a42; color: #e9e9ec; box-shadow: 3px 3px 0 #000; }
-html.theme-dark .char-card:hover:where(body:is(.page-portal), body:is(.page-portal) *),
-html.theme-dark .char-card:focus-visible:where(body:is(.page-portal), body:is(.page-portal) *) { border-color: #ff4d52; box-shadow: 0 0 0 2px #ff4d52, 3px 3px 0 #000; }
-html.theme-dark .char-portrait:where(body:is(.page-portal), body:is(.page-portal) *) { background: #0b0b0d; }
-html.theme-dark .char-portrait:where(body:is(.page-portal), body:is(.page-portal) *) .initials,
-html.theme-dark .char-off-note:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *),
-html.theme-dark .portal-msg.bad:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { color: #ff4d52; }
-html.theme-dark .portal-msg.ok:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { color: #4ade80; }
+
 html.theme-dark .viewer-box:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #18181c; border-color: #000; }
 html.theme-dark .viewer:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) iframe { background: #111114; }
 
@@ -475,53 +462,23 @@ html.theme-dark .lgg-rename:focus-visible:where(body.page-sheet, body.page-sheet
 /* dark mode */
 html.theme-dark .detail-msg:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { border-top-color: rgb(var(--c-gray-300)); }
 html.theme-dark .tab-count:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #000; }
-html.theme-dark .npc-card:where(body:is(.page-portal), body:is(.page-portal) *),
-html.theme-dark .loc-card:where(body:is(.page-portal), body:is(.page-portal) *) { background: #18181c; border-color: #3a3a42; color: #e9e9ec; box-shadow: 3px 3px 0 #000; }
-html.theme-dark .npc-card.att-neutral:where(body:is(.page-portal), body:is(.page-portal) *) { border-left-color: #3a3a42; }
-html.theme-dark .npc-card.att-hostile:where(body:is(.page-portal), body:is(.page-portal) *) { border-left-color: #b20000; }
-html.theme-dark .npc-card.att-unfriendly:where(body:is(.page-portal), body:is(.page-portal) *) { border-left-color: #6e2a2a; }
-html.theme-dark .npc-card.att-friendly:where(body:is(.page-portal), body:is(.page-portal) *) { border-left-color: #24583a; }
-html.theme-dark .npc-card.att-ally:where(body:is(.page-portal), body:is(.page-portal) *) { border-left-color: #15803d; }
-html.theme-dark .npc-card:hover:where(body:is(.page-portal), body:is(.page-portal) *),
-html.theme-dark .npc-card:focus-visible:where(body:is(.page-portal), body:is(.page-portal) *) { background: #2b1517; border-color: #ff4d52; }
-html.theme-dark .loc-card:hover:where(body:is(.page-portal), body:is(.page-portal) *),
-html.theme-dark .loc-card:focus-visible:where(body:is(.page-portal), body:is(.page-portal) *) { border-color: #ff4d52; box-shadow: 0 0 0 2px #ff4d52, 3px 3px 0 #000; }
-html.theme-dark .npc-pic:where(body:is(.page-portal), body:is(.page-portal) *),
-html.theme-dark .loc-img:where(body:is(.page-portal), body:is(.page-portal) *),
+
 html.theme-dark .img-frame:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #000; }
-html.theme-dark .npc-sub:where(body:is(.page-portal), body:is(.page-portal) *),
 html.theme-dark .f-readout:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { color: #a3a3ad; }
 html.theme-dark .f-readout:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) b { color: #ff4d52; }
-html.theme-dark .hp-bar:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #0e0e11; border-color: #3a3a42; }
 
 html.theme-dark .stat-cell:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) span { color: #ff4d52; }
 html.theme-dark .pick:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { border-color: #3a3a42; color: #e9e9ec; }
 html.theme-dark .pick.is-on:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #b20000; border-color: #b20000; color: #fff; }
-html.theme-dark .item-body:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) .field-input,
-html.theme-dark .item-search.field-input:where(body:is(.page-portal), body:is(.page-portal) *) { background-color: #202026; }
+html.theme-dark .item-body:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) .field-input { background-color: #202026; }
 html.theme-dark .item-body:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) .field-input:focus { background-color: #2b1517; }
 html.theme-dark #pdInput:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background-color: #202026; }
-html.theme-dark .char-card.is-static:hover:where(body:is(.page-portal), body:is(.page-portal) *) { border-color: #3a3a42; box-shadow: 3px 3px 0 #000; }
+
 html.theme-dark .img-frame.is-static:hover:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #000; }
-html.theme-dark .gig-card:where(body:is(.page-portal), body:is(.page-portal) *) { background: #18181c; border-color: #3a3a42; color: #e9e9ec; box-shadow: 3px 3px 0 #000; }
-html.theme-dark .gig-card.gs-open:where(body:is(.page-portal), body:is(.page-portal) *) { border-left-color: #3a3a42; }
-html.theme-dark .gig-card.gs-active:where(body:is(.page-portal), body:is(.page-portal) *) { border-left-color: #24583a; }
-html.theme-dark .gig-card.gs-completed:where(body:is(.page-portal), body:is(.page-portal) *) { border-left-color: #15803d; }
-html.theme-dark .gig-card.gs-failed:where(body:is(.page-portal), body:is(.page-portal) *) { border-left-color: #b20000; }
-html.theme-dark .gig-card:hover:where(body:is(.page-portal), body:is(.page-portal) *),
-html.theme-dark .gig-card:focus-visible:where(body:is(.page-portal), body:is(.page-portal) *) { background: #2b1517; border-color: #ff4d52; }
-html.theme-dark .gig-pay:where(body:is(.page-portal), body:is(.page-portal) *) { color: #a3a3ad; }
-html.theme-dark .gig-pay:where(body:is(.page-portal), body:is(.page-portal) *) b { color: #ff4d52; }
-html.theme-dark .gig-extra:where(body:is(.page-portal), body:is(.page-portal) *) { color: #e9e9ec; }
-html.theme-dark .hq-card:where(body:is(.page-portal), body:is(.page-portal) *) { background: #18181c; border-color: #3a3a42; color: #e9e9ec; box-shadow: 3px 3px 0 #000; }
-html.theme-dark .hq-card.is-owned:where(body:is(.page-portal), body:is(.page-portal) *) { border-left-color: #24583a; }
-html.theme-dark .hq-card.is-up:where(body:is(.page-portal), body:is(.page-portal) *) { border-left-color: #15803d; }
-html.theme-dark .hq-card.is-avail:where(body:is(.page-portal), body:is(.page-portal) *) { border-left-color: #3a3a42; }
-html.theme-dark .hq-fx:where(body:is(.page-portal), body:is(.page-portal) *) b,
+
 html.theme-dark .hq-tiers:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) li::marker,
 html.theme-dark .hq-max:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { color: #4ade80; }
-html.theme-dark .hq-fx.is-next:where(body:is(.page-portal), body:is(.page-portal) *) { color: #8a8a94; }
-html.theme-dark .hq-fx.is-next:where(body:is(.page-portal), body:is(.page-portal) *) b { color: #6e6e78; }
+
 html.theme-dark .hq-log:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) li { border-bottom-color: rgb(var(--c-gray-300)); }
 html.theme-dark .hq-log:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) li > b { color: #4ade80; }
 html.theme-dark .hq-log:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) li > b.is-neg { color: #ff4d52; }
@@ -560,7 +517,6 @@ html.theme-dark .tab-actions:where(body:is(.page-sheet,.page-portal,.page-player
 html.theme-dark .settings-group:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { border-top-color: rgb(var(--c-gray-300)); }
 html.theme-dark .settings-label:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { color: #ff4d52; }
 html.theme-dark .settings-x:where(body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch), body:is(.page-sheet,.page-portal,.page-player,.page-home,.page-netarch) *) { background: #000000; }
-
 
 /* ======================= CHARACTER SHEET: SETTINGS ======================= */
 html.theme-dark #sheetSettingsModal .cloud-note { color: #a3a3ad; }
@@ -610,7 +566,6 @@ html.theme-dark body.page-sheet :is(input:not([type="checkbox"]):not([type="radi
 
 /* flat fill on text fields and dropdowns (weapon name and floating bar excluded) */
 html.theme-dark body.page-sheet :is(.tab-panel, .modal) select:not(#_#_#_#_#_) { background-color: #26262d !important; border-radius: 0; }
-
 
 /* ---- BATTLEMAP (GM Portal + Player Portal) ---- */
 

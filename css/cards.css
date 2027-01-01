@@ -30,8 +30,8 @@
 }
 
 /* cards that open something */
-a.char-card, .npc-card, .loc-card, .gig-card { cursor: pointer; text-decoration: none; }
-a.char-card:hover, a.char-card:focus-visible, .npc-card:hover, .npc-card:focus-visible,
+a.char-card, .char-card[role="button"], .npc-card, .loc-card, .gig-card { cursor: pointer; text-decoration: none; }
+a.char-card:hover, a.char-card:focus-visible, .char-card[role="button"]:hover, .char-card[role="button"]:focus-visible, .npc-card:hover, .npc-card:focus-visible,
 .loc-card:hover, .loc-card:focus-visible, .gig-card:hover, .gig-card:focus-visible { outline: none; border-color: var(--red); background: var(--highlight); }
 
 .char-card { display: flex; flex-direction: column; }
@@ -75,6 +75,24 @@ a.char-card:hover, a.char-card:focus-visible, .npc-card:hover, .npc-card:focus-v
 .gig-extra { font-size: var(--t-label); font-weight: 700; }
 
 .item-search { max-width: 280px; margin-bottom: var(--s3); }
+.filter-tabs { display: flex; flex-wrap: wrap; gap: var(--s1); margin-bottom: var(--s3); }
+
+/* GM: a party member's sharing state and remove button */
+.char-card.is-off { opacity: 0.7; }
+.char-meta { color: var(--muted); font-size: var(--t-label); font-weight: 700; }
+.char-off-note { color: var(--red-text); font-size: var(--t-label); font-weight: 900; text-transform: uppercase; }
+.char-remove { top: 6px; right: 6px; opacity: 0; transition: opacity 0.1s; }
+.char-card:hover .char-remove, .char-card:focus-within .char-remove { opacity: 1; }
+@media (hover: none) { .char-remove { opacity: 1; } }
+
+/* HP bar with its -/+ buttons (GM cards, pop-ups and the map panels) */
+.npc-hp { display: flex; align-items: center; gap: var(--s1); margin-top: 2px; cursor: default; }
+.hp-bar { position: relative; flex: 1; height: 18px; overflow: hidden; background: var(--fill); border: 1px solid var(--edge); }
+.hp-bar i { position: absolute; top: 0; bottom: 0; left: 0; background: var(--red); }
+.hp-bar span { position: relative; display: block; color: #fff; font-size: var(--t-label); font-weight: 900; line-height: 16px; text-align: center; text-shadow: 0 0 2px #000, 0 0 2px #000, 0 0 1px #000; }
+
+.gig-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); margin-top: 2px; }
+.gig-foot .btn { margin-right: var(--s3); }
 
 .hq-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: start; }
 .hq-about { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -86,3 +104,5 @@ a.char-card:hover, a.char-card:focus-visible, .npc-card:hover, .npc-card:focus-v
 .hq-fx { margin: 0; font-size: var(--t-body); line-height: 1.45; }
 .hq-fx b { margin-right: 6px; color: var(--green-text); font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
 .hq-fx.is-next, .hq-fx.is-next b { color: var(--muted); }
+/* the HP bar in an NPC's pop-up */
+.read-hp .hp-bar { flex: 0 1 220px; min-width: 140px; }

@@ -14,3 +14,14 @@
 .camp-item.is-sel { border-left-color: var(--red); background: var(--highlight); }
 .camp-item b { min-width: 0; overflow: hidden; font-size: var(--t-body); font-weight: 900; white-space: nowrap; text-overflow: ellipsis; }
 .camp-item span { flex-shrink: 0; color: var(--muted); font-size: var(--t-label); font-weight: 900; }
+
+/* GM: a new campaign, and how players join one */
+.camp-new { display: flex; gap: 6px; margin: 0; padding: var(--s2); border-bottom: 1px solid var(--divider); }
+.camp-new .input { flex: 1; min-width: 0; }
+.join-grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s3); align-items: start; }
+@media (max-width: 767px) { .join-grid { grid-template-columns: minmax(0, 1fr); } }
+.join-code { flex-direction: row; align-items: center; gap: var(--s3); }
+.join-acts { display: flex; flex-direction: column; gap: var(--s1); }
+.code-big { color: var(--red-text); font-size: 26px; font-weight: 900; line-height: 1; letter-spacing: 0.18em; }
+.copy-row { display: flex; gap: 6px; }
+.copy-row .input { flex: 1; min-width: 0; }

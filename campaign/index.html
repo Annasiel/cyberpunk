@@ -32,6 +32,8 @@
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/styles.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/dark-mode.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/tailwind-utilities.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/base.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/header.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/panels.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/components.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/theme.css" />
@@ -44,69 +46,69 @@
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/mappanels.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/map.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/tarot.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/portal.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/cards.css" />
   <script>if (window.self !== window.top) document.documentElement.classList.add('in-frame');</script>
 </head>
-<body class="page-portal blueprint-canvas min-h-screen text-netred-ink">
+<body class="page-portal min-h-screen text-netred-ink">
   <!-- Status box (bottom right), same as the character sheet -->
   <div id="statusToast" class="fixed bottom-4 right-4 z-[80] hidden bg-white border-2 border-netred-crimson px-4 py-2.5 shadow-[4px_4px_0px_rgba(0,0,0,0.5)] text-xs font-bold uppercase tracking-wider text-netred-ink" role="status" aria-live="polite">
     <span id="statusToastMsg"></span>
   </div>
-  <div class="portal-wrap space-y-3.5">
+  <div class="page">
 
-    <!-- top bar: same build as the character sheet and NET builder -->
-    <header class="sheet-topbar">
+    <!-- top bar: same build as the character sheet, NET builder and Player Portal -->
+    <header class="topbar">
       <div class="status-bar">
         <div class="status-id">
-          <span class="status-id-text">
-            <span class="status-handle">GM Portal</span>
-            <span id="whoami" class="status-roles">Campaigns</span>
-          </span>
+          <h1 class="status-title">GM Portal</h1>
+          <span id="whoami" class="status-sub">Campaigns</span>
         </div>
         <div id="portalTiles" class="status-stats" hidden>
           <span class="count-chip"><b id="tileCamps">0</b><span>Campaigns</span></span>
           <span class="count-chip"><b id="tilePcs">0</b><span>PCs</span></span>
         </div>
       </div>
-      <nav class="sheet-tabs-desktop" aria-label="Portal actions">
-        <a class="sheet-tab home-tab" href="https://annasiel.github.io/cyberpunk/" title="All your tools, characters and campaigns">&lsaquo; Home</a>
-        <div id="portalTabs" class="portal-tabs-top" role="tablist" aria-label="Campaign sections" hidden></div>
-        <div class="tab-actions">
-          <button type="button" id="themeToggle" onclick="toggleTheme()" class="sheet-tab tab-action theme-toggle" aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="tt-icon" aria-hidden="true">☾</span></button>
-          <button type="button" id="motionToggle" onclick="toggleMotion()" class="sheet-tab tab-action theme-toggle" aria-pressed="false" aria-label="Reduce motion" title="Reduce motion: off"><span class="tt-icon" aria-hidden="true">⚄</span></button>
-          <button type="button" onclick="openSettings()" class="sheet-tab tab-action" title="Portal settings">Settings</button>
-          <button type="button" id="signOutBtn" onclick="signOut()" class="sheet-tab tab-action hidden">Sign out</button>
+      <nav class="nav" aria-label="Portal">
+        <a class="nav-btn nav-home" href="https://annasiel.github.io/cyberpunk/" title="All your tools, characters and campaigns">&lsaquo; Home</a>
+        <div id="portalTabs" class="nav-views" role="tablist" aria-label="Campaign sections" hidden></div>
+        <div class="nav-actions">
+          <button type="button" id="themeToggle" onclick="toggleTheme()" class="nav-btn theme-toggle" aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode"><span class="nav-icon" aria-hidden="true">☾</span></button>
+          <button type="button" id="motionToggle" onclick="toggleMotion()" class="nav-btn theme-toggle" aria-pressed="false" aria-label="Reduce motion" title="Reduce motion: off"><span class="nav-icon" aria-hidden="true">⚄</span></button>
+          <button type="button" onclick="openSettings()" class="nav-btn" title="Portal settings">Settings</button>
+          <button type="button" id="signOutBtn" onclick="signOut()" class="nav-btn" hidden>Sign out</button>
         </div>
       </nav>
     </header>
 
     <!-- signed out -->
-    <section id="authBox" class="cp-auth hidden" aria-labelledby="authTitle">
-        <div class="cp-auth-bar"><h2 id="authTitle">Sign in</h2></div>
-        <form class="cp-auth-form" onsubmit="event.preventDefault(); signIn();">
-          <div><label class="cp-auth-label" for="authEmail">Email</label><input class="cp-auth-input" id="authEmail" type="email" autocomplete="email" /></div>
-          <div><label class="cp-auth-label" for="authPassword">Password</label><input class="cp-auth-input" id="authPassword" type="password" autocomplete="current-password" /></div>
-          <p id="authMsg" class="cp-auth-msg"></p>
-          <div class="cp-auth-actions">
-            <button type="button" class="btn btn-grey" onclick="signUp()">Create account</button>
-            <button type="submit" class="btn btn-red">Sign in</button>
-          </div>
-        </form>
-      </section>
+    <section id="authBox" class="panel signin" aria-labelledby="authTitle" hidden>
+      <div class="panel-bar"><h2 id="authTitle">Sign in</h2></div>
+      <form onsubmit="event.preventDefault(); signIn();">
+        <div class="field"><label class="label" for="authEmail">Email</label><input class="input" id="authEmail" type="email" autocomplete="email" /></div>
+        <div class="field"><label class="label" for="authPassword">Password</label><input class="input" id="authPassword" type="password" autocomplete="current-password" /></div>
+        <p id="authMsg" class="msg"></p>
+        <div class="signin-actions">
+          <button type="button" class="btn btn-grey" onclick="signUp()">Create account</button>
+          <button type="submit" class="btn btn-red">Sign in</button>
+        </div>
+      </form>
+    </section>
 
     <!-- signed in -->
     <div id="appBox" class="portal-grid hidden">
       <!-- campaigns (on the Players tab: the other tabs get the whole width) -->
-      <section id="campBox" class="red-box">
-        <div class="section-bar"><div class="section-bar-title"><span>CAMPAIGNS</span></div><div class="section-bar-meta"><span id="campCount" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">0</span></div></div>
-        <form class="p-2.5 flex gap-1.5 border-b border-gray-300" onsubmit="event.preventDefault(); createCampaign();">
-          <input id="newCampName" type="text" maxlength="80" placeholder="New campaign name" class="field-input flex-1 min-w-0 text-xs" aria-label="New campaign name" />
+      <section id="campBox" class="panel">
+        <div class="panel-bar"><h2>Campaigns</h2><span id="campCount" class="panel-count">0</span></div>
+        <form class="camp-new" onsubmit="event.preventDefault(); createCampaign();">
+          <input id="newCampName" type="text" maxlength="80" placeholder="New campaign name" class="input" aria-label="New campaign name" />
           <button type="submit" class="btn btn-black">+ NEW</button>
         </form>
         <div id="campList"></div>
       </section>
 
       <!-- selected campaign -->
-      <div id="campDetail" class="space-y-3.5"></div>
+      <div id="campDetail" class="portal-detail"></div>
     </div>
   </div>
 
@@ -127,9 +129,9 @@
   <!-- NPC / Location editor -->
   <div id="itemModal" class="modal modal-full modal-xl hidden" role="dialog" aria-modal="true" aria-labelledby="itemTitle" onclick="if (event.target === this) closeItem()">
     <div class="red-box modal-box">
-      <div class="section-bar">
+      <div class="panel-bar">
         <div class="section-bar-title"><span id="itemTitle">NPC</span><span id="itemSave" class="item-save" aria-live="polite"></span></div>
-        <div class="section-bar-meta">
+        <div class="panel-actions">
           <button type="button" id="itemShareBtn" onclick="toggleItemShared()" class="btn btn-black modal-act" aria-pressed="false" style="display:none">SHOW</button>
           <button type="button" id="itemEditBtn" onclick="setItemMode('edit')" class="btn btn-black modal-act">EDIT</button>
           <button type="button" id="itemCloseBtn" onclick="closeItem()" class="btn btn-black modal-act" aria-label="Close">CLOSE</button>
@@ -147,9 +149,9 @@
   <!-- Library: give a weapon to an NPC or a player -->
   <div id="giveModal" class="modal modal-full modal-md hidden" role="dialog" aria-modal="true" aria-labelledby="giveTitle" onclick="if (event.target === this) closeGive()">
     <div class="red-box modal-box">
-      <div class="section-bar">
+      <div class="panel-bar">
         <div class="section-bar-title"><span id="giveTitle">GIVE</span></div>
-        <div class="section-bar-meta">
+        <div class="panel-actions">
           <button type="button" onclick="closeGive()" class="btn btn-black modal-act">DONE</button>
         </div>
       </div>
@@ -160,9 +162,9 @@
   <!-- Players' contacts -> NPCs -->
   <div id="contactPicker" class="modal modal-full modal-xl hidden" role="dialog" aria-modal="true" aria-labelledby="contactPickerTitle" onclick="if (event.target === this) closeContactPicker()">
     <div class="red-box modal-box">
-      <div class="section-bar">
+      <div class="panel-bar">
         <div class="section-bar-title"><span id="contactPickerTitle">PLAYERS' CONTACTS</span></div>
-        <div class="section-bar-meta">
+        <div class="panel-actions">
           <button type="button" onclick="closeContactPicker()" class="btn btn-black modal-act">DONE</button>
         </div>
       </div>
@@ -173,7 +175,7 @@
   <!-- Confirm / text box (in the page, like the character sheet's) -->
   <div id="portalDialog" class="modal modal-md hidden" role="dialog" aria-modal="true" aria-labelledby="pdTitle" onclick="if (event.target === this) dialogDone(false)">
     <div class="red-box modal-box">
-      <div class="section-bar">
+      <div class="panel-bar">
         <span id="pdKind">CONFIRM ACTION</span>
         <span id="pdTitle"></span>
       </div>
@@ -196,7 +198,7 @@
   <!-- settings -->
   <div id="settingsModal" class="modal modal-full hidden" role="dialog" aria-modal="true" aria-label="Portal settings">
     <div class="red-box modal-box">
-      <div class="section-bar"><span>SETTINGS</span><button type="button" onclick="closeSettings()" class="btn btn-black modal-act" aria-label="Close">CLOSE</button></div>
+      <div class="panel-bar"><span>SETTINGS</span><button type="button" onclick="closeSettings()" class="btn btn-black modal-act" aria-label="Close">CLOSE</button></div>
       <div class="modal-body">
       <form class="space-y-3 text-xs" onsubmit="event.preventDefault(); saveSettings();">
         <div>
@@ -339,9 +341,9 @@
 
     function renderAuthState() {
       const signedIn = Boolean(app.user);
-      document.getElementById('authBox').classList.toggle('hidden', signedIn);
+      document.getElementById('authBox').hidden = signedIn;
       document.getElementById('appBox').classList.toggle('hidden', !signedIn);
-      document.getElementById('signOutBtn').classList.toggle('hidden', !signedIn);
+      document.getElementById('signOutBtn').hidden = !signedIn;
       document.getElementById('whoami').textContent = 'Campaigns';
       document.getElementById('portalTiles').hidden = !signedIn;
       if (typeof renderTopTabs === 'function') renderTopTabs();
@@ -433,7 +435,7 @@
       updatePortalTiles();
       const list = document.getElementById('campList');
       if (!app.campaigns.length) {
-        list.innerHTML = `<p class="empty-note p-3">${app.msg && !app.msgOk ? `<span class="portal-msg bad">${escapeHtml(app.msg)}</span>` : 'No campaigns yet.'}</p>`;
+        list.innerHTML = `<p class="empty-note p-3">${app.msg && !app.msgOk ? `<span class="msg">${escapeHtml(app.msg)}</span>` : 'No campaigns yet.'}</p>`;
         return;
       }
       list.innerHTML = app.campaigns.map(c => `
@@ -575,40 +577,40 @@
       const box = document.getElementById('campDetail');
       const c = selectedCampaign();
       const wide = Boolean(c) && app.tab !== 'characters';
-      document.getElementById('campBox').classList.toggle('hidden', wide);
-      document.getElementById('appBox').classList.toggle('grid-cols-1', wide);
+      document.getElementById('campBox').hidden = wide;
+      document.getElementById('appBox').classList.toggle('is-wide', wide);
       renderTopTabs();
       if (!c) {
         box.innerHTML = app.campaigns.length ? '' : `
-          <section class="red-box"><div class="section-bar"><div class="section-bar-title"><span>GETTING STARTED</span></div><div class="section-bar-meta"></div></div>
+          <section class="panel"><div class="panel-bar"><h2>GETTING STARTED</h2></div>
             <div class="p-3 empty-note space-y-1.5">
               <p>1. Make a campaign.</p>
               <p>2. Share its link or code.</p>
               <p>3. Click a character to view it.</p>
-              ${app.msg && !app.msgOk ? `<p class="portal-msg bad">${escapeHtml(app.msg)}</p>` : ''}
+              ${app.msg && !app.msgOk ? `<p class="msg">${escapeHtml(app.msg)}</p>` : ''}
             </div></section>`;
         return;
       }
       const link = joinLinkFor(c.join_code);
       const charactersTab = `
-        <section class="red-box">
-          <div class="section-bar"><div class="section-bar-title"><span>JOIN</span></div><div class="section-bar-meta"></div></div>
-          <div class="p-3 grid gap-3 md:grid-cols-[auto_minmax(0,1fr)] items-start text-xs">
-            <div class="dark-box">
-              <div class="sub-section-bar"><span>JOIN CODE</span></div>
-              <div class="p-2.5 flex items-center gap-3">
+        <section class="panel">
+          <div class="panel-bar"><h2>Join</h2></div>
+          <div class="panel-body join-grid">
+            <div class="subpanel">
+              <div class="subpanel-bar"><span>Join code</span></div>
+              <div class="subpanel-body join-code">
                 <span class="code-big" aria-label="Join code">${escapeHtml(c.join_code)}</span>
-                <div class="flex flex-col gap-1">
+                <div class="join-acts">
                   <button type="button" class="btn btn-grey" onclick="copyText('${escapeHtml(c.join_code)}', 'Code')">COPY</button>
                   <button type="button" class="btn btn-grey" onclick="newJoinCode()" title="The old code and link stop working">NEW CODE</button>
                 </div>
               </div>
             </div>
-            <div class="dark-box">
-              <div class="sub-section-bar"><span>JOIN LINK</span></div>
-              <div class="p-2.5 space-y-1.5">
+            <div class="subpanel">
+              <div class="subpanel-bar"><span>Join link</span></div>
+              <div class="subpanel-body">
                 <div class="copy-row">
-                  <input type="text" readonly value="${escapeHtml(link)}" class="field-input" aria-label="Join link" onclick="this.select()" />
+                  <input type="text" readonly value="${escapeHtml(link)}" class="input" aria-label="Join link" onclick="this.select()" />
                   <button type="button" class="btn btn-red" onclick="copyText(${escapeHtml(JSON.stringify(link))}, 'Join link')">COPY</button>
                 </div>
               </div>
@@ -616,26 +618,21 @@
           </div>
         </section>
 
-        <section class="red-box">
-          <div class="section-bar">
-            <div class="section-bar-title"><span>PLAYERS</span></div>
-            <div class="section-bar-meta">
-              <span id="charCount" class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">0</span>
-            </div>
-          </div>
-          <div id="charGrid" class="p-3"></div>
+        <section class="panel">
+          <div class="panel-bar"><h2>Players</h2><span id="charCount" class="panel-count">0</span></div>
+          <div id="charGrid" class="panel-body"></div>
         </section>`;
       box.innerHTML = `
-        ${app.tab !== 'characters' ? '' : `<section class="red-box">
-          <div class="section-bar">
-            <div class="section-bar-title"><span>${escapeHtml(c.name)}</span></div>
-            <div class="section-bar-meta">
+        ${app.tab !== 'characters' ? '' : `<section class="panel">
+          <div class="panel-bar">
+            <h2>${escapeHtml(c.name)}</h2>
+            <div class="panel-actions">
               <button type="button" onclick="renameCampaign()" class="btn btn-black">RENAME</button>
               <button type="button" onclick="deleteCampaign()" class="btn btn-black">DELETE</button>
             </div>
           </div>
         </section>`}
-        ${app.tab === 'npcs' ? itemsSectionHtml('npc') + itemsSectionHtml('template') : app.tab === 'locations' ? itemsSectionHtml('location') : app.tab === 'library' ? librarySectionHtml() : app.tab === 'gigs' ? itemsSectionHtml('gig') : app.tab === 'hq' ? '<div id="hqBody" class="space-y-3.5"></div>' : app.tab === 'map' ? '<div id="mapBody"></div>' : charactersTab}`;
+        ${app.tab === 'npcs' ? itemsSectionHtml('npc') + itemsSectionHtml('template') : app.tab === 'locations' ? itemsSectionHtml('location') : app.tab === 'library' ? librarySectionHtml() : app.tab === 'gigs' ? itemsSectionHtml('gig') : app.tab === 'hq' ? '<div id="hqBody" class="portal-detail"></div>' : app.tab === 'map' ? '<div id="mapBody"></div>' : charactersTab}`;
       renderTopTabs();
       if (app.itemsFor !== c.id) loadItems();
       renderTabBody();
@@ -772,7 +769,7 @@
       if (!el) return;
       const on = Boolean(app.user && selectedCampaign());
       el.hidden = !on;
-      el.innerHTML = on ? TABS.map(([key, label, short]) => `<button type="button" class="sheet-tab" role="tab" aria-label="${label}" aria-selected="${app.tab === key}" onclick="setTab('${key}')"><span class="tab-long">${label}</span><span class="tab-short">${short}</span><b class="tab-count" id="tabCount_${key}"></b></button>`).join('') : '';
+      el.innerHTML = on ? TABS.map(([key, label, short]) => `<button type="button" class="nav-btn" role="tab" aria-label="${label}" aria-selected="${app.tab === key}" onclick="setTab('${key}')"><span class="tab-long">${label}</span><span class="tab-short">${short}</span><b class="nav-count" id="tabCount_${key}"></b></button>`).join('') : '';
       updateTabCounts();
     }
     function updateTabCounts() {
@@ -797,19 +794,17 @@
     };
     function itemsSectionHtml(kind) {
       const k = KIND[kind];
-      return `<section class="red-box">
-          <div class="section-bar">
-            <div class="section-bar-title"><span>${k.title}</span></div>
-            <div class="section-bar-meta">
+      return `<section class="panel">
+          <div class="panel-bar">
+            <h2>${k.title}</h2>
+            <div class="panel-actions">
               ${kind === 'npc' ? `<button type="button" onclick="openContactPicker()" class="btn btn-black">+ FROM PLAYERS</button>` : ''}
               <button type="button" onclick="addItem('${kind}')" class="btn btn-black">+ ${k.add}</button>
             </div>
           </div>
-          <div class="p-3 space-y-3">
-            <div class="item-tools">
-              <input type="search" class="field-input item-search" placeholder="Search" aria-label="Search ${k.key}" value="${escapeHtml(app.search[k.key] || '')}" oninput="app.search.${k.key} = this.value; ${k.render}()" />
-            </div>
-            ${kind === 'template' ? '<div id="tplTabs" class="flex flex-wrap gap-1" role="tablist" aria-label="Template tier"></div>' : ''}
+          <div class="panel-body">
+            <input type="search" class="input item-search" placeholder="Search" aria-label="Search ${k.key}" value="${escapeHtml(app.search[k.key] || '')}" oninput="app.search.${k.key} = this.value; ${k.render}()" />
+            ${kind === 'template' ? '<div id="tplTabs" class="filter-tabs" role="tablist" aria-label="Template tier"></div>' : ''}
             <div id="${k.grid}"></div>
           </div>
         </section>`;
@@ -824,7 +819,7 @@
     }
     function itemsStateHtml(all, shown, emptyText) {
       if (app.itemsFor !== app.selectedId) return '<p class="empty-note">Loading…</p>';
-      if (app.itemsError) return `<p class="portal-msg bad">${escapeHtml(app.itemsError)}</p>`;
+      if (app.itemsError) return `<p class="msg">${escapeHtml(app.itemsError)}</p>`;
       if (!all) return `<p class="empty-note">${emptyText}</p>`;
       if (!shown) return '<p class="empty-note">No matches.</p>';
       return '';
@@ -884,16 +879,16 @@
     function renderMapTab(rebuild) {
       const box = document.getElementById('mapBody');
       if (!box) return;
-      if (app.itemsFor !== app.selectedId) { box.innerHTML = '<section class="red-box"><div class="p-3"><p class="empty-note">Loading…</p></div></section>'; return; }
-      if (app.itemsError) { box.innerHTML = `<section class="red-box"><div class="p-3"><p class="portal-msg bad">${escapeHtml(app.itemsError)}</p></div></section>`; return; }
+      if (app.itemsFor !== app.selectedId) { box.innerHTML = '<section class="panel"><div class="panel-body"><p class="empty-note">Loading…</p></div></section>'; return; }
+      if (app.itemsError) { box.innerHTML = `<section class="panel"><div class="panel-body"><p class="msg">${escapeHtml(app.itemsError)}</p></div></section>`; return; }
       const m = currentMap();
       const btn = 'class="btn btn-black"';
       if (!m) {
         app.bm = null;
-        box.innerHTML = `<section class="red-box">
-            <div class="section-bar"><div class="section-bar-title"><span>BATTLEMAPS</span></div>
-              <div class="section-bar-meta"><button type="button" onclick="newMap()" ${btn}>+ NEW MAP</button></div></div>
-            <div class="p-3"><p class="empty-note">No maps yet.</p></div>
+        box.innerHTML = `<section class="panel">
+            <div class="panel-bar"><h2>BATTLEMAPS</h2>
+              <div class="panel-actions"><button type="button" onclick="newMap()" ${btn}>+ NEW MAP</button></div></div>
+            <div class="panel-body"><p class="empty-note">No maps yet.</p></div>
           </section>`;
         return;
       }
@@ -903,10 +898,10 @@
         return;
       }
       const maps = mapItems();
-      box.innerHTML = `<section class="red-box map-box">
-          <div class="section-bar">
-            <div class="section-bar-title"><span>MAP · ${escapeHtml(String(m.data.name || '').trim().toUpperCase() || 'UNTITLED')}</span></div>
-            <div class="section-bar-meta" id="mapBarMeta"></div>
+      box.innerHTML = `<section class="panel map-box">
+          <div class="panel-bar">
+            <h2>MAP · ${escapeHtml(String(m.data.name || '').trim().toUpperCase() || 'UNTITLED')}</h2>
+            <div class="panel-actions" id="mapBarMeta"></div>
           </div>
           <div class="bm-maps"><select class="field-input bm-map-select" aria-label="Map" onchange="pickMap(this.value)">${maps.map(x => `<option value="${escapeHtml(x.id)}" ${x.id === m.id ? 'selected' : ''}>${escapeHtml(String(x.data.name || '').trim() || 'Untitled map')}${x.data.live === true ? ' · LIVE' : ''}</option>`).join('')}</select></div>
           <div class="bm-toolbar" id="mapTools"></div>
@@ -1599,7 +1594,7 @@
       const body = document.getElementById('contactPickerBody');
       if (!body || document.getElementById('contactPicker').classList.contains('hidden')) return;
       if (app.contactsFor !== app.selectedId) { body.innerHTML = '<p class="empty-note">Loading…</p>'; return; }
-      if (app.contactsError) { body.innerHTML = `<p class="portal-msg bad">${escapeHtml(app.contactsError)}</p>`; return; }
+      if (app.contactsError) { body.innerHTML = `<p class="msg">${escapeHtml(app.contactsError)}</p>`; return; }
       const players = (app.playerContacts || []);
       if (!players.length) { body.innerHTML = '<p class="empty-note">No characters in this campaign yet.</p>'; return; }
       body.innerHTML = players.map(p => {
@@ -1693,18 +1688,16 @@
       if (app.editingId) renderItemBody();
     }
     function librarySectionHtml() {
-      return `<section class="red-box">
-          <div class="section-bar">
-            <div class="section-bar-title"><span>LIBRARY</span></div>
-            <div class="section-bar-meta">
+      return `<section class="panel">
+          <div class="panel-bar">
+            <h2>LIBRARY</h2>
+            <div class="panel-actions">
               <button type="button" onclick="libEdit(null)" class="btn btn-black">+ WEAPON</button>
             </div>
           </div>
-          <div class="p-3 space-y-3">
-            <div class="item-tools">
-              <input type="search" class="field-input item-search" placeholder="Search" aria-label="Search the library" value="${escapeHtml(app.search.library || '')}" oninput="app.search.library = this.value; renderLibrary()" />
-              <div id="libTabs" class="flex flex-wrap gap-1" role="tablist" aria-label="Weapon type"></div>
-            </div>
+          <div class="panel-body">
+            <input type="search" class="input item-search" placeholder="Search" aria-label="Search the library" value="${escapeHtml(app.search.library || '')}" oninput="app.search.library = this.value; renderLibrary()" />
+            <div id="libTabs" class="filter-tabs" role="tablist" aria-label="Weapon type"></div>
             <div id="libGrid"></div>
           </div>
         </section>`;
@@ -1721,7 +1714,7 @@
       tabs.innerHTML = groups.map(([k, label]) => `<button type="button" role="tab" aria-selected="${k === app.libGroup}" onclick="app.libGroup = '${k}'; renderLibrary()" class="wpn-tab ${k === app.libGroup ? 'btn btn-red' : 'btn btn-grey'}">${escapeHtml(label)} ${count(k)}</button>`).join('');
       const q = app.search.library.trim().toLowerCase();
       const list = all.filter(x => (app.libGroup === 'all' || W.groupOf(x.w) === app.libGroup) && (!q || searchMatch([x.w.name, (window.CPCombat.weaponType(x.w.type) || {}).label, W.SKILL_NAMES[x.w.skillId]].join(' '), q)));
-      const state = app.coreError ? `<p class="portal-msg bad">${escapeHtml(app.coreError)}</p>` : app.coreWeapons ? itemsStateHtml(all.length, list.length, 'No weapons yet.') : '<p class="empty-note">Loading…</p>';
+      const state = app.coreError ? `<p class="msg">${escapeHtml(app.coreError)}</p>` : app.coreWeapons ? itemsStateHtml(all.length, list.length, 'No weapons yet.') : '<p class="empty-note">Loading…</p>';
       if (state) { grid.innerHTML = state; return; }
       const btn = 'btn btn-black';
       grid.innerHTML = `<div class="wpn-lib">${list.map(x => {
@@ -1835,7 +1828,7 @@
         ${npcs.length ? `<div class="flex gap-1.5"><div class="flex-1 min-w-0"><select id="giveNpc" class="field-input" aria-label="NPC">${npcs.map(n => `<option value="${escapeHtml(n.id)}">${escapeHtml(String(n.data.name || '').trim() || 'Unnamed NPC')}</option>`).join('')}</select></div>
           <button type="button" class="btn btn-red" onclick="giveToNpc(document.getElementById('giveNpc').value)">GIVE</button></div>` : '<p class="empty-note">No NPCs yet.</p>'}
         <div class="pt-2">${head('To a player (a copy on their sheet)')}</div>
-        ${app.offersError ? `<p class="portal-msg bad">${escapeHtml(app.offersError)}</p>` : app.offers === undefined ? '<p class="empty-note">Loading…</p>'
+        ${app.offersError ? `<p class="msg">${escapeHtml(app.offersError)}</p>` : app.offers === undefined ? '<p class="empty-note">Loading…</p>'
           : free.length ? `<div class="flex gap-1.5"><div class="flex-1 min-w-0"><select id="givePc" class="field-input" aria-label="Character">${free.map(ch => `<option value="${escapeHtml(ch.sheetId)}">${escapeHtml(ch.handle)}</option>`).join('')}</select></div>
           <button type="button" class="btn btn-red" onclick="giveToPlayer(document.getElementById('givePc').value)">GIVE</button></div>`
           : `<p class="empty-note">${app.characters.length ? 'Offered to every character.' : 'No characters in the campaign yet.'}</p>`}
@@ -1934,7 +1927,7 @@
             ${String(d.payout?.other || '').trim() ? `<div class="gig-extra">+ ${escapeHtml(d.payout.other)}</div>` : ''}
             <div class="gig-foot">
               <div class="npc-chips">${loc ? `<span class="tag">${escapeHtml(loc)}</span>` : ''}${status === 'completed' && String(d.date || '').trim() ? `<span class="tag">${escapeHtml(d.date)}</span>` : ''}${d.shared === true ? '<span class="tag tag-green">Shared</span>' : ''}</div>
-              ${done ? '' : `<button type="button" class="btn btn-grey mr-3" onclick="event.stopPropagation(); gigComplete('${id}')">&#10003; COMPLETE</button>`}
+              ${done ? '' : `<button type="button" class="btn btn-grey" onclick="event.stopPropagation(); gigComplete('${id}')">&#10003; COMPLETE</button>`}
             </div>
           </div>`;
       }).join('')}</div>`;
@@ -1964,15 +1957,15 @@
     function renderHq() {
       const box = document.getElementById('hqBody');
       if (!box) return;
-      if (app.itemsFor !== app.selectedId) { box.innerHTML = '<section class="red-box"><div class="p-3"><p class="empty-note">Loading…</p></div></section>'; return; }
-      if (app.itemsError) { box.innerHTML = `<section class="red-box"><div class="p-3"><p class="portal-msg bad">${escapeHtml(app.itemsError)}</p></div></section>`; return; }
+      if (app.itemsFor !== app.selectedId) { box.innerHTML = '<section class="panel"><div class="panel-body"><p class="empty-note">Loading…</p></div></section>'; return; }
+      if (app.itemsError) { box.innerHTML = `<section class="panel"><div class="panel-body"><p class="msg">${escapeHtml(app.itemsError)}</p></div></section>`; return; }
       const hq = hqItem();
       const ip = hqIpInfo();
       if (!hq) {
-        box.innerHTML = `<section class="red-box">
-            <div class="section-bar"><div class="section-bar-title"><span>HEADQUARTERS</span></div>
-              <div class="section-bar-meta"><button type="button" onclick="hqCreate()" class="btn btn-black">+ CREATE HQ</button></div></div>
-            <div class="p-3"><p class="empty-note">No headquarters yet. ${ip.earned + ip.adjust} HQ IP banked.</p></div>
+        box.innerHTML = `<section class="panel">
+            <div class="panel-bar"><h2>HEADQUARTERS</h2>
+              <div class="panel-actions"><button type="button" onclick="hqCreate()" class="btn btn-black">+ CREATE HQ</button></div></div>
+            <div class="panel-body"><p class="empty-note">No headquarters yet. ${ip.earned + ip.adjust} HQ IP banked.</p></div>
           </section>`;
         return;
       }
@@ -2001,9 +1994,9 @@
       const log = ip.gigs.map(g => ({ amount: g.amount, text: g.name, date: g.date, kind: 'Gig' }))
         .concat(ip.adjustments.map(a => ({ amount: Math.round(Number(a.amount)) || 0, text: a.note || 'Adjustment', date: a.date || '', kind: 'Adjust', id: a.id })));
       box.innerHTML = `
-        <section class="red-box">
-          <div class="section-bar"><div class="section-bar-title"><span>${escapeHtml(String(d.name || '').trim() || 'HEADQUARTERS')}</span></div>
-            <div class="section-bar-meta"><button type="button" onclick="openItem('${escapeHtml(hq.id)}')" class="btn btn-black">EDIT</button></div></div>
+        <section class="panel">
+          <div class="panel-bar"><h2>${escapeHtml(String(d.name || '').trim() || 'HEADQUARTERS')}</h2>
+            <div class="panel-actions"><button type="button" onclick="openItem('${escapeHtml(hq.id)}')" class="btn btn-black">EDIT</button></div></div>
           <div class="p-3 hq-top">
             <div class="hq-about">
               ${String(d.area || '').trim() ? `<div class="npc-sub">${escapeHtml(d.area)}</div>` : ''}
@@ -2018,16 +2011,16 @@
             </div>
           </div>
         </section>
-        <section class="red-box">
-          <div class="section-bar"><div class="section-bar-title"><span>IMPROVEMENTS</span></div><div class="section-bar-meta"><span class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">${owned.length}</span></div></div>
+        <section class="panel">
+          <div class="panel-bar"><h2>IMPROVEMENTS</h2><div class="panel-actions"><span class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">${owned.length}</span></div></div>
           <div class="p-3">${owned.length ? `<div class="hq-grid">${owned.map(x => { const def = hqDef(x.key); return def ? card(def, Math.max(0, Number(x.level) || 0), true) : ''; }).join('')}</div>` : '<p class="empty-note">None yet.</p>'}</div>
         </section>
-        ${avail.length ? `<section class="red-box">
-          <div class="section-bar"><div class="section-bar-title"><span>AVAILABLE</span></div><div class="section-bar-meta"></div></div>
+        ${avail.length ? `<section class="panel">
+          <div class="panel-bar"><h2>AVAILABLE</h2></div>
           <div class="p-3"><div class="hq-grid">${avail.map(def => card(def, 0, false)).join('')}</div></div>
         </section>` : ''}
-        <section class="red-box">
-          <div class="section-bar"><div class="section-bar-title"><span>HQ IP LOG</span></div><div class="section-bar-meta"></div></div>
+        <section class="panel">
+          <div class="panel-bar"><h2>HQ IP LOG</h2></div>
           <div class="p-3">${log.length ? `<ul class="hq-log">${log.map(e => `<li><b class="${e.amount < 0 ? 'is-neg' : ''}">${e.amount > 0 ? '+' : ''}${e.amount}</b><span class="tag${e.kind === 'Gig' ? ' tag-green' : ''}">${e.kind}</span><span class="hq-log-text">${escapeHtml(e.text)}</span><span class="hq-log-date">${escapeHtml(e.date)}</span>${e.id ? `<button type="button" class="btn-remove-x" onclick="hqRemoveAdjust('${escapeHtml(e.id)}')" aria-label="Remove adjustment">&times;</button>` : ''}</li>`).join('')}</ul>` : '<p class="empty-note">Completed gigs add their IP here.</p>'}</div>
         </section>`;
     }
@@ -3180,7 +3173,7 @@
     function init() {
       syncThemeToggle(); syncMotionToggle();
       if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-        document.getElementById('authBox').classList.remove('hidden');
+        document.getElementById('authBox').hidden = false;
         setAuthMsg('Couldn\'t load the database library. Check your connection and reload.');
         return;
       }

@@ -61,3 +61,4 @@
   text-transform: uppercase;
 }
 .panel-body .sub-title.is-flush { margin-inline: 0; }
+.panel-body .wpn-sub .sub-title { margin: 0; }   /* inside a weapon card */
