@@ -31,7 +31,16 @@ function listTableHtml(kind, cols, rows) {
 }
 const removeRowHtml = (call, what) => `<button type="button" onclick="${call}" class="btn-remove-x no-print" title="Remove" aria-label="Remove ${what}">×</button>`;
 
-// A card whose title is a dropdown: roles, martial arts forms, critical injuries, drugs, tech gear, ACPAs.
+// One thing in a list, with its tags and description, then what you can do about it: programs, vehicle upgrades.
+//   actions: buttons, the × last   attrs: more attributes for the row
+const entryHtml = ({ name, tags = '', text = '', actions = '', kind = '', attrs = '' }) => `<li class="line entry ${kind}" ${attrs}>
+    <div class="entry-text"><div class="tags"><b class="line-name">${escapeHtml(name)}</b>${tags}</div>${text ? `<p class="read-text">${text}</p>` : ''}</div>
+    ${actions}</li>`;
+// a small number box with its name under it
+const vitalHtml = (name, inner) => `<div class="vital"><span>${name}</span>${inner}</div>`;
+
+// A card whose title is a dropdown: roles, martial arts forms, critical injuries, drugs, tech gear, ACPAs,
+// cyberdecks, team members, vehicles.
 //   what: 'Role' (names the dropdown and its blank choice)   options: <option>s, without the blank one
 //   onPick(value), onRemove() (none: no ×)   bar: HTML or elements beside the title   body: HTML, '' for just the bar
 function addPickerCard(list, { what, options, onPick, onRemove, bar = [], body = '' }) {
@@ -60,4 +69,5 @@ function addPickerCard(list, { what, options, onPick, onRemove, bar = [], body =
   if (body) card.insertAdjacentHTML('beforeend', `<div class="subpanel-body">${body}</div>`);
   list.append(card);
   enhanceSelect(select);
+  return card;
 }

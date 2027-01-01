@@ -26,6 +26,9 @@
 
 textarea.input { height: auto; min-height: var(--control); padding: 6px var(--s2); line-height: 1.35; resize: vertical; }
 
+/* grows with its text (autoGrow in the sheet) */
+textarea.input.auto-grow { resize: none; overflow: hidden; }
+
 /* numbers are bold and centred, with no spinner arrows */
 .input.num { padding: 0 2px; appearance: textfield; font-weight: 900; text-align: center; }
 .input.num::-webkit-inner-spin-button, .input.num::-webkit-outer-spin-button { appearance: none; margin: 0; }

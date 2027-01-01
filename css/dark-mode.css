@@ -57,7 +57,6 @@
 
   /* ---- fields ---- */
   html.theme-dark .field-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-html.theme-dark .red-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
 html.theme-dark textarea:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
 html.theme-dark select:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
 html.theme-dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.cp-select-search):where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
@@ -65,7 +64,6 @@ html.theme-dark input:not([type="checkbox"]):not([type="radio"]):not([type="file
       color: var(--dm-ink);
   }
   html.theme-dark .field-input:focus:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-html.theme-dark .red-input:focus:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
 html.theme-dark textarea:focus:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: #1c1012; }
   html.theme-dark .field-input:disabled:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: #26262c; color: #8a8a94; }
   html.theme-dark :where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *)::placeholder { color: #6e6e78; opacity: 1; }
@@ -167,10 +165,7 @@ html.theme-dark .contact-card.t-family:where(body:is(.page-sheet,.page-portal,.p
 html.theme-dark #contactsList:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .contact-card:nth-child(even),
 html.theme-dark #repEventsList:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .ledger-row:nth-child(even),
 html.theme-dark .lg-group-body:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .lg-line:nth-child(even){ background-color: #1f1f24; }
-  
-html.theme-dark #execTeamMembersContainer:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .dark-box:nth-child(even),
-html.theme-dark #nomadVehiclesContainer:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .dark-box:nth-child(even),
-html.theme-dark #cyberdecksContainer:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .dark-box:nth-child(even){ background-color: #27272e; }
+
     /* ---- portrait ---- */
 
     html.theme-dark .portrait-zoom:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: var(--dm-ink); }

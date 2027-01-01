@@ -112,15 +112,7 @@ font-weight: 700;
 color: #ffcccc;
 letter-spacing: 0.03em;
 }
-.sub-section-badge:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
-  background-color: #b20000;
-color: #ffffff;
-font-size: 11px;
-font-weight: 700;
-padding: 2px 6px;
-letter-spacing: 0.03em;
-white-space: nowrap;
-}
+
 .field-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
   background-color: #ffffff;
 border: none;
@@ -138,19 +130,9 @@ transition: border-color 0.12s ease, background-color 0.12s ease;
 color: #555555;
 cursor: not-allowed;
 }
-.red-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
-  background-color: #ffffff;
-border: none;
-color: #000000;
-font-family: "Courier New", Courier, monospace;
-font-size: 11px;
-padding: 3px 6px;
-outline: none;
-}
-.red-input:focus:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: #fff4f4; }
+
 input.field-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
 textarea.field-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
-input.red-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
 textarea:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
 #maxHpDisplay:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
@@ -219,8 +201,7 @@ cursor: default;
   /* Stack Role rows cleanly on mobile so dropdowns & badges never overlap */
   
   /* Improve touch targets on mobile */
-  .field-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
-.red-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
+  .field-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *){
     font-size: 13px;
   padding: 4px 6px;
   }
@@ -242,7 +223,6 @@ input[type="number"]:where(body:is(.page-sheet,.page-portal,.page-player,.page-h
 
 /* ======================= CHARACTER SHEET ======================= */
 .field-input:where(body.page-sheet, body.page-sheet *):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
-.red-input:where(body.page-sheet, body.page-sheet *):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):where(body.page-sheet, body.page-sheet *):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
 textarea:where(body.page-sheet, body.page-sheet *):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
 #maxHpDisplay:where(body.page-sheet, body.page-sheet *),
@@ -524,9 +504,6 @@ textarea.auto-grow:where(body.page-sheet, body.page-sheet *) { resize: none; ove
 #repEventsList:where(body.page-sheet, body.page-sheet *) > .ledger-row:nth-child(even),
 .lg-group-body:where(body.page-sheet, body.page-sheet *) > .lg-line:nth-child(even){ background-color: #f6f6f6; }
 
-#execTeamMembersContainer:where(body.page-sheet, body.page-sheet *) > .dark-box:nth-child(even),
-#nomadVehiclesContainer:where(body.page-sheet, body.page-sheet *) > .dark-box:nth-child(even),
-#cyberdecksContainer:where(body.page-sheet, body.page-sheet *) > .dark-box:nth-child(even){ background-color: #eeeef0; }
 /* ---- GM link view ---- */
 .gm-view:where(body.page-sheet, body.page-sheet *) { display: none; }
 html.gm-mode .gm-view:where(body.page-sheet, body.page-sheet *) { display: block; }
@@ -880,7 +857,6 @@ body.page-sheet .tab-panel textarea:not([readonly]):focus { background-color: #f
 /* three text sizes: 16 titles and values, 13 regular text, 11 labels and badges */
 .section-collapse-icon:where(body.page-sheet, body.page-sheet *):not(#_),
 .sub-section-bar-meta:where(body.page-sheet, body.page-sheet *):not(#_),
-.sub-section-badge:where(body.page-sheet, body.page-sheet *):not(#_),
 .rep-level-label:where(body.page-sheet, body.page-sheet *):not(#_),
 .ledger-row:where(body.page-sheet, body.page-sheet *) .lg-bal:not(#_),
 .lg-tab:where(body.page-sheet, body.page-sheet *) span:not(#_),
@@ -893,7 +869,6 @@ body.page-sheet .tab-panel textarea:not([readonly]):focus { background-color: #f
 .lgg-bal:where(body.page-sheet, body.page-sheet *):not(#_),
 .lg-edit-bal:where(body.page-sheet, body.page-sheet *):not(#_),
 .field-input:where(body.page-sheet, body.page-sheet *):not(#_),
-.red-input:where(body.page-sheet, body.page-sheet *):not(#_),
 .lg-form:where(body.page-sheet, body.page-sheet *) .field-input:not(#_),
 .lg-gigform:where(body.page-sheet, body.page-sheet *) .field-input:not(#_),
 .lg-improve:where(body.page-sheet, body.page-sheet *) .field-input:not(#_),
@@ -944,8 +919,8 @@ body.page-sheet .tab-panel thead th { font-size: 11px; }
 
 /* buttons: flat rectangles, one height, no outline */
 body.page-sheet .tab-panel .section-bar-meta > button:not(.btn):not(#_#_) { min-height: 32px; padding-left: 12px; padding-right: 12px; border-color: transparent; border-radius: 0; font-size: 11px; font-weight: 900; letter-spacing: .08em; }
-body.page-sheet :is(.section-bar, .sub-section-bar) :is(button, .section-bar-meta > span, .sub-section-badge):not(.step-btn):not(.btn-remove-x):not(.card-x):not(.cloud-close,.btn):not([aria-label="Close"]):not(#_#_) { min-height: 28px; font-size: 11px; }
-body.page-sheet :is(.section-bar, .sub-section-bar) :is(.section-bar-meta > span, .sub-section-badge):not(button):not(.hidden) { display: inline-block; line-height: 20px; padding-top: 4px; padding-bottom: 4px; }
+body.page-sheet :is(.section-bar, .sub-section-bar) :is(button, .section-bar-meta > span):not(.step-btn):not(.btn-remove-x):not(.card-x):not(.cloud-close,.btn):not([aria-label="Close"]):not(#_#_) { min-height: 28px; font-size: 11px; }
+body.page-sheet :is(.section-bar, .sub-section-bar) :is(.section-bar-meta > span):not(button):not(.hidden) { display: inline-block; line-height: 20px; padding-top: 4px; padding-bottom: 4px; }
 body.page-sheet :is(.section-bar, .sub-section-bar) .hidden { display: none; }
 
 body.page-sheet #portraitModal span:not(#_#_) { font-size: 11px; }
@@ -1119,10 +1094,6 @@ body.page-sheet #statsGrid button[id^="statEff_"]:not(#_#_#_#_#_#_#_#_#_#_) { he
 
 /* NET Control: equal boxes, labels beside their inputs */
 
-@media (max-width: 639.98px) {
-
-  body.page-sheet .bar-long { display: none; }
-}
 @media (max-width: 639.98px) {
   body.page-sheet .section-bar:not(#_#_#_#_#_#_#_#_#_#_) { padding-left: 8px !important; padding-right: 8px !important; gap: 4px; }
   body.page-sheet .section-bar .section-bar-meta:not(#_#_#_#_#_#_#_#_#_#_) { gap: 4px; }

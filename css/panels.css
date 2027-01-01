@@ -67,6 +67,15 @@
 }
 .subpanel-meta { color: #c8c8c8; font-size: var(--t-label); font-weight: 900; }
 .subpanel-body { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s2); }
+/* cards two across; one across on tablets and phones */
+.cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); align-items: start; }
+@media (min-width: 1024px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cards > :is(.empty-line, .controls) { grid-column: 1 / -1; }
+  .cards .field-grid { --cols: 2; }
+  .cards .field-grid.card-parts { --cols: 1; }
+}
+
 /* a button on its own keeps its width (.btn-wide still fills the row) */
 .modal .subpanel-body > .btn { align-self: flex-start; }
 
