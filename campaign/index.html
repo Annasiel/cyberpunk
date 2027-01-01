@@ -48,6 +48,7 @@
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/tarot.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/portal.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/cards.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/weapons.css" />
   <script>if (window.self !== window.top) document.documentElement.classList.add('in-frame');</script>
 </head>
 <body class="page-portal min-h-screen text-netred-ink">
@@ -204,7 +205,7 @@
         <div>
           <label for="sheetUrlInput" class="block text-[11px] font-black uppercase mb-0.5">Character sheet address</label>
           <input id="sheetUrlInput" type="text" inputmode="url" autocomplete="off" spellcheck="false" class="field-input w-full" placeholder="https://..." />
-          <p class="empty-note mt-1">Used by join links and GM views.</p>
+          <p class="note mt-1">Used by join links and GM views.</p>
         </div>
         <div class="flex justify-between gap-2">
           <button type="button" class="btn btn-grey" onclick="document.getElementById('sheetUrlInput').value = DEFAULT_SHEET_URL">RESET</button>
@@ -435,7 +436,7 @@
       updatePortalTiles();
       const list = document.getElementById('campList');
       if (!app.campaigns.length) {
-        list.innerHTML = `<p class="empty-note p-3">${app.msg && !app.msgOk ? `<span class="msg">${escapeHtml(app.msg)}</span>` : 'No campaigns yet.'}</p>`;
+        list.innerHTML = `<p class="panel-body note">${app.msg && !app.msgOk ? `<span class="msg">${escapeHtml(app.msg)}</span>` : 'No campaigns yet.'}</p>`;
         return;
       }
       list.innerHTML = app.campaigns.map(c => `
@@ -583,7 +584,7 @@
       if (!c) {
         box.innerHTML = app.campaigns.length ? '' : `
           <section class="panel"><div class="panel-bar"><h2>GETTING STARTED</h2></div>
-            <div class="p-3 empty-note space-y-1.5">
+            <div class="panel-body note">
               <p>1. Make a campaign.</p>
               <p>2. Share its link or code.</p>
               <p>3. Click a character to view it.</p>
@@ -646,9 +647,9 @@
       const ready = app.charsFor === app.selectedId;
       if (count) count.textContent = ready ? String(app.characters.length) : '…';
       updateTabCounts();
-      if (!ready) { grid.innerHTML = '<p class="empty-note">Loading characters…</p>'; return; }
+      if (!ready) { grid.innerHTML = '<p class="note">Loading characters…</p>'; return; }
       if (!app.characters.length) {
-        grid.innerHTML = '<p class="empty-note">No characters yet.</p>';
+        grid.innerHTML = '<p class="note">No characters yet.</p>';
         return;
       }
       grid.innerHTML = `<div class="char-grid">${app.characters.map((ch, i) => {
@@ -818,10 +819,10 @@
       else if (app.tab === 'map') renderMapTab();
     }
     function itemsStateHtml(all, shown, emptyText) {
-      if (app.itemsFor !== app.selectedId) return '<p class="empty-note">Loading…</p>';
+      if (app.itemsFor !== app.selectedId) return '<p class="note">Loading…</p>';
       if (app.itemsError) return `<p class="msg">${escapeHtml(app.itemsError)}</p>`;
-      if (!all) return `<p class="empty-note">${emptyText}</p>`;
-      if (!shown) return '<p class="empty-note">No matches.</p>';
+      if (!all) return `<p class="note">${emptyText}</p>`;
+      if (!shown) return '<p class="note">No matches.</p>';
       return '';
     }
 
@@ -879,7 +880,7 @@
     function renderMapTab(rebuild) {
       const box = document.getElementById('mapBody');
       if (!box) return;
-      if (app.itemsFor !== app.selectedId) { box.innerHTML = '<section class="panel"><div class="panel-body"><p class="empty-note">Loading…</p></div></section>'; return; }
+      if (app.itemsFor !== app.selectedId) { box.innerHTML = '<section class="panel"><div class="panel-body"><p class="note">Loading…</p></div></section>'; return; }
       if (app.itemsError) { box.innerHTML = `<section class="panel"><div class="panel-body"><p class="msg">${escapeHtml(app.itemsError)}</p></div></section>`; return; }
       const m = currentMap();
       const btn = 'class="btn btn-black"';
@@ -888,7 +889,7 @@
         box.innerHTML = `<section class="panel">
             <div class="panel-bar"><h2>BATTLEMAPS</h2>
               <div class="panel-actions"><button type="button" onclick="newMap()" ${btn}>+ NEW MAP</button></div></div>
-            <div class="panel-body"><p class="empty-note">No maps yet.</p></div>
+            <div class="panel-body"><p class="note">No maps yet.</p></div>
           </section>`;
         return;
       }
@@ -1066,7 +1067,7 @@
               <optgroup label="Other">${opt('other:', 'Marker')}</optgroup>
             </select>
             <button type="button" class="btn btn-black" onclick="mapAddToken()">+ ADD</button>
-          </div>`) + panel(`TOKENS <span class="subpanel-meta">${d.tokens.length}</span>`, d.tokens.length ? `<ul class="bm-tok-list">${list}</ul>` : '<p class="empty-note">None yet.</p>');
+          </div>`) + panel(`TOKENS <span class="subpanel-meta">${d.tokens.length}</span>`, d.tokens.length ? `<ul class="bm-tok-list">${list}</ul>` : '<p class="note">None yet.</p>');
       }
       // a missed explosive waits on the GM, whatever is selected: first in the panel
       const toPlace = ((app.mapAttacks || {})[m.id] || []).filter(a => a.placing);
@@ -1593,10 +1594,10 @@
     function renderContactPicker() {
       const body = document.getElementById('contactPickerBody');
       if (!body || document.getElementById('contactPicker').classList.contains('hidden')) return;
-      if (app.contactsFor !== app.selectedId) { body.innerHTML = '<p class="empty-note">Loading…</p>'; return; }
+      if (app.contactsFor !== app.selectedId) { body.innerHTML = '<p class="note">Loading…</p>'; return; }
       if (app.contactsError) { body.innerHTML = `<p class="msg">${escapeHtml(app.contactsError)}</p>`; return; }
       const players = (app.playerContacts || []);
-      if (!players.length) { body.innerHTML = '<p class="empty-note">No characters in this campaign yet.</p>'; return; }
+      if (!players.length) { body.innerHTML = '<p class="note">No characters in this campaign yet.</p>'; return; }
       body.innerHTML = players.map(p => {
         const list = (p.contacts || []).filter(ct => String(ct.name || '').trim() || String(ct.notes || '').trim());
         return `<section class="sub-box">
@@ -1609,7 +1610,7 @@
                 ${npc ? `<button type="button" class="btn btn-grey f-open" onclick="closeContactPicker(); openItem('${escapeHtml(npc.id)}')">&#10003; NPC</button>`
                       : `<button type="button" class="btn btn-black f-open" onclick="addNpcFromContact('${escapeHtml(p.sheetId)}', '${escapeHtml(ct.id)}')">+ ADD</button>`}
               </li>`;
-            }).join('')}</ul>` : '<p class="empty-note">No contacts.</p>'}
+            }).join('')}</ul>` : '<p class="panel-body note">No contacts.</p>'}
           </section>`;
       }).join('');
     }
@@ -1711,24 +1712,23 @@
       if (all.some(x => W.groupOf(x.w) === 'other')) groups.push(['other', 'Other']);
       if (!groups.some(g => g[0] === app.libGroup)) app.libGroup = 'all';
       const count = k => k === 'all' ? all.length : all.filter(x => W.groupOf(x.w) === k).length;
-      tabs.innerHTML = groups.map(([k, label]) => `<button type="button" role="tab" aria-selected="${k === app.libGroup}" onclick="app.libGroup = '${k}'; renderLibrary()" class="wpn-tab ${k === app.libGroup ? 'btn btn-red' : 'btn btn-grey'}">${escapeHtml(label)} ${count(k)}</button>`).join('');
+      tabs.innerHTML = groups.map(([k, label]) => `<button type="button" role="tab" aria-selected="${k === app.libGroup}" onclick="app.libGroup = '${k}'; renderLibrary()" class="btn ${k === app.libGroup ? 'btn-red' : 'btn-grey'}">${escapeHtml(label)} ${count(k)}</button>`).join('');
       const q = app.search.library.trim().toLowerCase();
       const list = all.filter(x => (app.libGroup === 'all' || W.groupOf(x.w) === app.libGroup) && (!q || searchMatch([x.w.name, (window.CPCombat.weaponType(x.w.type) || {}).label, W.SKILL_NAMES[x.w.skillId]].join(' '), q)));
-      const state = app.coreError ? `<p class="msg">${escapeHtml(app.coreError)}</p>` : app.coreWeapons ? itemsStateHtml(all.length, list.length, 'No weapons yet.') : '<p class="empty-note">Loading…</p>';
+      const state = app.coreError ? `<p class="msg">${escapeHtml(app.coreError)}</p>` : app.coreWeapons ? itemsStateHtml(all.length, list.length, 'No weapons yet.') : '<p class="note">Loading…</p>';
       if (state) { grid.innerHTML = state; return; }
-      const btn = 'btn btn-black';
       grid.innerHTML = `<div class="wpn-lib">${list.map(x => {
         const id = escapeHtml(x.id), n = libHolders(x.id).length;
         const mode = app.libModes[x.id];
         const w = Number.isInteger(mode) ? Object.assign({}, x.w, { mode }) : x.w;
-        return `<div class="wpn-card" data-lib="${id}">${W.cardHtml(w, {
+        return `<div class="subpanel wpn-card" data-lib="${id}">${W.cardHtml(w, {
           tags: x.core ? ['Core'] : [],
           head: `<button type="button" onclick="libEdit('${id}')" class="btn btn-red" aria-label="Edit ${escapeHtml(libName(x))}">EDIT</button>
             <button type="button" onclick="openGive('${id}')" class="btn btn-grey" aria-label="Give ${escapeHtml(libName(x))}">GIVE</button>
             ${x.core ? '' : `<button type="button" onclick="libDelete('${id}')" class="card-x" aria-label="Delete ${escapeHtml(libName(x))}">×</button>`}`,
           capacity: true,
           tab: k => `onclick="app.libModes['${id}'] = ${k}; renderLibrary()"`,
-          foot: n ? `<div class="wpn-sec wpn-held">On ${n} NPC${n === 1 ? '' : 's'}</div>` : ''
+          foot: n ? `<div class="wpn-sec note">On ${n} NPC${n === 1 ? '' : 's'}</div>` : ''
         })}</div>`;
       }).join('')}</div>`;
     }
@@ -1826,12 +1826,12 @@
       body.innerHTML = `
         ${head('To an NPC (follows the library)')}
         ${npcs.length ? `<div class="flex gap-1.5"><div class="flex-1 min-w-0"><select id="giveNpc" class="field-input" aria-label="NPC">${npcs.map(n => `<option value="${escapeHtml(n.id)}">${escapeHtml(String(n.data.name || '').trim() || 'Unnamed NPC')}</option>`).join('')}</select></div>
-          <button type="button" class="btn btn-red" onclick="giveToNpc(document.getElementById('giveNpc').value)">GIVE</button></div>` : '<p class="empty-note">No NPCs yet.</p>'}
+          <button type="button" class="btn btn-red" onclick="giveToNpc(document.getElementById('giveNpc').value)">GIVE</button></div>` : '<p class="note">No NPCs yet.</p>'}
         <div class="pt-2">${head('To a player (a copy on their sheet)')}</div>
-        ${app.offersError ? `<p class="msg">${escapeHtml(app.offersError)}</p>` : app.offers === undefined ? '<p class="empty-note">Loading…</p>'
+        ${app.offersError ? `<p class="msg">${escapeHtml(app.offersError)}</p>` : app.offers === undefined ? '<p class="note">Loading…</p>'
           : free.length ? `<div class="flex gap-1.5"><div class="flex-1 min-w-0"><select id="givePc" class="field-input" aria-label="Character">${free.map(ch => `<option value="${escapeHtml(ch.sheetId)}">${escapeHtml(ch.handle)}</option>`).join('')}</select></div>
           <button type="button" class="btn btn-red" onclick="giveToPlayer(document.getElementById('givePc').value)">GIVE</button></div>`
-          : `<p class="empty-note">${app.characters.length ? 'Offered to every character.' : 'No characters in the campaign yet.'}</p>`}
+          : `<p class="note">${app.characters.length ? 'Offered to every character.' : 'No characters in the campaign yet.'}</p>`}
         ${on.length ? `<div class="pt-2">${head('Carried by')}${on.map(n => row(escapeHtml(String(n.data.name || '').trim() || 'Unnamed NPC'),
           n.data.weapons.some((w, i) => w && w.lib === x.id && i >= tplWeaponCount(n))
             ? `<button type="button" class="btn-remove-x" onclick="takeFromNpc('${escapeHtml(n.id)}')" aria-label="Take it off ${escapeHtml(String(n.data.name || '').trim() || 'the NPC')}">×</button>`
@@ -1957,7 +1957,7 @@
     function renderHq() {
       const box = document.getElementById('hqBody');
       if (!box) return;
-      if (app.itemsFor !== app.selectedId) { box.innerHTML = '<section class="panel"><div class="panel-body"><p class="empty-note">Loading…</p></div></section>'; return; }
+      if (app.itemsFor !== app.selectedId) { box.innerHTML = '<section class="panel"><div class="panel-body"><p class="note">Loading…</p></div></section>'; return; }
       if (app.itemsError) { box.innerHTML = `<section class="panel"><div class="panel-body"><p class="msg">${escapeHtml(app.itemsError)}</p></div></section>`; return; }
       const hq = hqItem();
       const ip = hqIpInfo();
@@ -1965,7 +1965,7 @@
         box.innerHTML = `<section class="panel">
             <div class="panel-bar"><h2>HEADQUARTERS</h2>
               <div class="panel-actions"><button type="button" onclick="hqCreate()" class="btn btn-black">+ CREATE HQ</button></div></div>
-            <div class="panel-body"><p class="empty-note">No headquarters yet. ${ip.earned + ip.adjust} HQ IP banked.</p></div>
+            <div class="panel-body"><p class="note">No headquarters yet. ${ip.earned + ip.adjust} HQ IP banked.</p></div>
           </section>`;
         return;
       }
@@ -1983,9 +1983,8 @@
             <div class="hq-foot">
               ${isOwned
                 ? `${canUp ? `<button type="button" class="btn btn-grey" onclick="hqUpgrade('${k}')">&#9650; UPGRADE · ${HQ_COST}</button>` : '<span class="hq-max">Fully upgraded</span>'}
-                   <span class="hq-foot-gap"></span>
                    ${level ? `<button type="button" class="card-x card-ico" onclick="hqDowngrade('${k}')" title="Undo the last upgrade (refunds ${HQ_COST} HQ IP)">&#9660;</button>` : ''}
-                   <button type="button" class="card-x" onclick="hqRemove('${k}')" title="Remove (refunds what it cost)" aria-label="Remove ${escapeHtml(def.name)}">&#10005;</button>`
+                   <button type="button" class="card-x" onclick="hqRemove('${k}')" title="Remove (refunds what it cost)" aria-label="Remove ${escapeHtml(def.name)}">&times;</button>`
                 : `<button type="button" class="btn btn-black" onclick="hqAdd('${k}')">+ ADD · ${HQ_COST}</button>`}
             </div>
           </div>`;
@@ -1993,35 +1992,39 @@
       const avail = HQ_CATALOG.filter(def => !ownedKeys.has(def.key));
       const log = ip.gigs.map(g => ({ amount: g.amount, text: g.name, date: g.date, kind: 'Gig' }))
         .concat(ip.adjustments.map(a => ({ amount: Math.round(Number(a.amount)) || 0, text: a.note || 'Adjustment', date: a.date || '', kind: 'Adjust', id: a.id })));
-      box.innerHTML = `
-        <section class="panel">
-          <div class="panel-bar"><h2>${escapeHtml(String(d.name || '').trim() || 'HEADQUARTERS')}</h2>
+      const installed = owned.filter(x => hqDef(x.key)).map(x => card(hqDef(x.key), Math.max(0, Number(x.level) || 0), true)).join('');
+      const logRow = e => `<li>
+            <b class="${e.amount < 0 ? 'is-neg' : ''}">${e.amount > 0 ? '+' : ''}${e.amount}</b>
+            <span><span class="tag${e.kind === 'Gig' ? ' tag-green' : ''}">${e.kind}</span></span>
+            <span class="line-name">${escapeHtml(e.text)}</span>
+            <span class="note">${escapeHtml(e.date)}</span>
+            ${e.id ? `<button type="button" class="btn-remove-x" onclick="hqRemoveAdjust('${escapeHtml(e.id)}')" aria-label="Remove adjustment">&times;</button>` : ''}
+          </li>`;
+      box.innerHTML = `<section class="panel">
+          <div class="panel-bar"><h2>HEADQUARTERS</h2>
             <div class="panel-actions"><button type="button" onclick="openItem('${escapeHtml(hq.id)}')" class="btn btn-black">EDIT</button></div></div>
-          <div class="p-3 hq-top">
-            <div class="hq-about">
-              ${String(d.area || '').trim() ? `<div class="npc-sub">${escapeHtml(d.area)}</div>` : ''}
-              ${String(d.description || '').trim() ? `<div class="read-text">${escapeHtml(d.description)}</div>` : '<p class="empty-note">No description.</p>'}
-              ${archLink ? `<div>${archLink}</div>` : ''}
+          <div class="panel-body">
+            <div class="hq-top">
+              <div class="hq-about">
+                <div class="read-name">${escapeHtml(String(d.name || '').trim() || 'Headquarters')}</div>
+                ${String(d.area || '').trim() ? `<div class="npc-sub">${escapeHtml(d.area)}</div>` : ''}
+                ${String(d.description || '').trim() ? `<div class="read-text">${escapeHtml(d.description)}</div>` : ''}
+                ${archLink ? `<div>${archLink}</div>` : ''}
+              </div>
+              <div class="hq-ip">
+                <div class="count-chip"><b>${ip.balance}</b><span>HQ IP</span></div>
+                <div class="count-chip"><b>${ip.earned + ip.adjust}</b><span>Earned</span></div>
+                <div class="count-chip"><b>${ip.spent}</b><span>Spent</span></div>
+                <button type="button" class="btn btn-grey" onclick="hqAdjust()">ADJUST</button>
+              </div>
             </div>
-            <div class="hq-ip">
-              <div class="status-tile is-key hq-tile-big"><span class="st-label">HQ IP</span><span class="st-val"><b>${ip.balance}</b></span></div>
-              <div class="status-tile"><span class="st-label">EARNED</span><span class="st-val"><b>${ip.earned + ip.adjust}</b></span></div>
-              <div class="status-tile"><span class="st-label">SPENT</span><span class="st-val"><b>${ip.spent}</b></span></div>
-              <button type="button" class="btn btn-grey" onclick="hqAdjust()">ADJUST</button>
-            </div>
+            <h3 class="sub-title is-flush">Improvements</h3>
+            ${installed ? `<div class="hq-grid">${installed}</div>` : '<p class="note">None yet.</p>'}
+            ${avail.length ? `<h3 class="sub-title is-flush">Available</h3>
+            <div class="hq-grid">${avail.map(def => card(def, 0, false)).join('')}</div>` : ''}
+            <h3 class="sub-title is-flush">HQ IP log</h3>
+            ${log.length ? `<ul class="hq-log">${log.map(logRow).join('')}</ul>` : '<p class="note">None yet.</p>'}
           </div>
-        </section>
-        <section class="panel">
-          <div class="panel-bar"><h2>IMPROVEMENTS</h2><div class="panel-actions"><span class="bg-netred-border text-white px-2 py-0.5 text-[11px] font-black tracking-wider">${owned.length}</span></div></div>
-          <div class="p-3">${owned.length ? `<div class="hq-grid">${owned.map(x => { const def = hqDef(x.key); return def ? card(def, Math.max(0, Number(x.level) || 0), true) : ''; }).join('')}</div>` : '<p class="empty-note">None yet.</p>'}</div>
-        </section>
-        ${avail.length ? `<section class="panel">
-          <div class="panel-bar"><h2>AVAILABLE</h2></div>
-          <div class="p-3"><div class="hq-grid">${avail.map(def => card(def, 0, false)).join('')}</div></div>
-        </section>` : ''}
-        <section class="panel">
-          <div class="panel-bar"><h2>HQ IP LOG</h2></div>
-          <div class="p-3">${log.length ? `<ul class="hq-log">${log.map(e => `<li><b class="${e.amount < 0 ? 'is-neg' : ''}">${e.amount > 0 ? '+' : ''}${e.amount}</b><span class="tag${e.kind === 'Gig' ? ' tag-green' : ''}">${e.kind}</span><span class="hq-log-text">${escapeHtml(e.text)}</span><span class="hq-log-date">${escapeHtml(e.date)}</span>${e.id ? `<button type="button" class="btn-remove-x" onclick="hqRemoveAdjust('${escapeHtml(e.id)}')" aria-label="Remove adjustment">&times;</button>` : ''}</li>`).join('')}</ul>` : '<p class="empty-note">Completed gigs add their IP here.</p>'}</div>
         </section>`;
     }
     function hqCreate() {
@@ -2874,7 +2877,7 @@
         </div>
         ${boxHtml('NPCs here', npcs.length
           ? `<div class="npc-chips">${npcs.map(n => `<label class="pick ${ids.includes(n.id) ? 'is-on' : ''}"><input type="checkbox" ${ids.includes(n.id) ? 'checked' : ''} onchange="locToggleNpc('${escapeHtml(n.id)}', this.checked)" />${escapeHtml(String(n.data.name || '').trim() || 'Unnamed NPC')}</label>`).join('')}</div>`
-          : '<p class="empty-note">No NPCs in this campaign yet.</p>', ids.filter(x => npcs.some(n => n.id === x)).length || '')}
+          : '<p class="note">No NPCs in this campaign yet.</p>', ids.filter(x => npcs.some(n => n.id === x)).length || '')}
         ${boxHtml('Notes', `
           ${fieldHtml('Description', 'description', d.description, { type: 'textarea', rows: 4 })}
           ${fieldHtml('GM notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}`)}`;

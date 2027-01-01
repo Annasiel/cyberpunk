@@ -2091,7 +2091,7 @@ function rollsListHtml(shots, rolls) {
     .sort((x, y) => y.at.localeCompare(x.at));
   // the one this viewer answers comes first, even from another live map
   if (defending) { const i = items.findIndex(x => x.shot && x.shot.id === defending.id); items.unshift(i >= 0 ? items.splice(i, 1)[0] : { shot: defending }); }
-  if (!items.length) return '<p class="empty-note">None yet.</p>';
+  if (!items.length) return '<p class="note">None yet.</p>';
   return `<ul class="ticket-list" data-scroll="rolls">${items.map(x => x.shot ? shotItemHtml(x.shot) : rollItemHtml(x.roll)).join('')}</ul>`;
 }
 
@@ -2236,7 +2236,7 @@ function conditionsHtml(tokenId, d, opts) {
   if (!gm) return `<div class="lines">${list}</div>`;
   const fireTab = lvl => `<button type="button" class="${fire === lvl ? 'btn btn-red' : 'btn btn-grey'}" aria-pressed="${fire === lvl}" onclick="mapBurning('${tid}', '${lvl}')" ${off}>${lvl.toUpperCase()}</button>`;
   const toggle = (key, label, on) => `<button type="button" class="${on ? 'btn btn-red' : 'btn btn-grey'}" aria-pressed="${on}" onclick="mapCondition('${tid}', 'toggle', '${key}')" ${off}>${label}</button>`;
-  return `${list ? `<div class="lines">${list}</div>` : '<p class="empty-note">None.</p>'}
+  return `${list ? `<div class="lines">${list}</div>` : '<p class="note">None.</p>'}
     <div class="btn-grid">${toggle('prone', 'PRONE', c.prone)}${toggle('unconscious', 'UNCONSCIOUS', c.unconscious)}</div>
     <div class="label" id="fireLbl_${tid}">On fire</div>
     <div class="btn-grid is-three" role="group" aria-labelledby="fireLbl_${tid}">${fireTab('mild')}${fireTab('strong')}${fireTab('deadly')}</div>

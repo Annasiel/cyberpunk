@@ -293,7 +293,6 @@ html.theme-dark .gm-x:where(body.page-sheet, body.page-sheet *) { color: #ff4d52
 /* ======================= GM + PLAYER PORTALS ======================= */
 /* dark mode: the sheet's dark-mode.css covers the shared classes; these are the portal's own */
 
-html.theme-dark .empty-note:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { color: #a3a3ad; }
 
 html.theme-dark .viewer-box:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #18181c; border-color: #000; }
 html.theme-dark .viewer:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) iframe { background: #111114; }
@@ -476,13 +475,7 @@ html.theme-dark #pdInput:where(body:is(.page-portal,.page-player), body:is(.page
 
 html.theme-dark .img-frame.is-static:hover:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #000; }
 
-html.theme-dark .hq-tiers:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) li::marker,
-html.theme-dark .hq-max:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { color: #4ade80; }
 
-html.theme-dark .hq-log:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) li { border-bottom-color: rgb(var(--c-gray-300)); }
-html.theme-dark .hq-log:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) li > b { color: #4ade80; }
-html.theme-dark .hq-log:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) li > b.is-neg { color: #ff4d52; }
-html.theme-dark .hq-log-date:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { color: #8a8a94; }
 html.theme-dark .sub-box:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #18181c; border-color: #3a3a42; }
 html.theme-dark .sub-box-bar:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #0b0b0d; }
 html.theme-dark .pick-row:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { border-color: rgb(var(--c-gray-300)); }

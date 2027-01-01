@@ -277,9 +277,9 @@
     function renderCampaignList() {
       document.getElementById('campCount').textContent = String(app.campaigns.length);
       const list = document.getElementById('campList');
-      if (!app.campaignsLoaded) { list.innerHTML = '<p class="empty-note p-3">Loading…</p>'; return; }
+      if (!app.campaignsLoaded) { list.innerHTML = '<p class="panel-body note">Loading…</p>'; return; }
       if (!app.campaigns.length) {
-        list.innerHTML = `<p class="empty-note p-3">${app.campaignsError ? `<span class="portal-msg bad">${escapeHtml(app.campaignsError)}</span>` : 'No campaigns yet.'}</p>`;
+        list.innerHTML = `<p class="panel-body note">${app.campaignsError ? `<span class="portal-msg bad">${escapeHtml(app.campaignsError)}</span>` : 'No campaigns yet.'}</p>`;
         return;
       }
       list.innerHTML = app.campaigns.map(c => `
@@ -455,7 +455,7 @@
     function renderBody() {
       const body = document.getElementById('tabBody');
       if (!body) return;
-      if (app.viewFor !== app.selectedId) { body.innerHTML = '<p class="empty-note">Loading…</p>'; return; }
+      if (app.viewFor !== app.selectedId) { body.innerHTML = '<p class="note">Loading…</p>'; return; }
       if (app.viewError) { body.innerHTML = `<p class="msg">${escapeHtml(app.viewError)}</p>`; return; }
       const v = app.view || {};
       if (app.tab === 'npcs') body.innerHTML = npcGridHtml(v.npcs || []);
@@ -677,7 +677,7 @@
     }
 
     function partyHtml(party) {
-      if (!party.length) return '<p class="empty-note">No characters yet.</p>';
+      if (!party.length) return '<p class="note">No characters yet.</p>';
       return `<div class="char-grid">${party.map(ch => {
         const pic = isPic(ch.portrait) ? `<img src="${escapeHtml(ch.portrait)}" alt="" loading="lazy" />` : `<span class="initials" aria-hidden="true">${initials(ch.handle)}</span>`;
         const open = ch.mine && ch.sheetId ? withParam(SHEET_URL, 'open', ch.sheetId) : '';
@@ -737,7 +737,7 @@
       return NPC_OCCS.find(o => o !== 'Other' && new RegExp(`\\b${o.toLowerCase()}s?\\b`).test(role)) || (role.trim() ? 'Other' : '');
     }
     function npcGridHtml(npcs) {
-      if (!npcs.length) return '<p class="empty-note">Nothing shared yet.</p>';
+      if (!npcs.length) return '<p class="note">Nothing shared yet.</p>';
       return `<input type="search" class="input item-search" id="npcSearch" placeholder="Search" aria-label="Search NPCs" value="${escapeHtml(app.npcSearch || '')}" oninput="app.npcSearch = this.value; renderNpcList()" />
         <div id="npcList">${npcListHtml(npcs)}</div>`;
     }
@@ -745,7 +745,7 @@
     function npcListHtml(npcs) {
       const q = String(app.npcSearch || '').trim().toLowerCase();
       const shown = npcs.filter(n => !q || searchMatch([n.name, npcOccupation(n), n.role, n.faction].join(' '), q));
-      return shown.length ? `<div class="npc-grid">${shown.map(npcCardHtml).join('')}</div>` : '<p class="empty-note">No matches.</p>';
+      return shown.length ? `<div class="npc-grid">${shown.map(npcCardHtml).join('')}</div>` : '<p class="note">No matches.</p>';
     }
     function renderNpcList() {
       const box = document.getElementById('npcList');
@@ -764,7 +764,7 @@
         </div>`;
     }
     function locGridHtml(locs) {
-      if (!locs.length) return '<p class="empty-note">Nothing shared yet.</p>';
+      if (!locs.length) return '<p class="note">Nothing shared yet.</p>';
       return `<div class="loc-grid">${locs.map(locCardHtml).join('')}</div>`;
     }
 
@@ -805,7 +805,7 @@
         </div>`;
     }
     function gigGridHtml(gigs) {
-      if (!gigs.length) return '<p class="empty-note">Nothing shared yet.</p>';
+      if (!gigs.length) return '<p class="note">Nothing shared yet.</p>';
       return `<div class="gig-grid">${gigs.map(gigCardHtml).join('')}</div>`;
     }
 
@@ -834,7 +834,7 @@
           </div>
         </div>
         <h3 class="sub-title is-flush">Improvements</h3>
-        ${owned.length ? `<div class="hq-grid">${owned.map(x => card(hqDef(x.key), Math.max(0, Number(x.level) || 0), true)).join('')}</div>` : '<p class="empty-note">None yet.</p>'}
+        ${owned.length ? `<div class="hq-grid">${owned.map(x => card(hqDef(x.key), Math.max(0, Number(x.level) || 0), true)).join('')}</div>` : '<p class="note">None yet.</p>'}
         ${avail.length ? `<h3 class="sub-title is-flush">Available</h3>
         <div class="hq-grid">${avail.map(def => card(def, 0, false)).join('')}</div>` : ''}`;
     }

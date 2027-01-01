@@ -39,6 +39,8 @@
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/tailwind-utilities.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/components.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/theme.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/panels.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/weapons.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/buttons.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/tags.css" />
   <script>if (window.self !== window.top) document.documentElement.classList.add('in-frame');</script>
@@ -145,7 +147,7 @@
       </div>
       <div class="modal-body">
         <p id="weaponOfferText" class="text-[13px] font-bold text-netred-ink leading-relaxed"></p>
-        <div id="weaponOfferCard" class="wpn-card"></div>
+        <div id="weaponOfferCard" class="subpanel wpn-card"></div>
       </div>
         <div class="modal-foot">
           <button type="button" id="weaponOfferNo" onclick="answerWeaponOffer(false)" class="btn btn-grey">DECLINE</button>
@@ -7999,7 +8001,7 @@
         const m = activeMode(w);
         const card = document.createElement('div');
         const key = `${idx}:${w.name || ''}`;
-        card.className = `wpn-card${openWeapons.has(key) ? '' : ' is-closed'}`;
+        card.className = `subpanel wpn-card${openWeapons.has(key) ? '' : ' is-closed'}`;
         card.dataset.key = key;
         const melee = Boolean(meleeKind(m.skillId));
         const removeBtn = w.cwSource
@@ -8034,14 +8036,14 @@
       lastUnarmedCards.forEach(u => {
         const card = document.createElement('div');
         const key = `u:${u.name}`;
-        card.className = `wpn-card${openWeapons.has(key) ? '' : ' is-closed'}`;
+        card.className = `subpanel wpn-card${openWeapons.has(key) ? '' : ' is-closed'}`;
         card.dataset.key = key;
         card.dataset.unarmedCard = u.name;
         const tile = (label, val) => `<div class="wpn-stat"><span class="wpn-label">${label}</span><span class="wpn-val">${escapeHtml(String(val))}</span></div>`;
         const tag = (text) => `<span class="tag">${escapeHtml(text)}</span>`;
         const q = (label, val) => `<span><i>${label}</i>${escapeHtml(String(val))}</span>`;
         card.innerHTML = `
-          <div class="sub-section-bar item-head wpn-bar"><button type="button" class="wpn-toggle" aria-expanded="${openWeapons.has(key)}" onclick="toggleWeapon(this)"><span class="wpn-name">${escapeHtml(u.name)}</span><span class="wpn-quick">${q('ATK', u.atk)}${q('DMG', u.dmg || '\u2014')}</span></button></div>
+          <div class="subpanel-bar wpn-bar"><button type="button" class="wpn-toggle" aria-expanded="${openWeapons.has(key)}" onclick="toggleWeapon(this)"><span class="wpn-name">${escapeHtml(u.name)}</span><span class="wpn-quick">${q('ATK', u.atk)}${q('DMG', u.dmg || '\u2014')}</span></button></div>
           <div class="wpn-body">
             <div class="wpn-sec wpn-row">${tag(u.skill)}${tag(u.melee === 'grab' ? 'Grapple' : 'Unarmed')}</div>
             <div class="wpn-sec wpn-stats">${tile('ATK', u.atk)}${tile('DMG', u.dmg || '\u2014')}${tile('ROF', u.rof)}${tile('REACH', `${u.reach || 2} M`)}</div>

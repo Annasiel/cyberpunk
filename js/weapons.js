@@ -89,7 +89,7 @@
   const TRAITS = [['wNoCrit', 'noCrit', 'No crits'], ['wNoAblate', 'noAblate', 'No ablation'], ['wNonLethal', 'nonLethal', 'Non-lethal']];
 
   // ---------- The read-only card ----------
-  // o: skillName(id) -> text, linked (smartgun), head (buttons after the name), atk (ATK tile's inside, or none),
+  // o: skillName(id) -> text, linked (smartgun: true or false, none when nobody holds it), head (buttons after the name), atk (ATK tile's inside, or none),
   //    magId (id on the MAG count), capacity (MAG shows the magazine's size, not what's loaded), tab(n) -> the attributes of mode tab n (none: tabs only show), ammo (the ammo row's inside),
   //    foot (sections after the rest)
   function cardHtml(w, o = {}) {
@@ -123,8 +123,8 @@
       hasMag && tile('MAG', `<span${o.magId ? ` id="${o.magId}"` : ''}>${magText}</span>`)
     ].filter(Boolean);
     const tabs = modes.length < 2 ? '' : modes.map((_, n) => o.tab
-      ? `<button type="button" ${o.tab(n)} class="wpn-tab ${n === at ? 'btn btn-red' : 'btn btn-grey'}" aria-pressed="${n === at}">${escapeHtml(modeLabel(w, n))}</button>`
-      : `<span class="wpn-tab ${n === at ? 'btn btn-red' : 'btn btn-grey'}">${escapeHtml(modeLabel(w, n))}</span>`).join('');
+      ? `<button type="button" ${o.tab(n)} class="btn ${n === at ? 'btn-red' : 'btn-grey'}" aria-pressed="${n === at}">${escapeHtml(modeLabel(w, n))}</button>`
+      : `<span class="btn ${n === at ? 'btn-red' : 'btn-grey'}">${escapeHtml(modeLabel(w, n))}</span>`).join('');
     // the DV at each distance band: Autofire on its own table, Single Shots on the weapon's range table
     const autoTable = hasMultiplier(m) ? modeAutoType(w, m) : null;
     const table = autoTable ? C.AUTOFIRE_DV[autoTable] : (fc.table ? C.SINGLE_DV[fc.table] : null);
@@ -137,7 +137,7 @@
       const a = C.attachment(x.id);
       if (!a) return '';
       const name = a.choice === 'range' ? ((C.RANGE_MODS[C.weaponType(w.type)?.family] || []).find(r => r[1] === x.choice)?.[0] || a.name) : a.name;
-      return `<span class="tag${a.rules.needsLink && !o.linked ? ' tag-red' : ''}" title="${escapeHtml(a.effect)}">${escapeHtml(name)}</span>`;
+      return `<span class="tag${a.rules.needsLink && o.linked === false ? ' tag-red' : ''}" title="${escapeHtml(a.effect)}">${escapeHtml(name)}</span>`;
     }).join('');
     const notes = String(m.desc || (m === w ? '' : w.desc) || '').trim();
     const sec = (inner, cls = '') => `<div class="wpn-sec${cls ? ` ${cls}` : ''}">${inner}</div>`;
@@ -152,7 +152,7 @@
             <span class="wpn-closed-only">${o.fold.action || ''}</span><span class="wpn-open-only">${o.head || ''}</span>`
       : `<span class="wpn-name">${escapeHtml(name)}</span>${o.head || ''}`;
     return `
-          <div class="sub-section-bar item-head wpn-bar">${bar}</div>
+          <div class="subpanel-bar wpn-bar">${bar}</div>
           <div class="wpn-body">
             ${tags ? sec(tags, 'wpn-row') : ''}
             ${tabs ? sec(tabs, 'wpn-row no-print') : ''}

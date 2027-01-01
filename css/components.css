@@ -227,58 +227,6 @@ button.cp-select-btn:hover:not(:focus-visible, :disabled, [aria-expanded="true"]
   .count-chip span { flex: 1; justify-content: center; padding: 0 6px; letter-spacing: 0; }
 }
 
-/* ---------- weapon cards: the sheet's rows that open, the GM library and the weapon offer ---------- */
-.wpn-list { display: flex; flex-direction: column; gap: 8px; }
-.wpn-lib { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px; align-items: start; }
-.wpn-card { min-width: 0; border: 1.5px solid #111; background: var(--cp-panel); color: var(--cp-ink); }
-.wpn-card [hidden] { display: none; }
-.wpn-bar.sub-section-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; margin: 0; padding: 4px 8px 4px 12px; background: #111; color: #fff; }   /* layout only: the look is .sub-section-bar */
-.wpn-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wpn-toggle { display: flex; flex: 1 1 0; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-width: 0; min-height: var(--cp-control); padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.wpn-toggle::before { content: "\25B6"; width: 10px; font-size: 11px; }
-.wpn-toggle[aria-expanded="true"]::before { content: "\25BC"; }
-.wpn-toggle:focus-visible { outline: 2px solid var(--cp-red); outline-offset: 2px; }
-.wpn-quick { display: flex; gap: 14px; font-size: 13px; font-weight: 900; white-space: nowrap; }
-.wpn-quick i { margin-right: 5px; color: #bbb; font-size: 11px; font-style: normal; }
-.wpn-toggle[aria-expanded="true"] .wpn-quick, .is-closed .wpn-open-only, .wpn-card:not(.is-closed) .wpn-closed-only, .wpn-card.is-closed .wpn-body { display: none; }
-.wpn-closed-only, .wpn-open-only { display: flex; gap: 6px; align-items: center; }
-.wpn-inc { padding: 2px 6px; font-size: 11px; font-weight: 900; opacity: 0.65; }
-.wpn-body { padding: 12px; }
-.wpn-sec { padding: 10px 0; border-top: 1px solid var(--cp-line); }
-.wpn-sec:first-child { padding-top: 0; border-top: 0; }
-.wpn-sec:last-child { padding-bottom: 0; }
-.wpn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.wpn-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
-.wpn-stat { display: flex; min-width: 0; min-height: 32px; background: var(--cp-quiet); }
-.wpn-label { display: flex; align-items: center; padding: 0 8px; background: var(--cp-field-off); font-size: 11px; font-weight: 900; text-transform: uppercase; white-space: nowrap; }
-.wpn-val { display: flex; flex: 1; align-items: center; justify-content: center; padding: 0 4px; font-size: 16px; font-weight: 900; }
-.wpn-atk { width: 100%; height: 100%; min-height: 32px; border: 0; background: none; color: var(--cp-red-text); font: inherit; cursor: pointer; }
-.wpn-val:has(.wpn-atk) { padding: 0; }
-.wpn-fire { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
-.wpn-fire.hidden { display: none; }
-.wpn-ammo { flex: 1; min-width: 0; }
-.wpn-sub { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 11px; font-weight: 900; text-transform: uppercase; }
-.wpn-table.is-unset { color: var(--cp-red-text); }
-.wpn-dv { display: grid; grid-template-columns: repeat(8, 1fr); text-align: center; font-size: 11px; font-weight: 900; }
-.wpn-dv span { padding: 2px 0; background: var(--cp-quiet); color: var(--cp-muted); }
-.wpn-dv b { padding: 3px 0; font-size: 13px; }
-.wpn-notes { font-size: 13px; font-weight: 700; white-space: pre-line; }
-.wpn-held { color: var(--cp-muted); font-size: 11px; font-weight: 900; text-transform: uppercase; }
-/* phones: the closed row's numbers drop under the name */
-@media (max-width: 639px) {
-  .wpn-toggle .wpn-name { flex: 1 1 calc(100% - 28px); }
-  .wpn-toggle .wpn-quick { flex-basis: 100%; padding-left: 24px; }
-  .wpn-closed-only { flex: 1 0 100%; }
-  .wpn-closed-only > .btn { flex: 1; }
-  .wpn-closed-only:empty { display: none; }
-  .wpn-stats { grid-template-columns: repeat(2, 1fr); }
-}
-@media print {
-  .wpn-card.is-closed .wpn-body { display: block; }
-  .wpn-quick, .wpn-toggle::before { display: none; }
-}
-:root.theme-dark .wpn-card { border-color: var(--cp-line); }
-
 /* ---------- headers, three levels: red bar = panel, black bar = box inside a panel, red tick = sub-section ---------- */
 .section-bar, .section-bar .section-bar-title { font-size: 16px; }
 .sub-section-bar { min-height: 40px; border-bottom: 0; font-size: 13px; }

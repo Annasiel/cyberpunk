@@ -104,5 +104,21 @@ a.char-card:hover, a.char-card:focus-visible, .char-card[role="button"]:hover, .
 .hq-fx { margin: 0; font-size: var(--t-body); line-height: 1.45; }
 .hq-fx b { margin-right: 6px; color: var(--green-text); font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
 .hq-fx.is-next, .hq-fx.is-next b { color: var(--muted); }
+.hq-tiers { margin: 0; padding-left: 22px; font-size: var(--t-label); line-height: 1.45; list-style: decimal; }
+.hq-tiers li::marker { color: var(--green-text); font-weight: 900; }
+.hq-foot { display: flex; align-items: center; gap: 6px; margin-top: auto; }
+.hq-foot > :first-child { margin-right: auto; }
+.hq-max { color: var(--green-text); font-size: var(--t-label); font-weight: 900; text-transform: uppercase; }
+
+/* where the HQ IP came from: amount, kind, what for, date, × */
+.hq-log { margin: 0; padding: 0; list-style: none; }
+.hq-log li { display: grid; grid-template-columns: 44px 68px minmax(0, 1fr) auto var(--control); align-items: center; gap: 0 var(--s2); min-height: calc(var(--control) + var(--s2)); border-bottom: 1px solid var(--divider); }
+.hq-log li:last-child { border-bottom: 0; }
+.hq-log b { color: var(--green-text); font-weight: 900; }
+.hq-log b.is-neg { color: var(--red-text); }
+@media (max-width: 639.98px) {
+  .hq-log li { grid-template-columns: 44px minmax(0, 1fr) auto var(--control); padding: var(--s1) 0; }
+  .hq-log .line-name { grid-column: 1 / -1; grid-row: 2; }
+}
 /* the HP bar in an NPC's pop-up */
 .read-hp .hp-bar { flex: 0 1 220px; min-width: 140px; }
