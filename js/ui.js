@@ -16,7 +16,22 @@ function boxHtml(title, inner, meta = '', actions = '') {
   return `<div class="subpanel"><div class="subpanel-bar"><span>${title}</span>${right}</div><div class="subpanel-body">${inner}</div></div>`;
 }
 
-// A card whose title is a dropdown: roles, martial arts forms, critical injuries.
+// −, a field, +
+const stepperHtml = (what, minus, field, plus) => `<span class="stepper">
+    <button type="button" class="step-btn no-print" onclick="${minus}" aria-label="Decrease ${what}">−</button>${field}<button type="button" class="step-btn is-plus no-print" onclick="${plus}" aria-label="Increase ${what}">+</button>
+  </span>`;
+
+// A table of things you own, one row each. cols: [name, heading]; rows: arrays of [name, cell HTML, columns it covers].
+// On phones each row folds up: see .table.folds in sheet.css.
+function listTableHtml(kind, cols, rows) {
+  const cell = ([name, html, span]) => `<td data-col="${name}"${span ? ` colspan="${span}"` : ''}>${html}</td>`;
+  return `<table class="table folds ${kind}">
+    <thead><tr>${cols.map(([name, heading]) => `<th scope="col" data-col="${name}">${heading}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(r => `<tr>${r.map(cell).join('')}</tr>`).join('')}</tbody></table>`;
+}
+const removeRowHtml = (call, what) => `<button type="button" onclick="${call}" class="btn-remove-x no-print" title="Remove" aria-label="Remove ${what}">×</button>`;
+
+// A card whose title is a dropdown: roles, martial arts forms, critical injuries, drugs, tech gear, ACPAs.
 //   what: 'Role' (names the dropdown and its blank choice)   options: <option>s, without the blank one
 //   onPick(value), onRemove() (none: no ×)   bar: HTML or elements beside the title   body: HTML, '' for just the bar
 function addPickerCard(list, { what, options, onPick, onRemove, bar = [], body = '' }) {

@@ -504,17 +504,6 @@ a:where(body.page-sheet, body.page-sheet *) { touch-action: manipulation; -webki
 
 .spec-step:where(body.page-sheet, body.page-sheet *) { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
 
-.acpa-tune:where(body.page-sheet, body.page-sheet *) { display: flex; align-items: center; gap: 4px; }
-.acpa-tune-name:where(body.page-sheet, body.page-sheet *) { width: 7.2rem; flex: 0 0 auto; font-size: 11px; font-weight: 900; text-transform: uppercase; }
-.acpa-opt:where(body.page-sheet, body.page-sheet *) { flex: 1 1 0; min-width: 0; border: 1.5px solid #111; background: #fff; color: #111; font-size: 11px; font-weight: 900; padding: 3px 4px; cursor: pointer; white-space: nowrap; }
-.acpa-opt:hover:where(body.page-sheet, body.page-sheet *) { border-color: #b20000; }
-.acpa-opt.sel:where(body.page-sheet, body.page-sheet *) { background: #b20000; border-color: #b20000; color: #fff; }
-
-.acpa-check:where(body.page-sheet, body.page-sheet *) { font-size: 11px; line-height: 1.35; }
-.acpa-check:where(body.page-sheet, body.page-sheet *) b { font-weight: 900; }
-.acpa-yes:where(body.page-sheet, body.page-sheet *) { color: #15803d; font-weight: 900; }
-.acpa-no:where(body.page-sheet, body.page-sheet *) { color: #b20000; font-weight: 900; }
-
 @media print {
 
   body:where(body.page-sheet, body.page-sheet *) { padding-bottom: 0; }
@@ -531,17 +520,13 @@ textarea.auto-grow:where(body.page-sheet, body.page-sheet *) { resize: none; ove
 /* touch screens: no sticky hover colours or fades left on a tapped tab */
 /* Zebra striping: every other item in a stacked list gets a faint tint */
 
-#gearBody:where(body.page-sheet, body.page-sheet *) > tr:nth-child(even),
-#cybergearList:where(body.page-sheet, body.page-sheet *) > div:nth-child(even),
 #contactsList:where(body.page-sheet, body.page-sheet *) > .contact-card:nth-child(even),
 #repEventsList:where(body.page-sheet, body.page-sheet *) > .ledger-row:nth-child(even),
-.lg-group-body:where(body.page-sheet, body.page-sheet *) > .lg-line:nth-child(even),
-.acpa-items:where(body.page-sheet, body.page-sheet *) > div:nth-child(even) { background-color: #f6f6f6; }
-#drugsList:where(body.page-sheet, body.page-sheet *) > .dark-box:nth-child(even),
+.lg-group-body:where(body.page-sheet, body.page-sheet *) > .lg-line:nth-child(even){ background-color: #f6f6f6; }
+
 #execTeamMembersContainer:where(body.page-sheet, body.page-sheet *) > .dark-box:nth-child(even),
 #nomadVehiclesContainer:where(body.page-sheet, body.page-sheet *) > .dark-box:nth-child(even),
-#cyberdecksContainer:where(body.page-sheet, body.page-sheet *) > .dark-box:nth-child(even),
-#acpaBody:where(body.page-sheet, body.page-sheet *) .acpa-card:nth-child(even) { background-color: #eeeef0; }
+#cyberdecksContainer:where(body.page-sheet, body.page-sheet *) > .dark-box:nth-child(even){ background-color: #eeeef0; }
 /* ---- GM link view ---- */
 .gm-view:where(body.page-sheet, body.page-sheet *) { display: none; }
 html.gm-mode .gm-view:where(body.page-sheet, body.page-sheet *) { display: block; }
@@ -907,10 +892,6 @@ body.page-sheet .tab-panel textarea:not([readonly]):focus { background-color: #f
 .lgg-count:where(body.page-sheet, body.page-sheet *):not(#_),
 .lgg-bal:where(body.page-sheet, body.page-sheet *):not(#_),
 .lg-edit-bal:where(body.page-sheet, body.page-sheet *):not(#_),
-.acpa-tune-name:where(body.page-sheet, body.page-sheet *):not(#_),
-.acpa-opt:where(body.page-sheet, body.page-sheet *):not(#_),
-.acpa-cond:where(body.page-sheet, body.page-sheet *):not(#_),
-.acpa-check:where(body.page-sheet, body.page-sheet *):not(#_),
 .field-input:where(body.page-sheet, body.page-sheet *):not(#_),
 .red-input:where(body.page-sheet, body.page-sheet *):not(#_),
 .lg-form:where(body.page-sheet, body.page-sheet *) .field-input:not(#_),
@@ -1011,7 +992,6 @@ body.page-sheet label + input.f-num { display: block; margin-left: auto !importa
    active tabs and toggles don't change on hover */
 
 html body .lg-tab.sel:not(#_#_#_#_#_#_#_),
-html body .acpa-opt.sel:not(#_#_#_#_#_#_#_),
 html body .lg-mode button.sel:not(#_#_#_#_#_#_#_){ background: #b20000 !important; color: #fff !important; }
 
 html body .lg-tab.sel::before{ background: #b20000 !important; }
@@ -1031,7 +1011,7 @@ html.theme-dark body .lg-tab:not(.sel):hover:not(:disabled)::before { background
 html.theme-dark body .lg-tab:not(.sel):hover b,
 html.theme-dark body .lg-tab:not(.sel):hover span { color: #ff4d52; }
 /* grey buttons and toggles that are off: black */
-html body .acpa-opt:not(.sel):hover:not(:disabled),
+
 html body .lg-mode button:not(.sel):hover:not(:disabled),
 html body .cloud-row button:not([class]):hover:not(:disabled),
 html body .cloud-list-item button:not([class]):hover:not(:disabled),
@@ -1084,16 +1064,16 @@ body.page-sheet .rep-level .spec-step { margin-left: 0; }
 body.page-sheet #repLevel:not(#_#_#_#_#_#_) { width: 44px !important; margin: 0 !important; }
 
 /* Regular buttons: cut bottom-right corner */
-body :is(.bar-btn,.wpn-tab,.acpa-opt,
+body :is(.bar-btn,.wpn-tab,
   button.bg-netred-border.text-white,button.bg-netred-shared.text-white,button.bg-netred-crimson.text-white:not(.rounded-sm),.cloud-row button,.entity-add-group button:not(.btn)):not(.sheet-tab):not(.btn-remove-x):not(.cp-select-btn) {
   border-radius: 0 !important;
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%) !important;
 }
 /* a border breaks at the cut corner, so outlined buttons get the grey fill instead */
 /* (a disabled one keeps it under the pointer too: it doesn't react) */
-html:not(.theme-dark) body :is(.cloud-row button:not([class]),.acpa-opt:not(.sel)):is(:not(:hover),:disabled):not(#_#_#_) { background: #e4e4e7 !important; border: 0 !important; }
+html:not(.theme-dark) body :is(.cloud-row button:not([class])):is(:not(:hover),:disabled):not(#_#_#_) { background: #e4e4e7 !important; border: 0 !important; }
 
-html body :is(.cloud-row button:not([class]),.acpa-opt):not(#_#_#_) { border: 0 !important; }
+html body :is(.cloud-row button:not([class])):not(#_#_#_) { border: 0 !important; }
 html:not(.theme-dark) body :is(.cloud-list-item button:not([class])):is(:not(:hover),:disabled):not(#_#_#_) { background: #e4e4e7 !important; }
 html.theme-dark body :is(.cloud-list-item button:not([class])):is(:not(:hover),:disabled):not(#_#_#_) { background: #34343c !important; }
 

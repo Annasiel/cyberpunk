@@ -78,11 +78,7 @@ html.theme-dark textarea:focus:where(body:is(.page-sheet,.page-portal,.page-play
     /* ---- theme toggle ---- */
   
   /* ---- ACPA ---- */
-  html.theme-dark .acpa-opt:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: var(--dm-field); color: var(--dm-ink); border-color: var(--dm-line); }
-  html.theme-dark .acpa-opt:hover:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { border-color: var(--dm-red-text); }
-  html.theme-dark .acpa-opt.sel:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: var(--dm-red); border-color: var(--dm-red); color: #fff; }
-  html.theme-dark .acpa-yes:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: var(--dm-green); }
-  html.theme-dark .acpa-no:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: var(--dm-red-text); }
+
   /* ---- Luck / Rep / ledger / contacts ---- */
   
 html.theme-dark #repLevel.rep-level-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))) { background: var(--dm-tint) !important; color: var(--dm-red-text); border-color: var(--dm-red) !important; }
@@ -167,18 +163,14 @@ html.theme-dark .contact-card.t-family:where(body:is(.page-sheet,.page-portal,.p
   html.theme-dark .rep-level-label:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: var(--dm-red-text); }
   /* ---- builder advanced panels ---- */
   /* ---- zebra striping ---- */
-  
-html.theme-dark #gearBody:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > tr:nth-child(even),
-html.theme-dark #cybergearList:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > div:nth-child(even),
+
 html.theme-dark #contactsList:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .contact-card:nth-child(even),
 html.theme-dark #repEventsList:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .ledger-row:nth-child(even),
-html.theme-dark .lg-group-body:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .lg-line:nth-child(even),
-html.theme-dark .acpa-items:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > div:nth-child(even) { background-color: #1f1f24; }
-  html.theme-dark #drugsList:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .dark-box:nth-child(even),
+html.theme-dark .lg-group-body:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .lg-line:nth-child(even){ background-color: #1f1f24; }
+  
 html.theme-dark #execTeamMembersContainer:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .dark-box:nth-child(even),
 html.theme-dark #nomadVehiclesContainer:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .dark-box:nth-child(even),
-html.theme-dark #cyberdecksContainer:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .dark-box:nth-child(even),
-html.theme-dark #acpaBody:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .acpa-card:nth-child(even) { background-color: #27272e; }
+html.theme-dark #cyberdecksContainer:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .dark-box:nth-child(even){ background-color: #27272e; }
     /* ---- portrait ---- */
 
     html.theme-dark .portrait-zoom:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: var(--dm-ink); }

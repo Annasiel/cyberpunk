@@ -596,108 +596,64 @@
 
     <!-- TAB: GEAR -->
     <div class="tab-panel" data-tab-panel="gear" role="tabpanel">
-      <!-- GEAR PANEL -->
-      <section class="red-box flex flex-col">
-        <div class="section-bar">
-          <div class="section-bar-title">
-            <span>GEAR</span>
-          </div>
-          <div class="section-bar-meta">
-            <button type="button" onclick="addGear()" class="btn btn-black no-print">+ ADD GEAR</button>
-          </div>
+      <!-- GEAR -->
+      <section class="panel">
+        <div class="panel-bar">
+          <h2 class="panel-title">GEAR</h2>
+          <button type="button" onclick="addGear()" class="btn btn-black no-print">+ GEAR</button>
         </div>
-        <div class="p-3 flex-1 flex flex-col justify-between space-y-3">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-[13px]">
-              <thead>
-                <tr class="bg-netred-border text-white text-[11px] uppercase">
-                  <th class="py-1.5 px-2">ITEM</th>
-                  <th class="py-1.5 px-1 text-center w-16">QTY</th>
-                  <th class="py-1.5 px-1">NOTES</th>
-                  <th class="py-1.5 px-1 text-center w-8 no-print"></th>
-                </tr>
-              </thead>
-              <tbody id="gearBody" class="divide-y divide-gray-300"></tbody>
-            </table>
-          </div>
-        </div>
+        <div id="gearList" class="panel-body"></div>
       </section>
 
       <!-- AMMO STORAGE (spare rounds; magazines are tracked on each weapon) -->
-      <section class="red-box" id="ammoSection">
-        <div class="section-bar">
-          <div class="section-bar-title">
-            <span>AMMO STORAGE</span>
-          </div>
-          <div class="section-bar-meta">
-            <button type="button" onclick="addAmmo()" class="btn btn-black no-print">+ ADD AMMO</button>
-          </div>
+      <section id="ammoSection" class="panel">
+        <div class="panel-bar">
+          <h2 class="panel-title">AMMO STORAGE</h2>
+          <button type="button" onclick="addAmmo()" class="btn btn-black no-print">+ AMMO</button>
         </div>
-        <div class="p-3">
-          <div id="ammoList" class="space-y-2"></div>
-        </div>
+        <div id="ammoList" class="panel-body"></div>
       </section>
 
       <!-- TECH GEAR (worn rigs, frames, cyberchairs, scanners: gear that changes stats or holds cyberware options) -->
-      <section class="red-box" id="cybergearSection">
-        <div class="section-bar">
-          <div class="section-bar-title">
-            <span>TECH GEAR</span>
-          </div>
-          <div class="section-bar-meta">
-            <button type="button" onclick="gearModal.open()" class="btn btn-black no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
-            <button type="button" onclick="addCybergearEntry()" class="btn btn-black no-print">+ ADD</button>
-            <span id="cybergearCountBadge" class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">0 EQUIPPED</span>
+      <section id="cybergearSection" class="panel">
+        <div class="panel-bar">
+          <h2 class="panel-title">TECH GEAR</h2>
+          <div class="panel-actions">
+            <button type="button" onclick="gearModal.open()" class="btn btn-black no-print">+ CUSTOM</button>
+            <button type="button" onclick="addCybergearEntry()" class="btn btn-black no-print">+ TECH</button>
           </div>
         </div>
-        <div class="p-3">
-          <div id="cybergearList" class="space-y-2"></div>
-        </div>
+        <div id="cybergearList" class="panel-body stack"></div>
       </section>
 
-      <!-- STREET DRUGS & ADDICTIONS -->
-      <section class="red-box" id="drugsSection">
-        <div class="section-bar">
-          <div class="section-bar-title">
-            <span>STREET DRUGS<span class="bar-long"> &amp; ADDICTIONS</span></span>
-          </div>
-          <div class="section-bar-meta">
-            <button type="button" onclick="drugModal.open()" class="btn btn-black no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
-            <button type="button" onclick="addDrugEntry()" class="btn btn-black no-print">+ <span class="bar-long">Add </span>DRUG</button>
+      <!-- STREET DRUGS -->
+      <section id="drugsSection" class="panel">
+        <div class="panel-bar">
+          <h2 class="panel-title">STREET DRUGS</h2>
+          <div class="panel-actions">
+            <button type="button" onclick="drugModal.open()" class="btn btn-black no-print">+ CUSTOM</button>
+            <button type="button" onclick="addDrugEntry()" class="btn btn-black no-print">+ DRUG</button>
           </div>
         </div>
-        <div class="p-3 space-y-2">
-          <div id="drugsList" class="space-y-2"></div>
-        </div>
+        <div id="drugsList" class="panel-body stack"></div>
       </section>
 
       <!-- CLOTHING (the starting clothes from Notes > Starting Fashion, then anything bought later) -->
-      <section class="red-box" id="fashionSection">
-        <div class="section-bar">
-          <div class="section-bar-title">
-            <span>CLOTHING</span>
-          </div>
-          <div class="section-bar-meta">
-            <span id="fashionCountBadge" class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">0 ITEMS</span>
-          </div>
+      <section id="fashionSection" class="panel">
+        <div class="panel-bar">
+          <h2 class="panel-title">CLOTHING</h2>
+          <button type="button" onclick="addFashionItem()" class="btn btn-black no-print">+ CLOTHING</button>
         </div>
-        <div class="p-3">
-          <div id="fashionList" class="space-y-2.5"></div>
-        </div>
+        <div id="fashionList" class="panel-body"></div>
       </section>
 
       <!-- ACPA -->
-      <section class="red-box" id="acpaSection">
-        <div class="section-bar">
-          <div class="section-bar-title">
-            <span>ACPA</span>
-          </div>
-          <div class="section-bar-meta">
-            <button type="button" onclick="addAcpa()" class="btn btn-black no-print">+ ADD ACPA</button>
-            <span id="acpaBadge" class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">NONE</span>
-          </div>
+      <section id="acpaSection" class="panel">
+        <div class="panel-bar">
+          <h2 class="panel-title">ACPA</h2>
+          <button type="button" onclick="addAcpa()" class="btn btn-black no-print">+ ACPA</button>
         </div>
-        <div class="p-3" id="acpaBody"></div>
+        <div id="acpaBody" class="panel-body stack"></div>
       </section>
     </div>
 
@@ -2759,28 +2715,7 @@
       scheduleLocalSave();
     }
 
-    // Drug, tech gear and contact cards share the weapon card's layout:
-    // a black title bar with a red remove button, then sections split by rules.
     const CARD_X_CLASS = 'card-x no-print';
-    function makeItemCard(title, onRemove, removeLabel) {
-      const card = document.createElement('div');
-      card.className = 'dark-box item-card';
-      const head = document.createElement('div');
-      head.className = 'sub-section-bar item-head';
-      const x = document.createElement('button');
-      x.type = 'button';
-      x.className = CARD_X_CLASS;
-      x.textContent = '\u00d7';
-      x.title = removeLabel;
-      x.setAttribute('aria-label', removeLabel);
-      x.onclick = onRemove;
-      head.append(title, x);
-      const body = document.createElement('div');
-      body.className = 'item-body';
-      card.append(head, body);
-      return { card, body };
-    }
-
     function renderContacts() {
       const box = document.getElementById('contactsList');
       if (!box) return;
@@ -3095,7 +3030,7 @@
       const a = createBlankAcpa();
       if (!raw || typeof raw !== 'object') return a;
       if (raw.id) a.id = String(raw.id);
-      a.model = ACPA_PRESETS[raw.model] ? raw.model : 'custom';
+      a.model = ACPA_PRESETS[raw.model] || raw.model === '' ? raw.model : 'custom';   // '': nothing picked yet
       a.name = String(raw.name || '');
       a.frame = ACPA_FRAMES[raw.frame] ? raw.frame : 'sigma';
       a.shell = ACPA_SHELLS[raw.shell] ? raw.shell : 'light';
@@ -3190,122 +3125,60 @@
       return parts.length ? parts.join(' · ') : 'None';
     }
 
-    function renderAcpaCard(a, i) {
+    // a suit's card, under its model
+    function acpaHtml(a, i) {
       const b = getAcpaBuild(a);
-      const modelOptions = [
-        `<option value="custom" ${a.model === 'custom' ? 'selected' : ''}>Custom build</option>`,
-        ...Object.entries(ACPA_PRESETS).map(([k, p]) => `<option value="${k}" ${a.model === k ? 'selected' : ''}>${escapeHtml(p.name)} (${fmtEb(p.cost)})</option>`)
-      ].join('');
-      const frameOptions = Object.entries(ACPA_FRAMES).map(([k, f]) =>
-        `<option value="${k}" ${a.frame === k ? 'selected' : ''}>${f.name} — BODY ${f.body}, ${f.hp} HP${f.move ? `, +${f.move} MOVE` : ''} (${fmtEb(f.cost)})</option>`).join('');
-      const shellOptions = Object.entries(ACPA_SHELLS).map(([k, sh]) =>
-        `<option value="${k}" ${a.shell === k ? 'selected' : ''}>${sh.name} — SP ${sh.sp}, +${sh.hp} HP${sh.move ? `, ${sh.move} MOVE` : ''} (${fmtEb(sh.cost)})</option>`).join('');
+      const moveText = n => (n ? `, ${n > 0 ? '+' : ''}${n} MOVE` : '');
+      const frames = Object.entries(ACPA_FRAMES).map(([k, f]) => optionHtml(k, `${f.name}: BODY ${f.body}, ${f.hp} HP${moveText(f.move)} (${fmtEb(f.cost)})`, k === a.frame)).join('');
+      const shells = Object.entries(ACPA_SHELLS).map(([k, sh]) => optionHtml(k, `${sh.name}: SP ${sh.sp}, +${sh.hp} HP${moveText(sh.move)} (${fmtEb(sh.cost)})`, k === a.shell)).join('');
       const fxText = fx => Object.entries(fx).map(([k, v]) => `${v > 0 ? '+' : '−'}${Math.abs(v)} ${k.toUpperCase()}`).join(' ');
-      const tuningRows = ACPA_TUNING.map(t => {
-        const cur = a.tuning[t.key] === 'B' ? 'B' : 'A';
-        return `<div class="acpa-tune">
-            <span class="acpa-tune-name">${t.name}</span>
-            <button type="button" class="btn btn-grey acpa-opt ${cur === 'A' ? 'sel' : ''}" aria-pressed="${cur === 'A'}" onclick="setAcpaTuning(${i}, '${t.key}', 'A')">A · ${fxText(t.A)}</button>
-            <button type="button" class="btn btn-grey acpa-opt ${cur === 'B' ? 'sel' : ''}" aria-pressed="${cur === 'B'}" onclick="setAcpaTuning(${i}, '${t.key}', 'B')">B · ${fxText(t.B)}</button>
-          </div>`;
+      const tuning = ACPA_TUNING.map(t => {
+        const side = opt => {
+          const on = (a.tuning[t.key] === 'B' ? 'B' : 'A') === opt;
+          return `<button type="button" onclick="setAcpaTuning(${i}, '${t.key}', '${opt}')" aria-pressed="${on}" class="btn ${on ? 'btn-red' : 'btn-grey'} btn-wide">${opt} · ${fxText(t[opt])}</button>`;
+        };
+        return `<div class="acpa-tune"><span class="label">${t.name}</span>${side('A')}${side('B')}</div>`;
       }).join('');
-      const itemList = (kind, title) => {
-        const list = a[kind];
-        const rows = list.length === 0
-          ? `<div class="empty-line">None.</div>`
-          : list.map((it, j) => `
-            <div class="flex items-center gap-1.5 p-0.5">
-              <input type="text" value="${escapeHtml(it.name)}" placeholder="Name" data-acpa-item="${i}-${kind}" oninput="updateAcpaItem(${i}, '${kind}', ${j}, 'name', this.value)" class="field-input flex-1 min-w-0 text-[13px] font-bold" />
-              <input type="number" min="0" value="${it.cost ? it.cost : ''}" placeholder="${it.stock ? 'stock' : 'eb'}" title="Cost (eb)" oninput="updateAcpaItem(${i}, '${kind}', ${j}, 'cost', this.value)" class="field-input w-20 text-[13px] text-center" />
-              <button type="button" onclick="removeAcpaItem(${i}, '${kind}', ${j})" class="btn-remove-x shrink-0 no-print" title="Remove">×</button>
-            </div>`).join('');
-        return `<div class="space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-black uppercase text-netred-ink">${title} <span class="text-netred-muted">${list.length}/${ACPA_MAX_ITEMS}</span></span>
-              <button type="button" onclick="addAcpaItem(${i}, '${kind}')" class="btn btn-black no-print" ${list.length >= ACPA_MAX_ITEMS ? 'disabled' : ''}>+ ADD</button>
-            </div>
-            <div class="acpa-items space-y-0.5">${rows}</div>
-          </div>`;
-      };
+      const meter = (field, name, id, value, max, maxId) => `<div class="vital"><span>${name} / <b id="${maxId}_${i}">${max}</b></span><input id="${id}_${i}" type="number" min="0" value="${value}" aria-label="ACPA ${name}" oninput="updateAcpaField(${i}, '${field}', this.value)" class="input num" /></div>`;
+      const loadout = (kind, title) => `<div class="acpa-part">
+          <div class="acpa-part-head"><h3 class="sub-title is-flush">${title} ${a[kind].length}/${ACPA_MAX_ITEMS}</h3>
+            <button type="button" onclick="addAcpaItem(${i}, '${kind}')" class="btn btn-black no-print"${a[kind].length >= ACPA_MAX_ITEMS ? ' disabled' : ''}>+ ${kind === 'weapons' ? 'WEAPON' : 'CYBERWARE'}</button></div>
+          ${a[kind].map((it, j) => `<div class="field-row">
+            <input type="text" value="${escapeHtml(it.name)}" placeholder="Name" aria-label="Name" data-acpa-item="${i}-${kind}" oninput="updateAcpaItem(${i}, '${kind}', ${j}, 'name', this.value)" class="input" />
+            <input type="number" min="0" value="${it.cost || ''}" placeholder="${it.stock ? 'stock' : 'eb'}" title="Cost (eb)" aria-label="Cost" oninput="updateAcpaItem(${i}, '${kind}', ${j}, 'cost', this.value)" class="input num" />
+            ${removeRowHtml(`removeAcpaItem(${i}, '${kind}', ${j})`, 'item')}
+          </div>`).join('') || '<div class="empty-line">None.</div>'}
+        </div>`;
       return `
-        <div class="dark-box bg-netred-subpanel acpa-card" data-acpa="${i}">
-          <div class="sub-section-bar">
-            <span class="truncate">ACPA #${i + 1} // <span id="acpaTitle_${i}">${escapeHtml(b.label.toUpperCase())}</span></span>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span id="acpaCond_${i}" class="sub-section-badge">OPERATIONAL</span>
-              <button type="button" onclick="removeAcpa(${i})" class="card-x no-print" title="Remove ACPA">×</button>
-            </div>
+        <label class="field"><span class="label">Callsign</span><input type="text" value="${escapeHtml(a.name || '')}" placeholder="Callsign" oninput="updateAcpaField(${i}, 'name', this.value)" class="input" /></label>
+        <div class="field-grid acpa-parts">
+          <div class="acpa-part">
+            <h3 class="sub-title is-flush">Build</h3>
+            <label class="field"><span class="label">Linear frame</span><select onchange="setAcpaPart(${i}, 'frame', this.value)" class="input">${frames}</select></label>
+            <label class="field"><span class="label">Shell</span><select onchange="setAcpaPart(${i}, 'shell', this.value)" class="input">${shells}</select></label>
+            <div class="field"><span class="label">Tuning ${b.code}</span>${tuning}</div>
+            <p class="read-text"><b class="label">Price:</b> <b id="acpaPrice_${i}">${fmtEb(b.price)}</b> <span id="acpaAvail_${i}">(${ACPA_AVAIL[b.avail]})</span><br><span id="acpaTechBuild_${i}"></span></p>
           </div>
-          <div class="p-2.5">
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-              <div class="sm:col-span-7">
-                <label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">MODEL</label>
-                <select onchange="setAcpaModel(${i}, this.value)" class="field-input w-full font-bold">${modelOptions}</select>
-              </div>
-              <div class="sm:col-span-5">
-                <label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">CALLSIGN</label>
-                <input type="text" value="${escapeHtml(a.name || '')}" placeholder="${b.preset ? escapeHtml(b.preset.name) : 'e.g., Tin Man'}" oninput="updateAcpaField(${i}, 'name', this.value)" class="field-input w-full font-bold" />
-              </div>
+          <div class="acpa-part">
+            <h3 class="sub-title is-flush">Status</h3>
+            <div class="subpanel vitals">
+              ${meter('hp', 'HP', 'acpaHp', b.curHp, b.hp, 'acpaMaxHp')}
+              ${meter('sp', 'SP', 'acpaSp', b.curSp, b.sp, 'acpaMaxSp')}
+              <div class="vital"><span>Body</span><b>${b.body}</b></div>
+              <div class="vital"><span>Pilot</span><b class="acpa-mods">${fmtMods(b.mods)}</b></div>
             </div>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mt-3">
-              <div class="bg-white border border-gray-300 p-2.5 space-y-2">
-                <div class="flex items-center justify-between"><span class="text-[11px] font-black uppercase text-netred-ink">BUILD</span><span class="sub-section-badge" id="acpaCode_${i}">${b.code}</span></div>
-                <div>
-                  <label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">LINEAR FRAME</label>
-                  <select onchange="setAcpaPart(${i}, 'frame', this.value)" class="field-input w-full text-[13px] font-bold">${frameOptions}</select>
-                </div>
-                <div>
-                  <label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">SHELL</label>
-                  <select onchange="setAcpaPart(${i}, 'shell', this.value)" class="field-input w-full text-[13px] font-bold">${shellOptions}</select>
-                </div>
-                <div class="space-y-1">
-                  <span class="block text-[11px] font-black uppercase text-netred-ink">TUNING</span>
-                  ${tuningRows}
-                </div>
-                <div class="text-[11px] pt-1 border-t border-gray-300">
-                  <span class="font-black uppercase">Price:</span> <b id="acpaPrice_${i}">${fmtEb(b.price)}</b> <span id="acpaAvail_${i}" class="text-netred-muted">(${ACPA_AVAIL[b.avail]})</span>
-                  <div id="acpaTechBuild_${i}" class="text-netred-muted"></div>
-                </div>
-              </div>
-
-              <div class="bg-white border border-gray-300 p-2.5 space-y-2">
-                <span class="block text-[11px] font-black uppercase text-netred-ink">STATUS</span>
-                <div class="grid grid-cols-4 gap-1.5 text-center border border-gray-300 p-1.5">
-                  <div>
-                    <label class="block text-[11px] font-black uppercase text-netred-crimson">HP <span class="text-netred-muted">/ <b id="acpaMaxHp_${i}">${b.hp}</b></span></label>
-                    <input id="acpaHp_${i}" type="number" min="0" value="${b.curHp}" oninput="updateAcpaField(${i}, 'hp', this.value)" class="red-input w-full text-center font-black text-netred-crimson py-0.5 px-0.5" />
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-black uppercase text-netred-crimson">SP <span class="text-netred-muted">/ <b id="acpaMaxSp_${i}">${b.sp}</b></span></label>
-                    <input id="acpaSp_${i}" type="number" min="0" value="${b.curSp}" oninput="updateAcpaField(${i}, 'sp', this.value)" class="red-input w-full text-center font-black text-netred-crimson py-0.5 px-0.5" />
-                  </div>
-                  <div>
-                    <span class="block text-[11px] font-black uppercase text-netred-muted">BODY</span>
-                    <b id="acpaBodyVal_${i}" class="block text-[13px] font-black py-0.5">${b.body}</b>
-                  </div>
-                  <div>
-                    <span class="block text-[11px] font-black uppercase text-netred-muted">PILOT</span>
-                    <b id="acpaModsVal_${i}" class="block text-[11px] font-black py-1 leading-tight">${fmtMods(b.mods)}</b>
-                  </div>
-                </div>
-                <div class="flex flex-wrap items-center gap-1.5 no-print">
-                  <input id="acpaDmg_${i}" type="number" min="0" placeholder="DMG" class="field-input w-16 text-center text-[13px] font-bold" onkeydown="if(event.key==='Enter'){event.preventDefault();acpaHit(${i});}" />
-                  <button type="button" onclick="acpaHit(${i})" class="btn btn-red" title="Damage over SP comes off HP; SP ablates by 1">HIT</button>
-                  <button type="button" onclick="acpaCritFeedback()" class="btn btn-grey" title="A Critical Injury on the ACPA deals 5 damage to the pilot (0 for FBCs)">CRIT → PILOT</button>
-                  <button type="button" onclick="acpaRepair(${i})" class="btn btn-grey sm:ml-auto" title="Restore HP, SP and onboard systems">REPAIRED</button>
-                </div>
-                <div id="acpaRepairNote_${i}" class="text-[11px] text-netred-muted"></div>
-                <label class="inline-flex items-center gap-1.5 text-[11px] font-black uppercase cursor-pointer pt-1">
-                  <input id="acpaInSuit_${i}" type="checkbox" ${a.inSuit ? 'checked' : ''} onchange="updateAcpaField(${i}, 'inSuit', this.checked)" class="accent-netred-crimson" /> PILOTING
-                </label>
-                <div id="acpaChecks_${i}" class="acpa-check space-y-0.5"></div>
-              </div>
+            <div class="controls no-print">
+              <span class="field-inline"><input id="acpaDmg_${i}" type="number" min="0" placeholder="DMG" aria-label="DMG" onkeydown="if(event.key==='Enter'){event.preventDefault();acpaHit(${i});}" class="input num" /></span>
+              <button type="button" onclick="acpaHit(${i})" class="btn btn-red" title="Damage over SP comes off HP; SP ablates by 1">HIT</button>
+              <button type="button" onclick="acpaCritFeedback()" class="btn btn-grey" title="A Critical Injury on the ACPA deals 5 damage to the pilot (0 for FBCs)">CRIT → PILOT</button>
+              <button type="button" onclick="acpaRepair(${i})" class="btn btn-grey" title="Restore HP, SP and onboard systems">REPAIRED</button>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
-              ${itemList('weapons', 'ONBOARD WEAPONS')}
-              ${itemList('cyberware', 'ONBOARD CYBERWARE')}
-            </div>
+            <p id="acpaRepairNote_${i}" class="read-text is-red"></p>
+            <label class="check"><input id="acpaInSuit_${i}" type="checkbox" onchange="updateAcpaField(${i}, 'inSuit', this.checked)"${a.inSuit ? ' checked' : ''} /> Piloting</label>
+            <div id="acpaChecks_${i}" class="read-text"></div>
           </div>
+          ${loadout('weapons', 'Onboard weapons')}
+          ${loadout('cyberware', 'Onboard cyberware')}
         </div>`;
     }
 
@@ -3313,21 +3186,22 @@
       const body = document.getElementById('acpaBody');
       if (!body) return;
       const list = getAcpaList();
-      if (list.length === 0) {
-        body.innerHTML = `<div class="empty-line">No ACPA.</div>`;
-        updateAcpaDerived();
-        return;
-      }
+      if (list.length === 0) { body.innerHTML = '<div class="empty-line">No ACPA.</div>'; return; }
       body.innerHTML = `
-        <div class="flex flex-wrap items-center gap-2 mb-3 pb-2 border-b border-gray-300">
-          <label class="inline-flex items-center gap-1 text-[11px] font-black uppercase">HRS PILOTED TODAY
-            <input id="acpaHours" type="number" min="0" step="0.5" value="${Number(state.acpaHours) || 0}" oninput="updateAcpaHours(this.value)" class="field-input w-14 text-center text-[13px] font-bold" />
-          </label>
+        <div class="controls">
+          <label class="field-inline"><span class="label">Hours piloted today</span><input id="acpaHours" type="number" min="0" step="0.5" value="${Number(state.acpaHours) || 0}" oninput="updateAcpaHours(this.value)" class="input num" /></label>
           <button type="button" onclick="acpaRest()" class="btn btn-grey no-print" title="A day of rest clears operation-time penalties">RESTED</button>
-          <div id="acpaPilotChecks" class="acpa-check w-full space-y-0.5"></div>
-        </div>
-        <div class="space-y-3">${list.map((a, i) => renderAcpaCard(a, i)).join('')}</div>
-        <div class="text-[11px] text-netred-muted leading-snug mt-2">Onboard cyberware counts as paired and ignores prerequisites. Built-in Radar/Sonar (100 m). Immune to Aimed Shots, EMP, gas, flashbangs and Wound Threshold; Martial Arts don't halve SP. Worn armor penalties stack.</div>`;
+          <div id="acpaPilotChecks" class="read-text"></div>
+        </div>`;
+      list.forEach((a, i) => addPickerCard(body, {
+        what: 'ACPA',
+        options: optionHtml('custom', 'Custom build', a.model === 'custom')
+          + Object.entries(ACPA_PRESETS).map(([k, preset]) => optionHtml(k, `${preset.name} (${fmtEb(preset.cost)})`, k === a.model)).join(''),
+        onPick: model => setAcpaModel(i, model),
+        onRemove: () => removeAcpa(i),
+        bar: a.model ? [`<span id="acpaCond_${i}" class="tag"></span>`] : [],
+        body: a.model ? acpaHtml(a, i) : ''
+      }));
       enhanceAllSelects(body);
       updateAcpaDerived();
     }
@@ -3335,9 +3209,6 @@
     // Numbers that change without rebuilding the section.
     function updateAcpaDerived() {
       const list = getAcpaList();
-      const piloted = getPilotedAcpa();
-      const badge = document.getElementById('acpaBadge');
-      if (badge) badge.textContent = list.length === 0 ? 'NONE' : (piloted ? 'PILOTING' : `${list.length} OWNED`);
       if (list.length === 0) return;
       const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
       const setInput = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = String(v); };
@@ -3345,9 +3216,9 @@
 
       const pilotLines = [];
       const plugs = (counts['Interface Plugs'] || 0) + (counts['Neuroport'] || 0) + (counts['Neuroport (CC)'] || 0);
-      if (plugs < 2) pilotLines.push(`<span class="acpa-no">!</span> Piloting needs 2 Interface Plugs installations (${plugs} found).`);
+      if (plugs < 2) pilotLines.push(`<span class="is-red">!</span> Piloting needs 2 Interface Plugs installations (${plugs} found).`);
       const fatigue = getAcpaFatigue();
-      if (fatigue) pilotLines.push(`<span class="acpa-no">!</span> <b>${fatigue} to all Checks</b> until a day of rest (over ${fatigue === -2 ? 8 : 4} hrs piloting).`);
+      if (fatigue) pilotLines.push(`<span class="is-red">!</span> <b>${fatigue} to all Checks</b> until a day of rest (over ${fatigue === -2 ? 8 : 4} hrs piloting).`);
       const pc = document.getElementById('acpaPilotChecks');
       if (pc) pc.innerHTML = pilotLines.map(l => `<div>${l}</div>`).join('');
       setInput('acpaHours', Number(state.acpaHours) || 0);
@@ -3356,7 +3227,6 @@
         const b = getAcpaBuild(a);
         const suitBox = document.getElementById(`acpaInSuit_${i}`);
         if (suitBox) suitBox.checked = Boolean(a.inSuit);
-        setTxt(`acpaTitle_${i}`, b.label.toUpperCase());
         setTxt(`acpaMaxHp_${i}`, b.hp);
         setTxt(`acpaMaxSp_${i}`, b.sp);
         setInput(`acpaHp_${i}`, b.curHp);
@@ -3372,7 +3242,8 @@
         const condEl = document.getElementById(`acpaCond_${i}`);
         if (condEl) {
           condEl.textContent = a.inSuit && cond === 'OPERATIONAL' ? 'PILOTING' : cond;
-          condEl.classList.toggle('bg-netred-crimson', cond === 'DESTROYED');
+          condEl.classList.toggle('tag-red', cond !== 'OPERATIONAL');
+          condEl.classList.toggle('tag-green', cond === 'OPERATIONAL');
         }
         setTxt(`acpaRepairNote_${i}`, repair);
 
@@ -3389,8 +3260,8 @@
           if (dex >= 8 && b.mods.REF >= 0 && b.mods.DEX >= 0 && b.mods.MOVE >= 0) why.push('DEX 8, no penalties');
           if (getHighestRoleRank('Solo') >= 6) why.push('Combat Awareness 6');
           lines.push(why.length
-            ? `<span class="acpa-yes">✓</span> <b>Can dodge bullets</b> (${why.join(', ')}).`
-            : `<span class="acpa-no">✗</span> <b>Can't dodge bullets</b> in this suit.`);
+            ? `<span class="is-green">✓</span> <b>Can dodge bullets</b> (${why.join(', ')}).`
+            : `<span class="is-red">✗</span> <b>Can't dodge bullets</b> in this suit.`);
           lines.push(`Crits on the suit deal ${state.isFbc ? '0 (FBC)' : '5'} damage to the pilot.`);
         }
         checks.innerHTML = lines.map(l => `<div>${l}</div>`).join('');
@@ -3402,10 +3273,10 @@
       recalculateAll();
     }
     function addAcpa() {
-      getAcpaList().push(createBlankAcpa());
+      getAcpaList().push(createBlankAcpa(''));   // nothing picked yet
       acpaChanged(true);
       scheduleCloudAutosave();   // its button is in the section header, which the autosave listener skips
-      document.querySelector(`#acpaBody [data-acpa="${state.acpas.length - 1}"]`)?.scrollIntoView({ block: 'nearest' });
+      document.getElementById('acpaBody').lastElementChild?.scrollIntoView({ block: 'nearest' });
     }
     function removeAcpa(i) {
       const list = getAcpaList();
@@ -3416,7 +3287,10 @@
     function setAcpaModel(i, model) {
       const a = getAcpaList()[i];
       if (!a) return;
-      if (model === 'custom' || !ACPA_PRESETS[model]) {
+      if (!model) {
+        a.model = '';
+        a.inSuit = false;
+      } else if (model === 'custom' || !ACPA_PRESETS[model]) {
         a.model = 'custom';
         a.weapons.forEach(it => { it.stock = false; });
         a.cyberware.forEach(it => { it.stock = false; });
@@ -7217,9 +7091,9 @@
       const group = Object.keys(SPEC_GROUPS).find(k => SPEC_GROUPS[k] === g);
       const points = state.identity[g.obj] || {};
       const cells = g.keys.map(k => {
-        const step = dir => `<button type="button" class="step-btn ${dir > 0 ? 'is-plus ' : ''}no-print" onclick="stepSpecialty('${group}', '${k}', ${dir})" aria-label="${dir > 0 ? 'Increase' : 'Decrease'} ${g.labels[k]}">${dir > 0 ? '+' : '−'}</button>`;
+        const field = `<input type="number" min="0" max="${g.max?.[k] ? g.max[k](rank) : rank}" step="${g.step?.[k] || 1}" value="${Number(points[k]) || 0}" onchange="setSpecialty('${group}', '${k}', this.value)" onkeydown="if (event.key === 'Enter') { event.preventDefault(); this.blur(); }" class="input num" aria-label="${g.labels[k]}" />`;
         return `<div class="line"><span class="line-name">${g.labels[k]}</span>
-            <span class="stepper">${step(-1)}<input type="number" min="0" max="${g.max?.[k] ? g.max[k](rank) : rank}" step="${g.step?.[k] || 1}" value="${Number(points[k]) || 0}" onchange="setSpecialty('${group}', '${k}', this.value)" onkeydown="if (event.key === 'Enter') { event.preventDefault(); this.blur(); }" class="input num" aria-label="${g.labels[k]}" />${step(1)}</span></div>`;
+            ${stepperHtml(g.labels[k], `stepSpecialty('${group}', '${k}', -1)`, field, `stepSpecialty('${group}', '${k}', 1)`)}</div>`;
       }).join('');
       return `<div class="field-grid ${g.keys.length === 4 ? 'cols-4' : 'cols-3'}">${cells}</div>`;
     }
@@ -9015,15 +8889,14 @@
 
     // ----- Clothing (Gear): the starting clothes, then anything bought later -----
     function addFashionItem() {
-      const it = { kind: 'clothing', piece: document.getElementById('fsPiece')?.value || '', style: document.getElementById('fsStyle')?.value || '' };
-      if (!fashionPrice(it)) { showToast('Pick a piece and a style.'); return; }
       if (!Array.isArray(state.fashion)) state.fashion = [];
-      state.fashion.push({ id: fashionId('fs'), ...it, notes: '' });
+      state.fashion.push({ id: fashionId('fs'), kind: 'clothing', piece: '', style: '', notes: '' });   // nothing picked yet
       renderFashion(); scheduleLocalSave();
     }
     function updateFashionItem(id, field, val) {
       const it = laterFashion().find(x => x.id === id) || startingFashion().find(x => x.id === id); if (!it) return;
       it[field] = val;
+      if (field !== 'notes') renderFashion();
       scheduleLocalSave();
     }
     // what you're wearing now (WEAR / REMOVE): it goes to the top of the list
@@ -9051,45 +8924,33 @@
     }
     function renderFashion() {
       const list = document.getElementById('fashionList'); if (!list) return;
+      // worn first, then head to toes; something just added goes last
+      const place = it => (OUTFIT_ORDER.indexOf(it.piece) + 1) || 99;
       const items = startingFashion().filter(it => it.kind !== 'fashionware').map(it => ({ it, start: true })).concat(laterFashion().map(it => ({ it, start: false })), wornTechGear().map(it => ({ it, gear: true })))
-        .sort((a, b) => (b.it.worn === true) - (a.it.worn === true) || OUTFIT_ORDER.indexOf(a.it.piece) - OUTFIT_ORDER.indexOf(b.it.piece));
-      const badge = document.getElementById('fashionCountBadge');
-      const clothes = items.filter(x => !x.gear).length;
-      if (badge) badge.textContent = `${clothes} ITEM${clothes === 1 ? '' : 'S'}`;
-      const rows = items.map(({ it, start, gear }) => {
+        .sort((a, b) => (b.it.worn === true) - (a.it.worn === true) || place(a.it) - place(b.it));
+      if (!items.length) { list.innerHTML = '<div class="empty-line">No clothes.</div>'; return; }
+      const pick = (id, field, what, values, current) => `<select onchange="updateFashionItem('${id}', '${field}', this.value)" aria-label="${what}" class="input"><option value="">— ${what} —</option>${values.map(v => optionHtml(v, v, v === current)).join('')}</select>`;
+      list.innerHTML = listTableHtml('clothes', [['piece', 'Piece'], ['style', 'Style'], ['price', 'Price'], ['notes', 'Notes'], ['wear', ''], ['x', '']], items.map(({ it, start, gear }) => {
         const id = escapeHtml(it.id), name = escapeHtml(gear ? it.name : fashionName(it));
-        // equipped tech gear: shown with the outfit, equipped and unequipped in Tech Gear
-        if (gear) return `<li class="grid grid-cols-[minmax(0,1fr)_4.5rem_auto_4.75rem_1rem] sm:grid-cols-[minmax(0,14rem)_4.5rem_8rem_minmax(0,1fr)_4.75rem_1rem] items-center gap-x-2 gap-y-1 py-1.5 min-h-[45px]">
-            <span class="min-w-0 truncate text-[12px] font-black uppercase" title="${name}">${name}</span>
-            <span><span class="tag">TECH GEAR</span></span>
-            <span class="text-right text-[11px] font-black uppercase">${escapeHtml(it.cost || '')}</span>
-            <span class="text-[11px] font-black uppercase text-netred-muted col-span-full sm:col-span-1 order-last sm:order-none">Equipped</span>
-            <span></span><span></span>
-          </li>`;
-        return `<li class="grid grid-cols-[minmax(0,1fr)_4.5rem_auto_4.75rem_1rem] sm:grid-cols-[minmax(0,14rem)_4.5rem_8rem_minmax(0,1fr)_4.75rem_1rem] items-center gap-x-2 gap-y-1 py-1.5 min-h-[45px]">
-            <span class="min-w-0 truncate text-[12px] font-black uppercase" title="${name}">${name}</span>
-            <span>${start ? '<span class="bg-netred-crimson text-white px-1.5 py-0.5 text-[10px] font-black">STARTING</span>' : ''}</span>
-            <span class="text-right text-[11px] font-black uppercase sm:order-none">${priceText(fashionPrice(it))}</span>
-            <input type="text" class="field-input py-0.5 text-[12px] col-span-full sm:col-span-1 order-last sm:order-none" placeholder="Notes" aria-label="Notes for ${name}" value="${escapeHtml(it.notes || '')}" oninput="updateFashionItem('${id}', 'notes', this.value)" />
-            <button type="button" class="${it.worn ? 'btn btn-red' : 'btn btn-grey'} no-print" onclick="toggleOutfit('${id}')" aria-pressed="${it.worn === true}" aria-label="${it.worn ? 'Take off' : 'Wear'} ${name}">${it.worn ? 'REMOVE' : 'WEAR'}</button>
-            ${start ? '<span></span>' : `<button type="button" class="${CARD_X_CLASS}" onclick="removeFashionItem('${id}')" aria-label="Remove ${name}">\u00d7</button>`}
-          </li>`;
-      }).join('');
-      list.innerHTML = `
-        ${rows ? `<ul class="m-0 p-0 list-none divide-y divide-gray-300">${rows}</ul>` : '<div class="empty-line">No clothes.</div>'}
-        <div class="pt-2.5 border-t border-gray-300 grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 items-center no-print">
-          <select id="fsPiece" class="field-input py-1 text-[13px] font-bold" aria-label="Piece">${fashionOpt('', 'Piece', '')}${FASHION_PIECES.map(p => fashionOpt(p, p, '')).join('')}</select>
-          <select id="fsStyle" class="field-input py-1 text-[13px] font-bold" aria-label="Style">${fashionOpt('', 'Style', '')}${FASHION_STYLES.map(([st]) => fashionOpt(st, st, '')).join('')}</select>
-          <button type="button" class="btn btn-black" onclick="addFashionItem()">+ ADD</button>
-        </div>`;
+        // starting clothes are picked on the Notes tab; equipped tech gear is shown with the outfit, and changed in Tech Gear
+        const fixed = tag => [['name', `<span class="line-name">${name}</span> <span class="tag">${tag}</span>`, 2]];
+        if (gear) return [...fixed('Tech gear'), ['price', escapeHtml(it.cost || '')], ['notes', '<span class="note">Equipped</span>'], ['wear', ''], ['x', '']];
+        const blank = !start && !it.piece && !it.style;
+        return [
+          ...(start ? fixed('Starting') : [['piece', pick(id, 'piece', 'Piece', FASHION_PIECES, it.piece)], ['style', pick(id, 'style', 'Style', FASHION_STYLES.map(([style]) => style), it.style)]]),
+          ['price', blank ? '' : priceText(fashionPrice(it))],
+          ['notes', blank ? '' : `<input type="text" value="${escapeHtml(it.notes || '')}" placeholder="Notes" aria-label="Notes for ${name}" oninput="updateFashionItem('${id}', 'notes', this.value)" class="input" />`],
+          ['wear', blank ? '' : `<button type="button" onclick="toggleOutfit('${id}')" aria-pressed="${it.worn === true}" aria-label="${it.worn ? 'Take off' : 'Wear'} ${name}" class="btn ${it.worn ? 'btn-red' : 'btn-grey'} btn-wide no-print">${it.worn ? 'REMOVE' : 'WEAR'}</button>`],
+          ['x', start ? '' : removeRowHtml(`removeFashionItem('${id}')`, name)]
+        ];
+      }));
       enhanceAllSelects(list);
     }
 
     // Street Drugs
     function addDrugEntry() {
       if (!Array.isArray(state.drugs)) state.drugs = [];
-      const firstId = getAllDrugsCatalog()[0]?.id || 'smash';
-      state.drugs.push({ drugId: firstId, on: false, addicted: false, qty: 1 });
+      state.drugs.push({ drugId: '', on: false, addicted: false, qty: 1 });   // nothing picked yet
       renderDrugs();
       recalculateAll();
     }
@@ -9106,6 +8967,7 @@
       const def = getAllDrugsCatalog().find(d => d.id === entry.drugId);
       if (field === 'drugId') {
         entry.drugId = val;
+        if (!val) { entry.on = false; entry.addicted = false; }
         delete entry.remaining;
         delete entry.hlDose;
         delete entry.hlSecondary;
@@ -9215,184 +9077,58 @@
       }
 
       const catalog = getAllDrugsCatalog();
+      const numberField = (idx, field, value, what, attrs = '') => `<input type="number" min="0" value="${value}" aria-label="${what}" oninput="updateDrugEntry(${idx}, '${field}', this.value)" class="input num" ${attrs}/>`;
+      const check = (idx, field, on, text) => `<label class="check"><input type="checkbox" onchange="updateDrugEntry(${idx}, '${field}', this.checked)"${on ? ' checked' : ''} /> ${text}</label>`;
+      // a humanity loss roll: the button, what it came to, and when it applies
+      const hlRoll = (idx, kind, cfg, value) => {
+        const when = [cfg.temporary && 'temp', cfg.skipIfAddicted && 'skip if addicted',
+          cfg.onlyIfAddictedTo && `if addicted to ${catalog.find(d => d.id === cfg.onlyIfAddictedTo)?.name || cfg.onlyIfAddictedTo}`].filter(Boolean).join(', ');
+        return `<span class="field-inline"><button type="button" onclick="rollDrugHl(${idx}, '${kind}')" class="btn btn-grey no-print">Roll ${kind} ${cfg.dice}</button>
+            ${numberField(idx, kind === 'dose' ? 'hlDose' : 'hlSecondary', Number(value) || 0, `${kind} humanity loss taken`)}${when ? `<span class="note">(${escapeHtml(when)})</span>` : ''}</span>`;
+      };
+      const drugHtml = (entry, idx, def) => {
+        const unit = def.duration ? escapeHtml(DRUG_UNIT_LABELS[def.duration.unit] || def.duration.unit) : '';
+        const exempt = isDrugExempt(def);
+        const all = Number(def.primary?.allActionsMod?.value) || 0;
+        const tags = [
+          def.duration && `Duration ${def.duration.value} ${unit}`,
+          def.primaryDv && `Resist DV${def.primaryDv}`,
+          all && `All actions ${all > 0 ? '+' : ''}${all} ${def.primary.allActionsMod.auto ? '(auto)' : '(reminder, conditional)'}`,
+          def.addictive === false && 'Non-addictive',
+          entry.on && exempt && `Exempt (${(def.exemptIf || []).join(' / ')})`
+        ].filter(Boolean).map(t => `<span class="tag">${escapeHtml(t)}</span>`);
+        if (entry.on && isDrugEntryEnded(entry, def, entries)) tags.push('<span class="tag tag-red">Ended (overridden)</span>');
+        const damage = entry.on && !exempt && def.ongoingDamage;
+        const active = [
+          entry.on && def.duration && `<label class="field-inline"><span class="label">Remaining</span>${numberField(idx, 'remaining', Number(entry.remaining) || 0, `Remaining ${unit}`)}<span class="label">${unit}</span></label>
+            <button type="button" onclick="tickDrugDuration(${idx}, 1)" class="btn btn-grey no-print">−1 ${unit.replace(/s$/, '')}</button>`,
+          damage && `<button type="button" onclick="applyDrugOngoingDamage(${idx})" class="btn btn-red no-print">${damage.amount} dmg / ${escapeHtml(String(damage.per || 'Turn'))}</button>`
+        ].filter(Boolean);
+        const { dose, secondary } = def.hl || {};
+        return `
+          <div class="controls">
+            <span class="field-inline"><span class="label">Qty</span>${stepperHtml('doses', `stepDrugQty(${idx}, -1)`, numberField(idx, 'qty', getDrugQty(entry), 'Doses on hand', `data-drug-qty="${idx}" `), `stepDrugQty(${idx}, 1)`)}</span>
+            ${check(idx, 'on', entry.on, 'On (high)')}
+            ${def.addictive === false ? '' : check(idx, 'addicted', entry.addicted, 'Addicted')}
+          </div>
+          <p class="read-text"><b class="label is-red">Primary:</b> ${escapeHtml(trimDrugSummary(def, def.primarySummary, 'primary'))}</p>
+          <p class="read-text"><b class="label">Secondary${def.dv ? ` (DV${def.dv})` : ''}:</b> ${escapeHtml(trimDrugSummary(def, def.secondarySummary, 'secondary'))}</p>
+          ${tags.length ? `<div class="tags">${tags.join('')}</div>` : ''}
+          ${active.length ? `<div class="controls">${active.join('')}</div>` : ''}
+          ${dose || secondary ? `<div class="controls"><span class="label is-red">Humanity loss</span>
+            ${dose ? hlRoll(idx, 'dose', dose, entry.hlDose) : ''}
+            ${dose?.refundable ? `<button type="button" onclick="rollDrugHl(${idx}, 'refund')" class="btn btn-grey no-print">Refund dose HL</button>` : ''}
+            ${secondary ? hlRoll(idx, 'secondary', secondary, entry.hlSecondary) : ''}</div>` : ''}`;
+      };
       entries.forEach((entry, idx) => {
-        const def = catalog.find(d => d.id === entry.drugId) || catalog[0];
-        const sel = document.createElement('select');
-        sel.className = 'field-input flex-1 min-w-[160px] py-1 text-[13px] font-bold';
-        catalog.forEach(d => {
-          const opt = document.createElement('option');
-          opt.value = d.id;
-          opt.textContent = `${d.name} (${d.cost}${d.dv ? ` • DV${d.dv}` : ''})`;
-          if (entry.drugId === d.id) opt.selected = true;
-          sel.appendChild(opt);
+        const def = catalog.find(d => d.id === entry.drugId);
+        addPickerCard(list, {
+          what: 'Drug',
+          options: catalog.map(d => optionHtml(d.id, `${d.name} (${d.cost}${d.dv ? ` · DV${d.dv}` : ''})`, d === def)).join(''),
+          onPick: id => updateDrugEntry(idx, 'drugId', id),
+          onRemove: () => removeDrugEntry(idx),
+          body: def ? drugHtml(entry, idx, def) : ''
         });
-        sel.onchange = () => updateDrugEntry(idx, 'drugId', sel.value);
-        const { card, body } = makeItemCard(sel, () => removeDrugEntry(idx), 'Remove drug');
-
-        const toggles = document.createElement('div');
-        toggles.className = 'flex flex-wrap items-center gap-3';
-
-        const qtyWrap = document.createElement('div');
-        qtyWrap.className = 'drug-qty flex items-center gap-1 text-[11px] font-black uppercase text-netred-ink';
-        qtyWrap.title = 'Doses on hand';
-        const qtyLbl = document.createElement('span');
-        qtyLbl.textContent = 'QTY';
-        const qtyMinus = document.createElement('button');
-        qtyMinus.type = 'button';
-        qtyMinus.className = 'step-btn no-print';
-        qtyMinus.textContent = '−';
-        qtyMinus.setAttribute('aria-label', 'One fewer dose');
-        qtyMinus.onclick = () => stepDrugQty(idx, -1);
-        const qtyInp = document.createElement('input');
-        qtyInp.type = 'number';
-        qtyInp.min = '0';
-        qtyInp.inputMode = 'numeric';
-        qtyInp.value = String(getDrugQty(entry));
-        qtyInp.dataset.drugQty = String(idx);
-        qtyInp.className = 'field-input w-11 py-0.5 text-center text-[11px] font-black';
-        qtyInp.setAttribute('aria-label', 'Doses on hand');
-        qtyInp.oninput = () => updateDrugEntry(idx, 'qty', qtyInp.value);
-        const qtyPlus = document.createElement('button');
-        qtyPlus.type = 'button';
-        qtyPlus.className = 'step-btn is-plus no-print';
-        qtyPlus.textContent = '+';
-        qtyPlus.setAttribute('aria-label', 'One more dose');
-        qtyPlus.onclick = () => stepDrugQty(idx, 1);
-        qtyWrap.append(qtyLbl, qtyMinus, qtyInp, qtyPlus);
-        toggles.appendChild(qtyWrap);
-
-        const onLbl = document.createElement('label');
-        onLbl.className = 'flex items-center gap-1 text-[11px] font-black uppercase cursor-pointer text-netred-crimson';
-        const onChk = document.createElement('input');
-        onChk.type = 'checkbox';
-        onChk.checked = Boolean(entry.on);
-        onChk.className = 'accent-netred-crimson';
-        onChk.onchange = () => updateDrugEntry(idx, 'on', onChk.checked);
-        onLbl.appendChild(onChk);
-        onLbl.appendChild(document.createTextNode('ON (HIGH)'));
-
-        const addLbl = document.createElement('label');
-        addLbl.className = 'flex items-center gap-1 text-[11px] font-black uppercase cursor-pointer text-netred-ink';
-        const addChk = document.createElement('input');
-        addChk.type = 'checkbox';
-        addChk.checked = Boolean(entry.addicted);
-        addChk.className = 'accent-netred-border';
-        addChk.onchange = () => updateDrugEntry(idx, 'addicted', addChk.checked);
-        addLbl.appendChild(addChk);
-        addLbl.appendChild(document.createTextNode('ADDICTED'));
-
-        toggles.appendChild(onLbl);
-        if (def?.addictive !== false) toggles.appendChild(addLbl);
-        body.appendChild(toggles);
-
-        const descDiv = document.createElement('div');
-        descDiv.className = 'text-[11px] text-netred-ink space-y-0.5';
-        descDiv.innerHTML = `
-          <div><strong class="text-netred-crimson uppercase">PRIMARY:</strong> ${escapeHtml(trimDrugSummary(def, def?.primarySummary, 'primary'))}</div>
-          <div><strong class="text-netred-ink uppercase">SECONDARY${def?.dv ? ` (DV${def.dv})` : ''}:</strong> ${escapeHtml(trimDrugSummary(def, def?.secondarySummary, 'secondary'))}</div>
-        `;
-        body.appendChild(descDiv);
-
-        // --- structured details: duration, resist DV, status badges, HL, ongoing damage ---
-        const info = document.createElement('div');
-        info.className = 'flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold uppercase';
-        const chip = (text, cls) => {
-          const sp = document.createElement('span');
-          sp.className = cls || 'bg-gray-200 text-netred-ink px-1.5 py-0.5';
-          sp.textContent = text;
-          return sp;
-        };
-        const unitLbl = def?.duration ? (DRUG_UNIT_LABELS[def.duration.unit] || def.duration.unit) : '';
-        if (def?.duration) info.appendChild(chip(`DURATION ${def.duration.value} ${unitLbl}`));
-        if (def?.primaryDv) info.appendChild(chip(`RESIST DV${def.primaryDv}`));
-        const aam = def?.primary?.allActionsMod;
-        if (aam && Number(aam.value)) info.appendChild(chip(`ALL ACTIONS ${Number(aam.value) >= 0 ? '+' : ''}${Number(aam.value)} ${aam.auto ? '(AUTO)' : '(REMINDER - CONDITIONAL)'}`, 'bg-[#111] text-white px-1.5 py-0.5'));
-        if (def?.addictive === false) info.appendChild(chip('NON-ADDICTIVE', 'bg-gray-200 text-netred-ink px-1.5 py-0.5'));
-        if (entry.on && isDrugEntryEnded(entry, def, entries)) info.appendChild(chip('ENDED (OVERRIDDEN)', 'bg-[#b20000] text-white px-1.5 py-0.5'));
-        if (entry.on && isDrugExempt(def)) info.appendChild(chip(`EXEMPT (${(def.exemptIf || []).join(' / ')})`, 'bg-[#111] text-white px-1.5 py-0.5'));
-
-        if (entry.on && def?.duration) {
-          const remWrap = document.createElement('label');
-          remWrap.className = 'flex items-center gap-1 text-netred-crimson';
-          remWrap.appendChild(document.createTextNode('REMAINING'));
-          const remInp = document.createElement('input');
-          remInp.type = 'number';
-          remInp.min = '0';
-          remInp.value = String(Number(entry.remaining) || 0);
-          remInp.className = 'field-input w-14 py-0.5 text-center text-[11px] font-black';
-          remInp.oninput = () => updateDrugEntry(idx, 'remaining', remInp.value);
-          remWrap.appendChild(remInp);
-          remWrap.appendChild(document.createTextNode(unitLbl));
-          info.appendChild(remWrap);
-          const tickBtn = document.createElement('button');
-          tickBtn.type = 'button';
-          tickBtn.className = 'btn btn-grey no-print';
-          tickBtn.textContent = `-1 ${unitLbl.replace(/s$/, '')}`;
-          tickBtn.onclick = () => tickDrugDuration(idx, 1);
-          info.appendChild(tickBtn);
-        }
-
-        if (def?.ongoingDamage && entry.on && !isDrugExempt(def)) {
-          const dmgBtn = document.createElement('button');
-          dmgBtn.type = 'button';
-          dmgBtn.className = 'btn btn-red no-print';
-          dmgBtn.textContent = `${def.ongoingDamage.amount} DMG / ${String(def.ongoingDamage.per || 'Turn').toUpperCase()}`;
-          dmgBtn.onclick = () => applyDrugOngoingDamage(idx);
-          info.appendChild(dmgBtn);
-        }
-        if (info.childNodes.length) body.appendChild(info);
-
-        if (def?.hl && (def.hl.dose || def.hl.secondary)) {
-          const hlRow = document.createElement('div');
-          hlRow.className = 'flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold uppercase';
-          const hlTitle = document.createElement('span');
-          hlTitle.className = 'text-netred-crimson font-black';
-          hlTitle.textContent = 'HUMANITY LOSS';
-          hlRow.appendChild(hlTitle);
-          const mkHl = (kind, cfg, key, label) => {
-            const wrap = document.createElement('span');
-            wrap.className = 'flex items-center gap-1';
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'btn btn-grey no-print';
-            btn.textContent = `ROLL ${label} ${cfg.dice}`;
-            btn.onclick = () => rollDrugHl(idx, kind);
-            wrap.appendChild(btn);
-            const inp = document.createElement('input');
-            inp.type = 'number';
-            inp.min = '0';
-            inp.value = String(Number(entry[key]) || 0);
-            inp.title = `${label} HL taken (editable)`;
-            inp.className = 'field-input w-12 py-0.5 text-center text-[11px] font-black';
-            inp.oninput = () => updateDrugEntry(idx, key, inp.value);
-            wrap.appendChild(inp);
-            const note = [];
-            if (cfg.temporary) note.push('TEMP');
-            if (cfg.skipIfAddicted) note.push('SKIP IF ADDICTED');
-            if (cfg.onlyIfAddictedTo) note.push(`IF ADDICTED TO ${(getAllDrugsCatalog().find(d => d.id === cfg.onlyIfAddictedTo)?.name || cfg.onlyIfAddictedTo).toUpperCase()}`);
-            if (note.length) {
-              const nSp = document.createElement('span');
-              nSp.className = 'text-netred-muted';
-              nSp.textContent = `(${note.join(', ')})`;
-              wrap.appendChild(nSp);
-            }
-            return wrap;
-          };
-          if (def.hl.dose) hlRow.appendChild(mkHl('dose', def.hl.dose, 'hlDose', 'DOSE'));
-          if (def.hl.dose && def.hl.dose.refundable) {
-            const rf = document.createElement('button');
-            rf.type = 'button';
-            rf.className = 'btn btn-grey no-print';
-            rf.textContent = 'REFUND DOSE HL';
-            rf.onclick = () => rollDrugHl(idx, 'refund');
-            hlRow.appendChild(rf);
-          }
-          if (def.hl.secondary) hlRow.appendChild(mkHl('secondary', def.hl.secondary, 'hlSecondary', 'SECONDARY'));
-          body.appendChild(hlRow);
-        }
-
-        list.appendChild(card);
-        enhanceSelect(sel);
       });
       renderCombatDrugs();
     }
@@ -9400,23 +9136,8 @@
     // Cybergear & Standard Gear
     function addCybergearEntry() {
       if (!Array.isArray(state.cybergear)) state.cybergear = [];
-      const firstDef = CYBERGEAR_CATALOG[0];
-      state.cybergear.push({
-        itemId: firstDef.id,
-        equipped: true,
-        options: Array.isArray(firstDef.preinstalledOptions) ? [...firstDef.preinstalledOptions] : [],
-        secondaryOptions: [],
-        preSeeded: true
-      });
+      state.cybergear.push({ itemId: '', equipped: true, options: [], secondaryOptions: [], preSeeded: true });   // nothing picked yet
       renderCybergear();
-      renderAcpa();
-      renderPortrait();
-      renderGear();
-      renderInjuries();
-      renderMartialArts();
-      enforceSkillChipSocketCap();
-      renderSkillChips();
-      renderNetrunnerSection();
       recalculateAll();
     }
 
@@ -9618,141 +9339,53 @@
       migrateCybergearEntries();
       renderFashion();   // worn tech gear is part of the outfit
       const list = document.getElementById('cybergearList');
-      const badge = document.getElementById('cybergearCountBadge');
       if (!list) return;
 
       const entries = Array.isArray(state.cybergear) ? state.cybergear : [];
-      const equippedCount = entries.filter(e => e && e.equipped).length;
-      if (badge) badge.textContent = `${equippedCount} EQUIPPED`;
-
       list.innerHTML = '';
       if (entries.length === 0) {
         list.innerHTML = `<div class="empty-line">No tech gear.</div>`;
         return;
       }
 
-      entries.forEach((entry, idx) => {
-        const def = CYBERGEAR_CATALOG.find(c => c.id === entry.itemId) || CYBERGEAR_CATALOG[0];
-        const sel = document.createElement('select');
-        sel.className = 'field-input flex-1 min-w-[180px] py-1 text-[13px] font-bold';
-        CYBERGEAR_CATALOG.forEach(c => {
-          const opt = document.createElement('option');
-          opt.value = c.id;
-          opt.textContent = c.isCustom ? `${c.name} (Custom)` : c.name;
-          if (entry.itemId === c.id) opt.selected = true;
-          sel.appendChild(opt);
+      // one list of option slots: what's built in, then a dropdown for each slot left
+      const slotsHtml = (entry, idx, def, listKey) => {
+        const second = listKey === 'secondaryOptions';
+        const category = second ? def.secondaryOptionCategory : def.optionCategory;
+        const total = Number(second ? def.secondaryOptionSlots : def.optionSlots) || 0;
+        if (!category || !total) return '';
+        const allowed = getAllowedOptionsForCybergear(def, category);
+        const chosen = Array.isArray(entry[listKey]) ? entry[listKey] : [];
+        const builtIn = !second && Array.isArray(def.preinstalledOptions) && !def.removablePreinstalled ? def.preinstalledOptions : [];
+        const costOf = name => Math.max(1, Number(allowed.find(it => it.name === name)?.slotsUsed) || 1);
+        const used = builtIn.length + chosen.slice(builtIn.length, total).filter(Boolean).reduce((n, name) => n + costOf(name), 0);
+        const unit = second ? def.secondarySlotUnit || 'SLOTS' : def.slotUnit === 'SLOT' ? 'SLOTS' : def.slotUnit || 'SLOTS';
+        const names = (second ? [category] : def.optionCategories || [category]).join(' / ');
+        const dropdowns = Array.from({ length: Math.max(0, total - builtIn.length) }, (_, k) => {
+          const slot = k + builtIn.length, current = chosen[slot] || '';
+          const room = total - used + (current ? costOf(current) : 0);
+          return `<select onchange="updateCybergearOption(${idx}, '${listKey}', ${slot}, this.value)" aria-label="${escapeHtml(names)} option" class="input"><option value="">— Empty ${second ? 'Finger' : 'Option'} Slot —</option>${allowed.map(it => {
+            const cost = costOf(it.name), on = it.name === current;
+            return `<option value="${escapeHtml(it.name)}"${on ? ' selected' : ''}${!second && !on && cost > room ? ' disabled' : ''}>${escapeHtml(it.name)} (${cost} ${second ? 'finger' : `slot${cost === 1 ? '' : 's'}`})</option>`;
+          }).join('')}</select>`;
         });
-        sel.onchange = () => updateCybergearEntry(idx, 'itemId', sel.value);
-        const { card, body } = makeItemCard(sel, () => removeCybergearEntry(idx), 'Remove tech gear');
-
-        const eqLbl = document.createElement('label');
-        eqLbl.className = 'flex items-center gap-1 text-[11px] font-black uppercase cursor-pointer text-netred-crimson';
-        const chk = document.createElement('input');
-        chk.type = 'checkbox';
-        chk.checked = Boolean(entry.equipped);
-        chk.className = 'accent-netred-crimson';
-        chk.onchange = () => updateCybergearEntry(idx, 'equipped', chk.checked);
-        eqLbl.appendChild(chk);
-        eqLbl.appendChild(document.createTextNode('EQUIPPED'));
-
-        const about = document.createElement('div');
-        about.className = 'space-y-1.5';
-        about.appendChild(eqLbl);
-        body.appendChild(about);
-
-        const sumDiv = document.createElement('div');
-        sumDiv.className = 'text-[11px] text-netred-muted leading-snug';
-        sumDiv.textContent = def.summary || '';
-        about.appendChild(sumDiv);
-
-        if (def.optionCategory && Number(def.optionSlots) > 0) {
-          const allowed = getAllowedOptionsForCybergear(def, def.optionCategory);
-          const optionCost = (it) => Math.max(1, Number(it?.slotsUsed) || 1);
-          const optsArr = Array.isArray(entry.options) ? entry.options : [];
-          const preArr = (Array.isArray(def.preinstalledOptions) && !def.removablePreinstalled) ? def.preinstalledOptions : [];
-          const totalSlots = Number(def.optionSlots);
-          let usedSlots = preArr.length;
-          for (let s = preArr.length; s < totalSlots; s++) {
-            const v = optsArr[s];
-            if (!v) continue;
-            const itDef = allowed.find(a => a.name === v);
-            usedSlots += itDef ? optionCost(itDef) : 1;
-          }
-          const catLabel = (Array.isArray(def.optionCategories) ? def.optionCategories : [def.optionCategory]).join('/').toUpperCase();
-          const overCap = usedSlots > totalSlots;
-          const optBox = document.createElement('div');
-          optBox.className = 'space-y-1';
-          optBox.innerHTML = `<div class="text-[11px] font-black uppercase text-netred-crimson">${catLabel} OPTIONS &bull; ${usedSlots}/${totalSlots} ${def.slotUnit === 'SLOT' ? 'SLOTS' : (def.slotUnit || 'SLOTS')}${overCap ? ' &bull; OVER CAPACITY' : ''}</div>`;
-
-          for (let s = 0; s < def.optionSlots; s++) {
-            const isPre = s < preArr.length;
-            const curVal = isPre ? preArr[s] : (optsArr[s] || '');
-            const curDef = curVal ? allowed.find(a => a.name === curVal) : null;
-            const ownCost = curDef ? optionCost(curDef) : 0;
-            const remaining = totalSlots - usedSlots;
-            const oSel = document.createElement('select');
-            oSel.className = 'field-input py-0.5';
-            oSel.disabled = isPre;
-            const bOpt = document.createElement('option');
-            bOpt.value = '';
-            bOpt.textContent = isPre ? '— Preinstalled —' : '— Empty Option Slot —';
-            oSel.appendChild(bOpt);
-            if (isPre && curVal) {
-              const preOpt = document.createElement('option');
-              preOpt.value = curVal;
-              preOpt.textContent = curVal;
-              preOpt.selected = true;
-              oSel.appendChild(preOpt);
-            }
-            if (!isPre) {
-              allowed.forEach(it => {
-                const cost = optionCost(it);
-                const opt = document.createElement('option');
-                opt.value = it.name;
-                opt.textContent = `${it.name} (${cost} slot${cost === 1 ? '' : 's'})`;
-                if (opt.value === curVal) opt.selected = true;
-                if (opt.value !== curVal && cost > remaining + ownCost) opt.disabled = true;
-                oSel.appendChild(opt);
-              });
-            }
-            oSel.onchange = () => updateCybergearOption(idx, 'options', s, oSel.value);
-            optBox.appendChild(oSel);
-            enhanceSelect(oSel);
-          }
-          body.appendChild(optBox);
-        }
-
-        if (def.secondaryOptionCategory && Number(def.secondaryOptionSlots) > 0) {
-          const allowedSec = getAllowedOptionsForCybergear(def, def.secondaryOptionCategory);
-          const secBox = document.createElement('div');
-          secBox.className = 'space-y-1';
-          secBox.innerHTML = `<div class="text-[11px] font-black uppercase text-netred-ink">${def.secondaryOptionCategory.toUpperCase()} OPTIONS &bull; ${def.secondaryOptionSlots} ${def.secondarySlotUnit || 'SLOTS'}</div>`;
-          const secArr = Array.isArray(entry.secondaryOptions) ? entry.secondaryOptions : [];
-          for (let s = 0; s < def.secondaryOptionSlots; s++) {
-            const curVal = secArr[s] || '';
-            const oSel = document.createElement('select');
-            oSel.className = 'field-input py-0.5';
-            const bOpt = document.createElement('option');
-            bOpt.value = '';
-            bOpt.textContent = '— Empty Finger Slot —';
-            oSel.appendChild(bOpt);
-            allowedSec.forEach(it => {
-              const opt = document.createElement('option');
-              opt.value = it.name;
-              opt.textContent = `${it.name} (${it.slotsUsed || 1} finger)`;
-              if (opt.value === curVal) opt.selected = true;
-              oSel.appendChild(opt);
-            });
-            oSel.onchange = () => updateCybergearOption(idx, 'secondaryOptions', s, oSel.value);
-            secBox.appendChild(oSel);
-            enhanceSelect(oSel);
-          }
-          body.appendChild(secBox);
-        }
-
-        list.appendChild(card);
-        enhanceSelect(sel);
+        return `<div class="label">${escapeHtml(names)} options · ${second ? total : `${used}/${total}`} ${escapeHtml(unit)}${!second && used > total ? ' <span class="is-red">· Over capacity</span>' : ''}</div>
+          <div class="field-grid">${builtIn.map(name => `<div class="line"><span class="line-name">${escapeHtml(name)}</span><span class="tag">Included</span></div>`).join('')}${dropdowns.join('')}</div>`;
+      };
+      entries.forEach((entry, idx) => {
+        const def = CYBERGEAR_CATALOG.find(c => c.id === entry.itemId);
+        addPickerCard(list, {
+          what: 'Tech Gear',
+          options: CYBERGEAR_CATALOG.map(c => optionHtml(c.id, c.isCustom ? `${c.name} (Custom)` : c.name, c === def)).join(''),
+          onPick: id => updateCybergearEntry(idx, 'itemId', id),
+          onRemove: () => removeCybergearEntry(idx),
+          body: def ? `
+            <label class="check"><input type="checkbox" onchange="updateCybergearEntry(${idx}, 'equipped', this.checked)"${entry.equipped ? ' checked' : ''} /> Equipped</label>
+            <p class="read-text">${escapeHtml(def.summary || '')}</p>
+            ${slotsHtml(entry, idx, def, 'options')}${slotsHtml(entry, idx, def, 'secondaryOptions')}` : ''
+        });
       });
+      enhanceAllSelects(list);
     }
 
     function addGear() {
@@ -9778,25 +9411,16 @@
 
     function renderGear() {
       renderAmmo();
-      const tbody = document.getElementById('gearBody');
-      if (!tbody) return;
-      tbody.innerHTML = '';
-      const gearList = Array.isArray(state.gear) ? state.gear : [];
-      if (gearList.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" class="empty-line">No gear.</td></tr>`;
-        return;
-      }
-
-      gearList.forEach((g, idx) => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td class="py-1.5 pr-1"><input type="text" value="${escapeHtml(g.name)}" placeholder="Item Name..." oninput="state.gear[${idx}].name = this.value" class="field-input" /></td>
-          <td class="py-1.5 px-1"><input type="number" min="0" value="${Number(g.qty) || 0}" oninput="updateGear(${idx}, 'qty', this.value)" class="field-input text-center font-bold" /></td>
-          <td class="py-1.5 px-1"><input type="text" value="${escapeHtml(g.notes)}" placeholder="Notes..." oninput="updateGear(${idx}, 'notes', this.value)" class="field-input" /></td>
-          <td class="py-1.5 pl-1 text-center no-print"><button type="button" onclick="removeGear(${idx})" class="btn-remove-x">×</button></td>
-        `;
-        tbody.appendChild(tr);
-      });
+      const box = document.getElementById('gearList');
+      if (!box) return;
+      const list = Array.isArray(state.gear) ? state.gear : [];
+      if (!list.length) { box.innerHTML = '<div class="empty-line">No gear.</div>'; return; }
+      box.innerHTML = listTableHtml('gear', [['item', 'Item'], ['qty', 'Qty'], ['notes', 'Notes'], ['x', '']], list.map((g, idx) => [
+        ['item', `<input type="text" value="${escapeHtml(g.name)}" placeholder="Item" aria-label="Item" oninput="state.gear[${idx}].name = this.value" class="input" />`],
+        ['qty', `<input type="number" min="0" value="${Number(g.qty) || 0}" aria-label="Quantity" oninput="updateGear(${idx}, 'qty', this.value)" class="input num" />`],
+        ['notes', `<input type="text" value="${escapeHtml(g.notes)}" placeholder="Notes" aria-label="Notes" oninput="updateGear(${idx}, 'notes', this.value)" class="input" />`],
+        ['x', removeRowHtml(`removeGear(${idx})`, 'item')]
+      ]));
     }
 
     // ---------- Ammo storage ----------
@@ -9806,7 +9430,7 @@
     const ammoTypesFor = caliber => [...window.CPCombat.ammoTypesFor(caliber), 'Other'];
     function addAmmo() {
       if (!Array.isArray(state.ammo)) state.ammo = [];
-      state.ammo.push({ caliber: 'Medium Pistol', type: 'Basic', qty: 10, notes: '' });
+      state.ammo.push({ caliber: '', type: '', qty: 0, notes: '' });   // nothing picked yet
       renderAmmo();
       scheduleCloudAutosave();
     }
@@ -9818,6 +9442,7 @@
     function updateAmmo(idx, field, val) {
       const a = state.ammo?.[idx];
       if (!a) return;
+      if (field === 'caliber' && !a.caliber && !a.qty) a.qty = 10;   // a box of the first ammo picked
       a[field] = field === 'qty' ? Math.max(0, Number(val) || 0) : val;
       // a new caliber that doesn't come in this type: back to Basic (the type list follows the caliber)
       if (field === 'caliber' && !ammoTypesFor(a.caliber).includes(a.type)) { a.type = 'Basic'; renderAmmo(); }
@@ -9834,30 +9459,19 @@
         box.innerHTML = '<div class="empty-line">No spare ammo.</div>';
         return;
       }
-      const options = (values, chosen) => values.map(v => `<option value="${v}" ${v === chosen ? 'selected' : ''}>${v}</option>`).join('');
       // only the types this caliber comes in, with their price; a saved type that isn't canon for it stays listed, marked
       const typeOptions = a => {
         const ok = ammoTypesFor(a.caliber);
-        const list = ok.includes(a.type) || !a.type ? ok : [a.type, ...ok];
-        return list.map(t => { const c = ammoInfo(t); return `<option value="${escapeHtml(t)}" ${t === a.type ? 'selected' : ''}>${escapeHtml(t)}${ok.includes(t) ? (c ? ` (${c.cost})` : '') : ' (not canon)'}</option>`; }).join('');
+        const cost = t => (ammoInfo(t) ? ` (${ammoInfo(t).cost})` : '');
+        return (ok.includes(a.type) || !a.type ? ok : [a.type, ...ok]).map(t => optionHtml(t, t + (ok.includes(t) ? cost(t) : ' (not canon)'), t === a.type)).join('');
       };
-      const label = (text) => `<label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">${text}</label>`;
-      box.innerHTML = list.map((a, idx) => `
-        <div class="grid grid-cols-2 md:grid-cols-12 gap-1.5 items-end text-[13px] border-b border-gray-300 pb-2">
-          <div class="md:col-span-3">${label('AMMO')}<select onchange="updateAmmo(${idx}, 'caliber', this.value)" class="field-input w-full text-[11px]">${options(AMMO_CALIBERS, a.caliber)}</select></div>
-          <div class="md:col-span-3">${label('TYPE')}<select onchange="updateAmmo(${idx}, 'type', this.value)" class="field-input w-full text-[11px]" title="${escapeHtml((ammoInfo(a.type) || {}).effect || '')}">${typeOptions(a)}</select></div>
-          <div class="col-span-2 md:col-span-2">${label('QTY')}
-            <div class="flex items-center gap-1">
-              <input id="ammoQty_${idx}" type="number" min="0" value="${Number(a.qty) || 0}" oninput="updateAmmo(${idx}, 'qty', this.value)" class="field-input w-full text-center font-bold" />
-            </div>
-          </div>
-          <div class="col-span-2 md:col-span-4">${label('NOTES')}
-            <div class="flex items-center gap-1.5">
-              <input type="text" value="${escapeHtml(a.notes || '')}" placeholder="Notes..." oninput="updateAmmo(${idx}, 'notes', this.value)" class="field-input flex-1 min-w-0" />
-              <button type="button" onclick="removeAmmo(${idx})" class="btn-remove-x shrink-0 no-print" title="Remove ammo">×</button>
-            </div>
-          </div>
-        </div>`).join('');
+      box.innerHTML = listTableHtml('ammo', [['caliber', 'Ammo'], ['type', 'Type'], ['qty', 'Qty'], ['notes', 'Notes'], ['x', '']], list.map((a, idx) => [
+        ['caliber', `<select onchange="updateAmmo(${idx}, 'caliber', this.value)" aria-label="Ammo" class="input">${a.caliber ? '' : '<option value="">— Select Ammo —</option>'}${AMMO_CALIBERS.map(c => optionHtml(c, c, c === a.caliber)).join('')}</select>`],
+        ['type', a.caliber ? `<select onchange="updateAmmo(${idx}, 'type', this.value)" aria-label="Type" class="input" title="${escapeHtml((ammoInfo(a.type) || {}).effect || '')}">${typeOptions(a)}</select>` : ''],
+        ['qty', a.caliber ? `<input id="ammoQty_${idx}" type="number" min="0" value="${Number(a.qty) || 0}" aria-label="Quantity" oninput="updateAmmo(${idx}, 'qty', this.value)" class="input num" />` : ''],
+        ['notes', a.caliber ? `<input type="text" value="${escapeHtml(a.notes || '')}" placeholder="Notes" aria-label="Notes" oninput="updateAmmo(${idx}, 'notes', this.value)" class="input" />` : ''],
+        ['x', removeRowHtml(`removeAmmo(${idx})`, 'ammo')]
+      ]));
       enhanceAllSelects(box);
     }
 

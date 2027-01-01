@@ -115,6 +115,45 @@ html.gm-mode #sheetPage { display: none; }
   .armor td[data-label]::before { content: attr(data-label); font-size: var(--t-label); font-weight: 900; text-transform: uppercase; }
 }
 
+/* ---------- gear, ammo and clothing: tables whose rows fold up on phones ---------- */
+.folds tbody tr:last-child > * { border-bottom: 0; }
+.clothes [data-col="price"] { font-size: var(--t-label); font-weight: 900; }
+@media (min-width: 640px) {
+  .folds [data-col="qty"] { width: 72px; text-align: center; }
+  .folds [data-col="x"] { width: calc(var(--control) + var(--s2)); }
+  .gear [data-col="item"], .ammo [data-col="notes"] { width: 40%; }
+  .ammo :is([data-col="caliber"], [data-col="type"]) { width: 24%; }
+  .clothes :is([data-col="piece"], [data-col="style"]) { width: 21%; }
+  .clothes [data-col="price"] { width: 150px; }
+  .clothes [data-col="wear"] { width: 84px; }
+}
+@media (max-width: 639px) {
+  .folds thead { display: none; }
+  .folds tbody tr { display: grid; grid-template-columns: 72px minmax(0, 1fr) var(--control); gap: 6px; align-items: center; padding: var(--s2) 0; border-bottom: 1px solid var(--divider); }
+  .folds tbody tr:first-child { padding-top: 0; }
+  .folds tbody tr:last-child { padding-bottom: 0; border-bottom: 0; }
+  .folds tbody td { padding: 0; border: 0; }
+  .folds td:empty { display: none; }
+  .ammo [data-col="caliber"]:has(+ :empty) { grid-column: 1 / 3; }
+  .folds [data-col="x"] { grid-area: 1 / -2; }
+  .folds [data-col="notes"] { grid-column: 2 / -1; }
+  .gear [data-col="item"] { grid-column: 1 / 3; }
+  :is(.ammo, .clothes) tbody tr { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--control); }
+  .clothes :is([data-col="name"], [data-col="price"]) { grid-column: 1 / 3; }
+  .clothes [data-col="price"] { grid-column: 1; }
+  .clothes [data-col="wear"] { grid-column: 2; }
+  .clothes [data-col="notes"] { grid-column: 1 / -1; grid-row: 3; }
+}
+
+/* ---------- ACPA ---------- */
+.acpa-parts { gap: var(--s4) var(--s3); align-items: start; }
+.acpa-part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
+.acpa-part-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+.acpa-part .sub-title { margin-block: 0; }
+.acpa-part .field-row > .input.num { flex: 0 0 80px; }
+.acpa-tune { display: grid; grid-template-columns: 112px 1fr 1fr; gap: 6px; align-items: center; }
+.vital > .acpa-mods { font-size: var(--t-label); }
+
 /* ---------- how a number was worked out ---------- */
 .popover { position: fixed; z-index: 100; min-width: 210px; max-width: 300px; padding: var(--s2) 10px; background: var(--panel); border: 2px solid var(--red); box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55); font-size: var(--t-label); font-weight: 700; }
 .popover.hidden { display: none; }

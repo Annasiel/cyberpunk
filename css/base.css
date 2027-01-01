@@ -37,6 +37,7 @@ h1, h2, h3, p { margin: 0; font-size: inherit; }
 
 /* red text, for a label or a number that matters */
 .is-red { color: var(--red-text); }
+.is-green { color: var(--green-text); }
 
 /* the hidden attribute always wins over a class that sets display */
 :root [hidden] { display: none; }
