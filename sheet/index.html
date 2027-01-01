@@ -197,7 +197,7 @@
     </section>
   </div>
 
-  <div id="gmView" class="gm-view" aria-live="polite"></div>
+  <div id="gmView" class="page" aria-live="polite"></div>
   <div id="sheetPage" class="page">
     <!-- STATUS BAR + TABS (stay on screen) -->
     <header id="sheetTopBar" class="topbar is-sticky no-print">
@@ -1860,8 +1860,6 @@
     }
 
     // positive is gained (green), negative spent (red), 0 is neither (grey, no sign)
-    function ledgerTone(n) { return n > 0 ? 'tag-green' : n < 0 ? 'tag-red' : ''; }
-    function ledgerSigned(n, fmt) { return `${n > 0 ? '+' : n < 0 ? '−' : ''}${fmt(Math.abs(n))}`; }
 
     // ---- Entries and gigs: a box for a new one; a click on any other opens it for editing ----
     // A gig pays eddies and IP together. It owns up to two linked ledger entries (type eb / ip, gigId = gig.id),
@@ -2154,8 +2152,8 @@
     const amountTag = (n, unit) => `<span class="tag ${ledgerTone(n)}">${ledgerSigned(n, ledgerNumber)}${unit}</span>`;
     const sumOf = (items, field) => items.reduce((sum, x) => sum + (Number(x[field]) || 0), 0);
     // what some entries or gigs add up to, as tags
-    function ledgerSumTags(items) {
-      if (ledgerView !== 'gig') return amountTag(sumOf(items, 'amount'), ledgerView === 'ip' ? ' IP' : LEDGER_SHORT_UNIT[ledgerView]);
+    function ledgerSumTags(items, view = ledgerView) {
+      if (view !== 'gig') return amountTag(sumOf(items, 'amount'), view === 'ip' ? ' IP' : LEDGER_SHORT_UNIT[view]);
       const eb = sumOf(items, 'eb'), ip = sumOf(items, 'ip');
       return (eb ? amountTag(eb, 'eb') : '') + (ip ? amountTag(ip, ' IP') : '');
     }
@@ -2969,10 +2967,10 @@
       const root = document.getElementById('gmView');
       if (root) root.addEventListener('toggle', e => {
         const el = e.target;
-        if (!el.classList || !el.classList.contains('gm-month')) return;
+        if (!el.classList || !el.classList.contains('fold')) return;
         if (el.open) gmOpenMonths.add(el.dataset.key); else gmOpenMonths.delete(el.dataset.key);
       }, true);
-      if (root) root.innerHTML = '<div class="gm-msg">Loading character…</div>';
+      gmShowMessage('Loading character…');
       if (!window.supabase || typeof window.supabase.createClient !== 'function') { gmShowMessage("Couldn't reach the cloud service. Check your connection and reload."); return; }
       const cfg = getSavedSupabaseConfig();
       gmView.client = window.supabase.createClient(cfg.url, cfg.anonKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
@@ -2984,7 +2982,7 @@
 
     function gmShowMessage(text) {
       const root = document.getElementById('gmView');
-      if (root) root.innerHTML = `<div class="gm-msg">${escapeHtml(text)}</div>`;
+      if (root) root.innerHTML = gmSection('GM view', `<p>${escapeHtml(text)}</p>`);
     }
 
     let gmFetching = false;
@@ -3042,24 +3040,22 @@
       const el = document.getElementById('gmLive');
       if (!el) return;
       const stale = gmView.failures >= 3;
-      el.classList.toggle('is-stale', stale);
-      el.querySelector('.gm-live-text').textContent = stale ? 'RECONNECTING…' : `LIVE · CHANGED ${gmAgo(gmView.changedAt).toUpperCase()}`;
+      el.classList.toggle('tag-green', !stale);
+      el.textContent = stale ? 'Reconnecting…' : `Live · changed ${gmAgo(gmView.changedAt)}`;
     }
 
     function gmText(id) { return (document.getElementById(id)?.textContent || '').trim(); }
     function gmVal(id) { const el = document.getElementById(id); return el ? String(el.value ?? el.textContent ?? '').trim() : ''; }
 
-    // GM view: fold repeats into "Name ×N" (first-seen order). Takes [{ key, html, n }] or plain strings.
-    function gmCluster(items) {
-      const out = [];
-      const byKey = new Map();
+    // GM view: a list of things as tags, repeats folded into "Name ×N" (first-seen order). Takes [{ name, n, tone }] or plain names.
+    function gmTags(items) {
+      const found = new Map();
       items.forEach(it => {
-        const entry = typeof it === 'string' ? { key: it, html: escapeHtml(it), n: 1 } : { n: 1, ...it };
-        const prev = byKey.get(entry.key);
-        if (prev) prev.n += entry.n;
-        else { const e = { ...entry }; byKey.set(entry.key, e); out.push(e); }
+        const { name, n = 1, tone = '' } = typeof it === 'string' ? { name: it } : it;
+        const key = `${name.toLowerCase()}|${tone}`;
+        found.set(key, { name, tone, n: n + (found.get(key)?.n || 0) });
       });
-      return out.map(e => `${e.html}${e.n > 1 ? ` <i class="gm-x">×${e.n}</i>` : ''}`);
+      return [...found.values()].map(t => tagHtml(t.name + (t.n > 1 ? ` ×${t.n}` : ''), t.tone)).join('');
     }
 
     // GM view: open the sheet's own breakdown for a stat / skill / initiative (read from the hidden sheet)
@@ -3076,10 +3072,14 @@
       toggleBreakdownPopover(el, src.dataset.breakdownTitle || '', lines);
     }
 
-    // a GM view section: the sheet's own red box and red title bar
-    function gmSection(title, body, extraClass = '') {
-      return body ? `<section class="red-box gm-card ${extraClass}"><div class="section-bar"><h2 class="section-bar-title m-0 text-inherit font-inherit">${title}</h2></div><div class="gm-card-body">${body}</div></section>` : '';
-    }
+    const gmSection = (title, body) => `<section class="panel"><div class="panel-bar"><h2 class="panel-title">${title}</h2></div><div class="panel-body">${body}</div></section>`;
+    const gmList = (title, rows) => (rows.length ? gmSection(title, `<ul class="lines">${rows.join('')}</ul>`) : '');
+    // a number that opens its breakdown, as on the sheet
+    const gmCalc = (srcId, value = gmText(srcId), cls = '') => (document.getElementById(srcId)?.dataset.breakdownLines
+      ? `<button type="button" class="calc ${cls}" data-breakdown-trigger="true" data-bd-src="${escapeHtml(srcId)}" title="Show breakdown" onclick="gmShowBreakdown(this)">${escapeHtml(value)}</button>`
+      : `<b class="${cls}">${escapeHtml(value)}</b>`);
+    // a health pool, red once it's damaged
+    const gmPool = (name, cur, max) => tagHtml(`${name} ${Number.isFinite(cur) ? cur : max}/${max}`, cur < max ? 'tag-red' : '');
 
     function renderGmView() {
       const root = document.getElementById('gmView');
@@ -3119,276 +3119,188 @@
             <a class="nav-btn nav-home" href="https://annasiel.github.io/cyberpunk/" title="All your tools, characters and campaigns">&lsaquo; Home</a>
             <span class="nav-btn nav-grow" aria-selected="true">GM view · read-only</span>
             <div class="nav-actions">
-              <span id="gmLive" class="gm-live"><i></i><span class="gm-live-text"></span></span>
+              <span id="gmLive" class="tag"></span>
               <button type="button" class="nav-btn theme-toggle" onclick="toggleTheme(); renderGmView()" aria-pressed="${dark}" aria-label="${dark ? 'Switch to light mode' : 'Switch to dark mode'}" title="${dark ? 'Switch to light mode' : 'Switch to dark mode'}"><span class="nav-icon" aria-hidden="true">${dark ? '☀' : '☾'}</span></button>
             </div>
           </nav>
         </header>`;
-      const vitals = '';
-
-      const cards = [];
+      const top = [], columns = [], bottom = [];   // full width, two columns, full width
 
       // stats
       const STAT_ORDER = ['INT', 'REF', 'DEX', 'TECH', 'COOL', 'WILL', 'LUCK', 'MOVE', 'BODY', 'EMP'];
-      cards.push(gmSection('STATS', `<div class="gm-stats">${STAT_ORDER.map(k => {
-        const base = Number(state.stats?.[k]) || 0;
-        const eff = d.effectiveStats?.[k] ?? base;
-        const diff = String(eff) !== String(base);
-        return `<div class="gm-stat ${diff ? 'is-mod' : ''}"${gmBreakdownAttrs(`statEff_${k}`)}><span>${k}</span><b>${esc(String(eff))}</b>${diff ? `<em>base ${base}</em>` : ''}</div>`;
-      }).join('')}</div>`, 'gm-span'));
+      top.push(gmSection('Stats', `<div class="stat-grid gm-stats">${STAT_ORDER.map(k => {
+        const base = String(Number(state.stats?.[k]) || 0), now = String(d.effectiveStats?.[k] ?? base);
+        return `<div class="stat-cell"><span>${k}</span>${gmCalc(`statEff_${k}`, now)}${now === base ? '' : `<span class="line-sub">base ${base}</span>`}</div>`;
+      }).join('')}</div>`));
 
       // weapons
       const catalog = getAllSkillsCatalog();
       const weapons = (state.weapons || []).filter(w => w && (w.name || w.dmg));
       if (weapons.length) {
-        cards.push(gmSection('WEAPONS', `<table class="gm-table"><thead><tr><th>WEAPON</th><th>ATK</th><th>DMG</th><th>ROF</th><th>MAG</th></tr></thead><tbody>${weapons.map(w => {
-          const idx = state.weapons.indexOf(w);
+        const rows = weapons.flatMap(w => {
+          const idx = state.weapons.indexOf(w), modes = weaponModes(w);
           let atks = [];
           try { atks = JSON.parse(document.getElementById(`weaponAtk_${idx}`)?.dataset.modeAtks || '[]'); } catch (_) { atks = []; }
-          const modes = weaponModes(w);
           return modes.map((mode, i) => {
-            const sk = catalog.find(s => s.id === mode.skillId);
-            const mag = mode !== w && mode.own ? mode : w;
-            const active = mode === activeMode(w);
-            const title = modes.length > 1 ? `${w.name || '\u2014'} \u00b7 ${modeLabel(w, i)}` : (w.name || '\u2014');
-            const notes = mode.desc ? `<em>${esc(mode.desc)}</em>` : '';
-            return `<tr><td><b>${esc(title)}</b>${sk ? `<em>${esc(sk.name)}</em>` : ''}${notes}</td><td class="gm-num"${active ? gmBreakdownAttrs(`weaponAtk_${idx}`) : ''}>${esc((active ? gmText(`weaponAtk_${idx}`) : atks[i]) || '')}</td><td class="gm-num">${esc(mode.dmg || '')}${hasMultiplier(mode) ? ` \u00d7${multiplierOf(mode)} max` : ''}</td><td class="gm-num">${esc(String(mode.rof ?? ''))}</td><td class="gm-num">${Number(mag.magMax) ? `${Number(mag.magCurr) || 0}/${Number(mag.magMax)}` : '\u2014'}</td></tr>`;
-          }).join('');
-        }).join('')}</tbody></table>`, 'gm-span'));
+            const skill = catalog.find(x => x.id === mode.skillId)?.name || '', mag = mode !== w && mode.own ? mode : w;
+            const name = `${w.name || '—'}${modes.length > 1 ? ` · ${modeLabel(w, i)}` : ''}`;
+            return `<tr>
+              <th scope="row">${esc(name)}<div class="line-note">${esc([skill, mode.desc].filter(Boolean).join(' · '))}</div></th>
+              <td>${mode === activeMode(w) ? gmCalc(`weaponAtk_${idx}`) : `<b>${esc(atks[i] || '')}</b>`}</td>
+              <td><b>${esc(mode.dmg || '')}</b>${hasMultiplier(mode) ? ` ×${multiplierOf(mode)} max` : ''}</td>
+              <td><b>${esc(mode.rof ?? '')}</b></td>
+              <td><b>${Number(mag.magMax) ? `${Number(mag.magCurr) || 0}/${Number(mag.magMax)}` : '—'}</b></td></tr>`;
+          });
+        });
+        top.push(gmSection('Weapons', `<table class="table gm-weapons">
+          <thead><tr>${['Weapon', 'ATK', 'DMG', 'ROF', 'MAG'].map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead>
+          <tbody>${rows.join('')}</tbody></table>`));
       }
 
       // skills: trained ones (plus role skills and conditional subskills), grouped by category
       const lvlOf = sk => (ROLE_GRANTED_SKILLS.some(r => r.id === sk.id) ? getRoleSkillLevel(sk.id) : (Number(state.skills?.[sk.id]) || 0));
-      const skillRows = [];
-      SKILL_CATEGORIES.forEach(cat => {
-        const rows = [];
-        catalog.filter(s => s.category === cat && !s.isSubskill).sort((a, b) => String(a.name).localeCompare(String(b.name))).forEach(sk => {
+      const skillGroups = SKILL_CATEGORIES.map(cat => {
+        const rows = catalog.filter(sk => sk.category === cat && !sk.isSubskill).sort((a, b) => String(a.name).localeCompare(String(b.name))).flatMap(sk => {
           const lvl = lvlOf(sk);
-          const subs = catalog.filter(sub => sub.isSubskill && sub.parentId === sk.id);
-          if (lvl > 0) rows.push(`<li${gmBreakdownAttrs(`skillBase_${sk.id}`)}><span>${esc(sk.name)}${sk.x2 ? ' <i>×2</i>' : ''}</span><em>${lvl}</em><b>${esc(gmText(`skillBase_${sk.id}`))}</b></li>`);
-          subs.forEach(sub => rows.push(`<li class="gm-sub"${gmBreakdownAttrs(`skillBase_${sub.id}`)}><span>↳ ${esc(sub.name)}</span><em></em><b>${esc(gmText(`skillBase_${sub.id}`))}</b></li>`));
+          const own = lvl > 0 ? [`<div class="skill-line"><span class="line-name">${esc(sk.name)}${sk.x2 ? ' <span class="is-red">(×2)</span>' : ''}</span><b class="skill-num">${lvl}</b>${gmCalc(`skillBase_${sk.id}`, undefined, 'skill-num')}</div>`] : [];
+          return own.concat(catalog.filter(x => x.isSubskill && x.parentId === sk.id)
+            .map(x => `<div class="skill-line is-sub"><span class="line-name"><span class="is-red">&rdsh;</span> ${esc(x.name)}</span>${gmCalc(`skillBase_${x.id}`, undefined, 'skill-num')}</div>`));
         });
-        if (rows.length) skillRows.push(`<li class="gm-cat">${esc(cat.replace(/ Skills$/, '').toUpperCase())}</li>${rows.join('')}`);
-      });
-      if (skillRows.length) cards.push(gmSection('SKILLS <small>LVL · BASE</small>', `<ul class="gm-skills">${skillRows.join('')}</ul>`));
+        return rows.length ? `<div class="subpanel skill-group"><div class="subpanel-bar"><span>${esc(cat)}</span><span class="subpanel-meta">LVL / BASE</span></div>${rows.join('')}</div>` : '';
+      }).join('');
+      if (skillGroups) top.push(gmSection('Skills', `<div class="skills">${skillGroups}</div>`));
 
       // cyberware: read from the installed slots
-      const cwGroups = [];
+      const cwRows = state.isFbc ? [entryHtml({ name: 'Full body conversion' })] : [];
       document.querySelectorAll('.cyberware-block').forEach(block => {
-        const title = (block.dataset.title || '').toUpperCase();
-        const items = [...block.querySelectorAll('.cw-select')].map(s => s.value).filter(v => v && !/empty slot/i.test(v));
-        if (items.length) cwGroups.push(`<li><span>${esc(title)}</span><b>${gmCluster(items).join(', ')}</b></li>`);
+        const items = [...block.querySelectorAll('.cw-select')].map(x => x.value).filter(v => v && !/empty slot/i.test(v));
+        if (items.length) cwRows.push(entryHtml({ name: block.dataset.title || '', tags: gmTags(items) }));
       });
-      if (cwGroups.length || state.isFbc) cards.push(gmSection(`CYBERWARE${state.isFbc ? ' <small>FULL BODY CONVERSION</small>' : ''}`, `<ul class="gm-list">${cwGroups.join('') || '<li><span>—</span><b>None</b></li>'}</ul>`));
+      columns.push(gmList('Cyberware', cwRows));
 
       // role abilities
-      const roleBits = [];
-      const ca = id.soloCombatAwareness || {};
-      const caNames = { threatDetection: 'Threat Detection', precisionAttack: 'Precision Attack', initiativeReaction: 'Initiative Reaction', spotWeakness: 'Spot Weakness', damageDeflection: 'Damage Deflection', fumbleRecovery: 'Fumble Recovery' };
-      const caList = Object.entries(caNames).filter(([k]) => Number(ca[k])).map(([k, n]) => `${n} ${Number(ca[k])}`);
-      if (getHighestRoleRank('Solo') > 0 && caList.length) roleBits.push(`<li><span>Combat Awareness</span><b>${caList.join(' · ')}</b></li>`);
-      const ts = id.techSpecialties || {};
-      const tsList = ['field', 'upgrade', 'fabrication', 'invention'].filter(k => Number(ts[k])).map(k => `${k[0].toUpperCase() + k.slice(1)} ${Number(ts[k])}`);
-      if (getHighestRoleRank('Tech') > 0 && tsList.length) roleBits.push(`<li><span>Maker</span><b>${tsList.join(' · ')}</b></li>`);
-      const ms = id.medtechSpecialties || {};
-      const msList = [['surgery', 'Surgery'], ['pharmaceuticals', 'Pharmaceuticals'], ['cryosystem', 'Cryosystem']].filter(([k]) => Number(ms[k])).map(([k, n]) => `${n} ${Number(ms[k])}`);
-      if (getHighestRoleRank('Medtech') > 0 && msList.length) roleBits.push(`<li><span>Medicine</span><b>${msList.join(' · ')}</b></li>`);
-      if (roleBits.length) cards.push(gmSection('ROLE ABILITIES', `<ul class="gm-list">${roleBits.join('')}</ul>`));
+      const roleRows = [
+        ['Solo', 'Combat Awareness', id.soloCombatAwareness, { threatDetection: 'Threat Detection', precisionAttack: 'Precision Attack', initiativeReaction: 'Initiative Reaction', spotWeakness: 'Spot Weakness', damageDeflection: 'Damage Deflection', fumbleRecovery: 'Fumble Recovery' }],
+        ['Tech', 'Maker', id.techSpecialties, { field: 'Field', upgrade: 'Upgrade', fabrication: 'Fabrication', invention: 'Invention' }],
+        ['Medtech', 'Medicine', id.medtechSpecialties, { surgery: 'Surgery', pharmaceuticals: 'Pharmaceuticals', cryosystem: 'Cryosystem' }]
+      ].flatMap(([role, name, points, names]) => {
+        const have = Object.keys(names).filter(k => Number(points?.[k]));
+        return getHighestRoleRank(role) > 0 && have.length ? [entryHtml({ name, tags: gmTags(have.map(k => `${names[k]} ${Number(points[k])}`)) })] : [];
+      });
+      columns.push(gmList('Role abilities', roleRows));
 
       // Exec team members
       const team = (Array.isArray(state.execTeamMembers) ? state.execTeamMembers : []).filter(m => m.job !== '');
-      if (getHighestRoleRank('Exec') > 0 && team.length) {
-        cards.push(gmSection('EXEC TEAM', `<ul class="gm-list">${team.map(m => {
-          const cur = Number(m.currHp), max = Number(m.maxHp) || 0;
-          const hurt = max && cur < max;
-          const bits = [
-            `HP ${Number.isFinite(cur) ? cur : max}/${max}`,
-            Number(m.sp) ? `SP ${Number(m.sp)}` : '',
-            `Loyalty ${Number(m.loyalty) || 0}`,
-            String(m.coverJob || '').trim() ? `cover: ${String(m.coverJob).trim()}` : ''
-          ].filter(Boolean).join(' · ');
-          const label = String(m.name || '').trim() || m.job || 'Team member';
-          return `<li class="${max && cur <= 0 ? 'is-bad' : (hurt ? 'is-warn' : '')}"><span>${esc(label)}${String(m.name || '').trim() ? ` <i>${esc(m.job || '')}</i>` : ''}</span><b>${esc(bits)}</b></li>`;
-        }).join('')}</ul>`));
-      }
+      if (getHighestRoleRank('Exec') > 0) columns.push(gmList('Exec team', team.map(m => entryHtml({
+        name: String(m.name || '').trim() || m.job || 'Team member',
+        tags: (String(m.name || '').trim() && m.job ? tagHtml(m.job) : '') + gmPool('HP', Number(m.currHp), Number(m.maxHp) || 0)
+          + (Number(m.sp) ? tagHtml(`SP ${Number(m.sp)}`) : '') + tagHtml(`Loyalty ${Number(m.loyalty) || 0}`),
+        text: String(m.coverJob || '').trim() ? `Cover: ${esc(m.coverJob.trim())}` : ''
+      }))));
 
       // Nomad vehicles
       const rides = (Array.isArray(state.nomadVehicles) ? state.nomadVehicles : []).filter(v => v.model !== '');
-      if (getHighestRoleRank('Nomad') > 0 && rides.length) {
-        const upgName = idU => (typeof NOMAD_UPGRADE_CATALOG !== 'undefined' && NOMAD_UPGRADE_CATALOG.find(u => u.id === idU)?.name) || idU;
-        cards.push(gmSection('NOMAD VEHICLES', `<ul class="gm-list">${rides.map(v => {
-          const cur = Number(v.currSdp), max = Number(v.maxSdp) || 0;
-          const stats = [
-            `SDP ${Number.isFinite(cur) ? cur : max}/${max}`,
-            Number(v.sp) ? `SP ${Number(v.sp)}` : '',
-            Number(v.seats) ? `${Number(v.seats)} seats` : '',
-            v.isPersonalPurchase ? 'bought outright' : ''
-          ].filter(Boolean).map(esc).join(' · ');
-          const upgrades = gmCluster((Array.isArray(v.upgrades) ? v.upgrades : []).map(u => ({ key: u, html: esc(upgName(u)) }))).join(', ');
-          const label = String(v.name || '').trim() || v.model || 'Vehicle';
-          return `<li class="${max && cur <= 0 ? 'is-bad' : (max && cur < max ? 'is-warn' : '')}"><span>${esc(label)}${String(v.name || '').trim() ? ` <i>${esc(v.model || '')}</i>` : ''}</span><b>${stats}${upgrades ? `<br>${upgrades}` : ''}</b></li>`;
-        }).join('')}</ul>`));
+      if (getHighestRoleRank('Nomad') > 0) columns.push(gmList('Nomad vehicles', rides.map(v => entryHtml({
+        name: String(v.name || '').trim() || v.model || 'Vehicle',
+        tags: (String(v.name || '').trim() && v.model ? tagHtml(v.model) : '') + gmPool('SDP', Number(v.currSdp), Number(v.maxSdp) || 0)
+          + (Number(v.sp) ? tagHtml(`SP ${Number(v.sp)}`) : '') + (Number(v.seats) ? tagHtml(`${Number(v.seats)} seats`) : '')
+          + (v.isPersonalPurchase ? tagHtml('Bought outright') : '')
+          + gmTags((Array.isArray(v.upgrades) ? v.upgrades : []).map(u => NOMAD_UPGRADE_CATALOG.find(x => x.id === u)?.name || u))
+      }))));
+
+      // cyberdecks: programs and hardware in each (rezzed green, destroyed red)
+      const nrStore = Array.isArray(state.netrunnerStorage) ? state.netrunnerStorage : [];
+      const nrDecks = Array.isArray(state.cyberdecks) ? state.cyberdecks : [];
+      const severalRun = nrDecks.filter(isRunnableCyberdeck).length > 1;
+      const deckRows = nrDecks.map((deck, i) => {
+        const items = (Array.isArray(deck.installedIds) ? deck.installedIds : []).map(pid => nrStore.find(x => x && x.id === pid)).filter(Boolean);
+        const source = deck.sourceLabel ? ` (${deck.sourceLabel})` : '';
+        const model = deck.autoSource === 'ex_disk' || deck.modelId === 'ex_disk' ? `Ex-Disk${source}`
+          : deck.autoSource ? `Integrated deck${source}`
+            : (getCyberdeckModelDef(deck)?.name || 'Cyberdeck').replace(/\s*\(\d+\s*Slots?\)/i, '');
+        return entryHtml({
+          name: String(deck.description || '').trim() || model,
+          tags: (severalRun && i === getActiveCyberdeckIndex() ? tagHtml('Active', 'tag-green') : '') + (deck.modelId ? tagHtml(getDeckContents(deck).slotText) : ''),
+          text: items.length ? `<span class="tags">${gmTags(items.map(it => ({ name: it.name || 'Program', tone: it.category === 'Hardware' ? '' : it.destroyed ? 'tag-red' : it.rezzed ? 'tag-green' : '' })))}</span>` : ''
+        });
+      });
+      if (getHighestRoleRank('Netrunner') > 0) {
+        const acts = gmText('netrunnerActionsDisplay');
+        deckRows.unshift(entryHtml({ name: 'Netrunning', tags: tagHtml(`Interface ${gmText('netrunnerInterfaceDisplay') || getHighestRoleRank('Netrunner')}`) + (acts ? tagHtml(`${acts} NET Actions`) : '') }));
       }
-      const roleCardsEnd = cards.length; // the Netrunner's Cyberdecks card joins the other role cards here
+      columns.push(gmList('Cyberdecks', deckRows));
 
       // condition: injuries, drugs in effect, addictions, penalties
       const cond = [];
+      if (Number(d.woundPenalty)) cond.push(entryHtml({ name: 'All actions', tags: tagHtml(String(Number(d.woundPenalty)).replace('-', '−'), 'tag-red') }));
       (state.injuries || []).forEach(inj => {
         const def = CRITICAL_INJURIES_CATALOG.find(c => c.id === inj.injuryId);
-        if (def) cond.push(`<li class="${inj.quickFixed ? 'is-muted' : 'is-bad'}"><span>${esc(def.name)}${inj.quickFixed ? ' <i>quick-fixed</i>' : ''}</span><b>${esc(def.effect || '')}</b></li>`);
+        if (def) cond.push(entryHtml({ name: def.name, tags: inj.quickFixed ? tagHtml('Quick-fixed') : tagHtml('Injury', 'tag-red'), text: esc(def.effect || '') }));
       });
       const drugsCat = getAllDrugsCatalog();
       (state.drugs || []).forEach(dr => {
         const def = drugsCat.find(c => c.id === dr.drugId);
-        if (!def) return;
-        if (dr.on) cond.push(`<li class="is-warn"><span>${esc(def.name)}</span><b>Active (high)</b></li>`);
-        if (dr.addicted) cond.push(`<li class="is-bad"><span>${esc(def.name)}</span><b>Addicted</b></li>`);
+        if (def && (dr.on || dr.addicted)) cond.push(entryHtml({ name: def.name, tags: (dr.on ? tagHtml('Active', 'tag-green') : '') + (dr.addicted ? tagHtml('Addicted', 'tag-red') : '') }));
       });
-      if (Number(d.woundPenalty)) cond.push(`<li class="is-warn"><span>Penalty to all actions</span><b>${Number(d.woundPenalty)}</b></li>`);
-      if (cond.length) cards.push(gmSection('CONDITION', `<ul class="gm-list">${cond.join('')}</ul>`));
+      columns.unshift(gmList('Condition', cond));   // first: what's wrong with them right now
 
       // ACPA
       const suits = (state.acpas || []).map(a => ({ a, b: getAcpaBuild(a) })).filter(x => x.b);
-      if (suits.length) cards.push(gmSection('ACPA', `<ul class="gm-list">${suits.map(({ a, b }) => `<li class="${a.inSuit ? 'is-warn' : ''}"><span>${esc(b.label)}${a.inSuit ? ' <i>piloting</i>' : ''}</span><b>HP ${b.curHp}/${b.hp} · SP ${b.curSp}/${b.sp} · ${esc(fmtMods(b.mods))}</b></li>`).join('')}</ul>`));
+      columns.push(gmList('ACPA', suits.map(({ a, b }) => entryHtml({
+        name: b.label, tags: (a.inSuit ? tagHtml('Piloting', 'tag-green') : '') + gmPool('HP', b.curHp, b.hp) + gmPool('SP', b.curSp, b.sp), text: esc(fmtMods(b.mods))
+      }))));
 
       // ammo in storage
       const ammo = (state.ammo || []).filter(a => a && Number(a.qty) > 0);
-      if (ammo.length) cards.push(gmSection('AMMO', `<ul class="gm-list">${ammo.map(a => `<li><span>${esc(`${a.caliber} · ${a.type}`)}${a.notes ? ` <i>${esc(a.notes)}</i>` : ''}</span><b>${Number(a.qty)}</b></li>`).join('')}</ul>`));
+      columns.push(gmList('Ammo', ammo.map(a => entryHtml({ name: `${a.caliber} · ${a.type}`, tags: tagHtml(`×${Number(a.qty)}`), text: esc(a.notes || '') }))));
 
-      // gear
-      const gearRaw = [];
-      (state.gear || []).filter(g => g && (g.name || '').trim()).forEach(g => {
-        const name = g.name.trim();
-        gearRaw.push({ key: `g|${name.toLowerCase()}`, html: esc(name), n: Math.max(1, Number(g.qty) || 1) });
-      });
+      // gear: everything carried, worn or dosed
       const cgCat = [...CYBERGEAR_CATALOG, ...(state.customCybergear || [])];
-      (state.cybergear || []).filter(c => c && c.equipped).forEach(c => { const def = cgCat.find(x => x.id === c.itemId); if (def) gearRaw.push({ key: `cg|${def.id}`, html: esc(def.name) }); });
-      (state.drugs || []).forEach(dr => { const def = drugsCat.find(c => c.id === dr.drugId); const q = dr.qty === undefined ? 1 : Number(dr.qty) || 0; if (def && q > 0) gearRaw.push({ key: `dr|${def.id}`, html: esc(def.name), n: q }); });
-      const gearItems = gmCluster(gearRaw);
-      if (gearItems.length) cards.push(gmSection('GEAR', `<div class="gm-chips">${gearItems.map(g => `<span>${g}</span>`).join('')}</div>`));
-
-      // cyberdecks: programs and hardware per deck, repeats folded (rezzed / destroyed counts noted)
-      const nrStore = Array.isArray(state.netrunnerStorage) ? state.netrunnerStorage : [];
-      const nrDecks = Array.isArray(state.cyberdecks) ? state.cyberdecks : [];
-      const activeDeckIdx = typeof getActiveCyberdeckIndex === 'function' ? getActiveCyberdeckIndex() : -1;
-      const runnableDecks = nrDecks.filter(dk => typeof isRunnableCyberdeck !== 'function' || isRunnableCyberdeck(dk)).length;
-      const deckRows = nrDecks.map((deck, dIdx) => {
-        const items = (Array.isArray(deck.installedIds) ? deck.installedIds : []).map(pid => nrStore.find(s => s && s.id === pid)).filter(Boolean);
-        const groups = new Map();
-        items.forEach(it => {
-          const key = `${it.name}|${it.category}`;
-          const g = groups.get(key) || { name: it.name || 'Program', hw: it.category === 'Hardware', n: 0, rez: 0, dead: 0 };
-          g.n += 1;
-          if (it.category !== 'Hardware' && it.destroyed) g.dead += 1;
-          else if (it.category !== 'Hardware' && it.rezzed) g.rez += 1;
-          groups.set(key, g);
-        });
-        const list = [...groups.values()].map(g => {
-          const notes = [g.rez ? (g.n > 1 ? `${g.rez} rezzed` : 'rezzed') : '', g.dead ? (g.n > 1 ? `${g.dead} destroyed` : 'destroyed') : ''].filter(Boolean).join(', ');
-          return `${esc(g.name)}${g.n > 1 ? ` <i class="gm-x">×${g.n}</i>` : ''}${notes ? ` <i>(${esc(notes)})</i>` : ''}`;
-        }).join(', ');
-        let label;
-        try { label = getCyberdeckModelDef(deck)?.name || 'Cyberdeck'; } catch (_) { label = 'Cyberdeck'; }
-        label = label.replace(/\s*\(\d+\s*Slots?\)/i, '');
-        if (deck.autoSource === 'ex_disk' || deck.modelId === 'ex_disk') label = `Ex-Disk${deck.sourceLabel ? ` (${deck.sourceLabel})` : ''}`;
-        else if (deck.autoSource) label = `Integrated deck${deck.sourceLabel ? ` (${deck.sourceLabel})` : ''}`;
-        const custom = String(deck.description || '').trim();
-        const isActive = runnableDecks > 1 && dIdx === activeDeckIdx;
-        const slots = deck.modelId ? getDeckContents(deck).slotText : '';
-        return `<li class="${isActive ? 'is-warn' : ''}"><span>${esc(custom || label)}${isActive ? ' <i>active</i>' : ''}${slots ? ` <i>${esc(slots.toLowerCase())}</i>` : ''}</span><b>${list || '<i>Empty</i>'}</b></li>`;
-      });
-      if (getHighestRoleRank('Netrunner') > 0) {
-        const iface = gmText('netrunnerInterfaceDisplay') || String(getHighestRoleRank('Netrunner'));
-        const acts = gmText('netrunnerActionsDisplay');
-        deckRows.unshift(`<li><span>Netrunning</span><b>Interface ${esc(iface)}${acts ? ` · ${esc(acts)} NET Actions` : ''}</b></li>`);
-      }
-      if (deckRows.length) cards.splice(roleCardsEnd, 0, gmSection('CYBERDECKS', `<ul class="gm-list">${deckRows.join('')}</ul>`));
-
-      // lifepath: only the filled-in fields
-      const lpRows = (typeof LIFEPATH_GROUPS !== 'undefined' ? LIFEPATH_GROUPS : []).flatMap(g => g.fields)
-        .map(f => [f.label, lifepathValue(f.key).trim()]).filter(([, v]) => v)
-        .map(([k, v]) => `<li><span>${esc(k)}</span><b class="gm-pre">${esc(v)}</b></li>`);
-      const lifepathCard = lpRows.length ? gmSection('LIFEPATH', `<ul class="gm-list gm-lifepath">${lpRows.join('')}</ul>`, 'gm-span') : ''; // full width, at the very bottom
+      const gear = [
+        ...(state.gear || []).filter(g => g && (g.name || '').trim()).map(g => ({ name: g.name.trim(), n: Math.max(1, Number(g.qty) || 1) })),
+        ...(state.cybergear || []).filter(c => c && c.equipped).map(c => ({ name: cgCat.find(x => x.id === c.itemId)?.name })),
+        ...(state.drugs || []).map(dr => ({ name: drugsCat.find(c => c.id === dr.drugId)?.name, n: dr.qty === undefined ? 1 : Number(dr.qty) || 0 }))
+      ].filter(g => g.name && g.n !== 0);
+      if (gear.length) columns.push(gmSection('Gear', `<div class="tags">${gmTags(gear)}</div>`));
 
       // contacts: who they know, enemies flagged
-      const ctRows = (Array.isArray(state.contacts) ? state.contacts : []).filter(c => c && (String(c.name || '').trim() || String(c.notes || '').trim()))
-        .map(c => {
-          const n = typeof normalizeContact === 'function' ? normalizeContact({ ...c }) : { relationship: c.type || 'Contact', occupation: '' };
-          const tag = [n.relationship, n.occupation].filter(Boolean).join(' · ');
-          return `<li class="${n.relationship === 'Enemy' ? 'is-bad' : ''}"><span>${esc(String(c.name || '').trim() || 'Unnamed')} <i>${esc(tag.toLowerCase())}</i></span><b class="gm-pre">${esc(String(c.notes || '').trim() || '—')}</b></li>`;
+      const contacts = (Array.isArray(state.contacts) ? state.contacts : []).filter(c => c && (String(c.name || '').trim() || String(c.notes || '').trim()));
+      columns.push(gmList('Contacts', contacts.map(c => {
+        const n = normalizeContact({ ...c });
+        return entryHtml({
+          name: String(c.name || '').trim() || 'Unnamed',
+          tags: (n.relationship ? tagHtml(n.relationship, n.relationship === 'Enemy' ? 'tag-red' : '') : '') + (n.occupation ? tagHtml(n.occupation) : ''),
+          text: esc(String(c.notes || '').trim())
         });
-      if (ctRows.length) cards.push(gmSection(`CONTACTS <small>${ctRows.length}</small>`, `<ul class="gm-list">${ctRows.join('')}</ul>`));
+      })));
 
       // resources
-      const res = [
-        ['EDDIES', `${fmt(id.eb)}<small> eb</small>`],
-        ['IP', fmt(id.ip)],
-        ['REPUTATION', Number(state.reputation?.level) || 0],
-        ['DOWNTIME', `${fmt(state.downtimeDays)}<small> days</small>`]
-      ];
-      cards.push(gmSection('RESOURCES', `<div class="gm-res">${res.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>`));
+      columns.push(gmSection('Resources', `<div class="subpanel vitals">${[
+        ['Eddies', fmt(id.eb)], ['IP', fmt(id.ip)], ['Downtime', fmt(state.downtimeDays)], ['Reputation', Number(state.reputation?.level) || 0]
+      ].map(([name, value]) => vitalHtml(name, `<b>${value}</b>`)).join('')}</div>`));
 
-      // archives: one column per ledger, months collapsed (the GM's open/closed choices survive refreshes)
-      const ledgerCols = [['eb', 'EDDIES'], ['ip', 'IP'], ['dt', 'DOWNTIME']].map(([type, title]) => {
-        const mine = (state.ledger || []).filter(e => e && e.type === type);
-        if (!mine.length) return '';
-        const unit = LEDGER_UNIT[type];
-        const signed = n => `${ledgerSigned(n, fmt)}<small class="lg-unit">${LEDGER_SHORT_UNIT[type]}</small>`;
-        const groups = bundleByDate(mine, type).map(g => ({ date: g.date, entries: g.items }));
-        const months = groups.map(g => {
-          const net = g.entries.reduce((a, e) => a + e.amount, 0);
-          const key = `${type}|${g.date}`;
-          return `<details class="gm-month" data-key="${esc(key)}"${gmOpenMonths.has(key) ? ' open' : ''}>
-              <summary><span class="gm-month-date">${esc(g.date || 'No date')}</span><span class="gm-month-n">${g.entries.length}</span><b class="${ledgerTone(net)}">${signed(net)}</b></summary>
-              <ul>${g.entries.map(e => `<li><span>${esc(e.note || '—')}</span><b class="${ledgerTone(e.amount)}">${signed(e.amount)}</b></li>`).join('')}</ul>
-            </details>`;
-        }).join('');
-        const bal = type === 'dt' ? Number(state.downtimeDays) || 0 : Number(id[type]) || 0;
-        return `<div class="gm-ledger"><div class="gm-ledger-head"><span>${title}</span><b>${fmt(bal)} <small>${unit}</small></b></div>${months}</div>`;
-      }).filter(Boolean);
-      const gmGigs = Array.isArray(state.gigs) ? state.gigs : [];
-      if (gmGigs.length) {
-        const pay = (eb, ip) => [eb ? `+${fmt(eb)}<small class="lg-unit">eb</small>` : '', ip ? `+${fmt(ip)}<small class="lg-unit">IP</small>` : ''].filter(Boolean).join(' ');
-        const months = bundleByDate(gmGigs, 'gig').map(grp => {
-          const key = `gig|${grp.date}`;
-          const eb = grp.items.reduce((a, g) => a + (Number(g.eb) || 0), 0), ip = grp.items.reduce((a, g) => a + (Number(g.ip) || 0), 0);
-          return `<details class="gm-month" data-key="${esc(key)}"${gmOpenMonths.has(key) ? ' open' : ''}>
-              <summary><span class="gm-month-date">${esc(grp.date || 'No date')}</span><span class="gm-month-n">${grp.items.length}</span><b class="is-gain">${pay(eb, ip)}</b></summary>
-              <ul>${grp.items.map(g => `<li><span>${esc((g.name || '').trim() || 'Untitled gig')}</span><b class="is-gain">${pay(Number(g.eb) || 0, Number(g.ip) || 0)}</b></li>`).join('')}</ul>
-            </details>`;
-        }).join('');
-        ledgerCols.push(`<div class="gm-ledger"><div class="gm-ledger-head"><span>GIGS</span><b>${fmt(gmGigs.length)}</b></div>${months}</div>`);
-      }
-      // just above the Lifepath, so there's room below to open a month without scrolling to the very bottom
-      if (ledgerCols.length) cards.push(gmSection('ARCHIVES', `<div class="gm-ledgers">${ledgerCols.join('')}</div>`, 'gm-span'));
+      // archives: a box per ledger, its months closed (the ones the GM opens stay open when the sheet changes)
+      const ledgers = [['eb', 'Eddies'], ['ip', 'IP'], ['dt', 'Downtime'], ['gig', 'Gigs']].map(([type, title]) => {
+        const items = type === 'gig' ? getGigs() : (state.ledger || []).filter(e => e && e.type === type);
+        if (!items.length) return '';
+        const months = bundleByDate(items, type).map(m => `<details class="fold" data-key="${esc(`${type}|${m.date}`)}"${gmOpenMonths.has(`${type}|${m.date}`) ? ' open' : ''}>
+            <summary class="line"><span class="line-name">${esc(m.date || 'No date')} <span class="line-sub">${m.items.length}</span></span><span class="tags">${ledgerSumTags(m.items, type)}</span></summary>
+            <ul class="lines">${m.items.map(x => `<li class="line"><span>${esc((type === 'gig' ? x.name.trim() || 'Untitled gig' : x.note) || '—')}</span><span class="tags">${ledgerSumTags([x], type)}</span></li>`).join('')}</ul>
+          </details>`).join('');
+        return boxHtml(title, months, type === 'gig' ? items.length : `${fmt(getLedgerBalance(type))} ${LEDGER_UNIT[type]}`);
+      }).join('');
+      if (ledgers) bottom.push(gmSection('Archives', `<div class="cards gm-ledgers">${ledgers}</div>`));
 
-      if (lifepathCard) cards.push(lifepathCard);
-      root.innerHTML = `<div class="gm-wrap">${head}${vitals}<div class="gm-grid">${cards.join('')}</div></div>`;
-      packGmGrid(root.querySelector('.gm-grid'));
+      // lifepath: only what's filled in
+      const lifepath = LIFEPATH_GROUPS.map(group => {
+        const rows = group.fields.map(f => [f.label, lifepathValue(f.key).trim()]).filter(([, text]) => text);
+        return rows.length ? boxHtml(esc(group.title), `<ul class="lines is-pairs">${rows.map(([name, text]) => `<li class="line"><b>${esc(name)}</b><span>${esc(text)}</span></li>`).join('')}</ul>`) : '';
+      }).join('');
+      if (lifepath) bottom.push(gmSection('Lifepath', `<div class="cards">${lifepath}</div>`));
+
+      root.innerHTML = `${head}${top.join('')}<div class="gm-columns">${columns.join('')}</div>${bottom.join('')}`;
       gmUpdateLiveLabel();
     }
-
-    // Two columns without gaps: cards between full-width ones are dealt, in order, into whichever
-    // column is shorter (instead of grid rows, where a tall card leaves a hole beside the short one).
-    const GM_ONE_COLUMN = window.matchMedia('(max-width: 760px)');
-    function packGmGrid(grid) {
-      if (!grid || GM_ONE_COLUMN.matches) return;
-      const cards = [...grid.children];
-      grid.classList.add('is-packed');
-      let pack = null;
-      cards.forEach(card => {
-        if (card.classList.contains('gm-span')) { pack = null; grid.appendChild(card); return; }
-        if (!pack) {
-          pack = document.createElement('div');
-          pack.className = 'gm-pack';
-          pack.innerHTML = '<div class="gm-col"></div><div class="gm-col"></div>';
-          grid.appendChild(pack);
-        }
-        const [a, b] = pack.children;
-        (b.offsetHeight < a.offsetHeight ? b : a).appendChild(card);
-      });
-    }
-    GM_ONE_COLUMN.addEventListener('change', () => { if (document.documentElement.classList.contains('gm-mode')) renderGmView(); });
 
     // ---------- Campaigns: add this (or another) cloud character to a GM's campaign ----------
     // The GM Portal hands out a code (K7Q2-M9XP) or a join link (this page + ?join=K7Q2-M9XP).
@@ -11521,40 +11433,15 @@
     // =========================================================================
     // INITIALIZATION
     // =========================================================================
+    // a click on the left half of a red title bar opens and closes its panel
     function initCollapsibleSections() {
-      document.querySelectorAll('.red-box > .section-bar, .tab-panel .panel > .panel-bar').forEach(bar => {
-        const isPanel = bar.classList.contains('panel-bar');
-        const sectionBox = bar.parentElement;
-        if (!sectionBox) return;
-
-        // Skip modal dialog headers
-        if (sectionBox.closest('.modal')) return;
-
-        const titleWrap = bar.querySelector(isPanel ? '.panel-title' : '.section-bar-title');
-        if (!titleWrap || bar.dataset.collapsibleInit === 'true') return;
-        bar.dataset.collapsibleInit = 'true';
-
-        bar.classList.add(isPanel ? 'collapsible' : 'collapsible-bar');
-        const icon = document.createElement('span');
-        icon.className = isPanel ? 'collapse-icon' : 'section-collapse-icon';
-        icon.textContent = '▼';
-        titleWrap.insertBefore(icon, titleWrap.firstChild);
-
-        bar.addEventListener('click', (e) => {
-          // Do not toggle when clicking interactive buttons/inputs inside the header bar
-          if (e.target.closest('button, input, select, a, label')) return;
-
-          // Only toggle when clicking on the left half of the bar
-          const rect = bar.getBoundingClientRect();
-          if (e.clientX - rect.left > rect.width / 2) return;
-
-          const isCollapsed = sectionBox.classList.toggle('is-collapsed');
-          if (isPanel) return;
-          Array.from(sectionBox.children).forEach(child => {
-            if (child !== bar) {
-              child.classList.toggle('hidden', isCollapsed);
-            }
-          });
+      document.querySelectorAll('.tab-panel .panel > .panel-bar').forEach(bar => {
+        bar.classList.add('collapsible');
+        bar.querySelector('.panel-title')?.insertAdjacentHTML('afterbegin', '<span class="collapse-icon">▼</span>');
+        bar.addEventListener('click', e => {
+          const box = bar.getBoundingClientRect();
+          if (e.target.closest('button, input, select, a, label') || e.clientX - box.left > box.width / 2) return;
+          bar.parentElement.classList.toggle('is-collapsed');
         });
       });
     }
@@ -11616,7 +11503,7 @@
         canvasEl.addEventListener('click', (e) => {
           const btn = e.target?.closest('button');
           if (!btn) return;
-          if (btn.closest('header') || btn.closest('[data-no-autosave]') || btn.closest('.section-bar, .panel-bar') || btn.dataset.breakdownTrigger === 'true') return;
+          if (btn.closest('header') || btn.closest('[data-no-autosave]') || btn.closest('.panel-bar') || btn.dataset.breakdownTrigger === 'true') return;
           scheduleCloudAutosave();
         });
       }

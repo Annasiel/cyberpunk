@@ -1,6 +1,6 @@
 /* Layout of the character sheet. */
 
-html.gm-mode #sheetPage { display: none; }
+:is(html.gm-mode #sheetPage, #gmView:empty) { display: none; }
 
 /* one tab shows at a time */
 .tab-panel { display: none; }
@@ -264,3 +264,31 @@ html.gm-mode #sheetPage { display: none; }
 @media print {
   .page .no-print { display: none; }
 }
+
+/* ---------- the GM's view of a sheet ---------- */
+.gm-stats .stat-cell { align-content: start; }
+.gm-stats b { min-height: var(--control); align-content: center; }   /* LUCK has no breakdown to open */
+#gmLive { align-self: center; }
+.is-pairs .line { display: grid; grid-template-columns: 2fr 3fr; align-items: start; white-space: pre-wrap; }
+.is-pairs b { font-size: var(--t-label); text-transform: uppercase; }
+.gm-columns { columns: 2; column-gap: 14px; }
+.gm-columns .panel { margin-bottom: 14px; break-inside: avoid; }
+.gm-columns .panel:last-child { margin-bottom: 0; }
+.gm-weapons :is(th, td):nth-child(n + 2) { width: 13%; }
+/* Eddies, IP, Downtime and Gigs in one row; two across on tablets, one on phones */
+.gm-ledgers { gap: var(--s2); }
+.gm-ledgers .subpanel-bar { min-height: 30px; }
+.gm-ledgers .subpanel-body { gap: 0; padding-block: var(--s1); }
+.gm-ledgers .line { padding-block: 2px; }
+.gm-ledgers .tags { flex-shrink: 0; }
+@media (min-width: 640px) { .gm-ledgers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .gm-ledgers { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } }
+/* a month that opens */
+.fold > summary { min-height: 26px; cursor: pointer; list-style: none; }
+@media (pointer: coarse) { .fold > summary { min-height: 40px; } }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before { content: "\25B6"; width: 10px; font-size: var(--t-label); }
+.fold[open] > summary::before { content: "\25BC"; }
+.fold > summary:focus-visible { outline: 2px solid var(--red); }
+.fold > .lines { padding-left: var(--s4); }
+@media (max-width: 760px) { .gm-columns { columns: 1; } }

@@ -31,6 +31,8 @@ function listTableHtml(kind, cols, rows) {
 }
 const removeRowHtml = (call, what) => `<button type="button" onclick="${call}" class="btn-remove-x no-print" title="Remove" aria-label="Remove ${what}">×</button>`;
 
+const tagHtml = (text, tone = '') => `<span class="tag ${tone}">${escapeHtml(text)}</span>`;
+
 // One thing in a list, with its tags and description, then what you can do about it: programs, vehicle upgrades.
 //   actions: buttons, the × last   attrs: more attributes for the row
 const entryHtml = ({ name, tags = '', text = '', actions = '', kind = '', attrs = '' }) => `<li class="line entry ${kind}" ${attrs}>

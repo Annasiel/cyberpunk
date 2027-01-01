@@ -143,7 +143,6 @@
   box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.6);
 }
 
-.modal-box > .section-bar { flex: none; }
 .modal-box:focus { outline: none; }   /* focused when it opens, for the keyboard */
    /* a form around body and foot */
 .modal-body { display: flex; flex: 1 1 auto; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px; font-size: 13px; }
@@ -206,7 +205,6 @@ button.cp-select-btn:hover:not(:focus-visible, :disabled, [aria-expanded="true"]
 }
 
 /* ---------- headers, three levels: red bar = panel, black bar = box inside a panel, red tick = sub-section ---------- */
-.section-bar, .section-bar .section-bar-title { font-size: 16px; }
 
 /* a count or status on a black bar is plain text, so only buttons look like buttons */
 
