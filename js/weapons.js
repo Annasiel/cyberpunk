@@ -145,7 +145,7 @@
     // o.fold: the card is a row that opens (the sheet). Its closed row shows ATK, DMG and MAG, plus o.fold.action
     const q = (label, inner) => `<span><i>${label}</i>${inner}</span>`;
     const bar = o.fold
-      ? `<button type="button" class="wpn-toggle" aria-expanded="${Boolean(o.fold.open)}" onclick="${o.fold.onclick}">
+      ? `<button type="button" class="bar-toggle" aria-expanded="${Boolean(o.fold.open)}" onclick="${o.fold.onclick}">
               <span class="wpn-name">${escapeHtml(name)}</span>
               <span class="wpn-quick">${q('ATK', o.fold.atk)}${q('DMG', escapeHtml(String(dmg)))}${hasMag ? q('MAG', `<span id="${o.fold.magId}">${magText}</span>`) : ''}</span>
             </button>

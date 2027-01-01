@@ -30,7 +30,7 @@
   font-size: var(--t-label);
   pointer-events: none;
 }
-.cp-select-wrap.open > .cp-select-btn, .cp-select-btn:focus-visible { border-color: var(--red); outline: none; background: var(--highlight); }
+.cp-select-wrap.open > .cp-select-btn, .cp-select-btn:focus-visible { outline: 2px solid var(--red); outline-offset: -2px; background: var(--highlight); }
 .cp-select-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .cp-select-menu {

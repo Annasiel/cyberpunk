@@ -6,13 +6,9 @@
 .wpn-card [hidden] { display: none; }
 .wpn-bar { justify-content: flex-end; padding-left: var(--s3); }
 .wpn-name { flex: 1 1 0; min-width: 0; text-transform: uppercase; overflow-wrap: anywhere; }
-.wpn-toggle { display: flex; flex: 1 1 0; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-width: 0; min-height: var(--control); padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
-.wpn-toggle::before { content: "\25B6"; width: 10px; font-size: var(--t-label); }
-.wpn-toggle[aria-expanded="true"]::before { content: "\25BC"; }
-.wpn-toggle:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 .wpn-quick { display: flex; gap: 14px; font-size: var(--t-body); font-weight: 900; white-space: nowrap; }
 .wpn-quick i { margin-right: 5px; color: #bbb; font-size: var(--t-label); font-style: normal; }
-.wpn-toggle[aria-expanded="true"] .wpn-quick, .is-closed .wpn-open-only, .wpn-card:not(.is-closed) .wpn-closed-only, .wpn-card.is-closed .wpn-body { display: none; }
+.bar-toggle[aria-expanded="true"] .wpn-quick, .is-closed .wpn-open-only, .wpn-card:not(.is-closed) .wpn-closed-only, .wpn-card.is-closed .wpn-body { display: none; }
 .wpn-closed-only, .wpn-open-only { display: flex; gap: 6px; align-items: center; }
 .wpn-inc { padding: 2px 6px; font-size: var(--t-label); font-weight: 900; opacity: 0.65; }
 .wpn-body { padding: 12px; }
@@ -37,8 +33,8 @@
 .wpn-notes { font-size: var(--t-body); font-weight: 700; white-space: pre-line; }
 /* phones: the closed row's numbers drop under the name */
 @media (max-width: 639px) {
-  .wpn-toggle .wpn-name { flex: 1 1 calc(100% - 28px); }
-  .wpn-toggle .wpn-quick { flex-basis: 100%; padding-left: 24px; }
+  .bar-toggle .wpn-name { flex: 1 1 calc(100% - 28px); }
+  .bar-toggle .wpn-quick { flex-basis: 100%; padding-left: 24px; }
   .wpn-closed-only { flex: 1 0 100%; }
   .wpn-closed-only > .btn { flex: 1; }
   .wpn-closed-only:empty { display: none; }
@@ -46,5 +42,5 @@
 }
 @media print {
   .wpn-card.is-closed .wpn-body { display: block; }
-  .wpn-quick, .wpn-toggle::before { display: none; }
+  .wpn-quick, .bar-toggle::before { display: none; }
 }

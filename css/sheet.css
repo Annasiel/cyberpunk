@@ -55,6 +55,11 @@ html.gm-mode #sheetPage { display: none; }
 .skill-line.is-sub { padding-left: 20px; font-size: var(--t-label); }
 /* a Tech's maker bases go under the skill's name */
 .skill-line .tags { order: 1; flex-basis: 100%; }
+/* phones: number boxes stay small, except skill levels and the Archives */
+@media (pointer: coarse) {
+  .input.num { height: 32px; }
+  :is(.skill-num, .ledger-edit > .input).num { height: var(--control); }
+}
 .skill-num { flex: 0 0 46px; width: 46px; text-align: center; }
 .calc.skill-num { font-size: var(--t-body); }
 @media (pointer: coarse) { .calc.skill-num { font-size: var(--t-head); } }
@@ -158,6 +163,32 @@ html.gm-mode #sheetPage { display: none; }
 .pips { display: flex; flex: 1; gap: 3px; max-width: 360px; min-width: 160px; }
 .pips span { flex: 1; height: 12px; background: var(--fill); }
 .pips .on { background: var(--red); }
+
+/* ---------- archives ---------- */
+.improve > #improveDate { flex: 0 0 120px; }
+.month .subpanel-meta { text-transform: none; }
+.month-grip { align-self: stretch; display: flex; align-items: center; color: #c8c8c8; cursor: grab; touch-action: none; user-select: none; }
+.month-grip:hover, .month-grip:focus-visible { color: #ff6a6f; outline: none; }
+.month.is-dragging { opacity: 0.45; }
+.month.drop-before { box-shadow: 0 -4px 0 var(--red); }
+.month.drop-after { box-shadow: 0 4px 0 var(--red); }
+/* an entry: its text opens it for editing */
+.line-open { flex: 1; min-width: 0; min-height: var(--control); padding: 0; border: 0; background: none; color: inherit; font: 700 var(--t-body) / 1.35 "Courier New", Courier, monospace; text-align: left; cursor: pointer; }
+.line-open:hover, .line-open:focus-visible { color: var(--red-text); outline: none; }
+.month .line > .tags:last-child { margin-right: calc(var(--control) + 6px); }   /* a gig's entry has no × */
+.ledger-edit > .input { flex: 1; width: auto; min-width: 0; }
+.ledger-edit > .input.num { flex: 0 0 96px; }
+.ledger-edit > #ledgerEditDate { flex: 0 0 120px; }
+@media (max-width: 639px) {
+  .ledger-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+  .month .bar-toggle { flex: 1 0 auto; flex-wrap: nowrap; }
+  .improve { flex-wrap: wrap; }
+  .improve > .cp-select-wrap { flex: 1 0 100%; }
+  .improve > #improveDate { flex: 1; }
+  .ledger-edit { flex-wrap: wrap; }
+  .ledger-edit > .input { flex: 1 1 100%; }
+  .ledger-edit > :is(.input.num, #ledgerEditDate) { flex: 1 1 28%; }
+}
 
 /* ---------- parts of a card: a title with what goes beside it ---------- */
 .card-parts { gap: var(--s4) var(--s3); align-items: start; }

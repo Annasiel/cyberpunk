@@ -13,7 +13,7 @@
   width: 100%;
   height: var(--control);
   padding: 0 var(--s2);
-  border: 0;
+  border: 1px solid transparent;   /* like a dropdown's, so their text lines up */
   border-radius: 0;
   background: var(--fill);
   color: var(--text);
@@ -24,7 +24,7 @@
 .input:disabled { opacity: 0.45; cursor: not-allowed; }
 .input::placeholder { color: var(--muted); font-weight: 400; }
 
-textarea.input { height: auto; min-height: var(--control); padding: 6px var(--s2); line-height: 1.35; resize: vertical; }
+textarea.input { height: auto; min-height: var(--control); padding: 6px var(--s2); line-height: 1.3; resize: vertical; }
 
 /* grows with its text (autoGrow in the sheet) */
 textarea.input.auto-grow { resize: none; overflow: hidden; }
