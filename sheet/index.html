@@ -41,6 +41,9 @@
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/theme.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/panels.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/weapons.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/forms.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/mappanels.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/popups.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/buttons.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/tags.css" />
   <script>if (window.self !== window.top) document.documentElement.classList.add('in-frame');</script>
@@ -65,7 +68,7 @@
   </div>
 
   <!-- Confirmation Modal for Clear Sheet -->
-  <div id="portraitModal" class="modal modal-full modal-md hidden" role="dialog" aria-modal="true" aria-label="Crop portrait" data-no-autosave="true">
+  <div id="portraitModal" class="modal is-full modal-md hidden" role="dialog" aria-modal="true" aria-label="Crop portrait" data-no-autosave="true">
     <div class="red-box modal-box">
       <div class="section-bar">
         <span>PORTRAIT</span>
@@ -82,7 +85,7 @@
         </div>
     </div>
   </div>
-  <div id="gmLinkModal" class="modal modal-full hidden" role="dialog" aria-modal="true" aria-label="GM link" data-no-autosave="true">
+  <div id="gmLinkModal" class="modal is-full hidden" role="dialog" aria-modal="true" aria-label="GM link" data-no-autosave="true">
     <div class="red-box modal-box">
       <div class="section-bar">
         <span>GM LINK</span>
@@ -91,7 +94,7 @@
       <div id="gmLinkBody" class="modal-body"></div>
     </div>
   </div>
-  <div id="campaignModal" class="modal modal-full hidden" role="dialog" aria-modal="true" aria-label="Campaigns" data-no-autosave="true">
+  <div id="campaignModal" class="modal is-full hidden" role="dialog" aria-modal="true" aria-label="Campaigns" data-no-autosave="true">
     <div class="red-box modal-box">
       <div class="section-bar">
         <span>CAMPAIGNS</span>
@@ -173,20 +176,20 @@
   </div>
 
   <!-- Custom Cyberware Creator Modal -->
-  <div id="customCyberwareModal" class="modal modal-full hidden"></div>
+  <div id="customCyberwareModal" class="modal is-full hidden"></div>
 
   <!-- Custom Drug Creator Modal -->
-  <div id="customDrugModal" class="modal modal-full hidden"></div>
+  <div id="customDrugModal" class="modal is-full hidden"></div>
 
   <!-- Custom Cyber-Gear Builder Modal -->
-  <div id="customCybergearModal" class="modal modal-full hidden"></div>
+  <div id="customCybergearModal" class="modal is-full hidden"></div>
 
   <!-- Custom Skill Creator Modal -->
-  <div id="customSkillModal" class="modal modal-full hidden"></div>
-  <div id="weaponModal" class="modal modal-full hidden"></div>
+  <div id="customSkillModal" class="modal is-full hidden"></div>
+  <div id="weaponModal" class="modal is-full hidden"></div>
 
   <!-- Netrunner Program / Hardware Picker Modal -->
-  <div id="netrunnerItemModal" class="modal modal-full hidden">
+  <div id="netrunnerItemModal" class="modal is-full hidden">
     <div class="red-box modal-box">
       <div class="section-bar">
         <span>ADD PROGRAM OR HARDWARE</span>
@@ -264,7 +267,7 @@
   </div>
 
   <!-- Sheet settings (opened from SETTINGS in the tab row) -->
-  <div id="sheetSettingsModal" class="modal modal-full hidden no-print" data-no-autosave="true" role="dialog" aria-modal="true" aria-labelledby="sheetSettingsTitle" onclick="if (event.target === this) closeSheetSettings()">
+  <div id="sheetSettingsModal" class="modal is-full hidden no-print" data-no-autosave="true" role="dialog" aria-modal="true" aria-labelledby="sheetSettingsTitle" onclick="if (event.target === this) closeSheetSettings()">
     <div class="red-box modal-box">
       <div class="section-bar">
         <span id="sheetSettingsTitle">SETTINGS</span>
@@ -11826,25 +11829,25 @@
     const CUSTOM_SKILL_STATS = ['INT', 'REF', 'DEX', 'TECH', 'COOL', 'WILL', 'LUCK', 'MOVE', 'BODY', 'EMP'];
 
     const skillModal = new FormModal({
-      id: 'customSkillModal', title: 'CUSTOM SKILL', saveLabel: 'SAVE SKILL', size: 'md',
+      id: 'customSkillModal', title: 'CUSTOM SKILL', saveLabel: 'SAVE SKILL', size: 'narrow',
       fields: [
         { type: 'text', key: 'name', id: 'customSkillName', label: 'SKILL NAME *', placeholder: 'e.g., Language (Japanese) or Stealth (Urban)' },
-        { group: `${FormModal.BOX} space-y-2`, fields: [
+        { group: FormModal.BOX, fields: [
           { type: 'checkbox', key: 'isSubskill', id: 'customSkillIsSubskill', label: 'CREATE AS CIRCUMSTANTIAL BONUS (NESTED UNDER PARENT SKILL)' },
-          { group: 'space-y-2 pt-1 border-t border-gray-300', id: 'customSkillParentWrap', showIf: v => v.isSubskill, fields: [
+          { group: 'field-grid', id: 'customSkillParentWrap', showIf: v => v.isSubskill, fields: [
             { type: 'select', key: 'parentId', id: 'customSkillParentId', label: 'PARENT SKILL *' },
             { type: 'number', key: 'bonus', id: 'customSkillBonus', label: 'CIRCUMSTANTIAL BONUS (+/-)', value: '0',
               title: "Bonus or penalty applied to this circumstantial bonus's total" }
           ] }
         ] },
-        { group: 'space-y-3', id: 'customSkillStandaloneFields', showIf: v => !v.isSubskill, fields: [
-          { row: 'grid-cols-1 sm:grid-cols-2', fields: [
+        { group: 'stack', id: 'customSkillStandaloneFields', showIf: v => !v.isSubskill, fields: [
+          { row: '', fields: [
             { type: 'select', key: 'category', id: 'customSkillCategory', label: 'CATEGORY *', keep: true,
               value: 'Education Skills', options: CUSTOM_SKILL_CATEGORIES.map(c => [c, c]) },
             { type: 'select', key: 'stat', id: 'customSkillStat', label: 'BASE STAT *', keep: true,
               value: 'INT', options: CUSTOM_SKILL_STATS.map(c => [c, c]) }
           ] },
-          { group: `${FormModal.BOX} flex items-center justify-between gap-2`, fields: [
+          { group: FormModal.BOX, fields: [
             { type: 'checkbox', key: 'x2', id: 'customSkillX2', label: 'DIFFICULT SKILL (2&times; IP / SKILL POINT COST)' }
           ] }
         ] }
@@ -11916,8 +11919,8 @@
         recalculateAll();
       },
       fields: [
-        { row: 'grid-cols-1 sm:grid-cols-3', fields: [
-          { type: 'text', key: 'name', id: 'customCgName', label: 'GEAR NAME *', placeholder: 'e.g., Kiroshi Shades', wrapClass: 'sm:col-span-1' },
+        { row: 'cols-3', fields: [
+          { type: 'text', key: 'name', id: 'customCgName', label: 'GEAR NAME *', placeholder: 'e.g., Kiroshi Shades' },
           { type: 'text', key: 'cost', id: 'customCgCost', label: 'COST', placeholder: 'e.g., 500eb' },
           { type: 'select', key: 'group', id: 'customCgGroup', label: 'GROUP' }
         ] },
@@ -12029,8 +12032,8 @@
         recalculateAll();
       },
       fields: [
-        { row: 'grid-cols-1 sm:grid-cols-3', fields: [
-          { type: 'text', key: 'name', id: 'customDrugName', label: 'DRUG NAME *', placeholder: 'e.g., Kick', wrapClass: 'sm:col-span-1' },
+        { row: 'cols-3', fields: [
+          { type: 'text', key: 'name', id: 'customDrugName', label: 'DRUG NAME *', placeholder: 'e.g., Kick' },
           { type: 'text', id: 'customDrugCost', label: 'COST / DOSE', placeholder: 'e.g., 50eb', value: '50eb' },
           { type: 'number', id: 'customDrugDv', label: 'SECONDARY DV', min: 0, max: 35, placeholder: '15 (blank = none)', value: '15' }
         ] },
@@ -12099,7 +12102,7 @@
 
             form.drugMechanics = customDrugMechanics(def);
           } },
-        { type: 'extras', id: 'customDrugSpecialWrap', fieldsId: 'customDrugSpecialFields', class: 'space-y-2' },
+        { type: 'extras', id: 'customDrugSpecialWrap', fieldsId: 'customDrugSpecialFields' },
         { type: 'textarea', id: 'customDrugPrimaryDesc', label: 'PRIMARY EFFECT DESCRIPTION (WHEN ON)', rows: 2, placeholder: 'Effect while on' },
         { type: 'textarea', id: 'customDrugSecondaryDesc', label: 'SECONDARY / ADDICTION DESCRIPTION', rows: 2, placeholder: 'Addiction effect' },
         { type: 'bonuses', title: 'BONUSES WHILE ON',
@@ -12109,7 +12112,7 @@
             ['+ SKILL', () => addCustomDrugBonusRow('customDrugPrimarySkillsList', 'skill')],
             ['+ CIRCUMSTANTIAL BONUS', () => addCustomDrugBonusRow('customDrugPrimarySkillsList', 'subskill'), 'Pick a base skill and name a new circumstantial bonus']
           ] },
-        { type: 'bonuses', title: 'ADDICTION PENALTIES', tone: 'text-netred-ink',
+        { type: 'bonuses', title: 'ADDICTION PENALTIES',
           lists: ['customDrugAddictedStatsList', 'customDrugAddictedSkillsList'],
           buttons: [
             ['+ STAT', () => addCustomDrugBonusRow('customDrugAddictedStatsList', 'stat', -2)],
@@ -12295,7 +12298,7 @@
         || (state.skillChips || []).some(c => c.chipType === 'chipware' && c.chipName === name),
       remove: name => deleteCustomCyberware(name),
       fields: [
-        { row: 'grid-cols-1 sm:grid-cols-2', fields: [
+        { row: '', fields: [
           { type: 'text', key: 'name', id: 'customCwName', label: 'CYBERWARE NAME *', placeholder: 'e.g., Militech Reflex Booster' },
           { type: 'select', key: 'category', id: 'customCwCategory', label: 'CATEGORY *', value: 'internal',
             options: [
@@ -12455,13 +12458,13 @@
             }
             form.cwFields = customCwBaselineFields(baseName, def);
           } },
-        { type: 'extras', id: 'customCwSpecialWrap', fieldsId: 'customCwSpecialFields', class: 'space-y-1.5' },
-        { row: 'grid-cols-3', fields: [
+        { type: 'extras', id: 'customCwSpecialWrap', fieldsId: 'customCwSpecialFields' },
+        { row: 'cols-3 is-tight', fields: [
           { type: 'number', id: 'customCwHl', label: 'HL (HUMANITY LOSS)', min: 0, value: '0' },
           { type: 'number', id: 'customCwMaxHum', label: 'MAX HUM REDUCTION', min: 0, value: '2' },
           { type: 'number', id: 'customCwSlots', label: 'SLOTS USED', min: 0, max: 8, value: '1' }
         ] },
-        { group: `${FormModal.BOX} flex items-center justify-between gap-2`, id: 'customCwFoundationWrap',
+        { group: FormModal.BOX, id: 'customCwFoundationWrap',
           showIf: v => FOUNDATION_REQUIRED_CATEGORIES.has(v.category), fields: [
             { type: 'checkbox', id: 'customCwIsFoundation', label: 'IS FOUNDATIONWARE (GRANTS OPTION SLOTS INSTEAD OF USING THEM)' }
           ] },

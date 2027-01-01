@@ -172,11 +172,6 @@ body.page-sheet .item-head .cp-select-btn {
 
 @media (max-width: 639px) {
   .modal { padding: 8px; }
-  .modal-full { align-items: stretch; padding: 0; }
-  .modal-full .modal-box { max-width: none; height: 100%; max-height: none; border: 0; box-shadow: none; }
-  .modal-full .modal-body { padding: 12px; }
-  .modal-full .modal-foot { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
-  .modal-full .modal-foot > button { flex: 1 1 0; min-height: 44px; }
 }
 
 /* ---------- form fields: everything you can type into looks like a skill's LVL box ----------

@@ -49,11 +49,13 @@
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/portal.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/cards.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/weapons.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/popups.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/detail.css" />
   <script>if (window.self !== window.top) document.documentElement.classList.add('in-frame');</script>
 </head>
-<body class="page-portal min-h-screen text-netred-ink">
+<body class="page-portal">
   <!-- Status box (bottom right), same as the character sheet -->
-  <div id="statusToast" class="fixed bottom-4 right-4 z-[80] hidden bg-white border-2 border-netred-crimson px-4 py-2.5 shadow-[4px_4px_0px_rgba(0,0,0,0.5)] text-xs font-bold uppercase tracking-wider text-netred-ink" role="status" aria-live="polite">
+  <div id="statusToast" class="toast hidden" role="status" aria-live="polite">
     <span id="statusToastMsg"></span>
   </div>
   <div class="page">
@@ -128,65 +130,65 @@
   </div>
 
   <!-- NPC / Location editor -->
-  <div id="itemModal" class="modal modal-full modal-xl hidden" role="dialog" aria-modal="true" aria-labelledby="itemTitle" onclick="if (event.target === this) closeItem()">
-    <div class="red-box modal-box">
+  <div id="itemModal" class="modal is-full hidden" role="dialog" aria-modal="true" aria-labelledby="itemTitle" onclick="if (event.target === this) closeItem()">
+    <div class="panel modal-box is-wide">
       <div class="panel-bar">
-        <div class="section-bar-title"><span id="itemTitle">NPC</span><span id="itemSave" class="item-save" aria-live="polite"></span></div>
+        <div class="panel-title"><span id="itemTitle">NPC</span><span id="itemSave" class="item-save" aria-live="polite"></span></div>
         <div class="panel-actions">
-          <button type="button" id="itemShareBtn" onclick="toggleItemShared()" class="btn btn-black modal-act" aria-pressed="false" style="display:none">SHOW</button>
-          <button type="button" id="itemEditBtn" onclick="setItemMode('edit')" class="btn btn-black modal-act">EDIT</button>
-          <button type="button" id="itemCloseBtn" onclick="closeItem()" class="btn btn-black modal-act" aria-label="Close">CLOSE</button>
-          <button type="button" id="itemDeleteBtn" onclick="deleteItem()" class="btn btn-black modal-act">DELETE</button>
-          <button type="button" id="itemSaveBtn" onclick="saveAndCloseItem()" class="btn btn-black modal-act">SAVE</button>
+          <button type="button" id="itemShareBtn" onclick="toggleItemShared()" class="btn btn-black" aria-pressed="false" hidden>SHOW</button>
+          <button type="button" id="itemEditBtn" onclick="setItemMode('edit')" class="btn btn-black">EDIT</button>
+          <button type="button" id="itemCloseBtn" onclick="closeItem()" class="btn btn-black" aria-label="Close">CLOSE</button>
+          <button type="button" id="itemDeleteBtn" onclick="deleteItem()" class="btn btn-black">DELETE</button>
+          <button type="button" id="itemSaveBtn" onclick="saveAndCloseItem()" class="btn btn-black">SAVE</button>
         </div>
       </div>
-      <div id="itemBody" class="modal-body item-body" oninput="itemInput(event)" onchange="itemInput(event)"></div>
+      <div id="itemBody" class="panel-body modal-body" oninput="itemInput(event)" onchange="itemInput(event)"></div>
     </div>
   </div>
 
   <!-- Library: Edit Weapon (weapons.js, the same popup as the character sheet's) -->
-  <div id="weaponModal" class="modal modal-full hidden"></div>
+  <div id="weaponModal" class="modal is-full hidden"></div>
 
   <!-- Library: give a weapon to an NPC or a player -->
-  <div id="giveModal" class="modal modal-full modal-md hidden" role="dialog" aria-modal="true" aria-labelledby="giveTitle" onclick="if (event.target === this) closeGive()">
-    <div class="red-box modal-box">
+  <div id="giveModal" class="modal is-full hidden" role="dialog" aria-modal="true" aria-labelledby="giveTitle" onclick="if (event.target === this) closeGive()">
+    <div class="panel modal-box is-narrow">
       <div class="panel-bar">
-        <div class="section-bar-title"><span id="giveTitle">GIVE</span></div>
+        <div class="panel-title"><span id="giveTitle">GIVE</span></div>
         <div class="panel-actions">
-          <button type="button" onclick="closeGive()" class="btn btn-black modal-act">DONE</button>
+          <button type="button" onclick="closeGive()" class="btn btn-black">DONE</button>
         </div>
       </div>
-      <div id="giveBody" class="modal-body"></div>
+      <div id="giveBody" class="panel-body modal-body"></div>
     </div>
   </div>
 
   <!-- Players' contacts -> NPCs -->
-  <div id="contactPicker" class="modal modal-full modal-xl hidden" role="dialog" aria-modal="true" aria-labelledby="contactPickerTitle" onclick="if (event.target === this) closeContactPicker()">
-    <div class="red-box modal-box">
+  <div id="contactPicker" class="modal is-full hidden" role="dialog" aria-modal="true" aria-labelledby="contactPickerTitle" onclick="if (event.target === this) closeContactPicker()">
+    <div class="panel modal-box is-wide">
       <div class="panel-bar">
-        <div class="section-bar-title"><span id="contactPickerTitle">PLAYERS' CONTACTS</span></div>
+        <div class="panel-title"><span id="contactPickerTitle">PLAYERS' CONTACTS</span></div>
         <div class="panel-actions">
-          <button type="button" onclick="closeContactPicker()" class="btn btn-black modal-act">DONE</button>
+          <button type="button" onclick="closeContactPicker()" class="btn btn-black">DONE</button>
         </div>
       </div>
-      <div id="contactPickerBody" class="modal-body item-body"></div>
+      <div id="contactPickerBody" class="panel-body modal-body"></div>
     </div>
   </div>
 
   <!-- Confirm / text box (in the page, like the character sheet's) -->
-  <div id="portalDialog" class="modal modal-md hidden" role="dialog" aria-modal="true" aria-labelledby="pdTitle" onclick="if (event.target === this) dialogDone(false)">
-    <div class="red-box modal-box">
+  <div id="portalDialog" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pdTitle" onclick="if (event.target === this) dialogDone(false)">
+    <div class="panel modal-box is-narrow">
       <div class="panel-bar">
         <span id="pdKind">CONFIRM ACTION</span>
         <span id="pdTitle"></span>
       </div>
       <form class="modal-content" onsubmit="event.preventDefault(); dialogDone(true);">
-        <div class="modal-body">
-        <p id="pdMsg" class="text-xs font-bold leading-relaxed"></p>
-        <label id="pdField" class="block" hidden>
-          <span id="pdLabel" class="block text-[11px] font-black uppercase mb-0.5"></span>
-          <input id="pdInput" type="text" maxlength="80" class="field-input w-full" autocomplete="off" />
-        </label>
+        <div class="panel-body modal-body">
+          <p id="pdMsg"></p>
+          <label id="pdField" class="field" hidden>
+            <span id="pdLabel" class="label"></span>
+            <input id="pdInput" type="text" maxlength="80" class="input" autocomplete="off" />
+          </label>
         </div>
         <div class="modal-foot">
           <button type="button" id="pdCancel" onclick="dialogDone(false)" class="btn btn-grey">CANCEL</button>
@@ -197,40 +199,38 @@
   </div>
 
   <!-- settings -->
-  <div id="settingsModal" class="modal modal-full hidden" role="dialog" aria-modal="true" aria-label="Portal settings">
-    <div class="red-box modal-box">
-      <div class="panel-bar"><span>SETTINGS</span><button type="button" onclick="closeSettings()" class="btn btn-black modal-act" aria-label="Close">CLOSE</button></div>
-      <div class="modal-body">
-      <form class="space-y-3 text-xs" onsubmit="event.preventDefault(); saveSettings();">
-        <div>
-          <label for="sheetUrlInput" class="block text-[11px] font-black uppercase mb-0.5">Character sheet address</label>
-          <input id="sheetUrlInput" type="text" inputmode="url" autocomplete="off" spellcheck="false" class="field-input w-full" placeholder="https://..." />
-          <p class="note mt-1">Used by join links and GM views.</p>
-        </div>
-        <div class="flex justify-between gap-2">
-          <button type="button" class="btn btn-grey" onclick="document.getElementById('sheetUrlInput').value = DEFAULT_SHEET_URL">RESET</button>
-          <button type="submit" class="btn btn-red">SAVE</button>
-        </div>
-      </form>
-      <!-- the open campaign's own settings: saved as soon as they change -->
-      <div id="settingsCampaign" class="hidden text-xs">
-        <div class="pt-3 border-0 border-t border-solid border-gray-300 space-y-2">
-          <div id="settingsCampaignName" class="text-[11px] font-black uppercase text-netred-muted"></div>
-          <div class="flex items-center justify-between gap-2">
-            <span id="playersRollLabel" class="text-[11px] font-black uppercase">Players roll their own dice</span>
-            <button type="button" id="playersRollToggle" class="wpn-tab btn btn-grey" aria-pressed="false" aria-labelledby="playersRollLabel" onclick="togglePlayersRoll()">OFF</button>
+  <div id="settingsModal" class="modal is-full hidden" role="dialog" aria-modal="true" aria-label="Portal settings">
+    <div class="panel modal-box">
+      <div class="panel-bar"><span>SETTINGS</span><button type="button" onclick="closeSettings()" class="btn btn-black" aria-label="Close">CLOSE</button></div>
+      <div class="panel-body modal-body">
+        <form class="field" onsubmit="event.preventDefault(); saveSettings();">
+          <label for="sheetUrlInput" class="label">Character sheet address</label>
+          <div class="field-row">
+            <input id="sheetUrlInput" type="text" inputmode="url" autocomplete="off" spellcheck="false" class="input" placeholder="https://..." />
+            <button type="button" class="btn btn-grey" onclick="document.getElementById('sheetUrlInput').value = DEFAULT_SHEET_URL">RESET</button>
+            <button type="submit" class="btn btn-red">SAVE</button>
           </div>
-          <div class="flex items-center justify-between gap-2">
-            <span id="tarotLabel" class="text-[11px] font-black uppercase">Night City Tarot</span>
-            <button type="button" id="tarotToggle" class="wpn-tab btn btn-grey" aria-pressed="false" aria-labelledby="tarotLabel" aria-describedby="tarotDeck" onclick="toggleTarot()">OFF</button>
-          </div>
-          <div id="tarotDeck" class="text-[11px] font-black uppercase tracking-[.08em] text-netred-muted"></div>
-          <div id="tarotDrawnBox" class="hidden space-y-1.5">
-            <div id="tarotDrawnLabel" class="text-[11px] font-black uppercase tracking-[.08em] text-netred-ink">Drawn this deck</div>
-            <ol id="tarotDrawn" class="m-0 p-0 list-none flex flex-wrap gap-1.5" aria-labelledby="tarotDrawnLabel"></ol>
+        </form>
+        <!-- the open campaign's own settings: saved as soon as they change -->
+        <div id="settingsCampaign" class="subpanel">
+          <div class="subpanel-bar"><span id="settingsCampaignName"></span></div>
+          <div class="subpanel-body">
+            <div class="lines">
+            <div class="line">
+              <span id="playersRollLabel" class="line-name">Players roll their own dice</span>
+              <button type="button" id="playersRollToggle" class="btn btn-grey" aria-pressed="false" aria-labelledby="playersRollLabel" onclick="togglePlayersRoll()">OFF</button>
+            </div>
+            <div class="line">
+              <span class="line-name"><span id="tarotLabel">Night City Tarot</span> <span id="tarotDeck" class="line-sub"></span></span>
+              <button type="button" id="tarotToggle" class="btn btn-grey" aria-pressed="false" aria-labelledby="tarotLabel" aria-describedby="tarotDeck" onclick="toggleTarot()">OFF</button>
+            </div>
+            </div>
+            <div id="tarotDrawnBox" class="field" hidden>
+              <span class="label">Drawn this deck</span>
+              <div id="tarotDrawn" class="tags"></div>
+            </div>
           </div>
         </div>
-      </div>
       </div>
     </div>
   </div>
@@ -481,9 +481,9 @@
       document.getElementById('pdKind').textContent = kind;
       document.getElementById('pdTitle').textContent = title;
       const msg = document.getElementById('pdMsg');
-      msg.textContent = message; msg.hidden = !message; msg.style.display = message ? '' : 'none';
+      msg.textContent = message; msg.hidden = !message;
       const wrap = document.getElementById('pdField'), input = document.getElementById('pdInput');
-      wrap.hidden = !field; wrap.style.display = field ? '' : 'none'; // [hidden] alone loses to the label's display class
+      wrap.hidden = !field;
       if (field) {
         document.getElementById('pdLabel').textContent = field.label || '';
         input.value = field.value || ''; input.readOnly = Boolean(field.readOnly);
@@ -491,7 +491,7 @@
       }
       document.getElementById('pdOk').textContent = ok;
       const cancelBtn = document.getElementById('pdCancel');
-      cancelBtn.textContent = cancel; cancelBtn.hidden = !cancel; cancelBtn.style.display = cancel ? '' : 'none';
+      cancelBtn.textContent = cancel; cancelBtn.hidden = !cancel;
       document.getElementById('portalDialog').classList.remove('hidden');
       setTimeout(() => { if (field) { input.focus(); input.select(); } else document.getElementById('pdOk').focus(); }, 0);
       return new Promise(resolve => { dialogResolve = resolve; });
@@ -610,7 +610,7 @@
             <div class="subpanel">
               <div class="subpanel-bar"><span>Join link</span></div>
               <div class="subpanel-body">
-                <div class="copy-row">
+                <div class="field-row">
                   <input type="text" readonly value="${escapeHtml(link)}" class="input" aria-label="Join link" onclick="this.select()" />
                   <button type="button" class="btn btn-red" onclick="copyText(${escapeHtml(JSON.stringify(link))}, 'Join link')">COPY</button>
                 </div>
@@ -904,7 +904,7 @@
             <h2>MAP · ${escapeHtml(String(m.data.name || '').trim().toUpperCase() || 'UNTITLED')}</h2>
             <div class="panel-actions" id="mapBarMeta"></div>
           </div>
-          <div class="bm-maps"><select class="field-input bm-map-select" aria-label="Map" onchange="pickMap(this.value)">${maps.map(x => `<option value="${escapeHtml(x.id)}" ${x.id === m.id ? 'selected' : ''}>${escapeHtml(String(x.data.name || '').trim() || 'Untitled map')}${x.data.live === true ? ' · LIVE' : ''}</option>`).join('')}</select></div>
+          <div class="bm-maps"><select class="input bm-map-select" aria-label="Map" onchange="pickMap(this.value)">${maps.map(x => `<option value="${escapeHtml(x.id)}" ${x.id === m.id ? 'selected' : ''}>${escapeHtml(String(x.data.name || '').trim() || 'Untitled map')}${x.data.live === true ? ' · LIVE' : ''}</option>`).join('')}</select></div>
           <div class="bm-toolbar" id="mapTools"></div>
           <div class="bm-layout has-left">
             <aside id="bmLeft" class="bm-side bm-side-left" aria-label="Initiative and shots"></aside>
@@ -1002,8 +1002,8 @@
         const t = d.tokens.find(x => x.id === sel.id); if (!t) { el.innerHTML = ''; return; }
         const info = mapTokenInfo(t);
         const link = t.kind === 'pc' ? `<div class="bm-link"><span class="tag">Player</span> ${escapeHtml(info.name)}</div>`
-          : t.kind === 'npc' ? `<div class="bm-link"><span class="tag">NPC</span> ${findItem(t.npcId) ? `<button type="button" class="btn btn-grey chip-btn" onclick="openItem('${escapeHtml(t.npcId)}')">${escapeHtml(info.name)}</button>` : escapeHtml(info.name)}</div>` : '';
-        const hp = Number(info.hpMax) > 0 ? `<div class="bm-hpline"><div class="hp-bar ${(Number(info.hp) || 0) <= 0 ? 'is-down' : (Number(info.hp) || 0) < Number(info.hpMax) / 2 ? 'is-low' : ''}"><i style="width:${Math.max(0, Math.min(100, (Number(info.hp) || 0) / Number(info.hpMax) * 100))}%"></i><span>${Number(info.hp) || 0}/${Number(info.hpMax)} HP</span></div></div>` : '';
+          : t.kind === 'npc' ? `<div class="bm-link"><span class="tag">NPC</span> ${findItem(t.npcId) ? `<button type="button" class="btn btn-grey" onclick="openItem('${escapeHtml(t.npcId)}')">${escapeHtml(info.name)}</button>` : escapeHtml(info.name)}</div>` : '';
+        const hp = Number(info.hpMax) > 0 ? `<div class="bm-hpline">${hpBarHtml(info.hp, info.hpMax, `${Number(info.hp) || 0}/${Number(info.hpMax)} HP`)}</div>` : '';
         // an NPC with more than one weapon: the GM picks which one the card shows (kept on the token)
         const npcPick = t.kind === 'npc' && info.weapons && info.weapons.length > 1
           ? field('Showing', `<select aria-label="Weapon showing on the map" onchange="mapPickNpcWeapon(this.value)">${info.weapons.map((w, i) => `<option value="${i}" ${i === info.weaponPick ? 'selected' : ''}>${escapeHtml(w.name)}</option>`).join('')}</select>`) : '';
@@ -1026,14 +1026,14 @@
             ${field('Shape', `<select onchange="mapEditSel('shape', this.value)">${opts(Battlemap.SHAPES, t.shape || Battlemap.defaultShape(t.kind))}</select>`)}
             ${field('Colour', `<select onchange="mapEditSel('color', this.value)">${opts(TOKEN_COLORS, t.color)}</select>`)}
           </div>
-          <label class="bm-check"><input type="checkbox" ${t.hidden ? 'checked' : ''} onchange="mapEditSel('hidden', this.checked)" /> Hidden from players</label>
+          <label class="check"><input type="checkbox" ${t.hidden ? 'checked' : ''} onchange="mapEditSel('hidden', this.checked)" /> Hidden from players</label>
           <div class="bm-actions">${remove}</div>`);
       } else if (sel && sel.type === 'cell') {
         // a cover square: its material sets its HP (core rulebook table); shots take damage off it
         const c = Battlemap.coverState(d, sel.id);
         el.innerHTML = panel('COVER', `
           ${field('Material', `<select onchange="mapEditCover('type', this.value)">${opts(Battlemap.COVER_TYPES.map(t => [t[0], `${t[1]} · ${t[2]} HP`]), c.type)}</select>`)}
-          <div class="bm-hpline"><div class="hp-bar ${c.destroyed ? 'is-down' : c.hp < c.max / 2 ? 'is-low' : ''}"><i style="width:${Math.round(c.hp / c.max * 100)}%"></i><span>${c.destroyed ? 'DESTROYED' : `${c.hp}/${c.max} HP`}</span></div></div>
+          <div class="bm-hpline">${hpBarHtml(c.hp, c.max, c.destroyed ? 'DESTROYED' : `${c.hp}/${c.max} HP`)}</div>
           <div class="bm-actions">${c.hp < c.max ? `<button type="button" class="btn btn-grey" onclick="mapEditCover('repair')">REPAIR</button>` : ''}${remove}</div>`);
       } else if (sel && sel.type === 'shape') {
         const s = d.shapes.find(x => x.id === sel.id); if (!s) { el.innerHTML = ''; return; }
@@ -1059,7 +1059,7 @@
         }).join('');
         // the pick survives a redraw (the map refreshes every few seconds; without this it went back to the first choice)
         const pickNow = app.mapAddPick || '', opt = (v, label) => `<option value="${escapeHtml(v)}"${v === pickNow ? ' selected' : ''}>${escapeHtml(label)}</option>`;
-        el.innerHTML = panel('ADD TOKEN', `<div class="bm-add">
+        el.innerHTML = panel('ADD TOKEN', `<div class="field-row">
             <select id="mapAddPick" aria-label="Token to add" onchange="app.mapAddPick = this.value">
               ${pcs.length ? `<optgroup label="Players">${pcs.map(c => opt(`pc:${c.sheetId}`, c.handle)).join('')}</optgroup>` : ''}
               ${npcs.length ? `<optgroup label="NPCs">${npcs.map(n => opt(`npc:${n.id}`, String(n.data.name || '').trim() || 'Unnamed NPC')).join('')}</optgroup>` : ''}
@@ -1451,7 +1451,7 @@
     function npcHpInfo(d) {
       const max = numOr(d.hpMax, 0);
       const hp = Math.max(0, Math.min(max || Infinity, numOr(d.hp, max)));
-      return { max, hp, pct: max > 0 ? Math.round(hp / max * 100) : 0, state: max <= 0 ? '' : hp <= 0 ? 'is-out' : hp < Math.ceil(max / 2) ? 'is-hurt' : '' };
+      return { max, hp };
     }
     // Role: one of the ten roles or Other (same list as sheet contacts; stored as "occupation"). NPCs made
     // before the field existed get one from their Title text (stored as "role") until the GM picks one.
@@ -1483,7 +1483,7 @@
               ${sub ? `<div class="npc-sub">${sub}</div>` : ''}
               ${h.max > 0 ? `<div class="npc-hp" onclick="event.stopPropagation()">
                 <button type="button" class="step-btn" onclick="npcHp('${id}', -1)" aria-label="HP down">−</button>
-                <div class="hp-bar ${h.state}"><i style="width:${h.pct}%"></i><span>${h.hp}/${h.max}</span></div>
+                ${hpBarHtml(h.hp, h.max, `${h.hp}/${h.max}`)}
                 <button type="button" class="step-btn is-plus" onclick="npcHp('${id}', 1)" aria-label="HP up">+</button>
               </div>` : ''}
               ${tplOf(n) ? `<div class="npc-chips"><span class="tag">${escapeHtml(tplName(tplOf(n)))}</span></div>` : ''}
@@ -1569,27 +1569,23 @@
     function npcLinksFieldHtml(npc) {
       const links = npcContactLinks(npc);
       if (!links.length) return '';
-      return `<div class="f-field f-wide"><span class="f-label">In players' contacts</span>
-        <div class="link-list">${links.map(l => {
+      return boxHtml("In players' contacts", `<ul class="lines">${links.map(l => {
           const idx = app.characters.findIndex(ch => ch.sheetId === l.sheetId);
           const canView = idx >= 0 && app.characters[idx].shareToken;
           const note = String(l.contact.notes || '').trim();
-          return `<div class="link-row">
-            <span class="tag">${escapeHtml(l.handle)}</span>
-            <span class="link-text">${escapeHtml(String(l.contact.name || '').trim() || 'Unnamed')} · ${escapeHtml(contactKindText(l.contact))}${note ? `<small>${escapeHtml(note)}</small>` : ''}</span>
-            ${canView ? `<button type="button" class="btn btn-grey f-open" onclick="openViewer(${idx})">VIEW SHEET</button>` : ''}
-          </div>`;
-        }).join('')}</div></div>`;
+          return `<li class="line">
+            <div class="line-name">${escapeHtml(l.handle)} <span class="line-sub">· ${escapeHtml(String(l.contact.name || '').trim() || 'Unnamed')} · ${escapeHtml(contactKindText(l.contact))}</span>${note ? `<div class="line-note">${escapeHtml(note)}</div>` : ''}</div>
+            ${canView ? `<button type="button" class="btn btn-grey" onclick="openViewer(${idx})">VIEW SHEET</button>` : ''}
+          </li>`;
+        }).join('')}</ul>`);
     }
     function openContactPicker() {
       document.getElementById('contactPicker').classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
       renderContactPicker();
       loadPlayerContacts(true);
     }
     function closeContactPicker() {
       document.getElementById('contactPicker').classList.add('hidden');
-      if (!app.editingId) document.body.style.overflow = '';
     }
     function renderContactPicker() {
       const body = document.getElementById('contactPickerBody');
@@ -1600,18 +1596,16 @@
       if (!players.length) { body.innerHTML = '<p class="note">No characters in this campaign yet.</p>'; return; }
       body.innerHTML = players.map(p => {
         const list = (p.contacts || []).filter(ct => String(ct.name || '').trim() || String(ct.notes || '').trim());
-        return `<section class="sub-box">
-            <div class="sub-box-bar">${escapeHtml(p.handle)}<b>${list.length}</b></div>
-            ${list.length ? `<ul class="pick-list">${list.map(ct => {
-              const npc = contactLinkedNpc(p, ct);
-              const note = String(ct.notes || '').trim();
-              return `<li class="pick-row">
-                <span class="pick-main"><b>${escapeHtml(String(ct.name || '').trim() || 'Unnamed')}</b><span class="tag">${escapeHtml(contactKindText(ct))}</span>${note ? `<small>${escapeHtml(note)}</small>` : ''}</span>
-                ${npc ? `<button type="button" class="btn btn-grey f-open" onclick="closeContactPicker(); openItem('${escapeHtml(npc.id)}')">&#10003; NPC</button>`
-                      : `<button type="button" class="btn btn-black f-open" onclick="addNpcFromContact('${escapeHtml(p.sheetId)}', '${escapeHtml(ct.id)}')">+ ADD</button>`}
-              </li>`;
-            }).join('')}</ul>` : '<p class="panel-body note">No contacts.</p>'}
-          </section>`;
+        const rows = list.map(ct => {
+          const npc = contactLinkedNpc(p, ct);
+          const note = String(ct.notes || '').trim();
+          return `<li class="line">
+              <div class="line-name">${escapeHtml(String(ct.name || '').trim() || 'Unnamed')} <span class="tag">${escapeHtml(contactKindText(ct))}</span>${note ? `<div class="line-note">${escapeHtml(note)}</div>` : ''}</div>
+              ${npc ? `<button type="button" class="btn btn-grey" onclick="closeContactPicker(); openItem('${escapeHtml(npc.id)}')">&#10003; NPC</button>`
+                    : `<button type="button" class="btn btn-black" onclick="addNpcFromContact('${escapeHtml(p.sheetId)}', '${escapeHtml(ct.id)}')">+ ADD</button>`}
+            </li>`;
+        }).join('');
+        return boxHtml(escapeHtml(p.handle), rows ? `<ul class="lines">${rows}</ul>` : '<p class="note">No contacts.</p>', String(list.length));
       }).join('');
     }
     const CONTACT_ATTITUDE = { Enemy: 'hostile', Friend: 'friendly', Lover: 'friendly', Family: 'friendly' };
@@ -1818,26 +1812,26 @@
       document.getElementById('giveTitle').textContent = `GIVE · ${libName(x).toUpperCase()}`;
       const npcs = npcItems().slice().sort((a, b) => String(a.data.name || '').localeCompare(String(b.data.name || '')));
       const on = libHolders(x.id);
-      const head = text => `<div class="text-[11px] font-black uppercase tracking-[.08em] text-netred-muted">${text}</div>`;
-      const row = (label, btn) => `<div class="flex items-center justify-between gap-2 py-1 border-0 border-b border-solid border-gray-300"><span class="text-[12px] font-black uppercase">${label}</span>${btn}</div>`;
+      const row = (label, btn) => `<div class="line"><span class="line-name">${label}</span>${btn}</div>`;
       const charName = id => (app.characters.find(ch => ch.sheetId === id) || {}).handle || 'A character';
       const offers = (app.offers || []).filter(o => o.lib === x.id && app.characters.some(ch => ch.sheetId === o.sheetId));
       const free = app.characters.filter(ch => !offers.some(o => o.sheetId === ch.sheetId && o.status === 'waiting'));
-      body.innerHTML = `
-        ${head('To an NPC (follows the library)')}
-        ${npcs.length ? `<div class="flex gap-1.5"><div class="flex-1 min-w-0"><select id="giveNpc" class="field-input" aria-label="NPC">${npcs.map(n => `<option value="${escapeHtml(n.id)}">${escapeHtml(String(n.data.name || '').trim() || 'Unnamed NPC')}</option>`).join('')}</select></div>
-          <button type="button" class="btn btn-red" onclick="giveToNpc(document.getElementById('giveNpc').value)">GIVE</button></div>` : '<p class="note">No NPCs yet.</p>'}
-        <div class="pt-2">${head('To a player (a copy on their sheet)')}</div>
-        ${app.offersError ? `<p class="msg">${escapeHtml(app.offersError)}</p>` : app.offers === undefined ? '<p class="note">Loading…</p>'
-          : free.length ? `<div class="flex gap-1.5"><div class="flex-1 min-w-0"><select id="givePc" class="field-input" aria-label="Character">${free.map(ch => `<option value="${escapeHtml(ch.sheetId)}">${escapeHtml(ch.handle)}</option>`).join('')}</select></div>
-          <button type="button" class="btn btn-red" onclick="giveToPlayer(document.getElementById('givePc').value)">GIVE</button></div>`
-          : `<p class="note">${app.characters.length ? 'Offered to every character.' : 'No characters in the campaign yet.'}</p>`}
-        ${on.length ? `<div class="pt-2">${head('Carried by')}${on.map(n => row(escapeHtml(String(n.data.name || '').trim() || 'Unnamed NPC'),
-          n.data.weapons.some((w, i) => w && w.lib === x.id && i >= tplWeaponCount(n))
-            ? `<button type="button" class="btn-remove-x" onclick="takeFromNpc('${escapeHtml(n.id)}')" aria-label="Take it off ${escapeHtml(String(n.data.name || '').trim() || 'the NPC')}">×</button>`
-            : `<span class="tag">Template</span>`)).join('')}</div>` : ''}
-        ${offers.length ? `<div class="pt-2">${head('Players')}${offers.map(o => row(`${escapeHtml(charName(o.sheetId))} <em class="not-italic font-bold text-netred-muted">· ${o.status === 'accepted' ? 'accepted' : 'waiting'}</em>`,
-          o.status === 'waiting' ? `<button type="button" class="btn btn-grey" onclick="takeBackOffer('${escapeHtml(o.id)}')" aria-label="Take back the offer to ${escapeHtml(charName(o.sheetId))}">TAKE BACK</button>` : '')).join('')}</div>` : ''}`;
+      const pick = (id, label, list, give) => `<div class="field-row"><select id="${id}" class="input" aria-label="${label}">${list.map(([v, t]) => `<option value="${escapeHtml(v)}">${escapeHtml(t)}</option>`).join('')}</select>
+          <button type="button" class="btn btn-red" onclick="${give}(document.getElementById('${id}').value)">GIVE</button></div>`;
+      const npcName = n => String(n.data.name || '').trim() || 'Unnamed NPC';
+      const carried = on.map(n => row(escapeHtml(npcName(n)), n.data.weapons.some((w, i) => w && w.lib === x.id && i >= tplWeaponCount(n))
+        ? `<button type="button" class="btn-remove-x" onclick="takeFromNpc('${escapeHtml(n.id)}')" aria-label="Take it off ${escapeHtml(npcName(n))}">×</button>`
+        : '<span class="tag">Template</span>')).join('');
+      const offered = offers.map(o => row(`${escapeHtml(charName(o.sheetId))} <span class="line-sub">· ${o.status === 'accepted' ? 'accepted' : 'waiting'}</span>`,
+        o.status === 'waiting' ? `<button type="button" class="btn btn-grey" onclick="takeBackOffer('${escapeHtml(o.id)}')" aria-label="Take back the offer to ${escapeHtml(charName(o.sheetId))}">TAKE BACK</button>` : '')).join('');
+      const toPlayer = app.offersError ? `<p class="msg">${escapeHtml(app.offersError)}</p>`
+        : app.offers === undefined ? '<p class="note">Loading…</p>'
+        : free.length ? pick('givePc', 'Character', free.map(ch => [ch.sheetId, ch.handle]), 'giveToPlayer')
+        : `<p class="note">${app.characters.length ? 'Offered to every character.' : 'No characters in the campaign yet.'}</p>`;
+      const lines = rows => rows ? `<div class="lines">${rows}</div>` : '';
+      body.innerHTML = boxHtml('To an NPC', (npcs.length ? pick('giveNpc', 'NPC', npcs.map(n => [n.id, npcName(n)]), 'giveToNpc') : '<p class="note">No NPCs yet.</p>'))
+        + boxHtml('To a player', toPlayer + lines(offered))
+        + readBox('Carried by', lines(carried));
       enhanceAllSelects(body);
     }
     function npcLink(npc, lib) {
@@ -1880,16 +1874,16 @@
         const mx = x ? Math.max(0, Number(x.w.magMax) || 0) : 0;
         const name = w.lib ? (x ? libName(x) : (app.coreWeapons ? 'Weapon not in the Library' : 'Loading…')) : (String(w.name || '').trim() || 'Weapon');
         const bits = [x ? x.w.dmg : w.damage, x ? (x.core ? 'core' : 'library') : w.takenFrom ? `taken from ${w.takenFrom}` : ''].filter(Boolean);
-        const mag = !template && x && mx > 0 ? `<span class="flex items-center gap-1 shrink-0"><input class="field-input w-14 text-center" type="number" inputmode="numeric" min="0" max="${mx}" data-f="weapons.${i}.magCurr" data-num="1" value="${escapeHtml(w.magCurr ?? mx)}" aria-label="${escapeHtml(name)} rounds loaded" /><span class="text-[11px] font-black text-netred-muted">/${mx}</span></span>` : '';
-        return `<div class="flex items-center justify-between gap-2 py-1 border-0 border-b border-solid border-gray-300">
-            <span class="flex-1 min-w-0 text-[12px] font-black uppercase">${escapeHtml(name)}${bits.length ? ` <em class="not-italic font-bold text-netred-muted">· ${escapeHtml(bits.join(' · '))}</em>` : ''}</span>
+        const mag = !template && x && mx > 0 ? `<input class="input num mag-input" type="number" inputmode="numeric" min="0" max="${mx}" data-f="weapons.${i}.magCurr" data-num="1" value="${escapeHtml(w.magCurr ?? mx)}" aria-label="${escapeHtml(name)} rounds loaded" /><span class="line-sub">/${mx}</span>` : '';
+        return `<div class="line">
+            <span class="line-name">${escapeHtml(name)}${bits.length ? ` <span class="line-sub">· ${escapeHtml(bits.join(' · '))}</span>` : ''}</span>
             ${mag}
             ${i < locked ? '' : `<button type="button" class="btn-remove-x" onclick="itemRemoveRow('weapons', ${i})" aria-label="Remove ${escapeHtml(name)}">×</button>`}
           </div>`;
       }).join('');
-      return `${rows}
-        <div class="flex gap-1.5 pt-1.5">
-          <div class="flex-1 min-w-0"><select id="npcLibPick" class="field-input" aria-label="Weapon from the library">${all.length ? all.map(x => `<option value="${escapeHtml(x.id)}">${escapeHtml(libName(x))}${x.core ? ' (core)' : ''}</option>`).join('') : `<option value="">${app.coreWeapons ? 'The library is empty' : 'Loading…'}</option>`}</select></div>
+      return `${rows ? `<div class="lines">${rows}</div>` : ''}
+        <div class="field-row">
+          <select id="npcLibPick" class="input" aria-label="Weapon from the library">${all.length ? all.map(x => `<option value="${escapeHtml(x.id)}">${escapeHtml(libName(x))}${x.core ? ' (core)' : ''}</option>`).join('') : `<option value="">${app.coreWeapons ? 'The library is empty' : 'Loading…'}</option>`}</select>
           <button type="button" class="btn btn-black" onclick="npcAddLib(document.getElementById('npcLibPick').value)" ${all.length ? '' : 'disabled'}>+ ADD</button>
         </div>`;
     }
@@ -1972,7 +1966,7 @@
       const d = hq.data;
       const owned = Array.isArray(d.improvements) ? d.improvements : [];
       const ownedKeys = new Set(owned.map(x => x.key));
-      const archLink = d.archId ? `<a class="btn btn-grey f-open" href="${escapeHtml(withParam(DEFAULT_NET_URL, 'open', d.archId))}" target="_blank" rel="noopener">OPEN NET</a>` : '';
+      const archLink = d.archId ? `<a class="btn btn-grey" href="${escapeHtml(withParam(DEFAULT_NET_URL, 'open', d.archId))}" target="_blank" rel="noopener">OPEN NET</a>` : '';
       const card = (def, level, isOwned) => {
         const max = hqMaxUpgrades(def);
         const canUp = isOwned && level < max;
@@ -2078,13 +2072,13 @@
       const archOpts = [['', archs === null ? 'Loading…' : 'None']].concat((archs || []).map(a => [a.id, a.title || 'LOCATION']));
       if (d.archId && !(archs || []).some(a => a.id === d.archId)) archOpts.push([d.archId, archs === null ? 'Loading…' : 'Architecture not found']);
       return `
-        <div class="f-grid">
-          ${fieldHtml('Name', 'name', d.name, { wrap: 'f-wide' })}
-          ${fieldHtml('Area / district', 'area', d.area, { wrap: 'f-wide' })}
-          <div class="f-field f-wide"><span class="f-label">NET architecture</span>
-            <div class="f-inline">
-              <select class="field-input" data-f="archId" data-redraw="1">${archOpts.map(([v, t]) => `<option value="${escapeHtml(v)}" ${String(d.archId || '') === String(v) ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select>
-              ${d.archId ? `<a class="btn btn-grey f-open" href="${escapeHtml(withParam(DEFAULT_NET_URL, 'open', d.archId))}" target="_blank" rel="noopener">OPEN</a>` : ''}
+        <div class="field-grid">
+          ${fieldHtml('Name', 'name', d.name, { wrap: 'field-wide' })}
+          ${fieldHtml('Area / district', 'area', d.area, { wrap: 'field-wide' })}
+          <div class="field field-wide"><span class="label">NET architecture</span>
+            <div class="field-row">
+              <select class="input" data-f="archId" data-redraw="1">${archOpts.map(([v, t]) => `<option value="${escapeHtml(v)}" ${String(d.archId || '') === String(v) ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select>
+              ${d.archId ? `<a class="btn btn-grey" href="${escapeHtml(withParam(DEFAULT_NET_URL, 'open', d.archId))}" target="_blank" rel="noopener">OPEN</a>` : ''}
             </div>
           </div>
         </div>
@@ -2199,7 +2193,7 @@
       const chips = list => `<div class="npc-chips">${list.map(x => `<span class="tag">${x}</span>`).join('')}</div>`;
       return `
         <div class="f-top">
-          <div class="img-pick"><div class="img-frame is-static">${isPic(d.portrait) ? `<img src="${escapeHtml(d.portrait)}" alt="" />` : `<span>${initials(tplName(t))}</span>`}</div></div>
+          <div class="img-pick"><div class="img-frame">${isPic(d.portrait) ? `<img src="${escapeHtml(d.portrait)}" alt="" />` : `<span>${initials(tplName(t))}</span>`}</div></div>
           <div class="read-head att-neutral">
             <div class="read-name">${escapeHtml(tplName(t))}</div>
             ${chips([tierName(d.tier)].concat(t.builtin ? [escapeHtml(d.source || '')] : ['Campaign']))}
@@ -2207,9 +2201,9 @@
             ${sp.length ? `<div class="read-sp">SP ${sp.join(' · ')}</div>` : ''}
           </div>
         </div>
-        ${stats.length ? boxHtml('Stats', `<div class="stat-grid read-stats">${stats.map(s => `<div class="stat-cell"><span>${s}</span><b>${escapeHtml(st[s])}</b></div>`).join('')}</div>`) : ''}
+        ${stats.length ? boxHtml('Stats', `<div class="stat-grid">${stats.map(s => `<div class="stat-cell"><span>${s}</span><b>${escapeHtml(st[s])}</b></div>`).join('')}</div>`) : ''}
         ${readBox('Skills', skills.length ? chips(skills.map(s => `${escapeHtml(s.name)}${s.value != null ? ` <b>${escapeHtml(s.value)}</b>` : ''}`)) : '')}
-        ${readBox('Weapons', weapons.length ? `<ul class="read-rows">${weapons.map(w => { const x = libFind(w.lib); return `<li><b>${escapeHtml(x ? libName(x) : app.coreWeapons ? 'Weapon not in the Library' : 'Loading…')}</b>${[x && x.w.dmg, w.ammo].filter(Boolean).map(c => `<span class="tag">${escapeHtml(c)}</span>`).join('')}</li>`; }).join('')}</ul>` : '')}
+        ${readBox('Weapons', weapons.length ? `<ul class="lines">${weapons.map(w => { const x = libFind(w.lib); return `<li class="line"><span class="line-name">${escapeHtml(x ? libName(x) : app.coreWeapons ? 'Weapon not in the Library' : 'Loading…')}</span>${[x && x.w.dmg, w.ammo].filter(Boolean).map(c => `<span class="tag">${escapeHtml(c)}</span>`).join('')}</li>`; }).join('')}</ul>` : '')}
         ${readBox('Cyberware', cyber.length ? chips(cyber.map(c => escapeHtml(c.name))) : '')}
         ${readBox('Notes', readText('Gear', d.gear) + readText('Notes', d.notes))}`;
     }
@@ -2219,13 +2213,13 @@
       return `
         <div class="f-top">
           ${imageHtml(d.portrait, false)}
-          <div class="f-grid">
-            ${fieldHtml('Name', 'name', d.name, { wrap: 'f-wide' })}
+          <div class="field-grid">
+            ${fieldHtml('Name', 'name', d.name, { wrap: 'field-wide' })}
             ${selectHtml('Tier', 'tier', d.tier || 'mook', T.TIERS)}
           </div>
         </div>
-        ${boxHtml('Stats', `<div class="stat-grid">${STATS.map(s => `<label class="stat-cell"><span>${s}</span><input class="field-input" type="number" inputmode="numeric" data-f="stats.${s}" data-num="1" value="${escapeHtml(st[s] ?? '')}" /></label>`).join('')}</div>`)}
-        ${boxHtml('Combat', `<div class="f-grid f-grid-tight">
+        ${boxHtml('Stats', `<div class="stat-grid">${STATS.map(s => `<label class="stat-cell"><span>${s}</span><input class="input num" type="number" inputmode="numeric" data-f="stats.${s}" data-num="1" value="${escapeHtml(st[s] ?? '')}" /></label>`).join('')}</div>`)}
+        ${boxHtml('Combat', `<div class="field-grid cols-3 is-tight">
             ${fieldHtml('Max HP', 'hpMax', d.hpMax, { num: true, min: 0 })}
             ${fieldHtml('SP head', 'spHead', d.spHead, { num: true, min: 0 })}
             ${fieldHtml('SP body', 'spBody', d.spBody, { num: true, min: 0 })}
@@ -2239,10 +2233,9 @@
     }
     // one editable skill row; path is the list it lives in (skills, or own.skills on a follower)
     function skillRowHtml(all, s, i, path) {
-      const custom = s.custom === true || (String(s.name || '').trim() && !npcSkillKnown(s.name));
-      return `<div data-skill-row class="grid grid-cols-[minmax(0,1fr)_70px_22px] gap-1.5 mb-1.5 ${custom ? 'items-start' : 'items-center'}">
+      return `<div data-skill-row class="skill-row">
             ${npcSkillPickHtml(all, s, all.indexOf(s), i, path)}
-            <input class="field-input text-center" type="number" inputmode="numeric" data-f="${path}.${i}.value" data-num="1" value="${escapeHtml(s.value ?? '')}" placeholder="Base" aria-label="Skill base" />
+            <input class="input num" type="number" inputmode="numeric" data-f="${path}.${i}.value" data-num="1" value="${escapeHtml(s.value ?? '')}" placeholder="Base" aria-label="Skill base" />
             <button type="button" class="btn-remove-x" onclick="itemRemoveRow('skills', ${i})" aria-label="Remove skill">×</button></div>`;
     }
     // a follower's skills: the template's (the value can change), then its own
@@ -2251,9 +2244,9 @@
       const all = theirs.concat(own);
       return theirs.map(s => {
         const key = String(s.name).toLowerCase(), v = getPath(d.own || {}, `skillVals.${key}`);
-        return `<div class="grid grid-cols-[minmax(0,1fr)_70px_22px] gap-1.5 mb-1.5 items-center">
-            <span class="min-w-0 text-[12px] font-bold">${escapeHtml(s.name)}</span>
-            <input class="field-input text-center" type="number" inputmode="numeric" data-f="own.skillVals.${escapeHtml(key)}" data-num="1" value="${escapeHtml(v ?? s.value ?? '')}" aria-label="${escapeHtml(s.name)} base" />
+        return `<div class="skill-row">
+            <span class="line-name">${escapeHtml(s.name)}</span>
+            <input class="input num" type="number" inputmode="numeric" data-f="own.skillVals.${escapeHtml(key)}" data-num="1" value="${escapeHtml(v ?? s.value ?? '')}" aria-label="${escapeHtml(s.name)} base" />
             ${revertHtml(d, `skillVals.${key}`, s.name)}</div>`;
       }).join('') + own.map((s, i) => skillRowHtml(all, s, i, 'own.skills')).join('');
     }
@@ -2309,7 +2302,6 @@
       }
       app.editingId = null;
       document.getElementById('itemModal').classList.add('hidden');
-      document.body.style.overflow = '';
       updateTabCounts();
       renderTabBody();
     }
@@ -2381,7 +2373,7 @@
       if (row === undefined) { showToast(`Couldn't save ${itemName(it)}: it was changed somewhere else. Reload to see the newer version.`, true); return; }
       if (!row) {
         app.items = app.items.filter(i => i.id !== it.id);
-        if (app.editingId === it.id) { app.editingId = null; document.getElementById('itemModal').classList.add('hidden'); document.body.style.overflow = ''; }
+        if (app.editingId === it.id) { app.editingId = null; document.getElementById('itemModal').classList.add('hidden'); }
         showToast(`${itemName(it)} was deleted somewhere else.`, true);
       } else {
         it.data = row.data && typeof row.data === 'object' ? row.data : {};
@@ -2487,7 +2479,6 @@
       syncItemButtons();
       renderItemBody();
       document.getElementById('itemModal').classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
       document.getElementById('itemBody').scrollTop = 0;
       if (focusName) setTimeout(() => document.querySelector('#itemBody [data-f="name"]')?.focus(), 0);
       loadPickLists();
@@ -2509,14 +2500,14 @@
     }
     function syncItemButtons() {
       const view = app.itemMode === 'view';
-      const show = (id, on) => { const el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; };
+      const show = (id, on) => { const el = document.getElementById(id); if (el) el.hidden = !on; };
       show('itemEditBtn', view); show('itemCloseBtn', view);
       show('itemDeleteBtn', !view); show('itemSaveBtn', !view);
       const it = findItem(app.editingId), share = document.getElementById('itemShareBtn');
       if (share) {
         const can = !!(it && SHARE_KINDS[it.kind]), on = can && it.data.shared === true;
         show('itemShareBtn', can);
-        share.className = 'btn btn-black modal-act';
+        share.className = shareBtnClass(on);
         share.textContent = on ? 'SHARED' : 'SHOW';
         share.setAttribute('aria-pressed', String(on));
         share.title = on ? "Players can see this. Click to hide it." : "Players can't see this. Click to show it.";
@@ -2547,20 +2538,19 @@
       if (app.editingId) saveItem(app.editingId);
       app.editingId = null;
       document.getElementById('itemModal').classList.add('hidden');
-      document.body.style.overflow = '';
       renderTabBody();
     }
     function fieldHtml(label, path, value, opts = {}) {
       const type = opts.type || 'text';
       const attrs = `data-f="${path}" ${opts.num ? 'data-num="1"' : ''} ${opts.min != null ? `min="${opts.min}"` : ''} ${opts.place ? `placeholder="${escapeHtml(opts.place)}"` : ''}`;
       const input = type === 'textarea'
-        ? `<textarea class="field-input" rows="${opts.rows || 3}" ${attrs}>${escapeHtml(value ?? '')}</textarea>`
-        : `<input class="field-input ${opts.cls || ''}" type="${opts.num ? 'number' : 'text'}" ${opts.num ? 'inputmode="numeric"' : ''} value="${escapeHtml(value ?? '')}" ${attrs} />`;
-      return `<label class="f-field ${opts.wrap || ''}"><span class="f-label">${label}</span>${input}</label>`;
+        ? `<textarea class="input" rows="${opts.rows || 3}" ${attrs}>${escapeHtml(value ?? '')}</textarea>`
+        : `<input class="input${opts.num ? ' num' : ''}" type="${opts.num ? 'number' : 'text'}" ${opts.num ? 'inputmode="numeric"' : ''} value="${escapeHtml(value ?? '')}" ${attrs} />`;
+      return `<label class="field ${opts.wrap || ''}"><span class="label">${label}</span>${input}</label>`;
     }
     function selectHtml(label, path, value, options, opts = {}) {
-      return `<label class="f-field ${opts.wrap || ''}"><span class="f-label">${label}</span>
-        <select class="field-input" data-f="${path}" ${opts.redraw ? 'data-redraw="1"' : ''}>
+      return `<label class="field ${opts.wrap || ''}"><span class="label">${label}</span>
+        <select class="input" data-f="${path}" ${opts.redraw ? 'data-redraw="1"' : ''}>
           ${options.map(([v, t]) => `<option value="${escapeHtml(v)}" ${String(value ?? '') === String(v) ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}
         </select></label>`;
     }
@@ -2578,7 +2568,7 @@
     const readBox = (title, inner) => inner ? boxHtml(title, inner) : '';
     function readText(label, text) {
       const t = String(text || '').trim();
-      return t ? `<div class="f-field"><span class="f-label">${label}</span><div class="read-text">${escapeHtml(t)}</div></div>` : '';
+      return t ? `<div class="field"><span class="label">${label}</span><div class="read-text">${escapeHtml(t)}</div></div>` : '';
     }
     function npcViewHtml(n) {
       const d = n.data, id = n.id;
@@ -2595,21 +2585,21 @@
       const sp = [numOr(d.spHead, null) != null ? `Head <b>${numOr(d.spHead, 0)}</b>` : '', numOr(d.spBody, null) != null ? `Body <b>${numOr(d.spBody, 0)}</b>` : ''].filter(Boolean);
       return `
         <div class="f-top">
-          <div class="img-pick"><div class="img-frame is-static">${isPic(d.portrait) ? `<img src="${escapeHtml(d.portrait)}" alt="" />` : `<span>${initials(d.name || '?')}</span>`}</div></div>
+          <div class="img-pick"><div class="img-frame">${isPic(d.portrait) ? `<img src="${escapeHtml(d.portrait)}" alt="" />` : `<span>${initials(d.name || '?')}</span>`}</div></div>
           <div class="read-head att-${escapeHtml(att)}">
             <div class="read-name">${escapeHtml(String(d.name || '').trim() || 'Unnamed NPC')}</div>
             ${sub ? `<div class="npc-sub">${sub}</div>` : ''}
-            <div class="npc-chips">${tplOf(n) ? `<button type="button" class="btn btn-grey chip-btn" onclick="openItem('${escapeHtml(d.tpl)}')">${escapeHtml(tplName(tplOf(n)))}</button>` : ''}<span class="tag chip-att${att === 'hostile' || att === 'unfriendly' ? ' tag-red' : att === 'friendly' || att === 'ally' ? ' tag-green' : ''}">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="tag tag-red">${labelOf(NPC_STATUS, status, '')}</span>` : ''}${occ ? `<span class="tag">${escapeHtml(occ)}</span>` : ''}</div>
-            ${h.max > 0 ? `<div class="read-hp"><div class="hp-bar ${h.state}"><i style="width:${h.pct}%"></i><span>${h.hp}/${h.max} HP</span></div>${sp.length ? `<div class="read-sp">SP ${sp.join(' · ')}</div>` : ''}</div>` : (sp.length ? `<div class="read-sp">SP ${sp.join(' · ')}</div>` : '')}
-            ${d.sheetId ? `<div><a class="btn btn-grey f-open" href="${escapeHtml(withParam(getSheetUrl(), 'open', d.sheetId))}" target="_blank" rel="noopener">OPEN ${escapeHtml(String(sheetName).toUpperCase())}</a></div>` : ''}
+            <div class="npc-chips">${tplOf(n) ? `<button type="button" class="btn btn-grey" onclick="openItem('${escapeHtml(d.tpl)}')">${escapeHtml(tplName(tplOf(n)))}</button>` : ''}<span class="tag${att === 'hostile' || att === 'unfriendly' ? ' tag-red' : att === 'friendly' || att === 'ally' ? ' tag-green' : ''}">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="tag tag-red">${labelOf(NPC_STATUS, status, '')}</span>` : ''}${occ ? `<span class="tag">${escapeHtml(occ)}</span>` : ''}</div>
+            ${h.max > 0 ? `<div class="read-hp">${hpBarHtml(h.hp, h.max, `${h.hp}/${h.max} HP`)}${sp.length ? `<div class="read-sp">SP ${sp.join(' · ')}</div>` : ''}</div>` : (sp.length ? `<div class="read-sp">SP ${sp.join(' · ')}</div>` : '')}
+            ${d.sheetId ? `<div><a class="btn btn-grey" href="${escapeHtml(withParam(getSheetUrl(), 'open', d.sheetId))}" target="_blank" rel="noopener">OPEN ${escapeHtml(String(sheetName).toUpperCase())}</a></div>` : ''}
           </div>
         </div>
-        ${stats.length ? `${boxHtml('Stats', `<div class="stat-grid read-stats">${stats.map(s => `<div class="stat-cell"><span>${s}</span><b>${escapeHtml(st[s])}</b></div>`).join('')}</div>`)}` : ''}
+        ${stats.length ? `${boxHtml('Stats', `<div class="stat-grid">${stats.map(s => `<div class="stat-cell"><span>${s}</span><b>${escapeHtml(st[s])}</b></div>`).join('')}</div>`)}` : ''}
         ${skills.length ? `${boxHtml('Skills', `<div class="npc-chips">${skills.map(s => `<span class="tag">${escapeHtml(s.name)}${s.value != null && s.value !== '' ? ` <b>${escapeHtml(s.value)}</b>` : ''}</span>`).join('')}</div>`)}` : ''}
-        ${weapons.length ? `${boxHtml('Weapons', `<ul class="read-rows">${weapons.map(w => `<li><b>${escapeHtml(w.name)}</b>${[`ATK ${w.modes.length ? w.modes[0].atk : w.atk}`, w.dmg, w.rof ? `ROF ${w.rof}` : '', w.mag ? `MAG ${w.mag.split('/')[1]}` : '', w.loaded ? w.loaded : '', w.modes.length ? `AUTOFIRE ×${w.modes[1].mult}` : ''].filter(Boolean).map(c => `<span class="tag">${escapeHtml(c)}</span>`).join('')}${w.notes ? `<small>${escapeHtml(w.notes)}</small>` : ''}</li>`).join('')}</ul>`)}` : ''}
+        ${weapons.length ? `${boxHtml('Weapons', `<ul class="lines">${weapons.map(w => `<li class="line"><div class="line-name">${escapeHtml(w.name)}${w.notes ? `<div class="line-note">${escapeHtml(w.notes)}</div>` : ''}</div>${[`ATK ${w.modes.length ? w.modes[0].atk : w.atk}`, w.dmg, w.rof ? `ROF ${w.rof}` : '', w.mag ? `MAG ${w.mag.split('/')[1]}` : '', w.loaded ? w.loaded : '', w.modes.length ? `AUTOFIRE ×${w.modes[1].mult}` : ''].filter(Boolean).map(c => `<span class="tag">${escapeHtml(c)}</span>`).join('')}</li>`).join('')}</ul>`)}` : ''}
         ${injuries.length ? `${boxHtml('Critical injuries', `<div class="npc-chips">${injuries.map(x => `<span class="tag">${escapeHtml(injuryName(x))}</span>`).join('')}</div>`)}` : ''}
         ${readBox('Notes', readText('Cyberware &amp; gear', d.gear) + readText('Notes for players', d.publicNotes) + readText('GM notes', d.notes))}
-        ${foundAt.length ? `${boxHtml('Found at', `<div class="npc-chips">${foundAt.map(l => `<button type="button" class="btn btn-grey chip-btn" onclick="openItem('${escapeHtml(l.id)}')">${escapeHtml(String(l.data.name || '').trim() || 'Unnamed location')}</button>`).join('')}</div>`)}` : ''}
+        ${foundAt.length ? `${boxHtml('Found at', `<div class="npc-chips">${foundAt.map(l => `<button type="button" class="btn btn-grey" onclick="openItem('${escapeHtml(l.id)}')">${escapeHtml(String(l.data.name || '').trim() || 'Unnamed location')}</button>`).join('')}</div>`)}` : ''}
         ${npcLinksFieldHtml(n)}`;
     }
     function locViewHtml(l) {
@@ -2618,15 +2608,15 @@
       const here = npcItems().filter(n => ids.includes(n.id));
       const archName = d.archId ? ((app.myArchs || []).find(a => a.id === d.archId)?.title || 'NET architecture') : '';
       return `
-        <div class="f-top f-top-wide">
-          <div class="img-pick is-wide"><div class="img-frame is-static">${isPic(d.image) ? `<img src="${escapeHtml(d.image)}" alt="" />` : '<span>NO IMAGE</span>'}</div></div>
+        <div class="f-top is-wide">
+          <div class="img-pick is-wide"><div class="img-frame">${isPic(d.image) ? `<img src="${escapeHtml(d.image)}" alt="" />` : '<span>NO IMAGE</span>'}</div></div>
           <div class="read-head">
             <div class="read-name">${escapeHtml(String(d.name || '').trim() || 'Unnamed location')}</div>
             ${String(d.area || '').trim() ? `<div class="npc-sub">${escapeHtml(d.area)}</div>` : ''}
-            ${d.archId ? `<div><a class="btn btn-grey f-open" href="${escapeHtml(withParam(DEFAULT_NET_URL, 'open', d.archId))}" target="_blank" rel="noopener">OPEN ${escapeHtml(String(archName).toUpperCase())}</a></div>` : ''}
+            ${d.archId ? `<div><a class="btn btn-grey" href="${escapeHtml(withParam(DEFAULT_NET_URL, 'open', d.archId))}" target="_blank" rel="noopener">OPEN ${escapeHtml(String(archName).toUpperCase())}</a></div>` : ''}
           </div>
         </div>
-        ${here.length ? `${boxHtml('NPCs here', `<div class="npc-chips">${here.map(n => `<button type="button" class="btn btn-grey chip-btn" onclick="openItem('${escapeHtml(n.id)}')">${escapeHtml(String(n.data.name || '').trim() || 'Unnamed NPC')}</button>`).join('')}</div>`)}` : ''}
+        ${here.length ? `${boxHtml('NPCs here', `<div class="npc-chips">${here.map(n => `<button type="button" class="btn btn-grey" onclick="openItem('${escapeHtml(n.id)}')">${escapeHtml(String(n.data.name || '').trim() || 'Unnamed NPC')}</button>`).join('')}</div>`)}` : ''}
         ${readBox('Notes', readText('Description', d.description) + readText('GM notes', d.notes))}`;
     }
     function renderItemBody() {
@@ -2658,12 +2648,12 @@
         const list = cat.filter(k => k.category === c); if (!list.length) return '';
         return `<optgroup label="${escapeHtml(c)}">${list.map(k => `<option value="${escapeHtml(k.name)}" ${!custom && known && known.name === k.name ? 'selected' : ''} ${taken.has(k.name.toLowerCase()) ? 'disabled' : ''}>${escapeHtml(k.name)}</option>`).join('')}</optgroup>`;
       }).join('');
-      const select = `<select class="field-input" aria-label="Skill" onchange="npcSkillPick(${i}, this.value)">
+      const select = `<select class="input" aria-label="Skill" onchange="npcSkillPick(${i}, this.value)">
           ${!custom && !known ? '<option value="" selected disabled>Select skill...</option>' : ''}${groups}
           <option value="${NPC_SKILL_CUSTOM}" ${custom ? 'selected' : ''}>Custom skill</option>
         </select>`;
       return custom
-        ? `<div class="grid gap-1.5 min-w-0">${select}<input class="field-input" type="text" data-f="${path}.${i}.name" value="${escapeHtml(s.name ?? '')}" placeholder="Skill name" aria-label="Custom skill name" /></div>`
+        ? `<div class="field">${select}<input class="input" type="text" data-f="${path}.${i}.name" value="${escapeHtml(s.name ?? '')}" placeholder="Skill name" aria-label="Custom skill name" /></div>`
         : select;
     }
     function npcSkillPick(i, v) {
@@ -2699,53 +2689,51 @@
       return `
         <div class="f-top">
           ${imageHtml(d.portrait, false)}
-          <div class="f-grid">
-            ${fieldHtml('Name', 'name', d.name, { wrap: 'f-wide' })}
-            <div class="f-field f-wide"><span class="f-label">Template</span>
-              <div class="f-inline">
-                <select class="field-input" aria-label="Template" onchange="npcSetTemplate(this.value)">${tplOpts.map(([v, t]) => `<option value="${escapeHtml(v)}" ${(tpl ? tpl.id : '') === v ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select>
-                ${tpl ? `<button type="button" class="btn btn-grey f-open" onclick="npcSetTemplate('')">DETACH</button>` : ''}
+          <div class="field-grid">
+            ${fieldHtml('Name', 'name', d.name, { wrap: 'field-wide' })}
+            <div class="field field-wide"><span class="label">Template</span>
+              <div class="field-row">
+                <select class="input" aria-label="Template" onchange="npcSetTemplate(this.value)">${tplOpts.map(([v, t]) => `<option value="${escapeHtml(v)}" ${(tpl ? tpl.id : '') === v ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select>
+                ${tpl ? `<button type="button" class="btn btn-grey" onclick="npcSetTemplate('')">DETACH</button>` : ''}
               </div>
             </div>
             ${selectHtml('Role', 'occupation', npcOccupation(d), [['', '—']].concat(NPC_OCCS.map(o => [o, o])))}
             ${fieldHtml('Title', 'role', d.role)}
-            ${fieldHtml('Faction', 'faction', d.faction, { wrap: 'f-wide' })}
+            ${fieldHtml('Faction', 'faction', d.faction, { wrap: 'field-wide' })}
             ${selectHtml('Status', 'status', d.status || 'active', NPC_STATUS, { redraw: true })}
             ${selectHtml('Attitude', 'attitude', d.attitude || 'neutral', ATTITUDES)}
-            <div class="f-field f-wide"><span class="f-label">Character sheet</span>
-              <div class="f-inline">
-                <select class="field-input" data-f="sheetId" data-redraw="1">${sheetOpts.map(([v, t]) => `<option value="${escapeHtml(v)}" ${String(d.sheetId || '') === String(v) ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select>
-                ${d.sheetId ? `<a class="btn btn-grey f-open" href="${escapeHtml(withParam(getSheetUrl(), 'open', d.sheetId))}" target="_blank" rel="noopener">OPEN</a>` : ''}
+            <div class="field field-wide"><span class="label">Character sheet</span>
+              <div class="field-row">
+                <select class="input" data-f="sheetId" data-redraw="1">${sheetOpts.map(([v, t]) => `<option value="${escapeHtml(v)}" ${String(d.sheetId || '') === String(v) ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select>
+                ${d.sheetId ? `<a class="btn btn-grey" href="${escapeHtml(withParam(getSheetUrl(), 'open', d.sheetId))}" target="_blank" rel="noopener">OPEN</a>` : ''}
               </div>
             </div>
-            ${npcLinksFieldHtml(findItem(app.editingId))}
           </div>
         </div>
-        ${boxHtml('Stats', `<div class="stat-grid">${STATS.map(s => `<label class="stat-cell relative"><span>${s}</span><input class="field-input" type="number" inputmode="numeric" data-f="stats.${s}" data-num="1" value="${escapeHtml(st[s] ?? '')}" />${tpl ? `<span class="absolute top-0.5 right-0.5 leading-none">${back(`stats.${s}`, s)}</span>` : ''}</label>`).join('')}</div>`)}
+        ${npcLinksFieldHtml(findItem(app.editingId))}
+        ${boxHtml('Stats', `<div class="stat-grid">${STATS.map(s => `<label class="stat-cell"><span>${s}</span><input class="input num" type="number" inputmode="numeric" data-f="stats.${s}" data-num="1" value="${escapeHtml(st[s] ?? '')}" />${tpl ? `${back(`stats.${s}`, s)}` : ''}</label>`).join('')}</div>`)}
         ${boxHtml('Combat', `
-          <div class="f-grid f-grid-tight">
-            <div class="f-field"><span class="f-label">HP</span>
-              <div class="f-inline">
-                <input class="field-input text-center" type="number" inputmode="numeric" min="0" data-f="hp" data-num="1" value="${escapeHtml(d.hp ?? '')}" placeholder="${h.max || ''}" aria-label="Current HP" />
-                <span class="f-of">/</span>
-                <input class="field-input text-center" type="number" inputmode="numeric" min="0" data-f="hpMax" data-num="1" value="${escapeHtml(d.hpMax ?? '')}" aria-label="Max HP" />
-                <button type="button" class="btn btn-grey f-open" onclick="npcAutoHp()" title="10 + 5 × (BODY + WILL) ÷ 2, rounded up">AUTO</button>
+          <div class="field-grid cols-4">
+            <div class="field span-2"><span class="label">HP</span>
+              <div class="field-row">
+                <input class="input num" type="number" inputmode="numeric" min="0" data-f="hp" data-num="1" value="${escapeHtml(d.hp ?? '')}" placeholder="${h.max || ''}" aria-label="Current HP" />
+                <b>/</b>
+                <input class="input num" type="number" inputmode="numeric" min="0" data-f="hpMax" data-num="1" value="${escapeHtml(d.hpMax ?? '')}" aria-label="Max HP" />
+                <button type="button" class="btn btn-grey" onclick="npcAutoHp()" title="10 + 5 × (BODY + WILL) ÷ 2, rounded up">AUTO</button>
                 ${back('hpMax', 'max HP')}
               </div>
             </div>
-            ${['spHead', 'spBody'].map(k => `<div class="f-field"><span class="f-label">${k === 'spHead' ? 'SP head' : 'SP body'}</span>
-              <div class="f-inline"><input class="field-input" type="number" inputmode="numeric" min="0" data-f="${k}" data-num="1" value="${escapeHtml(d[k] ?? '')}" aria-label="${k === 'spHead' ? 'SP head' : 'SP body'}" />${back(k, 'SP')}</div></div>`).join('')}
+            ${['spHead', 'spBody'].map(k => `<div class="field"><span class="label">${k === 'spHead' ? 'SP head' : 'SP body'}</span>
+              <div class="field-row"><input class="input num" type="number" inputmode="numeric" min="0" data-f="${k}" data-num="1" value="${escapeHtml(d[k] ?? '')}" aria-label="${k === 'spHead' ? 'SP head' : 'SP body'}" />${back(k, 'SP')}</div></div>`).join('')}
           </div>
-          ${h.max > 0 ? `<div class="f-readout">Seriously wounded below <b>${Math.ceil(h.max / 2)}</b> · Death save: under BODY <b>${numOr(st.BODY, 0)}</b>${npcDeathSavePenalty(d) ? `, penalty <b>+${npcDeathSavePenalty(d)}</b>` : ''}</div>` : ''}`)}
+          ${h.max > 0 ? `<div class="note">Seriously wounded below <b>${Math.ceil(h.max / 2)}</b> · Death save: under BODY <b>${numOr(st.BODY, 0)}</b>${npcDeathSavePenalty(d) ? `, penalty <b>+${npcDeathSavePenalty(d)}</b>` : ''}</div>` : ''}`)}
         ${boxHtml('Skills', `
           ${tpl ? followSkillsHtml(d, tpl) : skills.map((x, i) => skillRowHtml(skills, x, i, 'skills')).join('')}
           <button type="button" class="btn btn-black" onclick="itemAddRow('skills')">+ SKILL</button>`)}
         ${boxHtml('Weapons', npcWeaponsHtml(weapons, tpl ? tplWeaponCount(findItem(app.editingId)) : 0))}
-        ${boxHtml('Critical injuries', `
-          ${(Array.isArray(d.injuries) ? d.injuries : []).map((x, i) => `<div class="f-row flex items-center gap-2">
-            <span class="flex-1 min-w-0 text-[12px] font-bold">${escapeHtml(injuryName(x))}</span>
-            <button type="button" class="btn-remove-x" onclick="itemRemoveRow('injuries', ${i})" aria-label="Remove ${escapeHtml(injuryName(x))}">×</button></div>`).join('')}
-          <select class="field-input" aria-label="Add a critical injury" onchange="npcAddInjury(this.value)">
+        ${boxHtml('Critical injuries', `<div class="lines">${(Array.isArray(d.injuries) ? d.injuries : []).map((x, i) => `<div class="line"><span class="line-name">${escapeHtml(injuryName(x))}</span>
+            <button type="button" class="btn-remove-x" onclick="itemRemoveRow('injuries', ${i})" aria-label="Remove ${escapeHtml(injuryName(x))}">×</button></div>`).join('')}</div>
+          <select class="input" aria-label="Add a critical injury" onchange="npcAddInjury(this.value)">
             <option value="">+ INJURY</option>
             ${CRIT_INJURIES.filter(c => !(Array.isArray(d.injuries) ? d.injuries : []).some(x => x && x.injuryId === c[0])).map(c => `<option value="${c[0]}">${escapeHtml(c[1])} (${c[2]})</option>`).join('')}
           </select>`)}
@@ -2756,7 +2744,7 @@
             : fieldHtml('Cyberware &amp; gear', 'gear', d.gear, { type: 'textarea', rows: 2 })}
           ${fieldHtml('Notes for players', 'publicNotes', d.publicNotes, { type: 'textarea', rows: 3 })}
           ${fieldHtml('GM notes', 'notes', d.notes, { type: 'textarea', rows: 4 })}`)}
-        ${foundAt.length ? boxHtml('Found at', `<div class="npc-chips">${foundAt.map(l => `<button type="button" class="btn btn-grey chip-btn" onclick="openItem('${escapeHtml(l.id)}')">${escapeHtml(String(l.data.name || '').trim() || 'Unnamed location')}</button>`).join('')}</div>`) : ''}`;
+        ${foundAt.length ? boxHtml('Found at', `<div class="npc-chips">${foundAt.map(l => `<button type="button" class="btn btn-grey" onclick="openItem('${escapeHtml(l.id)}')">${escapeHtml(String(l.data.name || '').trim() || 'Unnamed location')}</button>`).join('')}</div>`) : ''}`;
     }
     // ---- NPC cyberware and street drugs (catalog.js, as on the character sheet): names, and what changes their rolls ----
     const CW_CATEGORY_NAMES = { neural: 'Neuralware', cyberaudio: 'Cyberaudio', eye: 'Cybereyes', arm: 'Cyberarms', hand: 'Cyberhands', leg: 'Cyberlegs',
@@ -2767,23 +2755,21 @@
     }).join('');
     function npcCyberwareHtml(d, tpl) {
       const list = tpl ? (d.own && d.own.cyberware) || [] : Array.isArray(d.cyberware) ? d.cyberware : [];
-      const row = (c, x) => `<div class="f-row flex items-center gap-2">
-            <span class="flex-1 min-w-0 text-[12px] font-bold">${escapeHtml(c && c.name || '')}</span>${x}</div>`;
-      return `${tpl ? (tpl.data.cyberware || []).map(c => row(c, '')).join('') : ''}
-          ${list.map((c, i) => row(c, `<button type="button" class="btn-remove-x" onclick="npcRemoveMod('cyberware', ${i})" aria-label="Remove ${escapeHtml(c && c.name || 'cyberware')}">×</button>`)).join('')}
-          <select class="field-input" aria-label="Add cyberware" onchange="npcAddCyberware(this.value)"><option value="">+ CYBERWARE</option>${npcCwOptions()}</select>`;
+      const row = (c, x) => `<div class="line"><span class="line-name">${escapeHtml(c && c.name || '')}</span>${x}</div>`;
+      return `<div class="lines">${tpl ? (tpl.data.cyberware || []).map(c => row(c, '')).join('') : ''}
+          ${list.map((c, i) => row(c, `<button type="button" class="btn-remove-x" onclick="npcRemoveMod('cyberware', ${i})" aria-label="Remove ${escapeHtml(c && c.name || 'cyberware')}">×</button>`)).join('')}</div>
+          <select class="input" aria-label="Add cyberware" onchange="npcAddCyberware(this.value)"><option value="">+ CYBERWARE</option>${npcCwOptions()}</select>`;
     }
     function npcDrugsHtml(d) {
       const list = Array.isArray(d.drugs) ? d.drugs : [];
-      return `${list.map((e, i) => {
+      return `<div class="lines">${list.map((e, i) => {
           const def = DRUG_CATALOG.find(x => x.id === e.id);
-          return `<div class="f-row flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span class="flex-1 min-w-0 text-[12px] font-bold" title="${escapeHtml(def ? def.primarySummary : '')}">${escapeHtml(def ? def.name : e.id)}</span>
-            <label class="bm-check"><input type="checkbox" data-f="drugs.${i}.on" data-redraw="1" ${e.on === true ? 'checked' : ''} /> High</label>
-            <label class="bm-check"><input type="checkbox" data-f="drugs.${i}.addicted" data-redraw="1" ${e.addicted === true ? 'checked' : ''} /> Addicted</label>
+          return `<div class="line"><span class="line-name" title="${escapeHtml(def ? def.primarySummary : '')}">${escapeHtml(def ? def.name : e.id)}</span>
+            <label class="check"><input type="checkbox" data-f="drugs.${i}.on" data-redraw="1" ${e.on === true ? 'checked' : ''} /> High</label>
+            <label class="check"><input type="checkbox" data-f="drugs.${i}.addicted" data-redraw="1" ${e.addicted === true ? 'checked' : ''} /> Addicted</label>
             <button type="button" class="btn-remove-x" onclick="npcRemoveMod('drugs', ${i})" aria-label="Remove ${escapeHtml(def ? def.name : 'drug')}">×</button></div>`;
-        }).join('')}
-          <select class="field-input" aria-label="Add a street drug" onchange="npcAddDrug(this.value)"><option value="">+ DRUG</option>
+        }).join('')}</div>
+          <select class="input" aria-label="Add a street drug" onchange="npcAddDrug(this.value)"><option value="">+ DRUG</option>
             ${DRUG_CATALOG.filter(x => !list.some(e => e.id === x.id)).map(x => `<option value="${escapeHtml(x.id)}">${escapeHtml(x.name)}</option>`).join('')}</select>`;
     }
     // what the NPC's drugs and cyberware do to its rolls; the server reads it (skill bonuses by skill name, REF,
@@ -2862,21 +2848,21 @@
       const ids = Array.isArray(d.npcIds) ? d.npcIds : [];
       const npcs = npcItems();
       return `
-        <div class="f-top f-top-wide">
+        <div class="f-top is-wide">
           ${imageHtml(d.image, true)}
-          <div class="f-grid">
-            ${fieldHtml('Name', 'name', d.name, { wrap: 'f-wide' })}
-            ${fieldHtml('Area / district', 'area', d.area, { wrap: 'f-wide' })}
-            <div class="f-field f-wide"><span class="f-label">NET architecture</span>
-              <div class="f-inline">
-                <select class="field-input" data-f="archId" data-redraw="1">${archOpts.map(([v, t]) => `<option value="${escapeHtml(v)}" ${String(d.archId || '') === String(v) ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select>
-                ${d.archId ? `<a class="btn btn-grey f-open" href="${escapeHtml(withParam(DEFAULT_NET_URL, 'open', d.archId))}" target="_blank" rel="noopener">OPEN</a>` : ''}
+          <div class="field-grid">
+            ${fieldHtml('Name', 'name', d.name, { wrap: 'field-wide' })}
+            ${fieldHtml('Area / district', 'area', d.area, { wrap: 'field-wide' })}
+            <div class="field field-wide"><span class="label">NET architecture</span>
+              <div class="field-row">
+                <select class="input" data-f="archId" data-redraw="1">${archOpts.map(([v, t]) => `<option value="${escapeHtml(v)}" ${String(d.archId || '') === String(v) ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select>
+                ${d.archId ? `<a class="btn btn-grey" href="${escapeHtml(withParam(DEFAULT_NET_URL, 'open', d.archId))}" target="_blank" rel="noopener">OPEN</a>` : ''}
               </div>
             </div>
           </div>
         </div>
         ${boxHtml('NPCs here', npcs.length
-          ? `<div class="npc-chips">${npcs.map(n => `<label class="pick ${ids.includes(n.id) ? 'is-on' : ''}"><input type="checkbox" ${ids.includes(n.id) ? 'checked' : ''} onchange="locToggleNpc('${escapeHtml(n.id)}', this.checked)" />${escapeHtml(String(n.data.name || '').trim() || 'Unnamed NPC')}</label>`).join('')}</div>`
+          ? `<div class="npc-chips">${npcs.map(n => `<button type="button" class="btn ${ids.includes(n.id) ? 'btn-red' : 'btn-grey'}" aria-pressed="${ids.includes(n.id)}" onclick="locToggleNpc('${escapeHtml(n.id)}', ${!ids.includes(n.id)})">${escapeHtml(String(n.data.name || '').trim() || 'Unnamed NPC')}</button>`).join('')}</div>`
           : '<p class="note">No NPCs in this campaign yet.</p>', ids.filter(x => npcs.some(n => n.id === x)).length || '')}
         ${boxHtml('Notes', `
           ${fieldHtml('Description', 'description', d.description, { type: 'textarea', rows: 4 })}
@@ -2888,23 +2874,23 @@
       const p = d.payout || {};
       const status = d.status || 'open';
       return `
-        <div class="f-grid">
-          ${fieldHtml('Name', 'name', d.name, { wrap: 'f-wide' })}
+        <div class="field-grid">
+          ${fieldHtml('Name', 'name', d.name, { wrap: 'field-wide' })}
           ${fieldHtml('Client / fixer', 'client', d.client)}
           ${selectHtml('Location', 'locationId', d.locationId || '', locOpts)}
           ${selectHtml('Status', 'status', status, GIG_STATUS, { redraw: true })}
-          <div class="f-field"><span class="f-label">Date</span>
-            <div class="f-inline">
-              <input class="field-input" type="text" data-f="date" value="${escapeHtml(d.date ?? '')}" placeholder="${escapeHtml(gigToday())}" />
-              ${status === 'completed' || status === 'failed' ? '' : `<button type="button" class="btn btn-red f-open" onclick="gigComplete(app.editingId)">&#10003; COMPLETE</button>`}
+          <div class="field"><span class="label">Date</span>
+            <div class="field-row">
+              <input class="input" type="text" data-f="date" value="${escapeHtml(d.date ?? '')}" placeholder="${escapeHtml(gigToday())}" />
+              ${status === 'completed' || status === 'failed' ? '' : `<button type="button" class="btn btn-red" onclick="gigComplete(app.editingId)">&#10003; COMPLETE</button>`}
             </div>
           </div>
         </div>
         ${boxHtml('Payout (each)', `
-          <div class="f-grid f-grid-pay">
+          <div class="field-grid is-tight">
             ${fieldHtml('Eurobucks', 'payout.eb', p.eb, { num: true, min: 0 })}
             ${fieldHtml('IP', 'payout.ip', p.ip, { num: true, min: 0 })}
-            ${fieldHtml('Other rewards', 'payout.other', p.other, { wrap: 'f-wide' })}
+            ${fieldHtml('Other rewards', 'payout.other', p.other, { wrap: 'field-wide' })}
           </div>`)}
         ${boxHtml('Notes', `
           ${fieldHtml('Brief for players', 'brief', d.brief, { type: 'textarea', rows: 4 })}
@@ -3059,7 +3045,6 @@
       document.getElementById('viewerPrev').disabled = list.length < 2;
       document.getElementById('viewerNext').disabled = list.length < 2;
       document.getElementById('viewer').classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
       if (pos < 0) closeViewer();
     }
     function stepViewer(dir) {
@@ -3072,7 +3057,6 @@
     function closeViewer() {
       document.getElementById('viewer').classList.add('hidden');
       document.getElementById('viewerFrame').removeAttribute('src');
-      document.body.style.overflow = '';
       app.viewerIndex = -1;
     }
     document.addEventListener('keydown', e => {
@@ -3098,7 +3082,7 @@
     // ---------------------------------------------------------------------
     function syncPlayersRoll() {
       const c = selectedCampaign(), box = document.getElementById('settingsCampaign'), btn = document.getElementById('playersRollToggle');
-      box.classList.toggle('hidden', !c);
+      box.hidden = !c;
       if (!c) return;
       const on = c.players_roll !== false;
       document.getElementById('settingsCampaignName').textContent = c.name;
@@ -3122,11 +3106,11 @@
       const s = c.tarotState || { on: true, left: 22, of: 22 };
       btn.textContent = s.on ? 'ON' : 'OFF'; btn.setAttribute('aria-pressed', String(!!s.on));
       btn.classList.toggle('btn-red', !!s.on); btn.classList.toggle('btn-grey', !s.on);
-      document.getElementById('tarotDeck').textContent = `Deck · ${s.left} of ${s.of} left`;
+      document.getElementById('tarotDeck').textContent = `· ${s.left} of ${s.of} left`;
       // the cards that have come up, in the order they were drawn
       const drawn = Array.isArray(s.drawn) ? s.drawn : [];
-      document.getElementById('tarotDrawnBox').classList.toggle('hidden', !drawn.length);
-      document.getElementById('tarotDrawn').innerHTML = drawn.map(d => `<li class="inline-flex items-center gap-1.5 px-1.5 py-[3px] border-[1.5px] border-solid border-netred-border text-[11px] font-black uppercase"><span class="text-netred-crimson">${escapeHtml(d.num)}</span>${escapeHtml(d.name)}</li>`).join('');
+      document.getElementById('tarotDrawnBox').hidden = !drawn.length;
+      document.getElementById('tarotDrawn').innerHTML = drawn.map(d => `<span class="tag">${escapeHtml(d.num)} ${escapeHtml(d.name)}</span>`).join('');
     }
     async function loadTarot() {
       const c = selectedCampaign(); if (!c || app.cached) return;

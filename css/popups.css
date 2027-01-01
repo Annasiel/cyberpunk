@@ -22,9 +22,17 @@
   max-height: calc(100dvh - 32px);
   box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.6);
 }
-.modal-box.signin { max-width: 420px; }
+.modal.hidden, .modal .hidden { display: none; }
+.modal-box.signin, .modal-box.is-narrow { max-width: 450px; }
+.modal-box.is-mid { max-width: 680px; }
 .modal-box.is-wide { max-width: 860px; }
-.modal-body { display: flex; flex: 1 1 auto; flex-direction: column; gap: var(--s3); min-height: 0; overflow-y: auto; }
+.modal-box:focus { outline: none; }   /* focused when it opens, for the keyboard */
+.modal-content { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; margin: 0; }   /* a form around the body and foot */
+.modal-body { display: flex; flex: 1 1 auto; flex-direction: column; gap: var(--s3); min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.modal-body > * { flex: none; }
+.modal-foot { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; gap: var(--s2); padding: var(--s3); border-top: 1px solid var(--divider); }
+/* the page behind doesn't scroll */
+body:has(> .modal:not(.hidden, [hidden]), > .viewer:not(.hidden)) { overflow: hidden; }
 
 @media (max-width: 639px) {
   .modal { align-items: flex-end; padding: var(--s2); }
@@ -32,3 +40,12 @@
   .modal.is-full { padding: 0; }
   .modal.is-full .modal-box { max-width: none; height: 100%; max-height: none; border: 0; box-shadow: none; }
 }
+
+/* "saving" beside a pop-up's title */
+.item-save { color: #ffd2d2; font-size: var(--t-label); }
+.item-save.is-bad { padding: 1px 5px; background: #000; color: #fff; }
+
+/* the status box, bottom right */
+.toast { position: fixed; right: var(--s4); bottom: var(--s4); z-index: 90; padding: 10px var(--s4); background: var(--panel); border: 2px solid var(--red); box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5); color: var(--text); font-size: var(--t-label); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+.toast.hidden { display: none; }
+@media (max-width: 639px) { .toast { bottom: calc(70px + env(safe-area-inset-bottom)); } }   /* above the tab bar */

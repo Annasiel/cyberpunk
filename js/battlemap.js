@@ -8,10 +8,10 @@
 document.body.insertAdjacentHTML('afterbegin', `
 <!-- follows the pointer while aiming: left click fires, right click cancels -->
 <div id="aimTip" class="aim-tip" aria-hidden="true" hidden><span class="aim-tip-row"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="12.5" rx="4.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 0.75 A4.25 4.25 0 0 0 0.75 5 V6 H5 Z" fill="#ff4d52"/><line x1="5" y1="0.75" x2="5" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="0.75" y1="6" x2="9.25" y2="6" stroke="currentColor" stroke-width="1.2"/></svg><span id="aimTipAct">FIRE</span></span><span class="aim-tip-row"><svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="12.5" rx="4.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 0.75 A4.25 4.25 0 0 1 9.25 5 V6 H5 Z" fill="#ff4d52"/><line x1="5" y1="0.75" x2="5" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="0.75" y1="6" x2="9.25" y2="6" stroke="currentColor" stroke-width="1.2"/></svg>CANCEL</span><span id="aimRange" class="aim-tip-range"></span></div>
-<div id="rollCard" class="modal modal-sm hidden" role="dialog" aria-modal="true" aria-label="Roll" onclick="if (event.target === this) closeRollCard()">
-  <div id="rollCardBox" class="modal-box red-box" tabindex="-1">
-    <div class="section-bar"><div class="section-bar-title"><span>ROLL</span></div></div>
-    <div id="rollCardBody" class="modal-body"></div>
+<div id="rollCard" class="modal hidden" role="dialog" aria-modal="true" aria-label="Roll" onclick="if (event.target === this) closeRollCard()">
+  <div id="rollCardBox" class="panel modal-box is-narrow" tabindex="-1">
+    <div class="panel-bar"><span>ROLL</span></div>
+    <div id="rollCardBody" class="panel-body modal-body"></div>
     <div id="rollCardFoot" class="modal-foot"></div>
   </div>
 </div>
@@ -1000,7 +1000,7 @@ const Battlemap = (() => {
     jit: 'bm-fx-jit' };
   function fxSvg(f, P, cell, now) {
     const z = cell / 40, el = now - f.start, out = [];
-    const v = (d, t, extra) => `style="--d:${Math.round(d - el)}ms;--t:${t}ms${extra ? `;${extra}` : ''}"`;
+    const v = (d, t, extra) => `data-fx="--d:${Math.round(d - el)}ms;--t:${t}ms${extra ? `;${extra}` : ''}"`;
     const n = x => x.toFixed(1), A = P.a, T = P.t;
     if (!A || !T) return '';
     const dx = T.x - A.x, dy = T.y - A.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
@@ -1107,6 +1107,9 @@ const Battlemap = (() => {
         return fxSvg(Object.assign({}, f, { zone: (f.zone || []).map(fxAt).filter(Boolean), marked: (f.marked || []).map(fxAt).filter(Boolean) }), { a, t }, cell, now); }).join('');
     }
 
+    // each piece's own start and length
+    const startFx = () => svg.querySelectorAll('[data-fx]').forEach(el => { el.style.cssText = el.dataset.fx; el.removeAttribute('data-fx'); });
+
     const cellAt = e => {
       const r = svg.getBoundingClientRect();
       return { x: Math.floor((e.clientX - r.left) / cell), y: Math.floor((e.clientY - r.top - PAD) / cell) };
@@ -1168,8 +1171,8 @@ const Battlemap = (() => {
         const col = s.color && s.color !== 'black' && COLORS[s.color] ? COLORS[s.color] : 'var(--map-ink)';
         const on = sel && sel.type === 'shape' && sel.id === s.id;
         out.push(`<g data-shape="${esc(s.id)}" class="bm-shape${on ? ' is-sel' : ''}">
-          <rect x="${s.x * cell + 2}" y="${s.y * cell + 2}" width="${Math.max(1, s.w) * cell - 4}" height="${Math.max(1, s.h) * cell - 4}" style="fill:${col};fill-opacity:.07;stroke:${col};stroke-width:2"/>
-          ${String(s.text || '').trim() ? `<text x="${s.x * cell + 7}" y="${s.y * cell + 15}" class="bm-shape-text" style="fill:${col}">${esc(s.text)}</text>` : ''}
+          <rect x="${s.x * cell + 2}" y="${s.y * cell + 2}" width="${Math.max(1, s.w) * cell - 4}" height="${Math.max(1, s.h) * cell - 4}" fill="${col}" fill-opacity=".07" stroke="${col}" stroke-width="2"/>
+          ${String(s.text || '').trim() ? `<text x="${s.x * cell + 7}" y="${s.y * cell + 15}" class="bm-shape-text" fill="${col}">${esc(s.text)}</text>` : ''}
         </g>`);
       });
       data.labels.forEach(l => {
@@ -1267,6 +1270,7 @@ const Battlemap = (() => {
       out.push(`<g class="bm-fx" aria-hidden="true">${fxNow()}</g>`);
       out.push(`<g class="bm-aim">${aimSvg()}</g>`);
       svg.innerHTML = out.join('');
+      startFx();
       svg.dataset.tool = tool;
     }
     // the aim line: shooter to the square under the pointer, stopped where a wall or cover blocks it (an X marks the spot)
@@ -1512,8 +1516,8 @@ const Battlemap = (() => {
       playFx(f) {
         if (fxList.some(x => x.id === f.id)) return;
         fxList.push(Object.assign({ start: Date.now() }, f));
-        const g = svg.querySelector('.bm-fx'); if (g) g.innerHTML = fxNow(); else render();
-        setTimeout(() => { const g2 = svg.querySelector('.bm-fx'); if (g2) g2.innerHTML = fxNow(); }, FX_LEN + 50);
+        const g = svg.querySelector('.bm-fx'); if (g) { g.innerHTML = fxNow(); startFx(); } else render();
+        setTimeout(() => { const g2 = svg.querySelector('.bm-fx'); if (g2) { g2.innerHTML = fxNow(); startFx(); } }, FX_LEN + 50);
       },
       cellSize: () => cell,
       deleteSelected() {
@@ -1944,8 +1948,8 @@ function openRollCard(id) {
   const act = rollCardActions(a) || {};
   rollCardId = id;
   const luckRow = (side, label) => `<div class="roll-luck">
-      <span class="f-label">${label}</span>
-      <input type="number" id="rcLuck_${side}" class="field-input" min="1" max="10" value="1" aria-label="${label}: points">
+      <span class="label">${label}</span>
+      <input type="number" id="rcLuck_${side}" class="input num" min="1" max="10" value="1" aria-label="${label}: points">
       <button type="button" class="btn btn-red" onclick="spendShotLuck('${side}')">SPEND</button>
     </div>`;
   document.getElementById('rollCardBody').innerHTML = `

@@ -9,7 +9,7 @@
 
 /* the GM's map picker */
 .bm-maps { display: flex; padding: var(--s2) 10px 0; }
-.bm-map-select.field-input { width: auto; min-width: 14rem; max-width: 100%; }
+.bm-map-select.input { width: auto; min-width: 14rem; max-width: 100%; }
 .bm-maps .cp-select-wrap { flex: 0 0 auto; width: auto; min-width: 14rem; max-width: 100%; }
 
 /* ---------- ground ---------- */

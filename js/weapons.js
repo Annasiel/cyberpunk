@@ -256,9 +256,8 @@
       draw() {
         const w = this.w, el = modal.el; if (!w) return;
         this.sig = [w.type, w.exotic, w.skillId, w.quality].join('|');
-        const L = window.FormModal.LABEL;
         const opt = (v, label, cur) => `<option value="${escapeHtml(v)}" ${String(cur ?? '') === String(v) ? 'selected' : ''}>${escapeHtml(label)}</option>`;
-        const head = (title, right) => `<div class="flex items-center justify-between flex-wrap gap-1"><span class="text-[11px] font-black uppercase text-netred-crimson">${title}</span>${right}</div>`;
+        const box = (title, right, inner) => `<div class="subpanel-bar"><span>${title}</span>${right}</div><div class="subpanel-body">${inner}</div>`;
         const t = C.weaponType(w.type);
         const list = Array.isArray(w.attachments) ? w.attachments : [];
         const slots = C.attachmentSlots(w.exotic, list);
@@ -266,43 +265,41 @@
         const rows = list.map((x, k) => {
           const a = C.attachment(x.id); if (!a) return '';
           const choice = a.choice === 'range'
-            ? `<div class="w-full sm:w-56"><select onchange="weaponEditor.choose(${k}, this.value)" class="field-input" aria-label="Barrel">${(C.RANGE_MODS[t?.family] || []).map(([name, table]) => opt(table, name, x.choice)).join('')}</select></div>`
+            ? `<select onchange="weaponEditor.choose(${k}, this.value)" class="input" aria-label="Barrel">${(C.RANGE_MODS[t?.family] || []).map(([name, table]) => opt(table, name, x.choice)).join('')}</select>`
             : a.choice === 'cyclic'
-              ? `<div class="w-full sm:w-56"><select onchange="weaponEditor.choose(${k}, this.value)" class="field-input" aria-label="Autofire">${C.CYCLIC_CHOICES.map(([type, n]) => opt(type, `${type} ${n}`, x.choice)).join('')}</select></div>` : '';
-          return `<div class="py-1.5 flex flex-wrap sm:flex-nowrap items-center gap-2">
-              <span class="flex-1 text-[11px] font-black uppercase" title="${escapeHtml(a.effect)}">${escapeHtml(a.name)}${a.slots ? ` <span class="text-netred-muted">\u00b7 ${a.slots} slot${a.slots > 1 ? 's' : ''}</span>` : ''}${a.rules.needsLink && !linked() ? ' <span class="text-netred-crimson">\u00b7 Not connected</span>' : ''}</span>
+              ? `<select onchange="weaponEditor.choose(${k}, this.value)" class="input" aria-label="Autofire">${C.CYCLIC_CHOICES.map(([type, n]) => opt(type, `${type} ${n}`, x.choice)).join('')}</select>` : '';
+          return `<div class="line">
+              <span class="line-name" title="${escapeHtml(a.effect)}">${escapeHtml(a.name)}${a.slots ? ` <span class="line-sub">\u00b7 ${a.slots} slot${a.slots > 1 ? 's' : ''}</span>` : ''}${a.rules.needsLink && !linked() ? ' <span class="tag tag-red">Not connected</span>' : ''}</span>
               ${choice}
               <button type="button" onclick="weaponEditor.removeAttachment(${k})" class="btn-remove-x" aria-label="Remove ${escapeHtml(a.name)}">\u00d7</button>
             </div>`;
         }).join('');
-        el.querySelector('#wAttach').innerHTML = `${head('ATTACHMENTS', `<span class="text-[11px] font-black uppercase text-netred-muted">SLOTS ${slots.used}/${slots.max}</span>`)}
-          ${rows ? `<div class="divide-y divide-gray-300 border-t border-gray-300">${rows}</div>` : ''}
-          ${can.length ? `<div class="pt-1.5 border-t border-gray-300"><select onchange="weaponEditor.addAttachment(this.value)" class="field-input" aria-label="Add an attachment"><option value="" selected disabled>+ Add attachment</option>${can.map(a => opt(a.id, `${a.name} (${a.cost}${a.slots ? `, ${a.slots} slot${a.slots > 1 ? 's' : ''}` : ''})`, '')).join('')}</select></div>` : ''}`;
+        el.querySelector('#wAttach').innerHTML = box('Attachments', `<span class="subpanel-meta">SLOTS ${slots.used}/${slots.max}</span>`, `${rows ? `<div class="lines">${rows}</div>` : ''}
+          ${can.length ? `<select onchange="weaponEditor.addAttachment(this.value)" class="input" aria-label="Add an attachment"><option value="" selected disabled>+ Add attachment</option>${can.map(a => opt(a.id, `${a.name} (${a.cost}${a.slots ? `, ${a.slots} slot${a.slots > 1 ? 's' : ''}` : ''})`, '')).join('')}</select>` : ''}`);
 
         const modes = weaponModes(w);
         if (this.mi >= modes.length) this.mi = 0;
         const m = this.mode(), base = m === w;
-        const field = (label, inner, cls = '') => `<div class="${cls}"><label class="${L}">${label}</label>${inner}</div>`;
-        const num = (label, key, v, min = 0) => field(label, `<input type="number" min="${min}" value="${v}" oninput="weaponEditor.set('${key}', this.value)" class="field-input text-center font-bold" />`);
+        const field = (label, inner) => `<label class="field"><span class="label">${label}</span>${inner}</label>`;
+        const num = (label, key, v, min = 0) => field(label, `<input type="number" min="${min}" value="${v}" oninput="weaponEditor.set('${key}', this.value)" class="input num" />`);
         const skills = host.skills();
-        const tabs = modes.length < 2 ? '' : `<div class="flex flex-wrap gap-1">${modes.map((_, n) =>
-          `<button type="button" onclick="weaponEditor.pick(${n})" class="wpn-tab ${n === this.mi ? 'btn btn-red' : 'btn btn-grey'}" aria-pressed="${n === this.mi}">${escapeHtml(modeLabel(w, n))}</button>`).join('')}</div>`;
-        el.querySelector('#wModes').innerHTML = `${head('FIRING MODES', tabs)}
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            ${field('MODE NAME', `<input type="text" value="${escapeHtml(base ? (w.modeName || '') : (m.name || ''))}" placeholder="${base ? 'Single' : 'Mode name'}" oninput="weaponEditor.set('name', this.value)" class="field-input" />`)}
-            ${base ? '' : field('SKILL', `<select onchange="weaponEditor.set('skillId', this.value)" class="field-input" aria-label="Mode skill">${skills.map(([id, name]) => opt(id, name, m.skillId)).join('')}</select>`)}
-            ${base || hasMultiplier(m) ? '' : field('DMG', `<input type="text" value="${escapeHtml(m.dmg || '')}" oninput="weaponEditor.set('dmg', this.value)" class="field-input text-center font-bold" />`)}
+        const tabs = modes.length < 2 ? '' : `<div class="wpn-row">${modes.map((_, n) =>
+          `<button type="button" onclick="weaponEditor.pick(${n})" class="btn ${n === this.mi ? 'btn-red' : 'btn-grey'}" aria-pressed="${n === this.mi}">${escapeHtml(modeLabel(w, n))}</button>`).join('')}</div>`;
+        el.querySelector('#wModes').innerHTML = box('Firing modes', tabs, `<div class="field-grid cols-4">
+            ${field('MODE NAME', `<input type="text" value="${escapeHtml(base ? (w.modeName || '') : (m.name || ''))}" placeholder="${base ? 'Single' : 'Mode name'}" oninput="weaponEditor.set('name', this.value)" class="input" />`)}
+            ${base ? '' : field('SKILL', `<select onchange="weaponEditor.set('skillId', this.value)" class="input" aria-label="Mode skill">${skills.map(([id, name]) => opt(id, name, m.skillId)).join('')}</select>`)}
+            ${base || hasMultiplier(m) ? '' : field('DMG', `<input type="text" value="${escapeHtml(m.dmg || '')}" oninput="weaponEditor.set('dmg', this.value)" class="input num" />`)}
             ${base ? '' : num('ROF', 'rof', Number(m.rof) || 1, 1)}
             ${num('ROUNDS / SHOT', 'rounds', roundsPerShot(m), 1)}
-            ${hasMultiplier(m) ? field('AUTOFIRE', `<select onchange="weaponEditor.set('autoType', this.value)" class="field-input" aria-label="Autofire type">${['', ...C.AUTOFIRE_TYPES].map(k => opt(k, k || `By type: ${modeAutoType(w, {})}`, m.autoType || '')).join('')}</select>`) : ''}
+            ${hasMultiplier(m) ? field('AUTOFIRE', `<select onchange="weaponEditor.set('autoType', this.value)" class="input" aria-label="Autofire type">${['', ...C.AUTOFIRE_TYPES].map(k => opt(k, k || `By type: ${modeAutoType(w, {})}`, m.autoType || '')).join('')}</select>`) : ''}
             ${hasMultiplier(m) ? num('\u00d7 MAX', 'mult', multiplierOf(m), 1) : ''}
             ${!base && m.own ? num('MAG SIZE', 'magMax', Number(m.magMax) || 0) : ''}
           </div>
-          ${base ? '' : `<label class="flex items-center gap-2 cursor-pointer font-bold text-[11px] uppercase"><input type="checkbox" class="accent-netred-crimson" ${m.own ? 'checked' : ''} onchange="weaponEditor.own(this.checked)" /><span>Separate magazine</span></label>`}
-          <div class="flex gap-2">
-            <div class="flex-1 min-w-0"><select onchange="weaponEditor.addMode(this.value)" class="field-input" aria-label="Add a firing mode"><option value="" selected disabled>+ Add mode</option><option value="single">Single</option><option value="autofire">Auto</option><option value="suppressive">Suppressive</option><option value="custom">Custom</option></select></div>
+          ${base ? '' : `<label class="check"><input type="checkbox" ${m.own ? 'checked' : ''} onchange="weaponEditor.own(this.checked)" /><span>Separate magazine</span></label>`}
+          <div class="field-row">
+            <select onchange="weaponEditor.addMode(this.value)" class="input" aria-label="Add a firing mode"><option value="" selected disabled>+ Add mode</option><option value="single">Single</option><option value="autofire">Auto</option><option value="suppressive">Suppressive</option><option value="custom">Custom</option></select>
             ${base ? '' : '<button type="button" onclick="weaponEditor.removeMode()" class="btn btn-grey">REMOVE MODE</button>'}
-          </div>`;
+          </div>`);
         enhanceAllSelects(el.querySelector('#wAttach'));
         enhanceAllSelects(el.querySelector('#wModes'));
       },
@@ -335,37 +332,34 @@
         if ([w.type, w.exotic, w.skillId, w.quality].join('|') !== this.sig) this.draw();
       }
     };
-    const BOX = window.FormModal.BOX;
     const modal = new window.FormModal({
-      id: host.id, title: host.title || 'EDIT WEAPON', saveLabel: 'SAVE WEAPON', size: 'lg',
+      id: host.id, title: host.title || 'EDIT WEAPON', saveLabel: 'SAVE WEAPON', size: 'mid',
       fields: [
-        { row: 'grid-cols-1 sm:grid-cols-3', fields: [
-          { type: 'text', id: 'wName', label: 'WEAPON NAME *', placeholder: 'e.g., Militech Avenger', wrapClass: 'sm:col-span-2' },
+        { row: 'cols-3', fields: [
+          { type: 'text', id: 'wName', label: 'WEAPON NAME *', placeholder: 'e.g., Militech Avenger', wrapClass: 'span-2' },
           { type: 'select', id: 'wSkill', label: 'SKILL', options: [] }
         ] },
-        { row: 'grid-cols-1 sm:grid-cols-3', fields: [
+        { row: host.caliber ? 'cols-4' : 'cols-3', fields: [
           { type: 'select', id: 'wType', label: 'WEAPON TYPE', options: [['', 'Not set'], ...C.WEAPON_TYPES.map(t => [t.id, t.label])] },
+          ...(host.caliber ? [{ type: 'select', id: 'wCaliber', label: 'CALIBER', options: [['', 'None'], ...C.AMMO_CALIBERS.map(c => [c, c])] }] : []),
           { type: 'select', id: 'wQuality', label: 'QUALITY', options: [['poor', 'Poor'], ['standard', 'Standard'], ['excellent', 'Excellent']], value: 'standard' },
           { type: 'select', id: 'wTable', label: 'RANGE TABLE', options: [['', 'By type'], ...Object.keys(C.SINGLE_DV).map(k => [k, k])] }
         ] },
-        { row: host.caliber ? 'grid-cols-2 sm:grid-cols-5' : 'grid-cols-4', fields: [
-          { type: 'text', id: 'wDmg', label: 'DMG', placeholder: '2d6' },
+        { row: 'cols-4', fields: [
+          { type: 'text', id: 'wDmg', label: 'DMG', placeholder: '2d6', num: true },
           { type: 'number', id: 'wRof', label: 'ROF', min: 1, value: '1' },
           { type: 'number', id: 'wMod', label: 'MOD', value: '0' },
-          { type: 'number', id: 'wMag', label: 'MAG SIZE', min: 0, value: '0' },
-          ...(host.caliber ? [{ type: 'select', id: 'wCaliber', label: 'CALIBER', options: [['', 'None'], ...C.AMMO_CALIBERS.map(c => [c, c])] }] : [])
+          { type: 'number', id: 'wMag', label: 'MAG SIZE', min: 0, value: '0' }
         ] },
-        { row: 'grid-cols-1 sm:grid-cols-2', fields: [
+        { row: 'cols-3', fields: [
           { type: 'checkbox', id: 'wExotic', label: 'Exotic weapon' },
-          { type: 'checkbox', id: 'wHalfSp', label: 'Half SP (counts half the target\'s armour)' }
-        ] },
-        { row: 'grid-cols-1 sm:grid-cols-3', fields: [
+          { type: 'checkbox', id: 'wHalfSp', label: 'Half SP' },
           { type: 'checkbox', id: 'wNoCrit', label: 'No Critical Injuries' },
           { type: 'checkbox', id: 'wNoAblate', label: 'No armor ablation' },
           { type: 'checkbox', id: 'wNonLethal', label: 'Non-lethal' }
         ] },
-        { group: `${BOX} space-y-1.5`, id: 'wAttach', fields: [] },
-        { group: `${BOX} space-y-2`, id: 'wModes', fields: [] },
+        { group: 'subpanel', id: 'wAttach', fields: [] },
+        { group: 'subpanel', id: 'wModes', fields: [] },
         { type: 'textarea', id: 'wNotes', label: 'NOTES', rows: 2 }
       ],
       onReset(form) {

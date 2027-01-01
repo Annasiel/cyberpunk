@@ -201,3 +201,6 @@ function hqLevelLabel(def, level) {
 function boxHtml(title, inner, meta) {
   return `<div class="subpanel"><div class="subpanel-bar"><span>${title}</span>${meta ? `<span class="subpanel-meta">${meta}</span>` : ''}</div><div class="subpanel-body">${inner}</div></div>`;
 }
+
+// an HP bar: how full it is, and the words on it
+const hpBarHtml = (hp, max, text) => `<div class="hp-bar"><progress value="${Math.max(0, Number(hp) || 0)}" max="${Number(max) || 1}" aria-label="HP"></progress><span>${text}</span></div>`;

@@ -68,7 +68,6 @@
 .roll-lines .is-red { color: var(--red-text); }
 .roll-lines .is-strong { font-weight: 900; }
 .roll-luck { display: grid; grid-template-columns: minmax(0, 1fr) 64px auto; align-items: center; gap: var(--s2); }
-.roll-luck .f-label { margin: 0; }
 
 /* waiting for the dice */
 .die.is-waiting, [data-hide] { visibility: hidden; }

@@ -5,14 +5,14 @@
 // definition object (below), so adding a field is one line of data.
 //
 // fields (in the order they appear):
-//   { type: 'text' | 'number', id, label, value, placeholder, min, max, title }
+//   { type: 'text' | 'number', id, label, value, placeholder, min, max, title, num }
 //   { type: 'textarea', id, label, rows, placeholder }
 //   { type: 'select', id, label, options: [[value, text], ...], value }
 //   { type: 'checkbox', id, label }
-//   { row: 'grid-cols-...', fields: [...] }      side by side
+//   { row: 'cols-3', fields: [...] }             side by side (forms.css: '' is two)
 //   { group: 'css classes', id, fields: [...] }  a box around some fields
-//   { type: 'extras', id, fieldsId, class }      slot for settings a baseline adds
-//   { type: 'bonuses', title, tone, lists: [ids], buttons: [[text, onClick, title]] }
+//   { type: 'extras', id, fieldsId }             slot for settings a baseline adds
+//   { type: 'bonuses', title, lists: [ids], buttons: [[text, onClick, title]] }
 //   { type: 'template', id }                     hand-written HTML kept in a <template>
 // on any field:
 //   key        name of the field in form.values()
@@ -26,8 +26,8 @@
 // and, to list saved items with a delete button:
 // savedTitle, saved() -> [[key, name]], inUse(key) -> boolean, remove(key, form)
 class FormModal {
-  static BOX = 'border border-gray-300 bg-netred-subpanel p-2';
-  static LABEL = 'block text-[11px] font-black uppercase text-netred-ink mb-1';
+  static BOX = 'subpanel subpanel-body';   // a box around some fields
+
 
   constructor(def) {
     this.def = def;
@@ -35,8 +35,6 @@ class FormModal {
     this.conditional = [];  // [element id, showIf]
     this.actions = [];      // bonus button handlers
     this.el = document.getElementById(def.id);
-    // the popup's width: def.size is 'sm', 'md' or 'lg' (the default is in between)
-    if (def.size) this.el.classList.add('modal-' + def.size);
     this.el.innerHTML = this.build();
     this.el.addEventListener('change', e => {
       this.fields.find(f => f.id === e.target.id)?.onChange?.(this);
@@ -56,12 +54,12 @@ class FormModal {
 
   // ----- building -----
   build() {
-    const { title, saveLabel, fields } = this.def;
-    return `<div class="red-box modal-box">
-      <div class="section-bar"><span>${title}</span></div>
-      <div class="modal-body">
+    const { title, saveLabel, fields, size } = this.def;   // size: 'narrow' or 'mid' (none: in between)
+    return `<div class="panel modal-box${size ? ` is-${size}` : ''}">
+      <div class="panel-bar"><span>${title}</span></div>
+      <div class="panel-body modal-body">
         ${fields.map(f => this.render(f)).join('')}
-        ${this.def.saved ? '<div class="saved-custom hidden"></div>' : ''}
+        ${this.def.saved ? '<div class="saved-custom field hidden"></div>' : ''}
       </div>
       <div class="modal-foot">
         <button type="button" data-action="close" class="btn btn-grey">CANCEL</button>
@@ -72,7 +70,7 @@ class FormModal {
 
   render(f) {
     const children = () => f.fields.map(c => this.render(c)).join('');
-    if (f.row) return `<div class="grid ${f.row} gap-2.5">${children()}</div>`;
+    if (f.row !== undefined) return `<div class="field-grid ${f.row}">${children()}</div>`;
     if (f.group !== undefined) {
       if (f.showIf) this.conditional.push([f.id, f.showIf]);
       const idAttr = f.id ? ` id="${f.id}"` : '';
@@ -86,32 +84,31 @@ class FormModal {
     return names.filter(n => f[n] !== undefined).map(n => ` ${n}="${escapeHtml(String(f[n]))}"`).join('');
   }
   labelled(f, control) {
-    const wrap = f.wrapClass ? ` class="${f.wrapClass}"` : '';
-    return `<div${wrap}><label for="${f.id}" class="${FormModal.LABEL}">${f.label}</label>${control}</div>`;
+    return `<div class="field${f.wrapClass ? ` ${f.wrapClass}` : ''}"><label for="${f.id}" class="label">${f.label}</label>${control}</div>`;
   }
   render_text(f) {
-    return this.labelled(f, `<input id="${f.id}" type="text"${this.attrs(f, ['placeholder', 'value'])} class="field-input" />`);
+    return this.labelled(f, `<input id="${f.id}" type="text"${this.attrs(f, ['placeholder', 'value'])} class="input${f.num ? ' num' : ''}" />`);
   }
   render_number(f) {
-    return this.labelled(f, `<input id="${f.id}" type="number"${this.attrs(f, ['min', 'max', 'placeholder', 'value', 'title'])} class="field-input text-center font-bold" />`);
+    return this.labelled(f, `<input id="${f.id}" type="number"${this.attrs(f, ['min', 'max', 'placeholder', 'value', 'title'])} class="input num" />`);
   }
   render_textarea(f) {
-    return this.labelled(f, `<textarea id="${f.id}"${this.attrs(f, ['rows', 'placeholder'])} class="field-input resize-y"></textarea>`);
+    return this.labelled(f, `<textarea id="${f.id}"${this.attrs(f, ['rows', 'placeholder'])} class="input"></textarea>`);
   }
   render_select(f) {
     const options = (f.options || []).map(([v, t]) =>
       `<option value="${escapeHtml(v)}"${v === f.value ? ' selected' : ''}>${escapeHtml(t)}</option>`).join('');
-    return this.labelled(f, `<select id="${f.id}" class="field-input">${options}</select>`);
+    return this.labelled(f, `<select id="${f.id}" class="input">${options}</select>`);
   }
   render_checkbox(f) {
-    return `<label class="flex items-center gap-2 cursor-pointer font-bold text-[11px] uppercase">
-      <input id="${f.id}" type="checkbox" class="accent-netred-crimson" /><span>${f.label}</span></label>`;
+    return `<label class="check">
+      <input id="${f.id}" type="checkbox" /><span>${f.label}</span></label>`;
   }
   render_extras(f) {
     this.extras = f;
-    return `<div id="${f.id}" class="hidden border border-netred-crimson bg-netred-tint p-2 ${f.class}">
-      <div class="text-[11px] font-black uppercase text-netred-crimson">BASELINE SPECIAL MECHANIC PARAMETERS</div>
-      <div id="${f.fieldsId}" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div></div>`;
+    return `<div id="${f.id}" class="subpanel hidden">
+      <div class="subpanel-bar"><span>Baseline mechanics</span></div>
+      <div class="subpanel-body"><div id="${f.fieldsId}" class="field-grid"></div></div></div>`;
   }
   render_bonuses(f) {
     (this.bonusLists ||= []).push(...f.lists);
@@ -120,12 +117,9 @@ class FormModal {
       const tip = title ? ` title="${title}"` : '';
       return `<button type="button" data-action="${n}" class="btn btn-grey"${tip}>${text}</button>`;
     }).join('');
-    return `<div class="${FormModal.BOX} space-y-1.5">
-      <div class="flex items-center justify-between flex-wrap gap-1">
-        <span class="text-[11px] font-black uppercase ${f.tone || 'text-netred-crimson'}">${f.title}</span>
-        <div class="flex items-center gap-1">${buttons}</div>
-      </div>
-      ${f.lists.map(id => `<div id="${id}" class="space-y-1"></div>`).join('')}</div>`;
+    return `<div class="subpanel">
+      <div class="subpanel-bar"><span>${f.title}</span><div class="panel-actions">${buttons}</div></div>
+      <div class="subpanel-body">${f.lists.map(id => `<div id="${id}"></div>`).join('')}</div></div>`;
   }
   render_template(f) { return document.getElementById(f.id).innerHTML; }
 
@@ -136,16 +130,17 @@ class FormModal {
     const items = this.def.saved();
     box.classList.toggle('hidden', !items.length);
     const button = (act, key, cls, text, label) =>
-      `<button type="button" data-saved="${act}" data-key="${escapeHtml(key)}" class="${cls} shrink-0" aria-label="${escapeHtml(label)}">${text}</button>`;
-    box.innerHTML = `<div class="saved-title">${this.def.savedTitle}</div>` + items.map(([key, name]) => {
+      `<button type="button" data-saved="${act}" data-key="${escapeHtml(key)}" class="${cls}" aria-label="${escapeHtml(label)}">${text}</button>`;
+    const rows = items.map(([key, name]) => {
       const confirm = key === asking;
       const warning = confirm && this.def.inUse(key)
-        ? '<span class="saved-warning">On your sheet. Deleting removes it there too.</span>' : '';
+        ? '<div class="line-note is-red">On your sheet. Deleting removes it there too.</div>' : '';
       const controls = confirm
         ? button('keep', key, 'btn btn-grey', 'CANCEL', `Cancel deleting ${name}`) + button('delete', key, 'btn btn-red', 'DELETE', `Delete ${name}`)
         : button('ask', key, 'btn-remove-x', '&times;', `Delete ${name}`);
-      return `<div class="saved-row"><span class="saved-name">${escapeHtml(name)}${warning}</span>${controls}</div>`;
+      return `<div class="line"><div class="line-name">${escapeHtml(name)}${warning}</div>${controls}</div>`;
     }).join('');
+    box.innerHTML = `<span class="label">${this.def.savedTitle}</span><div class="lines">${rows}</div>`;
   }
   clickSaved(act, key) {
     if (act !== 'delete') { this.renderSaved(act === 'ask' ? key : null); return; }

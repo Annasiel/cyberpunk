@@ -1,18 +1,41 @@
-/* The read-only NPC, location and gig windows: picture, name block and long text. */
+/* The NPC, template, location and gig windows: picture, name block, stats and long text. */
 
 .f-top { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: var(--s3); align-items: start; }
+.f-top.is-wide { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); }
 
 .img-pick { position: relative; width: 128px; }
 .img-pick.is-wide { width: 100%; }
-.img-frame { display: flex; aspect-ratio: 1; align-items: center; justify-content: center; overflow: hidden; background: #111; }
+.img-frame { display: flex; width: 100%; aspect-ratio: 1; align-items: center; justify-content: center; padding: 0; overflow: hidden; border: 0; background: #111; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)); }
 .img-pick.is-wide .img-frame { aspect-ratio: 16 / 9; }
 .img-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.img-frame span { color: #b20000; font-size: 28px; font-weight: 900; letter-spacing: 0.1em; }
+.img-frame span { color: var(--red); font-size: 28px; font-weight: 900; letter-spacing: 0.1em; }
 .read-wide { max-width: 560px; }
+/* the GM picks a picture */
+button.img-frame { cursor: pointer; }
+button.img-frame span { color: #fff; font: 900 var(--t-label) "Courier New", Courier, monospace; }
+button.img-frame:hover, button.img-frame:focus-visible { outline: none; background: var(--red); }
+.img-remove { position: absolute; top: -6px; left: -6px; }
 
 .read-head { display: flex; flex-direction: column; gap: var(--s1); min-width: 0; }
 .read-text { font-size: var(--t-label); line-height: 1.5; white-space: pre-wrap; }
+.read-hp { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.read-sp { color: var(--muted); font-size: var(--t-label); font-weight: 700; text-transform: uppercase; }
+.read-sp b { color: var(--text); }
+
+/* the ten stats: boxes to read, or fields to fill in */
+.stat-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+.stat-cell { position: relative; display: grid; gap: 2px; font-size: var(--t-label); font-weight: 900; text-align: center; }
+.stat-cell > b { padding: var(--s1) 0; background: var(--fill); font-size: var(--t-head); }
+.stat-cell .btn-remove-x { position: absolute; top: -4px; right: 0; width: 16px; height: 20px; }
+
+/* an NPC skill: which, its base, × */
+.skill-row { display: grid; grid-template-columns: minmax(0, 1fr) 70px var(--control); gap: 6px; align-items: center; }
+.skill-row:has(.field) { align-items: start; }   /* a custom skill's name sits under the list */
+
+.mag-input { width: 56px; }
 
 @media (max-width: 639px) {
-  .f-top { grid-template-columns: minmax(0, 1fr); }
+  .f-top, .f-top.is-wide { grid-template-columns: minmax(0, 1fr); }
+  .img-pick:not(.is-wide) { justify-self: center; }
+  .stat-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }

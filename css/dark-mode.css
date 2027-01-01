@@ -77,7 +77,6 @@ html.theme-dark textarea:focus:where(body:is(.page-sheet,.page-portal,.page-play
   html.theme-dark .field-input:disabled:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: #26262c; color: #8a8a94; }
   html.theme-dark :where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *)::placeholder { color: #6e6e78; opacity: 1; }
   /* ---- buttons ---- */
-  
 
   html.theme-dark .btn-remove-x:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { border-color: #4a4a55; color: var(--dm-muted); }
   /* ---- custom dropdowns ---- */
@@ -185,10 +184,7 @@ html.theme-dark .lg-edit:where(body:is(.page-sheet,.page-portal,.page-player,.pa
   html.theme-dark .lg-line-main:has(.is-zero):where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *)::before { background: var(--dm-muted); }
   html.theme-dark .lg-line-note:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: var(--dm-ink); }
   
-  @media (hover: hover) {
-    
-  }
-  html.theme-dark .lg-line.is-editing:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .lg-line-main,
+    html.theme-dark .lg-line.is-editing:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .lg-line-main,
 html.theme-dark .lg-edit:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: var(--dm-tint); }
   html.theme-dark .lg-edit:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { border-left-color: var(--dm-red-text); }
   html.theme-dark .lg-edit:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .field-input { background: var(--dm-field); }
@@ -218,9 +214,7 @@ html.theme-dark #execTeamMembersContainer:where(body:is(.page-sheet,.page-portal
 html.theme-dark #nomadVehiclesContainer:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .dark-box:nth-child(even),
 html.theme-dark #cyberdecksContainer:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .dark-box:nth-child(even),
 html.theme-dark #acpaBody:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .acpa-card:nth-child(even) { background-color: #27272e; }
-  @media (min-width: 768px) {
-  }
-  /* ---- portrait ---- */
+    /* ---- portrait ---- */
   html.theme-dark .portrait-frame:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background: var(--dm-line); }
   html.theme-dark .portrait-frame:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *)::before { background: var(--dm-field); }
   html.theme-dark .portrait-empty:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { color: var(--dm-muted); }
@@ -293,7 +287,6 @@ html.theme-dark .gm-x:where(body.page-sheet, body.page-sheet *) { color: #ff4d52
 /* ======================= GM + PLAYER PORTALS ======================= */
 /* dark mode: the sheet's dark-mode.css covers the shared classes; these are the portal's own */
 
-
 html.theme-dark .viewer-box:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #18181c; border-color: #000; }
 html.theme-dark .viewer:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) iframe { background: #111114; }
 
@@ -348,7 +341,6 @@ html.theme-dark .bar-btn:where(body.page-home, body.page-home *) { background: #
 html.theme-dark textarea:where(body.page-netarch, body.page-netarch *)::placeholder { color: #6e6e78; }
   html.theme-dark :where(button):where(body.page-netarch, body.page-netarch *) { background: #34343c; color: var(--dm-ink); border-color: #55555f; }
   html.theme-dark :where(button:hover:not(:disabled)):where(body.page-netarch, body.page-netarch *) { background: var(--dm-ink); color: #111111; border-color: var(--dm-ink); }
-  
 
   /* custom dropdowns */
   /* status bar + tabs */
@@ -462,31 +454,9 @@ html.theme-dark .lgg-rename:focus-visible:where(body.page-sheet, body.page-sheet
 html.theme-dark .detail-msg:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { border-top-color: rgb(var(--c-gray-300)); }
 html.theme-dark .tab-count:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #000; }
 
-html.theme-dark .img-frame:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #000; }
-html.theme-dark .f-readout:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { color: #a3a3ad; }
-html.theme-dark .f-readout:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) b { color: #ff4d52; }
-
-html.theme-dark .stat-cell:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) span { color: #ff4d52; }
-html.theme-dark .pick:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { border-color: #3a3a42; color: #e9e9ec; }
-html.theme-dark .pick.is-on:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #b20000; border-color: #b20000; color: #fff; }
 html.theme-dark .item-body:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) .field-input { background-color: #202026; }
 html.theme-dark .item-body:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) .field-input:focus { background-color: #2b1517; }
 html.theme-dark #pdInput:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background-color: #202026; }
-
-html.theme-dark .img-frame.is-static:hover:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #000; }
-
-
-html.theme-dark .sub-box:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #18181c; border-color: #3a3a42; }
-html.theme-dark .sub-box-bar:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #0b0b0d; }
-html.theme-dark .pick-row:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { border-color: rgb(var(--c-gray-300)); }
-html.theme-dark .pick-main:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) small,
-html.theme-dark .link-text:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) small { color: #9a9aa3; }
-html.theme-dark .link-row:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { background: #141417; border-color: #3a3a42; }
-html.theme-dark .read-sp:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) { color: #9a9aa3; }
-html.theme-dark .read-sp:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) b { color: #e9e9ec; }
-html.theme-dark .read-stats:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) .stat-cell { background: #141417; border-color: #3a3a42; }
-html.theme-dark .read-rows:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) li { border-color: #3a3a42; }
-html.theme-dark .read-rows:where(body:is(.page-portal,.page-player), body:is(.page-portal,.page-player) *) small { color: #9a9aa3; }
 
 /* ======================= TOP BAR + TABS (portals + home page) ======================= */
 html.theme-dark .sheet-topbar:where(body:is(.page-portal,.page-player,.page-home), body:is(.page-portal,.page-player,.page-home) *) .sheet-tabs-desktop { box-shadow: none; }
@@ -577,6 +547,4 @@ html.theme-dark body.page-sheet :is(.tab-panel, .modal) select:not(#_#_#_#_#_) {
 }
 
 /* battlemap side box: weapon */
-@media screen {
-}
 }

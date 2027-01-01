@@ -37,3 +37,29 @@ textarea.input { height: auto; min-height: var(--control); padding: 6px var(--s2
 .signin { width: 100%; max-width: 420px; }
 .signin form { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: var(--s3); }
 .signin-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s2); }
+
+/* ---------- fields side by side ---------- */
+.field { grid-template-columns: minmax(0, 1fr); align-content: start; min-width: 0; }
+.field-grid { --cols: 2; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--s2); }
+.field-grid.cols-3 { --cols: 3; }
+.field-grid.cols-4 { --cols: 4; }
+.span-2 { grid-column: span 2; }
+.field-wide { grid-column: 1 / -1; }
+@media (max-width: 639px) {
+  .field-grid, .field-grid.cols-3 { --cols: 1; }
+  .field-grid.cols-4, .field-grid.is-tight { --cols: 2; }
+  .field-grid.cols-3.is-tight { --cols: 3; }
+  .field-grid.cols-3 > .span-2 { grid-column: auto; }
+}
+
+/* a field with a button (or another field) beside it */
+.field-row { display: flex; align-items: center; gap: 6px; }
+.field-row > .input, .field-row > .cp-select-wrap { flex: 1; width: auto; min-width: 0; }
+.field-row > .btn { flex-shrink: 0; }
+
+/* fields one under another */
+.stack { display: grid; gap: var(--s3); }
+
+/* a tick box and its name */
+.check { display: flex; align-items: center; gap: 6px; font-size: var(--t-label); font-weight: 900; text-transform: uppercase; cursor: pointer; }
+.check input { margin: 0; accent-color: var(--red); }

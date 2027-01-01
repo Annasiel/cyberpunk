@@ -52,9 +52,9 @@
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/detail.css" />
   <script>if (window.self !== window.top) document.documentElement.classList.add('in-frame');</script>
 </head>
-<body class="page-player min-h-screen text-netred-ink">
+<body class="page-player">
   <!-- Status box (bottom right), same as the character sheet -->
-  <div id="statusToast" class="fixed bottom-4 right-4 z-[80] hidden bg-white border-2 border-netred-crimson px-4 py-2.5 shadow-[4px_4px_0px_rgba(0,0,0,0.5)] text-xs font-bold uppercase tracking-wider text-netred-ink" role="status" aria-live="polite">
+  <div id="statusToast" class="toast hidden" role="status" aria-live="polite">
     <span id="statusToastMsg"></span>
   </div>
   <div class="page">
@@ -690,7 +690,7 @@
             </div>`;
         return open
           ? `<a class="char-card" href="${escapeHtml(open)}" title="Open your sheet">${inner}</a>`
-          : `<div class="char-card is-static">${inner}</div>`;
+          : `<div class="char-card">${inner}</div>`;
       }).join('')}</div>`;
     }
     function npcCardHtml(n) {
@@ -844,13 +844,11 @@
       app.detail = { kind, id };
       renderDetailBody();
       document.getElementById('detailModal').classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
       document.getElementById('detailBody').scrollTop = 0;
     }
     function closeDetail() {
       app.detail = null;
       document.getElementById('detailModal').classList.add('hidden');
-      document.body.style.overflow = '';
     }
     // a text field in its own titled box (empty: nothing)
     function textBox(label, text) { const t = String(text || '').trim(); return t ? boxHtml(label, `<div class="read-text">${escapeHtml(t)}</div>`) : ''; }
@@ -863,7 +861,7 @@
       const item = (d.kind === 'npc' ? npcs : d.kind === 'gig' ? gigs : locs).find(x => x.id === d.id);
       if (!item) { closeDetail(); return; }
       document.getElementById('detailTitle').textContent = d.kind === 'npc' ? 'NPC' : d.kind === 'gig' ? 'GIG' : 'LOCATION';
-      const chipBtn = (kind, x, fallback) => `<button type="button" class="btn btn-grey chip-btn" onclick="openDetail('${kind}', '${escapeHtml(x.id)}')">${nameOr(x.name, fallback)}</button>`;
+      const chipBtn = (kind, x, fallback) => `<button type="button" class="btn btn-grey" onclick="openDetail('${kind}', '${escapeHtml(x.id)}')">${nameOr(x.name, fallback)}</button>`;
       if (d.kind === 'gig') {
         const status = item.status || 'open';
         const pay = gigPayoutText(item);
@@ -887,11 +885,11 @@
         const foundAt = locs.filter(l => Array.isArray(l.npcIds) && l.npcIds.includes(item.id));
         body.innerHTML = `
           <div class="f-top">
-            <div class="img-pick"><div class="img-frame is-static">${isPic(item.portrait) ? `<img src="${escapeHtml(item.portrait)}" alt="" />` : `<span>${initials(item.name || '?')}</span>`}</div></div>
+            <div class="img-pick"><div class="img-frame">${isPic(item.portrait) ? `<img src="${escapeHtml(item.portrait)}" alt="" />` : `<span>${initials(item.name || '?')}</span>`}</div></div>
             <div class="read-head att-${escapeHtml(att)}">
               <div class="read-name">${nameOr(item.name, 'Unknown')}</div>
               ${[item.role, item.faction].some(x => String(x || '').trim()) ? `<div class="npc-sub">${[item.role, item.faction].map(x => String(x || '').trim()).filter(Boolean).map(escapeHtml).join(' · ')}</div>` : ''}
-              <div class="npc-chips"><span class="tag chip-att${att === 'hostile' || att === 'unfriendly' ? ' tag-red' : att === 'friendly' || att === 'ally' ? ' tag-green' : ''}">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="tag tag-red">${labelOf(NPC_STATUS, status, '')}</span>` : ''}</div>
+              <div class="npc-chips"><span class="tag${att === 'hostile' || att === 'unfriendly' ? ' tag-red' : att === 'friendly' || att === 'ally' ? ' tag-green' : ''}">${labelOf(ATTITUDES, att, 'Neutral')}</span>${status !== 'active' ? `<span class="tag tag-red">${labelOf(NPC_STATUS, status, '')}</span>` : ''}</div>
             </div>
           </div>
           ${textBox('Notes', item.notes)}
@@ -900,7 +898,7 @@
       } else {
         const here = npcs.filter(n => Array.isArray(item.npcIds) && item.npcIds.includes(n.id));
         body.innerHTML = `
-          ${isPic(item.image) ? `<div class="img-pick is-wide read-wide"><div class="img-frame is-static"><img src="${escapeHtml(item.image)}" alt="" /></div></div>` : ''}
+          ${isPic(item.image) ? `<div class="img-pick is-wide read-wide"><div class="img-frame"><img src="${escapeHtml(item.image)}" alt="" /></div></div>` : ''}
           <div class="read-head">
             <div class="read-name">${nameOr(item.name, 'Unknown place')}</div>
             ${String(item.area || '').trim() ? `<div class="npc-sub">${escapeHtml(item.area)}</div>` : ''}
