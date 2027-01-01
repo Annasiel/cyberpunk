@@ -66,6 +66,33 @@ html.gm-mode #sheetPage { display: none; }
 #cwArmorBox .line { flex-wrap: wrap; }
 @media (max-width: 1023px) { .combat-top { grid-template-columns: minmax(0, 1fr); } }
 
+/* ---------- cyberware ---------- */
+.cw-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--s3); align-items: start; }
+.cw-layout .field-grid { gap: var(--s3); align-items: start; }
+.cw-layout :is(.stack, .field-grid):empty { display: none; }   /* borgware fills these */
+.cyberware-block.is-off { opacity: 0.5; }
+.cw-row { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; }
+.cw-row + .cw-row { padding-top: var(--s2); border-top: 1px solid var(--divider); }
+.cw-row > .cp-select-wrap { flex: 1 1 0; width: auto; }
+.cw-row .field-inline .input { width: 40px; }
+.cw-row .btn-remove-x { margin-left: auto; }
+/* under it: the description, and a switch if it has one */
+.cw-more { display: flex; flex-basis: 100%; align-items: center; gap: var(--s2); }
+.cw-more > * { margin-top: 6px; }
+.cw-more > .note { flex: 1; }
+.cw-more > .note:empty { margin-top: 0; }
+.cw-more > :is(.btn, .check) { margin-right: calc(var(--control) + 6px); }   /* ends where the HUM box does */
+/* an empty slot is just its dropdown, and an included item has nothing to change */
+.cw-row.is-blank > :is(.field-inline, .cw-more) { display: none; }
+.cyberware-block .is-blank > .btn-remove-x { display: none; }
+.cw-row.is-included > :is(.cp-select-wrap, .field-inline) { display: none; }
+@media (max-width: 1279px) { .cw-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 639px) {
+  .cw-row > .cp-select-wrap { flex-basis: 100%; margin-bottom: 6px; }
+  .cw-row.is-blank > .cp-select-wrap { flex-basis: 0; margin-bottom: 0; }
+  .cw-more > :is(.btn, .check) { margin-right: 0; }
+}
+
 /* ---------- a table of fields ---------- */
 .table { width: 100%; border-collapse: collapse; }
 .table th { font-size: var(--t-label); font-weight: 900; text-align: left; text-transform: uppercase; }

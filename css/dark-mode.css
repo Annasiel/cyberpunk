@@ -54,8 +54,7 @@
   html.theme-dark .red-box:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: var(--dm-panel); border-color: var(--dm-red); }
   html.theme-dark .dark-box:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: var(--dm-panel); border-color: var(--dm-line); }
   html.theme-dark .sub-section-bar:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { background-color: #050506; }
-  html.theme-dark .cw-row:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *){ background-color: var(--dm-panel); border-color: var(--dm-line-soft); }
-  
+
   /* ---- fields ---- */
   html.theme-dark .field-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
 html.theme-dark .red-input:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *),
@@ -170,7 +169,6 @@ html.theme-dark .contact-card.t-family:where(body:is(.page-sheet,.page-portal,.p
   /* ---- zebra striping ---- */
   
 html.theme-dark #gearBody:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > tr:nth-child(even),
-html.theme-dark .cyberware-dropdown-container:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .cw-row:nth-child(even),
 html.theme-dark #cybergearList:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > div:nth-child(even),
 html.theme-dark #contactsList:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .contact-card:nth-child(even),
 html.theme-dark #repEventsList:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .ledger-row:nth-child(even),
@@ -304,7 +302,7 @@ html.theme-dark #sheetSettingsModal .cloud-list-meta { color: #8a8a94; }
 
 /* ======================= CHARACTER SHEET: STANDARD STYLE ======================= */
 html.theme-dark body.page-sheet .dark-box:not(.skill-group):not(#_) { background: var(--dm-panel); border-color: var(--dm-line); }
-html.theme-dark body.page-sheet .dark-box .cw-row:not(#_) { background: transparent; border: 0; }
+
 html.theme-dark body.page-sheet .dark-box:not(.skill-group) input:not([type="checkbox"]):not([type="radio"]):not(#_),
 html.theme-dark body.page-sheet .dark-box:not(.skill-group) textarea:not(#_) { background-color: #141418; }
 
@@ -315,7 +313,7 @@ html.theme-dark body.page-sheet .tab-panel input:not([type="checkbox"]):not([typ
 html.theme-dark body.page-sheet .tab-panel textarea:not(#_#_):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))) { background-color: transparent !important; }
 html.theme-dark body.page-sheet .tab-panel input:not([type="checkbox"]):not([type="radio"]):not([readonly]):not(.skill-group input):focus:not(#_#_):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
 html.theme-dark body.page-sheet .tab-panel textarea:not([readonly]):focus:not(#_#_):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))) { background-color: #2a1417 !important; }
-html.theme-dark body.page-sheet .dark-box .cyberware-dropdown-container > * + *{ border-top: 1px solid rgb(var(--c-gray-300)); }
+
    /* the reset above clears borders at two ids */
 
 /* every typed field: no border at rest, grey on hover, red while editing */

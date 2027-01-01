@@ -535,175 +535,63 @@
 
     <!-- TAB: CYBERWARE -->
     <div class="tab-panel" data-tab-panel="cyberware" role="tabpanel">
-      <section class="red-box" id="cyberwareSection">
-        <div class="section-bar">
-          <div class="section-bar-title">
-            <span>CYBERWARE</span>
-          </div>
-          <div class="section-bar-meta">
-            <label class="flex items-center gap-1 text-[11px] font-black uppercase cursor-pointer no-print" title="Full Body Conversion: doubles foundationware option slots and the Internal, External and Fashionware limits (not Sensor Array / MonoVision slots)">
-              <input id="cwFbcToggle" type="checkbox" class="accent-netred-crimson" onchange="setFbcMode(this.checked)" /><span>FBC</span>
-            </label>
-            <button type="button" onclick="cyberwareModal.open()" class="btn btn-black no-print">+ <span class="bar-long">Add </span>CUSTOM</button>
+      <section id="cyberwareSection" class="panel">
+        <div class="panel-bar">
+          <h2 class="panel-title">CYBERWARE</h2>
+          <div class="panel-actions">
+            <label class="check no-print" title="Full Body Conversion: doubles foundationware option slots and the Internal, External and Fashionware limits (not Sensor Array / MonoVision slots)"><input id="cwFbcToggle" type="checkbox" onchange="setFbcMode(this.checked)" /> FBC</label>
+            <button type="button" onclick="cyberwareModal.open()" class="btn btn-black no-print">+ CUSTOM</button>
           </div>
         </div>
-        <div class="p-3 bg-white space-y-3">
-          <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-
-            <div class="xl:col-span-8 space-y-3 xl:pr-3 xl:border-r-2 xl:border-netred-border">
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
-                <div class="space-y-3">
-                  <div class="dark-box flex flex-col cyberware-block" data-category="cyberaudio">
-                    <div class="sub-section-bar">
-                      <span>CYBERAUDIO SUITE</span>
-                      <span class="cw-slot-counter sub-section-badge badge-muted">EMPTY</span>
-                    </div>
-                    <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
-                  </div>
-
-                  <div id="sensorArrayHost" class="space-y-3 empty:hidden"></div>
-
-                  <div class="dark-box flex flex-col cyberware-block" data-category="neural">
-                    <div class="sub-section-bar">
-                      <span>NEURALWARE</span>
-                      <span class="cw-slot-counter sub-section-badge badge-muted">EMPTY</span>
-                    </div>
-                    <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
-                  </div>
-                </div>
-
-                <div class="space-y-3">
-                  <div class="dark-box flex flex-col" id="skillChipsBlock">
-                    <div class="sub-section-bar flex-wrap px-2">
-                      <span class="whitespace-nowrap">CHIPWARE &amp; CHIPS</span>
-                      <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" onclick="addSkillChip('chipware')" class="btn btn-red no-print">+ CHIPWARE</button>
-                        <button type="button" onclick="addSkillChip('skill')" class="btn btn-red no-print">+ SKILL CHIP</button>
-                        <span id="skillChipSocketCounter" class="sub-section-badge">0/0 SOCKETS</span>
-                      </div>
-                    </div>
-                    <div id="skillChipsList" class="p-2 space-y-1.5"></div>
-                  </div>
-                </div>
+        <!-- fillCyberwareBlock builds each block. Saves go by their order, so new ones go last. -->
+        <div class="panel-body cw-layout">
+          <div class="stack">
+            <div class="field-grid">
+              <div class="stack">
+                <section class="subpanel cyberware-block" data-category="cyberaudio" data-title="Cyberaudio suite"></section>
+                <div id="sensorArrayHost" class="stack"></div>
+                <section class="subpanel cyberware-block" data-category="neural" data-title="Neuralware"></section>
               </div>
-
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
-                <div class="dark-box flex flex-col cyberware-block" data-category="eye" data-side="right">
-                  <div class="sub-section-bar">
-                    <span>RIGHT EYE</span>
-                    <span class="cw-slot-counter sub-section-badge badge-muted">EMPTY</span>
+              <section id="skillChipsBlock" class="subpanel">
+                <div class="subpanel-bar">
+                  <span>Chipware</span>
+                  <div class="panel-actions">
+                    <span id="skillChipSocketCounter" class="subpanel-meta">0/0 SOCKETS</span>
+                    <button type="button" onclick="addSkillChip('chipware')" class="btn btn-grey no-print">+ CHIP</button>
+                    <button type="button" onclick="addSkillChip('skill')" class="btn btn-grey no-print">+ SKILL CHIP</button>
                   </div>
-                  <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
                 </div>
-
-                <div class="dark-box flex flex-col cyberware-block" data-category="eye" data-side="left">
-                  <div class="sub-section-bar">
-                    <span>LEFT EYE</span>
-                    <span class="cw-slot-counter sub-section-badge badge-muted">EMPTY</span>
-                  </div>
-                  <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
-                </div>
-              </div>
-
-              <div id="monovisionVisorHost" class="empty:hidden"></div>
-              <div id="multiOpticHost" class="space-y-3 empty:hidden"></div>
-
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
-                <div class="dark-box flex flex-col cyberware-block" data-category="arm" data-side="right">
-                  <div class="sub-section-bar">
-                    <span>RIGHT ARM</span>
-                    <span class="cw-slot-counter sub-section-badge badge-muted">EMPTY</span>
-                  </div>
-                  <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
-                </div>
-
-                <div class="dark-box flex flex-col cyberware-block" data-category="arm" data-side="left">
-                  <div class="sub-section-bar">
-                    <span>LEFT ARM</span>
-                    <span class="cw-slot-counter sub-section-badge badge-muted">EMPTY</span>
-                  </div>
-                  <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
-                <div class="dark-box flex flex-col cyberware-block" data-category="hand" data-side="right">
-                  <div class="sub-section-bar">
-                    <span>RIGHT HAND</span>
-                    <span class="cw-slot-counter sub-section-badge badge-muted">EMPTY</span>
-                  </div>
-                  <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
-                </div>
-
-                <div class="dark-box flex flex-col cyberware-block" data-category="hand" data-side="left">
-                  <div class="sub-section-bar">
-                    <span>LEFT HAND</span>
-                    <span class="cw-slot-counter sub-section-badge badge-muted">EMPTY</span>
-                  </div>
-                  <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
-                </div>
-              </div>
-
-              <div id="extraLimbsHost" class="space-y-3 empty:hidden"></div>
-
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
-                <div class="dark-box flex flex-col cyberware-block" data-category="leg" data-side="right">
-                  <div class="sub-section-bar">
-                    <span>RIGHT LEG</span>
-                    <span class="cw-slot-counter sub-section-badge badge-muted">EMPTY</span>
-                  </div>
-                  <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
-                </div>
-                <div class="dark-box flex flex-col cyberware-block" data-category="leg" data-side="left">
-                  <div class="sub-section-bar">
-                    <span>LEFT LEG</span>
-                    <span class="cw-slot-counter sub-section-badge badge-muted">EMPTY</span>
-                  </div>
-                  <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
-                </div>
-              </div>
-
-              <div id="borgwareDynamicSections" class="grid grid-cols-1 md:grid-cols-2 gap-3 items-start empty:hidden"></div>
+                <div id="skillChipsList" class="subpanel-body"></div>
+              </section>
             </div>
-
-            <div class="xl:col-span-4 flex flex-col space-y-3">
-              <div class="dark-box flex flex-col cyberware-block" data-category="internal">
-                <div class="sub-section-bar">
-                  <span>INTERNAL CYBERWARE</span>
-                  <span class="cw-slot-counter sub-section-badge">0/7 SLOTS</span>
-                </div>
-                <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
-              </div>
-
-              <div class="dark-box flex flex-col cyberware-block" data-category="external">
-                <div class="sub-section-bar">
-                  <span>EXTERNAL CYBERWARE</span>
-                  <span class="cw-slot-counter sub-section-badge">0/7 SLOTS</span>
-                </div>
-                <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
-              </div>
-
-              <div class="dark-box flex flex-col cyberware-block" data-category="fashionware">
-                <div class="sub-section-bar">
-                  <span>FASHIONWARE</span>
-                  <span class="cw-slot-counter sub-section-badge">0/7 SLOTS</span>
-                </div>
-                <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
-              </div>
-
-              <div class="dark-box flex flex-col cyberware-block" data-category="linear-frame">
-                <div class="sub-section-bar">
-                  <span>BORGWARE</span>
-                  <span class="cw-slot-counter sub-section-badge">INSTALLED</span>
-                </div>
-                <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
-              </div>
+            <div class="field-grid">
+              <section class="subpanel cyberware-block" data-category="eye" data-side="right" data-title="Right eye"></section>
+              <section class="subpanel cyberware-block" data-category="eye" data-side="left" data-title="Left eye"></section>
             </div>
-
+            <div id="monovisionVisorHost" class="stack"></div>
+            <div id="multiOpticHost" class="field-grid"></div>
+            <div class="field-grid">
+              <section class="subpanel cyberware-block" data-category="arm" data-side="right" data-title="Right arm"></section>
+              <section class="subpanel cyberware-block" data-category="arm" data-side="left" data-title="Left arm"></section>
+            </div>
+            <div class="field-grid">
+              <section class="subpanel cyberware-block" data-category="hand" data-side="right" data-title="Right hand"></section>
+              <section class="subpanel cyberware-block" data-category="hand" data-side="left" data-title="Left hand"></section>
+            </div>
+            <div id="extraLimbsHost" class="field-grid"></div>
+            <div class="field-grid">
+              <section class="subpanel cyberware-block" data-category="leg" data-side="right" data-title="Right leg"></section>
+              <section class="subpanel cyberware-block" data-category="leg" data-side="left" data-title="Left leg"></section>
+            </div>
+          </div>
+          <div class="stack">
+            <section class="subpanel cyberware-block" data-category="internal" data-title="Internal cyberware"></section>
+            <section class="subpanel cyberware-block" data-category="external" data-title="External cyberware"></section>
+            <section class="subpanel cyberware-block" data-category="fashionware" data-title="Fashionware"></section>
+            <section class="subpanel cyberware-block" data-category="linear-frame" data-title="Borgware"></section>
           </div>
         </div>
       </section>
-
     </div>
 
     <!-- TAB: GEAR -->
@@ -1628,11 +1516,12 @@
       const name = row.querySelector('.cw-select')?.value || '';
       const adv = getCwAdv(name);
       const isToggle = Boolean(adv && adv.activation && adv.activation.mode === 'toggle');
-      btn.style.display = isToggle ? '' : 'none';
+      btn.hidden = !isToggle;
       if (!isToggle) { delete row.dataset.active; return; }
       const on = row.dataset.active !== 'false';
       btn.textContent = on ? 'ACTIVE' : 'OFF';
-      btn.className = `cw-active-btn shrink-0 no-print ${on ? 'btn btn-red' : 'btn btn-grey'}`;
+      btn.className = `cw-active-btn btn ${on ? 'btn-red' : 'btn-grey'} no-print`;
+      btn.setAttribute('aria-pressed', on);
       const tip = [];
       if (adv.activation.duration) tip.push(`Duration: ${adv.activation.duration}`);
       if (adv.activation.cooldown) tip.push(`Cooldown: ${adv.activation.cooldown}`);
@@ -7897,14 +7786,14 @@
 
     function initCategorizedCyberware(clearAll = false) {
       if (clearAll) {
-        ['sensorArrayHost', 'monovisionVisorHost', 'multiOpticHost', 'extraLimbsHost', 'borgwareDynamicSections'].forEach(hostId => {
+        ['sensorArrayHost', 'monovisionVisorHost', 'multiOpticHost', 'extraLimbsHost'].forEach(hostId => {
           const host = document.getElementById(hostId);
           if (host) host.innerHTML = '';
         });
       }
       document.querySelectorAll('.cyberware-block').forEach(block => {
+        if (!block.firstElementChild) fillCyberwareBlock(block, block.dataset.title);
         const container = block.querySelector('.cyberware-dropdown-container');
-        if (!container) return;
         if (clearAll) {
           container.innerHTML = '';
         }
@@ -7916,9 +7805,16 @@
       refreshAllCyberwareBlocks();
     }
 
+    // a block's black bar, with the slots used, and the place its rows go
+    function fillCyberwareBlock(block, title, count = 'EMPTY') {
+      block.innerHTML = `
+        <div class="subpanel-bar"><span>${escapeHtml(title)}</span><span class="cw-slot-counter subpanel-meta">${count}</span></div>
+        <div class="subpanel-body cyberware-dropdown-container"></div>`;
+    }
+
     function createDynamicCyberwareBlock(dynKey, category, titleText, extraProps = {}) {
       const block = document.createElement('div');
-      block.className = 'dark-box flex flex-col cyberware-block';
+      block.className = 'subpanel cyberware-block';
       block.dataset.category = category;
       block.dataset.dynKey = dynKey;
       if (extraProps.side) block.dataset.side = extraProps.side;
@@ -7926,17 +7822,7 @@
         block.dataset.fixedFoundationSlots = String(extraProps.fixedFoundationSlots);
       }
 
-      const initialBadge = extraProps.fixedFoundationSlots !== undefined
-        ? `0/${extraProps.fixedFoundationSlots} SLOTS`
-        : 'EMPTY';
-
-      block.innerHTML = `
-        <div class="sub-section-bar">
-          <span>${escapeHtml(titleText)}</span>
-          <span class="cw-slot-counter sub-section-badge">${initialBadge}</span>
-        </div>
-        <div class="p-2 space-y-1.5 cyberware-dropdown-container"></div>
-      `;
+      fillCyberwareBlock(block, titleText, extraProps.fixedFoundationSlots === undefined ? 'EMPTY' : `0/${extraProps.fixedFoundationSlots} SLOTS`);
       addCyberwareRowToBlock(block, '', false);
       return block;
     }
@@ -8003,14 +7889,9 @@
         const currentEyes = multiHost.querySelectorAll('[data-dyn-key^="multioptic-eye-"]').length;
         if (hasMultiOptic && currentEyes !== multiCount) {
           multiHost.innerHTML = '';
-          const grid = document.createElement('div');
-          grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-3 items-start';
           for (let i = 1; i <= multiCount; i++) {
-            grid.appendChild(
-              createDynamicCyberwareBlock(`multioptic-eye-${i}`, 'eye', `MULTIOPTIC EYE #${i}`, { side: `multioptic-${i}` })
-            );
+            multiHost.append(createDynamicCyberwareBlock(`multioptic-eye-${i}`, 'eye', `MULTIOPTIC EYE #${i}`, { side: `multioptic-${i}` }));
           }
-          multiHost.appendChild(grid);
         } else if (!hasMultiOptic && multiHost.children.length > 0) {
           multiHost.innerHTML = '';
         }
@@ -8023,18 +7904,9 @@
           limbsHost.innerHTML = '';
           for (let p = 1; p <= shoulderPairs; p++) {
             const suffix = shoulderPairs > 1 ? ` #${p}` : '';
-            const armsRow = document.createElement('div');
-            armsRow.className = 'grid grid-cols-1 md:grid-cols-2 gap-3 items-start';
-            armsRow.appendChild(createDynamicCyberwareBlock(`extra-arm-right-${p}`, 'arm', `EXTRA RIGHT ARM${suffix} (SHOULDER MOUNT)`, { side: `extra-right-${p}` }));
-            armsRow.appendChild(createDynamicCyberwareBlock(`extra-arm-left-${p}`, 'arm', `EXTRA LEFT ARM${suffix} (SHOULDER MOUNT)`, { side: `extra-left-${p}` }));
-
-            const handsRow = document.createElement('div');
-            handsRow.className = 'grid grid-cols-1 md:grid-cols-2 gap-3 items-start';
-            handsRow.appendChild(createDynamicCyberwareBlock(`extra-hand-right-${p}`, 'hand', `EXTRA RIGHT HAND${suffix}`, { side: `extra-right-${p}` }));
-            handsRow.appendChild(createDynamicCyberwareBlock(`extra-hand-left-${p}`, 'hand', `EXTRA LEFT HAND${suffix}`, { side: `extra-left-${p}` }));
-
-            limbsHost.appendChild(armsRow);
-            limbsHost.appendChild(handsRow);
+            const limb = (part, side, extra = '') => createDynamicCyberwareBlock(`extra-${part}-${side}-${p}`, part,
+              `EXTRA ${side.toUpperCase()} ${part.toUpperCase()}${suffix}${extra}`, { side: `extra-${side}-${p}` });
+            limbsHost.append(limb('arm', 'right', ' (SHOULDER MOUNT)'), limb('arm', 'left', ' (SHOULDER MOUNT)'), limb('hand', 'right'), limb('hand', 'left'));
           }
         } else if (!hasShoulderMount && limbsHost.children.length > 0) {
           limbsHost.innerHTML = '';
@@ -8044,8 +7916,8 @@
       ['right', 'left'].forEach(side => {
         const eyeBlock = document.querySelector(`.cyberware-block[data-category="eye"][data-side="${side}"]`);
         if (!eyeBlock) return;
-        eyeBlock.classList.toggle('opacity-50', hasMonoVision);
-        eyeBlock.querySelectorAll('.cw-select, .cw-col1, .cw-col2, .cw-notes, .cw-remove-btn').forEach(el => {
+        eyeBlock.classList.toggle('is-off', hasMonoVision);
+        eyeBlock.querySelectorAll('.cw-select, .cw-col1, .cw-col2, .cw-remove-btn').forEach(el => {
           if (hasMonoVision) {
             el.disabled = true;
           } else if (!el.closest('.cw-row[data-preinstalled="true"]')) {
@@ -8076,34 +7948,22 @@
         : null;
       const pkgList = pkgOwner ? pkgOwner.neuroportItems : NEUROPORT_PACKAGE;
 
-      if (neuralBlock) {
-        const neuralCont = neuralBlock.querySelector('.cyberware-dropdown-container');
-        const existingNeuralPkg = Array.from(neuralCont.querySelectorAll('.cw-row[data-package-source="neuroport"]'));
-        if (existingNeuralPkg.length === 0) {
-          pkgList.filter(p => p.category === 'neural').forEach(p => {
-            const added = addCyberwareRowToBlock(neuralBlock, p.name, true, '0', '0', 'Included with Neuroport (0 slots)');
+      const addPackage = (block, category) => {
+        const container = block.querySelector('.cyberware-dropdown-container');
+        if (!container.querySelector('.cw-row[data-package-source="neuroport"]')) {
+          pkgList.filter(p => p.category === category).forEach(p => {
+            const added = addCyberwareRowToBlock(block, p.name, true, '0', '0', 'Included with Neuroport (0 slots)');
             if (added) added.dataset.packageSource = 'neuroport';
           });
         }
-        Array.from(neuralCont.querySelectorAll('.cw-row'))
-          .filter(r => r.dataset.preinstalled !== 'true' && !(r.querySelector('.cw-select')?.value))
-          .forEach(emptyRow => neuralCont.appendChild(emptyRow));
-      }
-
+        // the empty slot stays last
+        Array.from(container.querySelectorAll('.cw-row'))
+          .filter(r => r.dataset.preinstalled !== 'true' && !r.querySelector('.cw-select').value)
+          .forEach(emptyRow => container.appendChild(emptyRow));
+      };
+      if (neuralBlock) addPackage(neuralBlock, 'neural');
       const fashionBlock = document.querySelector('.cyberware-block[data-category="fashionware"]');
-      if (fashionBlock) {
-        const fashionCont = fashionBlock.querySelector('.cyberware-dropdown-container');
-        const existingFashionPkg = Array.from(fashionCont.querySelectorAll('.cw-row[data-package-source="neuroport"]'));
-        if (existingFashionPkg.length === 0) {
-          pkgList.filter(p => p.category === 'fashionware').forEach(p => {
-            const added = addCyberwareRowToBlock(fashionBlock, p.name, true, '0', '0', 'Included with Neuroport (0 slots)');
-            if (added) added.dataset.packageSource = 'neuroport';
-          });
-        }
-        Array.from(fashionCont.querySelectorAll('.cw-row'))
-          .filter(r => r.dataset.preinstalled !== 'true' && !(r.querySelector('.cw-select')?.value))
-          .forEach(emptyRow => fashionCont.appendChild(emptyRow));
-      }
+      if (fashionBlock) addPackage(fashionBlock, 'fashionware');
 
       const monoBlock = document.querySelector('.cyberware-block[data-dyn-key="monovision-visor"]');
       const eyeBlocks = monoBlock
@@ -8119,19 +7979,7 @@
         });
       }
 
-      eyeBlocks.forEach(eyeBlock => {
-        const eyeCont = eyeBlock.querySelector('.cyberware-dropdown-container');
-        const existingEyePkg = Array.from(eyeCont.querySelectorAll('.cw-row[data-package-source="neuroport"]'));
-        if (existingEyePkg.length === 0) {
-          pkgList.filter(p => p.category === 'eye').forEach(p => {
-            const added = addCyberwareRowToBlock(eyeBlock, p.name, true, '0', '0', 'Included with Neuroport (0 slots)');
-            if (added) added.dataset.packageSource = 'neuroport';
-          });
-        }
-        Array.from(eyeCont.querySelectorAll('.cw-row'))
-          .filter(r => r.dataset.preinstalled !== 'true' && !(r.querySelector('.cw-select')?.value))
-          .forEach(emptyRow => eyeCont.appendChild(emptyRow));
-      });
+      eyeBlocks.forEach(eyeBlock => addPackage(eyeBlock, 'eye'));
     }
 
     function syncArmPairedHands(armBlock, armVal, prevArmVal = '') {
@@ -8147,7 +7995,7 @@
       const prevDef = findCyberwareItemDef(prevArmVal, 'arm');
       const disablesHand = Boolean(armDef?.disablesPairedHand);
 
-      handBlock.classList.toggle('opacity-50', disablesHand);
+      handBlock.classList.toggle('is-off', disablesHand);
       if (disablesHand) {
         handCont.querySelectorAll('.cw-row').forEach(r => {
           if (r.dataset.packageSource === 'cyberarm-free-hand' || r.querySelector('.cw-select')?.value) {
@@ -8155,13 +8003,13 @@
           }
         });
         addCyberwareRowToBlock(handBlock, '', false);
-        handCont.querySelectorAll('.cw-select, .cw-col1, .cw-col2, .cw-notes, .cw-remove-btn').forEach(el => {
+        handCont.querySelectorAll('.cw-select, .cw-col1, .cw-col2, .cw-remove-btn').forEach(el => {
           el.disabled = true;
         });
         return;
       }
 
-      handCont.querySelectorAll('.cw-select, .cw-col1, .cw-col2, .cw-notes, .cw-remove-btn').forEach(el => {
+      handCont.querySelectorAll('.cw-select, .cw-col1, .cw-col2, .cw-remove-btn').forEach(el => {
         if (!el.closest('.cw-row[data-preinstalled="true"]')) {
           el.disabled = false;
         }
@@ -8246,62 +8094,35 @@
       };
     }
 
+    // one piece of cyberware: what it is, its HL and HUM and ×, then its description and anything extra
+    function makeCwRow() {
+      const row = document.createElement('div');
+      row.className = 'cw-row';
+      row.innerHTML = `
+        <select class="cw-select input" aria-label="Cyberware"></select>
+        <label class="field-inline"><span class="label">HL</span><input type="text" inputmode="numeric" placeholder="0" title="Humanity Loss" class="cw-col1 input num" /></label>
+        <label class="field-inline"><span class="label">HUM</span><input type="text" inputmode="numeric" placeholder="0" title="Max Humanity Reduction" class="cw-col2 input num" /></label>
+        <button type="button" class="cw-remove-btn btn-remove-x no-print" aria-label="Remove">×</button>
+        <div class="cw-more"><p class="cw-notes note"></p></div>`;
+      const part = name => row.querySelector(`.${name}`);
+      return { row, select: part('cw-select'), hl: part('cw-col1'), hum: part('cw-col2'), remove: part('cw-remove-btn'), notes: part('cw-notes') };
+    }
+
     function addCyberwareRowToBlock(block, selectedName = '', isLockedPreinstalled = false, customCol1 = null, customCol2 = null, customNotes = null) {
       const container = block.querySelector('.cyberware-dropdown-container');
       if (!container) return null;
       const category = block.dataset.category;
 
-      const row = document.createElement('div');
-      row.className = 'cw-row flex flex-col gap-1.5 border border-gray-300';
-      if (isLockedPreinstalled) row.dataset.preinstalled = 'true';
-
-      const topLine = document.createElement('div');
-      topLine.className = 'flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:gap-1 w-full';
-
-      const sel = document.createElement('select');
-      sel.className = 'cw-select field-input w-full sm:w-auto sm:flex-1 sm:min-w-0 py-1';
+      const { row, select: sel, hl: col1Inp, hum: col2Inp, remove: rmBtn, notes } = makeCwRow();
       populateCyberwareSelectOptions(sel, category, selectedName);
-      if (isLockedPreinstalled) sel.disabled = true;
 
-      const metaGroup = document.createElement('div');
-      metaGroup.className = 'cw-meta flex items-center justify-end gap-1.5 sm:gap-1 w-full sm:w-auto shrink-0';
-
-      const hlLbl = document.createElement('span');
-      hlLbl.className = 'text-[11px] font-black uppercase text-netred-muted';
-      hlLbl.textContent = 'HL';
-
-      const col1Inp = document.createElement('input');
-      col1Inp.type = 'text';
-      col1Inp.placeholder = '0';
-      col1Inp.className = 'cw-col1 field-input w-11 sm:w-10 text-center font-bold py-1 px-0.5 text-[13px] shrink-0';
-      col1Inp.title = 'Humanity Loss';
-
-      const humLbl = document.createElement('span');
-      humLbl.className = 'text-[11px] font-black uppercase text-netred-muted ml-1';
-      humLbl.textContent = 'HUM';
-
-      const col2Inp = document.createElement('input');
-      col2Inp.type = 'text';
-      col2Inp.placeholder = '0';
-      col2Inp.className = 'cw-col2 field-input w-11 sm:w-10 text-center font-bold py-1 px-0.5 text-[13px] shrink-0';
-      col2Inp.title = 'Max Humanity Reduction';
-
-      const notesInp = document.createElement('textarea');
-      notesInp.rows = 1;
-      notesInp.placeholder = 'Notes';
-      // the description is reference text, like chipware: shown, not edited
-      notesInp.className = 'cw-notes auto-grow w-full text-[11px] text-netred-muted';
-      notesInp.readOnly = true;
-      notesInp.tabIndex = -1;
-      notesInp.setAttribute('aria-label', 'Description');
-
-      const rmBtn = document.createElement('button');
-      rmBtn.type = 'button';
-      rmBtn.className = 'cw-remove-btn btn-remove-x shrink-0 no-print ml-auto sm:ml-0';
-      rmBtn.textContent = isLockedPreinstalled ? 'INC' : '×';
       if (isLockedPreinstalled) {
-        rmBtn.disabled = true;
-        rmBtn.title = 'Included with Foundationware';
+        row.dataset.preinstalled = 'true';
+        sel.disabled = true;
+        // comes with something else: its name and description to read, nothing to change
+        row.classList.add('is-included');
+        const cost = [customCol1, customCol2].some(Number) ? `HL ${Number(customCol1) || 0} · HUM ${Number(customCol2) || 0}` : '';
+        rmBtn.outerHTML = `<span class="line-name">${escapeHtml(selectedName)} <span class="line-sub">${cost}</span></span><span class="tag">Included</span>`;
       } else {
         rmBtn.onclick = () => {
           const removedVal = sel.value;
@@ -8344,9 +8165,8 @@
         row.dataset.selectedValue = sel.value || '';
         col1Inp.value = def ? String(def.col1 ?? '0') : '';
         col2Inp.value = def ? String(def.col2 ?? '0') : '';
-        notesInp.value = def ? String(def.notes ?? '') : '';
-        row.classList.toggle('cw-empty', !sel.value);
-        autoGrow(notesInp);
+        notes.textContent = def ? String(def.notes ?? '') : '';
+        row.classList.toggle('is-blank', !sel.value);
         delete row.dataset.active;
         syncCwActiveButton(row);
 
@@ -8374,28 +8194,18 @@
       col1Inp.oninput = () => recalculateAll();
       col2Inp.oninput = () => recalculateAll();
 
-      metaGroup.appendChild(hlLbl);
-      metaGroup.appendChild(col1Inp);
-      metaGroup.appendChild(humLbl);
-      metaGroup.appendChild(col2Inp);
       const activeBtn = document.createElement('button');
       activeBtn.type = 'button';
-      activeBtn.className = 'cw-active-btn btn btn-grey shrink-0 no-print';
-      activeBtn.style.display = 'none';
+      activeBtn.className = 'cw-active-btn btn btn-grey no-print';
+      activeBtn.hidden = true;
       activeBtn.onclick = () => {
         row.dataset.active = row.dataset.active === 'false' ? 'true' : 'false';
         syncCwActiveButton(row);
         renderSkills();
         recalculateAll();
       };
-      metaGroup.appendChild(activeBtn);
-      metaGroup.appendChild(rmBtn);
+      notes.after(activeBtn);
 
-      topLine.appendChild(sel);
-      topLine.appendChild(metaGroup);
-
-      row.appendChild(topLine);
-      row.appendChild(notesInp);
       container.appendChild(row);
 
       if (selectedName) {
@@ -8403,53 +8213,22 @@
         const def = findCyberwareItemDef(selectedName, category);
         col1Inp.value = customCol1 !== null ? customCol1 : (def ? String(def.col1 ?? '0') : '');
         col2Inp.value = customCol2 !== null ? customCol2 : (def ? String(def.col2 ?? '0') : '');
-        notesInp.value = customNotes !== null ? customNotes : (def ? String(def.notes ?? '') : '');
+        notes.textContent = customNotes !== null ? customNotes : (def ? String(def.notes ?? '') : '');
         syncCwActiveButton(row);
       }
-      row.classList.toggle('cw-empty', !sel.value);
+      row.classList.toggle('is-blank', !sel.value);
 
       enhanceSelect(sel);
-      if (sel._cpWrap) {
-        sel._cpWrap.classList.add('w-full', 'sm:w-auto', 'sm:flex-1', 'sm:min-w-0');
-      }
       return row;
     }
 
     function populateCyberwareSelectOptions(sel, category, selectedName = '') {
-      sel.innerHTML = '';
-      const blank = document.createElement('option');
-      blank.value = '';
-      blank.textContent = '— Empty Slot —';
-      sel.appendChild(blank);
-
-      const groups = CYBERWARE_DATA[category] || [];
-      groups.forEach(g => {
-        const og = document.createElement('optgroup');
-        og.label = g.group;
-        (g.items || []).forEach(it => {
-          const opt = document.createElement('option');
-          opt.value = it.name;
-          opt.textContent = it.name;
-          if (it.name === selectedName) opt.selected = true;
-          og.appendChild(opt);
-        });
-        sel.appendChild(og);
-      });
-
-      const customItems = (Array.isArray(state.customCyberware) ? state.customCyberware : [])
-        .filter(c => c.category === category);
-      if (customItems.length > 0) {
-        const og = document.createElement('optgroup');
-        og.label = 'Custom Cyberware';
-        customItems.forEach(it => {
-          const opt = document.createElement('option');
-          opt.value = it.name;
-          opt.textContent = `${it.name} [CUSTOM]`;
-          if (it.name === selectedName) opt.selected = true;
-          og.appendChild(opt);
-        });
-        sel.appendChild(og);
-      }
+      const group = (label, items, tail = '') => items.length
+        ? `<optgroup label="${escapeHtml(label)}">${items.map(it => optionHtml(it.name, it.name + tail, it.name === selectedName)).join('')}</optgroup>` : '';
+      const custom = (Array.isArray(state.customCyberware) ? state.customCyberware : []).filter(c => c.category === category);
+      sel.innerHTML = '<option value="">— Empty Slot —</option>'
+        + (CYBERWARE_DATA[category] || []).map(g => group(g.group, g.items || [])).join('')
+        + group('Custom Cyberware', custom, ' [CUSTOM]');
     }
 
     function blockCanAddAnotherSlot(cat, stats, totalChipSockets) {
@@ -8531,12 +8310,10 @@
           Array.from(sel.querySelectorAll('option')).forEach(opt => {
             if (!opt.value) {
               opt.disabled = false;
-              opt.classList.remove('option-insufficient-slots');
               return;
             }
             if (opt.value === rowVal) {
               opt.disabled = false;
-              opt.classList.remove('option-insufficient-slots');
               return;
             }
 
@@ -8565,7 +8342,6 @@
             }
 
             opt.disabled = shouldDisable;
-            opt.classList.toggle('option-insufficient-slots', shouldDisable);
           });
 
           syncCustomSelect(sel);
@@ -8581,7 +8357,6 @@
           badge.textContent = `${stats.usedSlots}/${getCategoryMaxSlots(cat)} SLOTS`;
         } else if (FOUNDATION_REQUIRED_CATEGORIES.has(cat)) {
           badge.textContent = stats.hasFoundation ? `${stats.usedSlots}/${stats.foundationSlots} SLOTS` : 'EMPTY';
-          badge.classList.toggle('badge-muted', !stats.hasFoundation);
         }
       });
     }
@@ -8916,7 +8691,7 @@
             active: r.dataset.active !== 'false',
             col1: r.querySelector('.cw-col1')?.value || '',
             col2: r.querySelector('.cw-col2')?.value || '',
-            notes: r.querySelector('.cw-notes')?.value || ''
+            notes: r.querySelector('.cw-notes')?.textContent || ''
           });
         });
         blocks.push({
@@ -9017,46 +8792,23 @@
         ? savedSlots
         : (Array.isArray(savedSlots?.blocks) ? savedSlots.blocks : []);
 
-      const staticBlocks = Array.from(document.querySelectorAll('.cyberware-block:not([data-dyn-key])'));
-      blocksData.filter(b => !b.dynKey).forEach((bData, idx) => {
-        const block = staticBlocks[idx];
+      const fillRows = (block, rows) => {
         if (!block) return;
-        const container = block.querySelector('.cyberware-dropdown-container');
-        if (!container) return;
-        container.innerHTML = '';
-        (bData.rows || []).forEach(r => {
-          if (r.name) {
-            const legacy = CW_RENAMED_ITEMS[r.name];
-            const added = legacy
-              ? addCyberwareRowToBlock(block, legacy, Boolean(r.preinstalled))
-              : addCyberwareRowToBlock(block, r.name, Boolean(r.preinstalled), r.col1, r.col2, r.notes == null ? r.notes : currentNotesFor(r.name, r.notes));
-            if (added && r.packageSource) added.dataset.packageSource = r.packageSource;
-            if (added && r.active === false) { added.dataset.active = 'false'; syncCwActiveButton(added); }
-          }
+        block.querySelector('.cyberware-dropdown-container').innerHTML = '';
+        (rows || []).filter(r => r.name).forEach(r => {
+          const legacy = CW_RENAMED_ITEMS[r.name];
+          const added = legacy
+            ? addCyberwareRowToBlock(block, legacy, Boolean(r.preinstalled))
+            : addCyberwareRowToBlock(block, r.name, Boolean(r.preinstalled), r.col1, r.col2, r.notes == null ? r.notes : currentNotesFor(r.name, r.notes));
+          if (added && r.packageSource) added.dataset.packageSource = r.packageSource;
+          if (added && r.active === false) { added.dataset.active = 'false'; syncCwActiveButton(added); }
         });
         addCyberwareRowToBlock(block, '', false);
-      });
-
+      };
+      const staticBlocks = document.querySelectorAll('.cyberware-block:not([data-dyn-key])');
+      blocksData.filter(b => !b.dynKey).forEach((b, idx) => fillRows(staticBlocks[idx], b.rows));
       syncBorgwareDynamicSections();
-
-      blocksData.filter(b => b.dynKey).forEach(bData => {
-        const block = document.querySelector(`.cyberware-block[data-dyn-key="${bData.dynKey}"]`);
-        if (!block) return;
-        const container = block.querySelector('.cyberware-dropdown-container');
-        if (!container) return;
-        container.innerHTML = '';
-        (bData.rows || []).forEach(r => {
-          if (r.name) {
-            const legacy = CW_RENAMED_ITEMS[r.name];
-            const added = legacy
-              ? addCyberwareRowToBlock(block, legacy, Boolean(r.preinstalled))
-              : addCyberwareRowToBlock(block, r.name, Boolean(r.preinstalled), r.col1, r.col2, r.notes == null ? r.notes : currentNotesFor(r.name, r.notes));
-            if (added && r.packageSource) added.dataset.packageSource = r.packageSource;
-            if (added && r.active === false) { added.dataset.active = 'false'; syncCwActiveButton(added); }
-          }
-        });
-        addCyberwareRowToBlock(block, '', false);
-      });
+      blocksData.filter(b => b.dynKey).forEach(b => fillRows(document.querySelector(`.cyberware-block[data-dyn-key="${b.dynKey}"]`), b.rows));
 
       syncNeuroportPackageRows();
       refreshAllCyberwareBlocks();
@@ -9104,27 +8856,8 @@
 
     function addSkillChip(chipType = 'skill') {
       if (!Array.isArray(state.skillChips)) state.skillChips = [];
-      if (chipType === 'chipware') {
-        const firstDef = getAllChipwareCatalogItems()[0];
-        const firstChipware = firstDef?.name || 'Chemical Analyzer';
-        state.skillChips.push({
-          chipType: 'chipware',
-          chipName: firstChipware,
-          hl: firstDef ? String(firstDef.col1 ?? 0) : '0',
-          hum: firstDef ? String(firstDef.col2 ?? 0) : '0',
-          installed: false
-        });
-      } else {
-        const firstDef = SKILL_DEFINITIONS[0];
-        const firstSkill = firstDef?.id || 'perception';
-        state.skillChips.push({
-          chipType: 'skill',
-          skillId: firstSkill,
-          hl: '7',
-          hum: '2',
-          installed: false
-        });
-      }
+      // nothing picked yet
+      state.skillChips.push({ chipType, [chipType === 'chipware' ? 'chipName' : 'skillId']: '', hl: '0', hum: '0', installed: false });
       enforceSkillChipSocketCap();
       renderSkillChips();
       recalculateAll();
@@ -9139,17 +8872,12 @@
     function updateSkillChip(idx, field, val) {
       const chip = state.skillChips[idx];
       if (!chip) return;
-      if (field === 'skillId') {
-        chip.skillId = val;
-        const skDef = getAllSkillsCatalog().find(s => s.id === val);
-        chip.hl = '7';
-        chip.hum = '2';
-        renderSkillChips();
-      } else if (field === 'chipName') {
-        chip.chipName = val;
-        const cwDef = findCyberwareItemDef(val, 'chipware');
-        chip.hl = cwDef ? String(cwDef.col1 ?? 0) : '0';
-        chip.hum = cwDef ? String(cwDef.col2 ?? 0) : '0';
+      if (field === 'skillId' || field === 'chipName') {
+        chip[field] = val;
+        const def = field === 'chipName' ? findCyberwareItemDef(val, 'chipware') : null;
+        chip.hl = field === 'skillId' && val ? '7' : String(def?.col1 ?? 0);
+        chip.hum = field === 'skillId' && val ? '2' : String(def?.col2 ?? 0);
+        if (!val) chip.installed = false;
         renderSkillChips();
       } else if (field === 'hl') {
         chip.hl = val;
@@ -9182,136 +8910,31 @@
         return;
       }
 
-      const allSkills = getAllSkillsCatalog().filter(s => !s.isSubskill);
-      const allChipware = getAllChipwareCatalogItems();
-
+      const skills = getAllSkillsCatalog().filter(sk => !sk.isSubskill && !sk.roleSkill);
+      const chipware = getAllChipwareCatalogItems();
       chips.forEach((chip, idx) => {
         const isChipware = (chip.chipType || 'skill') === 'chipware';
-        const card = document.createElement('div');
-        card.className = 'bg-white border border-gray-300 p-2 sm:p-1.5 space-y-1.5 sm:space-y-1 text-[13px]';
+        const field = isChipware ? 'chipName' : 'skillId';
+        const picked = chip[field] || '';
+        const def = isChipware ? findCyberwareItemDef(picked, 'chipware') : skills.find(sk => sk.id === picked);
+        chip.hl ??= String(isChipware ? def?.col1 ?? 0 : 7);
+        chip.hum ??= String(isChipware ? def?.col2 ?? 0 : 2);
 
-        const row = document.createElement('div');
-        row.className = 'flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:gap-1';
-
-        const selGroup = document.createElement('div');
-        selGroup.className = 'flex items-center gap-1 w-full sm:w-auto sm:flex-1 min-w-0';
-
-        const tag = document.createElement('span');
-        tag.className = isChipware
-          ? 'tag shrink-0'
-          : 'bg-netred-crimson text-white px-1.5 py-0.5 text-[11px] font-black uppercase shrink-0';
-        tag.textContent = isChipware ? 'CHIP' : 'SKILL';
-
-        const sel = document.createElement('select');
-        sel.className = 'field-input flex-1 min-w-0 py-0.5 text-[11px]';
-
-        let defaultHl = '0';
-        let defaultHum = '0';
-
-        if (isChipware) {
-          const cwDef = findCyberwareItemDef(chip.chipName, 'chipware');
-          defaultHl = cwDef ? String(cwDef.col1 ?? 0) : '0';
-          defaultHum = cwDef ? String(cwDef.col2 ?? 0) : '0';
-          allChipware.forEach(cw => {
-            const opt = document.createElement('option');
-            opt.value = cw.name;
-            opt.textContent = cw.name;
-            if (chip.chipName === cw.name) opt.selected = true;
-            sel.appendChild(opt);
-          });
-          sel.onchange = () => updateSkillChip(idx, 'chipName', sel.value);
-        } else {
-          const skDef = allSkills.find(s => s.id === chip.skillId);
-          defaultHl = '7';
-          defaultHum = '2';
-          allSkills.filter(sk => !sk.roleSkill).forEach(sk => {
-            const opt = document.createElement('option');
-            opt.value = sk.id;
-            opt.textContent = `${sk.name} (${sk.stat}${sk.x2 ? ', x2' : ''})`;
-            if (chip.skillId === sk.id) opt.selected = true;
-            sel.appendChild(opt);
-          });
-          sel.onchange = () => updateSkillChip(idx, 'skillId', sel.value);
-        }
-
-        if (chip.hl === undefined) chip.hl = defaultHl;
-        if (chip.hum === undefined) chip.hum = defaultHum;
-
-        const metaGroup = document.createElement('div');
-        metaGroup.className = 'flex items-center gap-1.5 sm:gap-1 w-full sm:w-auto shrink-0';
-
-        const hlLbl = document.createElement('span');
-        hlLbl.className = 'text-[11px] font-black uppercase text-netred-muted sm:hidden';
-        hlLbl.textContent = 'HL:';
-
-        const hlInp = document.createElement('input');
-        hlInp.type = 'text';
-        hlInp.placeholder = 'HL';
-        hlInp.value = String(chip.hl ?? '');
-        hlInp.className = 'field-input w-10 sm:w-9 text-center font-bold py-0.5 px-0.5 text-[11px] shrink-0';
-        hlInp.title = 'Humanity Loss';
-        hlInp.oninput = () => updateSkillChip(idx, 'hl', hlInp.value);
-
-        const humLbl = document.createElement('span');
-        humLbl.className = 'text-[11px] font-black uppercase text-netred-muted sm:hidden ml-0.5';
-        humLbl.textContent = 'HUM:';
-
-        const humInp = document.createElement('input');
-        humInp.type = 'text';
-        humInp.placeholder = 'HUM';
-        humInp.value = String(chip.hum ?? '');
-        humInp.className = 'field-input w-10 sm:w-9 text-center font-bold py-0.5 px-0.5 text-[11px] shrink-0';
-        humInp.title = 'Max Humanity Reduction';
-        humInp.oninput = () => updateSkillChip(idx, 'hum', humInp.value);
-
-        const instLbl = document.createElement('label');
-        instLbl.className = 'flex items-center gap-1 text-[11px] font-black uppercase shrink-0 cursor-pointer ml-1 sm:ml-0';
-        const chk = document.createElement('input');
-        chk.type = 'checkbox';
-        chk.checked = Boolean(chip.installed);
-        chk.className = 'accent-netred-crimson';
-        chk.onchange = () => updateSkillChip(idx, 'installed', chk.checked);
-        instLbl.appendChild(chk);
-        instLbl.appendChild(document.createTextNode('SLOT'));
-
-        const rmBtn = document.createElement('button');
-        rmBtn.type = 'button';
-        rmBtn.className = 'btn-remove-x shrink-0 no-print ml-auto sm:ml-0';
-        rmBtn.textContent = '×';
-        rmBtn.onclick = () => removeSkillChip(idx);
-
-        selGroup.appendChild(tag);
-        selGroup.appendChild(sel);
-
-        metaGroup.appendChild(hlLbl);
-        metaGroup.appendChild(hlInp);
-        metaGroup.appendChild(humLbl);
-        metaGroup.appendChild(humInp);
-        metaGroup.appendChild(instLbl);
-        metaGroup.appendChild(rmBtn);
-
-        row.appendChild(selGroup);
-        row.appendChild(metaGroup);
-        card.appendChild(row);
-
-        if (isChipware) {
-          const cwDef = findCyberwareItemDef(chip.chipName, 'chipware');
-          if (cwDef && cwDef.notes) {
-            const noteLine = document.createElement('div');
-            noteLine.className = 'text-[11px] text-netred-muted pl-1';
-            noteLine.textContent = cwDef.notes;
-            card.appendChild(noteLine);
-          }
-        } else {
-          const skDef = allSkills.find(s => s.id === chip.skillId);
-          const noteLine = document.createElement('div');
-          noteLine.className = 'text-[11px] text-netred-muted pl-1';
-          noteLine.textContent = `1 Socket. Sets ${skDef?.name || 'Skill'} Level to 3 while slotted (unless higher).`;
-          card.appendChild(noteLine);
-        }
-
-        list.appendChild(card);
-        enhanceSelect(sel);
+        const { row, select, hl, hum, remove, notes } = makeCwRow();
+        row.classList.toggle('is-blank', !picked);
+        select.innerHTML = `<option value="">— Select ${isChipware ? 'Chip' : 'Skill'} —</option>` + (isChipware
+          ? chipware.map(cw => optionHtml(cw.name, cw.name, cw.name === picked))
+          : skills.map(sk => optionHtml(sk.id, `${sk.name} (${sk.stat}${sk.x2 ? ', ×2' : ''})`, sk.id === picked))).join('');
+        select.onchange = () => updateSkillChip(idx, field, select.value);
+        hl.value = chip.hl;
+        hl.oninput = () => updateSkillChip(idx, 'hl', hl.value);
+        hum.value = chip.hum;
+        hum.oninput = () => updateSkillChip(idx, 'hum', hum.value);
+        notes.insertAdjacentHTML('afterend', `<label class="check"><input type="checkbox" onchange="updateSkillChip(${idx}, 'installed', this.checked)"${chip.installed ? ' checked' : ''} /> Slot</label>`);
+        remove.onclick = () => removeSkillChip(idx);
+        notes.textContent = isChipware ? def?.notes || '' : `1 Socket. Sets ${def?.name || 'Skill'} Level to 3 while slotted (unless higher).`;
+        list.append(row);
+        enhanceSelect(select);
       });
     }
 
@@ -11949,8 +11572,7 @@
       let row;
       while ((row = installedCyberwareRows(name)[0])) {
         const button = row.querySelector('.cw-remove-btn');
-        button.disabled = false;
-        button.click();
+        if (button) { button.disabled = false; button.click(); }
         if (row.isConnected) row.remove(); // included rows have no working button
       }
       if (Array.isArray(state.skillChips)) {

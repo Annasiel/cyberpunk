@@ -215,32 +215,7 @@ cursor: default;
   font-size: 11px;
   }
   /* Prevent cyberware rows from squishing dropdowns & frame each slot cleanly */
-  .cw-row:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) {
-    background-color: #ffffff;
-  border: 1px solid #d4d4d4;
-  padding: 6px;
-  margin-bottom: 4px;
-  }
-  .cw-row:last-child:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) { margin-bottom: 0; }
-  .cw-row:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .cw-col1,
-.cw-row:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .cw-col2 {
-    width: 2.75rem;
-  flex: 0 0 2.75rem;
-  padding: 6px 2px;
-  font-size: 11px;
-  }
-  .cw-row:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .cw-notes {
-    flex: 1 1 0%;
-  min-width: 0;
-  padding: 6px 6px;
-  font-size: 11px;
-  }
-  .cw-row:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .cw-remove-btn,
-.cw-row:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) .cw-shield-btn {
-    padding: 6px 8px;
-  min-height: 32px;
-  flex-shrink: 0;
-  }
+
   /* Stack Role rows cleanly on mobile so dropdowns & badges never overlap */
   
   /* Improve touch targets on mobile */
@@ -546,20 +521,17 @@ a:where(body.page-sheet, body.page-sheet *) { touch-action: manipulation; -webki
 }
 /* auto-growing text boxes (cyberware notes, Exec member text) */
 textarea.auto-grow:where(body.page-sheet, body.page-sheet *) { resize: none; overflow: hidden; min-height: 0; line-height: 1.35; }
-.cw-row:where(body.page-sheet, body.page-sheet *) textarea.cw-notes { flex: 0 0 auto; }
 
 /* empty cyberware rows show only their dropdown */
-.cw-row.cw-empty:where(body.page-sheet, body.page-sheet *) .cw-meta,
-.cw-row.cw-empty:where(body.page-sheet, body.page-sheet *) .cw-notes { display: none !important; }
+
 /* neutral badge for an empty foundation block */
-.sub-section-badge.badge-muted:where(body.page-sheet, body.page-sheet *) { background: transparent; color: #9a9a9a; border: 1px solid #555; }
+
 /* phones: a card's main dropdown takes its own line */
 
 /* touch screens: no sticky hover colours or fades left on a tapped tab */
 /* Zebra striping: every other item in a stacked list gets a faint tint */
 
 #gearBody:where(body.page-sheet, body.page-sheet *) > tr:nth-child(even),
-.cyberware-dropdown-container:where(body.page-sheet, body.page-sheet *) > .cw-row:nth-child(even),
 #cybergearList:where(body.page-sheet, body.page-sheet *) > div:nth-child(even),
 #contactsList:where(body.page-sheet, body.page-sheet *) > .contact-card:nth-child(even),
 #repEventsList:where(body.page-sheet, body.page-sheet *) > .ledger-row:nth-child(even),
@@ -889,8 +861,6 @@ body.page-sheet .dark-box:not(.skill-group):not(#_) { background: #fff; border: 
 body.page-sheet .dark-box:not(#_) > .sub-section-bar { border-bottom: 0; }
 
 /* rows inside cards: no white boxes, no outlines */
-body.page-sheet .dark-box .cw-row { background: transparent; border: 0; padding: 0; }
-body.page-sheet .dark-box .cyberware-dropdown-container > * + * { margin-top: 10px; }
 
 /* typed fields are light grey so they show on white cards; dropdowns are white */
 body.page-sheet .dark-box:not(.skill-group) input:not([type="checkbox"]):not([type="radio"]):not(#_),
@@ -918,7 +888,6 @@ body.page-sheet .tab-panel textarea:not([readonly]):focus { background-color: #f
 /* MAG label sits on its own line, so FIRE / RELOAD only match the x / x row */
 
 /* faint line between entries: roles and cyberware */
-body.page-sheet .dark-box .cyberware-dropdown-container > * + * { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgb(var(--c-gray-300)); }
 
 /* ATK sits in the row of weapon numbers */
 
@@ -1029,8 +998,6 @@ body.page-sheet input.f-txt:not(.wpn-stat input):not(#_#_#_#_#_#_):not(:where(in
 /* Advanced section in the custom item popups: no box around it */
 
 /* cyberware descriptions read as plain text, like chipware */
-body.page-sheet .cw-row textarea.cw-notes:not(#_#_#_#_#_#_):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))) { background: transparent !important; border: 0 !important; outline: 0 !important; box-shadow: none !important; padding: 0 0 0 4px; min-height: 0; resize: none; overflow: hidden; font-size: 11px; line-height: 1.45; font-weight: 400; cursor: default; }
-body.page-sheet .cw-row textarea.cw-notes:placeholder-shown:not(#_#_) { display: none !important; }
 
 /* Titles sit centered over their centered number boxes */
 body.page-sheet label:has(+ input.f-num):not(:where(.modal *)):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
@@ -1111,7 +1078,6 @@ html.theme-dark body button.char-prog-x:focus-visible,
 html.theme-dark body button[title="Destroy this program"]:focus-visible{ color: #ff6a6f; }
 
 /* the "INC" (included) marker is a label, not an X */
-html body .btn-remove-x.cw-remove-btn:disabled { font-size: 11px; }
 
 /* Reputation: a compact stepper, same as the role specialties */
 body.page-sheet .rep-level .spec-step { margin-left: 0; }
@@ -1158,7 +1124,6 @@ body.page-sheet .item-body > .contact-links { padding: 8px 0; }
 /* bar heights */
 html body:is(.page-portal,.page-player,.page-home,.page-netarch) .section-bar:not(#_#_#_#_#_#_#_) { min-height: 40px !important; box-sizing: border-box; }
 html body:is(.page-portal,.page-player,.page-home,.page-netarch) .sub-section-bar { min-height: 40px !important; box-sizing: border-box; }
-html body.page-sheet #cyberwareSection .sub-section-bar { min-height: 40px; height: 40px; }
 
 /* button and field heights */
 

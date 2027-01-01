@@ -137,8 +137,8 @@ body.page-sheet .item-head .cp-select-btn {
   text-transform: uppercase;
 }
 @media (max-width: 639px) {
-  .cw-row .cp-select-wrap, .role-slot-row .cp-select-wrap { flex: 1 1 100%; margin-bottom: 3px; }
-  .cw-row .cp-select-btn { white-space: normal; }
+   .role-slot-row .cp-select-wrap { flex: 1 1 100%; margin-bottom: 3px; }
+  
 }
 
 /* ---------- popups ----------
