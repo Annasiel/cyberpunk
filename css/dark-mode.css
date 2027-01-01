@@ -52,16 +52,16 @@
   html.theme-dark body:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) { background-color: var(--dm-bg); color: var(--dm-ink); }
 
   /* ---- fields ---- */
-  html.theme-dark .field-input:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *),
+  
 html.theme-dark textarea:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *),
 html.theme-dark select:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *),
 html.theme-dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.cp-select-search):where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) {
     background-color: var(--dm-field);
       color: var(--dm-ink);
   }
-  html.theme-dark .field-input:focus:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *),
+  
 html.theme-dark textarea:focus:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) { background-color: #1c1012; }
-  html.theme-dark .field-input:disabled:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) { background-color: #26262c; color: #8a8a94; }
+  
   html.theme-dark :where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *)::placeholder { color: #6e6e78; opacity: 1; }
   /* ---- buttons ---- */
 

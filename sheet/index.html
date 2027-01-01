@@ -6789,7 +6789,7 @@
           atk: `<button type="button" id="weaponAtk_${idx}" data-breakdown-trigger="true" onclick="showWeaponBreakdown(this)" class="wpn-atk" title="Attack breakdown">+0</button>`,
           magId: `weaponMag_${idx}`,
           tab: n => `id="weaponMode_${idx}_${n}" onclick="setWeaponMode(${idx}, ${n})"`,
-          ammo: melee ? '' : sec(`<div id="weaponAmmo_${idx}" class="wpn-ammo" ${(usesAmmo(w) && !w.battery) || isBow(w) ? '' : 'hidden'}><select id="weaponAmmoSel_${idx}" onchange="chooseWeaponAmmo(${idx}, this.value)" class="field-input" aria-label="Ammo from storage">${weaponAmmoOptions(w)}</select></div>
+          ammo: melee ? '' : sec(`<div id="weaponAmmo_${idx}" class="wpn-ammo" ${(usesAmmo(w) && !w.battery) || isBow(w) ? '' : 'hidden'}><select id="weaponAmmoSel_${idx}" onchange="chooseWeaponAmmo(${idx}, this.value)" class="input" aria-label="Ammo from storage">${weaponAmmoOptions(w)}</select></div>
               ${usesAmmo(w) || isBow(w) ? `<button type="button" onclick="fireWeapon(${idx})" class="btn btn-red">FIRE</button>` : ''}${usesAmmo(w) ? `<button type="button" onclick="reloadWeapon(${idx})" class="btn btn-grey">RELOAD</button>` : ''}`, `wpn-fire no-print${usesAmmo(w) || isBow(w) ? '' : ' hidden'}`)
         });
         container.appendChild(card);
@@ -8464,42 +8464,9 @@
       });
     }
 
-    function fillCustomCgBonusRows(def) {
-      ['customCgStatBonusesList', 'customCgSkillBonusesList', 'customCgSubskillBonusesList'].forEach(id => {
-        const el = document.getElementById(id); if (el) el.innerHTML = '';
-      });
-      const cap = def?.maxCap || {};
-      Object.entries(def?.attributes || {}).forEach(([k, v]) => addCustomCwStatBonusRow(k, v, cap[k] ?? '', 'customCgStatBonusesList'));
-      Object.entries(def?.skills || {}).forEach(([k, v]) => addCustomCwSkillBonusRow(k, v, cap[k] ?? '', 'customCgSkillBonusesList'));
-      Object.entries(def?.subskills || {}).forEach(([k, v]) => addPrefillSubskillRow(k, v, cap[k] ?? '', 'customCgSkillBonusesList', 'customCgSubskillBonusesList', def?.subskillDefs));
-    }
-
-    function collectCustomCgBonusRows() {
-      const out = { attributes: {}, maxCap: {} };
-      document.querySelectorAll('#customCgStatBonusesList > div').forEach(row => {
-        const k = row.querySelector('.cw-custom-stat-key')?.value;
-        const v = Number(row.querySelector('.cw-custom-stat-val')?.value) || 0;
-        const capRaw = String(row.querySelector('.cw-custom-stat-cap')?.value || '').trim();
-        if (k && v !== 0) {
-          out.attributes[k] = (out.attributes[k] || 0) + v;
-          if (capRaw !== '') out.maxCap[k] = Number(capRaw);
-        }
-      });
-      const parts = collectSkillAndSubskillRows('customCgSkillBonusesList', 'customCgSubskillBonusesList', 'GEAR');
-      out.skills = parts.skills;
-      out.subskills = parts.subskills;
-      Object.assign(out.maxCap, parts.maxCap);
-      out.subskillDefs = parts.subskillDefs;
-      out.invalid = parts.invalid;
-      Object.keys(out).forEach(k => { if (out[k] && typeof out[k] === 'object' && !Object.keys(out[k]).length) delete out[k]; });
-      return out;
-    }
-
     function cgSlugId(name) {
       return 'custom_cg_' + String(name).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
     }
-
-
 
 
     // The option slots and stat rules a custom item copies from its baseline (none without one).
@@ -9426,9 +9393,6 @@
     }
 
 
-
-
-
     // The rules a custom cyberware copies from its baseline (or from itself when re-saved), as plain values.
     function customCwBaselineFields(baseName, def) {
       const eff = baseName ? CYBERWARE_EFFECTS[baseName] : null;
@@ -9551,134 +9515,95 @@
     }
 
 
-
-
-
-
-
-    function addCustomCwStatBonusRow(stat = 'BODY', val = 1, maxCap = '', listId = 'customCwStatBonusesList') {
-      const list = document.getElementById(listId);
-      if (!list) return;
+    // ---- Bonuses on custom cyberware, gear and drugs ----
+    // One row: what it changes, by how much, and a cap or an "always" box where the list has one (data-extra).
+    //   kind: 'stat', 'skill' or 'circumstance' (a base skill and when it applies, like Perception: Hearing)
+    //   def: the circumstance's definition
+    function addBonusRow(listId, kind, { key = '', value = '', cap = '', always = false, def = null } = {}) {
+      const list = document.getElementById(listId), extra = list.dataset.extra;
+      const choose = (name, what, entries, current) => `<select data-bonus="${name}" aria-label="${what}" class="input">${optionHtml('', `— Select ${what} —`, !current)}${entries.map(([id, text]) => optionHtml(id, text, id === current)).join('')}</select>`;
+      const named = skills => skills.map(sk => [sk.id, sk.name]);
       const row = document.createElement('div');
-      row.className = 'flex items-center gap-1.5';
-      const opts = STAT_KEYS.map(s => `<option value="${s}" ${s === stat ? 'selected' : ''}>${s}</option>`).join('');
-      row.innerHTML = `
-        <select class="cw-custom-stat-key field-input flex-1 py-0.5 text-[11px]">${opts}</select>
-        <input type="number" value="${val}" class="cw-custom-stat-val field-input w-14 text-center font-bold py-0.5 text-[11px]" title="Bonus" />
-        <input type="number" min="1" max="20" value="${maxCap}" placeholder="Cap" class="cw-custom-stat-cap field-input w-14 text-center font-bold py-0.5 text-[11px]" title="Optional Max Cap (blank = no cap)" />
-        <button type="button" onclick="this.parentElement.remove()" class="btn-remove-x shrink-0">×</button>
-      `;
-      list.appendChild(row);
-      enhanceAllSelects(row);
-    }
-
-    function addCustomCwSkillBonusRow(skillId = 'perception', val = 2, maxCap = '', listId = 'customCwSkillBonusesList') {
-      const list = document.getElementById(listId);
-      if (!list) return;
-      const row = document.createElement('div');
-      row.className = 'flex items-center gap-1.5';
-      const entries = getSkillDropdownEntries(skillId);
-      if (skillId && !entries.some(sk => sk.id === skillId)) entries.push({ id: skillId, name: skillId.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) });
-      const opts = entries.map(sk => `<option value="${sk.id}" ${sk.id === skillId ? 'selected' : ''}>${escapeHtml(sk.name)}</option>`).join('');
-      row.innerHTML = `
-        <select class="cw-custom-skill-key field-input flex-1 py-0.5 text-[11px]">${opts}</select>
-        <input type="number" value="${val}" class="cw-custom-skill-val field-input w-14 text-center font-bold py-0.5 text-[11px]" title="Bonus" />
-        <input type="number" min="1" max="30" value="${maxCap}" placeholder="Cap" class="cw-custom-skill-cap field-input w-14 text-center font-bold py-0.5 text-[11px]" title="Optional Max Total Base Cap (blank = no cap)" />
-        <button type="button" onclick="this.parentElement.remove()" class="btn-remove-x shrink-0">×</button>
-      `;
-      list.appendChild(row);
-      enhanceAllSelects(row);
-    }
-
-    function getAllSubskillOptionsForModal() {
-      const customSubs = (Array.isArray(state?.customSkills) ? state.customSkills : []).filter(s => s.isSubskill);
-      const merged = [...KNOWN_SUBSKILL_DEFINITIONS];
-      customSubs.forEach(cs => {
-        if (!merged.some(m => m.id === cs.id)) merged.push(cs);
-      });
-      return merged;
-    }
-
-    function subskillParentSelectHtml(cls, selectedId) {
-      // Own container so it can take a full line on phones and a fixed width on wider screens.
-      return `<div class="w-full sm:w-40 shrink-0"><select class="${cls} field-input w-full py-0.5 text-[11px]" title="Base skill">${getBaseSkillOptionsForSubskill().map(sk => `<option value="${sk.id}" ${sk.id === selectedId ? 'selected' : ''}>${escapeHtml(sk.name)}</option>`).join('')}</select></div>`;
-    }
-
-    // Subskill row: pick the base skill, then name the subskill (e.g. Perception + "Hearing").
-    function addCustomCwSubskillBonusRow(subskillId = '', val = 2, maxCap = '', listId = 'customCwSubskillBonusesList') {
-      const list = document.getElementById(listId);
-      if (!list) return;
-      const existing = subskillId ? getSubskillDefById(subskillId) : null;
-      const parentId = existing?.parentId || 'perception';
-      const bare = existing ? subskillBareName(existing) : '';
-      const row = document.createElement('div');
-      row.className = 'flex flex-wrap sm:flex-nowrap items-center gap-1.5';
-      row.innerHTML = `
-        ${subskillParentSelectHtml('cw-custom-subskill-parent', parentId)}
-        <input type="text" value="${escapeHtml(bare)}" placeholder="Circumstance, e.g. Hearing" class="cw-custom-subskill-name field-input flex-1 min-w-[6rem] py-0.5 text-[11px]" />
-        <input type="number" value="${val}" class="cw-custom-subskill-val field-input w-14 text-center font-bold py-0.5 text-[11px]" title="Bonus" />
-        <input type="number" min="1" max="30" value="${maxCap}" placeholder="Cap" class="cw-custom-subskill-cap field-input w-14 text-center font-bold py-0.5 text-[11px]" title="Optional Max Total Base Cap (blank = no cap)" />
-        <button type="button" onclick="this.parentElement.remove()" class="btn-remove-x shrink-0">×</button>
-      `;
-      list.appendChild(row);
-      enhanceAllSelects(row);
-    }
-
-    // Reads skill + subskill rows. Subskills picked from a skill dropdown are routed to `subskills`.
-    function collectSkillAndSubskillRows(skillListId, subListId, sourceTag) {
-      const skills = {}, subskills = {}, maxCap = {}, subskillDefs = {};
-      let invalid = '';
-      const addSub = (id, v, capRaw) => {
-        subskills[id] = (subskills[id] || 0) + v;
-        if (capRaw !== '') maxCap[id] = Number(capRaw);
-        const carried = carriedSubskillDef(id);
-        if (carried) subskillDefs[id] = carried;
-      };
-      document.querySelectorAll(`#${skillListId} > div`).forEach(row => {
-        const k = row.querySelector('.cw-custom-skill-key')?.value;
-        const v = Number(row.querySelector('.cw-custom-skill-val')?.value) || 0;
-        const capRaw = String(row.querySelector('.cw-custom-skill-cap')?.value || '').trim();
-        if (!k || v === 0) return;
-        if (getSubskillDefById(k)) { addSub(k, v, capRaw); return; }
-        skills[k] = (skills[k] || 0) + v;
-        if (capRaw !== '') maxCap[k] = Number(capRaw);
-      });
-      document.querySelectorAll(`#${subListId} > div`).forEach(row => {
-        const parentId = row.querySelector('.cw-custom-subskill-parent')?.value;
-        const nm = String(row.querySelector('.cw-custom-subskill-name')?.value || '').trim();
-        const v = Number(row.querySelector('.cw-custom-subskill-val')?.value) || 0;
-        const capRaw = String(row.querySelector('.cw-custom-subskill-cap')?.value || '').trim();
-        if (!nm) { if (v !== 0) invalid = 'Name each circumstantial bonus, or remove the empty row.'; return; }
-        if (v === 0) return;
-        const made = makeBuilderSubskill(parentId, nm, sourceTag);
-        if (!made) return;
-        if (made.def) subskillDefs[made.id] = made.def;
-        addSub(made.id, v, capRaw);
-      });
-      return { skills, subskills, maxCap, subskillDefs, invalid };
-    }
-
-    // Prefill helper: premade/existing subskills go in skill rows; builder-defined ones in subskill rows.
-    function addPrefillSubskillRow(subId, bonus, cap, skillListId, subListId, extraDefs) {
-      if (extraDefs && extraDefs[subId] && !getSubskillDefById(subId)) {
-        // definition only lives on the baseline item: show it as a named subskill row
-        const d = extraDefs[subId];
-        addCustomCwSubskillBonusRow('', bonus, cap, subListId);
-        const row = document.getElementById(subListId)?.lastElementChild;
-        if (row) {
-          const ps = row.querySelector('.cw-custom-subskill-parent'); if (ps) { ps.value = d.parentId; syncCustomSelect(ps); }
-          const ni = row.querySelector('.cw-custom-subskill-name'); if (ni) ni.value = subskillBareName(d);
-        }
-        return;
+      row.className = 'field-row bonus-row';
+      row.dataset.kind = kind;
+      if (kind === 'circumstance') {
+        row.innerHTML = `${choose('parent', 'Skill', named(getBaseSkillOptionsForSubskill()), def?.parentId)}
+          <input type="text" data-bonus="name" value="${escapeHtml(def ? subskillBareName(def) : '')}" placeholder="Circumstance, e.g. Hearing" aria-label="Circumstance" class="input" />`;
+      } else if (kind === 'stat') {
+        row.innerHTML = choose('key', 'Stat', STAT_KEYS.map(stat => [stat, stat]), key);
+      } else {
+        const skills = named(getSkillDropdownEntries(key));
+        if (key && !skills.some(([id]) => id === key)) skills.push([key, key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())]);
+        row.innerHTML = choose('key', 'Skill', skills, key);
       }
-      if (String(subId).startsWith('bsub_')) addCustomCwSubskillBonusRow(subId, bonus, cap, subListId);
-      else addCustomCwSkillBonusRow(subId, bonus, cap, skillListId);
+      row.insertAdjacentHTML('beforeend', `<input type="number" data-bonus="value" value="${escapeHtml(value)}" placeholder="Bonus" aria-label="Bonus" class="input num" />
+        ${extra === 'cap' ? `<input type="number" data-bonus="cap" min="1" max="${kind === 'stat' ? 20 : 30}" value="${escapeHtml(cap)}" placeholder="Cap" title="Highest total this can reach" aria-label="Cap" class="input num" />` : ''}
+        ${extra === 'always' ? `<label class="check" title="Also applies while the drug is on"><input type="checkbox" data-bonus="always" ${always ? 'checked' : ''} /><span>Always</span></label>` : ''}
+        ${removeRowHtml('this.parentElement.remove()', 'bonus')}`);
+      list.append(row);
+      enhanceAllSelects(row);
     }
 
+    // rows for bonuses an item already has. defs: circumstances that only the item itself knows
+    function addBonusRows(listId, { stats = {}, skills = {}, caps = {}, defs = {}, always = false }) {
+      const add = (kind, key, value, def) => addBonusRow(listId, kind, { key, value, cap: caps?.[key] ?? '', always, def });
+      Object.entries(stats || {}).forEach(([key, value]) => add('stat', key, value));
+      Object.entries(skills || {}).forEach(([key, value]) => {
+        const known = getSubskillDefById(key), def = known || defs?.[key];
+        if (def && (!known || key.startsWith('bsub_'))) add('circumstance', key, value, def);
+        else add('skill', key, value);
+      });
+    }
+
+    // What a list's rows say: { rows: [{ kind, key, value, cap, always }], defs (circumstances made here), invalid }
+    function readBonusRows(listId, sourceTag) {
+      const rows = [], defs = {};
+      let invalid = '';
+      document.querySelectorAll(`#${listId} > .bonus-row`).forEach(row => {
+        const field = name => row.querySelector(`[data-bonus="${name}"]`);
+        const text = name => String(field(name)?.value || '').trim();
+        const { kind } = row.dataset, number = text('value'), value = Number(number) || 0;
+        const picked = kind === 'circumstance' ? text('parent') && text('name') : text('key');
+        if (!number && !(kind === 'circumstance' ? text('parent') || text('name') : picked)) return;   // left blank
+        if (!picked) { invalid ||= kind === 'circumstance' ? 'Pick a skill and name each circumstantial bonus, or remove the row.' : `Pick a ${kind} for each bonus, or remove the row.`; return; }
+        if (!number) { invalid ||= 'Enter a number for each bonus, or remove the row.'; return; }
+        if (!value) return;
+        const made = kind === 'circumstance' ? makeBuilderSubskill(text('parent'), text('name'), sourceTag) : { id: picked, def: carriedSubskillDef(picked) };
+        if (!made) return;
+        if (made.def) defs[made.id] = made.def;
+        rows.push({ kind: kind === 'skill' && getSubskillDefById(made.id) ? 'circumstance' : kind, key: made.id, value, cap: text('cap'), always: Boolean(field('always')?.checked) });
+      });
+      return { rows, defs, invalid };
+    }
+    // rows added up per stat or skill; undefined when there are none
+    function sumBonuses(rows) {
+      const sums = {};
+      rows.forEach(({ key, value }) => { sums[key] = (sums[key] || 0) + value; });
+      return rows.length ? sums : undefined;
+    }
+    // the bonuses of custom cyberware or gear, as the item stores them
+    function readItemBonuses(listId, sourceTag) {
+      const { rows, defs, invalid } = readBonusRows(listId, sourceTag);
+      const of = kind => sumBonuses(rows.filter(r => r.kind === kind));
+      const caps = rows.filter(r => r.cap !== '').map(r => [r.key, Number(r.cap)]);
+      return {
+        attributes: of('stat'), skills: of('skill'), subskills: of('circumstance'),
+        maxCap: caps.length ? Object.fromEntries(caps) : undefined,
+        subskillDefs: Object.keys(defs).length ? defs : undefined, invalid
+      };
+    }
+    const itemBonusRows = (listId, from, defs) => addBonusRows(listId, { stats: from?.attributes, skills: { ...from?.skills, ...from?.subskills }, caps: from?.maxCap, defs });
+    // the box of rows in a custom item's form
+    const bonusField = (title, listId, extra) => ({
+      type: 'bonuses', title, lists: [listId], extra,
+      buttons: [
+        ['+ STAT', () => addBonusRow(listId, 'stat')],
+        ['+ SKILL', () => addBonusRow(listId, 'skill')],
+        ['+ CIRCUMSTANTIAL BONUS', () => addBonusRow(listId, 'circumstance')]
+      ]
+    });
 
     // ---- Custom drug: advanced mechanics ----
-
-
 
 
     // The mechanics a custom drug copies from its baseline (the defaults without one).
@@ -9745,36 +9670,6 @@
         : null;
       return out;
     }
-
-
-
-
-    function addCustomDrugBonusRow(containerId, kind, defaultVal = 2, selectedKey = null, alwaysActive = false) {
-      const list = document.getElementById(containerId);
-      if (!list) return;
-      const isAddictedList = containerId.includes('Addicted');
-      const row = document.createElement('div');
-      row.className = kind === 'subskill' ? 'flex flex-wrap sm:flex-nowrap items-center gap-1.5' : 'flex items-center gap-1.5';
-      const optionsHtml = kind === 'stat'
-        ? STAT_KEYS.map(s => `<option value="${s}" ${s === selectedKey ? 'selected' : ''}>${s}</option>`).join('')
-        : getSkillDropdownEntries(selectedKey).map(s => `<option value="${s.id}" ${s.id === selectedKey ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('');
-
-      const isSubRow = kind === 'subskill';
-      const subDef = isSubRow && selectedKey ? getSubskillDefById(selectedKey) : null;
-      const keyHtml = isSubRow
-        ? `${subskillParentSelectHtml('drug-sub-parent', subDef?.parentId || 'perception')}<input type="text" value="${escapeHtml(subDef ? subskillBareName(subDef) : '')}" placeholder="Circumstance, e.g. Hearing" class="drug-sub-name field-input flex-1 min-w-[6rem] py-0.5 text-[11px]" />`
-        : `<select class="drug-mod-key field-input flex-1 py-0.5 text-[11px]">${optionsHtml}</select>`;
-      row.innerHTML = `
-        ${keyHtml}
-        <input type="number" value="${defaultVal}" class="drug-mod-val field-input w-14 text-center font-bold py-0.5 text-[11px]" />
-        ${isAddictedList ? `<label class="flex items-center gap-1 text-[11px] font-black uppercase shrink-0 cursor-pointer" title="Check if this addiction penalty applies even while currently high (ON)"><input type="checkbox" ${alwaysActive ? 'checked' : ''} class="drug-mod-always accent-netred-crimson" /><span>ALWAYS</span></label>` : ''}
-        <button type="button" onclick="this.parentElement.remove()" class="btn-remove-x shrink-0">×</button>
-      `;
-      list.appendChild(row);
-      enhanceAllSelects(row);
-    }
-
-
 
 
     // ---------- Edit Weapon (weapons.js: the same popup as the GM Portal's Library), working on a copy of the weapon ----------
@@ -9912,7 +9807,7 @@
           onChange(form) {
             const id = form.$('customCgBaseline').value || '';
             const def = CYBERGEAR_CATALOG.find(c => c.id === id);
-            if (!def) { form.cgMechanics = customCgMechanics({}); fillCustomCgBonusRows({}); return; }
+            if (!def) { form.cgMechanics = customCgMechanics({}); form.clearBonuses(); return; }
             const nameEl = document.getElementById('customCgName');
             if (def.isCustom) nameEl.value = def.name;
             document.getElementById('customCgCost').value = def.cost || '';
@@ -9920,16 +9815,11 @@
             const gSel = document.getElementById('customCgGroup');
             if ([...gSel.options].some(o => o.value === def.group)) gSel.value = def.group;
             form.cgMechanics = customCgMechanics(def);
-            fillCustomCgBonusRows(def);
+            form.clearBonuses();
+            itemBonusRows('customCgBonuses', def, def.subskillDefs);
           } },
         { type: 'textarea', key: 'summary', id: 'customCgSummary', label: 'DESCRIPTION / RULES TEXT', rows: 3, placeholder: 'Effect' },
-        { type: 'bonuses', title: 'BONUSES WHILE EQUIPPED',
-          lists: ['customCgStatBonusesList', 'customCgSkillBonusesList', 'customCgSubskillBonusesList'],
-          buttons: [
-            ['+ STAT', () => addCustomCwStatBonusRow('BODY', 1, '', 'customCgStatBonusesList')],
-            ['+ SKILL', () => addCustomCwSkillBonusRow('perception', 2, '', 'customCgSkillBonusesList')],
-            ['+ CIRCUMSTANTIAL BONUS', () => addCustomCwSubskillBonusRow('', 2, '', 'customCgSubskillBonusesList'), 'Pick a base skill and name a new circumstantial bonus']
-          ] }
+        bonusField('BONUSES WHILE EQUIPPED', 'customCgBonuses', 'cap')
       ],
       onReset(form) {
         const groups = Array.from(new Set(CYBERGEAR_CATALOG.slice(0, CYBERGEAR_CANON_COUNT).map(c => c.group)));
@@ -9937,13 +9827,12 @@
         form.$('customCgGroup').value = 'Custom Gear';
         fillCustomCgBaselines(form);
         form.cgMechanics = customCgMechanics({});
-        fillCustomCgBonusRows({});
       },
       read(form) {
         const v = form.values();
         if (!v.name) return { name: v.name };
         const def = form.cgMechanics || customCgMechanics({});
-        const { invalid, ...bonuses } = collectCustomCgBonusRows();
+        const { invalid, ...bonuses } = readItemBonuses('customCgBonuses', 'GEAR');
         const item = {
           id: cgSlugId(v.name),
           name: v.name,
@@ -10023,85 +9912,23 @@
         { type: 'select', id: 'customDrugBaseline', label: 'BASELINE DRUG (OPTIONAL)', options: [['', '— None (Build From Scratch) —']],
           // copy an existing drug into the form
           onChange(form) {
-            const baseId = document.getElementById('customDrugBaseline')?.value || '';
-            const def = DRUG_CATALOG.find(d => d.id === baseId);
-            const priStatsList = document.getElementById('customDrugPrimaryStatsList');
-            const priSkillsList = document.getElementById('customDrugPrimarySkillsList');
-            const addStatsList = document.getElementById('customDrugAddictedStatsList');
-            const addSkillsList = document.getElementById('customDrugAddictedSkillsList');
-            const specialWrap = document.getElementById('customDrugSpecialWrap');
-            const specialFields = document.getElementById('customDrugSpecialFields');
-
-            [priStatsList, priSkillsList, addStatsList, addSkillsList, specialFields].forEach(el => {
-              if (el) el.innerHTML = '';
-            });
-            if (specialWrap) specialWrap.classList.add('hidden');
-
-            if (!def) { form.drugMechanics = customDrugMechanics(null); return; }
-
-            const costEl = document.getElementById('customDrugCost');
-            const dvEl = document.getElementById('customDrugDv');
-            const priDescEl = document.getElementById('customDrugPrimaryDesc');
-            const secDescEl = document.getElementById('customDrugSecondaryDesc');
-
-            if (costEl) costEl.value = def.cost || '50eb';
-            if (dvEl) dvEl.value = def.dv !== null && def.dv !== undefined ? String(def.dv) : '';
-            if (priDescEl) priDescEl.value = def.primarySummary || '';
-            if (secDescEl) secDescEl.value = def.secondarySummary || '';
-
-            const p = def.primary || {};
-            const a = def.addicted || {};
-
-            if (p.stats) {
-              Object.entries(p.stats).forEach(([st, val]) => {
-                addCustomDrugBonusRow('customDrugPrimaryStatsList', 'stat', val, st);
-              });
-            }
-            if (p.skills) {
-              Object.entries(p.skills).forEach(([skId, val]) => {
-                addCustomDrugBonusRow('customDrugPrimarySkillsList', String(skId).startsWith('bsub_') ? 'subskill' : 'skill', val, skId);
-              });
-            }
-            if (a.statsAlways) {
-              Object.entries(a.statsAlways).forEach(([st, val]) => {
-                addCustomDrugBonusRow('customDrugAddictedStatsList', 'stat', val, st, true);
-              });
-            }
-            if (a.statsWhenNotHigh) {
-              Object.entries(a.statsWhenNotHigh).forEach(([st, val]) => {
-                addCustomDrugBonusRow('customDrugAddictedStatsList', 'stat', val, st, false);
-              });
-            }
-            if (a.skillsAlways) {
-              Object.entries(a.skillsAlways).forEach(([skId, val]) => {
-                addCustomDrugBonusRow('customDrugAddictedSkillsList', String(skId).startsWith('bsub_') ? 'subskill' : 'skill', val, skId, true);
-              });
-            }
-            if (a.skillsWhenNotHigh) {
-              Object.entries(a.skillsWhenNotHigh).forEach(([skId, val]) => {
-                addCustomDrugBonusRow('customDrugAddictedSkillsList', String(skId).startsWith('bsub_') ? 'subskill' : 'skill', val, skId, false);
-              });
-            }
-
-            form.drugMechanics = customDrugMechanics(def);
+            const def = DRUG_CATALOG.find(x => x.id === form.text('customDrugBaseline'));
+            form.clearBonuses();
+            form.drugMechanics = customDrugMechanics(def || null);
+            if (!def) return;
+            form.$('customDrugCost').value = def.cost || '50eb';
+            form.$('customDrugDv').value = def.dv ?? '';
+            form.$('customDrugPrimaryDesc').value = def.primarySummary || '';
+            form.$('customDrugSecondaryDesc').value = def.secondarySummary || '';
+            const on = def.primary || {}, addicted = def.addicted || {};
+            addBonusRows('customDrugOn', { stats: on.stats, skills: on.skills });
+            addBonusRows('customDrugAddicted', { stats: addicted.statsAlways, skills: addicted.skillsAlways, always: true });
+            addBonusRows('customDrugAddicted', { stats: addicted.statsWhenNotHigh, skills: addicted.skillsWhenNotHigh });
           } },
-        { type: 'extras', id: 'customDrugSpecialWrap', fieldsId: 'customDrugSpecialFields' },
         { type: 'textarea', id: 'customDrugPrimaryDesc', label: 'PRIMARY EFFECT DESCRIPTION (WHEN ON)', rows: 2, placeholder: 'Effect while on' },
         { type: 'textarea', id: 'customDrugSecondaryDesc', label: 'SECONDARY / ADDICTION DESCRIPTION', rows: 2, placeholder: 'Addiction effect' },
-        { type: 'bonuses', title: 'BONUSES WHILE ON',
-          lists: ['customDrugPrimaryStatsList', 'customDrugPrimarySkillsList'],
-          buttons: [
-            ['+ STAT', () => addCustomDrugBonusRow('customDrugPrimaryStatsList', 'stat')],
-            ['+ SKILL', () => addCustomDrugBonusRow('customDrugPrimarySkillsList', 'skill')],
-            ['+ CIRCUMSTANTIAL BONUS', () => addCustomDrugBonusRow('customDrugPrimarySkillsList', 'subskill'), 'Pick a base skill and name a new circumstantial bonus']
-          ] },
-        { type: 'bonuses', title: 'ADDICTION PENALTIES',
-          lists: ['customDrugAddictedStatsList', 'customDrugAddictedSkillsList'],
-          buttons: [
-            ['+ STAT', () => addCustomDrugBonusRow('customDrugAddictedStatsList', 'stat', -2)],
-            ['+ SKILL', () => addCustomDrugBonusRow('customDrugAddictedSkillsList', 'skill', -2)],
-            ['+ CIRCUMSTANTIAL BONUS', () => addCustomDrugBonusRow('customDrugAddictedSkillsList', 'subskill', -2), 'Pick a base skill and name a new circumstantial bonus']
-          ] }
+        bonusField('BONUSES WHILE ON', 'customDrugOn'),
+        bonusField('ADDICTION PENALTIES', 'customDrugAddicted', 'always')
       ],
       onReset(form) {
         form.setOptions('customDrugBaseline', [['', '— None (Build From Scratch) —'],
@@ -10116,60 +9943,16 @@
         const dv = rawDv === '' ? null : (Number(rawDv) || 15);
         const primarySummary = String(document.getElementById('customDrugPrimaryDesc')?.value || '').trim() || 'Custom drug primary effect.';
         const secondarySummary = String(document.getElementById('customDrugSecondaryDesc')?.value || '').trim() || (dv ? `DV${dv}: Addicted.` : 'Non-addictive.');
-        // (advanced mechanics are collected below)
-
-        const drugSubskillDefs = {};
-        let drugSubInvalid = '';
-        const collectMods = (listId) => {
-          const whenNotHigh = {};
-          const always = {};
-          document.querySelectorAll(`#${listId} > div`).forEach(row => {
-            let k = row.querySelector('.drug-mod-key')?.value;
-            const subParent = row.querySelector('.drug-sub-parent');
-            if (subParent) {
-              const nm = String(row.querySelector('.drug-sub-name')?.value || '').trim();
-              if (!nm) { if (Number(row.querySelector('.drug-mod-val')?.value)) drugSubInvalid = 'Name each circumstantial bonus, or remove the empty row.'; return; }
-              const made = makeBuilderSubskill(subParent.value, nm, 'DRUG');
-              if (!made) return;
-              if (made.def) drugSubskillDefs[made.id] = made.def;
-              k = made.id;
-            } else {
-              const carried = carriedSubskillDef(k);
-              if (carried) drugSubskillDefs[k] = carried;
-            }
-            const v = Number(row.querySelector('.drug-mod-val')?.value) || 0;
-            const isAlways = Boolean(row.querySelector('.drug-mod-always')?.checked);
-            if (k && v !== 0) {
-              if (isAlways) {
-                always[k] = (always[k] || 0) + v;
-              } else {
-                whenNotHigh[k] = (whenNotHigh[k] || 0) + v;
-              }
-            }
-          });
-          return { whenNotHigh, always };
-        };
-
-        const priStats = collectMods('customDrugPrimaryStatsList').whenNotHigh;
-        const priSkills = collectMods('customDrugPrimarySkillsList').whenNotHigh;
-        const addStatsParsed = collectMods('customDrugAddictedStatsList');
-        const addSkillsParsed = collectMods('customDrugAddictedSkillsList');
-
-        const baseId = document.getElementById('customDrugBaseline')?.value || '';
-        const baseDef = DRUG_CATALOG.find(d => d.id === baseId);
-
+        const on = readBonusRows('customDrugOn', 'DRUG'), addicted = readBonusRows('customDrugAddicted', 'DRUG');
+        const sums = (rows, wantStats, always) => sumBonuses(rows.filter(r => (r.kind === 'stat') === wantStats && r.always === always));
         const adv = form.drugMechanics || customDrugMechanics(null);
-        const primaryObj = {
-          ...adv.primary,
-          stats: priStats,
-          skills: priSkills
-        };
+        const primaryObj = { ...adv.primary, stats: sums(on.rows, true, false) || {}, skills: sums(on.rows, false, false) || {} };
         const addictedObj = {
           ...adv.addicted,
-          statsAlways: Object.keys(addStatsParsed.always).length ? addStatsParsed.always : undefined,
-          skillsAlways: Object.keys(addSkillsParsed.always).length ? addSkillsParsed.always : undefined,
-          statsWhenNotHigh: Object.keys(addStatsParsed.whenNotHigh).length ? addStatsParsed.whenNotHigh : undefined,
-          skillsWhenNotHigh: Object.keys(addSkillsParsed.whenNotHigh).length ? addSkillsParsed.whenNotHigh : undefined
+          statsAlways: sums(addicted.rows, true, true),
+          skillsAlways: sums(addicted.rows, false, true),
+          statsWhenNotHigh: sums(addicted.rows, true, false),
+          skillsWhenNotHigh: sums(addicted.rows, false, false)
         };
 
         const newDrug = {
@@ -10190,9 +9973,10 @@
         if (adv.exemptIf.length) newDrug.exemptIf = adv.exemptIf;
         if (adv.endsIfActive.length) newDrug.endsIfActive = adv.endsIfActive;
         if (adv.ongoingDamage) newDrug.ongoingDamage = adv.ongoingDamage;
-        if (Object.keys(drugSubskillDefs).length) newDrug.subskillDefs = drugSubskillDefs;
+        const defs = { ...on.defs, ...addicted.defs };
+        if (Object.keys(defs).length) newDrug.subskillDefs = defs;
 
-        return { name, invalid: drugSubInvalid, drug: newDrug };
+        return { name, invalid: on.invalid || addicted.invalid, drug: newDrug };
       },
       validate(data) {
         if (!data.name) return 'Enter a drug name.';
@@ -10218,12 +10002,7 @@
     function fillCustomCwBaselines(form) {
       const cat = document.getElementById('customCwCategory')?.value || 'internal';
       const baseSel = document.getElementById('customCwBaseline');
-      const specialWrap = document.getElementById('customCwSpecialWrap');
-      const specialFields = document.getElementById('customCwSpecialFields');
-
-      if (specialWrap) specialWrap.classList.add('hidden');
-      if (specialFields) specialFields.innerHTML = '';
-
+      form.clearExtras();
       if (baseSel) {
         baseSel.innerHTML = `<option value="">— None (Build From Scratch) —</option>`;
         (CYBERWARE_DATA[cat] || []).forEach(g => {
@@ -10301,146 +10080,43 @@
         { type: 'select', id: 'customCwBaseline', label: 'BASELINE CYBERWARE (OPTIONAL)', options: [['', '— None (Build From Scratch) —']],
           // copy an existing item into the form
           onChange(form) {
-            const cat = document.getElementById('customCwCategory')?.value || 'internal';
-            const baseName = document.getElementById('customCwBaseline')?.value || '';
+            const cat = form.text('customCwCategory'), baseName = form.text('customCwBaseline');
             const def = findCyberwareItemDef(baseName, cat);
-            const statList = document.getElementById('customCwStatBonusesList');
-            const skillList = document.getElementById('customCwSkillBonusesList');
-            const subskillList = document.getElementById('customCwSubskillBonusesList');
-            const specialWrap = document.getElementById('customCwSpecialWrap');
-            const specialFields = document.getElementById('customCwSpecialFields');
+            form.clearBonuses();
+            form.clearExtras();
+            form.cwFields = customCwBaselineFields(def ? baseName : '', def || null);
+            if (!def) return;
 
-            if (statList) statList.innerHTML = '';
-            if (skillList) skillList.innerHTML = '';
-            if (subskillList) subskillList.innerHTML = '';
-            if (specialFields) specialFields.innerHTML = '';
-            if (specialWrap) specialWrap.classList.add('hidden');
-
-            if (!def) { form.cwFields = customCwBaselineFields('', null); return; }
-
-            const hlEl = document.getElementById('customCwHl');
-            const humEl = document.getElementById('customCwMaxHum');
-            const slotsEl = document.getElementById('customCwSlots');
-            const foundEl = document.getElementById('customCwIsFoundation');
-            const notesEl = document.getElementById('customCwNotes');
-
-            if (hlEl) hlEl.value = String(Number(def.col1) || 0);
-            if (humEl) humEl.value = String(Number(def.col2) || 0);
             const isFound = isFoundationwareDef(def, cat);
-            if (foundEl) foundEl.checked = isFound;
-            if (slotsEl) slotsEl.value = String(isFound ? (Number(def.optionSlots) || 0) : (Number(def.slotsUsed) || 1));
-            if (notesEl) notesEl.value = def.notes || '';
+            form.$('customCwHl').value = Number(def.col1) || 0;
+            form.$('customCwMaxHum').value = Number(def.col2) || 0;
+            form.$('customCwIsFoundation').checked = isFound;
+            form.$('customCwSlots').value = isFound ? (Number(def.optionSlots) || 0) : (Number(def.slotsUsed) || 1);
+            form.$('customCwNotes').value = def.notes || '';
             form.def.onUpdate(form);
+            itemBonusRows('customCwBonuses', CYBERWARE_EFFECTS[baseName], findCustomCwByName(baseName)?.subskillDefs);
 
-            const eff = CYBERWARE_EFFECTS[baseName];
-            const specials = [];
-
-            if (baseName === 'Ex-Disk') {
-              specials.push(`
-                <div>
-                  <label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">EX-DISK HARDWARE SLOTS</label>
-                  <input type="number" min="1" max="10" value="1" data-cw-special="exDiskHardwareSlots" class="field-input text-center font-bold py-0.5 text-[13px]" />
-                </div>
-              `);
-            }
-
-            if (baseName === 'Chipware Socket' || baseName === 'Budget Chipware Socket') {
-              specials.push(`
-                <div>
-                  <label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">CHIPWARE SOCKETS GRANTED</label>
-                  <input type="number" min="1" max="10" value="1" data-cw-special="chipwareSocketsGranted" class="field-input text-center font-bold py-0.5 text-[13px]" />
-                </div>
-              `);
-            }
-
-            if (baseName === 'Cyberdeck') {
-              specials.push(`
-                <div>
-                  <label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">INTEGRATED DECK BONUS SLOTS</label>
-                  <input type="number" min="0" max="10" value="1" data-cw-special="integratedDeckBonusSlots" class="field-input text-center font-bold py-0.5 text-[13px]" />
-                </div>
-              `);
-            }
-
-            if (baseName === 'Integrated Cyberdeck Upgrade') {
-              specials.push(`
-                <div>
-                  <label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">UPGRADE BONUS SLOTS</label>
-                  <input type="number" min="1" max="10" value="1" data-cw-special="upgradeBonusSlots" class="field-input text-center font-bold py-0.5 text-[13px]" />
-                </div>
-              `);
-            }
-
-            if (cat === 'arm') {
-              specials.push(`
-                <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink pt-2 cursor-pointer">
-                  <input type="checkbox" ${def.grantsFreeHand ? 'checked' : ''} data-cw-special="grantsFreeHand" class="accent-netred-crimson" />
-                  <span>INCLUDES FREE CYBERHAND</span>
-                </label>
-                <label class="flex items-center gap-1.5 text-[11px] font-black uppercase text-netred-ink pt-2 cursor-pointer">
-                  <input type="checkbox" ${def.disablesPairedHand ? 'checked' : ''} data-cw-special="disablesPairedHand" class="accent-netred-crimson" />
-                  <span>REPLACES / DISABLES HAND</span>
-                </label>
-              `);
-            }
-
+            // what the baseline grants besides bonuses
+            const number = (key, label, value = 1, min = 1) => `<label class="field"><span class="label">${label}</span><input type="number" min="${min}" max="10" value="${value}" data-grant="${key}" class="input num" /></label>`;
+            const check = (key, label) => `<label class="check"><input type="checkbox" ${def[key] ? 'checked' : ''} data-grant="${key}" /><span>${label}</span></label>`;
+            const grants = {
+              'Ex-Disk': () => number('exDiskHardwareSlots', 'EX-DISK HARDWARE SLOTS'),
+              'Chipware Socket': () => number('chipwareSocketsGranted', 'CHIPWARE SOCKETS GRANTED'),
+              'Budget Chipware Socket': () => number('chipwareSocketsGranted', 'CHIPWARE SOCKETS GRANTED'),
+              'Cyberdeck': () => number('integratedDeckBonusSlots', 'INTEGRATED DECK BONUS SLOTS', 1, 0),
+              'Integrated Cyberdeck Upgrade': () => number('upgradeBonusSlots', 'UPGRADE BONUS SLOTS')
+            };
+            const fields = grants[baseName] ? [grants[baseName]()] : [];
+            if (cat === 'arm') fields.push(check('grantsFreeHand', 'INCLUDES FREE CYBERHAND'), check('disablesPairedHand', 'REPLACES / DISABLES HAND'));
             if (cat === 'linear-frame') {
-              const defaultGen = baseName === 'Sensor Array' ? 'sensor_array'
-                : (baseName === 'Kiroshi MonoVision' ? 'monovision'
-                : (baseName === 'MultiOptic Mount' ? 'multioptic'
-                : (baseName === 'Artificial Shoulder Mount' ? 'shoulder_mount' : '')));
-              const defaultGenCount = baseName === 'Sensor Array' ? 5
-                : (baseName === 'Kiroshi MonoVision' ? 3
-                : (baseName === 'MultiOptic Mount' ? 5
-                : (baseName === 'Artificial Shoulder Mount' ? 1 : 1)));
-              {
-                specials.push(`
-                  <div>
-                    <label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">BORGWARE SLOT GENERATOR</label>
-                    <select data-cw-special="borgwareGenerator" class="field-input py-0.5">
-                      <option value="">None</option>
-                      <option value="sensor_array" ${defaultGen === 'sensor_array' ? 'selected' : ''}>Audio Option Slots</option>
-                      <option value="monovision" ${defaultGen === 'monovision' ? 'selected' : ''}>Paired Visor Optic Slots</option>
-                      <option value="multioptic" ${defaultGen === 'multioptic' ? 'selected' : ''}>Extra Cybereye Blocks</option>
-                      <option value="shoulder_mount" ${defaultGen === 'shoulder_mount' ? 'selected' : ''}>Extra Arm/Hand Pairs</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-black uppercase text-netred-ink mb-0.5">GENERATOR SLOTS / PAIRS</label>
-                    <input type="number" min="1" max="10" value="${defaultGenCount}" data-cw-special="borgwareGeneratorCount" class="field-input text-center font-bold py-0.5 text-[13px]" />
-                  </div>
-                `);
-              }
+              const [current, count] = { 'Sensor Array': ['sensor_array', 5], 'Kiroshi MonoVision': ['monovision', 3], 'MultiOptic Mount': ['multioptic', 5], 'Artificial Shoulder Mount': ['shoulder_mount', 1] }[baseName] || ['', 1];
+              const kinds = [['', 'None'], ['sensor_array', 'Audio Option Slots'], ['monovision', 'Paired Visor Optic Slots'], ['multioptic', 'Extra Cybereye Blocks'], ['shoulder_mount', 'Extra Arm/Hand Pairs']];
+              fields.push(`<label class="field"><span class="label">BORGWARE SLOT GENERATOR</span><select data-grant="borgwareGenerator" class="input">${kinds.map(([id, text]) => optionHtml(id, text, id === current)).join('')}</select></label>`,
+                number('borgwareGeneratorCount', 'GENERATOR SLOTS / PAIRS', count));
             }
-
-            if (eff) {
-              if (eff.attributes) {
-                Object.entries(eff.attributes).forEach(([st, bonus]) => {
-                  addCustomCwStatBonusRow(st, bonus, eff.maxCap?.[st] ?? '');
-                });
-              }
-              if (eff.skills) {
-                Object.entries(eff.skills).forEach(([skId, bonus]) => {
-                  addCustomCwSkillBonusRow(skId, bonus, eff.maxCap?.[skId] ?? '');
-                });
-              }
-              if (eff.subskills) {
-                const baseItemDefs = findCustomCwByName(baseName)?.subskillDefs;
-                Object.entries(eff.subskills).forEach(([subId, bonus]) => {
-                  addPrefillSubskillRow(subId, bonus, eff.maxCap?.[subId] ?? '', 'customCwSkillBonusesList', 'customCwSubskillBonusesList', baseItemDefs);
-                });
-              }
-
-            }
-
-            if (specials.length > 0 && specialWrap && specialFields) {
-              specialFields.innerHTML = specials.join('');
-              enhanceAllSelects(specialFields);
-              specialWrap.classList.remove('hidden');
-            }
-            form.cwFields = customCwBaselineFields(baseName, def);
+            if (fields.length) form.showExtras(fields.join(''));
           } },
-        { type: 'extras', id: 'customCwSpecialWrap', fieldsId: 'customCwSpecialFields' },
+        { type: 'extras', id: 'customCwGrants', fieldsId: 'customCwGrantFields' },
         { row: 'cols-3 is-tight', fields: [
           { type: 'number', id: 'customCwHl', label: 'HL (HUMANITY LOSS)', min: 0, value: '0' },
           { type: 'number', id: 'customCwMaxHum', label: 'MAX HUM REDUCTION', min: 0, value: '2' },
@@ -10451,13 +10127,7 @@
             { type: 'checkbox', id: 'customCwIsFoundation', label: 'IS FOUNDATIONWARE (GRANTS OPTION SLOTS INSTEAD OF USING THEM)' }
           ] },
         { type: 'textarea', id: 'customCwNotes', label: 'DESCRIPTION / EFFECT', rows: 2, placeholder: 'Effect' },
-        { type: 'bonuses', title: 'BONUSES',
-          lists: ['customCwStatBonusesList', 'customCwSkillBonusesList', 'customCwSubskillBonusesList'],
-          buttons: [
-            ['+ STAT', () => addCustomCwStatBonusRow()],
-            ['+ SKILL', () => addCustomCwSkillBonusRow()],
-            ['+ CIRCUMSTANTIAL BONUS', () => addCustomCwSubskillBonusRow(), 'Pick a base skill and name a new circumstantial bonus']
-          ] }
+        bonusField('BONUSES', 'customCwBonuses', 'cap')
       ],
       // the slots box means something different for foundationware
       onUpdate(form) {
@@ -10484,130 +10154,40 @@
         const advCw = customCwMechanics(form.cwFields || customCwBaselineFields('', null), category);
         const notes = augmentCwNotes(String(document.getElementById('customCwNotes')?.value || '').trim(), advCw);
 
-        const attributes = {};
-        const maxCap = {};
-        document.querySelectorAll('#customCwStatBonusesList > div').forEach(row => {
-          const k = row.querySelector('.cw-custom-stat-key')?.value;
-          const v = Number(row.querySelector('.cw-custom-stat-val')?.value) || 0;
-          const capRaw = String(row.querySelector('.cw-custom-stat-cap')?.value || '').trim();
-          if (k && v !== 0) {
-            attributes[k] = (attributes[k] || 0) + v;
-            if (capRaw !== '') maxCap[k] = Number(capRaw);
-          }
+        const { invalid, subskillDefs, ...bonuses } = readItemBonuses('customCwBonuses', 'CYBERWARE');
+        if (invalid) return { name, invalid };
+        const { attributes, skills, subskills, maxCap } = bonuses;
+
+        // what the baseline grants: whole numbers no lower than the box allows, or yes / no
+        const grants = {};
+        form.el.querySelectorAll('[data-grant]').forEach(input => {
+          const low = Number(input.min);
+          grants[input.dataset.grant] = input.type === 'checkbox' ? input.checked : input.type === 'number' ? Math.max(low, Number(input.value) || low) : input.value;
         });
+        if (!grants.borgwareGenerator) { delete grants.borgwareGenerator; delete grants.borgwareGeneratorCount; }
 
-        const cwSkillParts = collectSkillAndSubskillRows('customCwSkillBonusesList', 'customCwSubskillBonusesList', 'CYBERWARE');
-        if (cwSkillParts.invalid) return { name, invalid: cwSkillParts.invalid };
-        const skills = cwSkillParts.skills;
-        const subskills = cwSkillParts.subskills;
-        Object.assign(maxCap, cwSkillParts.maxCap);
-
-        const attributeOverrides = {};
-        let initiativeBonus;
-        let armorPenalty;
-        let surgeryBonus;
-        let exDiskHardwareSlots;
-        let chipwareSocketsGranted;
-        let integratedDeckBonusSlots;
-        let upgradeBonusSlots;
-        let grantsFreeHand;
-        let disablesPairedHand;
-        let neuroportPackage;
-        let borgwareGenerator;
-        let borgwareGeneratorCount;
-        let requiresPaired;
-        let setBonusKey;
-        let setBonusThreshold;
-        let comboPartner;
-        let comboPersonalGrooming;
-        let ignoreWoundPenalty = false;
-
-        document.querySelectorAll('#customCwSpecialFields [data-cw-special]').forEach(inp => {
-          const key = inp.dataset.cwSpecial;
-          if (key.startsWith('override_')) {
-            const st = key.replace('override_', '');
-            const val = Number(inp.value) || 0;
-            if (val > 0) attributeOverrides[st] = val;
-          } else if (key === 'initiativeBonus') {
-            initiativeBonus = Number(inp.value) || 0;
-          } else if (key === 'armorPenalty') {
-            armorPenalty = -Math.abs(Number(inp.value) || 0);
-          } else if (key === 'surgeryBonus') {
-            surgeryBonus = Number(inp.value) || 0;
-          } else if (key === 'exDiskHardwareSlots') {
-            exDiskHardwareSlots = Math.max(1, Number(inp.value) || 1);
-          } else if (key === 'chipwareSocketsGranted') {
-            chipwareSocketsGranted = Math.max(0, Number(inp.value) || 0);
-          } else if (key === 'integratedDeckBonusSlots') {
-            integratedDeckBonusSlots = Math.max(0, Number(inp.value) || 0);
-          } else if (key === 'upgradeBonusSlots') {
-            upgradeBonusSlots = Math.max(0, Number(inp.value) || 0);
-          } else if (key === 'grantsFreeHand') {
-            grantsFreeHand = Boolean(inp.checked);
-          } else if (key === 'disablesPairedHand') {
-            disablesPairedHand = Boolean(inp.checked);
-          } else if (key === 'neuroportPackage') {
-            neuroportPackage = Boolean(inp.checked);
-          } else if (key === 'borgwareGenerator') {
-            borgwareGenerator = String(inp.value || '').trim();
-          } else if (key === 'borgwareGeneratorCount') {
-            borgwareGeneratorCount = Math.max(1, Number(inp.value) || 1);
-          } else if (key === 'requiresPaired') {
-            requiresPaired = Boolean(inp.checked);
-          } else if (key === 'setBonusKey') {
-            setBonusKey = String(inp.value || '').trim();
-          } else if (key === 'setBonusThreshold') {
-            setBonusThreshold = Math.max(2, Number(inp.value) || 3);
-          } else if (key === 'comboPartner') {
-            comboPartner = String(inp.value || '').trim();
-          } else if (key === 'comboPersonalGrooming') {
-            comboPersonalGrooming = Number(inp.value) || 0;
-          } else if (key === 'ignoreWoundPenalty') {
-            ignoreWoundPenalty = Boolean(inp.checked);
-          }
-        });
-
-        // Effect-based mechanics now come from the always-available advanced section
-        Object.keys(attributeOverrides).forEach(k => { delete attributeOverrides[k]; });
-        Object.assign(attributeOverrides, advCw.overrides);
-        initiativeBonus = advCw.initiativeBonus;
-        armorPenalty = advCw.armorPenalty;
-        surgeryBonus = advCw.surgeryBonus;
-        ignoreWoundPenalty = advCw.ignoreWound;
-        requiresPaired = advCw.requiresPaired;
-        setBonusKey = advCw.setKey;
-        setBonusThreshold = advCw.setThreshold;
-        comboPartner = advCw.comboPartner;
-        comboPersonalGrooming = advCw.comboBonus;
-        if (advCw.neuroportPackage) neuroportPackage = true;
-
+        const { overrides, initiativeBonus, armorPenalty, surgeryBonus, ignoreWound, requiresPaired, comboPartner, comboBonus } = advCw;
+        const attributeOverrides = Object.keys(overrides || {}).length ? overrides : undefined;
         const baseEff = baselineName ? CYBERWARE_EFFECTS[baselineName] : null;
-        const mergedSubskills = Object.keys(subskills).length ? subskills : undefined;
-        const mergedMaxCap = Object.keys(maxCap).length ? maxCap : undefined;
-
-        const resolvedSetBonus = setBonusKey
+        const setBonus = advCw.setKey
           ? {
-              key: setBonusKey,
-              threshold: setBonusThreshold || 3,
+              key: advCw.setKey,
+              threshold: advCw.setThreshold || 3,
               skills: baseEff?.setBonus?.skills ? { ...baseEff.setBonus.skills } : { wardrobe_style: 2 }
             }
           : undefined;
 
         const effCopy = {
           ...(baseEff || {}),
-          attributes: Object.keys(attributes).length ? attributes : undefined,
-          skills: Object.keys(skills).length ? skills : undefined,
-          subskills: mergedSubskills,
-          maxCap: mergedMaxCap,
-          requiresPaired: requiresPaired !== undefined ? requiresPaired : Boolean(baseEff?.requiresPaired),
-          setBonus: resolvedSetBonus,
+          attributes, skills, subskills, maxCap, setBonus,
+          requiresPaired: requiresPaired ?? Boolean(baseEff?.requiresPaired),
           comboPartner: comboPartner || undefined,
-          comboSkills: comboPartner && comboPersonalGrooming ? { personal_grooming: comboPersonalGrooming } : undefined,
-          attributeOverrides: Object.keys(attributeOverrides).length ? attributeOverrides : baseEff?.attributeOverrides,
-          initiativeBonus: initiativeBonus !== undefined ? initiativeBonus : baseEff?.initiativeBonus,
-          armorPenalty: armorPenalty !== undefined ? armorPenalty : baseEff?.armorPenalty,
-          surgeryBonus: surgeryBonus !== undefined ? surgeryBonus : baseEff?.surgeryBonus,
-          ignoreWoundPenalty: ignoreWoundPenalty || Boolean(baseEff?.ignoreWoundPenalty)
+          comboSkills: comboPartner && comboBonus ? { personal_grooming: comboBonus } : undefined,
+          attributeOverrides: attributeOverrides || baseEff?.attributeOverrides,
+          initiativeBonus: initiativeBonus ?? baseEff?.initiativeBonus,
+          armorPenalty: armorPenalty ?? baseEff?.armorPenalty,
+          surgeryBonus: surgeryBonus ?? baseEff?.surgeryBonus,
+          ignoreWoundPenalty: Boolean(ignoreWound || baseEff?.ignoreWoundPenalty)
         };
 
         const hasEffects = Boolean(
@@ -10631,32 +10211,17 @@
           notes: notes || (isFoundation ? `${slotNum} option slots` : `${slotNum} Slot${slotNum === 1 ? '' : 's'}`),
           slotsUsed: isFoundation ? 0 : slotNum,
           optionSlots: isFoundation ? slotNum : undefined,
-          exDiskHardwareSlots,
-          chipwareSocketsGranted,
-          integratedDeckBonusSlots,
-          upgradeBonusSlots,
-          grantsFreeHand,
-          disablesPairedHand,
-          neuroportPackage,
-          borgwareGenerator: borgwareGenerator || undefined,
-          borgwareGeneratorCount: borgwareGenerator ? borgwareGeneratorCount : undefined,
+          ...grants,
+          neuroportPackage: advCw.neuroportPackage || undefined,
+          attributes, skills, subskills, maxCap, subskillDefs, setBonus,
           requiresPaired,
-          maxCap: mergedMaxCap,
-          setBonus: resolvedSetBonus,
           comboPartner: comboPartner || undefined,
-          comboPersonalGrooming: comboPartner ? comboPersonalGrooming : undefined,
-          attributes: Object.keys(attributes).length ? attributes : undefined,
-          skills: Object.keys(skills).length ? skills : undefined,
-          subskills: mergedSubskills,
-          attributeOverrides: Object.keys(attributeOverrides).length ? attributeOverrides : undefined,
-          initiativeBonus,
-          armorPenalty,
-          surgeryBonus,
-          ignoreWoundPenalty: ignoreWoundPenalty || undefined
+          comboPersonalGrooming: comboPartner ? comboBonus : undefined,
+          attributeOverrides, initiativeBonus, armorPenalty, surgeryBonus,
+          ignoreWoundPenalty: ignoreWound || undefined
         };
 
         itemObj.adv = advCw.adv;
-        if (Object.keys(cwSkillParts.subskillDefs).length) itemObj.subskillDefs = cwSkillParts.subskillDefs;
         if (advCw.armSlotsUsed) itemObj.armSlotsUsed = advCw.armSlotsUsed;
         if (advCw.neuroportPackage && advCw.neuroportItems) itemObj.neuroportItems = advCw.neuroportItems;
 
@@ -11416,10 +10981,6 @@
     window.addNomadVehicleUpgrade = addNomadVehicleUpgrade;
     window.removeNomadVehicleUpgrade = removeNomadVehicleUpgrade;
 
-    window.addCustomCwStatBonusRow = addCustomCwStatBonusRow;
-    window.addCustomCwSkillBonusRow = addCustomCwSkillBonusRow;
-    window.addCustomCwSubskillBonusRow = addCustomCwSubskillBonusRow;
-    window.addCustomDrugBonusRow = addCustomDrugBonusRow;
     window.skillModal = skillModal;
     window.gearModal = gearModal;
     window.drugModal = drugModal;

@@ -12,7 +12,7 @@
 //   { row: 'cols-3', fields: [...] }             side by side (forms.css: '' is two)
 //   { group: 'css classes', id, fields: [...] }  a box around some fields
 //   { type: 'extras', id, fieldsId }             slot for settings a baseline adds
-//   { type: 'bonuses', title, lists: [ids], buttons: [[text, onClick, title]] }
+//   { type: 'bonuses', title, lists: [ids], extra, buttons: [[text, onClick, title]] }   extra: kept on the lists as data-extra
 //   { type: 'template', id }                     hand-written HTML kept in a <template>
 // on any field:
 //   key        name of the field in form.values()
@@ -119,7 +119,7 @@ class FormModal {
     }).join('');
     return `<div class="subpanel">
       <div class="subpanel-bar"><span>${f.title}</span><div class="panel-actions">${buttons}</div></div>
-      <div class="subpanel-body">${f.lists.map(id => `<div id="${id}"></div>`).join('')}</div></div>`;
+      <div class="subpanel-body">${f.lists.map(id => `<div id="${id}" class="bonus-rows"${f.extra ? ` data-extra="${f.extra}"` : ''}></div>`).join('')}</div></div>`;
   }
   render_template(f) { return document.getElementById(f.id).innerHTML; }
 
@@ -172,6 +172,12 @@ class FormModal {
   }
   clearBonuses() {
     (this.bonusLists || []).forEach(id => { this.$(id).innerHTML = ''; });
+  }
+  showExtras(html) {
+    const fields = this.$(this.extras.fieldsId);
+    fields.innerHTML = html;
+    enhanceAllSelects(fields);
+    this.$(this.extras.id).classList.remove('hidden');
   }
   clearExtras() {
     if (!this.extras) return;

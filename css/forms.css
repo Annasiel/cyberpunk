@@ -59,6 +59,14 @@ textarea.input.auto-grow { resize: none; overflow: hidden; }
 .field-row { display: flex; align-items: center; gap: 6px; }
 .field-row > .input, .field-row > .cp-select-wrap { flex: 1; width: auto; min-width: 0; }
 .field-row > .btn { flex-shrink: 0; }
+/* one bonus on a custom item: what it changes, by how much, a cap, × */
+.bonus-rows { display: grid; gap: var(--s2); }
+.bonus-row > .input.num { flex: 0 0 64px; }
+.subpanel-body:has(> .bonus-rows:empty) { display: none; }
+@media (max-width: 639px) {
+  .bonus-row[data-kind="circumstance"] { flex-wrap: wrap; }
+  .bonus-row[data-kind="circumstance"] > .cp-select-wrap { flex: 1 0 100%; }
+}
 
 /* a short field with its name in front */
 .field-inline { display: flex; align-items: center; gap: 6px; }

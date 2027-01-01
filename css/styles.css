@@ -47,26 +47,6 @@ padding: 0;
 -webkit-font-smoothing: antialiased;
 }
 
-.field-input:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) {
-  background-color: #ffffff;
-border: none;
-color: #000000;
-font-family: "Courier New", Courier, monospace;
-font-size: 11px;
-padding: 3px 6px;
-width: 100%;
-outline: none;
-transition: border-color 0.12s ease, background-color 0.12s ease;
-}
-.field-input:focus:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) { background-color: #fff4f4; }
-.field-input:disabled:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *) {
-  background-color: #ededed;
-color: #555555;
-cursor: not-allowed;
-}
-
-input.field-input:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
-textarea.field-input:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
 textarea:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
 #maxHpDisplay:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *),
@@ -114,18 +94,6 @@ cursor: default;
 /* Multi-column Masonry Layout for Skills */
 
 /* Mobile Responsive Polish */
-@media (max-width: 639.98px) {
-
-  /* Prevent cyberware rows from squishing dropdowns & frame each slot cleanly */
-
-  /* Stack Role rows cleanly on mobile so dropdowns & badges never overlap */
-  
-  /* Improve touch targets on mobile */
-  .field-input:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *){
-    font-size: 13px;
-  padding: 4px 6px;
-  }
-}
 /* Remove number input spinner arrows */
 input[type="number"]:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *)::-webkit-inner-spin-button,
 input[type="number"]:where(body:is(.page-sheet,.page-portal,.page-player), body:is(.page-sheet,.page-portal,.page-player) *)::-webkit-outer-spin-button {
@@ -141,7 +109,7 @@ input[type="number"]:where(body:is(.page-sheet,.page-portal,.page-player), body:
 }
 
 /* ======================= CHARACTER SHEET ======================= */
-.field-input:where(body.page-sheet, body.page-sheet *):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
+
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):where(body.page-sheet, body.page-sheet *):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
 textarea:where(body.page-sheet, body.page-sheet *):not(:where(.field-input:not(.page-sheet .tab-panel *))):not(:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [readonly], .cp-select-search, #arch-title, .sub-section-bar *, .section-bar *, .status-bar *), textarea:not([readonly]))),
 #maxHpDisplay:where(body.page-sheet, body.page-sheet *),
@@ -459,7 +427,6 @@ body.page-sheet .tab-panel textarea:not([readonly]):focus { background-color: #f
 /* ======================= CHARACTER SHEET: SHEET-WIDE TYPE, HEADERS, BUTTONS ======================= */
 /* three text sizes: 16 titles and values, 13 regular text, 11 labels and badges */
 
-.field-input:where(body.page-sheet, body.page-sheet *):not(#_),
 body.page-sheet #sheetSettingsModal .cloud-list-title:not(#_){ font-size: 13px; }
 @media (max-width: 639.98px) {
 .section-bar:where(body.page-sheet, body.page-sheet *):not(#_),
