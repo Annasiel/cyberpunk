@@ -177,8 +177,6 @@ html.theme-dark #repEventsList:where(body:is(.page-sheet,.page-portal,.page-play
 html.theme-dark .lg-group-body:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .lg-line:nth-child(even),
 html.theme-dark .acpa-items:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > div:nth-child(even) { background-color: #1f1f24; }
   html.theme-dark #drugsList:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .dark-box:nth-child(even),
-html.theme-dark #injuriesList:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .dark-box:nth-child(even),
-html.theme-dark #combatDrugsList:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .dark-box:nth-child(even),
 html.theme-dark #execTeamMembersContainer:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .dark-box:nth-child(even),
 html.theme-dark #nomadVehiclesContainer:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .dark-box:nth-child(even),
 html.theme-dark #cyberdecksContainer:where(body:is(.page-sheet,.page-portal,.page-player,.page-home), body:is(.page-sheet,.page-portal,.page-player,.page-home) *) > .dark-box:nth-child(even),

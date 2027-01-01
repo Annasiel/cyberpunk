@@ -28,6 +28,7 @@
   <script src="https://annasiel.github.io/cyberpunk/js/combat.js"></script>
   <script src="https://annasiel.github.io/cyberpunk/js/catalog.js"></script>
   <script src="https://annasiel.github.io/cyberpunk/js/select.js"></script>
+  <script src="https://annasiel.github.io/cyberpunk/js/ui.js"></script>
   <script src="https://annasiel.github.io/cyberpunk/js/formmodal.js"></script>
   <script src="https://annasiel.github.io/cyberpunk/js/weapons.js"></script>
   <!-- open the database connection while the page is still loading -->
@@ -46,10 +47,10 @@
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/forms.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/mappanels.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/popups.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/icon-buttons.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/detail.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/buttons.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/tags.css" />
-  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/icon-buttons.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/sheet.css" />
   <script>if (window.self !== window.top) document.documentElement.classList.add('in-frame');</script>
 </head>
@@ -456,135 +457,80 @@
     <!-- TAB: COMBAT -->
     <div class="tab-panel" data-tab-panel="combat" role="tabpanel">
       <!-- ACTIVE DRUGS (only while something is on) -->
-      <section class="red-box hidden" id="combatDrugsSection">
-        <div class="section-bar">
-          <div class="section-bar-title">
-            <span>ACTIVE DRUGS</span>
-          </div>
-        </div>
-        <div id="combatDrugsList" class="p-3 space-y-2"></div>
+      <section id="combatDrugsSection" class="panel" hidden>
+        <div class="panel-bar"><h2 class="panel-title">ACTIVE DRUGS</h2></div>
+        <div id="combatDrugsList" class="panel-body stack"></div>
       </section>
 
-    <!-- ARMOR & WEAPONS GRID -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-      <section class="lg:col-span-5 red-box flex flex-col">
-        <div class="section-bar">
-          <div class="section-bar-title">
-            <span>ARMOR</span>
-          </div>
-          <div class="section-bar-meta"></div>
-        </div>
-        <div class="p-3 space-y-2.5 flex-1">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-[13px]">
+      <div class="combat-top">
+        <!-- ARMOR -->
+        <section class="panel">
+          <div class="panel-bar"><h2 class="panel-title">ARMOR</h2></div>
+          <div class="panel-body stack">
+            <table class="table armor">
               <thead>
-                <tr class="bg-netred-border text-white text-[11px] uppercase">
-                  <th class="py-1.5 px-2">LOCATION</th>
-                  <th class="py-1.5 px-1">ARMOR TYPE</th>
-                  <th class="py-1.5 px-1 text-center w-16">MAX SP</th>
-                  <th class="py-1.5 px-1 text-center w-16">CURR SP</th>
-                  <th class="py-1.5 px-1 text-center w-16">PENALTY</th>
-                </tr>
+                <tr><th scope="col">Location</th><th scope="col">Armor type</th><th scope="col">Max SP</th><th scope="col">Curr SP</th><th scope="col">Penalty</th></tr>
               </thead>
-              <tbody class="divide-y divide-gray-300">
-                <tr>
-                  <td class="py-2 pr-2 font-bold uppercase">HEAD</td>
-                  <td class="py-2 px-1">
-                    <input id="armorHeadName" type="text" placeholder="None" oninput="updateArmor('head', 'name', this.value)" class="field-input" />
-                  </td>
-                  <td class="py-2 px-1">
-                    <input id="armorHeadMaxSp" type="number" min="0" value="0" oninput="updateArmor('head', 'maxSp', this.value)" class="field-input text-center font-bold" />
-                  </td>
-                  <td class="py-2 px-1">
-                    <input id="armorHeadCurrSp" type="number" min="0" value="0" oninput="updateArmor('head', 'currSp', this.value)" class="field-input text-center font-bold text-netred-crimson dark:text-netred-ink" />
-                  </td>
-                  <td class="py-2 pl-1">
-                    <input id="armorHeadPenalty" type="number" value="0" oninput="updateArmor('head', 'penalty', this.value)" class="field-input text-center font-bold" />
-                  </td>
-                </tr>
-                <tr>
-                  <td class="py-2 pr-2 font-bold uppercase">BODY</td>
-                  <td class="py-2 px-1">
-                    <input id="armorBodyName" type="text" placeholder="None" oninput="updateArmor('body', 'name', this.value)" class="field-input" />
-                  </td>
-                  <td class="py-2 px-1">
-                    <input id="armorBodyMaxSp" type="number" min="0" value="0" oninput="updateArmor('body', 'maxSp', this.value)" class="field-input text-center font-bold" />
-                  </td>
-                  <td class="py-2 px-1">
-                    <input id="armorBodyCurrSp" type="number" min="0" value="0" oninput="updateArmor('body', 'currSp', this.value)" class="field-input text-center font-bold text-netred-crimson dark:text-netred-ink" />
-                  </td>
-                  <td class="py-2 pl-1">
-                    <input id="armorBodyPenalty" type="number" value="0" oninput="updateArmor('body', 'penalty', this.value)" class="field-input text-center font-bold" />
-                  </td>
-                </tr>
-                <tr>
-                  <td class="py-2 pr-2 font-bold uppercase">SHIELD</td>
-                  <td class="py-2 px-1">
-                    <input id="armorShieldName" type="text" placeholder="None" oninput="updateArmor('shield', 'name', this.value)" class="field-input" />
-                  </td>
-                  <td class="py-2 px-1">
-                    <input id="armorShieldMaxSp" type="number" min="0" value="0" oninput="updateArmor('shield', 'maxSp', this.value)" class="field-input text-center font-bold" />
-                  </td>
-                  <td class="py-2 px-1">
-                    <input id="armorShieldCurrSp" type="number" min="0" value="0" oninput="updateArmor('shield', 'currSp', this.value)" class="field-input text-center font-bold text-netred-crimson dark:text-netred-ink" />
-                  </td>
-                  <td class="py-2 pl-1 text-center text-[11px] text-netred-muted">—</td>
-                </tr>
+              <tbody>
+              <tr>
+                <th scope="row">Head</th>
+                <td><input id="armorHeadName" type="text" placeholder="None" oninput="updateArmor('head', 'name', this.value)" class="input" aria-label="Head armor" /></td>
+                <td data-label="Max SP"><input id="armorHeadMaxSp" type="number" min="0" value="0" oninput="updateArmor('head', 'maxSp', this.value)" class="input num" aria-label="Head Max SP" /></td>
+                <td data-label="Curr SP"><input id="armorHeadCurrSp" type="number" min="0" value="0" oninput="updateArmor('head', 'currSp', this.value)" class="input num" aria-label="Head Curr SP" /></td>
+                <td data-label="Penalty"><input id="armorHeadPenalty" type="number" value="0" oninput="updateArmor('head', 'penalty', this.value)" class="input num" aria-label="Head Penalty" /></td>
+              </tr>
+              <tr>
+                <th scope="row">Body</th>
+                <td><input id="armorBodyName" type="text" placeholder="None" oninput="updateArmor('body', 'name', this.value)" class="input" aria-label="Body armor" /></td>
+                <td data-label="Max SP"><input id="armorBodyMaxSp" type="number" min="0" value="0" oninput="updateArmor('body', 'maxSp', this.value)" class="input num" aria-label="Body Max SP" /></td>
+                <td data-label="Curr SP"><input id="armorBodyCurrSp" type="number" min="0" value="0" oninput="updateArmor('body', 'currSp', this.value)" class="input num" aria-label="Body Curr SP" /></td>
+                <td data-label="Penalty"><input id="armorBodyPenalty" type="number" value="0" oninput="updateArmor('body', 'penalty', this.value)" class="input num" aria-label="Body Penalty" /></td>
+              </tr>
+              <tr>
+                <th scope="row">Shield</th>
+                <td><input id="armorShieldName" type="text" placeholder="None" oninput="updateArmor('shield', 'name', this.value)" class="input" aria-label="Shield armor" /></td>
+                <td data-label="Max SP"><input id="armorShieldMaxSp" type="number" min="0" value="0" oninput="updateArmor('shield', 'maxSp', this.value)" class="input num" aria-label="Shield Max SP" /></td>
+                <td data-label="Curr SP"><input id="armorShieldCurrSp" type="number" min="0" value="0" oninput="updateArmor('shield', 'currSp', this.value)" class="input num" aria-label="Shield Curr SP" /></td>
+                <td data-label="Penalty">—</td>
+              </tr>
               </tbody>
             </table>
-          </div>
-          <div id="cwArmorBox" class="hidden pt-2 border-t border-gray-300 space-y-1.5 text-[11px]"></div>
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-300 text-[11px]">
-            <div class="flex gap-1.5 no-print">
-              <button type="button" onclick="ablateArmor('head')" class="btn btn-grey">ABLATE HEAD (&minus;1)</button>
-              <button type="button" onclick="ablateArmor('body')" class="btn btn-grey">ABLATE BODY (&minus;1)</button>
+            <div id="cwArmorBox" hidden></div>
+            <div class="btn-row no-print">
+              <button type="button" onclick="ablateArmor('head')" class="btn btn-grey">ABLATE HEAD (−1)</button>
+              <button type="button" onclick="ablateArmor('body')" class="btn btn-grey">ABLATE BODY (−1)</button>
               <button type="button" onclick="repairAllArmor()" class="btn btn-grey">REPAIR ALL</button>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section class="lg:col-span-7 red-box flex flex-col">
-        <div class="section-bar">
-          <div class="section-bar-title">
-            <span>WEAPONS</span>
+        <!-- WEAPONS -->
+        <section class="panel">
+          <div class="panel-bar">
+            <h2 class="panel-title">WEAPONS</h2>
+            <button type="button" onclick="addWeapon()" class="btn btn-black no-print">+ WEAPON</button>
           </div>
-          <div class="section-bar-meta">
-            <button type="button" onclick="addWeapon()" class="btn btn-black no-print">+ ADD WEAPON</button>
-          </div>
-        </div>
-        <div class="p-3 flex-1 flex flex-col justify-between space-y-2">
-          <div id="weaponsBody" class="wpn-list"></div>
-        </div>
-      </section>
-    </div>
+          <div id="weaponsBody" class="panel-body wpn-list"></div>
+        </section>
+      </div>
 
       <!-- MARTIAL ARTS: each form picked here is a x2 DEX Fighting Skill -->
-      <section class="red-box" id="martialArtsSection">
-        <div class="section-bar">
-          <div class="section-bar-title">
-            <span>MARTIAL ARTS</span>
-          </div>
-          <div class="section-bar-meta">
-            <span id="martialArtsBadge" class="bg-netred-border text-white px-2 text-[11px] font-black tracking-wider">NONE</span>
-          </div>
+      <section id="martialArtsSection" class="panel">
+        <div class="panel-bar">
+          <h2 class="panel-title">MARTIAL ARTS</h2>
+          <button type="button" id="addFormBtn" onclick="addMartialArt()" class="btn btn-black no-print">+ FORM</button>
         </div>
-        <div class="p-3" id="martialArtsBody"></div>
+        <div id="martialArtsBody" class="panel-body stack"></div>
       </section>
 
-        <section class="red-box flex flex-col">
-          <div class="section-bar">
-            <div class="section-bar-title">
-              <span>CRITICAL INJURIES</span>
-            </div>
-            <div class="section-bar-meta">
-              <button type="button" onclick="addInjury()" class="btn btn-black no-print">+ ADD INJURY</button>
-            </div>
-          </div>
-          <div class="p-3 space-y-2 flex-1">
-            <div id="injuriesList" class="space-y-2"></div>
-          </div>
-        </section>
+      <!-- CRITICAL INJURIES -->
+      <section class="panel">
+        <div class="panel-bar">
+          <h2 class="panel-title">CRITICAL INJURIES</h2>
+          <button type="button" onclick="addInjury()" class="btn btn-black no-print">+ INJURY</button>
+        </div>
+        <div id="injuriesList" class="panel-body stack"></div>
+      </section>
     </div>
 
     <!-- TAB: CYBERWARE -->
@@ -1942,69 +1888,74 @@
     function weaponSkillIds() {
       return WEAPON_SKILL_IDS.filter(id => id !== 'martial_arts' || legacyMartialArts() > 0).concat(martialArtsSkills().map(sk => sk.id));
     }
-    function addMartialArt(formId) {
-      if (!MARTIAL_ARTS_FORMS.some(f => f.id === formId)) return;
+    // a new card starts with no form picked ('')
+    function addMartialArt() {
       if (!Array.isArray(state.martialArts)) state.martialArts = [];
-      if (state.martialArts.includes(formId)) return;
-      state.martialArts.push(formId);
-      const id = martialArtsSkillId(formId);
-      if (!(id in state.skills)) state.skills[id] = 0;
-      // the old Martial Arts points go to the first form, and so do weapons that used it
-      if (legacyMartialArts() > 0 && state.martialArts.length === 1) {
-        state.skills[id] = legacyMartialArts();
-        state.skills.martial_arts = 0;
-        (state.weapons || []).forEach(w => [w, ...(Array.isArray(w.modes) ? w.modes : [])].forEach(m => { if (m && m.skillId === 'martial_arts') m.skillId = id; }));
-      }
+      state.martialArts.push('');
+      renderMartialArts();
+    }
+    // picks or swaps a card's form: its level, weapons and bonuses go with it
+    function setMartialArt(idx, formId) {
+      const oldForm = state.martialArts[idx];
+      if (oldForm === undefined || oldForm === formId || (formId && state.martialArts.includes(formId))) return;
+      state.martialArts[idx] = formId;
+      // the old single Martial Arts skill's points go to the first form picked
+      const legacy = formId && legacyMartialArts() > 0 && pickedForms().length === 1;
+      const oldId = oldForm ? martialArtsSkillId(oldForm) : (legacy ? 'martial_arts' : '');
+      moveMartialArtsSkill(oldId, formId ? martialArtsSkillId(formId) : '');
+      if (legacy) state.skills.martial_arts = 0;
       renderMartialArts(); renderSkills(); renderWeapons(); recalculateAll();
     }
-    function removeMartialArt(formId) {
-      const id = martialArtsSkillId(formId);
-      state.martialArts = (state.martialArts || []).filter(x => x !== formId);
-      delete state.skills[id];
-      // weapons that used the form fall back to Brawling
-      (state.weapons || []).forEach(w => [w, ...(Array.isArray(w.modes) ? w.modes : [])].forEach(m => { if (m && m.skillId === id) m.skillId = 'brawling'; }));
+    function removeMartialArt(idx) {
+      const [formId] = state.martialArts.splice(idx, 1);
+      if (formId) moveMartialArtsSkill(martialArtsSkillId(formId), '');
       renderMartialArts(); renderSkills(); renderWeapons(); recalculateAll();
+    }
+    // with no new skill the level goes, and weapons that used the form fall back to Brawling
+    function moveMartialArtsSkill(oldId, newId) {
+      if (newId) state.skills[newId] = Number(state.skills[oldId]) || 0;
+      if (!oldId) return;
+      delete state.skills[oldId];
+      (state.weapons || []).forEach(w => [w, ...(Array.isArray(w.modes) ? w.modes : [])].forEach(m => { if (m && m.skillId === oldId) m.skillId = newId || 'brawling'; }));
+      if (newId) (state.customSkills || []).forEach(sk => { if (sk.parentId === oldId) sk.parentId = newId; });
     }
     function martialMoveHtml(mv) {
-      // one section of the card per move (the card body spaces and divides them)
-      return `<div class="space-y-0.5">
-          <div class="text-[12px] font-black uppercase text-netred-ink">${escapeHtml(mv.name)}</div>
-          <div class="text-[11px] text-netred-ink"><strong class="text-netred-crimson uppercase">Needs:</strong> ${escapeHtml(mv.req)}</div>
-          <div class="text-[11px] text-netred-ink"><strong class="text-netred-crimson uppercase">Effect:</strong> ${escapeHtml(mv.effect)}</div>
-        </div>`;
+      return `<li class="line is-stacked">
+          <b class="line-name">${escapeHtml(mv.name)}</b>
+          <p class="read-text"><b class="label is-red">Needs:</b> ${escapeHtml(mv.req)}</p>
+          <p class="read-text"><b class="label is-red">Effect:</b> ${escapeHtml(mv.effect)}</p>
+        </li>`;
     }
     function renderMartialArts() {
       const body = document.getElementById('martialArtsBody'); if (!body) return;
-      const forms = pickedForms(), gm = document.documentElement.classList.contains('gm-mode');
-      const badge = document.getElementById('martialArtsBadge');
-      if (badge) badge.textContent = forms.length ? `${forms.length} FORM${forms.length === 1 ? '' : 'S'}` : 'NONE';
-      const left = MARTIAL_ARTS_FORMS.filter(f => !forms.includes(f));
-      const cards = forms.map(f => {
-        const id = martialArtsSkillId(f.id);
-        return `<div class="dark-box item-card">
-            <div class="sub-section-bar item-head">
-              <span>${escapeHtml(f.name)}</span>
-              <span class="flex items-center gap-2">
-                <span class="text-[11px] font-black tracking-wider">LVL <span data-ma-lvl="${id}">${Number(state.skills[id]) || 0}</span> · BASE <span data-ma-base="${id}">${escapeHtml(document.getElementById(`skillBase_${id}`)?.textContent || '0')}</span></span>
-                ${gm ? '' : `<button type="button" class="${CARD_X_CLASS}" onclick="removeMartialArt('${f.id}')" aria-label="Remove ${escapeHtml(f.name)}">\u00d7</button>`}
-              </span>
-            </div>
-            <div class="item-body">${f.note ? `<div class="text-[11px] text-netred-ink"><strong class="text-netred-crimson uppercase">Form rule:</strong> ${escapeHtml(f.note)}</div>` : ''}${f.moves.map(martialMoveHtml).join('')}</div>
-          </div>`;
+      const slots = state.martialArts || [], forms = pickedForms();
+      document.getElementById('addFormBtn').hidden = slots.length >= MARTIAL_ARTS_FORMS.length;
+      if (!slots.length) { body.innerHTML = '<div class="empty-line">No martial arts.</div>'; return; }
+      // a card's dropdown lists its own form and the ones not picked yet, grouped by book
+      const options = form => MARTIAL_ARTS_SOURCES.map(([src, book]) => {
+        const list = MARTIAL_ARTS_FORMS
+          .filter(f => (f.source || 'core') === src && (f === form || !forms.includes(f)))
+          .sort((a, b) => a.name.localeCompare(b.name));
+        return list.length ? `<optgroup label="${escapeHtml(book)}">${list.map(f => optionHtml(f.id, f.name, f === form)).join('')}</optgroup>` : '';
       }).join('');
-      body.innerHTML = `
-        ${forms.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${cards}</div>
-          <div class="dark-box item-card mt-2.5"><div class="sub-section-bar item-head"><span>ALL FORMS</span></div>
-            <div class="item-body">${MARTIAL_ARTS_SHARED.map(martialMoveHtml).join('')}</div></div>`
-          : '<div class="empty-line">No martial arts.</div>'}
-        ${gm || !left.length ? '' : `<div class="${forms.length ? 'mt-2.5 ' : ''}pt-2.5 border-t border-gray-300 grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] gap-2 items-center no-print">
-          <select id="maForm" class="field-input py-1 text-[13px] font-bold" aria-label="Martial Arts form"><option value="" disabled selected>Form</option>${MARTIAL_ARTS_SOURCES.map(([src, book]) => {
-            const list = left.filter(f => (f.source || 'core') === src).sort((a, b) => a.name.localeCompare(b.name));
-            return list.length ? `<optgroup label="${escapeHtml(book)}">${list.map(f => `<option value="${f.id}">${escapeHtml(f.name)}</option>`).join('')}</optgroup>` : '';
-          }).join('')}</select>
-          <button type="button" class="btn btn-black" onclick="addMartialArt(document.getElementById('maForm').value)">+ ADD</button>
-        </div>`}`;
-      enhanceAllSelects(body);
+      body.innerHTML = '<div class="field-grid"></div>';
+      const grid = body.firstElementChild;
+      slots.forEach((formId, idx) => {
+        const f = forms.find(x => x.id === formId);
+        const id = f && martialArtsSkillId(f.id);
+        addPickerCard(grid, {
+          what: 'Form',
+          options: options(f),
+          onPick: picked => setMartialArt(idx, picked),
+          onRemove: () => removeMartialArt(idx),
+          bar: f ? [`<span class="subpanel-meta">LVL <span data-ma-lvl="${id}">${Number(state.skills[id]) || 0}</span> · BASE <span data-ma-base="${id}">${escapeHtml(document.getElementById(`skillBase_${id}`)?.textContent || '0')}</span></span>`] : [],
+          body: f ? `<ul class="lines">${f.note ? `<li class="line"><p class="read-text"><b class="label is-red">Form rule:</b> ${escapeHtml(f.note)}</p></li>` : ''}${f.moves.map(martialMoveHtml).join('')}</ul>` : ''
+        });
+      });
+      if (forms.length) {
+        const moves = `<ul class="lines">${MARTIAL_ARTS_SHARED.map(martialMoveHtml).join('')}</ul>`;
+        grid.insertAdjacentHTML('beforeend', `<div class="field-wide">${boxHtml('ALL FORMS', moves)}</div>`);
+      }
     }
 
     let state = createBlankState();
@@ -4881,21 +4832,13 @@
       const active = (Array.isArray(state.drugs) ? state.drugs : [])
         .map((entry, idx) => ({ entry, idx, def: catalog.find(d => d.id === entry?.drugId) }))
         .filter(x => x.entry && x.entry.on && x.def);
-      section.classList.toggle('hidden', active.length === 0);
+      section.hidden = active.length === 0;
       list.innerHTML = active.map(({ entry, idx, def }) => {
         const unit = def.duration ? (DRUG_UNIT_LABELS[def.duration.unit] || def.duration.unit) : '';
-        const left = def.duration
-          ? `<span class="text-[11px] font-black uppercase text-netred-crimson">${Number(entry.remaining) || 0} ${escapeHtml(unit)} LEFT</span>
-             <button type="button" onclick="tickDrugDuration(${idx}, 1)" class="btn btn-grey no-print">-1 ${escapeHtml(unit.toUpperCase())}</button>`
-          : '';
-        return `<div class="dark-box bg-netred-subpanel p-2 space-y-1 text-[11px]">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="font-black uppercase text-netred-ink flex-1 min-w-[8rem]">${escapeHtml(def.name)}</span>
-            ${left}
-            <button type="button" onclick="updateDrugEntry(${idx}, 'on', false)" class="btn btn-grey no-print">OFF</button>
-          </div>
-          <div class="text-netred-ink leading-snug">${escapeHtml(trimDrugSummary(def, def.primarySummary, 'primary'))}</div>
-        </div>`;
+        const left = def.duration ? `${Number(entry.remaining) || 0} ${escapeHtml(unit)} LEFT` : '';
+        const tick = def.duration ? `<button type="button" onclick="tickDrugDuration(${idx}, 1)" class="btn btn-grey no-print">−1 ${escapeHtml(unit)}</button>` : '';
+        const off = `<button type="button" onclick="updateDrugEntry(${idx}, 'on', false)" class="btn btn-grey no-print">OFF</button>`;
+        return boxHtml(escapeHtml(def.name), `<p class="read-text">${escapeHtml(trimDrugSummary(def, def.primarySummary, 'primary'))}</p>`, left, tick + off);
       }).join('');
     }
 
@@ -7297,15 +7240,6 @@
     window.cancelDeleteCloudSheet = cancelDeleteCloudSheet;
     window.requestDeleteActiveCloudSheet = requestDeleteActiveCloudSheet;
 
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
     // =========================================================================
     // ROLES, STATS, WEAPONS, SKILLS, CYBERWARE, DRUGS, GEAR, NETRUNNER, INJURIES
     // =========================================================================
@@ -7323,28 +7257,6 @@
 
       list.innerHTML = '';
       roles.forEach((slot, idx) => {
-        const box = document.createElement('div');
-        box.className = 'subpanel';
-        const row = document.createElement('div');
-        row.className = 'subpanel-bar is-picker';
-
-        const sel = document.createElement('select');
-        sel.className = 'input';
-        sel.setAttribute('aria-label', 'Role');
-        const emptyOpt = document.createElement('option');
-        emptyOpt.value = '';
-        emptyOpt.textContent = '— Select Role —';
-        sel.appendChild(emptyOpt);
-
-        Object.keys(ROLE_ABILITIES).filter(Boolean).forEach(rName => {
-          const opt = document.createElement('option');
-          opt.value = rName;
-          opt.textContent = `${rName} (${ROLE_ABILITIES[rName]})`;
-          if (slot.role === rName) opt.selected = true;
-          sel.appendChild(opt);
-        });
-        sel.onchange = () => updateRoleSlot(idx, 'role', sel.value);
-
         const rankWrap = document.createElement('label');
         rankWrap.className = 'field-inline';
         rankWrap.innerHTML = '<span class="label">Rank</span>';
@@ -7367,23 +7279,14 @@
         const spec = Object.values(SPEC_GROUPS).find(g => g.role === slot.role);
         const showSpec = spec && roleRank > 0 && idx === roles.findIndex(r => r.role === slot.role && (Number(r.rank) || 0) === getHighestRoleRank(slot.role));
 
-        row.appendChild(sel);
-        if (showSpec) row.insertAdjacentHTML('beforeend', specialtyPointsHtml(spec, roleRank));
-        row.appendChild(rankWrap);
-
-        if (roles.length > 1) {
-          const rmBtn = document.createElement('button');
-          rmBtn.type = 'button';
-          rmBtn.className = 'btn-remove-x no-print';
-          rmBtn.textContent = '×';
-          rmBtn.onclick = () => removeRoleSlot(idx);
-          row.appendChild(rmBtn);
-        }
-
-        box.appendChild(row);
-        if (showSpec) box.insertAdjacentHTML('beforeend', specialtiesHtml(spec, roleRank));
-        list.appendChild(box);
-        enhanceSelect(sel);
+        addPickerCard(list, {
+          what: 'Role',
+          options: Object.keys(ROLE_ABILITIES).filter(Boolean).map(r => optionHtml(r, `${r} (${ROLE_ABILITIES[r]})`, r === slot.role)).join(''),
+          onPick: role => updateRoleSlot(idx, 'role', role),
+          onRemove: roles.length > 1 ? () => removeRoleSlot(idx) : null,
+          bar: [...(showSpec ? [specialtyPointsHtml(spec, roleRank)] : []), rankWrap],
+          body: showSpec ? specialtiesHtml(spec, roleRank) : ''
+        });
       });
 
       const activeRoles = roles.filter(r => r.role);
@@ -7429,7 +7332,7 @@
         return `<div class="line"><span class="line-name">${g.labels[k]}</span>
             <span class="stepper">${step(-1)}<input type="number" min="0" max="${g.max?.[k] ? g.max[k](rank) : rank}" step="${g.step?.[k] || 1}" value="${Number(points[k]) || 0}" onchange="setSpecialty('${group}', '${k}', this.value)" onkeydown="if (event.key === 'Enter') { event.preventDefault(); this.blur(); }" class="input num" aria-label="${g.labels[k]}" />${step(1)}</span></div>`;
       }).join('');
-      return `<div class="subpanel-body"><div class="field-grid ${g.keys.length === 4 ? 'cols-4' : 'cols-3'}">${cells}</div></div>`;
+      return `<div class="field-grid ${g.keys.length === 4 ? 'cols-4' : 'cols-3'}">${cells}</div>`;
     }
     // typed into a specialty: an empty box goes back to what it was
     function setSpecialty(group, key, val) {
@@ -7617,46 +7520,26 @@
       const box = document.getElementById('cwArmorBox');
       if (!box) return;
       const cw = computeCwArmor();
-      if (!cw.head && !cw.body && !cw.shield) {
-        box.classList.add('hidden');
-        box.innerHTML = '';
-        return;
-      }
+      box.hidden = !cw.head && !cw.body && !cw.shield;
+      if (box.hidden) { box.innerHTML = ''; return; }
       if (box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
-      box.classList.remove('hidden');
-      const rows = [];
-      ['head', 'body'].forEach(loc => {
+      const rowHtml = (loc, unit, extra = '') => {
         const c = cw[loc];
-        if (!c) return;
-        const curr = getCwArmorCurr(loc, c.max);
-        const worn = Number(state.armor?.[loc]?.currSp) || 0;
-        const eff = Math.max(curr, worn);
-        const layer = curr > worn ? 'CYBERWARE' : (worn > 0 ? 'WORN ARMOR' : 'NONE');
-        rows.push(`
-          <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span class="font-black uppercase text-netred-crimson w-36">${loc.toUpperCase()} (CYBERWARE)</span>
-            <span class="font-bold uppercase truncate max-w-[10rem]" title="${escapeHtml(c.name)}">${escapeHtml(c.name)}</span>
-            <span class="flex items-center gap-1 whitespace-nowrap">SP
-              <input type="number" min="0" max="${c.max}" value="${curr}" onchange="setCwArmorSp('${loc}', this.value)" class="field-input w-12 text-center font-bold text-netred-crimson py-0.5" />
-              / ${c.max}
-            </span>
+        return `<li class="line">
+            <span class="line-name">${loc} <span class="line-sub">${escapeHtml(c.name)}</span></span>
             ${c.regen ? `<button type="button" onclick="regenCwArmor('${loc}')" class="btn btn-grey no-print">REGEN +${c.regen} (DAY)</button>` : ''}
-            <span class="text-netred-muted ml-auto">EFFECTIVE SP: <strong class="text-netred-crimson">${eff}</strong> (${layer})</span>
-          </div>`);
+            <label class="field-inline"><span class="label">${unit}</span><input type="number" min="0" max="${c.max}" value="${getCwArmorCurr(loc, c.max)}" onchange="setCwArmorSp('${loc}', this.value)" class="input num" /><b>/ ${c.max}</b></label>
+            ${extra}
+          </li>`;
+      };
+      const armorRows = ['head', 'body'].filter(loc => cw[loc]).map(loc => {
+        const curr = getCwArmorCurr(loc, cw[loc].max);
+        const worn = Number(state.armor?.[loc]?.currSp) || 0;
+        const layer = curr > worn ? 'CYBERWARE' : (worn > 0 ? 'WORN ARMOR' : 'NONE');
+        return rowHtml(loc, 'SP', `<span class="line-note">EFFECTIVE SP <b class="is-red">${Math.max(curr, worn)}</b> (${layer})</span>`);
       });
-      if (cw.shield) {
-        const curr = getCwArmorCurr('shield', cw.shield.max);
-        rows.push(`
-          <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span class="font-black uppercase text-netred-crimson w-36">SHIELD (CYBERWARE)</span>
-            <span class="font-bold uppercase truncate max-w-[10rem]" title="${escapeHtml(cw.shield.name)}">${escapeHtml(cw.shield.name)}</span>
-            <span class="flex items-center gap-1 whitespace-nowrap">HP
-              <input type="number" min="0" max="${cw.shield.max}" value="${curr}" onchange="setCwArmorSp('shield', this.value)" class="field-input w-12 text-center font-bold text-netred-crimson py-0.5" />
-              / ${cw.shield.max}
-            </span>
-          </div>`);
-      }
-      box.innerHTML = rows.join('');
+      if (cw.shield) armorRows.push(rowHtml('shield', 'HP'));
+      box.innerHTML = boxHtml('CYBERWARE ARMOR', `<ul class="lines">${armorRows.join('')}</ul>`);
     }
 
     function ablateArmor(loc) {
@@ -11184,7 +11067,7 @@
     // Critical Injuries
     function addInjury() {
       if (!Array.isArray(state.injuries)) state.injuries = [];
-      state.injuries.push({ injuryId: CRITICAL_INJURIES_CATALOG[0].id, quickFixed: false });
+      state.injuries.push({ injuryId: '', quickFixed: false });   // nothing picked yet
       renderInjuries();
       recalculateAll();
     }
@@ -11218,41 +11101,17 @@
       }
 
       entries.forEach((entry, idx) => {
-        const def = CRITICAL_INJURIES_CATALOG.find(i => i.id === entry.injuryId) || CRITICAL_INJURIES_CATALOG[0];
-        const sel = document.createElement('select');
-        sel.className = 'field-input flex-1 min-w-[160px] py-1 text-[13px] font-bold';
-        CRITICAL_INJURIES_CATALOG.forEach(inj => {
-          const opt = document.createElement('option');
-          opt.value = inj.id;
-          opt.textContent = `${inj.name} (${inj.location})`;
-          if (entry.injuryId === inj.id) opt.selected = true;
-          sel.appendChild(opt);
+        const def = CRITICAL_INJURIES_CATALOG.find(i => i.id === entry.injuryId);
+        addPickerCard(list, {
+          what: 'Injury',
+          options: CRITICAL_INJURIES_CATALOG.map(i => optionHtml(i.id, `${i.name} (${i.location})`, i === def)).join(''),
+          onPick: id => updateInjury(idx, 'injuryId', id),
+          onRemove: () => removeInjury(idx),
+          body: def ? `
+            <label class="check"><input type="checkbox" onchange="updateInjury(${idx}, 'quickFixed', this.checked)"${entry.quickFixed ? ' checked' : ''} /> Quick fixed</label>
+            <p class="read-text"><b class="label is-red">Effect:</b> ${escapeHtml(def.effect)}</p>
+            <p class="read-text"><b class="label">Quick fix:</b> ${escapeHtml(def.quickFix)} · <b class="label">Treatment:</b> ${escapeHtml(def.treatment)}</p>` : ''
         });
-        sel.onchange = () => updateInjury(idx, 'injuryId', sel.value);
-        const { card, body } = makeItemCard(sel, () => removeInjury(idx), 'Remove injury');
-
-        const qfLbl = document.createElement('label');
-        qfLbl.className = 'flex items-center gap-1 text-[11px] font-black uppercase cursor-pointer';
-        const chk = document.createElement('input');
-        chk.type = 'checkbox';
-        chk.checked = Boolean(entry.quickFixed);
-        chk.className = 'accent-netred-crimson';
-        chk.onchange = () => updateInjury(idx, 'quickFixed', chk.checked);
-        qfLbl.appendChild(chk);
-        qfLbl.appendChild(document.createTextNode('QUICK FIXED'));
-
-        body.appendChild(qfLbl);
-
-        const info = document.createElement('div');
-        info.className = 'text-[11px] space-y-0.5 text-netred-ink';
-        info.innerHTML = `
-          <div><strong class="text-netred-crimson uppercase">EFFECT:</strong> ${escapeHtml(def.effect)}</div>
-          <div class="text-[11px] text-netred-muted"><strong>QUICK FIX:</strong> ${escapeHtml(def.quickFix)} &bull; <strong>TREATMENT:</strong> ${escapeHtml(def.treatment)}</div>
-        `;
-        body.appendChild(info);
-
-        list.appendChild(card);
-        enhanceSelect(sel);
       });
     }
 

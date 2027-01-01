@@ -233,22 +233,4 @@ button.cp-select-btn:hover:not(:focus-visible, :disabled, [aria-expanded="true"]
 .sub-title { padding-left: 6px; border-left: 4px solid var(--cp-red); color: var(--cp-ink); font-size: 11px; font-weight: 900; letter-spacing: 0.08em; line-height: 14px; text-transform: uppercase; }
 .field-label { margin-bottom: 2px; color: var(--cp-ink); font-size: 11px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
 
-/* ---------- the close button on a black bar ---------- */
-.card-x { position: relative; display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: var(--control); height: var(--control); padding: 0; border: 0; border-radius: 2px; background: var(--cp-red); color: #fff; font-family: "Courier New", Courier, monospace; font-size: var(--t-head); font-weight: 700; line-height: 1; cursor: pointer; }
-.card-x:hover { background: #000; }
-.card-x:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
-.card-x[hidden], .card-x.hidden { display: none; }
-.card-x.portrait-remove, .card-x.img-remove, .card-x.char-remove { position: absolute; }
-/* square icon buttons: the same square as the ×. Black when off, red when on */
-.card-ico { background: #111; }
-.card-ico:hover { background: #6e0000; }
-.card-ico.is-on { background: var(--cp-red); }
-.card-ico.is-on:hover { background: #000; }
-.card-ico svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; }
-/* NetArch floor headers: black on a red (revealed) header, red on a dark (concealed) one */
-.floor-card-header .card-x { background: #111; }
-.floor-card-header .card-x:hover { background: #6e0000; }
-.floor-card.fog-hidden .floor-card-header :is(.card-x:not(.card-ico), .card-eye, .card-x.is-on) { background: var(--cp-red); }
-.floor-card.fog-hidden .floor-card-header :is(.card-x:not(.card-ico), .card-eye, .card-x.is-on):hover { background: #000; }
-
 .entity-chip .btn-remove-x { color: inherit; }

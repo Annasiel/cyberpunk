@@ -37,7 +37,8 @@
   --s2: 8px;
   --s3: 12px;
   --s4: 16px;
-  --control: 32px;         /* height of buttons and fields */
+  --control: 32px;         /* height of fields */
+  --button: 28px;          /* height of buttons */
   --corner: 7px;           /* the cut corner on buttons */
 
   /* the battlemap */
@@ -56,7 +57,7 @@
 }
 
 @media (pointer: coarse) {
-  :root { --control: 44px; }
+  :root { --control: 44px; --button: 40px; }
 }
 
 /* printing stays light */

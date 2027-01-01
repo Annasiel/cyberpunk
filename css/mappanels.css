@@ -23,6 +23,7 @@
 .line-note { flex-basis: 100%; color: var(--muted); font-size: var(--t-label); font-weight: 700; text-transform: none; }
 .line-note.is-red { color: var(--red-text); }
 .line-actions { display: flex; flex-shrink: 0; gap: var(--s1); }
+.line.is-stacked { display: grid; justify-content: stretch; gap: 2px; }
 .line > .btn { flex-shrink: 0; white-space: nowrap; }
 
 .field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }

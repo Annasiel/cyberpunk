@@ -1,12 +1,9 @@
-// Shared by the GM Portal and the Player Portal: escaping, the theme (device + account), sign-in,
+// Shared by the GM Portal and the Player Portal: the theme (device + account), sign-in,
 // the status toast, word-start search, the HQ catalogue and the custom dropdowns.
 // Classic script, loaded before each portal's own script: what it calls on the page (app, renderAuthState, ...)
 // is the portal's, looked up when it runs.
 'use strict';
 const numOr = (v, d) => (v === '' || v == null || !isFinite(Number(v))) ? d : Number(v);
-function escapeHtml(v) {
-  return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
 
 const isPic = v => typeof v === 'string' && v.startsWith('data:image/');
 
@@ -195,11 +192,6 @@ function hqLevelLabel(def, level) {
   if (def.tiers) return `Tier ${lv}/${def.tiers.length}`;
   if (def.maxUpgrades > 1) return `+${lv} bed${lv === 1 ? '' : 's'}`;
   return 'Upgraded';
-}
-
-// a box with a black title bar, inside a pop-up
-function boxHtml(title, inner, meta) {
-  return `<div class="subpanel"><div class="subpanel-bar"><span>${title}</span>${meta ? `<span class="subpanel-meta">${meta}</span>` : ''}</div><div class="subpanel-body">${inner}</div></div>`;
 }
 
 // an HP bar: how full it is, and the words on it

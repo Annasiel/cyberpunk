@@ -55,12 +55,38 @@ html.gm-mode #sheetPage { display: none; }
 .skill-line.is-sub { padding-left: 20px; font-size: var(--t-label); }
 /* a Tech's maker bases go under the skill's name */
 .skill-line .tags { order: 1; flex-basis: 100%; }
-.skill-line .is-red { color: var(--red-text); }
 .skill-num { flex: 0 0 46px; width: 46px; text-align: center; }
 .calc.skill-num { font-size: var(--t-body); }
 @media (pointer: coarse) { .calc.skill-num { font-size: var(--t-head); } }
 @media (max-width: 1100px) { .skills { columns: 2; } }
 @media (max-width: 680px) { .skills { columns: 1; } }
+
+/* ---------- combat ---------- */
+.combat-top { display: grid; grid-template-columns: 5fr 7fr; gap: 14px; align-items: start; }
+#cwArmorBox .line { flex-wrap: wrap; }
+@media (max-width: 1023px) { .combat-top { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- a table of fields ---------- */
+.table { width: 100%; border-collapse: collapse; }
+.table th { font-size: var(--t-label); font-weight: 900; text-align: left; text-transform: uppercase; }
+.table thead { background: var(--bar); color: #fff; }
+.table thead th { padding: 6px var(--s1); }
+.table td, .table tbody th { padding: var(--s2) var(--s1); border-bottom: 1px solid var(--divider); }
+.table th:first-child { padding-left: var(--s2); }
+.table tbody th { font-size: var(--t-body); }
+.armor :is(th, td):nth-child(n + 3) { width: 64px; text-align: center; }
+.armor tbody tr:last-child > * { border-bottom: 0; }
+/* phones: the armor's name beside its location, its numbers underneath */
+@media (max-width: 639px) {
+  .armor thead { display: none; }
+  .armor tbody tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); align-items: center; padding: var(--s2) 0; border-bottom: 1px solid var(--divider); }
+  .armor tbody tr:first-child { padding-top: 0; }
+  .armor tbody tr:last-child { padding-bottom: 0; border-bottom: 0; }
+  .armor tbody :is(th, td) { width: auto; padding: 0; border: 0; }
+  .armor td:nth-child(2) { grid-column: span 2; }
+  .armor td[data-label] { display: grid; justify-items: center; align-self: start; gap: var(--s1); }
+  .armor td[data-label]::before { content: attr(data-label); font-size: var(--t-label); font-weight: 900; text-transform: uppercase; }
+}
 
 /* ---------- how a number was worked out ---------- */
 .popover { position: fixed; z-index: 100; min-width: 210px; max-width: 300px; padding: var(--s2) 10px; background: var(--panel); border: 2px solid var(--red); box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55); font-size: var(--t-label); font-weight: 700; }

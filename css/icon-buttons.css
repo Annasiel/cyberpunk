@@ -7,16 +7,17 @@
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  width: var(--control);
-  height: var(--control);
+  width: var(--button);
+  height: var(--button);
   padding: 0;
   border: 0;
   border-radius: 2px;
   background: var(--red);
   color: #fff;
-  font: 700 var(--t-head) / 1 "Courier New", Courier, monospace;
+  font: 700 var(--t-title) / 1 "Courier New", Courier, monospace;
   cursor: pointer;
 }
+.card-x::after { content: ""; position: absolute; inset: -2px; }   /* easier to tap than it looks */
 .card-x:hover { background: #000; }
 .card-x:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
 .card-x.hidden { display: none; }

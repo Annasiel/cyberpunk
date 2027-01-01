@@ -102,8 +102,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: var(--control);
-  height: var(--control);
+  min-width: var(--button);
+  height: var(--button);
   padding: 0 10px;
   border: 0;
   background: var(--edge);
@@ -203,7 +203,7 @@ html.in-frame .nav-home { display: none; }
   .nav-sep { display: none; }
   .nav-actions { flex: 1 1 auto; }
   .nav-actions .nav-btn { flex: 1 1 auto; }
-  .nav-actions .theme-toggle { flex: 0 0 var(--control); }
+  .nav-actions .theme-toggle { flex: 0 0 var(--button); }
 
   /* view tabs become a bar fixed to the bottom of the screen */
   .nav-views {
