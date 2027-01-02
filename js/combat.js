@@ -3,24 +3,27 @@
 // (The battlemap's firing, damage and crit rules live on the server, in campaign-content-setup.sql.)
 (function () {
 'use strict';
-const AMMO_CALIBERS = ['Medium Pistol', 'Heavy Pistol', 'Very Heavy Pistol', 'Shotgun Slug', 'Shotgun Shell', 'Rifle', 'Arrow', 'Grenade', 'Rocket', 'Paintball', 'Other'];
+const AMMO_CALIBERS = ['Medium Pistol', 'Heavy Pistol', 'Very Heavy Pistol', 'Shotgun Slug', 'Shotgun Shell', 'Rifle', 'Arrow', 'Grenade', 'Rocket', 'Paintball',
+  // rounds only one weapon fires
+  'Flechette', 'Nova Tround', 'Sternmeyer Tround', 'ELO Card', 'Dreem Brick', 'Harpoon', 'Air Cannon Liquid', 'Molotov Cocktail', 'Other'];
 // Canon ammunition (Cyberpunk RED core rulebook): which calibers each type comes in, its price category,
 // and its rules as data, so the battlemap can apply them. 'Other' (type or caliber) is left open for homebrew.
 const AMMO_BULLETS = ['Medium Pistol', 'Heavy Pistol', 'Very Heavy Pistol', 'Rifle'];
-const NO_BASIC = ['Paintball'];   // calibers that only come in their own types
+const NO_BASIC = ['Paintball', 'Flechette', 'Sternmeyer Tround', 'ELO Card', 'Air Cannon Liquid', 'Molotov Cocktail'];   // calibers that only come in their own types
 const AMMO_CATALOG = [
-  { type: 'Basic', cost: '10eb', calibers: 'all', effect: 'Standard ammunition. No special features.', rules: {} },
-  { type: 'Acid', cost: '10eb', calibers: ['Paintball'], effect: 'No damage. The armor it hits loses 1 SP.', rules: { noDamage: true, acid: 1 } },
-  { type: 'Armor-Piercing', cost: '100eb', calibers: [...AMMO_BULLETS, 'Shotgun Slug', 'Arrow', 'Grenade', 'Rocket'], effect: 'Ablates armor by 2 instead of 1.', rules: { ablate: 2 } },
-  { type: 'Biotoxin', cost: '500eb', calibers: ['Arrow', 'Grenade'], effect: 'No attack damage. DV15 Resist Torture/Drugs or 3d6 straight to HP. Armor isn\'t ablated.', rules: { noDamage: true, resist: { skill: 'Resist Torture/Drugs', dv: 15 }, onFail: { hp: '3d6' } } },
+  { type: 'Basic', cost: '10eb', costs: { 'Nova Tround': '10eb per 18', 'Dreem Brick': '20eb per 30', 'Harpoon': '' }, calibers: 'all', effect: 'Standard ammunition. No special features.', rules: {} },
+  { type: 'Acid', cost: '10eb', costs: { 'Air Cannon Liquid': '10eb a shot' }, calibers: ['Paintball', 'Air Cannon Liquid'], effect: 'No damage. The armor it hits loses 1 SP.', rules: { noDamage: true, acid: 1 } },
+  { type: 'Armor-Piercing', cost: '100eb', costs: { 'Sternmeyer Tround': '500eb per 80' }, calibers: [...AMMO_BULLETS, 'Shotgun Slug', 'Arrow', 'Grenade', 'Rocket', 'Sternmeyer Tround'], effect: 'Ablates armor by 2 instead of 1.', rules: { ablate: 2 } },
+  { type: 'Armor-Piercing Flechette', source: 'Interface RED 2', cost: '100eb', calibers: ['Flechette'], effect: 'Ablates armor by 4 instead of 1.', rules: { ablate: 4 } },
+  { type: 'Biotoxin', cost: '500eb', costs: { 'Air Cannon Liquid': '3 vials a shot' }, calibers: ['Arrow', 'Grenade', 'Air Cannon Liquid'], effect: 'No attack damage. DV15 Resist Torture/Drugs or 3d6 straight to HP. Armor isn\'t ablated.', rules: { noDamage: true, resist: { skill: 'Resist Torture/Drugs', dv: 15 }, onFail: { hp: '3d6' } } },
   { type: 'EMP', cost: '500eb', calibers: ['Grenade'], effect: 'No attack damage. DV15 Cybertech or 2 pieces of cyberware/electronics are disabled for 1 minute.', rules: { noDamage: true, resist: { skill: 'Cybertech', dv: 15 }, onFail: { disable: 2 } } },
   { type: 'Expansive', cost: '100eb', calibers: [...AMMO_BULLETS, 'Shotgun Slug', 'Arrow'], effect: 'A Foreign Object Critical Injury also rolls a second, non-Foreign Object injury (no Bonus Damage).', rules: { expansive: true } },
   { type: 'Flashbang', cost: '100eb', calibers: ['Grenade'], effect: 'No attack damage. DV15 Resist Torture/Drugs or Damaged Eye and Damaged Ear for 1 minute.', rules: { noDamage: true, resist: { skill: 'Resist Torture/Drugs', dv: 15 }, onFail: { injuries: ['damaged_eye', 'damaged_ear'] } } },
-  { type: 'Incendiary', cost: '100eb', calibers: [...AMMO_BULLETS, 'Shotgun Shell', 'Arrow', 'Grenade'], effect: 'Damage through armor sets the target on fire: 2 HP at the end of each of their turns until put out.', rules: { ignite: 2 } },
-  { type: 'Poison', cost: '100eb', calibers: ['Arrow', 'Grenade'], effect: 'No attack damage. DV13 Resist Torture/Drugs or 2d6 straight to HP. Armor isn\'t ablated.', rules: { noDamage: true, resist: { skill: 'Resist Torture/Drugs', dv: 13 }, onFail: { hp: '2d6' } } },
+  { type: 'Incendiary', cost: '100eb', costs: { 'Molotov Cocktail': '20eb each' }, calibers: [...AMMO_BULLETS, 'Shotgun Shell', 'Arrow', 'Grenade', 'Molotov Cocktail'], effect: 'Damage through armor sets the target on fire: 2 HP at the end of each of their turns until put out.', rules: { ignite: 2 } },
+  { type: 'Poison', cost: '100eb', costs: { 'Air Cannon Liquid': '3 vials a shot' }, calibers: ['Arrow', 'Grenade', 'Air Cannon Liquid'], effect: 'No attack damage. DV13 Resist Torture/Drugs or 2d6 straight to HP. Armor isn\'t ablated.', rules: { noDamage: true, resist: { skill: 'Resist Torture/Drugs', dv: 13 }, onFail: { hp: '2d6' } } },
   { type: 'Rubber', cost: '10eb', calibers: [...AMMO_BULLETS, 'Shotgun Slug', 'Arrow'], effect: 'No Critical Injuries, no armor ablation, and can\'t take a target below 1 HP.', rules: { rubber: true } },
   { type: 'Sleep', cost: '500eb', calibers: ['Arrow', 'Grenade'], effect: 'No attack damage. DV13 Resist Torture/Drugs or Prone and Unconscious for 1 minute.', rules: { noDamage: true, resist: { skill: 'Resist Torture/Drugs', dv: 13 }, onFail: { unconscious: true } } },
-  { type: 'Smart', cost: '500eb', calibers: [...AMMO_BULLETS, 'Arrow', 'Rocket'], effect: 'Needs a Targeting Scope. A single shot that misses by 4 or less gets a second try at +10.', rules: { smart: true } },
+  { type: 'Smart', cost: '500eb', costs: { 'Nova Tround': '500eb per 18' }, calibers: [...AMMO_BULLETS, 'Arrow', 'Rocket', 'Nova Tround'], effect: 'Needs a Targeting Scope. A single shot that misses by 4 or less gets a second try at +10.', rules: { smart: true } },
   { type: 'Smoke', cost: '50eb', calibers: ['Grenade'], effect: 'No attack. Fills a 10 by 10 m area with smoke for 1 minute.', rules: { noDamage: true, area: 'smoke' } },
   { type: 'Teargas', cost: '50eb', calibers: ['Grenade'], effect: 'No attack damage. Meat eyes: DV13 Resist Torture/Drugs or Damaged Eye for 1 minute.', rules: { noDamage: true, resist: { skill: 'Resist Torture/Drugs', dv: 13 }, onFail: { injuries: ['damaged_eye'] } } },
   // Interface RED Volume 5, Solo of Fortune 2045 ("Amazing Ammo", "Combat Chemistry"). Costs are per 10 rounds unless marked "each"
@@ -32,9 +35,14 @@ const AMMO_CATALOG = [
   { type: 'High Velocity', source: 'Interface RED 5', cost: '40eb', calibers: [...AMMO_BULLETS], effect: 'Anyone dodging it takes -2 to their check.', rules: { dodge: -2 } },
   { type: 'Hyper Expansive', source: 'Interface RED 5', cost: '100eb', calibers: [...AMMO_BULLETS, 'Shotgun Slug', 'Shotgun Shell', 'Arrow'], effect: 'Each Critical Injury it causes adds a second one the target doesn\'t already have, with no Bonus Damage.', rules: { critExtra: 'new', critExtraBonus: false } },
   { type: 'Serrated Arrow/Hollow Point', source: 'Interface RED 5', cost: '30eb', calibers: [...AMMO_BULLETS, 'Shotgun Slug', 'Arrow'], effect: 'First Critical Injury in an attack also raises the target\'s Base Death Save Penalty by 1. A Foreign Object injury adds a second, non-Foreign Object one, with Bonus Damage.', rules: { critDeathSave: 1, critExtra: 'foreign_object', critExtraBonus: true } },
-  { type: 'Tracer', source: 'Interface RED 5', cost: '40eb', calibers: [...AMMO_BULLETS], effect: '+1 to the Skill Check when firing in Autofire Mode.', rules: { atkAuto: 1 } }
+  { type: 'Tracer', source: 'Interface RED 5', cost: '40eb', calibers: [...AMMO_BULLETS], effect: '+1 to the Skill Check when firing in Autofire Mode.', rules: { atkAuto: 1 } },
+  { type: 'Small Game', source: 'Interface RED 4', cost: '10eb per 100', calibers: [...AMMO_BULLETS], effect: '2d6 less damage in Single Shot (at least 1d6). Autofire goes down by 1 (to 3 at the lowest).', rules: { lessDice: 2, lessAuto: 1 } },
+  { type: 'ELO Cards', source: 'Interface RED 3', cost: '', calibers: ['ELO Card'], effect: 'Elflines Online the TCG cards. They can be recovered after they are fired.', rules: {} },
+  { type: 'Playing Cards', source: 'Interface RED 3', cost: '5eb a deck', calibers: ['ELO Card'], effect: 'The Duel Caster acts like a Poor Quality Weapon.', rules: {} }
 ];
 const ammoInfo = type => AMMO_CATALOG.find(c => c.type === type) || null;
+// what it costs: per 10 rounds unless it says otherwise. Some calibers have their own price (costs)
+const ammoCost = (type, caliber) => { const a = ammoInfo(type); return a ? a.costs?.[caliber] ?? a.cost : ''; };
 // the canon types a caliber comes in (an 'Other' caliber takes anything); the sheet adds 'Other' for homebrew
 function ammoTypesFor(caliber) {
   return AMMO_CATALOG.filter(c => caliber === 'Other' || (c.calibers === 'all' ? !NO_BASIC.includes(caliber) : c.calibers.includes(caliber))).map(c => c.type);
@@ -156,8 +164,9 @@ function attachmentsFor(typeId, exotic) {
   if (t && t.family === 'thrown') return [];   // nothing attaches to a thrown grenade
   return ATTACHMENTS.filter(a => (exotic ? a.exotic : !a.exoticOnly) && (!a.families || (t && a.families.includes(t.family))));
 }
+// (built: one the weapon comes with. An Exotic can have any of them, and it takes no slot)
 function attachmentSlots(exotic, list) {
-  const used = (list || []).reduce((n, x) => n + ((attachment(x.id) || {}).slots || 0), 0);
+  const used = (list || []).reduce((n, x) => n + (x.built ? 0 : (attachment(x.id) || {}).slots || 0), 0);
   const scope = (list || []).some(x => x.id === 'compat_rail') ? 1 : 0;
   return { used, max: (exotic ? 0 : 3) + scope };
 }
@@ -194,7 +203,7 @@ function attachmentDamage(w, dmg) {
 }
 
 // ---------- What a weapon can be loaded with ----------
-// FIRES ONLY: 'Caliber|Type', where the type may be empty (any) or 'Non-Basic'. null when the weapon isn't limited.
+// FIRES ONLY: 'Caliber|Type', where the type may be empty (any), 'Non-Basic' or two of them ('Smoke,Teargas'). null when the weapon isn't limited.
 const NON_BASIC = 'Non-Basic';
 // the calibers it can name: 'Shotgun' stands for slugs and shells alike
 const SHOTGUN_ROUNDS = ['Shotgun Slug', 'Shotgun Shell'];
@@ -210,17 +219,23 @@ function firesOnly(w) {
 }
 function firesOnlyText(w) {
   const only = firesOnly(w);
-  return only ? `${only.type} ${FIRES_CALIBERS.find(([c]) => c === only.caliber)?.[1] || only.caliber} only`.trim() : '';
+  if (only && only.type.includes(only.caliber)) return `${only.type} only`;   // (Armor-Piercing Flechette)
+  return only ? `${only.type.replace(',', ' or ')} ${FIRES_CALIBERS.find(([c]) => c === only.caliber)?.[1] || only.caliber} only`.trim() : '';
+}
+// the one round a weapon takes, when its FIRES ONLY names just one
+function soleAmmo(w) {
+  const only = firesOnly(w);
+  return only && only.type && only.type !== NON_BASIC && only.caliber !== 'Shotgun' && !only.type.includes(',') ? { caliber: only.caliber, type: only.type } : null;
 }
 // can this weapon be loaded with this ammo? FIRES ONLY decides, else its skill (unknown skills and 'Other' ammo always can)
 function takesAmmo(w, caliber, type) {
   const only = firesOnly(w);
-  if (only) return firesCalibers(only.caliber).includes(caliber) && (!only.type || (only.type === NON_BASIC ? type !== 'Basic' : type === only.type));
+  if (only) return firesCalibers(only.caliber).includes(caliber) && (!only.type || (only.type === NON_BASIC ? type !== 'Basic' : only.type.split(',').includes(type)));
   const fits = AMMO_BY_SKILL[w.skillId];
   return !fits || caliber === 'Other' || fits.includes(caliber);
 }
 
-window.CPCombat = Object.freeze({ AMMO_CALIBERS, AMMO_BULLETS, AMMO_CATALOG, ammoInfo, ammoTypesFor, SHOTGUN_ROUNDS, FIRES_CALIBERS, firesCalibers, firesTypes, firesOnly, firesOnlyText, takesAmmo,
+window.CPCombat = Object.freeze({ AMMO_CALIBERS, AMMO_BULLETS, AMMO_CATALOG, ammoInfo, ammoCost, ammoTypesFor, SHOTGUN_ROUNDS, FIRES_CALIBERS, firesCalibers, firesTypes, firesOnly, firesOnlyText, soleAmmo, takesAmmo,
   RANGE_BANDS, SINGLE_DV, AUTOFIRE_DV, AUTOFIRE_TYPES, rangeBand, singleDv, autofireDv,
   WEAPON_TYPES, weaponType, RANGE_MODS, ATTACHMENTS, CYCLIC_CHOICES, attachment, attachmentsFor, attachmentSlots, hasSmartgun, weaponCombat, attachmentDamage });
 })();

@@ -653,7 +653,7 @@
 
   <script>
     // firing modes, melee kinds and Half SP: shared with the GM Portal's Library (weapons.js)
-    const { MODE_PRESETS, weaponModes, activeMode, magOf, roundsPerShot, modeLabel, hasMultiplier, multiplierOf, modeAutoType,
+    const { MODE_PRESETS, weaponModes, activeMode, magOf, isThrown, roundsPerShot, modeTable, modeLabel, hasMultiplier, multiplierOf, modeAutoType,
             meleeKind, halfSpByDefault, weaponHalfSp } = window.CPWeapons;
     const ROLE_ABILITIES = {
       '': '—',
@@ -2352,7 +2352,7 @@
       const answer = await openDialog({
         title: 'New weapon', tag: o.campaign, ok: 'ACCEPT', cancel: 'DECLINE', mustAnswer: true,
         message: `The GM gave ${handle} a weapon: ${o.name}. Add it to Weapons?`,
-        body: `<div class="subpanel wpn-card">${window.CPWeapons.cardHtml(o.weapon, { skillName: id => all.find(sk => sk.id === id)?.name || window.CPWeapons.SKILL_NAMES[id] || '', linked: smartgunLinked() })}</div>`
+        body: `<div class="subpanel wpn-card">${window.CPWeapons.cardHtml(o.weapon, { skillName: id => all.find(sk => sk.id === id)?.name || window.CPWeapons.SKILL_NAMES[id] || '', linked: smartgunLinked(), lacks: lacksCyberware(o.weapon) })}</div>`
       });
       weaponOfferOpen = false;
       if (answer !== undefined) answerWeaponOffer(o, answer);
@@ -4936,7 +4936,9 @@
           const magMax = Number(mag.magMax) || 0;
           const fc = weaponCombat(w, smartgunLinked());
           return {
-            table: fc.table,       // the range table its Single Shots use (map range DVs)
+            table: modeTable(w, mode),   // the range table its Single Shots use (map range DVs)
+            area: mode.area,       // a shotgun blast or an explosion, whatever it's loaded with
+            lacks: lacksCyberware(w) || undefined,
             atkFar: fc.atkFar,     // + this at 51 m/yds or further (Single Shot / Aimed Shot)
             seeThrough: fc.seeThrough,   // an Infrared Nightvision Scope: no smoke penalty
             autoType: hasMultiplier(mode) ? modeAutoType(w, mode) : null,
@@ -4951,7 +4953,7 @@
             rof: String(mode.rof ?? w.rof ?? '').slice(0, 6),
             mag: magMax > 0 ? `${Number(mag.magCurr) || 0}/${magMax}` : '',
             i: idx,                // which weapon on the sheet, so the map can fire / reload it
-            ammo: usesAmmo(w) || isBow(w),
+            ammo: usesAmmo(w) || drawsFromStorage(w),
             auto: hasMultiplier(mode),
             mult: hasMultiplier(mode) ? multiplierOf(mode) : 0,
             // every firing mode, so the map can show tabs and fire the right one (autofire: rounds and multiplier)
@@ -4968,7 +4970,7 @@
                 autoType: hasMultiplier(md) ? modeAutoType(w, md) : null,
                 rof: String(md.rof ?? '').slice(0, 6),
                 mag: mm > 0 ? `${Number(mg.magCurr) || 0}/${mm}` : '',
-                rounds: roundsPerShot(md),
+                rounds: roundsPerShot(md, Number(mg.magCurr) || 0),
                 auto: hasMultiplier(md),
                 mult: hasMultiplier(md) ? multiplierOf(md) : 0
               };
@@ -6697,6 +6699,7 @@
           if (x.notes && !x.desc && !OLD_MODE_REMINDERS.includes(x.notes)) x.desc = x.notes;
           delete x.notes;
         });
+        if (isThrown(w)) readyThrown(w);
         const m = activeMode(w);
         const card = document.createElement('div');
         const key = `${idx}:${w.name || ''}`;
@@ -6707,20 +6710,20 @@
           ? `<span class="wpn-inc" title="Added automatically while ${escapeHtml(w.cwSource)} is installed">INC</span>`
           : `<button type="button" onclick="removeWeapon(${idx})" class="card-x no-print" aria-label="Remove weapon">\u00d7</button>`;
         const sec = (inner, cls = '') => `<div class="wpn-sec ${cls}">${inner}</div>`;
-        const fireBtn = !melee && (usesAmmo(w) || isBow(w)) ? `<button type="button" onclick="fireWeapon(${idx})" class="btn btn-red no-print">FIRE</button>` : '';
+        const fireBtn = !melee && (usesAmmo(w) || drawsFromStorage(w)) ? `<button type="button" onclick="fireWeapon(${idx})" class="btn btn-red no-print">FIRE</button>` : '';
         const reloadBtn = !melee && usesAmmo(w) ? `<button type="button" onclick="reloadWeapon(${idx})" class="btn btn-grey no-print">RELOAD</button>` : '';
         // the shared card (weapons.js), with this sheet's ATK breakdown, mode tabs, ammo and FIRE / RELOAD
         card.innerHTML = window.CPWeapons.cardHtml(w, {
           skillName: id => allSkills.find(sk => sk.id === id)?.name || '',
-          linked: smartgunLinked(),
+          linked: smartgunLinked(), lacks: lacksCyberware(w), ...(isThrown(w) ? { left: arrowCount(w.loaded) } : {}),
           fold: { open: openWeapons.has(key), onclick: 'toggleWeapon(this)', atk: `<span id="weaponAtkQ_${idx}">+0</span>`, magId: `weaponMagQ_${idx}`, action: reloadBtn + fireBtn },
           head: `<button type="button" onclick="editWeapon(${idx})" class="btn btn-red no-print" aria-label="Edit ${escapeHtml(String(w.name || '').trim() || 'weapon')}">EDIT</button>
             ${removeBtn}`,
           atk: `<button type="button" id="weaponAtk_${idx}" data-breakdown-trigger="true" onclick="showWeaponBreakdown(this)" class="calc wpn-atk" title="Attack breakdown">+0</button>`,
           magId: `weaponMag_${idx}`,
           tab: n => `id="weaponMode_${idx}_${n}" onclick="setWeaponMode(${idx}, ${n})"`,
-          ammo: melee ? '' : sec(`<div id="weaponAmmo_${idx}" class="wpn-ammo" ${(usesAmmo(w) && !w.battery) || isBow(w) ? '' : 'hidden'}><select id="weaponAmmoSel_${idx}" onchange="chooseWeaponAmmo(${idx}, this.value)" class="input" aria-label="Ammo from storage">${weaponAmmoOptions(w)}</select></div>
-              ${usesAmmo(w) || isBow(w) ? `<button type="button" onclick="fireWeapon(${idx})" class="btn btn-red">FIRE</button>` : ''}${usesAmmo(w) ? `<button type="button" onclick="reloadWeapon(${idx})" class="btn btn-grey">RELOAD</button>` : ''}`, `wpn-fire no-print${usesAmmo(w) || isBow(w) ? '' : ' hidden'}`)
+          ammo: melee ? '' : sec(`<div id="weaponAmmo_${idx}" class="wpn-ammo" ${(usesAmmo(w) && !w.battery) || drawsFromStorage(w) ? '' : 'hidden'}><select id="weaponAmmoSel_${idx}" onchange="chooseWeaponAmmo(${idx}, this.value)" class="input" aria-label="Ammo from storage">${weaponAmmoOptions(w)}</select></div>
+              ${usesAmmo(w) || drawsFromStorage(w) ? `<button type="button" onclick="fireWeapon(${idx})" class="btn btn-red">FIRE</button>` : ''}${usesAmmo(w) ? `<button type="button" onclick="reloadWeapon(${idx})" class="btn btn-grey">RELOAD</button>` : ''}`, `wpn-fire no-print${usesAmmo(w) || drawsFromStorage(w) ? '' : ' hidden'}`)
         });
         container.appendChild(card);
       });
@@ -8593,7 +8596,7 @@
 
     // ---------- Ammo storage ----------
     // canon ammo and the calibers each weapon skill takes: shared with the portals (combat.js)
-    const { AMMO_CALIBERS, AMMO_CATALOG, ammoInfo, takesAmmo } = window.CPCombat;
+    const { AMMO_CALIBERS, AMMO_CATALOG, ammoInfo, ammoCost, takesAmmo } = window.CPCombat;
     // the types a caliber comes in, plus 'Other' for homebrew
     const ammoTypesFor = caliber => [...window.CPCombat.ammoTypesFor(caliber), 'Other'];
     function addAmmo() {
@@ -8630,7 +8633,7 @@
       // only the types this caliber comes in, with their price; a saved type that isn't canon for it stays listed, marked
       const typeOptions = a => {
         const ok = ammoTypesFor(a.caliber);
-        const cost = t => (ammoInfo(t) ? ` (${ammoInfo(t).cost})` : '');
+        const cost = t => { const c = ammoCost(t, a.caliber); return c ? ` (${c})` : ''; };
         return (ok.includes(a.type) || !a.type ? ok : [a.type, ...ok]).map(t => optionHtml(t, t + (ok.includes(t) ? cost(t) : ' (not canon)'), t === a.type)).join('');
       };
       box.innerHTML = listTableHtml('ammo', [['caliber', 'Ammo'], ['type', 'Type'], ['qty', 'Qty'], ['notes', 'Notes'], ['x', '']], list.map((a, idx) => [
@@ -8674,9 +8677,9 @@
       delete mag.loaded;
     }
     // ---------- Weapon type, quality, range table and attachments (combat.js: the same rules the map fires with) ----------
-    const { WEAPON_TYPES, SINGLE_DV, AUTOFIRE_DV, RANGE_BANDS, RANGE_MODS, AUTOFIRE_TYPES, CYCLIC_CHOICES, weaponType, attachment, attachmentsFor, attachmentSlots, weaponCombat } = window.CPCombat;
-    // a smartgun needs a Neural Link and Interface Plugs or a Subdermal Grip
-    function smartgunLinked() {
+    const { WEAPON_TYPES, SINGLE_DV, AUTOFIRE_DV, RANGE_BANDS, RANGE_MODS, AUTOFIRE_TYPES, CYCLIC_CHOICES, weaponType, attachment, attachmentsFor, attachmentSlots, weaponCombat, soleAmmo } = window.CPCombat;
+    // is a piece of cyberware installed (a custom one counts as what it's based on)
+    function hasCyberware(...wanted) {
       const names = new Set();
       document.querySelectorAll('.cyberware-block .cw-select').forEach(sel => {
         if (!sel.value) return;
@@ -8684,9 +8687,12 @@
         const custom = (Array.isArray(state.customCyberware) ? state.customCyberware : []).find(c => c.name === sel.value);
         if (custom?.baselineName) names.add(custom.baselineName);
       });
-      const has = n => [...names].some(x => x === n || x.startsWith(`${n} (`));
-      return (has('Neural Link') || has('Neuroport')) && (has('Interface Plugs') || has('Subdermal Grip') || has('Neuroport'));
+      return wanted.some(n => [...names].some(x => x === n || x.startsWith(`${n} (`)));
     }
+    // a smartgun needs a Neural Link and Interface Plugs or a Subdermal Grip
+    const smartgunLinked = () => hasCyberware('Neural Link', 'Neuroport') && hasCyberware('Interface Plugs', 'Subdermal Grip', 'Neuroport');
+    // a weapon that needs cyberware its holder doesn't have (a Neuroport has the links built in)
+    const lacksCyberware = w => Boolean(w.needs) && !hasCyberware(w.needs, ...(['Neural Link', 'Interface Plugs'].includes(w.needs) ? ['Neuroport'] : []));
     // damage dice an attachment adds (+1d6, up to a maximum number of dice)
     const weaponDamage = (w, dmg) => window.CPCombat.attachmentDamage(w, dmg);
     // the Death Save tile: BODY to roll under, then the penalty on the roll ("6 · +2")
@@ -8731,13 +8737,23 @@
       return Boolean(w) && !meleeKind(activeMode(w).skillId) && !(Number(magOf(w).magMax) > 0)
         && (w.type === 'bow' || w.type === 'crossbow' || weaponCombat(w, false).table === 'Bow');
     }
+    // thrown grenades have no magazine either: they're thrown straight from Ammo Storage
+    const drawsFromStorage = w => isBow(w) || isThrown(w);
+    // (an older sheet's "magazine" of them goes back to storage)
+    function readyThrown(w) {
+      if (Number(w.magCurr) > 0) { const loaded = w.loaded; unloadMagazine(w); w.loaded = loaded; }
+      w.magMax = 0;
+      w.loaded = w.loaded || soleAmmo(w) || undefined;
+    }
     const arrowCount = loaded => (Array.isArray(state.ammo) ? state.ammo : [])
       .filter(a => loaded && ammoKey(a) === ammoKey(loaded)).reduce((n, a) => n + (Number(a.qty) || 0), 0);
     const ammoKey = (a) => `${a.caliber}|${a.type}`;
+    // the magazine in use, and what the weapon can load into it
+    const magazineOf = weapon => ({ ...magOf(weapon), fires: weapon.fires, attachments: weapon.attachments, ...(isBow(weapon) ? { skillId: 'archery' } : {}) });
     // Only ammo that is in storage (plus whatever is already in the magazine), with how many are left
     function weaponAmmoOptions(weapon) {
       const w = magOf(weapon); // the magazine in use
-      const loads = isBow(weapon) ? { ...w, skillId: 'archery' } : w;
+      const loads = magazineOf(weapon);
       const stock = new Map();
       (Array.isArray(state.ammo) ? state.ammo : []).forEach(a => {
         if (!takesAmmo(loads, a.caliber, a.type)) return;
@@ -8758,13 +8774,14 @@
         if (!sel) return;
         sel.innerHTML = weaponAmmoOptions(w);
         syncCustomSelect(sel);
+        if (isThrown(w)) [`weaponMag_${idx}`, `weaponMagQ_${idx}`].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = String(arrowCount(w.loaded)); });
       });
     }
     function refreshAmmoViews(idx) {
       const el = document.getElementById(`weaponMag_${idx}`);
       const mg = magOf(state.weapons[idx]);
       const quick = document.getElementById(`weaponMagQ_${idx}`);
-      [el, quick].forEach(x => { if (x) x.textContent = `${Number(mg.magCurr) || 0}/${Number(mg.magMax) || 0}`; });
+      [el, quick].forEach(x => { if (x) x.textContent = isThrown(state.weapons[idx]) ? String(arrowCount(mg.loaded)) : `${Number(mg.magCurr) || 0}/${Number(mg.magMax) || 0}`; });
       renderAmmo();
       recalculateAll();
       scheduleCloudAutosave();
@@ -8773,10 +8790,11 @@
       const weapon = state.weapons[idx];
       if (!weapon) return;
       if (weapon.smart && !smartgunLinked()) { showToast(`${weapon.name || 'This weapon'} needs its Smartgun Link connected.`, true); return; }
+      if (lacksCyberware(weapon)) { showToast(`${weapon.name || 'This weapon'} needs this cyberware: ${weapon.needs}.`, true); return; }
       const w = magOf(weapon);
-      if (isBow(weapon)) { fireBow(idx, w); return; }
-      const rounds = roundsPerShot(activeMode(weapon));
+      if (drawsFromStorage(weapon)) { fireFromStorage(idx, w, isThrown(weapon)); return; }
       const have = Number(w.magCurr) || 0;
+      const rounds = roundsPerShot(activeMode(weapon), have);
       if (have < rounds) {
         showToast(have > 0 ? `Needs ${rounds} rounds: only ${have} loaded.` : 'Magazine empty. Reload first.');
         return;
@@ -8784,10 +8802,10 @@
       w.magCurr = have - rounds;
       refreshAmmoViews(idx);
     }
-    function fireBow(idx, w) {
-      if (!w.loaded) { showToast('Pick an arrow type first.'); return; }
+    function fireFromStorage(idx, w, thrown) {
+      if (!w.loaded) { showToast(thrown ? 'Pick what to throw first.' : 'Pick an arrow type first.'); return; }
       const home = state.ammo?.find(a => ammoKey(a) === ammoKey(w.loaded) && Number(a.qty) > 0);
-      if (!home) { showToast(`No ${String(w.loaded.type).toLowerCase()} arrows left.`); return; }
+      if (!home) { showToast(thrown ? 'None left to throw.' : `No ${String(w.loaded.type).toLowerCase()} arrows left.`); return; }
       home.qty = Number(home.qty) - 1;
       refreshAmmoViews(idx);
     }
@@ -8796,8 +8814,8 @@
       if (!state.weapons[idx]) return;
       const w = magOf(state.weapons[idx]);
       if (!Array.isArray(state.ammo)) state.ammo = [];
-      // a bow: only remember which arrow to draw
-      if (isBow(state.weapons[idx])) { w.loaded = { caliber: want.caliber, type: want.type }; refreshAmmoViews(idx); return; }
+      // a bow or a thrown grenade: only remember which one to use
+      if (drawsFromStorage(state.weapons[idx])) { w.loaded = { caliber: want.caliber, type: want.type }; refreshAmmoViews(idx); return; }
       const same = (a, b) => ammoKey(a) === ammoKey(b);
       const max = Number(w.magMax) || 0;
 
@@ -8831,7 +8849,7 @@
       const w = magOf(state.weapons[idx]);
       // battery powered: RELOAD just refills it
       if (state.weapons[idx].battery) { w.magCurr = Number(w.magMax) || 0; refreshAmmoViews(idx); return; }
-      if (!w.loaded || !takesAmmo(w, w.loaded.caliber, w.loaded.type)) { showToast('Pick an ammo type first.'); return; }
+      if (!w.loaded || !takesAmmo(magazineOf(state.weapons[idx]), w.loaded.caliber, w.loaded.type)) { showToast('Pick an ammo type first.'); return; }
       loadWeapon(idx, w.loaded);
     }
 

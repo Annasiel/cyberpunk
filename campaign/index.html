@@ -1154,7 +1154,7 @@
         ['hp', 'spBody', 'spHead', 'injuries', 'status', 'luckLeft'].forEach(k => { if (k in row.data) it.data[k] = row.data[k]; });
         if ('deathSavesMade' in row.data) it.data.deathSavesMade = row.data.deathSavesMade; else delete it.data.deathSavesMade;   // Death Saves
         const mine = Array.isArray(it.data.weapons) ? it.data.weapons : [], theirs = Array.isArray(row.data.weapons) ? row.data.weapons : [];
-        mine.forEach((w, i) => { const o = theirs[i]; if (w && o && String(o.name || '') === String(w.name || '')) ['magCurr', 'ammo', 'mode'].forEach(k => { if (k in o) w[k] = o[k]; else delete w[k]; }); });
+        mine.forEach((w, i) => { const o = theirs[i]; if (w && o && String(o.name || '') === String(w.name || '')) ['magCurr', 'ammo', 'mode', 'own'].forEach(k => { if (k in o) w[k] = o[k]; else delete w[k]; }); });
         if (row.updated_at) it.updated_at = row.updated_at;   // what's here now includes the server's changes
         if (app.editingId === it.id) renderItemBody();
       });

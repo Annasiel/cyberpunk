@@ -22,8 +22,8 @@ document.body.insertAdjacentHTML('afterbegin', `
 const shotDice = d => d && Array.isArray(d.dice) ? d.dice.map((n, i) => i ? (n < 0 ? ` − ${-n}` : ` + ${n}`) : String(n)).join('') : '';
 // what the loaded ammo did on top: the resist check, Smart's second try, a second injury, fire, other notes
 // (ticket: the ticket's line, where a Night City Tarot card's own words are left to its strip)
-// the checks a hit called for, in order: a weapon can have two, and the second carries the first (prev)
-const hitChecks = a => a.resist ? [a.resist.prev, a.resist].filter(Boolean) : [];
+// the checks a hit called for, in order: the last one carries the ones before it (done)
+const hitChecks = a => a.resist ? [...(a.resist.done || []), a.resist] : [];
 // a resist in place of damage (not a weapon's own check after it)
 const resistOnly = a => Boolean(a.resist) && !a.resist.after;
 function ammoOutcomeText(a, ticket = false) {
@@ -183,7 +183,7 @@ function shotTicket(a) {
     const r = a.resist || {};
     t.score = a.area === 'suppress' || a.grapple ? `${a.atkTotal ?? '—'} vs ${dim}` : `${r.skill || 'Resist'} vs DV ${r.dv ?? '—'}`;
     t.flag = a.myResist ? ['Your roll', 'red'] : a.area === 'suppress' || a.grapple ? ['Waiting', 'grey'] : ['Hit', 'red'];
-    t.line = [[r.after || r.prev ? shotHitLine(a) : '', a.myResist ? '' : `Waiting on ${a.target}`].filter(Boolean).join(' · '), 'grey'];
+    t.line = [[r.after || r.done ? shotHitLine(a) : '', a.myResist ? '' : `Waiting on ${a.target}`].filter(Boolean).join(' · '), 'grey'];
   } else if (a.status !== 'resolved') {
     t.score = `${dim} vs ${a.melee ? 'Evade' : a.dv != null ? `DV ${a.dv}` : 'DV'}`;
     t.flag = a.mine ? ['Your call', 'red'] : ['Waiting', 'grey'];
@@ -244,12 +244,13 @@ function diceFaces(part, d) {
 // when part's dice are all down, counted from start
 function diceLength(part, n) { return part === 'dmg' ? DIE_ROLL + Math.max(0, n - 1) * dieSpread(n) + 80 : Math.max(0, n - 1) * DIE_STEP + DIE_ROLL + 80; }
 // a part's dice: the attack, the dodge, the resist (Concentration against Suppressive Fire, a round's resist), the damage
-const partCheck = (a, p) => hitChecks(a)[p === 'res2' ? 1 : 0];   // 'res' is the first check, 'res2' the second
+const CHECK_PARTS = ['res', 'res2', 'res3', 'res4'];   // the first check, the second...
+const partCheck = (a, p) => hitChecks(a)[CHECK_PARTS.indexOf(p)];
 const checkDice = r => r && Array.isArray(r.dice) ? { dice: r.dice } : null;
 const partDice = (a, p) => p === 'atk' ? a.atkDice : p === 'def' ? a.defDice : p === 'dmg' ? a.dmgDice : checkDice(partCheck(a, p));
 function diceDown(id) {
   let end = 0;
-  ['def', 'atk', 'dmg', 'res', 'res2'].forEach(p => { const t = diceAnim[`${id}:${p}`], a = shotById[id]; if (t && a) end = Math.max(end, t + diceLength(p, diceFaces(p, partDice(a, p)).length)); });
+  ['def', 'atk', 'dmg', ...CHECK_PARTS].forEach(p => { const t = diceAnim[`${id}:${p}`], a = shotById[id]; if (t && a) end = Math.max(end, t + diceLength(p, diceFaces(p, partDice(a, p)).length)); });
   return end;
 }
 // everything that waits for the dice also waits for a Night City Tarot card to play out
@@ -257,11 +258,11 @@ const diceEnd = id => { const end = diceDown(id), a = shotById[id]; return end &
 // the parts of a shot with dice on it now
 function diceParts(a) {
   const has = { def: a.defDice && (a.choice === 'dodge' || a.grapple), atk: a.atkDice && a.status !== 'pending' && a.status !== 'roll',
-    res: !!partDice(a, 'res'), res2: !!partDice(a, 'res2'), dmg: a.dmgDice && Array.isArray(a.dmgDice.dice) };
-  return diceOrder(a).filter(p => has[p]);
+    dmg: a.dmgDice && Array.isArray(a.dmgDice.dice) };
+  return diceOrder(a).filter(p => CHECK_PARTS.includes(p) ? partDice(a, p) : has[p]);
 }
 // the order a shot's dice come in: a dodge is rolled before the attack; a grapple's attacker goes first
-const diceOrder = a => a.grapple ? ['atk', 'def', 'dmg'] : a.resist && a.resist.after ? ['def', 'atk', 'dmg', 'res', 'res2'] : ['def', 'atk', 'res', 'res2', 'dmg'];
+const diceOrder = a => a.grapple ? ['atk', 'def', 'dmg'] : a.resist && a.resist.after ? ['def', 'atk', 'dmg', ...CHECK_PARTS] : ['def', 'atk', ...CHECK_PARTS, 'dmg'];
 // dice that weren't there last time start rolling now (one after another, in that order)
 function noteDice(a, animate) {
   const before = diceSeen[a.id] || [], now = diceParts(a), t0 = Date.now();
@@ -400,7 +401,7 @@ function diceRowHtml(a, part) {
   const chip = part === 'dmg' ? tarotChip(a) : '';
   const luck = part === 'atk' ? a.atkLuck : part === 'def' ? a.defLuck : 0;
   const total = part === 'atk' ? a.atkTotal : part === 'def' ? a.defTotal : part.startsWith('res') ? partCheck(a, part).total : a.dmgTotal;
-  const label = part.startsWith('res') ? `${partCheck(a, part).skill} ${partCheck(a, part).base}` : part === 'dmg' ? (a.targetKind === 'cover' ? 'Damage to cover' : 'Damage')
+  const label = part.startsWith('res') ? `${partCheck(a, part).skill} ${partCheck(a, part).base || ''}`.trim() : part === 'dmg' ? (a.targetKind === 'cover' ? 'Damage to cover' : 'Damage')
     : part === 'def' ? `${a.grapple ? 'Theirs' : a.melee ? 'Evade' : 'Dodge'} ${(a.defTotal ?? 0) - (Number(d.total) || 0) - (a.defLuck || 0)}`
     : `${a.grapple ? 'Brawling' : a.targetKind === 'move' ? 'Martial arts' : 'Attack'} ${a.atk}`;
   const flash = luck && Date.now() - luckPass[a.id] < 900 ? ' is-lucky' : '';
@@ -1565,8 +1566,9 @@ function cardLoaded(w, act) {
   if (l.includes('|')) { const [caliber, type] = l.split('|'); return { caliber, type }; }
   return { caliber: (w && w.caliber) || null, type: l || (w && w.loaded) || null };
 }
-// shotgun shells fire at an area in front; grenades and rockets at a square
-const mapAreaKind = ld => ld && ld.caliber === 'Shotgun Shell' ? 'shell' : ld && (ld.caliber === 'Grenade' || ld.caliber === 'Rocket') ? 'blast' : null;
+// shotgun shells fire at an area in front; grenades, rockets and Molotovs at a square; some weapons do either whatever they're loaded with (area)
+const BLAST_CALIBERS = ['Grenade', 'Rocket', 'Molotov Cocktail'];
+const mapAreaKind = (ld, w) => (w && w.area) || (ld && ld.caliber === 'Shotgun Shell' ? 'shell' : ld && BLAST_CALIBERS.includes(ld.caliber) ? 'blast' : null);
 function mapWeaponHtml(w, act, none) {
   if (!w) return `<p class="bm-weapon-none">${escapeHtml(none || 'No weapons on the sheet.')}</p>`;
   const off = app.cached || app.ammoBusy ? 'disabled' : '';
@@ -1579,7 +1581,7 @@ function mapWeaponHtml(w, act, none) {
   // aimed head shots: a single shot that rolls damage (not autofire, not suppressive)
   const ld = cardLoaded(w, act), loadedType = ld.type;
   // no Aimed Shots: a weapon or ammo that can't make them, and area attacks (shells, grenades, rockets)
-  const noAim = w.noAimed || !!(loadedType && window.CPCombat.ammoInfo(loadedType)?.rules.noAimed) || !!mapAreaKind(ld);
+  const noAim = w.noAimed || !!(loadedType && window.CPCombat.ammoInfo(loadedType)?.rules.noAimed) || !!mapAreaKind(ld, w);
   const mv = act ? mapPickedMove(act.tokenId, act.index, w) : null;
   // a Special Move: a strike may go at the head (Bone Breaking, Pressure Point) or always does (Knockout Punch); a rolled move never
   const canAim = mv ? !!mv.canHead : !w.auto && mapHasDamage(w) && !noAim;
@@ -1590,7 +1592,10 @@ function mapWeaponHtml(w, act, none) {
       ${canAim && !(mv && mv.head) && (!mv || k === 'head') && !off && !waiting && !aiming ? '' : 'disabled'}>${label}</button>`;
   const fireLabel = mv && !mv.strike ? 'ROLL MOVE' : w.melee ? 'ATTACK' : 'FIRE';
   // a bow or crossbow: no magazine (no MAG count, no RELOAD), each shot takes an arrow of the picked type
-  const noMag = !w.melee && w.table === 'Bow' && !w.mag;
+  // (a player's thrown grenades too: the count is how many they carry)
+  const thrown = w.table === 'Thrown Grenade';
+  const noMag = !w.melee && (w.table === 'Bow' || thrown) && !w.mag;
+  // (an NPC's Molotovs don't reload either: the GM sets how many they carry on the NPC's card)
   return `<div class="bm-weapon">
       <div>
       <div class="bm-weapon-name">${escapeHtml(w.name || 'Weapon')}${w.mode && !(act && modes.length) ? ` <em>${escapeHtml(w.mode)}</em>` : ''}</div>
@@ -1598,7 +1603,7 @@ function mapWeaponHtml(w, act, none) {
       </div>
       ${act && modes.length ? `<div class="wpn-tabs" role="group" aria-label="Firing mode">${modes.map((md, k) =>
         `<button type="button" class="${k === (w.modeIdx || 0) ? 'btn btn-red' : 'btn btn-grey'}" aria-pressed="${k === (w.modeIdx || 0)}" onclick="mapWeaponMode('${tid}', ${act.index}, ${k})" ${off || (aiming || waiting ? 'disabled' : '')}>${escapeHtml(md.label || `Mode ${k + 1}`)}</button>`).join('')}</div>` : ''}
-      <div class="bm-weapon-stats">${stat('ATK', atk)}${stat(w.auto && w.mult ? `DMG ×${w.mult}` : 'DMG', w.dmg)}${stat('ROF', w.rof)}${w.melee ? stat('REACH', `${w.reach || 2} M`) : noMag ? '' : stat('MAG', w.mag)}</div>
+      <div class="bm-weapon-stats">${stat('ATK', atk)}${stat(w.auto && w.mult ? `DMG ×${w.mult}` : 'DMG', w.dmg)}${stat('ROF', w.rof)}${w.melee ? stat('REACH', `${w.reach || 2} M`) : thrown ? stat('CARRIED', w.left != null ? String(w.left) : w.mag) : noMag ? '' : stat('MAG', w.mag)}</div>
       ${act && mapDroppedHere(act) ? `<div class="line"><span class="line-name is-red">${mapDroppedHere(act).stuck ? `STUCK IN ${escapeHtml(String(mapDroppedHere(act).stuck).toUpperCase())}` : 'ON THE FLOOR'}</span>
         <button type="button" class="btn btn-grey" onclick="mapCondition('${tid}', 'clear', 'dropped')" ${off}>${mapDroppedHere(act).stuck ? 'PULL OUT' : 'PICK UP'}</button></div>` : ''}
       ${act && mapBrokenHere(act) ? `<div class="line-name is-red">DESTROYED</div>` : ''}
@@ -1611,7 +1616,7 @@ function mapWeaponHtml(w, act, none) {
       </div>
       <div class="btn-row" role="group" aria-label="${w.melee ? 'Attack' : 'Fire'}">
         <button type="button" class="btn btn-red btn-wide" onclick="mapWeaponFire('${tid}', ${act.index})" aria-pressed="${aiming}" ${off || (waiting || mapBrokenHere(act) ? 'disabled' : '')}>${aiming ? 'CANCEL' : waiting ? 'WAITING' : fireLabel}</button>
-        ${w.melee || noMag ? '' : `<button type="button" class="btn btn-grey" onclick="mapWeaponAmmo('${tid}', ${act.index}, 'reload')" ${off || (aiming ? 'disabled' : '')}>RELOAD</button>`}
+        ${w.melee || noMag || (w.volatile && rollHost?.gm) ? '' : `<button type="button" class="btn btn-grey" onclick="mapWeaponAmmo('${tid}', ${act.index}, 'reload')" ${off || (aiming ? 'disabled' : '')}>RELOAD</button>`}
       </div>` : ''}
     </div>`;
 }
@@ -1732,7 +1737,7 @@ function mapWeaponFire(tokenId, index) {
   // Suppressive Fire: everyone in range rolls to hold their ground (the server finds who); any other mode with no damage: spend the rounds
   if (mapIsSuppressive(w)) { mapWeaponAmmo(tokenId, index, 'fire', 'suppress'); return; }
   if (!mapHasDamage(w)) { mapWeaponAmmo(tokenId, index, 'fire', null); return; }
-  app.aim = { tokenId, index, prevTool: app.bm.tool(), area: mapAreaKind(mapWeaponHost.loaded ? mapWeaponHost.loaded(tokenId, index) : null) };
+  app.aim = { tokenId, index, prevTool: app.bm.tool(), area: mapAreaKind(mapWeaponHost.loaded ? mapWeaponHost.loaded(tokenId, index) : null, mapWeaponHost.weapon(tokenId, index)) };
   app.bm.setTool('target');
   mapWeaponHost.redraw();
 }

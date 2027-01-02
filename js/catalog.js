@@ -203,6 +203,7 @@ const WEAPON_SKILL_IDS = [
   'autofire',
   'archery',
   'athletics',   // thrown weapons: grenades, knives
+  'pilot_air_vehicle',   // the Militech Archimedes
   'melee_weapon',
   'brawling',
   'martial_arts'

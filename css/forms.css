@@ -68,7 +68,7 @@ textarea.input.auto-grow { resize: none; overflow: hidden; }
 .line:has(> .cp-select-wrap ~ .cp-select-wrap ~ .cp-select-wrap) > .line-name { flex-basis: 70%; }
 .line:has(> .cp-select-wrap ~ .cp-select-wrap ~ .cp-select-wrap) > .cp-select-wrap { flex-basis: 30%; order: 1; }
 .line:has(> .cp-select-wrap ~ .cp-select-wrap ~ .cp-select-wrap) > .line-name + .cp-select-wrap { flex-basis: 70%; }
-.line:has(> .cp-select-wrap ~ .cp-select-wrap ~ .cp-select-wrap) > .cp-select-wrap ~ .cp-select-wrap ~ .cp-select-wrap { flex: 0 0 22%; }
+.line:has(> .cp-select-wrap ~ .cp-select-wrap ~ .cp-select-wrap) > .cp-select-wrap ~ .cp-select-wrap ~ .cp-select-wrap { flex: 0 0 auto; min-width: 22%; }
 .line:has(> .cp-select-wrap ~ .cp-select-wrap ~ .cp-select-wrap) > :is(.line-name + .cp-select-wrap, .cp-select-wrap:has(+ .btn-remove-x)) { margin-right: calc(var(--control) + 6px); }
 @media (max-width: 639px) {
   .bonus-row[data-kind="circumstance"] { flex-wrap: wrap; }

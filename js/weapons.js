@@ -2,9 +2,12 @@
 // Edit Weapon popup. Weapons are stored in the sheet's shape:
 //   { name, skillId, type, quality, rangeTable, exotic, halfSp, noCrit, noAblate, nonLethal, noAimed, battery (RELOAD is free),
 //     smart (a built-in Smartgun Link: it won't fire unless it's connected), fires ('Caliber|Type': the only ammo it takes), burns ('strong' | 'deadly': the fire its ammo starts), ignoreSp (armor under this SP doesn't count),
+//     needs (cyberware it won't fire without), volatile (Molotovs: a hit that gets through their carrier's armor can break them all),
 //     noDmg, crit ('injury|skill|DV') and disable ('how many|random or gm|DV'): what a hit does,
 //     key (who its biometric key is tied to: for anyone else, ignoreSp doesn't work), dmg, rof, mod, magMax, magCurr, attachments: [{ id, choice }],
-//     modeName, modes: [{ name, skillId, dmg, rof, rounds, mult, autoType, own, magMax }], mode, desc }
+//     area ('shell' | 'blast', when it isn't up to the ammo), all (a shot empties the magazine),
+//     modeName, modes: [{ name, skillId, dmg, rof, rounds, all, mult, autoType, area, rangeTable, own, magMax }], mode, desc }
+// An attachment with built: true came with the weapon.
 // Library weapons also keep a caliber (what an NPC loads) and combat (what the server fires an NPC's copy with).
 // Needs combat.js (CPCombat), catalog.js (WEAPON_SKILL_IDS), formmodal.js and the page's escapeHtml / showToast.
 (function () {
@@ -23,7 +26,13 @@
   const weaponModes = w => [w, ...(Array.isArray(w.modes) ? w.modes : [])];
   const activeMode = w => weaponModes(w)[Number(w.mode) || 0] || w;
   function magOf(w) { const m = activeMode(w); return m !== w && m.own ? m : w; }
-  const roundsPerShot = m => Number(m.rounds) > 0 ? Number(m.rounds) : (m.skillId === 'autofire' ? 10 : 1);
+  // all: it empties the magazine (have: the rounds in it; Autofire needs at least 2)
+  const roundsPerShot = (m, have = Number(m.magCurr) || 0) => m.all ? Math.max(m.skillId === 'autofire' ? 2 : 1, have)
+    : Number(m.rounds) > 0 ? Number(m.rounds) : (m.skillId === 'autofire' ? 10 : 1);
+  // the range table a mode's Single Shots use: its own, else the weapon's
+  const modeTable = (w, m) => m !== w && C.SINGLE_DV[m.rangeTable] ? m.rangeTable : C.weaponCombat(w, false).table;
+  // what a shot covers when it isn't up to the ammo (shells and explosives do it by themselves)
+  const AREAS = [['', 'By ammo'], ['shell', 'Shotgun blast'], ['blast', 'Explosion']];
   function modeLabel(w, i) {
     const base = n => {
       if (n === 0) return w.modeName || 'Single';
@@ -56,7 +65,7 @@
 
   // ---------- Skills and calibers ----------
   const SKILL_NAMES = { handgun: 'Handgun', shoulder_arms: 'Shoulder Arms', heavy_weapons: 'Heavy Weapons', autofire: 'Autofire',
-    archery: 'Archery', athletics: 'Athletics', melee_weapon: 'Melee Weapon', brawling: 'Brawling', martial_arts: 'Martial Arts' };
+    archery: 'Archery', athletics: 'Athletics', melee_weapon: 'Melee Weapon', pilot_air_vehicle: 'Pilot Air Vehicle', brawling: 'Brawling', martial_arts: 'Martial Arts' };
   // the skills a library weapon can use (a character's Martial Arts forms are theirs, so not here)
   const LIBRARY_SKILLS = (typeof WEAPON_SKILL_IDS !== 'undefined' ? WEAPON_SKILL_IDS : Object.keys(SKILL_NAMES)).filter(id => id !== 'martial_arts').map(id => [id, SKILL_NAMES[id] || id]);
   // the round each type loads by default (an NPC's copy picks its ammo type from it)
@@ -99,6 +108,7 @@
   // the checks a hit can call for: skills a sheet saves for the map (mapDefense.resist), and the book's DVs
   const CHECK_SKILLS = ['Resist Torture/Drugs', 'Endurance', 'Concentration', 'Cybertech'];
   const CHECK_DVS = [9, 13, 15, 17, 21, 24, 29].map(n => [n, `DV${n}`]);
+  const NEEDED_CYBERWARE = ['Targeting Scope', 'Neural Link', 'Interface Plugs', 'Subdermal Grip', 'Low Light/IR/UV', 'Grafted Muscle and Bone Lace'];
   const injuryName = id => CRITICAL_INJURIES_CATALOG.find(x => x.id === id)?.name || 'Critical Injury';
   // A biometric key is tied to one holder: 'pc:<sheet>' or 'npc:<id>', or 'holder' until somebody has the weapon (the server
   // ties it then). Each page says who it can name: setKeyHolders(() => [[group, [[key, name]]]]).
@@ -117,13 +127,19 @@
       return [{ label: 'Key holder', value: w.key, options: [[ANY_HOLDER, 'Whoever gets it first'], ...(named ? [] : [[w.key, 'Someone else']]), ...holders], to: v => v }];
     } },
     { key: 'smart', group: 'Weapon', label: 'Built-in Smartgun Link', tag: () => 'Built-in Smartgun Link' },
+    { key: 'needs', group: 'Weapon', label: 'Needs cyberware', tag: w => `Needs ${w.needs}`, selects: w => [
+      { label: 'Cyberware', value: w.needs, options: [['', '\u2014 Select cyberware \u2014'], ...NEEDED_CYBERWARE.map(n => [n, n])], to: v => v }] },
+    { key: 'volatile', group: 'Weapon', label: 'Volatile', tag: () => 'Volatile' },
     { key: 'noAimed', group: 'Weapon', label: 'No Aimed Shots', tag: () => 'No Aimed Shots' },
     { key: 'battery', group: 'Ammo', label: 'Battery', tag: () => 'Battery' },
     { key: 'fires', group: 'Ammo', label: 'Fires only', tag: C.firesOnlyText, selects: w => {
-      const [caliber, type = ''] = String(w.fires).split('|');
+      const [caliber, type = ''] = String(w.fires).split('|'), [one, two = ''] = type.split(',');
+      const others = caliber ? C.firesTypes(caliber).filter(k => k !== one && k !== 'Non-Basic') : [];
       return [
         { label: 'Caliber', value: caliber, options: [['', '\u2014 Select caliber \u2014'], ...C.FIRES_CALIBERS], to: v => v && `${v}|` },
-        ...(caliber ? [{ label: 'Ammo type', value: type, options: [['', 'Any type'], ...C.firesTypes(caliber).map(k => [k, k])], to: v => `${caliber}|${v}` }] : [])
+        ...(caliber ? [{ label: 'Ammo type', value: one, options: [['', 'Any type'], ...C.firesTypes(caliber).map(k => [k, k])], to: v => `${caliber}|${v}` }] : []),
+        // a special type can have a second
+        ...(two || (one && !['Basic', 'Non-Basic'].includes(one) && others.length) ? [{ label: 'Or', value: two, options: [['', 'Only'], ...others.map(k => [k, `or ${k}`])], to: v => `${caliber}|${[one, v].filter(Boolean)}` }] : [])
       ];
     } },
     { key: 'noDmg', group: 'Damage', label: 'No damage', tag: () => 'No damage' },
@@ -172,15 +188,17 @@
 
   // ---------- Tags ----------
   const tag = (text, tone = '') => `<span class="tag${tone === 'good' ? ' tag-green' : tone === 'bad' ? ' tag-red' : ''}">${escapeHtml(text)}</span>`;   // grey: fact, green: good, red: bad
-  // its quality and special traits; linked: false when a holder's Smartgun Link isn't connected
-  const traitTags = (w, linked) => [
+  // its quality and special traits; linked: false when a holder's Smartgun Link isn't connected; lacks: they don't have the cyberware it needs
+  const traitTags = (w, linked, lacks) => [
     w.quality === 'poor' && tag('Poor', 'bad'),
     w.quality === 'excellent' && tag('Excellent', 'good'),
-    ...TRAITS.map(x => x.tag && w[x.key] && tag(x.tag(w), x.key === 'smart' && linked === false ? 'bad' : ''))
+    ...TRAITS.map(x => x.tag && w[x.key] && tag(x.tag(w), (x.key === 'smart' && linked === false) || (x.key === 'needs' && lacks) ? 'bad' : ''))
   ].filter(Boolean).join('');
 
   // ---------- The read-only card ----------
-  // o: skillName(id) -> text, linked (smartgun: true or false, none when nobody holds it), head (buttons after the name), atk (ATK tile's inside, or none),
+  // a thrown weapon has no magazine: what counts is how many are carried
+  const isThrown = w => w.type === 'thrown_grenade';
+  // o: skillName(id) -> text, left (how many of a thrown weapon the character has), linked (smartgun: true or false, none when nobody holds it), head (buttons after the name), atk (ATK tile's inside, or none),
   //    magId (id on the MAG count), capacity (MAG shows the magazine's size, not what's loaded), tab(n) -> the attributes of mode tab n (none: tabs only show), ammo (the ammo row's inside),
   //    foot (sections after the rest)
   function cardHtml(w, o = {}) {
@@ -194,31 +212,32 @@
     const tags = [
       C.weaponType(w.type) && tag(C.weaponType(w.type).label),
       skill && tag(skill),
-      traitTags(w, o.linked),
+      traitTags(w, o.linked, o.lacks),
       w.cwSource && tag(`Cyberware: ${w.cwSource}`),
       ...(o.tags || []).map(t => tag(t))
     ].filter(Boolean).join('');
     const tile = (label, inner) => `<div class="wpn-stat"><span class="wpn-label">${label}</span><span class="wpn-val">${inner}</span></div>`;
     const dmg = w.noDmg ? '\u2014' : hasMultiplier(m) ? AUTOFIRE_DMG : (C.attachmentDamage(w, m.dmg) || '\u2014');   // Autofire: always 2d6 × the margin
-    const magText = `${o.capacity ? '' : `${Number(mag.magCurr) || 0}/`}${Number(mag.magMax) || 0}`;
-    const hasMag = Number(mag.magMax) > 0;
+    const magText = o.left != null ? String(o.left) : `${o.capacity ? '' : `${Number(mag.magCurr) || 0}/`}${Number(mag.magMax) || 0}`;
+    const hasMag = o.left != null || Number(mag.magMax) > 0, magLabel = isThrown(w) ? 'CARRIED' : 'MAG';
     const stats = [
       o.atk != null && tile('ATK', o.atk),
       tile('DMG', escapeHtml(String(dmg))),
       hasMultiplier(m) && tile('\u00d7 MAX', escapeHtml(String(multiplierOf(m)))),
       tile('ROF', String(Number(m.rof) || 1)),
-      hasMag && tile('MAG', `<span${o.magId ? ` id="${o.magId}"` : ''}>${magText}</span>`)
+      hasMag && tile(magLabel, `<span${o.magId ? ` id="${o.magId}"` : ''}>${magText}</span>`)
     ].filter(Boolean);
     const tabs = modes.length < 2 ? '' : modes.map((_, n) => o.tab
       ? `<button type="button" ${o.tab(n)} class="btn ${n === at ? 'btn-red' : 'btn-grey'}" aria-pressed="${n === at}">${escapeHtml(modeLabel(w, n))}</button>`
       : `<span class="btn ${n === at ? 'btn-red' : 'btn-grey'}">${escapeHtml(modeLabel(w, n))}</span>`).join('');
     // the DV at each distance band: Autofire on its own table, Single Shots on the weapon's range table
     const autoTable = hasMultiplier(m) ? modeAutoType(w, m) : null;
-    const table = autoTable ? C.AUTOFIRE_DV[autoTable] : (fc.table ? C.SINGLE_DV[fc.table] : null);
+    const range = modeTable(w, m);
+    const table = autoTable ? C.AUTOFIRE_DV[autoTable] : (range ? C.SINGLE_DV[range] : null);
     // every band gets a cell: Autofire reaches 100 m/yds, so the rest are out of range
     const dvs = table ? C.RANGE_BANDS.map((_, k) => table[k] ?? null) : null;
     const title = (text, side = '') => `<div class="wpn-sub"><span class="sub-title">${text}</span>${side}</div>`;
-    const rangeDv = melee ? '' : `${title('Range DV', `<span class="wpn-table${dvs ? '' : ' is-unset'}">${dvs ? escapeHtml(autoTable ? `${autoTable} Autofire` : fc.table) : 'Not set'}</span>`)}
+    const rangeDv = melee ? '' : `${title('Range DV', `<span class="wpn-table${dvs ? '' : ' is-unset'}">${dvs ? escapeHtml(autoTable ? `${autoTable} Autofire` : range) : 'Not set'}</span>`)}
           ${dvs ? `<div class="wpn-dv">${dvs.map((_, k) => `<span>${C.RANGE_BANDS[k]}</span>`).join('')}${dvs.map(dv => `<b>${dv == null ? '\u2014' : dv}</b>`).join('')}</div>` : ''}`;
     const fitted = (Array.isArray(w.attachments) ? w.attachments : []).map(x => {
       const a = C.attachment(x.id);
@@ -234,7 +253,7 @@
     const bar = o.fold
       ? `<button type="button" class="bar-toggle" aria-expanded="${Boolean(o.fold.open)}" onclick="${o.fold.onclick}">
               <span class="wpn-name">${escapeHtml(name)}</span>
-              <span class="wpn-quick">${q('ATK', o.fold.atk)}${q('DMG', escapeHtml(String(dmg)))}${hasMag ? q('MAG', `<span id="${o.fold.magId}">${magText}</span>`) : ''}</span>
+              <span class="wpn-quick">${q('ATK', o.fold.atk)}${q('DMG', escapeHtml(String(dmg)))}${hasMag ? q(magLabel, `<span id="${o.fold.magId}">${magText}</span>`) : ''}</span>
             </button>
             <span class="wpn-closed-only">${o.fold.action || ''}</span><span class="wpn-open-only">${o.head || ''}</span>`
       : `<span class="wpn-name">${escapeHtml(name)}</span>${o.head || ''}`;
@@ -265,7 +284,7 @@
       get w() { return modal.ctx?.w; },
       fits(w) {
         // attachments that no longer fit come off, with the modes they added
-        (w.attachments || []).map((x, k) => C.attachmentsFor(w.type, w.exotic).some(a => a.id === x.id) ? -1 : k)
+        (w.attachments || []).map((x, k) => x.built || C.attachmentsFor(w.type, w.exotic).some(a => a.id === x.id) ? -1 : k)
           .filter(k => k >= 0).reverse().forEach(k => this.dropAttachment(w, k));
       },
       dropAttachment(w, k) {
@@ -291,12 +310,14 @@
           autos.filter(md => (md.autoType || C.weaponType(w.type)?.auto) === 'SMG' || md.cyclic).forEach(md => { md.autoType = type; md.mult = mult; md.cyclic = true; });
         }
       },
-      addAttachment(id) {
+      // 'built:<id>': one an Exotic comes with
+      addAttachment(key) {
+        const built = key.startsWith('built:'), id = built ? key.slice(6) : key;
         const w = this.w, a = C.attachment(id); if (!w || !a) return;
         if (!Array.isArray(w.attachments)) w.attachments = [];
         const slots = C.attachmentSlots(w.exotic, w.attachments);
-        if (a.slots && slots.used + a.slots > slots.max) { showToast(`Not enough attachment slots (${slots.used}/${slots.max}).`, true); this.draw(); return; }
-        const entry = { id };
+        if (!built && a.slots && slots.used + a.slots > slots.max) { showToast(`Not enough attachment slots (${slots.used}/${slots.max}).`, true); this.draw(); return; }
+        const entry = built ? { id, built } : { id };
         if (a.choice === 'range') entry.choice = (C.RANGE_MODS[C.weaponType(w.type)?.family] || [])[0]?.[1] || '';
         if (a.choice === 'cyclic') entry.choice = C.CYCLIC_CHOICES[0][0];
         w.attachments.push(entry);
@@ -329,10 +350,11 @@
         const m = this.mode();
         if (['rof', 'rounds', 'mult', 'magMax'].includes(field)) m[field] = Number(val) || 0;
         else if (field === 'name') { if (m === this.w) this.w.modeName = val; else m.name = val; }
-        else if (field === 'autoType') { if (val) m.autoType = val; else delete m.autoType; }
+        else if (['autoType', 'area', 'rangeTable'].includes(field)) { if (val) m[field] = val; else delete m[field]; }
         else m[field] = val;
         if (['skillId', 'autoType'].includes(field)) this.draw();
       },
+      allRounds(on) { const m = this.mode(); if (on) m.all = true; else delete m.all; this.draw(); },
       own(on) {
         const m = this.mode(); if (m === this.w) return;
         m.own = Boolean(on);
@@ -350,6 +372,7 @@
         const list = Array.isArray(w.attachments) ? w.attachments : [];
         const slots = C.attachmentSlots(w.exotic, list);
         const can = C.attachmentsFor(w.type, w.exotic).filter(a => !list.some(x => x.id === a.id));
+        const builtIn = w.exotic ? C.attachmentsFor(w.type, false).filter(a => !a.exotic && !list.some(x => x.id === a.id)) : [];   // what an Exotic can only come with
         const rows = list.map((x, k) => {
           const a = C.attachment(x.id); if (!a) return '';
           const choice = a.choice === 'range'
@@ -357,13 +380,13 @@
             : a.choice === 'cyclic'
               ? `<select onchange="weaponEditor.choose(${k}, this.value)" class="input" aria-label="Autofire">${C.CYCLIC_CHOICES.map(([type, n]) => opt(type, `${type} ${n}`, x.choice)).join('')}</select>` : '';
           return `<div class="line">
-              <span class="line-name" title="${escapeHtml(a.effect)}">${escapeHtml(a.name)}${a.slots ? ` <span class="line-sub">\u00b7 ${a.slots} slot${a.slots > 1 ? 's' : ''}</span>` : ''}${a.rules.needsLink && !linked() ? ' <span class="tag tag-red">Not connected</span>' : ''}</span>
+              <span class="line-name" title="${escapeHtml(a.effect)}">${escapeHtml(a.name)}${x.built ? ' <span class="line-sub">\u00b7 built in</span>' : a.slots ? ` <span class="line-sub">\u00b7 ${a.slots} slot${a.slots > 1 ? 's' : ''}</span>` : ''}${a.rules.needsLink && host.linked && !linked() ? ' <span class="tag tag-red">Not connected</span>' : ''}</span>
               ${choice}
               <button type="button" onclick="weaponEditor.removeAttachment(${k})" class="btn-remove-x" aria-label="Remove ${escapeHtml(a.name)}">\u00d7</button>
             </div>`;
         }).join('');
         el.querySelector('#wAttach').innerHTML = box('Attachments', `<span class="subpanel-meta">SLOTS ${slots.used}/${slots.max}</span>`, `${rows ? `<div class="lines">${rows}</div>` : ''}
-          ${can.length ? `<select onchange="weaponEditor.addAttachment(this.value)" class="input" aria-label="Add an attachment"><option value="" selected disabled>+ Add attachment</option>${can.map(a => opt(a.id, `${a.name} (${a.cost}${a.slots ? `, ${a.slots} slot${a.slots > 1 ? 's' : ''}` : ''})`, '')).join('')}</select>` : ''}`);
+          ${can.length || builtIn.length ? `<select onchange="weaponEditor.addAttachment(this.value)" class="input" aria-label="Add an attachment"><option value="" selected disabled>+ Add attachment</option>${can.map(a => opt(a.id, `${a.name} (${a.cost}${a.slots ? `, ${a.slots} slot${a.slots > 1 ? 's' : ''}` : ''})`, '')).join('')}${builtIn.length ? `<optgroup label="Built in">${builtIn.map(a => opt(`built:${a.id}`, a.name, '')).join('')}</optgroup>` : ''}</select>` : ''}`);
 
         const modes = weaponModes(w);
         if (this.mi >= modes.length) this.mi = 0;
@@ -378,11 +401,14 @@
             ${base ? '' : field('SKILL', `<select onchange="weaponEditor.set('skillId', this.value)" class="input" aria-label="Mode skill">${skills.map(([id, name]) => opt(id, name, m.skillId)).join('')}</select>`)}
             ${base || hasMultiplier(m) ? '' : field('DMG', `<input type="text" value="${escapeHtml(m.dmg || '')}" oninput="weaponEditor.set('dmg', this.value)" class="input num" />`)}
             ${base ? '' : num('ROF', 'rof', Number(m.rof) || 1, 1)}
-            ${num('ROUNDS / SHOT', 'rounds', roundsPerShot(m), 1)}
+            ${m.all ? '' : num('ROUNDS / SHOT', 'rounds', roundsPerShot(m), 1)}
+            ${hasMultiplier(m) || meleeKind(m.skillId) ? '' : field('AREA', `<select onchange="weaponEditor.set('area', this.value)" class="input" aria-label="Area">${AREAS.map(([k, text]) => opt(k, text, m.area || '')).join('')}</select>`)}
+            ${base || hasMultiplier(m) || meleeKind(m.skillId) ? '' : field('RANGE TABLE', `<select onchange="weaponEditor.set('rangeTable', this.value)" class="input" aria-label="Mode range table">${['', ...Object.keys(C.SINGLE_DV)].map(k => opt(k, k || 'As the weapon', m.rangeTable || '')).join('')}</select>`)}
             ${hasMultiplier(m) ? field('AUTOFIRE', `<select onchange="weaponEditor.set('autoType', this.value)" class="input" aria-label="Autofire type">${['', ...C.AUTOFIRE_TYPES].map(k => opt(k, k || `By type: ${modeAutoType(w, {})}`, m.autoType || '')).join('')}</select>`) : ''}
             ${hasMultiplier(m) ? num('\u00d7 MAX', 'mult', multiplierOf(m), 1) : ''}
             ${!base && m.own ? num('MAG SIZE', 'magMax', Number(m.magMax) || 0) : ''}
           </div>
+          ${meleeKind(m.skillId) ? '' : `<label class="check"><input type="checkbox" ${m.all ? 'checked' : ''} onchange="weaponEditor.allRounds(this.checked)" /><span>A shot empties the magazine</span></label>`}
           ${base ? '' : `<label class="check"><input type="checkbox" ${m.own ? 'checked' : ''} onchange="weaponEditor.own(this.checked)" /><span>Separate magazine</span></label>`}
           <div class="field-row">
             <select onchange="weaponEditor.addMode(this.value)" class="input" aria-label="Add a firing mode"><option value="" selected disabled>+ Add mode</option><option value="single">Single</option><option value="autofire">Auto</option><option value="suppressive">Suppressive</option><option value="custom">Custom</option></select>
@@ -512,7 +538,7 @@
     return modal;
   }
 
-  window.CPWeapons = Object.freeze({ MODE_PRESETS, weaponModes, activeMode, magOf, roundsPerShot, modeLabel, hasMultiplier, multiplierOf,
+  window.CPWeapons = Object.freeze({ MODE_PRESETS, weaponModes, activeMode, magOf, isThrown, roundsPerShot, modeTable, modeLabel, hasMultiplier, multiplierOf,
     modeAutoType, MELEE_KINDS, meleeKind, halfSpByDefault, weaponHalfSp, SKILL_NAMES, LIBRARY_SKILLS, CALIBER_BY_TYPE, LIBRARY_GROUPS, groupOf, hasTrait, traitFilters, searchText, averageDamage, traitTags, setKeyHolders,
     combatOf, cardHtml, makeEditor });
 })();
