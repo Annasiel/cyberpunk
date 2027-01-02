@@ -4914,7 +4914,7 @@
         if (soloPrecisionBonus) parts.push(`Combat Awareness (Precision): +${soloPrecisionBonus}`);
         if (weapMod) parts.push(`Weapon Mod: ${sgn(weapMod)}`);
         if (w.quality === 'excellent') parts.push('Excellent Quality: +1');
-        if ((w.attachments || []).some(x => x.id === 'smartgun_link')) parts.push(smartgunLinked() ? 'Smartgun Link: +1' : 'Smartgun Link (not connected): +0');
+        if (window.CPCombat.hasSmartgun(w)) parts.push(smartgunLinked() ? 'Smartgun Link: +1' : 'Smartgun Link (not connected): +0');
         if (d.woundPenalty - (d.acpaFatigue || 0) !== 0) parts.push(`Wound Penalty: ${d.woundPenalty - (d.acpaFatigue || 0)}`);
         if (d.acpaFatigue) parts.push(`ACPA Operation Time: ${d.acpaFatigue}`);
         atkEl.dataset.breakdownTitle = `${(w.name || '').trim() || 'Weapon'} (${atkEl.textContent})`;
@@ -4997,6 +4997,8 @@
           // what a hit can call for (no-damage ammo, a weapon's own check): the resist checks' bases
           resist: Object.fromEntries([['Resist Torture/Drugs', 'resist_torture_drugs'], ['Cybertech', 'cybertech'], ['Concentration', 'concentration'], ['Endurance', 'endurance']]
             .map(([name, id]) => [name, Number.parseInt(document.getElementById(`skillBase_${id}`)?.textContent || '', 10) || 0])),
+          // a Smartgun Link connects: one built into a weapon has to, or it won't fire
+          smartgun: smartgunLinked(),
           // Smart ammo's second try needs a Targeting Scope in the cybereyes
           targetingScope: [...document.querySelectorAll('.cyberware-block .cw-select')].some(sel => sel.value && (findCustomCwByName(sel.value)?.baselineName || sel.value) === 'Targeting Scope'),
           // what the map checks of a Martial Arts Special Move's requirement: STATs, a few skill levels, Combat Awareness, Humanity, FBC
@@ -8770,6 +8772,7 @@
     function fireWeapon(idx) {
       const weapon = state.weapons[idx];
       if (!weapon) return;
+      if (weapon.smart && !smartgunLinked()) { showToast(`${weapon.name || 'This weapon'} needs its Smartgun Link connected.`, true); return; }
       const w = magOf(weapon);
       if (isBow(weapon)) { fireBow(idx, w); return; }
       const rounds = roundsPerShot(activeMode(weapon));

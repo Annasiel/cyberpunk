@@ -1,7 +1,7 @@
 // Weapons shared by the character sheet and the GM Portal's Library: firing modes, the read-only weapon card and the
 // Edit Weapon popup. Weapons are stored in the sheet's shape:
 //   { name, skillId, type, quality, rangeTable, exotic, halfSp, noCrit, noAblate, nonLethal, noAimed, battery (RELOAD is free),
-//     fires ('Caliber|Type': the only ammo it takes), burns ('strong' | 'deadly': the fire its ammo starts), ignoreSp (armor under this SP doesn't count),
+//     smart (a built-in Smartgun Link: it won't fire unless it's connected), fires ('Caliber|Type': the only ammo it takes), burns ('strong' | 'deadly': the fire its ammo starts), ignoreSp (armor under this SP doesn't count),
 //     noDmg, crit ('injury|skill|DV') and disable ('how many|random or gm|DV'): what a hit does,
 //     key (who its biometric key is tied to: for anyone else, ignoreSp doesn't work), dmg, rof, mod, magMax, magCurr, attachments: [{ id, choice }],
 //     modeName, modes: [{ name, skillId, dmg, rof, rounds, mult, autoType, own, magMax }], mode, desc }
@@ -116,6 +116,7 @@
       const holders = keyHolders(), named = [[null, [[ANY_HOLDER, '']]], ...holders].some(([, list]) => list.some(([k]) => k === w.key));
       return [{ label: 'Key holder', value: w.key, options: [[ANY_HOLDER, 'Whoever gets it first'], ...(named ? [] : [[w.key, 'Someone else']]), ...holders], to: v => v }];
     } },
+    { key: 'smart', group: 'Weapon', label: 'Built-in Smartgun Link', tag: () => 'Built-in Smartgun Link' },
     { key: 'noAimed', group: 'Weapon', label: 'No Aimed Shots', tag: () => 'No Aimed Shots' },
     { key: 'battery', group: 'Ammo', label: 'Battery', tag: () => 'Battery' },
     { key: 'fires', group: 'Ammo', label: 'Fires only', tag: C.firesOnlyText, selects: w => {
@@ -171,11 +172,11 @@
 
   // ---------- Tags ----------
   const tag = (text, tone = '') => `<span class="tag${tone === 'good' ? ' tag-green' : tone === 'bad' ? ' tag-red' : ''}">${escapeHtml(text)}</span>`;   // grey: fact, green: good, red: bad
-  // its quality and special traits
-  const traitTags = w => [
+  // its quality and special traits; linked: false when a holder's Smartgun Link isn't connected
+  const traitTags = (w, linked) => [
     w.quality === 'poor' && tag('Poor', 'bad'),
     w.quality === 'excellent' && tag('Excellent', 'good'),
-    ...TRAITS.map(x => x.tag && w[x.key] && x.tag(w)).filter(Boolean).map(text => tag(text))
+    ...TRAITS.map(x => x.tag && w[x.key] && tag(x.tag(w), x.key === 'smart' && linked === false ? 'bad' : ''))
   ].filter(Boolean).join('');
 
   // ---------- The read-only card ----------
@@ -193,7 +194,7 @@
     const tags = [
       C.weaponType(w.type) && tag(C.weaponType(w.type).label),
       skill && tag(skill),
-      traitTags(w),
+      traitTags(w, o.linked),
       w.cwSource && tag(`Cyberware: ${w.cwSource}`),
       ...(o.tags || []).map(t => tag(t))
     ].filter(Boolean).join('');

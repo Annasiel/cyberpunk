@@ -163,6 +163,8 @@ function attachmentSlots(exotic, list) {
 }
 
 // ---------- What the map needs to know about a weapon ----------
+// a Smartgun Link, fitted or built in (smart: the weapon won't fire unless it's connected)
+const hasSmartgun = w => Boolean(w) && (w.smart === true || (Array.isArray(w.attachments) && w.attachments.some(x => x.id === 'smartgun_link')));
 // w: { type, quality ('poor' | 'standard' | 'excellent'), exotic, rangeTable (the weapon's own, when its listing names one),
 //      attachments: [{ id, choice }] }; linked: the shooter can use a smartgun (Neural Link + Interface Plugs or Subdermal Grip).
 // Returns the range table it fires Single Shots on, and its ATK bonuses: atk (always) and atkFar (51 m/yds+, Single Shot / Aimed).
@@ -172,7 +174,7 @@ function weaponCombat(w, linked) {
   const mod = list.find(x => x.id === 'range_mod');
   if (mod && SINGLE_DV[mod.choice]) table = mod.choice;
   const has = id => list.some(x => x.id === id);
-  const atk = (w && w.quality === 'excellent' ? 1 : 0) + (has('smartgun_link') && linked ? 1 : 0);
+  const atk = (w && w.quality === 'excellent' ? 1 : 0) + (hasSmartgun(w) && linked ? 1 : 0);
   // Autofire an attachment gives or changes: Autosear / Automatic Control Group (x4 on an Excellent weapon), Cyclic Internals
   const grant = list.map(x => attachment(x.id)).find(a => a && a.rules.grantsAuto);
   const cyclic = list.find(x => x.id === 'smg_cyclic');
@@ -220,5 +222,5 @@ function takesAmmo(w, caliber, type) {
 
 window.CPCombat = Object.freeze({ AMMO_CALIBERS, AMMO_BULLETS, AMMO_CATALOG, ammoInfo, ammoTypesFor, SHOTGUN_ROUNDS, FIRES_CALIBERS, firesCalibers, firesTypes, firesOnly, firesOnlyText, takesAmmo,
   RANGE_BANDS, SINGLE_DV, AUTOFIRE_DV, AUTOFIRE_TYPES, rangeBand, singleDv, autofireDv,
-  WEAPON_TYPES, weaponType, RANGE_MODS, ATTACHMENTS, CYCLIC_CHOICES, attachment, attachmentsFor, attachmentSlots, weaponCombat, attachmentDamage });
+  WEAPON_TYPES, weaponType, RANGE_MODS, ATTACHMENTS, CYCLIC_CHOICES, attachment, attachmentsFor, attachmentSlots, hasSmartgun, weaponCombat, attachmentDamage });
 })();
