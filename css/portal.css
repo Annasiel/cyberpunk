@@ -1,6 +1,6 @@
 /* Layout of the portals: the campaign list beside the open tab. */
 
-.page:has(.bm-layout) { max-width: 1760px; }
+.page:has(.bm-layout, .lib-layout) { max-width: 1760px; }
 .portal-grid { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 14px; align-items: start; }
 .portal-grid.is-wide { grid-template-columns: minmax(0, 1fr); }
 .portal-grid.hidden { display: none; }

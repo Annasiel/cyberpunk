@@ -45,3 +45,36 @@
   .wpn-card.is-closed .wpn-body { display: block; }
   .wpn-quick, .bar-toggle::before { display: none; }
 }
+
+/* ---------- the GM Library: a table, and the picked weapon beside it ---------- */
+.lib-layout { display: grid; gap: var(--s3); align-items: start; }
+.lib-layout:has(.lib-side:not(:empty)) { grid-template-columns: minmax(0, 1fr) minmax(360px, 460px); }
+.lib-list { container-type: inline-size; min-width: 0; }
+.lib-table :is(th, td):is([data-col="dmg"], [data-col="rof"], [data-col="mag"]) { width: 60px; text-align: center; }
+.lib-table [data-col="type"] { white-space: nowrap; }
+.lib-table tbody tr { cursor: pointer; }
+.lib-table tbody tr:is(:hover, .is-on) { background: var(--highlight); }
+.lib-table tbody tr.is-on th { box-shadow: inset 4px 0 0 var(--red); }
+/* a heading that sorts, and the name that picks the row */
+.lib-table th button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; text-transform: uppercase; cursor: pointer; }
+.lib-table th button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.lib-table [aria-sort="ascending"] button::after { content: " \25B2"; }
+.lib-table [aria-sort="descending"] button::after { content: " \25BC"; }
+@container (max-width: 820px) { .lib-table [data-col="traits"] { display: none; } }
+@container (max-width: 480px) { .lib-table [data-col="type"] { display: none; } }
+.lib-side { position: sticky; top: var(--s3); min-width: 0; }
+.lib-side:empty { display: none; }
+.lib-side .hidden { display: none; }
+.lib-side :is(.wpn-card, .modal-box) { max-width: none; max-height: calc(100dvh - 24px); box-shadow: none; }
+.lib-side .wpn-card { display: flex; flex-direction: column; }
+.lib-side .wpn-body { min-height: 0; overflow-y: auto; }
+.lib-side .field-grid.cols-4 { --cols: 2; }
+.lib-side .modal-foot { position: sticky; bottom: 0; background: var(--panel); }   /* its buttons stay on the screen */
+/* narrow screens: it covers the page, like a pop-up */
+@media (max-width: 1023px) {
+  .lib-layout:has(.lib-side:not(:empty)) { grid-template-columns: minmax(0, 1fr); }
+  .lib-side { position: fixed; inset: 0; z-index: 80; background: var(--panel); }
+  .lib-side :is(.wpn-card, .modal-box) { height: 100%; max-height: none; border: 0; }
+  .lib-side .wpn-body { flex: 1; }
+  body:has(.lib-side:not(:empty)) { overflow: hidden; }
+}

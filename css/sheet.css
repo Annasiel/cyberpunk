@@ -122,13 +122,6 @@
 }
 
 /* ---------- a table of fields ---------- */
-.table { width: 100%; border-collapse: collapse; }
-.table th { font-size: var(--t-label); font-weight: 900; text-align: left; text-transform: uppercase; }
-.table thead { background: var(--bar); color: #fff; }
-.table thead th { padding: 6px var(--s1); }
-.table td, .table tbody th { padding: var(--s2) var(--s1); border-bottom: 1px solid var(--divider); }
-.table th:first-child { padding-left: var(--s2); }
-.table tbody th { font-size: var(--t-body); }
 .armor :is(th, td):nth-child(n + 3) { width: 64px; text-align: center; }
 .armor tbody tr:last-child > * { border-bottom: 0; }
 /* phones: the armor's name beside its location, its numbers underneath */

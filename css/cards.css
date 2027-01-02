@@ -75,6 +75,7 @@ a.char-card:hover, a.char-card:focus-visible, .char-card[role="button"]:hover, .
 .gig-extra { font-size: var(--t-label); font-weight: 700; }
 
 .item-search { max-width: 280px; margin-bottom: var(--s3); }
+.field-grid:has(+ .filter-tabs) { margin-bottom: var(--s2); }
 .filter-tabs { display: flex; flex-wrap: wrap; gap: var(--s1); margin-bottom: var(--s3); }
 
 /* GM: a party member's sharing state and remove button */

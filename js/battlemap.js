@@ -1570,8 +1570,8 @@ function mapWeaponHtml(w, act, none) {
   const modes = Array.isArray(w.modes) && w.modes.length > 1 ? w.modes : [];
   // aimed head shots: a single shot that rolls damage (not autofire, not suppressive)
   const ld = cardLoaded(w, act), loadedType = ld.type;
-  // no head shots: Explosive ammo, and area attacks (shells, grenades, rockets)
-  const noAim = !!(loadedType && window.CPCombat.ammoInfo(loadedType)?.rules.noAimed) || !!mapAreaKind(ld);
+  // no Aimed Shots: a weapon or ammo that can't make them, and area attacks (shells, grenades, rockets)
+  const noAim = w.noAimed || !!(loadedType && window.CPCombat.ammoInfo(loadedType)?.rules.noAimed) || !!mapAreaKind(ld);
   const mv = act ? mapPickedMove(act.tokenId, act.index, w) : null;
   // a Special Move: a strike may go at the head (Bone Breaking, Pressure Point) or always does (Knockout Punch); a rolled move never
   const canAim = mv ? !!mv.canHead : !w.auto && mapHasDamage(w) && !noAim;

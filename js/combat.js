@@ -192,6 +192,11 @@ function attachmentDamage(w, dmg) {
 // ---------- What a weapon can be loaded with ----------
 // FIRES ONLY: 'Caliber|Type', where the type may be empty (any) or 'Non-Basic'. null when the weapon isn't limited.
 const NON_BASIC = 'Non-Basic';
+// the calibers it can name: 'Shotgun' stands for slugs and shells alike
+const SHOTGUN_ROUNDS = ['Shotgun Slug', 'Shotgun Shell'];
+const FIRES_CALIBERS = [...AMMO_CALIBERS.filter(c => c !== 'Other').map(c => [c, c]), ['Shotgun', 'Shotgun Slug or Shell']];
+const firesCalibers = caliber => caliber === 'Shotgun' ? SHOTGUN_ROUNDS : [caliber];
+const firesTypes = caliber => [NON_BASIC, ...new Set(firesCalibers(caliber).flatMap(ammoTypesFor))];
 function firesOnly(w) {
   const [caliber, type = ''] = String((w && w.fires) || '').split('|');
   if (!caliber) return null;
@@ -201,17 +206,17 @@ function firesOnly(w) {
 }
 function firesOnlyText(w) {
   const only = firesOnly(w);
-  return only ? `${only.type} ${only.caliber} only`.trim() : '';
+  return only ? `${only.type} ${FIRES_CALIBERS.find(([c]) => c === only.caliber)?.[1] || only.caliber} only`.trim() : '';
 }
 // can this weapon be loaded with this ammo? FIRES ONLY decides, else its skill (unknown skills and 'Other' ammo always can)
 function takesAmmo(w, caliber, type) {
   const only = firesOnly(w);
-  if (only) return caliber === only.caliber && (!only.type || (only.type === NON_BASIC ? type !== 'Basic' : type === only.type));
+  if (only) return firesCalibers(only.caliber).includes(caliber) && (!only.type || (only.type === NON_BASIC ? type !== 'Basic' : type === only.type));
   const fits = AMMO_BY_SKILL[w.skillId];
   return !fits || caliber === 'Other' || fits.includes(caliber);
 }
 
-window.CPCombat = Object.freeze({ AMMO_CALIBERS, AMMO_BULLETS, AMMO_CATALOG, ammoInfo, ammoTypesFor, NON_BASIC, firesOnly, firesOnlyText, takesAmmo,
+window.CPCombat = Object.freeze({ AMMO_CALIBERS, AMMO_BULLETS, AMMO_CATALOG, ammoInfo, ammoTypesFor, SHOTGUN_ROUNDS, FIRES_CALIBERS, firesCalibers, firesTypes, firesOnly, firesOnlyText, takesAmmo,
   RANGE_BANDS, SINGLE_DV, AUTOFIRE_DV, AUTOFIRE_TYPES, rangeBand, singleDv, autofireDv,
   WEAPON_TYPES, weaponType, RANGE_MODS, ATTACHMENTS, CYCLIC_CHOICES, attachment, attachmentsFor, attachmentSlots, weaponCombat, attachmentDamage });
 })();

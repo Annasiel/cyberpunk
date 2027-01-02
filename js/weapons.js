@@ -1,6 +1,6 @@
 // Weapons shared by the character sheet and the GM Portal's Library: firing modes, the read-only weapon card and the
 // Edit Weapon popup. Weapons are stored in the sheet's shape:
-//   { name, skillId, type, quality, rangeTable, exotic, halfSp, noCrit, noAblate, nonLethal, battery (RELOAD is free),
+//   { name, skillId, type, quality, rangeTable, exotic, halfSp, noCrit, noAblate, nonLethal, noAimed, battery (RELOAD is free),
 //     fires ('Caliber|Type': the only ammo it takes), burns ('strong' | 'deadly': the fire its ammo starts), dmg, rof, mod, magMax, magCurr, attachments: [{ id, choice }],
 //     modeName, modes: [{ name, skillId, dmg, rof, rounds, mult, autoType, own, magMax }], mode, desc }
 // Library weapons also keep a caliber (what an NPC loads) and combat (what the server fires an NPC's copy with).
@@ -95,13 +95,13 @@
   const BURNS = [['strong', 'Strongly On Fire'], ['deadly', 'Deadly On Fire']];   // the ammo's own fire is mild
   const TRAITS = [
     { key: 'exotic', group: 'Weapon', label: 'Exotic', tag: () => 'Exotic' },
+    { key: 'noAimed', group: 'Weapon', label: 'No Aimed Shots', tag: () => 'No Aimed Shots' },
     { key: 'battery', group: 'Ammo', label: 'Battery', tag: () => 'Battery' },
     { key: 'fires', group: 'Ammo', label: 'Fires only', tag: C.firesOnlyText, selects: w => {
       const [caliber, type = ''] = String(w.fires).split('|');
-      const calibers = C.AMMO_CALIBERS.filter(c => c !== 'Other');
       return [
-        { label: 'Caliber', value: caliber, options: [['', '\u2014 Select caliber \u2014'], ...calibers.map(c => [c, c])], to: v => v && `${v}|` },
-        ...(caliber ? [{ label: 'Ammo type', value: type, options: [['', 'Any type'], ...[C.NON_BASIC, ...C.ammoTypesFor(caliber)].map(k => [k, k])], to: v => `${caliber}|${v}` }] : [])
+        { label: 'Caliber', value: caliber, options: [['', '\u2014 Select caliber \u2014'], ...C.FIRES_CALIBERS], to: v => v && `${v}|` },
+        ...(caliber ? [{ label: 'Ammo type', value: type, options: [['', 'Any type'], ...C.firesTypes(caliber).map(k => [k, k])], to: v => `${caliber}|${v}` }] : [])
       ];
     } },
     { key: 'noCrit', group: 'Damage', label: 'No Critical Injuries', tag: () => 'No crits' },
@@ -115,6 +115,26 @@
   // one with options counts from the moment it's added, before anything is picked
   const hasTrait = (w, key) => key === 'halfSp' ? weaponHalfSp(w) : traitOf(key).selects ? key in w : Boolean(w[key]);
 
+  // ---------- Finding a weapon in the Library ----------
+  // the traits a list can be narrowed to, grouped like the editor's: only those a weapon in the list has
+  const traitFilters = list => TRAIT_GROUPS.map(g => [g, TRAITS.filter(x => x.group === g && list.some(w => hasTrait(w, x.key)))]).filter(([, found]) => found.length);
+  // what a search looks through: name, type, skill and the card's trait tags
+  const searchText = w => [w.name, C.weaponType(w.type)?.label, SKILL_NAMES[w.skillId], ...TRAITS.map(x => x.tag && w[x.key] && x.tag(w))].filter(Boolean).join(' ');
+  // average damage of its first mode, for sorting
+  function averageDamage(w) {
+    const m = /^\s*(\d+)\s*d\s*(\d+)\s*([+-]\s*\d+)?/i.exec(C.attachmentDamage(w, w.dmg) || '');
+    return m ? Number(m[1]) * (Number(m[2]) + 1) / 2 + Number((m[3] || '0').replace(/\s/g, '')) : 0;
+  }
+
+  // ---------- Tags ----------
+  const tag = (text, tone = '') => `<span class="tag${tone === 'good' ? ' tag-green' : tone === 'bad' ? ' tag-red' : ''}">${escapeHtml(text)}</span>`;   // grey: fact, green: good, red: bad
+  // its quality and special traits
+  const traitTags = w => [
+    w.quality === 'poor' && tag('Poor', 'bad'),
+    w.quality === 'excellent' && tag('Excellent', 'good'),
+    ...TRAITS.map(x => x.tag && w[x.key] && x.tag(w)).filter(Boolean).map(text => tag(text))
+  ].filter(Boolean).join('');
+
   // ---------- The read-only card ----------
   // o: skillName(id) -> text, linked (smartgun: true or false, none when nobody holds it), head (buttons after the name), atk (ATK tile's inside, or none),
   //    magId (id on the MAG count), capacity (MAG shows the magazine's size, not what's loaded), tab(n) -> the attributes of mode tab n (none: tabs only show), ammo (the ammo row's inside),
@@ -127,13 +147,10 @@
     const fc = C.weaponCombat(w, Boolean(o.linked));
     const skill = o.skillName ? o.skillName(m.skillId) : (SKILL_NAMES[m.skillId] || '');
     const melee = Boolean(meleeKind(m.skillId));
-    const tag = (text, tone = '') => `<span class="tag${tone === 'good' ? ' tag-green' : tone === 'bad' ? ' tag-red' : ''}">${escapeHtml(text)}</span>`;   // grey: fact, green: good, red: bad
     const tags = [
       C.weaponType(w.type) && tag(C.weaponType(w.type).label),
       skill && tag(skill),
-      w.quality === 'poor' && tag('Poor', 'bad'),
-      w.quality === 'excellent' && tag('Excellent', 'good'),
-      ...TRAITS.map(x => x.tag && w[x.key] && x.tag(w)).filter(Boolean).map(text => tag(text)),
+      traitTags(w),
       w.cwSource && tag(`Cyberware: ${w.cwSource}`),
       ...(o.tags || []).map(t => tag(t))
     ].filter(Boolean).join('');
@@ -194,7 +211,7 @@
 
   // ---------- Edit Weapon: a FormModal working on a copy of the weapon (form.ctx.w) ----------
   // host: id (the popup's element), skills() -> [[id, name]], linked() -> smartgun connected, caliber (show a CALIBER field),
-  //       store(ctx), refresh(ctx). The editor is window.weaponEditor (its lists' buttons call it).
+  //       store(ctx), refresh(ctx), onClose(). The editor is window.weaponEditor (its lists' buttons call it).
   function makeEditor(host) {
     const linked = () => Boolean(host.linked && host.linked());
     const ed = {
@@ -385,8 +402,8 @@
         w.mod = Number(v('wMod')) || 0;
         w.magMax = Math.max(0, Number(v('wMag')) || 0);
         if (host.caliber) { if (v('wCaliber')) w.caliber = v('wCaliber'); else delete w.caliber; }
-        const only = C.firesOnly(w);   // an NPC loads the one caliber it fires
-        if (host.caliber && only && w.caliber !== only.caliber) { w.caliber = only.caliber; form.$('wCaliber').value = only.caliber; syncCustomSelect(form.$('wCaliber')); }
+        const only = C.firesOnly(w), calibers = only ? C.firesCalibers(only.caliber) : [];   // an NPC loads a caliber it fires
+        if (host.caliber && only && !calibers.includes(w.caliber)) { w.caliber = form.$('wCaliber').value = calibers[0]; syncCustomSelect(form.$('wCaliber')); }
         w.desc = String(form.$('wNotes').value || '');
         this.fits(w);
         if ([w.type, w.exotic, w.skillId, w.quality].join('|') !== this.sig) this.draw();
@@ -443,13 +460,14 @@
         TRAITS.filter(x => x.selects && !ctx.w[x.key]).forEach(x => { delete ctx.w[x.key]; });   // added, but nothing picked
         host.store(ctx);
       },
-      refresh(ctx) { host.refresh && host.refresh(ctx); }
+      refresh(ctx) { host.refresh && host.refresh(ctx); },
+      onClose() { host.onClose && host.onClose(); }
     });
     window.weaponEditor = ed;
     return modal;
   }
 
   window.CPWeapons = Object.freeze({ MODE_PRESETS, weaponModes, activeMode, magOf, roundsPerShot, modeLabel, hasMultiplier, multiplierOf,
-    modeAutoType, MELEE_KINDS, meleeKind, halfSpByDefault, weaponHalfSp, SKILL_NAMES, LIBRARY_SKILLS, CALIBER_BY_TYPE, LIBRARY_GROUPS, groupOf,
+    modeAutoType, MELEE_KINDS, meleeKind, halfSpByDefault, weaponHalfSp, SKILL_NAMES, LIBRARY_SKILLS, CALIBER_BY_TYPE, LIBRARY_GROUPS, groupOf, hasTrait, traitFilters, searchText, averageDamage, traitTags,
     combatOf, cardHtml, makeEditor });
 })();

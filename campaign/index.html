@@ -128,7 +128,8 @@
   </div>
 
   <!-- Library: Edit Weapon (weapons.js, the same popup as the character sheet's) -->
-  <div id="weaponModal" class="modal is-full hidden"></div>
+  <!-- the weapon editor, kept here while the Library's side panel isn't showing it -->
+  <div id="weaponFormHome" hidden><div id="weaponModal"></div></div>
 
   <!-- Library: give a weapon to an NPC or a player -->
   <div id="giveModal" class="modal is-full hidden" role="dialog" aria-modal="true" aria-labelledby="giveTitle" onclick="if (event.target === this) closeGive()">
@@ -376,6 +377,8 @@
 
     function selectCampaign(id) {
       if (app.selectedId === id || app.cached) return;
+      if (app.libEditing) weaponForm.close();
+      app.libPicked = null;
       app.selectedId = id;
       try { localStorage.setItem(SELECTED_KEY, id); } catch (_) { /* storage off */ }
       app.characters = []; app.charsFor = null; app.msg = '';
@@ -596,7 +599,7 @@
     Object.assign(app, {
       tab: (() => { try { const t = localStorage.getItem(TAB_KEY); return TABS.some(x => x[0] === t) ? t : 'characters'; } catch (_) { return 'characters'; } })(),
       items: [], itemsFor: null, itemsLoading: null, itemsError: '', playerContacts: [], contactsFor: null, contactsLoading: null, contactsError: '',
-      search: { npcs: '', templates: '', locations: '', gigs: '', library: '' }, tplTier: 'all', placed: new Set(), libGroup: 'all', libModes: {}, coreWeapons: null, offers: undefined,
+      search: { npcs: '', templates: '', locations: '', gigs: '', library: '' }, tplTier: 'all', placed: new Set(), libGroup: 'all', libSort: { by: 'type', down: false }, libSource: 'all', libTrait: '', libPicked: null, libEditing: false, libModes: {}, coreWeapons: null, offers: undefined,
       editingId: null, saveTimers: {}, saving: {}, savePending: {}, saveFailed: {}, saveWaiters: {}, liveChannel: null, liveFor: null,
       mySheets: null, myArchs: null
     });
@@ -1006,7 +1009,7 @@
     // ---- The GM fires an NPC's weapon (battlemap.js does the rest, as for a player's character) ----
     // an NPC's ammo: the canon types for the weapon's caliber (combat.js), and whatever is loaded now
     // a shotgun takes slugs or shells: both are listed, and loading one swaps the round (shells fire at an area)
-    const SHOTGUN_ROUNDS = ['Shotgun Slug', 'Shotgun Shell'];
+    const { SHOTGUN_ROUNDS } = window.CPCombat;
     // HALF SP: the weapon's own switch; until it's set, on for melee weapons and Martial Arts (melee_kind on the server)
     const npcHalfSp = w => typeof w.halfSp === 'boolean' ? w.halfSp : /^\s*(melee weapon|martial arts.*)\s*$/i.test(String(w.skill || ''));
     function npcAmmoChoices(w) {
@@ -1574,52 +1577,142 @@
             </div>
           </div>
           <div class="panel-body">
-            <input type="search" class="input item-search" placeholder="Search" aria-label="Search the library" value="${escapeHtml(app.search.library || '')}" oninput="app.search.library = this.value; renderLibrary()" />
+            <div class="field-grid cols-3">
+              <input type="search" class="input" placeholder="Search" aria-label="Search the library" value="${escapeHtml(app.search.library || '')}" oninput="app.search.library = this.value; renderLibrary()" />
+              <select id="libSource" class="input" aria-label="Source" onchange="app.libSource = this.value; renderLibrary()"></select>
+              <select id="libTrait" class="input" aria-label="Special trait" onchange="app.libTrait = this.value; renderLibrary()"></select>
+            </div>
             <div id="libTabs" class="filter-tabs" role="tablist" aria-label="Weapon type"></div>
-            <div id="libGrid"></div>
+            <div class="lib-layout">
+              <div id="libGrid" class="lib-list"></div>
+              <aside id="libSide" class="lib-side" aria-label="Weapon"></aside>
+            </div>
           </div>
         </section>`;
+    }
+    // ----- the list: type tabs, search, source, trait, and headings that sort -----
+    // where a weapon is from: its book (the core rulebook unless it says), or this campaign
+    const bookOf = x => x.core ? x.w.source || 'Core' : 'Campaign';
+    function libSourcesHtml(all) {
+      const opt = (v, label) => `<option value="${escapeHtml(v)}" ${v === app.libSource ? 'selected' : ''}>${escapeHtml(label)}</option>`;
+      const books = [...new Set(all.filter(x => x.core).map(bookOf))].sort((a, b) => (b === 'Core') - (a === 'Core') || a.localeCompare(b));
+      if (!['all', 'Campaign', ...books].includes(app.libSource)) app.libSource = 'all';
+      return `${opt('all', 'All sources')}${opt('Campaign', 'Campaign')}<optgroup label="Books">${books.map(b => opt(b, b)).join('')}</optgroup>`;
+    }
+    const typeLabel = w => (window.CPCombat.weaponType(w.type) || {}).label || (W.meleeKind(w.skillId) ? 'Melee' : 'Other');
+    const typeOrder = Object.fromEntries(window.CPCombat.WEAPON_TYPES.map((x, i) => [x.id, i]));
+    const byName = (a, b) => libName(a).localeCompare(libName(b));
+    const byNumber = of => (a, b) => of(a.w) - of(b.w);
+    // within a type: the plain weapons, then exotic ones, then Poor Quality
+    const libRank = w => w.quality === 'poor' ? 2 : w.exotic ? 1 : 0;
+    const byType = (a, b) => byNumber(w => typeOrder[w.type] ?? 99)(a, b) || byNumber(libRank)(a, b) || byNumber(W.averageDamage)(a, b);
+    // [column, heading, its order, its cell]
+    const LIB_COLS = [
+      ['name', 'Name', byName],
+      ['type', 'Type', byType, w => escapeHtml(typeLabel(w))],
+      ['dmg', 'DMG', byNumber(W.averageDamage), w => escapeHtml(w.dmg || '—')],
+      ['rof', 'ROF', byNumber(w => Number(w.rof) || 1), w => Number(w.rof) || 1],
+      ['mag', 'MAG', byNumber(w => Number(w.magMax) || 0), w => Number(w.magMax) || '—'],
+      ['traits', 'Traits', null, w => `<div class="wpn-row">${W.traitTags(w)}</div>`]
+    ];
+    // a heading sorts up, then down, then goes back to by type
+    function libSortBy(by) {
+      const same = app.libSort.by === by;
+      app.libSort = same && app.libSort.down ? { by: 'type', down: false } : { by, down: same };
+      renderLibrary();
+      document.querySelector(`#libGrid thead [data-col="${by}"] button`)?.focus();
+    }
+    // the Library by type: [[label, weapons]], for the lists that pick from it
+    const libByType = list => [...W.LIBRARY_GROUPS, ['other', 'Other']]
+      .map(([key, label]) => [label, list.filter(x => W.groupOf(x.w) === key).sort((a, b) => byType(a, b) || byName(a, b))]).filter(([, found]) => found.length);
+    function libTableHtml(list) {
+      const { by, down } = app.libSort;
+      const order = LIB_COLS.find(c => c[0] === by)[2];
+      const sorted = [...list].sort((a, b) => (down ? -1 : 1) * order(a, b) || byName(a, b));
+      const head = ([col, label, sorts]) => `<th scope="col" data-col="${col}"${by === col ? ` aria-sort="${down ? 'descending' : 'ascending'}"` : ''}>${sorts ? `<button type="button" onclick="libSortBy('${col}')">${label}</button>` : label}</th>`;
+      const row = x => `<tr data-lib="${escapeHtml(x.id)}" class="${x.id === app.libPicked ? 'is-on' : ''}" onclick="libPick('${escapeHtml(x.id)}')">
+          <th scope="row"><button type="button" aria-pressed="${x.id === app.libPicked}">${escapeHtml(libName(x))}</button></th>
+          ${LIB_COLS.slice(1).map(([col, , , cell]) => `<td data-col="${col}">${cell(x.w)}</td>`).join('')}</tr>`;
+      return `<table class="table lib-table"><thead><tr>${LIB_COLS.map(head).join('')}</tr></thead><tbody>${sorted.map(row).join('')}</tbody></table>`;
     }
     function renderLibrary() {
       const grid = document.getElementById('libGrid'), tabs = document.getElementById('libTabs');
       if (!grid || !tabs) return;
       loadCoreWeapons();
       const all = libAll();
+      const pick = (id, html) => { const el = document.getElementById(id); el.innerHTML = html; syncCustomSelect(el); };
+      const opts = (list, cur) => list.map(([v, label]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${label}</option>`).join('');
+      pick('libSource', libSourcesHtml(all));
+      const traits = W.traitFilters(all.map(x => x.w));
+      if (!traits.some(([, list]) => list.some(x => x.key === app.libTrait))) app.libTrait = '';
+      pick('libTrait', `<option value="">Any trait</option>${traits.map(([g, list]) => `<optgroup label="${g}">${opts(list.map(x => [x.key, x.label]), app.libTrait)}</optgroup>`).join('')}`);
+      // the tabs count what the other filters leave
+      const q = app.search.library.trim().toLowerCase();
+      const found = all.filter(x => (app.libSource === 'all' || app.libSource === bookOf(x))
+        && (!app.libTrait || W.hasTrait(x.w, app.libTrait)) && (!q || searchMatch(`${W.searchText(x.w)} ${bookOf(x)}`, q)));
       const groups = [['all', 'All']].concat(W.LIBRARY_GROUPS.map(g => [g[0], g[1]]));
       if (all.some(x => W.groupOf(x.w) === 'other')) groups.push(['other', 'Other']);
       if (!groups.some(g => g[0] === app.libGroup)) app.libGroup = 'all';
-      const count = k => k === 'all' ? all.length : all.filter(x => W.groupOf(x.w) === k).length;
-      tabs.innerHTML = groups.map(([k, label]) => `<button type="button" role="tab" aria-selected="${k === app.libGroup}" onclick="app.libGroup = '${k}'; renderLibrary()" class="btn ${k === app.libGroup ? 'btn-red' : 'btn-grey'}">${escapeHtml(label)} ${count(k)}</button>`).join('');
-      const q = app.search.library.trim().toLowerCase();
-      const list = all.filter(x => (app.libGroup === 'all' || W.groupOf(x.w) === app.libGroup) && (!q || searchMatch([x.w.name, (window.CPCombat.weaponType(x.w.type) || {}).label, W.SKILL_NAMES[x.w.skillId]].join(' '), q)));
+      const inGroup = k => k === 'all' ? found : found.filter(x => W.groupOf(x.w) === k);
+      tabs.innerHTML = groups.map(([k, label]) => `<button type="button" role="tab" aria-selected="${k === app.libGroup}" onclick="app.libGroup = '${k}'; renderLibrary()" class="btn ${k === app.libGroup ? 'btn-red' : 'btn-grey'}">${escapeHtml(label)} ${inGroup(k).length}</button>`).join('');
+      const list = inGroup(app.libGroup);
       const state = app.coreError ? `<p class="msg">${escapeHtml(app.coreError)}</p>` : app.coreWeapons ? itemsStateHtml(all.length, list.length, 'No weapons yet.') : '<p class="note">Loading…</p>';
-      if (state) { grid.innerHTML = state; return; }
-      grid.innerHTML = `<div class="wpn-lib">${list.map(x => {
-        const id = escapeHtml(x.id), n = libHolders(x.id).length;
-        const mode = app.libModes[x.id];
-        const w = Number.isInteger(mode) ? Object.assign({}, x.w, { mode }) : x.w;
-        return `<div class="subpanel wpn-card" data-lib="${id}">${W.cardHtml(w, {
-          tags: x.core ? ['Core'] : [],
-          head: `<button type="button" onclick="libEdit('${id}')" class="btn btn-red" aria-label="Edit ${escapeHtml(libName(x))}">EDIT</button>
-            <button type="button" onclick="openGive('${id}')" class="btn btn-grey" aria-label="Give ${escapeHtml(libName(x))}">GIVE</button>
-            ${x.core ? '' : `<button type="button" onclick="libDelete('${id}')" class="card-x" aria-label="Delete ${escapeHtml(libName(x))}">×</button>`}`,
-          capacity: true,
-          tab: k => `onclick="app.libModes['${id}'] = ${k}; renderLibrary()"`,
-          foot: n ? `<div class="wpn-sec note">On ${n} NPC${n === 1 ? '' : 's'}</div>` : ''
-        })}</div>`;
-      }).join('')}</div>`;
+      grid.innerHTML = state || libTableHtml(list);
+      renderLibSide();
     }
-    // Edit Weapon (the same popup as the sheet's): a campaign weapon in place, a core one as the campaign's own copy, or a new one
+    // ----- the side panel: the picked weapon's card and its buttons, or the editor -----
+    function renderLibSide() {
+      const side = document.getElementById('libSide'); if (!side) return;
+      if (app.libEditing) { if (weaponForm.el.parentNode !== side) side.replaceChildren(weaponForm.el); return; }
+      const x = app.libPicked && libFind(app.libPicked);
+      if (!x) { side.replaceChildren(); return; }
+      const id = escapeHtml(x.id), n = libHolders(x.id).length, mode = app.libModes[x.id];
+      const w = Number.isInteger(mode) ? Object.assign({}, x.w, { mode }) : x.w;
+      side.innerHTML = `<div class="subpanel wpn-card">${W.cardHtml(w, {
+          tags: [bookOf(x)],
+          head: '<button type="button" onclick="libPick(null)" class="card-x" aria-label="Close">×</button>',
+          capacity: true,
+          tab: k => `onclick="app.libModes['${id}'] = ${k}; renderLibSide()"`,
+          foot: n ? `<div class="wpn-sec note">On ${n} NPC${n === 1 ? '' : 's'}</div>` : ''
+        })}
+        <div class="modal-foot">
+          ${x.core ? '' : `<button type="button" onclick="libDelete('${id}')" class="btn btn-red modal-foot-left">DELETE</button>`}
+          <button type="button" onclick="openGive('${id}')" class="btn btn-grey">GIVE</button>
+          <button type="button" onclick="libEdit('${id}')" class="btn btn-red">EDIT</button>
+        </div></div>`;
+    }
+    // the editor has changes that leaving it would lose: ask first
+    function libChanged() {
+      if (!app.libEditing) return false;
+      weaponForm.update();   // what's still being typed counts too
+      return JSON.stringify(weaponForm.ctx.w) !== app.libEditing;
+    }
+    async function libLeaveEditor() {
+      if (libChanged() && !await uiConfirm('UNSAVED CHANGES', 'Leave this weapon without saving?', 'LEAVE')) return false;
+      if (app.libEditing) weaponForm.close();
+      return true;
+    }
+    async function libPick(id) {
+      if (!await libLeaveEditor()) return;
+      app.libPicked = id;
+      renderLibrary();
+      if (id) document.querySelector('#libSide .card-x')?.focus({ preventScroll: true });
+    }
+    // Edit Weapon (the sheet's editor, in the side panel): a campaign weapon in place, a core one as the campaign's own copy, or a new one
     let weaponForm = null;
-    function libEdit(id) {
-      if (app.cached || app.itemsFor !== app.selectedId) return;
-      weaponForm = weaponForm || W.makeEditor({ id: 'weaponModal', skills: () => W.LIBRARY_SKILLS, caliber: true, store: libStore });
+    async function libEdit(id) {
+      if (app.cached || app.itemsFor !== app.selectedId || !await libLeaveEditor()) return;
+      weaponForm = weaponForm || W.makeEditor({ id: 'weaponModal', skills: () => W.LIBRARY_SKILLS, caliber: true, store: libStore, onClose: libEditorClosed });
       const x = id ? libFind(id) : null;
       if (id && !x) return;
       const w = x ? structuredClone(x.w) : { name: '', skillId: 'handgun', type: 'heavy_pistol', dmg: '3d6', rof: 2, mod: 0, magMax: 8, caliber: 'Heavy Pistol', desc: '' };
-      delete w.id; delete w.mode;
+      delete w.id; delete w.mode; delete w.source;
+      app.libPicked = id;
       weaponForm.open({ id: x && !x.core ? x.id : null, w });
+      app.libEditing = JSON.stringify(w);   // as it opened, to tell whether anything changed
+      renderLibrary();
     }
+    function libEditorClosed() { app.libEditing = false; document.getElementById('weaponFormHome').append(weaponForm.el); renderLibrary(); }
     async function libStore(ctx) {
       const w = ctx.w;
       w.combat = W.combatOf(w);   // what the server fires an NPC's copy with
@@ -1634,6 +1727,7 @@
       if (error) { showToast(`Couldn't save ${w.name}: ${itemsErrText(error)}`, true); return; }
       if (app.selectedId !== c.id) return;
       app.items.push({ ...row, data: row.data || w });
+      app.libPicked = row.id;
       updateTabCounts(); renderLibrary(); saveCache();
     }
     // deleting a weapon takes it off the NPCs, map copies and templates carrying it (saved first, so their cards stay in step)
@@ -1756,7 +1850,7 @@
         const x = w.lib ? libFind(w.lib) : null;
         const mx = x ? Math.max(0, Number(x.w.magMax) || 0) : 0;
         const name = w.lib ? (x ? libName(x) : (app.coreWeapons ? 'Weapon not in the Library' : 'Loading…')) : (String(w.name || '').trim() || 'Weapon');
-        const bits = [x ? x.w.dmg : w.damage, x ? (x.core ? 'core' : 'library') : w.takenFrom ? `taken from ${w.takenFrom}` : ''].filter(Boolean);
+        const bits = [x ? x.w.dmg : w.damage, x ? bookOf(x) : w.takenFrom ? `taken from ${w.takenFrom}` : ''].filter(Boolean);
         const mag = !template && x && mx > 0 ? `<input class="input num mag-input" type="number" inputmode="numeric" min="0" max="${mx}" data-f="weapons.${i}.magCurr" data-num="1" value="${escapeHtml(w.magCurr ?? mx)}" aria-label="${escapeHtml(name)} rounds loaded" /><span class="line-sub">/${mx}</span>` : '';
         return `<div class="line">
             <span class="line-name">${escapeHtml(name)}${bits.length ? ` <span class="line-sub">· ${escapeHtml(bits.join(' · '))}</span>` : ''}</span>
@@ -1766,7 +1860,7 @@
       }).join('');
       return `${rows ? `<div class="lines">${rows}</div>` : ''}
         <div class="field-row">
-          <select id="npcLibPick" class="input" aria-label="Weapon from the library">${all.length ? all.map(x => `<option value="${escapeHtml(x.id)}">${escapeHtml(libName(x))}${x.core ? ' (core)' : ''}</option>`).join('') : `<option value="">${app.coreWeapons ? 'The library is empty' : 'Loading…'}</option>`}</select>
+          <select id="npcLibPick" class="input" aria-label="Weapon from the library">${all.length ? libByType(all).map(([label, list]) => `<optgroup label="${label}">${list.map(x => `<option value="${escapeHtml(x.id)}">${escapeHtml(libName(x))}${x.core ? ` (${escapeHtml(bookOf(x))})` : ''}</option>`).join('')}</optgroup>`).join('') : `<option value="">${app.coreWeapons ? 'The library is empty' : 'Loading…'}</option>`}</select>
           <button type="button" class="btn btn-black" onclick="npcAddLib(document.getElementById('npcLibPick').value)" ${all.length ? '' : 'disabled'}>+ ADD</button>
         </div>`;
     }
@@ -2946,6 +3040,8 @@
       if (document.getElementById('viewer').classList.contains('hidden')) {
         if (e.key === 'Escape' && !document.getElementById('contactPicker').classList.contains('hidden')) { closeContactPicker(); return; }
         if (e.key === 'Escape' && app.editingId) { closeItem(); return; }
+        if (e.key === 'Escape' && app.giveId) { closeGive(); return; }
+        if (e.key === 'Escape' && app.tab === 'library' && (app.libPicked || app.libEditing) && document.getElementById('settingsModal').classList.contains('hidden')) { libPick(null); return; }
         if (e.key === 'Escape') closeSettings();
         return;
       }

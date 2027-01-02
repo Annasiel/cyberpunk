@@ -21,7 +21,7 @@
 //   onChange   (form) => {}
 //
 // definition hooks: onReset(form), read(form), validate(data), store(data),
-// refresh(data), savedMessage(data), onUpdate(form)
+// refresh(data), savedMessage(data), onUpdate(form), onClose(form)
 // open(ctx) keeps ctx on the form (form.ctx), for a popup that edits an existing item
 // and, to list saved items with a delete button:
 // savedTitle, saved() -> [[key, name]], inUse(key) -> boolean, remove(key, form)
@@ -205,6 +205,7 @@ class FormModal {
   close() {
     closeAllCustomSelects();
     this.el.classList.add('hidden');
+    this.def.onClose?.(this);
   }
   save() {
     const data = this.def.read(this);
