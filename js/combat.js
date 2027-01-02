@@ -189,13 +189,29 @@ function attachmentDamage(w, dmg) {
   return `${add.reduce((n, r) => Math.min(r.dmgMax || 99, n + r.dmgDie), Number(mt[1]))}d6${mt[2]}`;
 }
 
-// can a magazine of this weapon skill take this caliber? (unknown skills and 'Other' ammo always can)
-function ammoFits(skillId, caliber) {
-  const fits = AMMO_BY_SKILL[skillId];
+// ---------- What a weapon can be loaded with ----------
+// FIRES ONLY: 'Caliber|Type', where the type may be empty (any) or 'Non-Basic'. null when the weapon isn't limited.
+const NON_BASIC = 'Non-Basic';
+function firesOnly(w) {
+  const [caliber, type = ''] = String((w && w.fires) || '').split('|');
+  if (!caliber) return null;
+  // Ammunition Compatibility Internals: every Non-Basic type of that caliber, as well as what it fired before
+  const anyAmmo = (Array.isArray(w.attachments) ? w.attachments : []).some(x => x.id === 'ammo_compat');
+  return { caliber, type: !anyAmmo ? type : type === 'Basic' ? '' : type && NON_BASIC };
+}
+function firesOnlyText(w) {
+  const only = firesOnly(w);
+  return only ? `${only.type} ${only.caliber} only`.trim() : '';
+}
+// can this weapon be loaded with this ammo? FIRES ONLY decides, else its skill (unknown skills and 'Other' ammo always can)
+function takesAmmo(w, caliber, type) {
+  const only = firesOnly(w);
+  if (only) return caliber === only.caliber && (!only.type || (only.type === NON_BASIC ? type !== 'Basic' : type === only.type));
+  const fits = AMMO_BY_SKILL[w.skillId];
   return !fits || caliber === 'Other' || fits.includes(caliber);
 }
 
-window.CPCombat = Object.freeze({ AMMO_CALIBERS, AMMO_BULLETS, AMMO_CATALOG, AMMO_BY_SKILL, ammoInfo, ammoTypesFor, ammoFits,
+window.CPCombat = Object.freeze({ AMMO_CALIBERS, AMMO_BULLETS, AMMO_CATALOG, ammoInfo, ammoTypesFor, NON_BASIC, firesOnly, firesOnlyText, takesAmmo,
   RANGE_BANDS, SINGLE_DV, AUTOFIRE_DV, AUTOFIRE_TYPES, rangeBand, singleDv, autofireDv,
   WEAPON_TYPES, weaponType, RANGE_MODS, ATTACHMENTS, CYCLIC_CHOICES, attachment, attachmentsFor, attachmentSlots, weaponCombat, attachmentDamage });
 })();

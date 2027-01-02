@@ -8591,7 +8591,7 @@
 
     // ---------- Ammo storage ----------
     // canon ammo and the calibers each weapon skill takes: shared with the portals (combat.js)
-    const { AMMO_CALIBERS, AMMO_CATALOG, AMMO_BY_SKILL, ammoInfo } = window.CPCombat;
+    const { AMMO_CALIBERS, AMMO_CATALOG, ammoInfo, takesAmmo } = window.CPCombat;
     // the types a caliber comes in, plus 'Other' for homebrew
     const ammoTypesFor = caliber => [...window.CPCombat.ammoTypesFor(caliber), 'Other'];
     function addAmmo() {
@@ -8735,10 +8735,10 @@
     // Only ammo that is in storage (plus whatever is already in the magazine), with how many are left
     function weaponAmmoOptions(weapon) {
       const w = magOf(weapon); // the magazine in use
-      const fits = isBow(weapon) ? AMMO_BY_SKILL.archery : AMMO_BY_SKILL[w.skillId];
+      const loads = isBow(weapon) ? { ...w, skillId: 'archery' } : w;
       const stock = new Map();
       (Array.isArray(state.ammo) ? state.ammo : []).forEach(a => {
-        if (fits && a.caliber !== 'Other' && !fits.includes(a.caliber)) return;
+        if (!takesAmmo(loads, a.caliber, a.type)) return;
         stock.set(ammoKey(a), (stock.get(ammoKey(a)) || 0) + (Number(a.qty) || 0));
       });
       const current = w.loaded ? ammoKey(w.loaded) : '';
@@ -8828,7 +8828,7 @@
       const w = magOf(state.weapons[idx]);
       // battery powered: RELOAD just refills it
       if (state.weapons[idx].battery) { w.magCurr = Number(w.magMax) || 0; refreshAmmoViews(idx); return; }
-      if (!w.loaded) { showToast('Pick an ammo type first.'); return; }
+      if (!w.loaded || !takesAmmo(w, w.loaded.caliber, w.loaded.type)) { showToast('Pick an ammo type first.'); return; }
       loadWeapon(idx, w.loaded);
     }
 

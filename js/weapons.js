@@ -1,6 +1,7 @@
 // Weapons shared by the character sheet and the GM Portal's Library: firing modes, the read-only weapon card and the
 // Edit Weapon popup. Weapons are stored in the sheet's shape:
-//   { name, skillId, type, quality, rangeTable, exotic, halfSp, noCrit, noAblate, nonLethal, battery (RELOAD is free), dmg, rof, mod, magMax, magCurr, attachments: [{ id, choice }],
+//   { name, skillId, type, quality, rangeTable, exotic, halfSp, noCrit, noAblate, nonLethal, battery (RELOAD is free),
+//     fires ('Caliber|Type': the only ammo it takes), burns ('strong' | 'deadly': the fire its ammo starts), dmg, rof, mod, magMax, magCurr, attachments: [{ id, choice }],
 //     modeName, modes: [{ name, skillId, dmg, rof, rounds, mult, autoType, own, magMax }], mode, desc }
 // Library weapons also keep a caliber (what an NPC loads) and combat (what the server fires an NPC's copy with).
 // Needs combat.js (CPCombat), catalog.js (WEAPON_SKILL_IDS), formmodal.js and the page's escapeHtml / showToast.
@@ -85,8 +86,34 @@
              dmg: C.attachmentDamage(w, w.dmg) };
   }
 
-  // a weapon's special rules: [form field, property, card tag]
-  const TRAITS = [['wNoCrit', 'noCrit', 'No crits'], ['wNoAblate', 'noAblate', 'No ablation'], ['wNonLethal', 'nonLethal', 'Non-lethal']];
+  // ---------- Special traits ----------
+  // One entry per trait, in the order the lists show them. Each is a property of the weapon (weapon_traits on the server
+  // passes it on). tag(w): what the card shows. selects(w): the dropdowns on its row in the editor, when it has options:
+  // { label, options, value, to(picked) -> the value to keep }. A new trait needs an entry here, its name in weapon_traits
+  // and its rule where it applies.
+  const TRAIT_GROUPS = ['Weapon', 'Ammo', 'Damage', 'Armor'];
+  const BURNS = [['strong', 'Strongly On Fire'], ['deadly', 'Deadly On Fire']];   // the ammo's own fire is mild
+  const TRAITS = [
+    { key: 'exotic', group: 'Weapon', label: 'Exotic', tag: () => 'Exotic' },
+    { key: 'battery', group: 'Ammo', label: 'Battery', tag: () => 'Battery' },
+    { key: 'fires', group: 'Ammo', label: 'Fires only', tag: C.firesOnlyText, selects: w => {
+      const [caliber, type = ''] = String(w.fires).split('|');
+      const calibers = C.AMMO_CALIBERS.filter(c => c !== 'Other');
+      return [
+        { label: 'Caliber', value: caliber, options: [['', '\u2014 Select caliber \u2014'], ...calibers.map(c => [c, c])], to: v => v && `${v}|` },
+        ...(caliber ? [{ label: 'Ammo type', value: type, options: [['', 'Any type'], ...[C.NON_BASIC, ...C.ammoTypesFor(caliber)].map(k => [k, k])], to: v => `${caliber}|${v}` }] : [])
+      ];
+    } },
+    { key: 'noCrit', group: 'Damage', label: 'No Critical Injuries', tag: () => 'No crits' },
+    { key: 'nonLethal', group: 'Damage', label: 'Non-lethal', tag: () => 'Non-lethal' },
+    { key: 'burns', group: 'Damage', label: 'Fire', tag: w => BURNS.find(([key]) => key === w.burns)?.[1],
+      selects: w => [{ label: 'Fire', value: w.burns, options: [['', '\u2014 Select fire \u2014'], ...BURNS], to: v => v }] },
+    { key: 'halfSp', group: 'Armor', label: 'Half SP' },
+    { key: 'noAblate', group: 'Armor', label: 'No armor ablation', tag: () => 'No ablation' }
+  ];
+  const traitOf = key => TRAITS.find(x => x.key === key);
+  // one with options counts from the moment it's added, before anything is picked
+  const hasTrait = (w, key) => key === 'halfSp' ? weaponHalfSp(w) : traitOf(key).selects ? key in w : Boolean(w[key]);
 
   // ---------- The read-only card ----------
   // o: skillName(id) -> text, linked (smartgun: true or false, none when nobody holds it), head (buttons after the name), atk (ATK tile's inside, or none),
@@ -106,8 +133,7 @@
       skill && tag(skill),
       w.quality === 'poor' && tag('Poor', 'bad'),
       w.quality === 'excellent' && tag('Excellent', 'good'),
-      w.exotic && tag('Exotic'),
-      ...TRAITS.map(([, key, text]) => w[key] && tag(text)),
+      ...TRAITS.map(x => x.tag && w[x.key] && x.tag(w)).filter(Boolean).map(text => tag(text)),
       w.cwSource && tag(`Cyberware: ${w.cwSource}`),
       ...(o.tags || []).map(t => tag(t))
     ].filter(Boolean).join('');
@@ -173,6 +199,7 @@
     const linked = () => Boolean(host.linked && host.linked());
     const ed = {
       mi: 0,     // the firing mode being edited
+      traitsOpen: false,   // the Special traits box: closed each time the editor opens
       sig: null, // the fields the panels depend on, last time they were drawn
       get w() { return modal.ctx?.w; },
       fits(w) {
@@ -300,8 +327,43 @@
             <select onchange="weaponEditor.addMode(this.value)" class="input" aria-label="Add a firing mode"><option value="" selected disabled>+ Add mode</option><option value="single">Single</option><option value="autofire">Auto</option><option value="suppressive">Suppressive</option><option value="custom">Custom</option></select>
             ${base ? '' : '<button type="button" onclick="weaponEditor.removeMode()" class="btn btn-grey">REMOVE MODE</button>'}
           </div>`);
+
+        el.querySelector('#wTraits').innerHTML = this.traitsHtml(opt);
         enhanceAllSelects(el.querySelector('#wAttach'));
         enhanceAllSelects(el.querySelector('#wModes'));
+        enhanceAllSelects(el.querySelector('#wTraits'));
+      },
+      // ----- special traits -----
+      addTrait(key) {
+        const w = this.w; if (!w) return;
+        if (key === 'halfSp' && halfSpByDefault(activeMode(w).skillId)) delete w.halfSp;   // back to what its skill gives it
+        else w[key] = traitOf(key).selects ? '' : true;
+        this.fits(w);   // an Exotic takes fewer attachments
+        this.draw();
+      },
+      removeTrait(key) {
+        const w = this.w; if (!w) return;
+        if (key === 'halfSp' && halfSpByDefault(activeMode(w).skillId)) w.halfSp = false; else delete w[key];
+        this.fits(w);
+        this.draw();
+      },
+      setTrait(key, n, val) { this.w[key] = traitOf(key).selects(this.w)[n].to(val); modal.update(); this.draw(); },
+      toggleTraits() { this.traitsOpen = !this.traitsOpen; this.draw(); },
+      // a bar that opens to its rows, then the list of the ones it doesn't have
+      traitsHtml(opt) {
+        const w = this.w, has = TRAITS.filter(x => hasTrait(w, x.key)), more = TRAITS.filter(x => !has.includes(x));
+        const selects = x => !x.selects ? '' : x.selects(w).map((s, n) =>
+          `<select onchange="weaponEditor.setTrait('${x.key}', ${n}, this.value)" class="input" aria-label="${s.label}">${s.options.map(([v, text]) => opt(v, text, s.value)).join('')}</select>`).join('');
+        const rows = has.map(x => `<div class="line">
+              <span class="line-name">${x.label}</span>
+              ${selects(x)}
+              <button type="button" onclick="weaponEditor.removeTrait('${x.key}')" class="btn-remove-x" aria-label="Remove ${x.label}">\u00d7</button>
+            </div>`).join('');
+        const groups = TRAIT_GROUPS.map(g => [g, more.filter(x => x.group === g)]).filter(([, list]) => list.length)
+          .map(([g, list]) => `<optgroup label="${g}">${list.map(x => opt(x.key, x.label)).join('')}</optgroup>`).join('');
+        const bar = `<div class="subpanel-bar"><button type="button" class="bar-toggle" aria-expanded="${this.traitsOpen}" onclick="weaponEditor.toggleTraits()"><span>SPECIAL TRAITS</span><span class="subpanel-meta">${has.length}</span></button></div>`;
+        return !this.traitsOpen ? bar : `${bar}<div class="subpanel-body">${rows ? `<div class="lines">${rows}</div>` : ''}
+          ${groups ? `<select onchange="weaponEditor.addTrait(this.value)" class="input" aria-label="Add a special trait"><option value="" selected disabled>+ Add trait</option>${groups}</select>` : ''}</div>`;
       },
       // the fixed fields, into the copy
       pull(form) {
@@ -318,15 +380,13 @@
         w.skillId = v('wSkill') || w.skillId;
         if (['poor', 'excellent'].includes(v('wQuality'))) w.quality = v('wQuality'); else delete w.quality;
         if (v('wTable')) w.rangeTable = v('wTable'); else delete w.rangeTable;
-        w.exotic = form.$('wExotic').checked; if (!w.exotic) delete w.exotic;
-        TRAITS.forEach(([id, key]) => { w[key] = form.$(id).checked; if (!w[key]) delete w[key]; });
-        const half = form.$('wHalfSp');
-        if (half.dataset.set) w.halfSp = half.checked; else { delete w.halfSp; half.checked = weaponHalfSp(w); }
         w.dmg = v('wDmg');
         w.rof = Math.max(1, Number(v('wRof')) || 1);
         w.mod = Number(v('wMod')) || 0;
         w.magMax = Math.max(0, Number(v('wMag')) || 0);
         if (host.caliber) { if (v('wCaliber')) w.caliber = v('wCaliber'); else delete w.caliber; }
+        const only = C.firesOnly(w);   // an NPC loads the one caliber it fires
+        if (host.caliber && only && w.caliber !== only.caliber) { w.caliber = only.caliber; form.$('wCaliber').value = only.caliber; syncCustomSelect(form.$('wCaliber')); }
         w.desc = String(form.$('wNotes').value || '');
         this.fits(w);
         if ([w.type, w.exotic, w.skillId, w.quality].join('|') !== this.sig) this.draw();
@@ -351,15 +411,9 @@
           { type: 'number', id: 'wMod', label: 'MOD', value: '0' },
           { type: 'number', id: 'wMag', label: 'MAG SIZE', min: 0, value: '0' }
         ] },
-        { row: 'cols-3', fields: [
-          { type: 'checkbox', id: 'wExotic', label: 'Exotic weapon' },
-          { type: 'checkbox', id: 'wHalfSp', label: 'Half SP' },
-          { type: 'checkbox', id: 'wNoCrit', label: 'No Critical Injuries' },
-          { type: 'checkbox', id: 'wNoAblate', label: 'No armor ablation' },
-          { type: 'checkbox', id: 'wNonLethal', label: 'Non-lethal' }
-        ] },
         { group: 'subpanel', id: 'wAttach', fields: [] },
         { group: 'subpanel', id: 'wModes', fields: [] },
+        { group: 'subpanel', id: 'wTraits', fields: [] },
         { type: 'textarea', id: 'wNotes', label: 'NOTES', rows: 2 }
       ],
       onReset(form) {
@@ -376,21 +430,19 @@
         set('wMod', String(Number(w.mod) || 0));
         set('wMag', String(Number(w.magMax) || 0));
         if (host.caliber) set('wCaliber', w.caliber || '');
-        form.$('wExotic').checked = Boolean(w.exotic);
-        TRAITS.forEach(([id, key]) => { form.$(id).checked = Boolean(w[key]); });
-        // HALF SP follows the skill (on for melee weapons) until it's switched by hand
-        const half = form.$('wHalfSp');
-        half.checked = weaponHalfSp(w);
-        if (typeof w.halfSp === 'boolean') half.dataset.set = '1'; else delete half.dataset.set;
-        half.oninput = () => { half.dataset.set = '1'; };
         set('wNotes', w.desc || '');
         ed.mi = Math.min(Number(w.mode) || 0, weaponModes(w).length - 1);
+        ed.traitsOpen = false;
         ed.sig = null;
       },
       onUpdate(form) { ed.pull(form); },
       read(form) { ed.pull(form); return form.ctx; },
       validate(ctx) { return String(ctx.w.name || '').trim() ? '' : 'Enter a weapon name.'; },
-      store(ctx) { ctx.w.name = ctx.w.name.trim(); host.store(ctx); },
+      store(ctx) {
+        ctx.w.name = ctx.w.name.trim();
+        TRAITS.filter(x => x.selects && !ctx.w[x.key]).forEach(x => { delete ctx.w[x.key]; });   // added, but nothing picked
+        host.store(ctx);
+      },
       refresh(ctx) { host.refresh && host.refresh(ctx); }
     });
     window.weaponEditor = ed;

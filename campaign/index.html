@@ -1012,12 +1012,12 @@
     function npcAmmoChoices(w) {
       if (!w || !w.ammo || w.battery) return null;   // battery powered: nothing to pick
       if (SHOTGUN_ROUNDS.includes(w.caliber)) {
-        const opts = SHOTGUN_ROUNDS.flatMap(c => window.CPCombat.ammoTypesFor(c).map(t => ({ k: `${c}|${t}`, label: `${c.replace('Shotgun ', '')} · ${t}` })));
+        const opts = SHOTGUN_ROUNDS.flatMap(c => window.CPCombat.ammoTypesFor(c).filter(t => window.CPCombat.takesAmmo(w, c, t)).map(t => ({ k: `${c}|${t}`, label: `${c.replace('Shotgun ', '')} · ${t}` })));
         const now = w.loaded ? `${w.caliber}|${w.loaded}` : null;
         if (now && !opts.some(o => o.k === now)) opts.unshift({ k: now, label: `${w.caliber.replace('Shotgun ', '')} · ${w.loaded}` });
         return { loaded: now, opts };
       }
-      const types = w.caliber ? window.CPCombat.ammoTypesFor(w.caliber) : window.CPCombat.AMMO_CATALOG.map(c => c.type);
+      const types = w.caliber ? window.CPCombat.ammoTypesFor(w.caliber).filter(t => window.CPCombat.takesAmmo(w, w.caliber, t)) : window.CPCombat.AMMO_CATALOG.map(c => c.type);
       const list = w.loaded && !types.includes(w.loaded) ? [w.loaded, ...types] : types;
       return { loaded: w.loaded, opts: list.map(k => ({ k, label: w.caliber === 'Arrow' ? `Arrow · ${k}` : k })) };
     }

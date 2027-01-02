@@ -57,7 +57,7 @@ textarea.input.auto-grow { resize: none; overflow: hidden; }
 
 /* a field with a button (or another field) beside it */
 .field-row { display: flex; align-items: center; gap: 6px; }
-.field-row > .input, .field-row > .cp-select-wrap { flex: 1; width: auto; min-width: 0; }
+.field-row > .input, :is(.field-row, .line) > .cp-select-wrap { flex: 1; width: auto; min-width: 0; }
 .field-row > .btn { flex-shrink: 0; }
 /* one bonus on a custom item: what it changes, by how much, a cap, × */
 .bonus-rows { display: grid; gap: var(--s2); }
@@ -66,6 +66,11 @@ textarea.input.auto-grow { resize: none; overflow: hidden; }
 @media (max-width: 639px) {
   .bonus-row[data-kind="circumstance"] { flex-wrap: wrap; }
   .bonus-row[data-kind="circumstance"] > .cp-select-wrap { flex: 1 0 100%; }
+  /* a row with dropdowns: its name and × first, the dropdowns under them */
+  .line:has(> .cp-select-wrap) { flex-wrap: wrap; }
+  .line:has(> .cp-select-wrap) > .line-name { flex-basis: 70%; }
+  .line > .cp-select-wrap { flex-basis: 30%; order: 1; }
+  .line > .cp-select-wrap:has(+ .btn-remove-x) { margin-right: calc(var(--control) + 6px); }   /* the × keeps its column */
 }
 
 /* a short field with its name in front */
