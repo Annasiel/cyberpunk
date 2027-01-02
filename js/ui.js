@@ -2,10 +2,6 @@
 // Classic script, loaded after select.js (addPickerCard styles its dropdown with enhanceSelect).
 'use strict';
 
-// text someone typed, made safe to put in HTML
-function escapeHtml(v) {
-  return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
 
 const optionHtml = (value, text, selected) => `<option value="${escapeHtml(value)}"${selected ? ' selected' : ''}>${escapeHtml(text)}</option>`;
 
@@ -72,6 +68,17 @@ function addPickerCard(list, { what, options, onPick, onRemove, bar = [], body =
   list.append(card);
   enhanceSelect(select);
   return card;
+}
+
+// ---------- A message in the status box, bottom right ----------
+let toastTimer = null;
+function showToast(msg, long) {
+  const box = document.getElementById('statusToast');
+  if (!box) return;
+  document.getElementById('statusToastMsg').textContent = msg;
+  box.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => box.classList.add('hidden'), long ? 5000 : 2600);
 }
 
 // ---------- A small box that asks something: yes / no, or one line of text ----------

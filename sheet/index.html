@@ -4,24 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cyberpunk RED // Character Sheet</title>
+  <script src="https://annasiel.github.io/cyberpunk/js/site.js"></script>
   <script>
-    // Firefox for Android: its address bar sliding in/out makes bottom-pinned bars jump (Mozilla bug 1797964).
-    // On phones we scroll the sheet inside <body> instead of the page, so that bar never auto-hides.
-    if (/Android/i.test(navigator.userAgent) && /Firefox\//.test(navigator.userAgent)) {
-      document.documentElement.classList.add('ff-android');
-    }
     // GM link (?gm=<code>): show the read-only view instead of the editable sheet.
     if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test((new URLSearchParams(location.search).get('gm') || '').trim())) {
       document.documentElement.classList.add('gm-mode');
     }
-    // Theme before first paint: saved choice, else the device setting.
-    (function () {
-      var t = null;
-      try { t = localStorage.getItem('cpred_theme_v1'); } catch (e) {}
-      if (t === 'dark' || (!t && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.classList.add('theme-dark');
-      }
-    })();
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
   <!-- shared combat data (canon ammo, calibers per weapon skill) -->
@@ -1672,7 +1660,6 @@
       new MutationObserver(muts => muts.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) watchAutoGrow(n); })))
         .observe(document.documentElement, { childList: true, subtree: true });
     }
-
 
 
     // ---------- Archives: eddies, IP, downtime and gigs ----------
@@ -3862,55 +3849,12 @@
       if (thumbWrap) thumbWrap.hidden = !url;
     }
 
-    // ---------- Theme (a device/account preference, not part of the sheet) ----------
-    const THEME_KEY = 'cpred_theme_v1';
-    const THEME_META_KEY = 'cpred_theme';
-    function getSavedTheme() {
-      let t = null; try { t = localStorage.getItem(THEME_KEY); } catch (e) { /* storage unavailable */ }
-      return (t === 'dark' || t === 'light') ? t : null;
-    }
-    function syncThemeToggle() {
-      const dark = document.documentElement.classList.contains('theme-dark');
-      const btn = document.getElementById('themeToggle');
-      if (!btn) return;
-      const icon = btn.querySelector('.nav-icon');
-      if (icon) icon.textContent = dark ? '☀' : '☾';
-      btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
-      btn.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
-      btn.setAttribute('aria-label', btn.title);
-    }
-    function applyTheme(theme, persistLocal) {
-      document.documentElement.classList.toggle('theme-dark', theme === 'dark');
-      if (persistLocal) { try { localStorage.setItem(THEME_KEY, theme); } catch (e) { /* storage unavailable */ } }
-      syncThemeToggle();
-    }
-    async function saveThemeToAccount(theme) {
-      if (!sbClient || !currentSupabaseUser) return;
-      if (currentSupabaseUser.user_metadata?.[THEME_META_KEY] === theme) return;
-      try {
-        const { data, error } = await sbClient.auth.updateUser({ data: { [THEME_META_KEY]: theme } });
-        if (error) throw error;
-        if (data?.user) currentSupabaseUser = data.user;
-      } catch (err) { console.warn('Could not save theme to account:', err); }
-    }
-    // on sign-in: the account's theme wins; an account with none takes this device's choice
-    function syncThemeWithAccount(user) {
-      if (!user) return;
-      const acct = user.user_metadata?.[THEME_META_KEY];
-      if (acct === 'dark' || acct === 'light') applyTheme(acct, true);
-      else { const local = getSavedTheme(); if (local) saveThemeToAccount(local); }
-    }
-    function toggleTheme() {
-      const theme = document.documentElement.classList.contains('theme-dark') ? 'light' : 'dark';
-      applyTheme(theme, true);
-      saveThemeToAccount(theme);
-    }
-    // follow the device setting until the player picks a theme
-    if (window.matchMedia) {
-      const mq = matchMedia('(prefers-color-scheme: dark)');
-      const onChange = e => { if (!getSavedTheme()) applyTheme(e.matches ? 'dark' : 'light', false); };
-      if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
-    }
+    // the theme follows the account (site.js)
+    useAccount({
+      get client() { return sbClient; },
+      get user() { return currentSupabaseUser; },
+      set user(user) { currentSupabaseUser = user; }
+    });
 
     // ---------- Tabs ----------
     const SHEET_TABS = ['character', 'combat', 'cyberware', 'gear', 'role', 'notes', 'archives'];
@@ -4024,17 +3968,6 @@
       }).join('');
     }
 
-
-    let toastTimer = null;
-    function showToast(msg) {
-      const el = document.getElementById('statusToast');
-      const msgEl = document.getElementById('statusToastMsg');
-      if (!el || !msgEl) return;
-      msgEl.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
-    }
 
     async function askClearSheet() {
       const yes = await openDialog({ title: 'Clear sheet', message: 'Clear this sheet and the copy saved on this device? Cloud saves are not affected.', ok: 'CLEAR SHEET' });
@@ -5309,8 +5242,8 @@
     // =========================================================================
     const SUPABASE_CONFIG = Object.freeze({
       projectId: 'uqunjccerypqfycyctjr',
-      url: 'https://uqunjccerypqfycyctjr.supabase.co',
-      anonKey: 'sb_publishable_-esM-BG26Eaj5R82s_C_XA_nQ-TfMEv',
+      url: SUPABASE_URL,
+      anonKey: SUPABASE_ANON_KEY,
       table: 'character_sheets'
     });
     const LOCAL_CLOUD_FALLBACK_KEY = 'cpred_local_cloud_sheets_v1';
@@ -11008,7 +10941,6 @@
       if (GM_VIEW_TOKEN) { startGmView(); return; }   // read-only GM view: no local save, no sign-in
       syncFormFromState();
       restoreLocalSave();
-      syncThemeToggle();
       initSheetTabs();
       initPortraitCropper();
       renderPortrait();

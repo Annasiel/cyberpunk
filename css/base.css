@@ -67,6 +67,6 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
 
 /* Firefox for Android: scroll the body, not the page, so the bottom tabs stay put */
 @media (max-width: 639px) {
-  html.ff-android, html.ff-android body { height: 100%; overflow: hidden; }
-  html.ff-android body { min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; }
+  html.ff-android:has(.nav-views), html.ff-android:has(.nav-views) body { height: 100%; overflow: hidden; }
+  html.ff-android:has(.nav-views) body { min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; }
 }

@@ -17,22 +17,7 @@
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/tags.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/popups.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/netarch.css" />
-  <script>
-    // Firefox for Android: its address bar sliding in/out makes bottom-pinned bars jump (Mozilla bug 1797964).
-    if (/Android/i.test(navigator.userAgent) && /Firefox\//.test(navigator.userAgent)) {
-      document.documentElement.classList.add('ff-android');
-    }
-  </script>
-  <script>
-    // Theme before first paint: same saved choice as the character sheet, else the device setting.
-    (function () {
-      var t = null;
-      try { t = localStorage.getItem('cpred_theme_v1'); } catch (e) {}
-      if (t === 'dark' || (!t && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.classList.add('theme-dark');
-      }
-    })();
-  </script>
+  <script src="https://annasiel.github.io/cyberpunk/js/site.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
   <script src="https://annasiel.github.io/cyberpunk/js/select.js"></script>
   <script>if (window.self !== window.top) document.documentElement.classList.add('in-frame');</script>
@@ -3440,8 +3425,8 @@
     // One-time setup: run net-arch-setup.sql in the project's SQL editor.
     // =========================================================================
     const NET_CLOUD = Object.freeze({
-      url: 'https://uqunjccerypqfycyctjr.supabase.co',
-      anonKey: 'sb_publishable_-esM-BG26Eaj5R82s_C_XA_nQ-TfMEv',
+      url: SUPABASE_URL,
+      anonKey: SUPABASE_ANON_KEY,
       archTable: 'net_architectures',
       runnerTable: 'net_arch_runners',
       sheetTable: 'character_sheets', // the Cyberpunk RED character sheet's table
@@ -3613,70 +3598,12 @@
       return stats + html;
     }
 
-    // ---------- Theme: shared with the character sheet ----------
-    // Same device key (cpred_theme_v1) and same account setting (user_metadata.cpred_theme)
-    // as the sheet, so toggling dark mode in either app carries over to the other.
-    const THEME_KEY = 'cpred_theme_v1';
-    const THEME_META_KEY = 'cpred_theme';
-    function getSavedTheme() {
-      let t = null; try { t = localStorage.getItem(THEME_KEY); } catch (e) { /* storage unavailable */ }
-      return (t === 'dark' || t === 'light') ? t : null;
-    }
-    function syncThemeToggle() {
-      const dark = document.documentElement.classList.contains('theme-dark');
-      const btn = document.getElementById('themeToggle');
-      if (!btn) return;
-      const icon = btn.querySelector('.nav-icon');
-      if (icon) icon.textContent = dark ? '\u2600' : '\u263E';
-      btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
-      btn.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
-      btn.setAttribute('aria-label', btn.title);
-    }
-    function applyTheme(theme, persistLocal) {
-      document.documentElement.classList.toggle('theme-dark', theme === 'dark');
-      if (persistLocal) { try { localStorage.setItem(THEME_KEY, theme); } catch (e) { /* storage unavailable */ } }
-      syncThemeToggle();
-    }
-    async function saveThemeToAccount(theme) {
-      if (!cloud.client || !cloud.user) return;
-      if (cloud.user.user_metadata && cloud.user.user_metadata[THEME_META_KEY] === theme) return;
-      try {
-        const { data, error } = await cloud.client.auth.updateUser({ data: { [THEME_META_KEY]: theme } });
-        if (error) throw error;
-        if (data && data.user) cloud.user = data.user;
-      } catch (err) { console.warn('Could not save theme to account:', err); }
-    }
-    // on sign-in: the account's theme wins; an account with none takes this device's choice
-    function syncThemeWithAccount(user) {
-      if (!user) return;
-      const acct = user.user_metadata && user.user_metadata[THEME_META_KEY];
-      if (acct === 'dark' || acct === 'light') applyTheme(acct, true);
-      else { const local = getSavedTheme(); if (local) saveThemeToAccount(local); }
-    }
-    function toggleTheme() {
-      const theme = document.documentElement.classList.contains('theme-dark') ? 'light' : 'dark';
-      applyTheme(theme, true);
-      saveThemeToAccount(theme);
-    }
-    // follow the device setting until a theme is picked; pick up a change made in another tab
-    if (window.matchMedia) {
-      const mq = matchMedia('(prefers-color-scheme: dark)');
-      const onChange = (e) => { if (!getSavedTheme()) applyTheme(e.matches ? 'dark' : 'light', false); };
-      if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
-    }
-    window.addEventListener('storage', (e) => {
-      if (e.key === THEME_KEY && (e.newValue === 'dark' || e.newValue === 'light')) applyTheme(e.newValue, false);
-    });
-    document.addEventListener('DOMContentLoaded', syncThemeToggle);
-    syncThemeToggle();
+    useAccount(cloud);   // the theme follows the account (site.js)
 
     function isViewerMode() {
       return Boolean(NET_VIEW_TOKEN);
     }
 
-    function escapeHtml(value) {
-      return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    }
 
     function newShareToken() {
       if (window.crypto && crypto.randomUUID) return crypto.randomUUID();

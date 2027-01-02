@@ -4,22 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cyberpunk RED // Player Portal</title>
-  <script>
-    // Firefox for Android: lets the stylesheet keep the bottom tab bar steady (same check as the character sheet).
-    if (/Android/i.test(navigator.userAgent) && /Firefox\//.test(navigator.userAgent)) {
-      document.documentElement.classList.add('ff-android');
-    }
-  </script>
-  <script>
-    // Theme before first paint: same saved choice as the character sheet, else the device setting.
-    (function () {
-      var t = null;
-      try { t = localStorage.getItem('cpred_theme_v1'); } catch (e) {}
-      if (t === 'dark' || (!t && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.classList.add('theme-dark');
-      }
-    })();
-  </script>
+  <script src="https://annasiel.github.io/cyberpunk/js/site.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
   <!-- shared combat data (canon ammo, calibers per weapon skill) -->
   <script src="https://annasiel.github.io/cyberpunk/js/combat.js"></script>
@@ -124,38 +109,19 @@
     // ---------------------------------------------------------------------
     // Setup: same Supabase project and login as the character sheet
     // ---------------------------------------------------------------------
-    const SUPABASE_URL = 'https://uqunjccerypqfycyctjr.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_-esM-BG26Eaj5R82s_C_XA_nQ-TfMEv';
     const SHEET_URL = 'https://annasiel.github.io/cyberpunk/sheet/';
     const SELECTED_KEY = 'cpred_player_campaign_v1';
     const TAB_KEY = 'cpred_player_tab_v1';
-    const THEME_KEY = 'cpred_theme_v1';
-    const THEME_META_KEY = 'cpred_theme';
     // [key, label, short label for the phone bottom bar]
     const TABS = [['party', 'Party', 'Party'], ['npcs', 'NPCs', 'NPCs'], ['locations', 'Locations', 'Locs'], ['gigs', 'Gigs', 'Gigs']];
     // tabs that only show some of the time (once the GM has an HQ / is showing a map): still valid to save and come back to
     const LATER_TABS = ['hq', 'map'];
     const isTab = t => TABS.some(x => x[0] === t) || LATER_TABS.includes(t);
-    const GIG_STATUS = [['open', 'Available'], ['active', 'In progress'], ['completed', 'Completed'], ['failed', 'Failed']];
-    const NPC_STATUS = [['active', 'Active'], ['down', 'Down'], ['dead', 'Dead'], ['missing', 'Missing']];
-    const ATTITUDES = [['hostile', 'Hostile'], ['unfriendly', 'Unfriendly'], ['neutral', 'Neutral'], ['friendly', 'Friendly'], ['ally', 'Ally']];
 
     // ?c=<campaign id> (from the site's home page): open that campaign
     // ?npc=<id> as well (from a linked contact on a sheet): open that NPC
-    let npcFromLink = '';
-    (function takeCampaignFromLink() {
-      try {
-        const url = new URL(location.href);
-        const id = (url.searchParams.get('c') || '').trim();
-        const npc = (url.searchParams.get('npc') || '').trim();
-        if (/^[0-9a-f-]{36}$/i.test(npc)) npcFromLink = npc.toLowerCase();
-        url.searchParams.delete('npc');
-        if (!id) { history.replaceState(null, '', url.pathname + url.search + url.hash); return; }
-        if (/^[0-9a-f-]{36}$/i.test(id)) localStorage.setItem(SELECTED_KEY, id.toLowerCase());
-        url.searchParams.delete('c');
-        history.replaceState(null, '', url.pathname + url.search + url.hash);
-      } catch (_) { /* fine: the last campaign opens */ }
-    })();
+    let npcFromLink = takeLinkId('npc');
+    openLinkedCampaign();
 
     const app = {
       client: null, user: null,
@@ -165,10 +131,6 @@
       detail: null, refreshTimer: null
     };
 
-    function withParam(base, key, value) {
-      try { const url = new URL(base, location.href); url.searchParams.set(key, value); return url.toString(); }
-      catch (_) { return `${base}${base.includes('?') ? '&' : '?'}${key}=${encodeURIComponent(value)}`; }
-    }
 
     function shotLanded() { /* the view reload brings the new HP */ }
     // something this player did changed the map: tell the others at once (their maps reload just the map)
@@ -188,11 +150,6 @@
         return 'The Player Portal isn\'t set up yet: your GM needs to run campaign-content-setup.sql in Supabase.';
       }
       return msg || 'Something went wrong.';
-    }
-    const labelOf = (list, key, fallback) => (list.find(x => x[0] === key) || [null, fallback])[1];
-    function initials(name) {
-      const parts = String(name || '?').trim().split(/\s+/).filter(Boolean);
-      return escapeHtml(((parts[0]?.[0] || '?') + (parts[1]?.[0] || '')).toUpperCase());
     }
     const nameOr = (v, fallback) => escapeHtml(String(v || '').trim() || fallback);
 
@@ -217,7 +174,6 @@
     // ---------------------------------------------------------------------
     // Campaigns you play in
     // ---------------------------------------------------------------------
-    const selectedCampaign = () => app.campaigns.find(c => c.id === app.selectedId) || null;
     async function loadCampaigns() {
       try {
         // start on the last-open campaign while the list loads
@@ -246,37 +202,24 @@
     // ---- Instant start: the last view this browser saw, shown while the real one loads ----
     // Look-only until fresh data arrives (body.is-stale; your token can't be dragged).
     const CACHE_KEY = 'cp_player_cache_v1';
-    function saveCache() {
-      if (!app.user || app.cached) return;
-      clearTimeout(saveCache.t);
-      saveCache.t = setTimeout(() => {
-        const entry = { user: app.user.id, at: Date.now(), campaigns: app.campaigns, selectedId: app.selectedId,
-          view: app.viewFor === app.selectedId && !app.viewError ? app.view : null };
-        const put = v => { try { localStorage.setItem(CACHE_KEY, JSON.stringify(v)); return true; } catch (_) { return false; } };
-        if (!put(entry)) put(JSON.parse(JSON.stringify(entry, (k, v) => (typeof v === 'string' && v.startsWith('data:image/') ? '' : v))));
-      }, 400);
-    }
+    const saveCache = () => keepCopy(() => ({
+      campaigns: app.campaigns, selectedId: app.selectedId, view: app.viewFor === app.selectedId && !app.viewError ? app.view : null
+    }));
     function showCache(userId) {
-      let c = null;
-      try { c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (_) { c = null; }
-      if (!c || c.user !== userId || !Array.isArray(c.campaigns) || Date.now() - (Number(c.at) || 0) > 14 * 864e5) return false;
+      const c = keptCopy(userId);
+      if (!c) return;
       app.campaigns = c.campaigns; app.campaignsLoaded = true;
       app.selectedId = c.campaigns.some(x => x.id === c.selectedId) ? c.selectedId : (c.campaigns[0]?.id || null);
       if (c.view && app.selectedId === c.selectedId) { app.view = c.view; app.viewFor = app.selectedId; app.viewError = ''; app.viewSig = ''; app.srvSig = null; }
       setCached(true);
       renderAuthState(); renderCampaignList(); renderDetail();
-      return true;
-    }
-    function setCached(on) {
-      app.cached = on;
-      document.body.classList.toggle('is-stale', on);
     }
     function renderCampaignList() {
       document.getElementById('campCount').textContent = String(app.campaigns.length);
       const list = document.getElementById('campList');
       if (!app.campaignsLoaded) { list.innerHTML = '<p class="panel-body note">Loading…</p>'; return; }
       if (!app.campaigns.length) {
-        list.innerHTML = `<p class="panel-body note">${app.campaignsError ? `<span class="portal-msg bad">${escapeHtml(app.campaignsError)}</span>` : 'No campaigns yet.'}</p>`;
+        list.innerHTML = `<p class="panel-body note">${app.campaignsError ? `<span class="msg">${escapeHtml(app.campaignsError)}</span>` : 'No campaigns yet.'}</p>`;
         return;
       }
       list.innerHTML = app.campaigns.map(c => `
@@ -726,13 +669,6 @@
       }).join('')}</div>`)}`;
     }
 
-    const NPC_OCCS = ['Rockerboy', 'Solo', 'Netrunner', 'Tech', 'Medtech', 'Media', 'Exec', 'Lawman', 'Fixer', 'Nomad', 'Other'];
-    function npcOccupation(n) {
-      if (NPC_OCCS.includes(n.occupation)) return n.occupation;
-      if (n.occupation === '') return '';
-      const role = String(n.role || '').toLowerCase();
-      return NPC_OCCS.find(o => o !== 'Other' && new RegExp(`\\b${o.toLowerCase()}s?\\b`).test(role)) || (role.trim() ? 'Other' : '');
-    }
     function npcGridHtml(npcs) {
       if (!npcs.length) return '<p class="note">Nothing shared yet.</p>';
       return `<input type="search" class="input item-search" id="npcSearch" placeholder="Search" aria-label="Search NPCs" value="${escapeHtml(app.npcSearch || '')}" oninput="app.npcSearch = this.value; renderNpcList()" />
@@ -766,10 +702,6 @@
     }
 
     // ---- Gigs ----
-    function gigPayoutText(g) {
-      const eb = numOr(g.eb, 0), ip = numOr(g.ip, 0);
-      return [eb ? `${eb.toLocaleString('en-US')} eb` : '', ip ? `${ip} IP` : ''].filter(Boolean).join(' · ');
-    }
     const myCharacters = () => ((app.view && app.view.party) || []).filter(p => p.mine && p.sheetId);
     // Adding goes through the sheet itself: it opens with the gig ready, and the sheet logs the
     // eddies and IP the same way as a gig typed into the archives.
@@ -922,42 +854,13 @@
       refreshAccountTheme();
     });
 
-    function init() {
-      syncThemeToggle(); syncMotionToggle();
-      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-        document.getElementById('authBox').hidden = false;
-        setAuthMsg('Couldn\'t load the database library. Check your connection and reload.');
-        return;
+    renderCampaignList();
+    startPortal({
+      signedOut() {
+        app.campaigns = []; app.selectedId = null; app.view = null; app.viewFor = null; app.campaignsLoaded = false;
+        closeDetail();
       }
-      app.client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-      app.client.auth.onAuthStateChange((event, session) => {
-        const prev = app.user?.id || null;
-        app.user = session?.user || null;
-        renderAuthState();
-        if (app.user && prev !== app.user.id) {
-          setTimeout(refreshAccountTheme, 0);
-          if (!prev) showCache(app.user.id);
-          setTimeout(loadCampaigns, 0);
-          startRefreshing();
-        }
-        if (!app.user) {
-          setCached(false);
-          app.campaigns = []; app.selectedId = null; app.view = null; app.viewFor = null; app.campaignsLoaded = false;
-          clearInterval(app.refreshTimer); clearInterval(app.mapTimer);
-          closeDetail();
-        }
-      });
-      renderAuthState();
-      renderCampaignList();
-      app.client.auth.getSession().then(({ data }) => {
-        const u = data?.session?.user || null;
-        if (u && !app.user) {
-          app.user = u;
-          renderAuthState(); refreshAccountTheme(); showCache(u.id); loadCampaigns(); startRefreshing();
-        }
-      }).catch(() => { /* the sign-in form stays up */ });
-    }
-    init();
+    });
   </script>
 </body>
 </html>

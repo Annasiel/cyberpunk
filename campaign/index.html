@@ -4,22 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cyberpunk RED // GM Portal</title>
-  <script>
-    // Firefox for Android: lets the stylesheet keep the bottom tab bar steady (same check as the character sheet).
-    if (/Android/i.test(navigator.userAgent) && /Firefox\//.test(navigator.userAgent)) {
-      document.documentElement.classList.add('ff-android');
-    }
-  </script>
-  <script>
-    // Theme before first paint: same saved choice as the character sheet, else the device setting.
-    (function () {
-      var t = null;
-      try { t = localStorage.getItem('cpred_theme_v1'); } catch (e) {}
-      if (t === 'dark' || (!t && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.classList.add('theme-dark');
-      }
-    })();
-  </script>
+  <script src="https://annasiel.github.io/cyberpunk/js/site.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
   <!-- shared combat data (canon ammo, calibers per weapon skill) -->
   <script src="https://annasiel.github.io/cyberpunk/js/combat.js"></script>
@@ -220,25 +205,12 @@
     // ---------------------------------------------------------------------
     // Setup: same Supabase project and login as the character sheet
     // ---------------------------------------------------------------------
-    const SUPABASE_URL = 'https://uqunjccerypqfycyctjr.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_-esM-BG26Eaj5R82s_C_XA_nQ-TfMEv';
     const DEFAULT_SHEET_URL = 'https://annasiel.github.io/cyberpunk/sheet/';
     const SHEET_URL_KEY = 'cpred_portal_sheet_url_v1';
     const SELECTED_KEY = 'cpred_portal_campaign_v1';
-    const THEME_KEY = 'cpred_theme_v1';
-    const THEME_META_KEY = 'cpred_theme';
 
     // ?c=<campaign id> (from the site's home page): select that campaign
-    (function takeCampaignFromLink() {
-      try {
-        const url = new URL(location.href);
-        const id = (url.searchParams.get('c') || '').trim();
-        if (!id) return;
-        if (/^[0-9a-f-]{36}$/i.test(id)) localStorage.setItem(SELECTED_KEY, id.toLowerCase());
-        url.searchParams.delete('c');
-        history.replaceState(null, '', url.pathname + url.search + url.hash);
-      } catch (_) { /* fine: the last campaign opens */ }
-    })();
+    openLinkedCampaign();
 
     const app = {
       client: null, user: null,
@@ -284,10 +256,6 @@
       let u = '';
       try { u = localStorage.getItem(SHEET_URL_KEY) || ''; } catch (_) { /* storage off */ }
       return u || DEFAULT_SHEET_URL;
-    }
-    function withParam(base, key, value) {
-      try { const url = new URL(base, location.href); url.searchParams.set(key, value); return url.toString(); }
-      catch (_) { return `${base}${base.includes('?') ? '&' : '?'}${key}=${encodeURIComponent(value)}`; }
     }
     function joinLinkFor(code) { return withParam(getSheetUrl(), 'join', code); }
     function gmViewFor(token) { return withParam(getSheetUrl(), 'gm', token); }
@@ -375,22 +343,14 @@
     // Look-only: until fresh cards arrive nothing can be opened, edited or saved (body.is-stale blocks
     // the page, and saves refuse to run), so a cached copy can never be written back over newer data.
     const CACHE_KEY = 'cp_portal_cache_v1';
-    function saveCache() {
-      if (!app.user || app.cached) return;
-      clearTimeout(saveCache.t);
-      saveCache.t = setTimeout(() => {
-        const entry = { user: app.user.id, at: Date.now(), campaigns: app.campaigns, counts: app.counts, selectedId: app.selectedId,
-          chars: app.charsFor === app.selectedId ? app.characters : null,
-          items: app.itemsFor === app.selectedId && !app.itemsError ? app.items : null };
-        const put = v => { try { localStorage.setItem(CACHE_KEY, JSON.stringify(v)); return true; } catch (_) { return false; } };
-        // pictures can be big: if the whole lot doesn't fit, keep everything but them
-        if (!put(entry)) put(JSON.parse(JSON.stringify(entry, (k, v) => (typeof v === 'string' && v.startsWith('data:image/') ? '' : v))));
-      }, 400);
-    }
+    const saveCache = () => keepCopy(() => ({
+      campaigns: app.campaigns, counts: app.counts, selectedId: app.selectedId,
+      chars: app.charsFor === app.selectedId ? app.characters : null,
+      items: app.itemsFor === app.selectedId && !app.itemsError ? app.items : null
+    }));
     function showCache(userId) {
-      let c = null;
-      try { c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (_) { c = null; }
-      if (!c || c.user !== userId || !Array.isArray(c.campaigns) || Date.now() - (Number(c.at) || 0) > 14 * 864e5) return false;
+      const c = keptCopy(userId);
+      if (!c) return;
       app.campaigns = c.campaigns; app.counts = c.counts || {};
       app.selectedId = c.campaigns.some(x => x.id === c.selectedId) ? c.selectedId : (c.campaigns[0]?.id || null);
       if (Array.isArray(c.chars) && app.selectedId === c.selectedId) { app.characters = c.chars; app.charsFor = app.selectedId; }
@@ -398,11 +358,6 @@
       setCached(true);
       renderCampaignList();
       renderDetail();
-      return true;
-    }
-    function setCached(on) {
-      app.cached = on;
-      document.body.classList.toggle('is-stale', on);
     }
 
     function renderCampaignList() {
@@ -452,7 +407,6 @@
     const uiConfirm = (title, message, ok) => openDialog({ title, message, ok });
     const uiPrompt = (title, label, value, ok) => openDialog({ title, field: { label, value }, ok });
 
-    function selectedCampaign() { return app.campaigns.find(c => c.id === app.selectedId) || null; }
 
     async function renameCampaign() {
       const c = selectedCampaign(); if (!c) return;
@@ -515,10 +469,6 @@
       renderCharacters();
     }
 
-    function initials(name) {
-      const parts = String(name || '?').trim().split(/\s+/).filter(Boolean);
-      return escapeHtml(((parts[0]?.[0] || '?') + (parts[1]?.[0] || '')).toUpperCase());
-    }
 
     function renderDetail() {
       const box = document.getElementById('campDetail');
@@ -633,7 +583,6 @@
     const DEFAULT_NET_URL = 'https://annasiel.github.io/cyberpunk/netarch/';
     // [key, label, short label for the phone bottom bar]
     const TABS = [['characters', 'Players', 'PCs'], ['npcs', 'NPCs', 'NPCs'], ['locations', 'Locations', 'Locs'], ['library', 'Library', 'Lib'], ['gigs', 'Gigs', 'Gigs'], ['hq', 'HQ', 'HQ'], ['map', 'Map', 'Map']];
-    const GIG_STATUS = [['open', 'Available'], ['active', 'In progress'], ['completed', 'Completed'], ['failed', 'Failed']];
     // same date style as the sheet's archives (e.g. "Dec 2026")
     const gigToday = () => new Date().toLocaleString('en-US', { month: 'short', year: 'numeric' });
     const STATS = ['INT', 'REF', 'DEX', 'TECH', 'COOL', 'WILL', 'LUCK', 'MOVE', 'BODY', 'EMP'];
@@ -644,8 +593,6 @@
       ['dismembered_arm', 'Dismembered Arm', 'Body'], ['dismembered_hand', 'Dismembered Hand', 'Body'], ['dismembered_leg', 'Dismembered Leg', 'Body'], ['foreign_object', 'Foreign Object', 'Body / Head'],
       ['lost_ear', 'Lost Ear', 'Head'], ['lost_eye', 'Lost Eye', 'Head'], ['spinal_injury', 'Spinal Injury', 'Body'], ['torn_muscle', 'Torn Muscle', 'Body'], ['whiplash', 'Whiplash', 'Head']];
     const injuryName = x => (CRIT_INJURIES.find(c => c[0] === (x && x.injuryId)) || [])[1] || String((x && x.name) || 'Injury');
-    const NPC_STATUS = [['active', 'Active'], ['down', 'Down'], ['dead', 'Dead'], ['missing', 'Missing']];
-    const ATTITUDES = [['hostile', 'Hostile'], ['unfriendly', 'Unfriendly'], ['neutral', 'Neutral'], ['friendly', 'Friendly'], ['ally', 'Ally']];
     Object.assign(app, {
       tab: (() => { try { const t = localStorage.getItem(TAB_KEY); return TABS.some(x => x[0] === t) ? t : 'characters'; } catch (_) { return 'characters'; } })(),
       items: [], itemsFor: null, itemsLoading: null, itemsError: '', playerContacts: [], contactsFor: null, contactsLoading: null, contactsError: '',
@@ -682,7 +629,6 @@
     const gigItems = () => app.items.filter(i => i.kind === 'gig');
     const hqItem = () => app.items.find(i => i.kind === 'hq') || null;
     const findItem = id => app.items.find(i => i.id === id) || builtinTpls.find(t => t.id === id) || null;
-    const labelOf = (list, key, fallback) => (list.find(x => x[0] === key) || [null, fallback])[1];
 
     async function loadItems(fromCache) {
       const c = selectedCampaign();
@@ -1399,15 +1345,6 @@
       const hp = Math.max(0, Math.min(max || Infinity, numOr(d.hp, max)));
       return { max, hp };
     }
-    // Role: one of the ten roles or Other (same list as sheet contacts; stored as "occupation"). NPCs made
-    // before the field existed get one from their Title text (stored as "role") until the GM picks one.
-    const NPC_OCCS = ['Rockerboy', 'Solo', 'Netrunner', 'Tech', 'Medtech', 'Media', 'Exec', 'Lawman', 'Fixer', 'Nomad', 'Other'];
-    function npcOccupation(d) {
-      if (NPC_OCCS.includes(d.occupation)) return d.occupation;
-      if (d.occupation === '') return '';
-      const role = String(d.role || '').toLowerCase();
-      return NPC_OCCS.find(o => o !== 'Other' && new RegExp(`\\b${o.toLowerCase()}s?\\b`).test(role)) || (role.trim() ? 'Other' : '');
-    }
     function renderNpcGrid() {
       const grid = document.getElementById('npcGrid');
       if (!grid) return;
@@ -1840,11 +1777,6 @@
     }
 
     // ---- Gig cards ----
-    function gigPayoutText(d) {
-      const p = d.payout || {};
-      const eb = numOr(p.eb, 0), ip = numOr(p.ip, 0);
-      return [eb ? `${eb.toLocaleString('en-US')} eb` : '', ip ? `${ip} IP` : ''].filter(Boolean).join(' · ');
-    }
     function renderGigGrid() {
       const grid = document.getElementById('gigGrid');
       if (!grid) return;
@@ -1857,7 +1789,7 @@
       grid.innerHTML = `<div class="gig-grid">${list.map(g => {
         const d = g.data; const id = escapeHtml(g.id);
         const status = d.status || 'open';
-        const pay = gigPayoutText(d);
+        const pay = gigPayoutText(d.payout);
         const loc = d.locationId ? locName(d.locationId) : '';
         const done = status === 'completed' || status === 'failed';
         return `<div class="gig-card gs-${escapeHtml(status)}" role="button" tabindex="0" onclick="openItem('${id}')" onkeydown="if (event.target === this && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); openItem('${id}'); }">
@@ -3102,41 +3034,13 @@
       refreshAccountTheme(); // picks up a theme change made on the sheet in another tab or site
     });
 
-    function init() {
-      syncThemeToggle(); syncMotionToggle();
-      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-        document.getElementById('authBox').hidden = false;
-        setAuthMsg('Couldn\'t load the database library. Check your connection and reload.');
-        return;
+    startPortal({
+      options: { global: { fetch: keepaliveFetch } },
+      signedOut() {
+        app.campaigns = []; app.characters = []; app.selectedId = null; app.charsFor = null;
+        app.items = []; app.itemsFor = null;
       }
-      app.client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { global: { fetch: keepaliveFetch } });
-      app.client.auth.onAuthStateChange((event, session) => {
-        const prev = app.user?.id || null;
-        app.user = session?.user || null;
-        renderAuthState();
-        if (app.user && prev !== app.user.id) {
-          setTimeout(refreshAccountTheme, 0); // not awaited inside the auth callback
-          if (!prev) showCache(app.user.id);
-          setTimeout(loadCampaigns, 0);
-          startRefreshing();
-        }
-        if (!app.user) {
-          app.campaigns = []; app.characters = []; app.selectedId = null; app.charsFor = null;
-          app.items = []; app.itemsFor = null; setCached(false);
-          clearInterval(app.refreshTimer); clearInterval(app.mapTimer);
-        }
-      });
-      renderAuthState();
-      // in case the first sign-in event was missed
-      app.client.auth.getSession().then(({ data }) => {
-        const u = data?.session?.user || null;
-        if (u && !app.user) {
-          app.user = u;
-          renderAuthState(); refreshAccountTheme(); showCache(u.id); loadCampaigns(); startRefreshing();
-        }
-      }).catch(() => { /* the sign-in form stays up */ });
-    }
-    init();
+    });
   </script>
 </body>
 </html>

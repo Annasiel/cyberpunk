@@ -4,16 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cyberpunk RED // Home</title>
-  <script>
-    // Theme before first paint: same saved choice as the sheet, NET builder and GM portal.
-    (function () {
-      var t = null;
-      try { t = localStorage.getItem('cpred_theme_v1'); } catch (e) {}
-      if (t === 'dark' || (!t && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.classList.add('theme-dark');
-      }
-    })();
-  </script>
+  <script src="https://annasiel.github.io/cyberpunk/js/site.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
   <!-- open the database connection while the page is still loading -->
   <link rel="preconnect" href="https://uqunjccerypqfycyctjr.supabase.co" crossorigin />
@@ -81,11 +72,8 @@
     // ---------------------------------------------------------------------
     const PATHS = { sheet: 'sheet/', netarch: 'netarch/', portal: 'campaign/', player: 'player/' };
 
-    const SUPABASE_URL = 'https://uqunjccerypqfycyctjr.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_-esM-BG26Eaj5R82s_C_XA_nQ-TfMEv';
-    const THEME_KEY = 'cpred_theme_v1';
-    const THEME_META_KEY = 'cpred_theme';
     const home = { client: null, user: null, loading: false };
+    useAccount(home);
 
     // links on the + New buttons
     // both start a blank character sheet (?new=1)
@@ -93,9 +81,6 @@
     document.getElementById('newArch').href = PATHS.netarch;
     document.getElementById('newCamp').href = PATHS.portal;
 
-    function esc(v) {
-      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    }
     function link(path, key, value) { return `${path}?${key}=${encodeURIComponent(value)}`; }
     function ago(iso) {
       const t = Date.parse(iso || '');
@@ -107,79 +92,14 @@
       if (s < 86400 * 45) return `${Math.round(s / 86400)} d ago`;
       return new Date(t).toLocaleDateString();
     }
-    function initials(name) {
-      const parts = String(name || '?').trim().split(/\s+/).filter(Boolean);
-      return esc(((parts[0]?.[0] || '?') + (parts[1]?.[0] || '')).toUpperCase());
-    }
     function notSetUp(err) {
       const m = String(err?.message || '');
       return err?.code === 'PGRST202' || err?.code === '42P01' || err?.code === 'PGRST205' || /does not exist|could not find/i.test(m);
     }
 
     // ---------------------------------------------------------------------
-    // Theme (device + account, same as the other tools)
-    // ---------------------------------------------------------------------
-    function syncThemeToggle() {
-      const dark = document.documentElement.classList.contains('theme-dark');
-      const btn = document.getElementById('themeToggle');
-      btn.querySelector('.nav-icon').textContent = dark ? '☀' : '☾';
-      btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
-      btn.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
-      btn.setAttribute('aria-label', btn.title);
-    }
-    function applyTheme(theme, persist) {
-      document.documentElement.classList.toggle('theme-dark', theme === 'dark');
-      if (persist) { try { localStorage.setItem(THEME_KEY, theme); } catch (_) { /* storage off */ } }
-      syncThemeToggle();
-    }
-    async function saveThemeToAccount(theme) {
-      if (!home.client || !home.user || home.user.user_metadata?.[THEME_META_KEY] === theme) return;
-      try {
-        const { data, error } = await home.client.auth.updateUser({ data: { [THEME_META_KEY]: theme } });
-        if (!error && data?.user) home.user = data.user;
-      } catch (_) { /* still applied on this device */ }
-    }
-    async function refreshAccountTheme() {
-      if (!home.client || !home.user) return;
-      let user = home.user;
-      try { const { data } = await home.client.auth.getUser(); if (data?.user) { user = data.user; home.user = user; } } catch (_) { /* use what we have */ }
-      const acct = user.user_metadata?.[THEME_META_KEY];
-      if (acct === 'dark' || acct === 'light') applyTheme(acct, true);
-      else { let local = null; try { local = localStorage.getItem(THEME_KEY); } catch (_) { /* storage off */ } if (local === 'dark' || local === 'light') saveThemeToAccount(local); }
-    }
-    function toggleTheme() {
-      const theme = document.documentElement.classList.contains('theme-dark') ? 'light' : 'dark';
-      applyTheme(theme, true);
-      saveThemeToAccount(theme);
-    }
-    window.addEventListener('storage', e => { if (e.key === THEME_KEY && (e.newValue === 'dark' || e.newValue === 'light')) applyTheme(e.newValue, false); });
-
-    // ---------------------------------------------------------------------
     // Sign in
     // ---------------------------------------------------------------------
-    function authMsg(text, ok) {
-      const el = document.getElementById('authMsg');
-      el.textContent = text || '';
-      el.className = `msg ${ok ? 'ok' : ''}`;
-    }
-    async function signIn() {
-      const email = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPassword').value;
-      if (!email || !password) { authMsg('Enter your email and password.'); return; }
-      authMsg('Signing in…', true);
-      const { error } = await home.client.auth.signInWithPassword({ email, password });
-      if (error) authMsg(error.message || 'Sign-in failed.');
-      else document.getElementById('authPassword').value = '';
-    }
-    async function signUp() {
-      const email = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPassword').value;
-      if (!email || !password) { authMsg('Enter an email and a password first.'); return; }
-      const { data, error } = await home.client.auth.signUp({ email, password });
-      if (error) authMsg(error.message || 'Could not create the account.');
-      else if (!data?.session) authMsg('Account created. Check your email to confirm it, then sign in.', true);
-      document.getElementById('authPassword').value = '';
-    }
     async function signOut() { await home.client.auth.signOut(); }
 
     function renderAuth() {
@@ -228,7 +148,7 @@
         .select('id, handle, updated_at, roles:sheet_data->identity->roles, portrait:sheet_data->>portrait')
         .eq('user_id', home.user.id)
         .order('updated_at', { ascending: false });
-      if (error) { body.innerHTML = `<p class="note bad">${esc(notSetUp(error) ? 'Cloud saving isn\'t set up on this database yet.' : error.message)}</p>`; return; }
+      if (error) { body.innerHTML = `<p class="note bad">${escapeHtml(notSetUp(error) ? 'Cloud saving isn\'t set up on this database yet.' : error.message)}</p>`; return; }
       const list = Array.isArray(data) ? data : [];
       home.sheets = list;
       document.getElementById('tileChars').textContent = String(list.length);
@@ -236,13 +156,13 @@
       body.innerHTML = `<ul class="list">${list.map(s => {
         const name = (s.handle || '').trim() || 'Unnamed';
         const roles = (Array.isArray(s.roles) ? s.roles : []).filter(r => r && r.role);
-        const pic = typeof s.portrait === 'string' && s.portrait.startsWith('data:image/') ? `<img src="${esc(s.portrait)}" alt="" loading="lazy" />` : `<i>${initials(name)}</i>`;
-        return `<li><a class="row" href="${esc(link(PATHS.sheet, 'open', s.id))}">
+        const pic = typeof s.portrait === 'string' && s.portrait.startsWith('data:image/') ? `<img src="${escapeHtml(s.portrait)}" alt="" loading="lazy" />` : `<i>${initials(name)}</i>`;
+        return `<li><a class="row" href="${escapeHtml(link(PATHS.sheet, 'open', s.id))}">
             <span class="thumb">${pic}</span>
             <span class="row-main">
-              <span class="row-title">${esc(name)}</span>
-              <span class="tags">${roles.length ? roles.map(r => `<span class="tag">${esc(r.role)}${Number(r.rank) ? ` ${Number(r.rank)}` : ''}</span>`).join('') : '<span class="tag">No role</span>'}</span>
-              <span class="row-meta">Saved ${esc(ago(s.updated_at))}</span>
+              <span class="row-title">${escapeHtml(name)}</span>
+              <span class="tags">${roles.length ? roles.map(r => `<span class="tag">${escapeHtml(r.role)}${Number(r.rank) ? ` ${Number(r.rank)}` : ''}</span>`).join('') : '<span class="tag">No role</span>'}</span>
+              <span class="row-meta">Saved ${escapeHtml(ago(s.updated_at))}</span>
             </span>
             <span class="row-go" aria-hidden="true">›</span>
           </a></li>`;
@@ -254,16 +174,16 @@
       const { data, error } = await home.client.from('net_architectures')
         .select('id, title, updated_at, share_token')
         .order('updated_at', { ascending: false });
-      if (error) { body.innerHTML = `<p class="note ${notSetUp(error) ? '' : 'bad'}">${esc(notSetUp(error) ? 'NET cloud saving isn\'t set up yet (net-arch-setup.sql).' : error.message)}</p>`; return; }
+      if (error) { body.innerHTML = `<p class="note ${notSetUp(error) ? '' : 'bad'}">${escapeHtml(notSetUp(error) ? 'NET cloud saving isn\'t set up yet (net-arch-setup.sql).' : error.message)}</p>`; return; }
       const list = (Array.isArray(data) ? data : []).filter(a => !a.user_id || a.user_id === home.user.id);
       document.getElementById('tileArchs').textContent = String(list.length);
       if (!list.length) { body.innerHTML = '<p class="note">No architectures yet.</p>'; return; }
       body.innerHTML = `<ul class="list">${list.map(a => `
-        <li><a class="row" href="${esc(link(PATHS.netarch, 'open', a.id))}">
+        <li><a class="row" href="${escapeHtml(link(PATHS.netarch, 'open', a.id))}">
           <span class="row-main">
-            <span class="row-title">${esc((a.title || '').trim() || 'Untitled architecture')}</span>
+            <span class="row-title">${escapeHtml((a.title || '').trim() || 'Untitled architecture')}</span>
             <span class="tags">${a.share_token ? '<span class="tag tag-green">Shared</span>' : '<span class="tag">Private</span>'}</span>
-            <span class="row-meta">Saved ${esc(ago(a.updated_at))}</span>
+            <span class="row-meta">Saved ${escapeHtml(ago(a.updated_at))}</span>
           </span>
           <span class="row-go" aria-hidden="true">›</span>
         </a></li>`).join('')}</ul>`;
@@ -329,13 +249,13 @@
       const runList = gm ? gm.list : [];
       if (gm && !gm.error) { document.getElementById('tileCamps').textContent = String(runList.length); }
       let html = '';
-      if (gm && gm.error) html += `<p class="note ${gm.bad ? 'bad' : ''}">${esc(gm.error)}</p>`;
+      if (gm && gm.error) html += `<p class="note ${gm.bad ? 'bad' : ''}">${escapeHtml(gm.error)}</p>`;
       else if (runList.length) {
         html += `<h3 class="sub-title">You run</h3><ul class="list">${runList.map(c => `
-            <li><a class="row" href="${esc(link(PATHS.portal, 'c', c.id))}">
+            <li><a class="row" href="${escapeHtml(link(PATHS.portal, 'c', c.id))}">
               <span class="row-main">
-                <span class="row-title">${esc(c.name)}</span>
-                <span class="tags"><span class="tag">${gm.counts[c.id] || 0} PC${(gm.counts[c.id] || 0) === 1 ? '' : 's'}</span><span class="tag">${esc(c.join_code)}</span></span>
+                <span class="row-title">${escapeHtml(c.name)}</span>
+                <span class="tags"><span class="tag">${gm.counts[c.id] || 0} PC${(gm.counts[c.id] || 0) === 1 ? '' : 's'}</span><span class="tag">${escapeHtml(c.join_code)}</span></span>
               </span>
               <span class="row-go" aria-hidden="true">›</span>
             </a></li>`).join('')}</ul>`;
@@ -343,10 +263,10 @@
       if (joined && joined.length) {
         const rows = joined.slice().sort((a, b) => String(a.campaign).localeCompare(String(b.campaign)));
         html += `<h3 class="sub-title">Your characters play in</h3><ul class="list">${rows.map(r => `
-          <li><a class="row" href="${esc(link(PATHS.player, 'c', r.id))}" title="Open in the Player Portal">
+          <li><a class="row" href="${escapeHtml(link(PATHS.player, 'c', r.id))}" title="Open in the Player Portal">
             <span class="row-main">
-              <span class="row-title">${esc(r.campaign)}</span>
-              ${r.who ? `<span class="row-meta">as ${esc(r.who)}</span>` : ''}
+              <span class="row-title">${escapeHtml(r.campaign)}</span>
+              ${r.who ? `<span class="row-meta">as ${escapeHtml(r.who)}</span>` : ''}
             </span>
             <span class="row-go" aria-hidden="true">›</span>
           </a></li>`).join('')}</ul>`;
@@ -375,10 +295,9 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden && home.user) { loadAll(); refreshAccountTheme(); } });
 
     (function init() {
-      syncThemeToggle();
       if (!window.supabase?.createClient) {
         document.getElementById('authBox').hidden = false;
-        authMsg('Couldn\'t load the database library. Check your connection and reload.');
+        setAuthMsg('Couldn\'t load the database library. Check your connection and reload.');
         return;
       }
       home.client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);

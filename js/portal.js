@@ -1,8 +1,117 @@
-// Shared by the GM Portal and the Player Portal: the theme (device + account), sign-in,
-// the status toast, word-start search, the HQ catalogue and the custom dropdowns.
+// Shared by the GM Portal and the Player Portal: starting up, the copy each browser keeps, reduced motion,
+// word-start search, NPC and gig words, and the HQ catalogue.
 // Classic script, loaded before each portal's own script: what it calls on the page (app, renderAuthState, ...)
 // is the portal's, looked up when it runs.
 'use strict';
+// ---------------------------------------------------------------------
+// Starting up
+// ---------------------------------------------------------------------
+// an id handed over in the link (?c=, ?npc=), which then leaves the address bar
+function takeLinkId(name) {
+  try {
+    const url = new URL(location.href), id = (url.searchParams.get(name) || '').trim().toLowerCase();
+    url.searchParams.delete(name);
+    history.replaceState(null, '', url.pathname + url.search + url.hash);
+    return /^[0-9a-f-]{36}$/.test(id) ? id : '';
+  } catch (_) { return ''; }
+}
+function openLinkedCampaign() {
+  const id = takeLinkId('c');
+  try { if (id) localStorage.setItem(SELECTED_KEY, id); } catch (_) { /* storage off: the last campaign opens */ }
+}
+const selectedCampaign = () => app.campaigns.find(c => c.id === app.selectedId) || null;
+
+// options: for the database client   signedOut(): forget what belonged to the account
+function startPortal({ options, signedOut }) {
+  useAccount(app);
+  if (!window.supabase?.createClient) {
+    document.getElementById('authBox').hidden = false;
+    setAuthMsg('Couldn\'t load the database library. Check your connection and reload.');
+    return;
+  }
+  const open = first => {   // someone signed in
+    setTimeout(refreshAccountTheme, 0);   // not awaited inside the auth callback
+    if (first) showCache(app.user.id);
+    setTimeout(loadCampaigns, 0);
+    startRefreshing();
+  };
+  app.client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, options);
+  app.client.auth.onAuthStateChange((event, session) => {
+    const before = app.user?.id || null;
+    app.user = session?.user || null;
+    renderAuthState();
+    if (app.user && app.user.id !== before) open(!before);
+    if (!app.user) {
+      setCached(false);
+      clearInterval(app.refreshTimer);
+      clearInterval(app.mapTimer);
+      signedOut();
+    }
+  });
+  renderAuthState();
+  // in case the first sign-in event was missed
+  app.client.auth.getSession().then(({ data }) => {
+    if (!data?.session?.user || app.user) return;
+    app.user = data.session.user;
+    renderAuthState();
+    open(true);
+  }).catch(() => { /* the sign-in form stays up */ });
+}
+
+// ---------------------------------------------------------------------
+// Instant start: this browser's copy of the last data it saw, shown while the real data loads.
+// Look-only until then: see setCached.
+// ---------------------------------------------------------------------
+function setCached(on) {
+  app.cached = on;
+  document.body.classList.toggle('is-stale', on);
+}
+let keepTimer = null;
+function keepCopy(contents) {   // contents(): what to keep, asked for once things settle
+  if (!app.user || app.cached) return;
+  clearTimeout(keepTimer);
+  keepTimer = setTimeout(() => {
+    if (!app.user) return;
+    const copy = { user: app.user.id, at: Date.now(), ...contents() };
+    const put = v => { try { localStorage.setItem(CACHE_KEY, v); return true; } catch (_) { return false; } };
+    // pictures can be big: if the whole lot doesn't fit, keep everything but them
+    if (!put(JSON.stringify(copy))) put(JSON.stringify(copy, (k, v) => (isPic(v) ? '' : v)));
+  }, 400);
+}
+// this account's copy, if it's under two weeks old
+function keptCopy(userId) {
+  let c = null;
+  try { c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (_) { /* none */ }
+  return c && c.user === userId && Array.isArray(c.campaigns) && Date.now() - (Number(c.at) || 0) <= 14 * 864e5 ? c : null;
+}
+
+// ---------------------------------------------------------------------
+// Small things both portals show
+// ---------------------------------------------------------------------
+const GIG_STATUS = [['open', 'Available'], ['active', 'In progress'], ['completed', 'Completed'], ['failed', 'Failed']];
+const NPC_STATUS = [['active', 'Active'], ['down', 'Down'], ['dead', 'Dead'], ['missing', 'Missing']];
+const ATTITUDES = [['hostile', 'Hostile'], ['unfriendly', 'Unfriendly'], ['neutral', 'Neutral'], ['friendly', 'Friendly'], ['ally', 'Ally']];
+const labelOf = (list, key, fallback) => (list.find(x => x[0] === key) || [null, fallback])[1];
+
+// Role: one of the ten roles or Other (same list as sheet contacts; stored as "occupation"). NPCs made
+// before the field existed get one from their Title text (stored as "role") until the GM picks one.
+const NPC_OCCS = ['Rockerboy', 'Solo', 'Netrunner', 'Tech', 'Medtech', 'Media', 'Exec', 'Lawman', 'Fixer', 'Nomad', 'Other'];
+function npcOccupation(npc) {
+  if (NPC_OCCS.includes(npc.occupation)) return npc.occupation;
+  if (npc.occupation === '') return '';
+  const title = String(npc.role || '').toLowerCase();
+  return NPC_OCCS.find(o => o !== 'Other' && new RegExp(`\\b${o.toLowerCase()}s?\\b`).test(title)) || (title.trim() ? 'Other' : '');
+}
+// "1,000 eb · 80 IP"
+function gigPayoutText(pay) {
+  const eb = numOr(pay?.eb, 0), ip = numOr(pay?.ip, 0);
+  return [eb ? `${eb.toLocaleString('en-US')} eb` : '', ip ? `${ip} IP` : ''].filter(Boolean).join(' · ');
+}
+function withParam(base, key, value) {
+  try { const url = new URL(base, location.href); url.searchParams.set(key, value); return url.toString(); }
+  catch (_) { return `${base}${base.includes('?') ? '&' : '?'}${key}=${encodeURIComponent(value)}`; }
+}
+
 const numOr = (v, d) => (v === '' || v == null || !isFinite(Number(v))) ? d : Number(v);
 
 const isPic = v => typeof v === 'string' && v.startsWith('data:image/');
@@ -12,61 +121,6 @@ function roleChips(roles) {
   if (!list.length) return '<span class="tag">No role</span>';
   return list.map(r => `<span class="tag">${escapeHtml(r.role)}${Number(r.rank) ? ` <b>${Number(r.rank)}</b>` : ''}</span>`).join('');
 }
-
-// ---------------------------------------------------------------------
-// Theme: shared with the sheet and the NET tool (device + account)
-// ---------------------------------------------------------------------
-function getSavedTheme() {
-  let t = null; try { t = localStorage.getItem(THEME_KEY); } catch (_) { /* storage off */ }
-  return (t === 'dark' || t === 'light') ? t : null;
-}
-function syncThemeToggle() {
-  const dark = document.documentElement.classList.contains('theme-dark');
-  const btn = document.getElementById('themeToggle');
-  if (!btn) return;
-  btn.firstElementChild.textContent = dark ? '☀' : '☾';
-  btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
-  btn.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
-  btn.setAttribute('aria-label', btn.title);
-}
-function applyTheme(theme, persist) {
-  document.documentElement.classList.toggle('theme-dark', theme === 'dark');
-  if (persist) { try { localStorage.setItem(THEME_KEY, theme); } catch (_) { /* storage off */ } }
-  syncThemeToggle();
-}
-async function saveThemeToAccount(theme) {
-  if (!app.client || !app.user) return;
-  if (app.user.user_metadata && app.user.user_metadata[THEME_META_KEY] === theme) return;
-  try {
-    const { data, error } = await app.client.auth.updateUser({ data: { [THEME_META_KEY]: theme } });
-    if (!error && data?.user) app.user = data.user;
-  } catch (_) { /* theme still applies on this device */ }
-}
-function syncThemeWithAccount(user) {
-  const acct = user?.user_metadata?.[THEME_META_KEY];
-  if (acct === 'dark' || acct === 'light') applyTheme(acct, true);
-  else { const local = getSavedTheme(); if (local) saveThemeToAccount(local); }
-}
-// The saved session can hold an old copy of the account's settings (e.g. the theme was changed on
-// the sheet since). Ask the server for the current ones and apply the account's theme.
-async function refreshAccountTheme() {
-  if (!app.client || !app.user) return;
-  try {
-    const { data, error } = await app.client.auth.getUser();
-    if (error || !data?.user) { syncThemeWithAccount(app.user); return; }
-    app.user = data.user;
-    syncThemeWithAccount(data.user);
-  } catch (_) {
-    syncThemeWithAccount(app.user);
-  }
-}
-
-function toggleTheme() {
-  const theme = document.documentElement.classList.contains('theme-dark') ? 'light' : 'dark';
-  applyTheme(theme, true);
-  saveThemeToAccount(theme);
-}
-window.addEventListener('storage', e => { if (e.key === THEME_KEY && (e.newValue === 'dark' || e.newValue === 'light')) applyTheme(e.newValue, false); });
 
 // ---------------------------------------------------------------------
 // Reduce motion: this device's own choice (the dice on the ROLLS tickets land without rolling); the device's
@@ -91,44 +145,6 @@ function toggleMotion() {
 window.addEventListener('storage', e => { if (e.key === 'cpred_motion_v1') syncMotionToggle(); });
 document.addEventListener('DOMContentLoaded', syncMotionToggle);
 
-// ---------------------------------------------------------------------
-// Sign in
-// ---------------------------------------------------------------------
-function setAuthMsg(text, ok) {
-  const el = document.getElementById('authMsg');
-  el.textContent = text || '';
-  el.classList.toggle('ok', Boolean(text && ok));
-}
-async function signIn() {
-  const email = document.getElementById('authEmail').value.trim();
-  const password = document.getElementById('authPassword').value;
-  if (!email || !password) { setAuthMsg('Enter your email and password.'); return; }
-  setAuthMsg('Signing in…', true);
-  const { error } = await app.client.auth.signInWithPassword({ email, password });
-  if (error) setAuthMsg(error.message || 'Sign-in failed.');
-  else document.getElementById('authPassword').value = '';
-}
-async function signUp() {
-  const email = document.getElementById('authEmail').value.trim();
-  const password = document.getElementById('authPassword').value;
-  if (!email || !password) { setAuthMsg('Enter an email and a password first.'); return; }
-  const { data, error } = await app.client.auth.signUp({ email, password });
-  if (error) setAuthMsg(error.message || 'Could not create the account.');
-  else if (!data?.session) setAuthMsg('Account created. Check your email to confirm it, then sign in.', true);
-  document.getElementById('authPassword').value = '';
-}
-
-// messages go to the status box in the bottom right, like the character sheet
-let toastTimer = null;
-function showToast(msg, long) {
-  const el = document.getElementById('statusToast');
-  const msgEl = document.getElementById('statusToastMsg');
-  if (!el || !msgEl) return;
-  msgEl.textContent = msg;
-  el.classList.remove('hidden');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.add('hidden'), long ? 5000 : 2600);
-}
 function flash(text, ok) { showToast(text, !ok); }
 
 // Search: every typed word has to match the start of a word ("tech" finds Tech, not Medtech;
