@@ -16,7 +16,7 @@
 .camp-item span { flex-shrink: 0; color: var(--muted); font-size: var(--t-label); font-weight: 900; }
 
 /* GM: a new campaign, and how players join one */
-.camp-new { display: flex; gap: 6px; margin: 0; padding: var(--s2); border-bottom: 1px solid var(--divider); }
+.camp-new { display: flex; align-items: center; gap: 6px; margin: 0; padding: var(--s2); border-bottom: 1px solid var(--divider); }
 .camp-new .input { flex: 1; min-width: 0; }
 .join-grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s3); align-items: start; }
 @media (max-width: 767px) { .join-grid { grid-template-columns: minmax(0, 1fr); } }

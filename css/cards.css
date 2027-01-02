@@ -99,7 +99,7 @@ a.char-card:hover, a.char-card:focus-visible, .char-card[role="button"]:hover, .
 
 .hq-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: start; }
 .hq-about { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.hq-ip { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.hq-ip { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
 @media (max-width: 639.98px) {
   .hq-top { grid-template-columns: minmax(0, 1fr); }
   .hq-ip { justify-content: flex-start; }

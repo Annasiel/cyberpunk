@@ -89,7 +89,7 @@
 /* a button on its own keeps its width (.btn-wide still fills the row) */
 .modal .subpanel-body > .btn { align-self: flex-start; }
 
-.panel-body .sub-title {
+.sub-title {
   margin: var(--s3) var(--s3) var(--s1);
   padding-left: var(--s2);
   border-left: 4px solid var(--red);
@@ -98,5 +98,5 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-.panel-body .sub-title.is-flush { margin-inline: 0; }
-.panel-body .wpn-sub .sub-title { margin: 0; }   /* inside a weapon card */
+.sub-title.is-flush { margin-inline: 0; }
+.wpn-sub .sub-title { margin: 0; }   /* inside a weapon card */

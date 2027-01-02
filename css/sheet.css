@@ -192,7 +192,7 @@
 /* a new entry or gig, before it joins a month */
 .ledger-new { display: grid; grid-template-columns: minmax(0, 1fr) 110px 180px auto; gap: var(--s2); align-items: end; }
 .ledger-new.is-gig { grid-template-columns: minmax(0, 1fr) 110px 110px 180px auto; }
-.ledger-new .btn { min-height: var(--control); }
+.ledger-new .btn { margin-block: calc((var(--control) - var(--button)) / 2); }   /* centred on the fields */
 .month .subpanel-meta { text-transform: none; }
 .month-grip { align-self: stretch; display: flex; align-items: center; color: #c8c8c8; cursor: grab; touch-action: none; user-select: none; }
 .month-grip:hover, .month-grip:focus-visible { color: #ff6a6f; outline: none; }

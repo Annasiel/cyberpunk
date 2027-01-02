@@ -27,7 +27,7 @@
 .line > .btn { flex-shrink: 0; white-space: nowrap; }
 
 .field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.btn-row { display: flex; gap: 6px; }
+.btn-row { display: flex; align-items: center; gap: 6px; }
 .btn-row > .btn-wide { flex: 1; width: auto; min-width: 0; }
 .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .btn-grid.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }

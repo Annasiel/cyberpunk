@@ -5,7 +5,7 @@
 /* ---------- net control ---------- */
 .control-grid { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr) minmax(0, 1.35fr); gap: var(--s3); }
 .scan-fields { display: flex; flex-direction: row; flex-wrap: wrap; gap: var(--s2) var(--s4); }
-.field-action { display: flex; gap: var(--s2); }
+.field-action { display: flex; align-items: center; gap: var(--s2); }
 .field-action .input { width: 6em; }
 .field-action .btn { width: 6.5rem; }
 

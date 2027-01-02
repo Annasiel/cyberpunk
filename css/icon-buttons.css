@@ -1,5 +1,17 @@
 /* The small square × and icon buttons. */
 
+/* the × itself is drawn, not typed: fonts put the character at different heights */
+.card-x, .btn-remove-x { font-size: 0; }
+:is(.card-x, .btn-remove-x)::before {
+  content: "";
+  flex: none;
+  width: 11px;
+  height: 11px;
+  background: currentColor;
+  clip-path: polygon(13% 0, 50% 37%, 87% 0, 100% 13%, 63% 50%, 100% 87%, 87% 100%, 50% 63%, 13% 100%, 0 87%, 37% 50%, 0 13%);
+}
+.card-ico::before { content: none; }
+
 /* ---------- the square × on a card or picture ---------- */
 .card-x {
   position: relative;
@@ -14,7 +26,6 @@
   border-radius: 2px;
   background: var(--red);
   color: #fff;
-  font: 700 var(--t-title) / 1 "Courier New", Courier, monospace;
   cursor: pointer;
 }
 .card-x::after { content: ""; position: absolute; inset: -2px; }   /* easier to tap than it looks */
@@ -27,6 +38,7 @@
 .card-ico.is-on { background: var(--red); }
 .card-ico.is-on:hover { background: #000; }
 .card-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+.card-x svg.is-solid { fill: currentColor; stroke: none; }
 
 /* ---------- the plain × that removes a row from a list ---------- */
 .btn-remove-x {
@@ -40,7 +52,6 @@
   border: 0;
   background: transparent;
   color: var(--muted);
-  font: 900 18px / 1 "Courier New", Courier, monospace;
   cursor: pointer;
 }
 .btn-remove-x:is(:hover, :focus-visible) { color: var(--red-text); }
