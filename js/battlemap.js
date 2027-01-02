@@ -1618,7 +1618,7 @@ function mapWeaponHtml(w, act, none) {
       <div class="bm-weapon-stats">${stat('ATK', atk)}${stat(w.auto && w.mult ? `DMG ×${w.mult}` : 'DMG', w.dmg)}${stat('ROF', w.rof)}${w.melee ? stat('REACH', `${w.reach || 2} M`) : thrown ? stat('CARRIED', w.left != null ? String(w.left) : w.mag) : noMag ? '' : stat('MAG', w.mag)}</div>
       ${act && mapDroppedHere(act) ? `<div class="line"><span class="line-name is-red">${mapDroppedHere(act).stuck ? `STUCK IN ${escapeHtml(String(mapDroppedHere(act).stuck).toUpperCase())}` : 'ON THE FLOOR'}</span>
         <button type="button" class="btn btn-grey" onclick="mapCondition('${tid}', 'clear', 'dropped')" ${off}>${mapDroppedHere(act).stuck ? 'PULL OUT' : 'PICK UP'}</button></div>` : ''}
-      ${!broken ? '' : broken.jam ? `<div class="line"><span class="line-name is-red">JAMMED${w.jamChance ? ` · ${100 - w.jamChance}% TO FIRE` : ''}</span>
+      ${!broken ? '' : broken.jam ? `<div class="line"><span class="line-name is-red">JAMMED${w.jamClear ? ` · ${w.jamClear}% CHANCE TO CLEAR JAM` : ''}</span>
         <button type="button" class="btn btn-grey" onclick="mapCondition('${tid}', 'clear', 'jam:${act.index}')" ${off}>CLEAR JAM</button></div>` : '<div class="line-name is-red">DESTROYED</div>'}
       ${act && w.ammo === true && act.choices ? mapAmmoSelectHtml(act, aiming || waiting) : ''}
       ${act && w.melee === 'martial' && Array.isArray(w.moves) && w.moves.length ? mapMoveSelectHtml(w, act, aiming || waiting) : ''}
@@ -1628,7 +1628,7 @@ function mapWeaponHtml(w, act, none) {
         <div class="wpn-tabs">${aimTab('head', 'HEAD', 'Aimed Shot at the head: −8, damage through the armour doubled')}${aimTab('leg', 'LEG', 'Aimed Shot at a leg: −8, damage through the armour breaks it')}${aimTab('item', 'ITEM', 'Aimed Shot at what they hold: −8, damage through the armour makes them drop it')}</div>
       </div>
       <div class="btn-row" role="group" aria-label="${w.melee ? 'Attack' : 'Fire'}">
-        <button type="button" class="btn btn-red btn-wide" onclick="mapWeaponFire('${tid}', ${act.index})" aria-pressed="${aiming}" ${off || (waiting || (broken && !(broken.jam && w.jamChance)) ? 'disabled' : '')}>${aiming ? 'CANCEL' : waiting ? 'WAITING' : fireLabel}</button>
+        <button type="button" class="btn btn-red btn-wide" onclick="mapWeaponFire('${tid}', ${act.index})" aria-pressed="${aiming}" ${off || (waiting || (broken && !(broken.jam && w.jamClear)) ? 'disabled' : '')}>${aiming ? 'CANCEL' : waiting ? 'WAITING' : fireLabel}</button>
         ${w.melee || noMag || (w.volatile && rollHost?.gm) ? '' : `<button type="button" class="btn btn-grey" onclick="mapWeaponAmmo('${tid}', ${act.index}, 'reload')" ${off || (aiming ? 'disabled' : '')}>RELOAD</button>`}
       </div>` : ''}
     </div>`;
