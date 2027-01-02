@@ -599,7 +599,7 @@
     Object.assign(app, {
       tab: (() => { try { const t = localStorage.getItem(TAB_KEY); return TABS.some(x => x[0] === t) ? t : 'characters'; } catch (_) { return 'characters'; } })(),
       items: [], itemsFor: null, itemsLoading: null, itemsError: '', playerContacts: [], contactsFor: null, contactsLoading: null, contactsError: '',
-      search: { npcs: '', templates: '', locations: '', gigs: '', library: '' }, tplTier: 'all', placed: new Set(), libGroup: 'all', libSort: { by: 'type', down: false }, libSource: 'all', libTrait: '', libPicked: null, libEditing: false, libModes: {}, coreWeapons: null, offers: undefined,
+      search: { npcs: '', templates: '', locations: '', gigs: '', library: '' }, tplTier: 'all', placed: new Set(), libGroup: 'all', libSort: { by: 'type', down: false }, libSource: 'all', libTrait: '', libPicked: null, libFirst: null, libEditing: false, libModes: {}, coreWeapons: null, offers: undefined,
       editingId: null, saveTimers: {}, saving: {}, savePending: {}, saveFailed: {}, saveWaiters: {}, liveChannel: null, liveFor: null,
       mySheets: null, myArchs: null
     });
@@ -1625,15 +1625,18 @@
     // the Library by type: [[label, weapons]], for the lists that pick from it
     const libByType = list => [...W.LIBRARY_GROUPS, ['other', 'Other']]
       .map(([key, label]) => [label, list.filter(x => W.groupOf(x.w) === key).sort((a, b) => byType(a, b) || byName(a, b))]).filter(([, found]) => found.length);
-    function libTableHtml(list) {
+    function libSorted(list) {
       const { by, down } = app.libSort;
       const order = LIB_COLS.find(c => c[0] === by)[2];
-      const sorted = [...list].sort((a, b) => (down ? -1 : 1) * order(a, b) || byName(a, b));
+      return [...list].sort((a, b) => (down ? -1 : 1) * order(a, b) || byName(a, b));
+    }
+    function libTableHtml(list) {
+      const { by, down } = app.libSort;
       const head = ([col, label, sorts]) => `<th scope="col" data-col="${col}"${by === col ? ` aria-sort="${down ? 'descending' : 'ascending'}"` : ''}>${sorts ? `<button type="button" onclick="libSortBy('${col}')">${label}</button>` : label}</th>`;
-      const row = x => `<tr data-lib="${escapeHtml(x.id)}" class="${x.id === app.libPicked ? 'is-on' : ''}" onclick="libPick('${escapeHtml(x.id)}')">
-          <th scope="row"><button type="button" aria-pressed="${x.id === app.libPicked}">${escapeHtml(libName(x))}</button></th>
+      const row = x => `<tr data-lib="${escapeHtml(x.id)}" onclick="libPick('${escapeHtml(x.id)}')">
+          <th scope="row"><button type="button">${escapeHtml(libName(x))}</button></th>
           ${LIB_COLS.slice(1).map(([col, , , cell]) => `<td data-col="${col}">${cell(x.w)}</td>`).join('')}</tr>`;
-      return `<table class="table lib-table"><thead><tr>${LIB_COLS.map(head).join('')}</tr></thead><tbody>${sorted.map(row).join('')}</tbody></table>`;
+      return `<table class="table lib-table"><thead><tr>${LIB_COLS.map(head).join('')}</tr></thead><tbody>${list.map(row).join('')}</tbody></table>`;
     }
     function renderLibrary() {
       const grid = document.getElementById('libGrid'), tabs = document.getElementById('libTabs');
@@ -1655,16 +1658,24 @@
       if (!groups.some(g => g[0] === app.libGroup)) app.libGroup = 'all';
       const inGroup = k => k === 'all' ? found : found.filter(x => W.groupOf(x.w) === k);
       tabs.innerHTML = groups.map(([k, label]) => `<button type="button" role="tab" aria-selected="${k === app.libGroup}" onclick="app.libGroup = '${k}'; renderLibrary()" class="btn ${k === app.libGroup ? 'btn-red' : 'btn-grey'}">${escapeHtml(label)} ${inGroup(k).length}</button>`).join('');
-      const list = inGroup(app.libGroup);
+      const list = libSorted(inGroup(app.libGroup));
+      app.libFirst = list[0]?.id || null;
       const state = app.coreError ? `<p class="msg">${escapeHtml(app.coreError)}</p>` : app.coreWeapons ? itemsStateHtml(all.length, list.length, 'No weapons yet.') : '<p class="note">Loading…</p>';
       grid.innerHTML = state || libTableHtml(list);
       renderLibSide();
     }
-    // ----- the side panel: the picked weapon's card and its buttons, or the editor -----
+    // ----- the side panel: the picked weapon's card (the first in the list until one is picked) and its buttons, or the editor -----
+    // It's always there beside the table. On narrow screens it covers the page, so it's only shown (is-open) for a picked weapon.
     function renderLibSide() {
       const side = document.getElementById('libSide'); if (!side) return;
+      const x = libFind(app.libPicked) || libFind(app.libFirst);
+      side.classList.toggle('is-open', Boolean(app.libEditing || libFind(app.libPicked)));
+      document.querySelectorAll('#libGrid [data-lib]').forEach(row => {
+        const on = Boolean(x) && row.dataset.lib === x.id;
+        row.classList.toggle('is-on', on);
+        row.querySelector('button').setAttribute('aria-pressed', on);
+      });
       if (app.libEditing) { if (weaponForm.el.parentNode !== side) side.replaceChildren(weaponForm.el); return; }
-      const x = app.libPicked && libFind(app.libPicked);
       if (!x) { side.replaceChildren(); return; }
       const id = escapeHtml(x.id), n = libHolders(x.id).length, mode = app.libModes[x.id];
       const w = Number.isInteger(mode) ? Object.assign({}, x.w, { mode }) : x.w;
@@ -1692,11 +1703,17 @@
       if (app.libEditing) weaponForm.close();
       return true;
     }
+    // Escape leaves the editor, or closes the panel where it covers the page
+    function libEscape() {
+      if (app.libEditing) { libPick(app.libPicked); return true; }
+      if (!document.querySelector('#libSide .card-x')?.offsetParent) return false;
+      libPick(null);
+      return true;
+    }
     async function libPick(id) {
       if (!await libLeaveEditor()) return;
       app.libPicked = id;
-      renderLibrary();
-      if (id) document.querySelector('#libSide .card-x')?.focus({ preventScroll: true });
+      renderLibSide();
     }
     // Edit Weapon (the sheet's editor, in the side panel): a campaign weapon in place, a core one as the campaign's own copy, or a new one
     let weaponForm = null;
@@ -3041,7 +3058,7 @@
         if (e.key === 'Escape' && !document.getElementById('contactPicker').classList.contains('hidden')) { closeContactPicker(); return; }
         if (e.key === 'Escape' && app.editingId) { closeItem(); return; }
         if (e.key === 'Escape' && app.giveId) { closeGive(); return; }
-        if (e.key === 'Escape' && app.tab === 'library' && (app.libPicked || app.libEditing) && document.getElementById('settingsModal').classList.contains('hidden')) { libPick(null); return; }
+        if (e.key === 'Escape' && app.tab === 'library' && document.getElementById('settingsModal').classList.contains('hidden') && libEscape()) return;
         if (e.key === 'Escape') closeSettings();
         return;
       }

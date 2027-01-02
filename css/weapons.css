@@ -65,16 +65,19 @@
 .lib-side { position: sticky; top: var(--s3); min-width: 0; }
 .lib-side:empty { display: none; }
 .lib-side .hidden { display: none; }
+@media (min-width: 1024px) { .lib-side .card-x { display: none; } }   /* always there beside the table: nothing to close */
 .lib-side :is(.wpn-card, .modal-box) { max-width: none; max-height: calc(100dvh - 24px); box-shadow: none; }
 .lib-side .wpn-card { display: flex; flex-direction: column; }
 .lib-side .wpn-body { min-height: 0; overflow-y: auto; }
 .lib-side .field-grid.cols-4 { --cols: 2; }
 .lib-side .modal-foot { position: sticky; bottom: 0; background: var(--panel); }   /* its buttons stay on the screen */
-/* narrow screens: it covers the page, like a pop-up */
+/* narrow screens: it covers the page, like a pop-up, once a weapon is picked */
 @media (max-width: 1023px) {
   .lib-layout:has(.lib-side:not(:empty)) { grid-template-columns: minmax(0, 1fr); }
+  .lib-side:not(.is-open) { display: none; }
+  .lib-list:has(+ .lib-side:not(.is-open)) tr.is-on, .lib-list:has(+ .lib-side:not(.is-open)) tr.is-on th { background: none; box-shadow: none; }   /* nothing picked yet */
   .lib-side { position: fixed; inset: 0; z-index: 80; background: var(--panel); }
   .lib-side :is(.wpn-card, .modal-box) { height: 100%; max-height: none; border: 0; }
   .lib-side .wpn-body { flex: 1; }
-  body:has(.lib-side:not(:empty)) { overflow: hidden; }
+  body:has(.lib-side.is-open) { overflow: hidden; }
 }
