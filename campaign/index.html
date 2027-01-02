@@ -1548,6 +1548,11 @@
     // A campaign weapon is a card of kind 'weapon'. NPCs carry them as links ({ lib, magCurr, ... }): the weapon follows the
     // Library, each NPC keeps its own magazine. The core weapons come from the server (core_weapons) and aren't stored.
     const W = window.CPWeapons;
+    // who a biometric key can be tied to
+    W.setKeyHolders(() => [
+      ['Characters', app.characters.map(c => [`pc:${c.sheetId}`, c.handle || 'Character'])],
+      ['NPCs', npcItems().map(n => [`npc:${n.id}`, String(n.data.name || '').trim() || 'Unnamed NPC'])]
+    ].filter(([, list]) => list.length));
     const libItems = () => app.items.filter(i => i.kind === 'weapon').sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0));
     const libAll = () => libItems().map(i => ({ id: i.id, core: false, w: i.data }))
       .concat((app.coreWeapons || []).map(w => ({ id: w.id, core: true, w })));

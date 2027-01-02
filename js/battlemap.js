@@ -59,7 +59,7 @@ function shotDamageHtml(a) {
     : a.useShield && !through
     ? shield
     : a.hpBefore != null
-    ? `${a.loc === 'head' ? 'HEAD ' : ''}SP ${a.spBefore}${halvesSp(a) ? ` (½ = ${Math.ceil(a.spBefore / 2)})` : ''} → ${a.spAfter} · HP ${a.hpBefore} → ${a.hpAfter}${a.loc === 'head' ? ' (×2)' : ''}`
+    ? `${a.loc === 'head' ? 'HEAD ' : ''}SP ${a.spBefore}${a.spIgnored ? ' IGNORED' : `${halvesSp(a) ? ` (½ = ${Math.ceil(a.spBefore / 2)})` : ''} → ${a.spAfter}`} · HP ${a.hpBefore} → ${a.hpAfter}${a.loc === 'head' ? ' (×2)' : ''}`
     : `${a.through} to HP`;
   // a Critical Injury: from the dice, or the one a Martial Arts strike move adds
   return `<div class="roll-note">DMG ${roll}${a.crit ? ` · <b class="is-red">CRIT${a.critName ? ` ${escapeHtml(a.critName.toUpperCase())}` : ''} +5</b>` : (a.move || a.aim === 'leg') && a.critName ? ` · <b class="is-red">${escapeHtml(a.critName.toUpperCase())} +5</b>` : ''}</div>

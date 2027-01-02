@@ -1,7 +1,8 @@
 // Weapons shared by the character sheet and the GM Portal's Library: firing modes, the read-only weapon card and the
 // Edit Weapon popup. Weapons are stored in the sheet's shape:
 //   { name, skillId, type, quality, rangeTable, exotic, halfSp, noCrit, noAblate, nonLethal, noAimed, battery (RELOAD is free),
-//     fires ('Caliber|Type': the only ammo it takes), burns ('strong' | 'deadly': the fire its ammo starts), dmg, rof, mod, magMax, magCurr, attachments: [{ id, choice }],
+//     fires ('Caliber|Type': the only ammo it takes), burns ('strong' | 'deadly': the fire its ammo starts), ignoreSp (armor under this SP doesn't count),
+//     key (who its biometric key is tied to: for anyone else, ignoreSp doesn't work), dmg, rof, mod, magMax, magCurr, attachments: [{ id, choice }],
 //     modeName, modes: [{ name, skillId, dmg, rof, rounds, mult, autoType, own, magMax }], mode, desc }
 // Library weapons also keep a caliber (what an NPC loads) and combat (what the server fires an NPC's copy with).
 // Needs combat.js (CPCombat), catalog.js (WEAPON_SKILL_IDS), formmodal.js and the page's escapeHtml / showToast.
@@ -89,12 +90,27 @@
   // ---------- Special traits ----------
   // One entry per trait, in the order the lists show them. Each is a property of the weapon (weapon_traits on the server
   // passes it on). tag(w): what the card shows. selects(w): the dropdowns on its row in the editor, when it has options:
-  // { label, options, value, to(picked) -> the value to keep }. A new trait needs an entry here, its name in weapon_traits
+  // { label, options ([value, text], or [group, [options]]), value, to(picked) -> the value to keep }; start: its value when added.
+  // A new trait needs an entry here, its name in weapon_traits
   // and its rule where it applies.
   const TRAIT_GROUPS = ['Weapon', 'Ammo', 'Damage', 'Armor'];
   const BURNS = [['strong', 'Strongly On Fire'], ['deadly', 'Deadly On Fire']];   // the ammo's own fire is mild
+  // A biometric key is tied to one holder: 'pc:<sheet>' or 'npc:<id>', or 'holder' until somebody has the weapon (the server
+  // ties it then). Each page says who it can name: setKeyHolders(() => [[group, [[key, name]]]]).
+  let keyHolders = () => [];
+  const setKeyHolders = fn => { keyHolders = fn; };
+  const ANY_HOLDER = 'holder';
+  function keyText(key) {
+    const known = keyHolders().flatMap(([, list]) => list);
+    if (key === ANY_HOLDER || !known.length) return 'Biometric key';
+    return `Key: ${known.find(([k]) => k === key)?.[1] || 'someone else'}`;
+  }
   const TRAITS = [
     { key: 'exotic', group: 'Weapon', label: 'Exotic', tag: () => 'Exotic' },
+    { key: 'key', group: 'Weapon', label: 'Biometric key', tag: w => keyText(w.key), start: ANY_HOLDER, selects: w => {
+      const holders = keyHolders(), named = [[null, [[ANY_HOLDER, '']]], ...holders].some(([, list]) => list.some(([k]) => k === w.key));
+      return [{ label: 'Key holder', value: w.key, options: [[ANY_HOLDER, 'Whoever gets it first'], ...(named ? [] : [[w.key, 'Someone else']]), ...holders], to: v => v }];
+    } },
     { key: 'noAimed', group: 'Weapon', label: 'No Aimed Shots', tag: () => 'No Aimed Shots' },
     { key: 'battery', group: 'Ammo', label: 'Battery', tag: () => 'Battery' },
     { key: 'fires', group: 'Ammo', label: 'Fires only', tag: C.firesOnlyText, selects: w => {
@@ -109,6 +125,8 @@
     { key: 'burns', group: 'Damage', label: 'Fire', tag: w => BURNS.find(([key]) => key === w.burns)?.[1],
       selects: w => [{ label: 'Fire', value: w.burns, options: [['', '\u2014 Select fire \u2014'], ...BURNS], to: v => v }] },
     { key: 'halfSp', group: 'Armor', label: 'Half SP' },
+    { key: 'ignoreSp', group: 'Armor', label: 'Ignores low SP', tag: w => `Ignores SP under ${w.ignoreSp}`,
+      selects: w => [{ label: 'SP', value: w.ignoreSp, options: [['', '\u2014 Select SP \u2014'], ...[7, 11, 15].map(n => [n, `Under SP ${n}`])], to: v => v && Number(v) }] },
     { key: 'noAblate', group: 'Armor', label: 'No armor ablation', tag: () => 'No ablation' }
   ];
   const traitOf = key => TRAITS.find(x => x.key === key);
@@ -354,7 +372,7 @@
       addTrait(key) {
         const w = this.w; if (!w) return;
         if (key === 'halfSp' && halfSpByDefault(activeMode(w).skillId)) delete w.halfSp;   // back to what its skill gives it
-        else w[key] = traitOf(key).selects ? '' : true;
+        else w[key] = traitOf(key).selects ? traitOf(key).start || '' : true;
         this.fits(w);   // an Exotic takes fewer attachments
         this.draw();
       },
@@ -369,8 +387,9 @@
       // a bar that opens to its rows, then the list of the ones it doesn't have
       traitsHtml(opt) {
         const w = this.w, has = TRAITS.filter(x => hasTrait(w, x.key)), more = TRAITS.filter(x => !has.includes(x));
+        const option = ([v, text], cur) => Array.isArray(text) ? `<optgroup label="${escapeHtml(v)}">${text.map(o => option(o, cur)).join('')}</optgroup>` : opt(v, text, cur);
         const selects = x => !x.selects ? '' : x.selects(w).map((s, n) =>
-          `<select onchange="weaponEditor.setTrait('${x.key}', ${n}, this.value)" class="input" aria-label="${s.label}">${s.options.map(([v, text]) => opt(v, text, s.value)).join('')}</select>`).join('');
+          `<select onchange="weaponEditor.setTrait('${x.key}', ${n}, this.value)" class="input" aria-label="${s.label}">${s.options.map(o => option(o, s.value)).join('')}</select>`).join('');
         const rows = has.map(x => `<div class="line">
               <span class="line-name">${x.label}</span>
               ${selects(x)}
@@ -468,6 +487,6 @@
   }
 
   window.CPWeapons = Object.freeze({ MODE_PRESETS, weaponModes, activeMode, magOf, roundsPerShot, modeLabel, hasMultiplier, multiplierOf,
-    modeAutoType, MELEE_KINDS, meleeKind, halfSpByDefault, weaponHalfSp, SKILL_NAMES, LIBRARY_SKILLS, CALIBER_BY_TYPE, LIBRARY_GROUPS, groupOf, hasTrait, traitFilters, searchText, averageDamage, traitTags,
+    modeAutoType, MELEE_KINDS, meleeKind, halfSpByDefault, weaponHalfSp, SKILL_NAMES, LIBRARY_SKILLS, CALIBER_BY_TYPE, LIBRARY_GROUPS, groupOf, hasTrait, traitFilters, searchText, averageDamage, traitTags, setKeyHolders,
     combatOf, cardHtml, makeEditor });
 })();

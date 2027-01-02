@@ -9601,6 +9601,9 @@
 
 
     // ---------- Edit Weapon (weapons.js: the same popup as the GM Portal's Library), working on a copy of the weapon ----------
+    // a biometric key: this character's, or someone else's
+    window.CPWeapons.setKeyHolders(() => activeCloudSheetId
+      ? [['Characters', [[`pc:${activeCloudSheetId}`, String(state.identity?.handle || '').trim() || 'This character']]]] : []);
     const weaponModal = window.CPWeapons.makeEditor({
       id: 'weaponModal',
       skills: () => { const all = getAllSkillsCatalog(); return weaponSkillIds().map(id => [id, all.find(x => x.id === id)?.name || id]); },
