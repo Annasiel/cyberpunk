@@ -14,7 +14,7 @@
 .profile-money { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s2) var(--s4); margin-top: auto; padding-top: var(--s2); border-top: 1px solid var(--divider); }
 .profile-roles .stepper { gap: var(--s1); margin-right: var(--s2); }
 .field-inline .input.is-long { width: 84px; }
-#charHandle { text-transform: uppercase; }
+#charHandle { height: 40px; font-size: var(--t-title); text-transform: uppercase; }
 @media (max-width: 680px) {
   .profile { grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
   .profile-roles .stepper { margin-right: 0; }
@@ -74,6 +74,8 @@
 /* phones: number boxes stay small, except skill levels and the Archives */
 @media (pointer: coarse) {
   .input.num { height: 32px; }
+  .attribute .calc { min-height: 32px; }
+  .cw-row .btn-remove-x { height: 32px; }
   :is(.skill-num, .ledger-edit > .input, .ledger-new .input).num { height: var(--control); }
 }
 .skill-num { flex: 0 0 46px; width: 46px; text-align: center; }
@@ -266,6 +268,8 @@
 }
 
 /* ---------- the GM's view of a sheet ---------- */
+.status-tile[data-bd-src] { cursor: pointer; }
+.status-tile[data-bd-src]:is(:hover, :focus-visible) { outline: 2px solid var(--red); outline-offset: -2px; }
 .gm-stats .stat-cell { align-content: start; }
 .gm-stats b { min-height: var(--control); align-content: center; }   /* LUCK has no breakdown to open */
 #gmLive { align-self: center; }

@@ -39,8 +39,8 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: inherit;
-  font: 900 var(--t-head) / 1 "Courier New", Courier, monospace;
+  color: var(--muted);
+  font: 900 18px / 1 "Courier New", Courier, monospace;
   cursor: pointer;
 }
-.btn-remove-x:hover { color: var(--red-text); }
+.btn-remove-x:is(:hover, :focus-visible) { color: var(--red-text); }

@@ -23,3 +23,18 @@
 .join-code { flex-direction: row; align-items: center; gap: var(--s3); }
 .join-acts { display: flex; flex-direction: column; gap: var(--s1); }
 .code-big { color: var(--red-text); font-size: 26px; font-weight: 900; line-height: 1; letter-spacing: 0.18em; }
+
+/* look, but don't touch, until fresh data arrives */
+body.is-stale { cursor: progress; }
+body.is-stale :is(#campDetail, #campList, .camp-new) { pointer-events: none; }
+
+/* ---------- a character's sheet, opened over the page ---------- */
+.viewer { position: fixed; inset: 0; z-index: 60; display: flex; align-items: stretch; justify-content: center; padding: 18px; background: rgba(0, 0, 0, 0.75); }
+.viewer-box { display: flex; flex-direction: column; width: min(1280px, 100%); background: var(--panel); border: 2px solid var(--edge); box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.6); }
+.viewer-bar { display: flex; align-items: center; gap: var(--s2); padding: 6px var(--s2) 6px var(--s3); background: var(--red); color: #fff; }
+.viewer-bar h2 { flex: 1; min-width: 0; overflow: hidden; font-size: var(--t-head); font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; text-overflow: ellipsis; white-space: nowrap; }
+.viewer iframe { flex: 1; width: 100%; border: 0; background: var(--canvas); }
+@media (max-width: 639px) {
+  .viewer { padding: 0; }
+  .viewer-box { border: 0; box-shadow: none; }
+}

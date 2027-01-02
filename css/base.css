@@ -15,7 +15,25 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, p { margin: 0; font-size: inherit; }
+/* the browser's own styles, out of the way */
+html { line-height: 1.5; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+h1, h2, h3 { font-size: inherit; font-weight: inherit; }
+ul, ol { padding: 0; list-style: none; }
+b { font-weight: bolder; }
+small { font-size: 80%; }
+a { color: inherit; text-decoration: inherit; }
+table { border-collapse: collapse; }
+img, svg, canvas { display: block; }
+img { max-width: 100%; }
+button, input, select, textarea { margin: 0; padding: 0; color: inherit; font: inherit; letter-spacing: inherit; }
+button { border: 0; background: none; text-transform: none; }
+button, [role="button"] { cursor: pointer; }
+:disabled { cursor: default; }
+button, [role="tab"], label, select, a { touch-action: manipulation; }   /* no double-tap zoom */
+/* numbers have no spinner arrows */
+input[type="number"] { appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { appearance: none; margin: 0; }
 
 /* the centred column every page sits in */
 .page {
@@ -39,9 +57,16 @@ h1, h2, h3, p { margin: 0; font-size: inherit; }
 .is-red { color: var(--red-text); }
 .is-green { color: var(--green-text); }
 
-/* the hidden attribute always wins over a class that sets display */
-:root [hidden] { display: none; }
+/* hidden always wins over a class that sets display */
+:root :is([hidden], .hidden) { display: none; }
 
 @media print {
   body { background: #fff; }
+  :root .no-print { display: none; }
+}
+
+/* Firefox for Android: scroll the body, not the page, so the bottom tabs stay put */
+@media (max-width: 639px) {
+  html.ff-android, html.ff-android body { height: 100%; overflow: hidden; }
+  html.ff-android body { min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; }
 }

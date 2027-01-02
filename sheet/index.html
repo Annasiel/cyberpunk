@@ -33,12 +33,7 @@
   <script src="https://annasiel.github.io/cyberpunk/js/weapons.js"></script>
   <!-- open the database connection while the page is still loading -->
   <link rel="preconnect" href="https://uqunjccerypqfycyctjr.supabase.co" crossorigin />
-  <!-- Tailwind base reset, then the site CSS, then Tailwind utilities (utilities always win); built by GitHub Actions -->
-  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/tailwind-base.css" />
-  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/styles.css" />
-  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/dark-mode.css" />
-  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/tailwind-utilities.css" />
-  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/components.css" />
+  <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/select.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/theme.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/base.css" />
   <link rel="stylesheet" href="https://annasiel.github.io/cyberpunk/css/header.css" />
@@ -6786,7 +6781,7 @@
           fold: { open: openWeapons.has(key), onclick: 'toggleWeapon(this)', atk: `<span id="weaponAtkQ_${idx}">+0</span>`, magId: `weaponMagQ_${idx}`, action: reloadBtn + fireBtn },
           head: `<button type="button" onclick="editWeapon(${idx})" class="btn btn-red no-print" aria-label="Edit ${escapeHtml(String(w.name || '').trim() || 'weapon')}">EDIT</button>
             ${removeBtn}`,
-          atk: `<button type="button" id="weaponAtk_${idx}" data-breakdown-trigger="true" onclick="showWeaponBreakdown(this)" class="wpn-atk" title="Attack breakdown">+0</button>`,
+          atk: `<button type="button" id="weaponAtk_${idx}" data-breakdown-trigger="true" onclick="showWeaponBreakdown(this)" class="calc wpn-atk" title="Attack breakdown">+0</button>`,
           magId: `weaponMag_${idx}`,
           tab: n => `id="weaponMode_${idx}_${n}" onclick="setWeaponMode(${idx}, ${n})"`,
           ammo: melee ? '' : sec(`<div id="weaponAmmo_${idx}" class="wpn-ammo" ${(usesAmmo(w) && !w.battery) || isBow(w) ? '' : 'hidden'}><select id="weaponAmmoSel_${idx}" onchange="chooseWeaponAmmo(${idx}, this.value)" class="input" aria-label="Ammo from storage">${weaponAmmoOptions(w)}</select></div>
@@ -11139,7 +11134,6 @@
         el.dataset.ghost = '1';
         const id = el.id + '|' + (el.getAttribute('oninput') || '');
         const isNum = el.tagName === 'INPUT' && (el.type === 'number' || /^(Max )?Humanity/.test(el.title) || /hlDice|wDmg|DrugCost|CgCost|hlDose|hlSec|'dmg'/.test(id));
-        if (!el.matches('.skill-num')) el.classList.add(isNum ? 'f-num' : 'f-txt');   // skill levels use the full touch size
         el.setAttribute('placeholder', isNum ? numHint(el) : hintFor(el));
       });
     }

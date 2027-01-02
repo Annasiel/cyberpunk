@@ -46,6 +46,10 @@
   align-items: stretch;
   height: 32px;
   background: var(--fill);
+  font-weight: 900;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--corner)), calc(100% - var(--corner)) 100%, 0 100%);
 }
 
@@ -80,7 +84,7 @@
 .status-tile > span { color: var(--red-text); font-size: var(--t-label); letter-spacing: 0.1em; }
 .status-tile > div { display: flex; align-items: center; gap: 5px; font-size: var(--t-head); }
 .status-tile small { color: var(--muted); font-size: var(--t-label); }
-.status-tile input { width: 2.3rem; padding: 0; border: 0; border-bottom: 1.5px dashed var(--red-text); border-radius: 0; background: transparent; color: var(--red-text); font: 900 var(--t-head) / 1.1 "Courier New", Courier, monospace; text-align: center; appearance: textfield; }
+.status-tile input { width: 2.3rem; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--red-text); font: 900 var(--t-head) / 1.1 "Courier New", Courier, monospace; text-align: center; appearance: textfield; }
 .status-tile input::-webkit-inner-spin-button { appearance: none; margin: 0; }
 .status-tile input:focus { outline: none; background: var(--panel); }
 

@@ -365,10 +365,6 @@ body:not(.is-viewer) .viewer-only { display: none; }
   .entity-chip, .runner-banner, .demon-banner, .enemy-runner-banner, .card-ice-pill, .ice-roster-item.draggable-ice { touch-action: none; }
 }
 
-/* Firefox for Android: scroll the body, not the page, so the bottom tabs stay put */
-html.ff-android, html.ff-android body { height: 100%; overflow: hidden; }
-html.ff-android body { min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; }
-
 @media print {
   .nav-views { display: none; }
 }

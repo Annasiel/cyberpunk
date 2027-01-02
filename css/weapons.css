@@ -20,11 +20,12 @@
 .wpn-stat { display: flex; min-width: 0; min-height: 32px; background: var(--panel-alt); }
 .wpn-label { display: flex; align-items: center; padding: 0 8px; background: var(--fill); font-size: var(--t-label); font-weight: 900; text-transform: uppercase; white-space: nowrap; }
 .wpn-val { display: flex; flex: 1; align-items: center; justify-content: center; padding: 0 4px; font-size: var(--t-head); font-weight: 900; }
-.wpn-atk { width: 100%; height: 100%; min-height: 32px; border: 0; background: none; color: var(--red-text); font: inherit; cursor: pointer; }
+.calc.wpn-atk { width: 100%; height: 100%; min-height: 32px; }
 .wpn-val:has(.wpn-atk) { padding: 0; }
 .wpn-fire { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .wpn-fire.hidden { display: none; }
 .wpn-ammo { flex: 1; min-width: 0; }
+.wpn-tabs { display: flex; flex-wrap: wrap; gap: var(--s1); }
 .wpn-sub { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); margin-bottom: 6px; font-size: var(--t-label); font-weight: 900; text-transform: uppercase; }
 .wpn-table.is-unset { color: var(--red-text); }
 .wpn-dv { display: grid; grid-template-columns: repeat(8, 1fr); text-align: center; font-size: var(--t-label); font-weight: 900; }

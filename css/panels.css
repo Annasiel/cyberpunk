@@ -50,8 +50,7 @@
 }
 /* fields on the bar keep its colour; the one being used gets an outline */
 .subpanel-bar :is(.input, .cp-select-wrap) {
-  --fill: transparent; --fill-text: #fff; --highlight: transparent; --muted: #c8c8c8;
-  --cp-field: transparent; --cp-ink: #fff; --cp-tint: transparent; --cp-red: #ff6a6f;
+  --fill: transparent; --text: #fff; --fill-text: #fff; --highlight: transparent; --muted: #c8c8c8; --red-text: #ff6a6f;
 }
 /* the bar's title opens and closes the box */
 .bar-toggle { display: flex; flex: 1 1 0; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-width: 0; min-height: var(--control); padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
@@ -76,6 +75,8 @@
 }
 .subpanel-meta { color: #c8c8c8; font-size: var(--t-label); font-weight: 900; }
 .subpanel-body { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s2); }
+/* a list with nothing in it */
+.empty-line { padding: 10px var(--s2); color: var(--muted); font-size: var(--t-label); font-style: italic; text-align: center; }
 /* cards two across; one across on tablets and phones */
 .cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); align-items: start; }
 @media (min-width: 1024px) {

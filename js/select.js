@@ -74,9 +74,6 @@ function enhanceSelect(selectEl) {
 
   const wrap = document.createElement('div');
   wrap.className = 'cp-select-wrap';
-  if (selectEl.classList.contains('flex-1')) wrap.classList.add('flex-1', 'min-w-0');
-  if (selectEl.classList.contains('w-24')) wrap.classList.add('w-24', 'shrink-0');
-  if (selectEl.classList.contains('w-28')) wrap.classList.add('w-28', 'shrink-0');
   if (selectEl.classList.contains('entity-select-input')) wrap.classList.add('entity-select-input');   // the NET builder's row layout
 
   const btn = document.createElement('button');
