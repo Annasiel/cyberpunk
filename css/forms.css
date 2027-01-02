@@ -61,7 +61,7 @@ textarea.input.auto-grow { resize: none; overflow: hidden; }
 .field-row > .btn { flex-shrink: 0; }
 /* one bonus on a custom item: what it changes, by how much, a cap, × */
 .bonus-rows { display: grid; gap: var(--s2); }
-.bonus-row > .input.num { flex: 0 0 64px; }
+:is(.bonus-row, .line) > .input.num { flex: 0 0 64px; }
 .subpanel-body:has(> .bonus-rows:empty) { display: none; }
 /* a row with three dropdowns: its name and × first, then a dropdown to itself, then the other two, all clear of the × */
 .line:has(> .cp-select-wrap ~ .cp-select-wrap ~ .cp-select-wrap) { flex-wrap: wrap; }

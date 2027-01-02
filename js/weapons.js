@@ -3,6 +3,8 @@
 //   { name, skillId, type, quality, rangeTable, exotic, halfSp, noCrit, noAblate, nonLethal, noAimed, battery (RELOAD is free),
 //     smart (a built-in Smartgun Link: it won't fire unless it's connected), fires ('Caliber|Type': the only ammo it takes), burns ('strong' | 'deadly': the fire its ammo starts), ignoreSp (armor under this SP doesn't count),
 //     needs (cyberware it won't fire without), volatile (Molotovs: a hit that gets through their carrier's armor can break them all),
+//     ownOne (a natural 1 does what its notes say; a Poor Quality weapon without it jams),
+//     jamBody (a number: it jams after each shot for anyone with a lower BODY), jamChance (%: fired while jammed, the chance that it doesn't fire; the jam clears either way),
 //     noDmg, crit ('injury|skill|DV') and disable ('how many|random or gm|DV'): what a hit does,
 //     key (who its biometric key is tied to: for anyone else, ignoreSp doesn't work), dmg, rof, mod, magMax, magCurr, attachments: [{ id, choice }],
 //     area ('shell' | 'blast', when it isn't up to the ammo), all (a shot empties the magazine),
@@ -120,6 +122,8 @@
     if (key === ANY_HOLDER || !known.length) return 'Biometric key';
     return `Key: ${known.find(([k]) => k === key)?.[1] || 'someone else'}`;
   }
+  // a trait's number, typed in and kept between min and max
+  const numberInput = (label, value, min, max) => ({ label, value, min, max, to: v => v === '' ? '' : Math.min(max, Math.max(min, Math.round(Number(v)) || min)) });
   const TRAITS = [
     { key: 'exotic', group: 'Weapon', label: 'Exotic', tag: () => 'Exotic' },
     { key: 'key', group: 'Weapon', label: 'Biometric key', tag: w => keyText(w.key), start: ANY_HOLDER, selects: w => {
@@ -129,6 +133,9 @@
     { key: 'smart', group: 'Weapon', label: 'Built-in Smartgun Link', tag: () => 'Built-in Smartgun Link' },
     { key: 'needs', group: 'Weapon', label: 'Needs cyberware', tag: w => `Needs ${w.needs}`, selects: w => [
       { label: 'Cyberware', value: w.needs, options: [['', '\u2014 Select cyberware \u2014'], ...NEEDED_CYBERWARE.map(n => [n, n])], to: v => v }] },
+    { key: 'ownOne', group: 'Weapon', label: 'Own rule on a 1', tag: () => 'Own rule on a 1' },
+    { key: 'jamBody', group: 'Weapon', label: 'Jams below BODY', tag: w => `Jams below BODY ${w.jamBody}`, start: 10, selects: w => [numberInput('BODY', w.jamBody, 1, 20)] },
+    { key: 'jamChance', group: 'Weapon', label: 'Jam chance %', tag: w => `${w.jamChance}% jam chance`, start: 50, selects: w => [numberInput('Jam chance %', w.jamChance, 1, 99)] },
     { key: 'volatile', group: 'Weapon', label: 'Volatile', tag: () => 'Volatile' },
     { key: 'noAimed', group: 'Weapon', label: 'No Aimed Shots', tag: () => 'No Aimed Shots' },
     { key: 'battery', group: 'Ammo', label: 'Battery', tag: () => 'Battery' },
@@ -440,8 +447,9 @@
       traitsHtml(opt) {
         const w = this.w, has = TRAITS.filter(x => hasTrait(w, x.key)), more = TRAITS.filter(x => !has.includes(x));
         const option = ([v, text], cur) => Array.isArray(text) ? `<optgroup label="${escapeHtml(v)}">${text.map(o => option(o, cur)).join('')}</optgroup>` : opt(v, text, cur);
-        const selects = x => !x.selects ? '' : x.selects(w).map((s, n) =>
-          `<select onchange="weaponEditor.setTrait('${x.key}', ${n}, this.value)" class="input" aria-label="${s.label}">${s.options.map(o => option(o, s.value)).join('')}</select>`).join('');
+        const selects = x => !x.selects ? '' : x.selects(w).map((s, n) => s.max
+          ? `<input type="number" min="${s.min}" max="${s.max}" value="${s.value}" onchange="weaponEditor.setTrait('${x.key}', ${n}, this.value)" class="input num" aria-label="${s.label}" />`
+          : `<select onchange="weaponEditor.setTrait('${x.key}', ${n}, this.value)" class="input" aria-label="${s.label}">${s.options.map(o => option(o, s.value)).join('')}</select>`).join('');
         const rows = has.map(x => `<div class="line">
               <span class="line-name">${x.label}</span>
               ${selects(x)}

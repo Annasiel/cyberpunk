@@ -33,6 +33,7 @@ function ammoOutcomeText(a, ticket = false) {
     out.push(`${r.skill} ${r.total} vs DV ${r.dv}: ${r.ok ? 'resisted' : 'failed'}${resistOnly(a) && !r.ok && a.through ? `, ${a.through} to HP` : ''}.`));
   if (a.crit2Name) out.push(`Second injury: ${a.crit2Name}.`);
   if (a.ignited) out.push('On fire.');
+  if (a.one) out.push(a.one);   // a natural 1: a Poor Quality weapon jams, or does what its own notes say
   const eff = a.effect && ticket && a.tarot ? a.effect.replace(`Tarot, ${a.tarot.name}: ${a.tarot.text}`, '').trim() : a.effect;
   if (eff) out.push(eff);
   return out.join(' ');
@@ -168,9 +169,11 @@ function shotTicket(a) {
     t.flag = ['Reversed', 'grey']; t.line = [a.hit ? 'Was a hit' : 'Was a miss', 'grey'];
   } else if (a.status === 'cancelled') {
     t.score = dim; t.flag = ['Fell through', 'grey']; t.line = [a.note || '', 'grey'];
+  } else if (a.misfire) {
+    t.score = 'Jammed'; t.flag = ["Didn't fire", 'grey']; t.line = ['Jam cleared', 'grey'];
   } else if (a.targetKind === 'cover' && a.status === 'resolved') {
     t.score = 'No roll'; t.flag = ['Hit', 'red'];
-    t.line = [a.hpAfter === 0 ? 'Cover destroyed' : `−${(a.hpBefore ?? 0) - (a.hpAfter ?? 0)} cover HP`, 'red'];
+    t.line = [[a.hpAfter === 0 ? 'Cover destroyed' : `−${(a.hpBefore ?? 0) - (a.hpAfter ?? 0)} cover HP`, String(a.one || '').replace(/\.$/, '')].filter(Boolean).join(' · '), 'red'];
   } else if (a.status === 'pending' && a.targetKind === 'place') {
     t.score = vs(`DV ${a.dv}`); t.flag = ['Miss', 'grey']; t.line = ['The GM places it', 'grey'];
   } else if (a.status === 'roll' || a.status === 'damage') {
@@ -201,19 +204,19 @@ function shotTicket(a) {
     // one target's Concentration against the Suppressive Fire
     t.score = vs((a.resist && a.resist.total) ?? '—');
     t.flag = a.hit ? ['Suppressed', 'red'] : ['Holds', 'grey'];
-    t.line = [[a.hit ? 'Next move: into cover' : '', a.gmRolled ? 'Rolled by the GM' : ''].filter(Boolean).join(' · '), a.hit ? 'red' : 'grey'];
+    t.line = [[a.hit ? 'Next move: into cover' : '', String(a.one || '').replace(/\.$/, ''), a.gmRolled ? 'Rolled by the GM' : ''].filter(Boolean).join(' · '), a.hit ? 'red' : 'grey'];
   } else if (a.area === 'suppress') {
     const list = a.suppress || [], out = list.filter(r => r.suppressed);
     t.score = list.length ? `${out.length} of ${list.length} suppressed` : 'No one in range';
     t.flag = out.length ? ['Suppressed', 'red'] : ['No effect', 'grey'];
-    t.line = [out.map(r => r.name).join(', '), 'red'];
+    t.line = [[out.map(r => r.name).join(', '), String(a.one || '').replace(/\.$/, '')].filter(Boolean).join(' · '), 'red'];
   } else if (volleyRow(a)) {
     t.score = vs(`DV ${a.dv ?? 13}`); t.flag = a.hit ? ['On target', 'grey'] : ['Miss', 'grey'];
-    t.line = [[a.targetKind === 'place' ? (a.note || '').replace(/\.$/, '') : a.hit || a.area === 'blast' ? 'No one caught' : '', coverHitsText(a)].filter(Boolean).join(' · '), 'grey'];
+    t.line = [[a.targetKind === 'place' ? (a.note || '').replace(/\.$/, '') : a.hit || a.area === 'blast' ? 'No one caught' : '', coverHitsText(a), String(a.one || '').replace(/\.$/, '')].filter(Boolean).join(' · '), 'grey'];
   } else {
     t.score = a.area === 'blast' && a.defTotal == null ? 'In the blast' : vs(`${defenceWord(a) === 'EVADE' ? 'Evade' : defenceWord(a) === 'DODGE' ? 'Dodge' : defenceWord(a) === 'BLAST' ? 'Blast' : 'DV'} ${a.defTotal}`);
     t.flag = a.tarot ? ['Tarot', a.hit ? 'red' : 'grey'] : a.hit ? [`${a.crit ? 'Crit' : 'Hit'}${a.dmgMult ? ` ×${a.dmgMult}` : ''}`, 'red'] : ['Miss', 'grey'];
-    t.line = a.hit ? [shotHitLine(a), 'red'] : [a.choice === 'dodge' ? (a.melee ? 'Evaded' : 'Dodged') : ammoOutcomeText(a, true).replace(/\.$/, ''), 'grey'];
+    t.line = a.hit ? [shotHitLine(a), 'red'] : [a.choice === 'dodge' ? [a.melee ? 'Evaded' : 'Dodged', String(a.one || '').replace(/\.$/, '')].filter(Boolean).join(' · ') : ammoOutcomeText(a, true).replace(/\.$/, ''), 'grey'];
     if (a.gmRolled) t.line = [[t.line[0], 'Rolled by the GM'].filter(Boolean).join(' · '), t.line[1]];
     if (a.tarotFrom) t.score = /^Wheel/.test(a.note || '') ? 'Went wild' : 'Passed through';
     if (a.hit && a.spLost > 0) t.sp = `−${a.spLost} SP`;   // what it took off their armour
@@ -272,10 +275,16 @@ function noteDice(a, animate) {
     if (animate && !motionReduced()) { diceAnim[`${a.id}:${p}`] = at; at += diceLength(p, diceFaces(p, partDice(a, p)).length); }
   });
   diceSeen[a.id] = now;
+  if (animate && a.jammed && (now.includes('atk') || a.targetKind === 'cover') && !before.includes('atk')) takeJam(a);
   if (at > t0) startDiceTicker();
   if (a.tarot && diceAnim[`${a.id}:dmg`] && at > t0) setTimeout(() => playTarot(a.id), Math.max(0, diceDown(a.id) - Date.now()));
   // the attack's animation on the map: once it's settled (below)
   settleFx(a, animate);
+}
+// a weapon that just jammed: on the map at once (the server's copy comes with the next load)
+function takeJam(a) {
+  const d = app.bm && app.bm.data();
+  if (d && d.broken) d.broken[`${a.attackerToken}|${a.jammed.i}`] = { ...a.jammed, token: a.attackerToken, on: true, jam: true };
 }
 const fxPlayed = {};   // shot ids and area groups whose animation has played
 const fxQueued = {};   // area groups whose animation is waiting on the last dice
@@ -697,8 +706,10 @@ function shotLinesHtml(a) {
   const res = a.status === 'reversed'
     ? `<div class="roll-result">REVERSED</div>
        <div class="roll-note">WAS ${a.hit ? 'A HIT' : 'A MISS'}: ${a.atkTotal ?? '—'} vs ${defenceWord(a)} ${a.defTotal ?? '—'}</div>`
+    : a.misfire
+    ? '<div class="roll-result">DIDN\'T FIRE <span>JAM CLEARED</span></div>'
     : a.targetKind === 'cover' && a.status === 'resolved'
-    ? `<div class="roll-result is-red">HIT <span>COVER · NO ROLL</span></div>${shotDamageHtml(a)}`
+    ? `<div class="roll-result is-red">HIT <span>COVER · NO ROLL</span></div>${shotDamageHtml(a)}${a.one ? `<div class="roll-fact is-strong">${escapeHtml(a.one)}</div>` : ''}`
     : a.status === 'cancelled'
     ? `<div class="roll-result">Fell through</div><div class="roll-note">${escapeHtml(a.note || '')}</div>`
     : a.status === 'pending' && a.targetKind === 'place'
@@ -1238,7 +1249,7 @@ const Battlemap = (() => {
         const stuck = data.dropped && data.dropped[t.id] && data.dropped[t.id].on === true && data.dropped[t.id].stuck ? data.dropped[t.id] : null;
         if (stuck) marks.push(['D', '', `${stuck.name || 'Weapon'} stuck in ${stuck.stuck}`]);
         const broke = brokenOf(data, t.id);
-        if (broke.length) marks.push(['X', 'is-grey', broke.map(b => `${b.name || 'Weapon'} destroyed`).join(', ')]);
+        if (broke.length) marks.push(['X', 'is-grey', broke.map(b => `${b.name || 'Weapon'} ${b.jam ? 'jammed' : 'destroyed'}`).join(', ')]);
         if (marks.length) {
           const s = Math.max(10, cell * .42), gap = 2, y = p.y * cell + cell - s * .6;
           let x = p.x * cell + cell / 2 - (marks.length * s + (marks.length - 1) * gap) / 2;
@@ -1594,6 +1605,7 @@ function mapWeaponHtml(w, act, none) {
   // a bow or crossbow: no magazine (no MAG count, no RELOAD), each shot takes an arrow of the picked type
   // (a player's thrown grenades too: the count is how many they carry)
   const thrown = w.table === 'Thrown Grenade';
+  const broken = act ? mapBrokenHere(act) : null;   // jammed or destroyed
   const noMag = !w.melee && (w.table === 'Bow' || thrown) && !w.mag;
   // (an NPC's Molotovs don't reload either: the GM sets how many they carry on the NPC's card)
   return `<div class="bm-weapon">
@@ -1606,7 +1618,8 @@ function mapWeaponHtml(w, act, none) {
       <div class="bm-weapon-stats">${stat('ATK', atk)}${stat(w.auto && w.mult ? `DMG ×${w.mult}` : 'DMG', w.dmg)}${stat('ROF', w.rof)}${w.melee ? stat('REACH', `${w.reach || 2} M`) : thrown ? stat('CARRIED', w.left != null ? String(w.left) : w.mag) : noMag ? '' : stat('MAG', w.mag)}</div>
       ${act && mapDroppedHere(act) ? `<div class="line"><span class="line-name is-red">${mapDroppedHere(act).stuck ? `STUCK IN ${escapeHtml(String(mapDroppedHere(act).stuck).toUpperCase())}` : 'ON THE FLOOR'}</span>
         <button type="button" class="btn btn-grey" onclick="mapCondition('${tid}', 'clear', 'dropped')" ${off}>${mapDroppedHere(act).stuck ? 'PULL OUT' : 'PICK UP'}</button></div>` : ''}
-      ${act && mapBrokenHere(act) ? `<div class="line-name is-red">DESTROYED</div>` : ''}
+      ${!broken ? '' : broken.jam ? `<div class="line"><span class="line-name is-red">JAMMED${w.jamChance ? ` · ${100 - w.jamChance}% TO FIRE` : ''}</span>
+        <button type="button" class="btn btn-grey" onclick="mapCondition('${tid}', 'clear', 'jam:${act.index}')" ${off}>CLEAR JAM</button></div>` : '<div class="line-name is-red">DESTROYED</div>'}
       ${act && w.ammo === true && act.choices ? mapAmmoSelectHtml(act, aiming || waiting) : ''}
       ${act && w.melee === 'martial' && Array.isArray(w.moves) && w.moves.length ? mapMoveSelectHtml(w, act, aiming || waiting) : ''}
       ${act && w.melee === 'grab' ? mapGrabActionsHtml(act, off, aiming, waiting) : ''}
@@ -1615,7 +1628,7 @@ function mapWeaponHtml(w, act, none) {
         <div class="wpn-tabs">${aimTab('head', 'HEAD', 'Aimed Shot at the head: −8, damage through the armour doubled')}${aimTab('leg', 'LEG', 'Aimed Shot at a leg: −8, damage through the armour breaks it')}${aimTab('item', 'ITEM', 'Aimed Shot at what they hold: −8, damage through the armour makes them drop it')}</div>
       </div>
       <div class="btn-row" role="group" aria-label="${w.melee ? 'Attack' : 'Fire'}">
-        <button type="button" class="btn btn-red btn-wide" onclick="mapWeaponFire('${tid}', ${act.index})" aria-pressed="${aiming}" ${off || (waiting || mapBrokenHere(act) ? 'disabled' : '')}>${aiming ? 'CANCEL' : waiting ? 'WAITING' : fireLabel}</button>
+        <button type="button" class="btn btn-red btn-wide" onclick="mapWeaponFire('${tid}', ${act.index})" aria-pressed="${aiming}" ${off || (waiting || (broken && !(broken.jam && w.jamChance)) ? 'disabled' : '')}>${aiming ? 'CANCEL' : waiting ? 'WAITING' : fireLabel}</button>
         ${w.melee || noMag || (w.volatile && rollHost?.gm) ? '' : `<button type="button" class="btn btn-grey" onclick="mapWeaponAmmo('${tid}', ${act.index}, 'reload')" ${off || (aiming ? 'disabled' : '')}>RELOAD</button>`}
       </div>` : ''}
     </div>`;
@@ -1625,10 +1638,10 @@ function mapDroppedHere(act) {
   const d = app.bm && app.bm.data(), x = d && d.dropped && d.dropped[act.tokenId];
   return x && x.on === true && x.i === act.index ? x : null;
 }
-// the weapon card showing was destroyed (The Hierophant)
+// the weapon card showing was destroyed (The Hierophant), or it's jammed
 function mapBrokenHere(act) {
   const d = app.bm && app.bm.data(), x = d && d.broken && d.broken[`${act.tokenId}|${act.index}`];
-  return !!(x && x.on === true);
+  return x && x.on === true ? x : null;
 }
 // which ammo is in the magazine; picking one swaps it in and fills up. choices: { loaded, opts: [{ k, label }] }
 function mapAmmoSelectHtml(act, busy) {
@@ -2209,7 +2222,7 @@ async function mapInjury(tokenId, index, action) {
   if (rollHost.injuriesChanged) await rollHost.injuriesChanged(tokenId, data && data.injuries);
   else rollHost.done(null);
 }
-// The Empress's guaranteed crits waiting on a token (from anyone), and the weapons of one The Hierophant destroyed
+// The Empress's guaranteed crits waiting on a token (from anyone), and their weapons that are jammed or that The Hierophant destroyed
 function empressOn(d, tokenId) {
   return Object.values((d && d.empress) || {}).filter(e => e && e.on === true && e.target === tokenId).reduce((n, e) => n + Math.max(0, Number(e.left) || 0), 0);
 }
@@ -2247,7 +2260,7 @@ function conditionsHtml(tokenId, d, opts) {
     taken ? row(`${taken.name || 'Weapon'} taken`, 'taken', { clear: gm }) : '',
     dropped ? (dropped.stuck ? row(`${dropped.name || 'Weapon'} stuck in ${dropped.stuck}`, 'dropped', { sub: 'disarmed', clear: gm || mine })
       : row(`${dropped.name || 'Weapon'} dropped`, 'dropped', { sub: 'on the floor', clear: gm || mine })) : '',
-    ...broke.map(b => row(`${b.name || 'Weapon'} destroyed`, `broken:${b.i}`, { sub: 'the Hierophant', clear: gm })),
+    ...broke.map(b => b.jam ? row(`${b.name || 'Weapon'} jammed`, `jam:${b.i}`, { clear: gm || mine }) : row(`${b.name || 'Weapon'} destroyed`, `broken:${b.i}`, { sub: 'the Hierophant', clear: gm })),
     emp ? row('The Empress', 'empress', { red: true, sub: `${emp} more crit${emp === 1 ? '' : 's'}`, clear: gm }) : '',
     ...c.timed.map(x => row(x.name || x.injuryId, x.injuryId, { red: true, sub: '1 min', clear: gm }))
   ].join('') + injuriesHtml(tokenId, injuries, !!(opts && opts.fix), off);
