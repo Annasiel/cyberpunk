@@ -1615,7 +1615,7 @@
     const LIB_COLS = [
       ['name', 'Name', byName],
       ['type', 'Type', byType, w => escapeHtml(typeLabel(w))],
-      ['dmg', 'DMG', byNumber(W.averageDamage), w => escapeHtml(w.dmg || '—')],
+      ['dmg', 'DMG', byNumber(W.averageDamage), w => escapeHtml(w.noDmg ? '—' : w.dmg || '—')],
       ['rof', 'ROF', byNumber(w => Number(w.rof) || 1), w => Number(w.rof) || 1],
       ['mag', 'MAG', byNumber(w => Number(w.magMax) || 0), w => Number(w.magMax) || '—'],
       ['traits', 'Traits', null, w => `<div class="wpn-row">${W.traitTags(w)}</div>`]

@@ -4994,8 +4994,8 @@
           // a Reflex Co-Processor dodges bullets below REF 8
           canDodge: (ref >= 8 || [...document.querySelectorAll('.cyberware-block .cw-select')].some(sel => sel.value && (findCustomCwByName(sel.value)?.baselineName || sel.value) === 'Reflex Co-Processor'))
             && !(state.injuries || []).some(e => e && e.injuryId === 'dismembered_leg'),
-          // no-damage ammo (Biotoxin, Poison, Sleep, Flashbang, Teargas, EMP): the resist checks' bases
-          resist: Object.fromEntries([['Resist Torture/Drugs', 'resist_torture_drugs'], ['Cybertech', 'cybertech'], ['Concentration', 'concentration']]
+          // what a hit can call for (no-damage ammo, a weapon's own check): the resist checks' bases
+          resist: Object.fromEntries([['Resist Torture/Drugs', 'resist_torture_drugs'], ['Cybertech', 'cybertech'], ['Concentration', 'concentration'], ['Endurance', 'endurance']]
             .map(([name, id]) => [name, Number.parseInt(document.getElementById(`skillBase_${id}`)?.textContent || '', 10) || 0])),
           // Smart ammo's second try needs a Targeting Scope in the cybereyes
           targetingScope: [...document.querySelectorAll('.cyberware-block .cw-select')].some(sel => sel.value && (findCustomCwByName(sel.value)?.baselineName || sel.value) === 'Targeting Scope'),
@@ -8610,8 +8610,8 @@
       if (!a) return;
       if (field === 'caliber' && !a.caliber && !a.qty) a.qty = 10;   // a box of the first ammo picked
       a[field] = field === 'qty' ? Math.max(0, Number(val) || 0) : val;
-      // a new caliber that doesn't come in this type: back to Basic (the type list follows the caliber)
-      if (field === 'caliber' && !ammoTypesFor(a.caliber).includes(a.type)) { a.type = 'Basic'; renderAmmo(); }
+      // a new caliber that doesn't come in this type: back to its first, Basic if it has it (the type list follows the caliber)
+      if (field === 'caliber' && !ammoTypesFor(a.caliber).includes(a.type)) { a.type = ammoTypesFor(a.caliber)[0]; renderAmmo(); }
       else if (field === 'caliber' || field === 'type') renderAmmo();
       refreshWeaponAmmoSelects();
       scheduleCloudAutosave();

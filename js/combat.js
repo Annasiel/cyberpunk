@@ -3,12 +3,14 @@
 // (The battlemap's firing, damage and crit rules live on the server, in campaign-content-setup.sql.)
 (function () {
 'use strict';
-const AMMO_CALIBERS = ['Medium Pistol', 'Heavy Pistol', 'Very Heavy Pistol', 'Shotgun Slug', 'Shotgun Shell', 'Rifle', 'Arrow', 'Grenade', 'Rocket', 'Other'];
+const AMMO_CALIBERS = ['Medium Pistol', 'Heavy Pistol', 'Very Heavy Pistol', 'Shotgun Slug', 'Shotgun Shell', 'Rifle', 'Arrow', 'Grenade', 'Rocket', 'Paintball', 'Other'];
 // Canon ammunition (Cyberpunk RED core rulebook): which calibers each type comes in, its price category,
 // and its rules as data, so the battlemap can apply them. 'Other' (type or caliber) is left open for homebrew.
 const AMMO_BULLETS = ['Medium Pistol', 'Heavy Pistol', 'Very Heavy Pistol', 'Rifle'];
+const NO_BASIC = ['Paintball'];   // calibers that only come in their own types
 const AMMO_CATALOG = [
   { type: 'Basic', cost: '10eb', calibers: 'all', effect: 'Standard ammunition. No special features.', rules: {} },
+  { type: 'Acid', cost: '10eb', calibers: ['Paintball'], effect: 'No damage. The armor it hits loses 1 SP.', rules: { noDamage: true, acid: 1 } },
   { type: 'Armor-Piercing', cost: '100eb', calibers: [...AMMO_BULLETS, 'Shotgun Slug', 'Arrow', 'Grenade', 'Rocket'], effect: 'Ablates armor by 2 instead of 1.', rules: { ablate: 2 } },
   { type: 'Biotoxin', cost: '500eb', calibers: ['Arrow', 'Grenade'], effect: 'No attack damage. DV15 Resist Torture/Drugs or 3d6 straight to HP. Armor isn\'t ablated.', rules: { noDamage: true, resist: { skill: 'Resist Torture/Drugs', dv: 15 }, onFail: { hp: '3d6' } } },
   { type: 'EMP', cost: '500eb', calibers: ['Grenade'], effect: 'No attack damage. DV15 Cybertech or 2 pieces of cyberware/electronics are disabled for 1 minute.', rules: { noDamage: true, resist: { skill: 'Cybertech', dv: 15 }, onFail: { disable: 2 } } },
@@ -35,7 +37,7 @@ const AMMO_CATALOG = [
 const ammoInfo = type => AMMO_CATALOG.find(c => c.type === type) || null;
 // the canon types a caliber comes in (an 'Other' caliber takes anything); the sheet adds 'Other' for homebrew
 function ammoTypesFor(caliber) {
-  return AMMO_CATALOG.filter(c => caliber === 'Other' || c.calibers === 'all' || c.calibers.includes(caliber)).map(c => c.type);
+  return AMMO_CATALOG.filter(c => caliber === 'Other' || (c.calibers === 'all' ? !NO_BASIC.includes(caliber) : c.calibers.includes(caliber))).map(c => c.type);
 }
 
 // Ammo a weapon's skill can take ('Other' is always allowed)

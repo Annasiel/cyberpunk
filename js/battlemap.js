@@ -22,10 +22,15 @@ document.body.insertAdjacentHTML('afterbegin', `
 const shotDice = d => d && Array.isArray(d.dice) ? d.dice.map((n, i) => i ? (n < 0 ? ` − ${-n}` : ` + ${n}`) : String(n)).join('') : '';
 // what the loaded ammo did on top: the resist check, Smart's second try, a second injury, fire, other notes
 // (ticket: the ticket's line, where a Night City Tarot card's own words are left to its strip)
+// the checks a hit called for, in order: a weapon can have two, and the second carries the first (prev)
+const hitChecks = a => a.resist ? [a.resist.prev, a.resist].filter(Boolean) : [];
+// a resist in place of damage (not a weapon's own check after it)
+const resistOnly = a => Boolean(a.resist) && !a.resist.after;
 function ammoOutcomeText(a, ticket = false) {
   const out = [];
   if (a.smart) out.push(`Smart second try: ${a.smart.total}${a.hit ? ', a hit' : ', a miss'}.`);
-  if (a.resist) out.push(`${a.resist.skill} ${a.resist.total} vs DV ${a.resist.dv}: ${a.resist.ok ? 'resisted' : 'failed'}${!a.resist.ok && a.through ? `, ${a.through} to HP` : ''}.`);
+  hitChecks(a).filter(r => r.total != null).forEach(r =>
+    out.push(`${r.skill} ${r.total} vs DV ${r.dv}: ${r.ok ? 'resisted' : 'failed'}${resistOnly(a) && !r.ok && a.through ? `, ${a.through} to HP` : ''}.`));
   if (a.crit2Name) out.push(`Second injury: ${a.crit2Name}.`);
   if (a.ignited) out.push('On fire.');
   const eff = a.effect && ticket && a.tarot ? a.effect.replace(`Tarot, ${a.tarot.name}: ${a.tarot.text}`, '').trim() : a.effect;
@@ -48,6 +53,7 @@ const halvesSp = a => typeof a.halfSp === 'boolean' ? a.halfSp : a.melee === 'we
 // damage line: the dice, then (where this viewer may see them) armour and HP before → after
 function shotDamageHtml(a) {
   if (!a.hit || a.dmgTotal == null || !a.dmgDice) return '';
+  const noDice = !(a.dmgDice.dice || []).length;   // no damage: only what it did to the armor
   const d = a.dmgDice, add = Number(d.add) || 0;
   const sum = `${(d.dice || []).join(' + ')}${add ? (add > 0 ? ` + ${add}` : ` − ${-add}`) : ''}`;
   const roll = a.dmgMult ? `(${sum}) × ${a.dmgMult} = ${a.dmgTotal}` : `${sum} = ${a.dmgTotal}`;
@@ -60,8 +66,9 @@ function shotDamageHtml(a) {
     ? shield
     : a.hpBefore != null
     ? `${a.loc === 'head' ? 'HEAD ' : ''}SP ${a.spBefore}${a.spIgnored ? ' IGNORED' : `${halvesSp(a) ? ` (½ = ${Math.ceil(a.spBefore / 2)})` : ''} → ${a.spAfter}`} · HP ${a.hpBefore} → ${a.hpAfter}${a.loc === 'head' ? ' (×2)' : ''}`
-    : `${a.through} to HP`;
+    : noDice ? '' : `${a.through} to HP`;
   // a Critical Injury: from the dice, or the one a Martial Arts strike move adds
+  if (noDice) return after && `<div class="roll-fact">${after}</div>`;
   return `<div class="roll-note">DMG ${roll}${a.crit ? ` · <b class="is-red">CRIT${a.critName ? ` ${escapeHtml(a.critName.toUpperCase())}` : ''} +5</b>` : (a.move || a.aim === 'leg') && a.critName ? ` · <b class="is-red">${escapeHtml(a.critName.toUpperCase())} +5</b>` : ''}</div>
     ${through ? `<div class="roll-fact">${shield}</div>` : ''}<div class="roll-fact">${after}</div>`;
 }
@@ -132,7 +139,7 @@ function shotHitLine(a) {
   const out = [];
   if (a.note && /^Human Shield/.test(a.note)) out.push(a.note.replace(/\.$/, ''));
   if (a.useShield && a.spBefore == null) out.push(a.shieldAfter === 0 ? 'Shield broken' : `−${(a.shieldBefore ?? 0) - (a.shieldAfter ?? 0)} shield HP`);
-  else if (!a.resist) {
+  else if (!resistOnly(a) && !(a.dmgDice && !(a.dmgDice.dice || []).length)) {
     const lost = a.hpBefore != null ? a.hpBefore - a.hpAfter : Number(a.through) || 0;
     if (a.useShield) out.push('Shield broken');
     out.push(lost > 0 ? `−${lost} HP` : 'No damage');
@@ -176,7 +183,7 @@ function shotTicket(a) {
     const r = a.resist || {};
     t.score = a.area === 'suppress' || a.grapple ? `${a.atkTotal ?? '—'} vs ${dim}` : `${r.skill || 'Resist'} vs DV ${r.dv ?? '—'}`;
     t.flag = a.myResist ? ['Your roll', 'red'] : a.area === 'suppress' || a.grapple ? ['Waiting', 'grey'] : ['Hit', 'red'];
-    t.line = [a.myResist ? '' : `Waiting on ${a.target}`, 'grey'];
+    t.line = [[r.after || r.prev ? shotHitLine(a) : '', a.myResist ? '' : `Waiting on ${a.target}`].filter(Boolean).join(' · '), 'grey'];
   } else if (a.status !== 'resolved') {
     t.score = `${dim} vs ${a.melee ? 'Evade' : a.dv != null ? `DV ${a.dv}` : 'DV'}`;
     t.flag = a.mine ? ['Your call', 'red'] : ['Waiting', 'grey'];
@@ -237,10 +244,12 @@ function diceFaces(part, d) {
 // when part's dice are all down, counted from start
 function diceLength(part, n) { return part === 'dmg' ? DIE_ROLL + Math.max(0, n - 1) * dieSpread(n) + 80 : Math.max(0, n - 1) * DIE_STEP + DIE_ROLL + 80; }
 // a part's dice: the attack, the dodge, the resist (Concentration against Suppressive Fire, a round's resist), the damage
-const partDice = (a, p) => p === 'atk' ? a.atkDice : p === 'def' ? a.defDice : p === 'res' ? (a.resist && Array.isArray(a.resist.dice) ? { dice: a.resist.dice } : null) : a.dmgDice;
+const partCheck = (a, p) => hitChecks(a)[p === 'res2' ? 1 : 0];   // 'res' is the first check, 'res2' the second
+const checkDice = r => r && Array.isArray(r.dice) ? { dice: r.dice } : null;
+const partDice = (a, p) => p === 'atk' ? a.atkDice : p === 'def' ? a.defDice : p === 'dmg' ? a.dmgDice : checkDice(partCheck(a, p));
 function diceDown(id) {
   let end = 0;
-  ['def', 'atk', 'res', 'dmg'].forEach(p => { const t = diceAnim[`${id}:${p}`], a = shotById[id]; if (t && a) end = Math.max(end, t + diceLength(p, diceFaces(p, partDice(a, p)).length)); });
+  ['def', 'atk', 'dmg', 'res', 'res2'].forEach(p => { const t = diceAnim[`${id}:${p}`], a = shotById[id]; if (t && a) end = Math.max(end, t + diceLength(p, diceFaces(p, partDice(a, p)).length)); });
   return end;
 }
 // everything that waits for the dice also waits for a Night City Tarot card to play out
@@ -248,11 +257,11 @@ const diceEnd = id => { const end = diceDown(id), a = shotById[id]; return end &
 // the parts of a shot with dice on it now
 function diceParts(a) {
   const has = { def: a.defDice && (a.choice === 'dodge' || a.grapple), atk: a.atkDice && a.status !== 'pending' && a.status !== 'roll',
-    res: !!partDice(a, 'res'), dmg: a.dmgDice && Array.isArray(a.dmgDice.dice) };
+    res: !!partDice(a, 'res'), res2: !!partDice(a, 'res2'), dmg: a.dmgDice && Array.isArray(a.dmgDice.dice) };
   return diceOrder(a).filter(p => has[p]);
 }
 // the order a shot's dice come in: a dodge is rolled before the attack; a grapple's attacker goes first
-const diceOrder = a => a.grapple ? ['atk', 'def', 'dmg'] : ['def', 'atk', 'res', 'dmg'];
+const diceOrder = a => a.grapple ? ['atk', 'def', 'dmg'] : a.resist && a.resist.after ? ['def', 'atk', 'dmg', 'res', 'res2'] : ['def', 'atk', 'res', 'res2', 'dmg'];
 // dice that weren't there last time start rolling now (one after another, in that order)
 function noteDice(a, animate) {
   const before = diceSeen[a.id] || [], now = diceParts(a), t0 = Date.now();
@@ -390,8 +399,8 @@ function diceRowHtml(a, part) {
   if (part === 'dmg' && a.tarot && start) { const g = diceDown(a.id) + TAROT_GLOW; faces.forEach(f => { if (f.face === 6) f.glow = g; }); }
   const chip = part === 'dmg' ? tarotChip(a) : '';
   const luck = part === 'atk' ? a.atkLuck : part === 'def' ? a.defLuck : 0;
-  const total = part === 'atk' ? a.atkTotal : part === 'def' ? a.defTotal : part === 'res' ? a.resist.total : a.dmgTotal;
-  const label = part === 'res' ? `${a.resist.skill} ${a.resist.base}` : part === 'dmg' ? (a.targetKind === 'cover' ? 'Damage to cover' : 'Damage')
+  const total = part === 'atk' ? a.atkTotal : part === 'def' ? a.defTotal : part.startsWith('res') ? partCheck(a, part).total : a.dmgTotal;
+  const label = part.startsWith('res') ? `${partCheck(a, part).skill} ${partCheck(a, part).base}` : part === 'dmg' ? (a.targetKind === 'cover' ? 'Damage to cover' : 'Damage')
     : part === 'def' ? `${a.grapple ? 'Theirs' : a.melee ? 'Evade' : 'Dodge'} ${(a.defTotal ?? 0) - (Number(d.total) || 0) - (a.defLuck || 0)}`
     : `${a.grapple ? 'Brawling' : a.targetKind === 'move' ? 'Martial arts' : 'Attack'} ${a.atk}`;
   const flash = luck && Date.now() - luckPass[a.id] < 900 ? ' is-lucky' : '';
@@ -611,7 +620,6 @@ function syncShotTicket(id) {
 }
 // ---- Luck, offered on the ticket when the roll fell short (and the viewer has enough to make it) ----
 function luckShort(a) {
-  if (rollHost && rollHost.gm) return null;   // the GM's NPCs keep Luck on the roll card
   if (volleyRow(a) || a.grapple || a.targetKind === 'cover' || a.atkTotal == null || a.defTotal == null) return null;
   if (a.status === 'resolved' && !a.hit && a.iShoot && a.luckAtk > 0) { const n = a.defTotal - a.atkTotal + 1; if (n > 0 && n <= a.luckAtk) return { side: 'atk', n, have: a.luckAtk }; }
   if ((a.status === 'damage' || (a.status === 'resolved' && a.hit)) && a.choice === 'dodge' && a.iDefend && a.luckDef > 0) {
@@ -718,7 +726,7 @@ function shotLinesHtml(a) {
        <div class="roll-note">DMG ${(a.dmgDice && a.dmgDice.dice || []).join(' + ')} = ${a.dmgTotal}</div>` : ''}${a.targetKind === 'place' && a.note ? `<div class="roll-note">${escapeHtml(a.note)}</div>` : ''}${coverHitsText(a) ? `<div class="roll-fact is-strong">${escapeHtml(coverHitsText(a).toUpperCase())}</div>` : ''}`
     : `${a.note && /^Human Shield/.test(a.note) ? `<div class="roll-result is-red">${escapeHtml(a.note)}</div>` : ''}<div class="roll-result${a.hit ? ' is-red' : ''}">${a.hit ? 'HIT' : 'MISS'} <span>${a.area === 'blast' && a.defTotal == null ? 'IN THE BLAST' : `${a.atkTotal} vs ${defenceWord(a)} ${a.defTotal}`}${a.rangeM != null ? ` · ${a.rangeM} M` : ''}</span></div>
        <div class="roll-note">ATK ${a.atk} + ${shotDice(a.atkDice)}${a.atkLuck ? ` + LUCK ${a.atkLuck}` : ''}${a.smoke ? ' · SMOKE −4' : ''}</div>${a.choice === 'dodge' && a.defDice ? `
-       <div class="roll-note">${defenceWord(a)} ${a.defTotal - (Number(a.defDice.total) || 0) - (a.defLuck || 0)} + ${shotDice(a.defDice)}${a.defLuck ? ` + LUCK ${a.defLuck}` : ''}</div>` : ''}${a.resist ? '' : shotDamageHtml(a)}${ammoOutcomeText(a) ? `<div class="roll-fact is-strong${a.ignited || (a.resist && !a.resist.ok) ? ' is-red' : ''}">${escapeHtml(ammoOutcomeText(a))}</div>` : ''}`;
+       <div class="roll-note">${defenceWord(a)} ${a.defTotal - (Number(a.defDice.total) || 0) - (a.defLuck || 0)} + ${shotDice(a.defDice)}${a.defLuck ? ` + LUCK ${a.defLuck}` : ''}</div>` : ''}${resistOnly(a) ? '' : shotDamageHtml(a)}${ammoOutcomeText(a) ? `<div class="roll-fact is-strong${a.ignited || (a.resist && !a.resist.ok) ? ' is-red' : ''}">${escapeHtml(ammoOutcomeText(a))}</div>` : ''}`;
   return head + res;
 }
 let defending = null;      // the oldest shot this viewer answers: its ticket carries the choice
@@ -1706,7 +1714,8 @@ function mapFiveFormsHtml(act, off) {
       ${FIVE_FORMS.map(([k, n]) => `<option value="${k}" ${f[slot] === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
   return `<div class="field-pair">${sel(0, 'On this hit')}${sel(1, 'On the next')}</div>`;
 }
-const mapHasDamage = w => /\d+\s*d\s*\d+/i.test(String(w && w.dmg || ''));
+// it can be aimed at someone: damage dice, or a weapon that does something else on a hit
+const mapHasDamage = w => Boolean(w && w.noDmg) || /\d+\s*d\s*\d+/i.test(String(w && w.dmg || ''));
 // an Autofire weapon's Suppressive mode (the server's is_suppressive): Autofire skill, no damage
 const mapIsSuppressive = w => !!w && !w.melee && !w.auto && String(w.skill || '').trim().toLowerCase() === 'autofire' && !mapHasDamage(w);
 function mapAim(k) { app.aimAt = app.aimAt === k ? null : k; mapWeaponHost.redraw(); }

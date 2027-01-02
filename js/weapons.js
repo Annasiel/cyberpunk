@@ -2,6 +2,7 @@
 // Edit Weapon popup. Weapons are stored in the sheet's shape:
 //   { name, skillId, type, quality, rangeTable, exotic, halfSp, noCrit, noAblate, nonLethal, noAimed, battery (RELOAD is free),
 //     fires ('Caliber|Type': the only ammo it takes), burns ('strong' | 'deadly': the fire its ammo starts), ignoreSp (armor under this SP doesn't count),
+//     noDmg, crit ('injury|skill|DV') and disable ('how many|random or gm|DV'): what a hit does,
 //     key (who its biometric key is tied to: for anyone else, ignoreSp doesn't work), dmg, rof, mod, magMax, magCurr, attachments: [{ id, choice }],
 //     modeName, modes: [{ name, skillId, dmg, rof, rounds, mult, autoType, own, magMax }], mode, desc }
 // Library weapons also keep a caliber (what an NPC loads) and combat (what the server fires an NPC's copy with).
@@ -95,6 +96,10 @@
   // and its rule where it applies.
   const TRAIT_GROUPS = ['Weapon', 'Ammo', 'Damage', 'Armor'];
   const BURNS = [['strong', 'Strongly On Fire'], ['deadly', 'Deadly On Fire']];   // the ammo's own fire is mild
+  // the checks a hit can call for: skills a sheet saves for the map (mapDefense.resist), and the book's DVs
+  const CHECK_SKILLS = ['Resist Torture/Drugs', 'Endurance', 'Concentration', 'Cybertech'];
+  const CHECK_DVS = [9, 13, 15, 17, 21, 24, 29].map(n => [n, `DV${n}`]);
+  const injuryName = id => CRITICAL_INJURIES_CATALOG.find(x => x.id === id)?.name || 'Critical Injury';
   // A biometric key is tied to one holder: 'pc:<sheet>' or 'npc:<id>', or 'holder' until somebody has the weapon (the server
   // ties it then). Each page says who it can name: setKeyHolders(() => [[group, [[key, name]]]]).
   let keyHolders = () => [];
@@ -120,6 +125,26 @@
         ...(caliber ? [{ label: 'Ammo type', value: type, options: [['', 'Any type'], ...C.firesTypes(caliber).map(k => [k, k])], to: v => `${caliber}|${v}` }] : [])
       ];
     } },
+    { key: 'noDmg', group: 'Damage', label: 'No damage', tag: () => 'No damage' },
+    // on a hit, the target beats the DV or suffers it ('injury|skill|DV')
+    { key: 'crit', group: 'Damage', label: 'Critical Injury on hit', tag: w => { const [id, skill, dv] = w.crit.split('|'); return `${injuryName(id)} on hit (DV${dv} ${skill})`; }, selects: w => {
+      const [id, skill = CHECK_SKILLS[0], dv = 15] = w.crit.split('|');
+      const at = place => [place, CRITICAL_INJURIES_CATALOG.filter(x => x.location === place).map(x => [x.id, x.name])];
+      return [
+        { label: 'Critical Injury', value: id, options: [['', '\u2014 Select injury \u2014'], at('Head'), at('Body')], to: v => v && [v, skill, dv].join('|') },
+        ...(id ? [{ label: 'Skill', value: skill, options: CHECK_SKILLS.map(s => [s, s]), to: v => [id, v, dv].join('|') },
+                  { label: 'DV', value: dv, options: CHECK_DVS, to: v => [id, skill, v].join('|') }] : [])
+      ];
+    } },
+    // the same, with Cybertech ('how many|random or gm|DV'): for a minute
+    { key: 'disable', group: 'Damage', label: 'Disables cyberware', tag: w => { const [n, by, dv] = w.disable.split('|'); return `Disables ${n}${by === 'random' ? ' random' : ''} cyberware (DV${dv})`; }, selects: w => {
+      const [n, by = 'random', dv = 15] = w.disable.split('|');
+      return [
+        { label: 'How many', value: n, options: [['', '\u2014 Select how many \u2014'], ...[1, 2, 3, 4, 5].map(k => [k, `${k} ${k === 1 ? 'piece' : 'pieces'}`])], to: v => v && [v, by, dv].join('|') },
+        ...(n ? [{ label: 'Which', value: by, options: [['random', 'Random'], ['gm', 'GM picks']], to: v => [n, v, dv].join('|') },
+                 { label: 'DV', value: dv, options: CHECK_DVS, to: v => [n, by, v].join('|') }] : [])
+      ];
+    } },
     { key: 'noCrit', group: 'Damage', label: 'No Critical Injuries', tag: () => 'No crits' },
     { key: 'nonLethal', group: 'Damage', label: 'Non-lethal', tag: () => 'Non-lethal' },
     { key: 'burns', group: 'Damage', label: 'Fire', tag: w => BURNS.find(([key]) => key === w.burns)?.[1],
@@ -140,7 +165,7 @@
   const searchText = w => [w.name, C.weaponType(w.type)?.label, SKILL_NAMES[w.skillId], ...TRAITS.map(x => x.tag && w[x.key] && x.tag(w))].filter(Boolean).join(' ');
   // average damage of its first mode, for sorting
   function averageDamage(w) {
-    const m = /^\s*(\d+)\s*d\s*(\d+)\s*([+-]\s*\d+)?/i.exec(C.attachmentDamage(w, w.dmg) || '');
+    const m = !w.noDmg && /^\s*(\d+)\s*d\s*(\d+)\s*([+-]\s*\d+)?/i.exec(C.attachmentDamage(w, w.dmg) || '');
     return m ? Number(m[1]) * (Number(m[2]) + 1) / 2 + Number((m[3] || '0').replace(/\s/g, '')) : 0;
   }
 
@@ -173,7 +198,7 @@
       ...(o.tags || []).map(t => tag(t))
     ].filter(Boolean).join('');
     const tile = (label, inner) => `<div class="wpn-stat"><span class="wpn-label">${label}</span><span class="wpn-val">${inner}</span></div>`;
-    const dmg = hasMultiplier(m) ? AUTOFIRE_DMG : (C.attachmentDamage(w, m.dmg) || '\u2014');   // Autofire: always 2d6 × the margin
+    const dmg = w.noDmg ? '\u2014' : hasMultiplier(m) ? AUTOFIRE_DMG : (C.attachmentDamage(w, m.dmg) || '\u2014');   // Autofire: always 2d6 × the margin
     const magText = `${o.capacity ? '' : `${Number(mag.magCurr) || 0}/`}${Number(mag.magMax) || 0}`;
     const hasMag = Number(mag.magMax) > 0;
     const stats = [
